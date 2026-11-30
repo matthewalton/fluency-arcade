@@ -648,6 +648,20 @@
   }
 }
 
+/* Touch screens swipe between cards, so the < and > buttons take no room
+   and only the dots show. They stay for screen readers, whose own gestures
+   take over a swipe. A tablet already shows every card side by side. */
+@media (max-width: 640px) and (pointer: coarse) {
+  .navButton {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @keyframes slideFromRight {
   from {
     transform: translateX(calc(var(--from-dx) + 100% + 16px));
