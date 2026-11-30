@@ -7,6 +7,14 @@ import { clearOfEdges, swipeStep } from "./swipe";
  *  swallowed; later clicks (a keyboard Enter on PLAY, say) go through. */
 const CLICK_AFTER_SWIPE = 500;
 
+/** Ends the finger-following: the card goes back to its place (or the next
+ *  card takes over, when the gesture was a swipe). */
+function release(el: EventTarget) {
+  if (!(el instanceof HTMLElement)) return;
+  delete el.dataset.swiping;
+  el.style.removeProperty("--swipe-dx");
+}
+
 /** Where a gesture began; null when no gesture is being tracked. */
 type Start = { id: number; x: number; y: number; at: number } | null;
 
@@ -20,6 +28,10 @@ type Start = { id: number; x: number; y: number; at: number } | null;
  * starting near the viewport's edges, on a text field, or inside a dialog or
  * menu are left alone. The element needs `touch-action: pan-y pinch-zoom`
  * so the browser hands horizontal movement to the page.
+ *
+ * While a gesture is tracked, the element carries `data-swiping` and its
+ * `--swipe-dx` custom property holds the finger's horizontal movement in px,
+ * so CSS can move a card with the finger without a render per move.
  */
 export function useSwipe(onStep: (delta: 1 | -1) => void, enabled: boolean) {
   const start = useRef<Start>(null);
@@ -42,18 +54,30 @@ export function useSwipe(onStep: (delta: 1 | -1) => void, enabled: boolean) {
         enabled && !ignored && clearOfEdges(e.clientX, window.innerWidth)
           ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }
           : null;
+      if (!start.current) release(e.currentTarget);
+    },
+    onPointerMove(e: PointerEvent) {
+      const s = start.current;
+      if (!s || e.pointerId !== s.id) return;
+      const el = e.currentTarget;
+      if (!(el instanceof HTMLElement)) return;
+      el.dataset.swiping = "";
+      el.style.setProperty("--swipe-dx", `${e.clientX - s.x}px`);
     },
     onPointerUp(e: PointerEvent) {
       const s = start.current;
       if (!s || e.pointerId !== s.id) return;
       start.current = null;
+      release(e.currentTarget);
       const delta = swipeStep({ dx: e.clientX - s.x, dy: e.clientY - s.y, ms: e.timeStamp - s.at });
       if (delta === 0) return;
       swipedAt.current = e.timeStamp;
       onStep(delta);
     },
     onPointerCancel(e: PointerEvent) {
-      if (e.pointerId === start.current?.id) start.current = null;
+      if (e.pointerId !== start.current?.id) return;
+      start.current = null;
+      release(e.currentTarget);
     },
     onClickCapture(e: MouseEvent) {
       if (e.timeStamp - swipedAt.current > CLICK_AFTER_SWIPE) return;

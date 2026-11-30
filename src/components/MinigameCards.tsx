@@ -20,7 +20,8 @@ import { ToggleGroup } from "./ui/ToggleGroup";
  * one card per minigame, one of them active. The active card grows and shows
  * details; the others keep their preview with the lights off. On a phone only
  * the active card shows, as a carousel. A swipe moves between cards like the
- * arrow keys.
+ * arrow keys; on a phone the card follows the finger and the next one
+ * slides in.
  */
 export function MinigameCards({
   pack,
@@ -51,6 +52,9 @@ export function MinigameCards({
     ),
   );
   const [helpFor, setHelpFor] = useState<Minigame | null>(null);
+  /** Which way the last card change went, for the phone carousel's slide:
+   *  1 to the next card, -1 to the previous, 0 before any change. */
+  const [slide, setSlide] = useState<-1 | 0 | 1>(0);
   const opts: MinigameOptions = { direction, difficulty };
   const { base, target } = pack.meta;
   const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
@@ -71,8 +75,15 @@ export function MinigameCards({
       target.focus({ preventScroll: true });
   }, [activeIndex]);
 
-  const step = (delta: number) =>
+  const step = (delta: 1 | -1) => {
+    setSlide(delta);
     setActiveIndex((i) => wrapIndex(i, delta, minigames.length));
+  };
+
+  const pick = (i: number) => {
+    setSlide(i > activeIndex ? 1 : i < activeIndex ? -1 : 0);
+    setActiveIndex(i);
+  };
 
   // A touch swipe on the cards moves like the arrow keys; off while the
   // how-to panel is open, and with one minigame there is nowhere to go.
@@ -103,11 +114,13 @@ export function MinigameCards({
       }
       else if (e.key === "Enter" && !onControl) onPlay(active.id);
       else if (/^[1-9]$/.test(e.key) && Number(e.key) <= minigames.length)
-        setActiveIndex(Number(e.key) - 1);
+        pick(Number(e.key) - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  const slideClass = slide === 1 ? t.slideNext : slide === -1 ? t.slidePrev : "";
 
   return (
     <div className={t.cardsArea}>
@@ -124,7 +137,7 @@ export function MinigameCards({
           return (
             <Panel
               key={m.id}
-              className={`${t.card} ${on ? t.cardOn : t.cardOff}`}
+              className={`${t.card} ${on ? `${t.cardOn} ${slideClass}` : t.cardOff}`}
               aria-label={name}
             >
               <div className={t.cardBody}>
@@ -138,7 +151,7 @@ export function MinigameCards({
                     { name },
                   )}
                   aria-current={on ? "true" : undefined}
-                  onClick={() => (on ? onPlay(m.id) : setActiveIndex(i))}
+                  onClick={() => (on ? onPlay(m.id) : pick(i))}
                 >
                   <Preview pack={pack} opts={opts} />
                 </Button>

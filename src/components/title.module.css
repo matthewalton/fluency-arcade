@@ -533,8 +533,14 @@
 /* ---------- Phone: one full-width card, always active ---------- */
 
 @media (max-width: 640px) {
+  /* Reaches into the screen's 16px gutters and clips there, so a card
+     sliding in comes from the screen's edge, its shadow isn't cut, and the
+     page never scrolls sideways. */
   .cardsArea {
     gap: 16px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: clip;
   }
 
   .cards {
@@ -552,9 +558,28 @@
     display: none;
   }
 
+  /* The active card follows a swiping finger (useSwipe sets --swipe-dx)
+     and springs back when the drag isn't a swipe. */
   .cardOn {
     flex: 1 1 auto;
     box-shadow: 6px 6px 0 var(--accent);
+    transform: translateX(var(--swipe-dx, 0px));
+    transition: transform 120ms steps(3, end);
+  }
+
+  .cards[data-swiping] .cardOn {
+    transition: none;
+  }
+
+  /* The card taking over slides in from the side the finger moved away
+     from: the next card from the right, the previous from the left. Its
+     first step is already on screen, so there is no blank frame. */
+  .slideNext {
+    animation: slideFromRight 240ms steps(6, start);
+  }
+
+  .slidePrev {
+    animation: slideFromLeft 240ms steps(6, start);
   }
 
   .previewButton {
@@ -608,8 +633,24 @@
   }
 }
 
+@keyframes slideFromRight {
+  from {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  /* Cards swap instantly: no finger-following, no slide. */
+  .card,
+  .cardOn {
+    transform: none;
     transition: none;
+    animation: none;
   }
 }
