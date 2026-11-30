@@ -544,6 +544,7 @@
   }
 
   .cards {
+    position: relative;
     min-height: 0;
     max-height: none;
   }
@@ -571,15 +572,29 @@
     transition: none;
   }
 
-  /* The card taking over slides in from the side the finger moved away
-     from: the next card from the right, the previous from the left. Its
-     first step is already on screen, so there is no blank frame. */
+  /* A card change slides both cards together, 16px apart, from where the
+     finger let go (--from-dx): the new card in from the side the finger
+     moved away from, the old one out the other side, on top of the same
+     spot. They share timing, so the gap between them never opens. */
+  .cardLeaving {
+    position: absolute;
+    inset: 0;
+  }
+
   .slideNext {
-    animation: slideFromRight 240ms steps(6, start);
+    animation: slideFromRight 240ms steps(8, start);
   }
 
   .slidePrev {
-    animation: slideFromLeft 240ms steps(6, start);
+    animation: slideFromLeft 240ms steps(8, start);
+  }
+
+  .slideOutLeft {
+    animation: slideOutLeft 240ms steps(8, start) forwards;
+  }
+
+  .slideOutRight {
+    animation: slideOutRight 240ms steps(8, start) forwards;
   }
 
   .previewButton {
@@ -635,13 +650,31 @@
 
 @keyframes slideFromRight {
   from {
-    transform: translateX(calc(100% + 16px));
+    transform: translateX(calc(var(--from-dx) + 100% + 16px));
   }
 }
 
 @keyframes slideFromLeft {
   from {
+    transform: translateX(calc(var(--from-dx) - 100% - 16px));
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(var(--from-dx));
+  }
+  to {
     transform: translateX(calc(-100% - 16px));
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(var(--from-dx));
+  }
+  to {
+    transform: translateX(calc(100% + 16px));
   }
 }
 

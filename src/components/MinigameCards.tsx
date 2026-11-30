@@ -16,6 +16,13 @@ import { ToggleGroup } from "./ui/ToggleGroup";
 
 
 /**
+ * The last card change, for the phone carousel's slide: `dir` 1 to the next
+ * card, -1 to the previous; `dx` where the swiping finger let go (0 for keys
+ * and buttons); `leaving` the old card while it slides out, else null.
+ */
+type Slide = { dir: 1 | -1; dx: number; leaving: number | null };
+
+/**
  * The minigame cards, the Single player area's contents (board NavKitCards):
  * one card per minigame, one of them active. The active card grows and shows
  * details; the others keep their preview with the lights off. On a phone only
@@ -52,9 +59,7 @@ export function MinigameCards({
     ),
   );
   const [helpFor, setHelpFor] = useState<Minigame | null>(null);
-  /** Which way the last card change went, for the phone carousel's slide:
-   *  1 to the next card, -1 to the previous, 0 before any change. */
-  const [slide, setSlide] = useState<-1 | 0 | 1>(0);
+  const [slide, setSlide] = useState<Slide | null>(null);
   const opts: MinigameOptions = { direction, difficulty };
   const { base, target } = pack.meta;
   const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
@@ -75,14 +80,23 @@ export function MinigameCards({
       target.focus({ preventScroll: true });
   }, [activeIndex]);
 
-  const step = (delta: 1 | -1) => {
-    setSlide(delta);
-    setActiveIndex((i) => wrapIndex(i, delta, minigames.length));
+  // Every card change goes through here. On a phone the old card stays on
+  // screen and slides out beside the new one, starting where the finger let
+  // go (`dx`); on desktop or with reduced motion nothing slides, so no old
+  // card is kept (its animation would never end to drop it).
+  const goTo = (i: number, dir: 1 | -1, dx = 0) => {
+    const slides =
+      window.matchMedia("(max-width: 640px)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setSlide({ dir, dx, leaving: slides && i !== activeIndex ? activeIndex : null });
+    setActiveIndex(i);
   };
 
+  const step = (delta: 1 | -1, dx?: number) =>
+    goTo(wrapIndex(activeIndex, delta, minigames.length), delta, dx);
+
   const pick = (i: number) => {
-    setSlide(i > activeIndex ? 1 : i < activeIndex ? -1 : 0);
-    setActiveIndex(i);
+    if (i !== activeIndex) goTo(i, i > activeIndex ? 1 : -1);
   };
 
   // A touch swipe on the cards moves like the arrow keys; off while the
@@ -120,25 +134,32 @@ export function MinigameCards({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const slideClass = slide === 1 ? t.slideNext : slide === -1 ? t.slidePrev : "";
+  const slideIn = slide ? (slide.dir === 1 ? t.slideNext : t.slidePrev) : "";
+  const slideOut = slide?.dir === 1 ? t.slideOutLeft : t.slideOutRight;
 
   return (
     <div className={t.cardsArea}>
       <div
         className={`${t.cards} ${minigames.length === 1 ? t.cardsOne : ""}`}
-        style={{ "--cards": Math.max(2, minigames.length) } as CSSProperties}
+        style={{ "--cards": Math.max(2, minigames.length), "--from-dx": `${slide?.dx ?? 0}px` } as CSSProperties}
         {...swipe}
       >
         {minigames.map((m, i) => {
           const on = i === activeIndex;
+          const leaving = !on && i === slide?.leaving;
           const name = strings.modes[m.id] ?? m.id;
           const info = strings.minigameInfo[m.id];
           const Preview = m.Preview;
           return (
             <Panel
               key={m.id}
-              className={`${t.card} ${on ? `${t.cardOn} ${slideClass}` : t.cardOff}`}
+              className={`${t.card} ${on ? `${t.cardOn} ${slideIn}` : leaving ? `${t.cardOn} ${t.cardLeaving} ${slideOut}` : t.cardOff}`}
               aria-label={name}
+              inert={leaving}
+              onAnimationEnd={(e) => {
+                if (leaving && e.target === e.currentTarget)
+                  setSlide((s) => s && { ...s, leaving: null });
+              }}
             >
               <div className={t.cardBody}>
                 <Button
@@ -156,7 +177,7 @@ export function MinigameCards({
                   <Preview pack={pack} opts={opts} />
                 </Button>
 
-                {on && (
+                {(on || leaving) && (
                   <div className={t.info}>
                     <div className={t.infoHead}>
                       <h2 className={t.infoName}>{name.toUpperCase()}</h2>

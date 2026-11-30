@@ -20,8 +20,9 @@ type Start = { id: number; x: number; y: number; at: number } | null;
 
 /**
  * Touch swipes on an element, for spreading onto it: a recognised swipe
- * (see `swipeStep`) calls `onStep(1)` for the next item or `onStep(-1)` for
- * the previous, and swallows the click that may follow on release, so a
+ * (see `swipeStep`) calls `onStep(1, dx)` for the next item or
+ * `onStep(-1, dx)` for the previous (`dx`: the finger's movement in px),
+ * and swallows the click that may follow on release, so a
  * swipe that starts on a control never presses it. Only the primary touch
  * counts: mouse and pen do nothing, a second finger cancels (pinch), and so
  * does `pointercancel` (the browser took the gesture for a scroll). Gestures
@@ -33,7 +34,7 @@ type Start = { id: number; x: number; y: number; at: number } | null;
  * `--swipe-dx` custom property holds the finger's horizontal movement in px,
  * so CSS can move a card with the finger without a render per move.
  */
-export function useSwipe(onStep: (delta: 1 | -1) => void, enabled: boolean) {
+export function useSwipe(onStep: (delta: 1 | -1, dx: number) => void, enabled: boolean) {
   const start = useRef<Start>(null);
   const swipedAt = useRef(-Infinity);
 
@@ -69,10 +70,11 @@ export function useSwipe(onStep: (delta: 1 | -1) => void, enabled: boolean) {
       if (!s || e.pointerId !== s.id) return;
       start.current = null;
       release(e.currentTarget);
-      const delta = swipeStep({ dx: e.clientX - s.x, dy: e.clientY - s.y, ms: e.timeStamp - s.at });
+      const dx = e.clientX - s.x;
+      const delta = swipeStep({ dx, dy: e.clientY - s.y, ms: e.timeStamp - s.at });
       if (delta === 0) return;
       swipedAt.current = e.timeStamp;
-      onStep(delta);
+      onStep(delta, dx);
     },
     onPointerCancel(e: PointerEvent) {
       if (e.pointerId !== start.current?.id) return;
