@@ -32,6 +32,9 @@
   display: flex;
   gap: var(--gap);
   max-height: calc(680px * var(--s));
+  /* Vertical scroll and pinch-zoom stay with the browser; horizontal
+     movement comes to the page as a swipe (useSwipe). */
+  touch-action: pan-y pinch-zoom;
 }
 
 .card {
@@ -530,11 +533,18 @@
 /* ---------- Phone: one full-width card, always active ---------- */
 
 @media (max-width: 640px) {
+  /* Reaches into the screen's 16px gutters and clips there, so a card
+     sliding in comes from the screen's edge, its shadow isn't cut, and the
+     page never scrolls sideways. */
   .cardsArea {
     gap: 16px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: clip;
   }
 
   .cards {
+    position: relative;
     min-height: 0;
     max-height: none;
   }
@@ -549,9 +559,42 @@
     display: none;
   }
 
+  /* The active card follows a swiping finger (useSwipe sets --swipe-dx)
+     and springs back when the drag isn't a swipe. */
   .cardOn {
     flex: 1 1 auto;
     box-shadow: 6px 6px 0 var(--accent);
+    transform: translateX(var(--swipe-dx, 0px));
+    transition: transform 120ms steps(3, end);
+  }
+
+  .cards[data-swiping] .cardOn {
+    transition: none;
+  }
+
+  /* A card change slides both cards together, 16px apart, from where the
+     finger let go (--from-dx): the new card in from the side the finger
+     moved away from, the old one out the other side, on top of the same
+     spot. They share timing, so the gap between them never opens. */
+  .cardLeaving {
+    position: absolute;
+    inset: 0;
+  }
+
+  .slideNext {
+    animation: slideFromRight 240ms steps(8, start);
+  }
+
+  .slidePrev {
+    animation: slideFromLeft 240ms steps(8, start);
+  }
+
+  .slideOutLeft {
+    animation: slideOutLeft 240ms steps(8, start) forwards;
+  }
+
+  .slideOutRight {
+    animation: slideOutRight 240ms steps(8, start) forwards;
   }
 
   .previewButton {
@@ -605,8 +648,56 @@
   }
 }
 
+/* Touch screens swipe between cards, so the < and > buttons take no room
+   and only the dots show. They stay for screen readers, whose own gestures
+   take over a swipe. A tablet already shows every card side by side. */
+@media (max-width: 640px) and (pointer: coarse) {
+  .navButton {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes slideFromRight {
+  from {
+    transform: translateX(calc(var(--from-dx) + 100% + 16px));
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    transform: translateX(calc(var(--from-dx) - 100% - 16px));
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(var(--from-dx));
+  }
+  to {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(var(--from-dx));
+  }
+  to {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  /* Cards swap instantly: no finger-following, no slide. */
+  .card,
+  .cardOn {
+    transform: none;
     transition: none;
+    animation: none;
   }
 }
