@@ -21,9 +21,10 @@ const AREAS = {
 
 /**
  * An area screen's top bar (board LayoutSet): BACK to the hub (`<` alone on
- * a phone), the area's title strip in its colour beside it, the language
- * chip and the account. Escape goes back to the hub too, unless a menu or dialog is open
- * (it closes that instead) or the player is typing (a room code, say).
+ * a phone), the area's title strip in its colour beside it, the sound
+ * button, the language chip and the account. Escape goes back to the hub
+ * too, unless a menu or dialog is open (it closes that instead) or the
+ * player is typing (a room code, say).
  */
 export function AreaBar({
   area,

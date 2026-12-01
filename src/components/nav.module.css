@@ -181,7 +181,9 @@
 }
 
 /* Too narrow for one row (a phone, a tablet narrower than the board's): the
-   strip drops to a full-width row of its own under the bar. */
+   strip drops to a full-width row of its own under the bar. The
+   tablet-portrait board's bar is 736px wide (640px at 1.15); below 720px
+   BACK, the strip and a guest's corner no longer fit side by side. */
 @container bar (width < 720px) {
   .areaTitle {
     grid-column: 1 / -1;
