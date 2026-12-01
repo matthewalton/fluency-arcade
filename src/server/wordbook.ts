@@ -217,7 +217,8 @@ export async function loadWordbookList(packId: unknown, tab: unknown, order: unk
   const userId = await currentUserId();
   const parsed = querySchema.pick({ tab: true, order: true }).safeParse({ tab, order });
   if (!userId || !isPackId(packId) || !parsed.success) return null;
-  const rows = await tabTotals(userId, packId, parsed.data.tab, parsed.data.order);
+  const ids = await loadItemIds(packId);
+  const rows = await tabTotals(userId, packId, ids, parsed.data.tab, parsed.data.order);
   const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
   return rows.map((r) => ({ ...r, kinds: kinds.get(r.itemId) ?? [] }));
 }
