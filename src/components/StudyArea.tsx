@@ -27,13 +27,14 @@ const MISSED_SHOWN = 3;
 
 /** `/study`: the Study area. */
 export function StudyAreaScreen() {
-  return <AreaScreen area="study">{(props) => <StudyArea {...props} />}</AreaScreen>;
+  return <AreaScreen screen="study">{(props) => <StudyArea {...props} />}</AreaScreen>;
 }
 
 /**
- * The Study area (boards NavDoorsStudy and NavKitStudy): the Wordbook, with
- * the latest missed items and its counts, and PRACTISE MISSED for each way
- * to practise. A guest sees both dimmed under a SIGN IN banner.
+ * The Study area (no board of its own: laid out like the Versus area of
+ * round 25, contents from NavKitStudy): the Wordbook, with the latest missed
+ * items and its counts, and PRACTISE MISSED for each way to practise. A
+ * guest sees both dimmed under a SIGN IN banner.
  */
 function StudyArea({ pack, account, openSignIn }: AreaProps) {
   const userId = account.user?.id ?? null;
@@ -65,7 +66,6 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
               {strings.wordbook.title}
             </h2>
           </div>
-          <p className={ar.darkBody}>{s.wordbookBody}</p>
           {book && book.missed.length > 0 && <MissedList pack={pack} book={book} />}
           <div className={ar.wordbookFoot}>
             {book && <span className={ar.counts}>{fill(s.counts, { missed: book.missed.length, best: book.best.length })}</span>}
@@ -90,7 +90,6 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
               {s.practiseTitle}
             </h2>
           </div>
-          <p className={ar.darkBody}>{s.practiseBody}</p>
           <ul className={ar.ways}>
             {ways.map((way) => (
               <Way key={way.kind} way={way} />

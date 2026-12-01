@@ -14,6 +14,7 @@ import { loadVersusRecord } from "@/server/versusRecord";
 import ar from "./area.module.css";
 import { AreaScreen, type AreaProps } from "./AreaScreen";
 import { DirectionLabel } from "./DirectionLabel";
+import styles from "./game.module.css";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
 import { ToggleGroup } from "./ui/ToggleGroup";
@@ -26,14 +27,15 @@ const RECENT_SHOWN = 3;
 
 /** `/versus`: the Versus area. */
 export function VersusAreaScreen() {
-  return <AreaScreen area="versus">{(props) => <VersusArea {...props} />}</AreaScreen>;
+  return <AreaScreen screen="versus">{(props) => <VersusArea {...props} />}</AreaScreen>;
 }
 
 /**
- * The Versus area (boards NavDoorsVersus and NavKitVersus): make a room
- * running the minigame picked here, with the saved difficulty and direction,
- * or join one by code; and the account's versus record. A minigame with
- * nothing to deal at that difficulty can't be picked.
+ * The Versus area (boards LayoutSetVersus*): make a room running the
+ * minigame picked here, with the saved difficulty and direction shown in one
+ * quiet line, or join one by code; and the versus record in a strip under
+ * both (for a guest, a line and SIGN IN). A minigame with nothing to deal at
+ * that difficulty can't be picked.
  */
 function VersusArea({ pack, account, openSignIn }: AreaProps) {
   const { direction, difficulty } = useSoloSettings();
@@ -50,103 +52,95 @@ function VersusArea({ pack, account, openSignIn }: AreaProps) {
   const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
 
   return (
-    <main className={ar.body}>
-      <p className={ar.lead}>{s.lead}</p>
-      <div className={ar.pair}>
-        <Panel className={ar.create} aria-labelledby="versus-create">
-          <span className={ar.createHead}>
-            <h2 id="versus-create" className={ar.panelTitle}>
-              {strings.versus.createTitle}
-            </h2>
-            <span className={ar.chips}>
-              {minigame === "word-strike" && (
-                <span className={ar.chip}>
-                  <DirectionLabel from={from} to={to} />
-                </span>
-              )}
-              <span className={ar.chip}>{strings.difficulty.names[difficulty]}</span>
+    <main className={`${ar.body} ${ar.versus}`}>
+      <Panel className={ar.create} aria-labelledby="versus-create">
+        <h2 id="versus-create" className={ar.panelTitle}>
+          {strings.versus.createTitle}
+        </h2>
+        <ToggleGroup
+          label={strings.modesLabel}
+          options={MINIGAME_IDS}
+          value={minigame}
+          onValueChange={setPicked}
+          isDisabled={(m) => !dealable(m)}
+          optionClassName={() => ar.minigameOption}
+          renderOption={(m) => strings.modes[m].toUpperCase()}
+        />
+        {/* The room's settings; Gap Guard has no direction. */}
+        <p className={ar.settings}>
+          {minigame === "word-strike" && (
+            <span>
+              <DirectionLabel from={from} to={to} />
             </span>
-          </span>
-          <p className={ar.panelBody}>{strings.versus.createBody}</p>
-          <ToggleGroup
-            label={strings.modesLabel}
-            options={MINIGAME_IDS}
-            className={ar.toggle}
-            value={minigame}
-            onValueChange={setPicked}
-            isDisabled={(m) => !dealable(m)}
-            optionClassName={() => ar.minigameOption}
-            renderOption={(m) => strings.modes[m].toUpperCase()}
-          />
-          {noGaps && (
-            <p className={ar.note}>{fill(strings.versus.noGaps, { difficulty: strings.difficulty.names[difficulty] })}</p>
           )}
-          <Button
-            variant="primary"
-            className={ar.createButton}
-            disabled={busy != null}
-            aria-busy={busy === "create" || undefined}
-            onClick={create}
-          >
-            {busy === "create" ? strings.versus.working : strings.versus.createButton}
-          </Button>
-        </Panel>
+          <span>{strings.difficulty.names[difficulty]}</span>
+        </p>
+        {noGaps && (
+          <p className={ar.note}>{fill(strings.versus.noGaps, { difficulty: strings.difficulty.names[difficulty] })}</p>
+        )}
+        <Button
+          variant="primary"
+          className={ar.createButton}
+          disabled={busy != null}
+          aria-busy={busy === "create" || undefined}
+          onClick={create}
+        >
+          {busy === "create" ? strings.versus.working : strings.versus.createButton}
+        </Button>
+      </Panel>
 
-        <Panel className={ar.join} aria-labelledby="versus-join">
-          <h2 id="versus-join" className={ar.panelTitle}>
-            <span className={ar.long}>{strings.versus.joinTitle}</span>
-            <span className={ar.short}>{strings.versus.joinTitleShort}</span>
-          </h2>
-          <form
-            className={ar.joinForm}
-            onSubmit={(e) => {
-              e.preventDefault();
-              void join(code);
+      <Panel className={ar.join} aria-labelledby="versus-join">
+        <h2 id="versus-join" className={ar.panelTitle}>
+          {strings.versus.joinTitle}
+        </h2>
+        <form
+          className={ar.joinRow}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void join(code);
+          }}
+        >
+          <label htmlFor="versus-code" className={styles.srOnly}>
+            {strings.versus.codeLabel}
+          </label>
+          <input
+            id="versus-code"
+            className={ar.codeInput}
+            value={code}
+            onChange={(e) => {
+              setCode(cleanCode(e.target.value));
+              clearError();
             }}
+            placeholder={strings.versus.codePlaceholder}
+            maxLength={VERSUS.codeLength}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            enterKeyHint="go"
+            onKeyDown={(e) => {
+              // Never submit while an IME composition is in progress.
+              if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
+            }}
+          />
+          <Button
+            type="submit"
+            className={ar.joinButton}
+            disabled={busy != null || code.length === 0}
+            aria-busy={busy === "join" || undefined}
           >
-            <label htmlFor="versus-code" className={`${ar.panelBody} ${ar.joinLabel}`}>
-              {strings.versus.joinBody}
-            </label>
-            <span className={ar.joinRow}>
-              <input
-                id="versus-code"
-                className={ar.codeInput}
-                value={code}
-                onChange={(e) => {
-                  setCode(cleanCode(e.target.value));
-                  clearError();
-                }}
-                placeholder={strings.versus.codePlaceholder}
-                maxLength={VERSUS.codeLength}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                enterKeyHint="go"
-                onKeyDown={(e) => {
-                  // Never submit while an IME composition is in progress.
-                  if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
-                }}
-              />
-              <Button
-                type="submit"
-                className={ar.joinButton}
-                disabled={busy != null || code.length === 0}
-                aria-busy={busy === "join" || undefined}
-              >
-                {busy === "join" ? strings.versus.working : strings.versus.joinButton}
-              </Button>
-            </span>
-          </form>
-        </Panel>
-      </div>
+            {busy === "join" ? strings.versus.working : strings.versus.joinButton}
+          </Button>
+        </form>
+      </Panel>
+
       {error && (
         <p className={ar.error} role="alert">
           {error}
         </p>
       )}
 
-      <section className={ar.dark} aria-labelledby="versus-record">
+      <section className={`${ar.dark} ${ar.record}`} aria-labelledby="versus-record">
         {account.pending ? (
           <h2 id="versus-record" className={ar.darkTitle}>
             {strings.versusRecord.title}
@@ -154,20 +148,15 @@ function VersusArea({ pack, account, openSignIn }: AreaProps) {
         ) : account.user ? (
           <RecordSlot key={account.user.id} />
         ) : (
-          <>
+          <div className={ar.guestRow}>
             <h2 id="versus-record" className={ar.darkTitle}>
               {strings.versusRecord.title}
             </h2>
-            <div className={ar.guestRow}>
-              <p className={ar.darkBody}>
-                <span className={ar.long}>{s.recordGuest}</span>
-                <span className={ar.short}>{s.recordGuestShort}</span>
-              </p>
-              <Button variant="outlined" className={ar.signIn} onClick={openSignIn}>
-                {strings.account.signIn}
-              </Button>
-            </div>
-          </>
+            <p className={ar.darkBody}>{s.recordGuest}</p>
+            <Button variant="outlined" className={ar.signIn} onClick={openSignIn}>
+              {strings.account.signIn}
+            </Button>
+          </div>
         )}
       </section>
     </main>
