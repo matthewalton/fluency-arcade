@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useAccount, type Account } from "@/lib/useAccount";
 import { useChosenPack } from "@/lib/packChoice";
 import type { LanguagePack } from "@/packs/types";
-import { AreaBar, type Area } from "./AreaBar";
+import { AreaBar, type BarScreen } from "./AreaBar";
 import styles from "./game.module.css";
 import n from "./nav.module.css";
 import { PackFonts, packVars } from "./PackFonts";
@@ -19,10 +19,11 @@ export interface AreaProps {
 }
 
 /**
- * An area screen that plays no solo duel (Versus, Study): loads the chosen
- * pack and the session, and puts the area's top bar over its contents.
+ * A screen under the shared top bar that plays no solo duel (the Versus and
+ * Study areas, the Wordbook): loads the chosen pack and the session, and puts
+ * the top bar over its contents. The Wordbook's frame is narrower on a desktop.
  */
-export function AreaScreen({ area, children }: { area: Area; children: (props: AreaProps) => ReactNode }) {
+export function AreaScreen({ screen, children }: { screen: BarScreen; children: (props: AreaProps) => ReactNode }) {
   const pack = useChosenPack();
   const account = useAccount(pack.meta.id);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -31,8 +32,8 @@ export function AreaScreen({ area, children }: { area: Area; children: (props: A
   return (
     <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <PackFonts pack={pack} />
-      <div className={n.screen}>
-        <AreaBar area={area} pack={pack} account={account} onOpenSignIn={openSignIn} />
+      <div className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}>
+        <AreaBar screen={screen} pack={pack} account={account} onOpenSignIn={openSignIn} />
         {children({ pack, account, openSignIn })}
       </div>
       {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}

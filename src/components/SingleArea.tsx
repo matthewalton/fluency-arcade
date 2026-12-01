@@ -30,7 +30,7 @@ export function SingleArea({ pack, minigames, best, account, settings, lastId, p
 
   return (
     <div className={n.screen}>
-      <AreaBar area="single" pack={pack} account={account} onOpenSignIn={openSignIn} />
+      <AreaBar screen="single" pack={pack} account={account} onOpenSignIn={openSignIn} />
       <MinigameCards
         key={pack.meta.id}
         pack={pack}
