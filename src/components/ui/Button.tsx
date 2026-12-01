@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComponentProps } from "react";
 import { playPressSound } from "@/lib/sound";
 import u from "./ui.module.css";

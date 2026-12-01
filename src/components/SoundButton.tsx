@@ -9,9 +9,10 @@ import { Button } from "./ui/Button";
 
 /**
  * The sound button: turns sound effects and UI sounds on or off in this
- * browser (ADR 0016). It plays no click of its own: turning sound on beeps. Its name never changes; `aria-pressed` says whether sound is on.
- * A click doesn't take focus, so muting mid-round leaves the cursor in the
- * answer field. Size and place come from the bar it sits in.
+ * browser (ADR 0016). It plays no click of its own: turning sound on beeps.
+ * Its name never changes; `aria-pressed` says whether sound is on. A click
+ * doesn't take focus, so muting mid-round leaves the cursor in the answer
+ * field. Size and place come from the bar it sits in.
  */
 export function SoundButton({ className }: { className: string }) {
   const on = useSoundOn();
