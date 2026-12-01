@@ -1,285 +1,404 @@
 /*
- * Minigame cards (the Single player area), minigame previews and the how-to panel.
- * Previews read --pv-* colours, so the inactive card can turn the lights off
- * without the minigame modules knowing.
+ * The Single player area (design canvas round 25, LayoutSet and its boards):
+ * the minigame cards, their settings and how-to panel, the minigame previews
+ * and the credits. Layouts from src/config/layout.ts: a peeking carousel under
+ * 1200px (a phone under 600px has no previews), a side column from 1200px.
+ * Pixel rules: 4px borders, square corners, unblurred offset shadows, steps().
  */
 
-/* The Single player area's contents: cards, key hint and the phone carousel. */
-.cardsArea {
+/* ---------- Phone and tablet: the carousel ---------- */
+
+/* The SETTINGS button, the carousel and its dots stand together in the middle
+   of the screen; the Credits link sits at the bottom. */
+.single {
+  --card-w: calc(500px * var(--s));
+  --gap: calc(16px * var(--s));
   flex: 1;
-  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(24px * var(--s));
+  gap: calc(22px * var(--s));
 }
 
-/* ---------- Cards ---------- */
+.side {
+  display: none;
+}
 
-.cards {
-  /* Final card widths, so card contents can be laid out at their settled
-     width while the card frame animates (see .cardBody). --cards is set
-     inline from the number of minigames. */
-  --gap: calc(40px * var(--s));
-  --grow-on: 1.55;
-  --free: calc(100cqw - (var(--cards) - 1) * var(--gap));
-  --width-on: calc(var(--free) * var(--grow-on) / (var(--cards) - 1 + var(--grow-on)));
-  --width-off: calc(var(--free) / (var(--cards) - 1 + var(--grow-on)));
-
-  container-type: inline-size;
-  flex: 1;
-  align-self: stretch;
+.settingsButton {
+  flex: none;
+  margin-block-start: auto;
+  width: var(--card-w);
+  max-width: 100%;
+  height: calc(52px * var(--s));
+  padding: 0 calc(16px * var(--s));
   display: flex;
-  gap: var(--gap);
-  max-height: calc(680px * var(--s));
+  align-items: center;
+  gap: calc(12px * var(--s));
+  font-size: calc(17px * var(--s));
+  font-weight: 700;
+  letter-spacing: calc(3px * var(--s));
+  color: var(--board);
+  background: transparent;
+  border: 4px solid var(--line);
+  cursor: pointer;
+}
+
+.settingsButton:hover {
+  background: #332c4e;
+}
+
+.settingsIcon {
+  flex: none;
+  width: calc(18px * var(--s));
+  height: calc(18px * var(--s));
+}
+
+.settingsValue {
+  margin-inline-start: auto;
+  font-size: calc(14px * var(--s));
+  letter-spacing: 1px;
+  color: var(--line);
+}
+
+/* Reaches into the screen's side gutters and clips there, so the peeking
+   cards run to the screen's edge and the page never scrolls sideways. */
+.carousel {
+  align-self: stretch;
+  margin-inline: calc(-1 * var(--frame-pad-x) * var(--s));
+  overflow-x: clip;
   /* Vertical scroll and pinch-zoom stay with the browser; horizontal
      movement comes to the page as a swipe (useSwipe). */
   touch-action: pan-y pinch-zoom;
 }
 
-.card {
-  /* Lit preview colours. */
-  --pv-bg: #efe6f2;
-  --pv-frame: #efe6f2;
-  --pv-ink: var(--ink);
-  --pv-panel: var(--board);
-  --pv-accent: var(--player);
-  --pv-good: #1e9c8a;
-  --pv-track: var(--ink);
-  --pv-fuse: var(--accent);
-  --pv-chip-on: var(--player);
-
-  flex: 1 1 0;
-  min-width: 0;
-  box-sizing: border-box;
+/* Every card in a row, the active one (--index, set inline) in the middle:
+   nothing peeks past the first or last. The row follows a swiping finger
+   (useSwipe sets --swipe-dx) and steps to the next card. */
+.track {
   display: flex;
-  justify-content: center;
-  overflow: hidden;
-  transition: flex-grow 180ms steps(4, end);
+  gap: var(--gap);
+  padding-inline-start: calc(50% - var(--card-w) / 2);
+  /* Room for the active card's shadow. */
+  padding-block-end: calc(8px * var(--s));
+  transform: translateX(calc(var(--index) * (var(--card-w) + var(--gap)) * -1 + var(--swipe-dx, 0px)));
+  transition: transform 240ms steps(6, end);
 }
 
-/* Fixed at the card's settled width: while the frame grows or shrinks around
-   it, the contents stay put (clipped, centred) instead of reflowing. */
-.cardBody {
+.carousel[data-swiping] .track {
+  transition: none;
+}
+
+.card {
   flex: none;
-  box-sizing: border-box;
-  width: calc(var(--width-off) - 8px);
-  padding: calc(22px * var(--s));
+  width: var(--card-w);
+  min-width: 0;
+  padding: calc(18px * var(--s));
   display: flex;
   flex-direction: column;
-  gap: calc(18px * var(--s));
-}
-
-.cardOn .cardBody {
-  width: calc(var(--width-on) - 8px);
-}
-
-.cardOn {
-  flex-grow: var(--grow-on);
+  gap: calc(14px * var(--s));
   border-color: var(--accent);
-  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--accent);
+  box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) 0 var(--accent);
 }
 
-/* A pack with content for one minigame: its card keeps the width it would
-   have beside another (--cards is at least 2), centred. */
-@media (min-width: 641px) {
-  .cardsOne {
-    justify-content: center;
-  }
-
-  .cardsOne .card {
-    flex: 0 0 var(--width-on);
-  }
-}
-
-/* Lights off: the preview stays, drawn in dim outline colours. */
-.cardOff {
-  --pv-bg: transparent;
-  --pv-frame: #4e4670;
-  --pv-ink: #8a7fa6;
-  --pv-panel: transparent;
-  --pv-accent: #6b5f7d;
-  --pv-good: #8a7fa6;
-  --pv-track: #6b5f7d;
-  --pv-fuse: #6b5f7d;
-  --pv-chip-on: #4e4670;
-
-  color: var(--board);
+/* A neighbouring minigame, dark, its name written down the edge that peeks out. */
+.peek {
+  flex: none;
+  width: var(--card-w);
+  margin-block-end: calc(8px * var(--s));
+  padding: 0 calc(10px * var(--s));
+  display: flex;
+  align-items: center;
   background: #332c4e;
+  border: 4px solid #4e4670;
+  cursor: pointer;
+}
+
+.peek:hover {
   border-color: #6b5f7d;
 }
 
-.previewButton {
-  flex: 1;
-  /* A floor that keeps the prompt readable; below it the page scrolls. */
-  min-height: 200px;
-  padding: calc(16px * var(--s));
+.peekNext {
+  justify-content: flex-start;
+}
+
+.peekPrev {
+  justify-content: flex-end;
+}
+
+.peekName {
+  writing-mode: vertical-rl;
+  font-size: calc(20px * var(--s));
+  font-weight: 700;
+  letter-spacing: calc(4px * var(--s));
+  color: #8a7fa6;
+}
+
+.previewBox {
+  flex: none;
+  height: calc(170px * var(--s));
+  padding: calc(12px * var(--s));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--pv-ink);
-  background: var(--pv-bg);
-  border: 4px solid var(--pv-frame);
-  /* Previews size to the box, so the details under them never push them out. */
+  color: var(--ink);
+  background: var(--strip);
+  /* Previews size to the box, so the card's text never pushes them out. */
   container-type: size;
 }
 
-/* ---------- Preview pieces (used by minigame modules) ---------- */
-
-.preview {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: min(calc(20px * var(--s)), 6cqh);
-}
-
-.pvPrompt {
-  max-width: 100%;
-  font-family: var(--font-words);
-  font-size: calc(64px * var(--s));
-  line-height: 1.1;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.pvSentence {
-  font-size: calc(44px * var(--s));
-}
-
-.cardOn .pvPrompt {
-  font-size: min(calc(96px * var(--s)), 38cqh);
-}
-
-.cardOn .pvSentence {
-  font-size: min(calc(76px * var(--s)), 28cqh);
-}
-
-.pvInput {
-  display: flex;
-  box-sizing: border-box;
-  width: 72%;
-  padding: calc(8px * var(--s)) calc(14px * var(--s));
-  align-items: center;
-  font-family: var(--font-words);
+.cardName {
+  margin: 0;
   font-size: calc(26px * var(--s));
-  background: var(--pv-panel);
-  border: 4px solid var(--pv-accent);
+  font-weight: 700;
+  letter-spacing: calc(4px * var(--s));
+  white-space: nowrap;
 }
 
-.cardOn .pvInput {
-  font-size: min(calc(34px * var(--s)), 14cqh);
-}
-
-.pvCaret {
-  width: 4px;
-  height: 1em;
-  margin-inline-start: 4px;
-  background: var(--pv-ink);
-}
-
-.pvFuse {
-  box-sizing: border-box;
-  width: 72%;
-  height: calc(14px * var(--s));
-  padding: 3px;
-  display: grid;
-  grid-template-columns: repeat(14, 1fr);
-  gap: 3px;
-  background: var(--pv-track);
-}
-
-.pvFuseOn {
-  background: var(--pv-fuse);
-}
-
-.pvBlank {
-  display: inline-block;
-  min-width: 1.3em;
-  margin-inline: 0.06em;
-  color: var(--pv-good);
-  border-block-end: 6px solid var(--pv-good);
-}
-
-.pvChips {
-  width: 82%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(10px * var(--s));
-}
-
-.pvChip {
-  padding-block: calc(8px * var(--s));
-  text-align: center;
+.description {
+  margin: 0;
   font-family: var(--font-words);
-  font-size: calc(20px * var(--s));
-  background: var(--pv-panel);
-  border: 4px solid var(--pv-track);
+  font-size: calc(16px * var(--s));
+  line-height: 1.45;
+  color: #4a4060;
 }
 
-.cardOn .pvChip {
-  font-size: calc(26px * var(--s));
+.play {
+  flex: none;
+  height: calc(58px * var(--s));
+  font-size: calc(22px * var(--s));
+  letter-spacing: calc(4px * var(--s));
 }
 
-.pvChipOn {
-  background: var(--pv-chip-on);
+/* Dots, with < and > beside them only for a mouse (below). */
+.carouselBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
-/* ---------- Active card details ---------- */
+.dots {
+  display: flex;
+  gap: 10px;
+}
 
-.info {
+.dot {
+  width: 12px;
+  height: 12px;
+  background: #6b5f7d;
+}
+
+.dotOn {
+  background: var(--accent);
+}
+
+/* Touch screens swipe, so the < and > buttons take no room; they stay for
+   screen readers, whose own gestures take over a swipe. */
+.navButton {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navButton {
+    position: static;
+    width: 44px;
+    height: 44px;
+    overflow: visible;
+    clip-path: none;
+    font-size: 20px;
+    font-weight: 400;
+  }
+}
+
+.credits {
+  margin-block-start: auto;
+}
+
+.creditsLink {
+  padding: 4px;
+  font-family: var(--font-words);
+  font-size: calc(13px * var(--s));
+  color: var(--line);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Phone: a narrower card with no preview. */
+@media (width < 600px) {
+  .single {
+    --card-w: 280px;
+    gap: 16px;
+  }
+
+  .carousel {
+    margin-inline: -16px;
+  }
+
+  .previewBox {
+    display: none;
+  }
+}
+
+/* ---------- Desktop: the side column and one card ---------- */
+
+@media (width >= 1200px) {
+  .single {
+    display: grid;
+    grid-template-columns: calc(330px * var(--s)) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      "side card"
+      "credits card";
+    column-gap: calc(28px * var(--s));
+    row-gap: calc(12px * var(--s));
+    align-items: stretch;
+    /* Room for the card's shadow. */
+    padding: 0 calc(10px * var(--s)) calc(10px * var(--s)) 0;
+  }
+
+  .side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: calc(12px * var(--s));
+  }
+
+  .settingsButton,
+  .carouselBar,
+  .peek {
+    display: none;
+  }
+
+  .carousel {
+    grid-area: card;
+    margin: 0;
+    overflow: visible;
+    display: flex;
+  }
+
+  .track {
+    flex: 1;
+    padding: 0;
+    transform: none;
+    transition: none;
+  }
+
+  .card {
+    flex: 1;
+    width: auto;
+    padding: calc(24px * var(--s));
+    box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--accent);
+  }
+
+  .previewBox {
+    flex: 1;
+    height: auto;
+    min-height: calc(140px * var(--s));
+  }
+
+  .cardName {
+    font-size: calc(28px * var(--s));
+  }
+
+  .description {
+    font-size: calc(17px * var(--s));
+  }
+
+  .play {
+    align-self: flex-end;
+    height: calc(56px * var(--s));
+    padding: 0 calc(40px * var(--s));
+  }
+
+  .credits {
+    grid-area: credits;
+    justify-self: start;
+    margin: 0;
+  }
+}
+
+.minigameList {
   display: flex;
   flex-direction: column;
   gap: calc(12px * var(--s));
 }
 
-.infoHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.infoName {
-  margin: 0;
-  font-size: calc(34px * var(--s));
+.minigameButton {
+  padding: calc(12px * var(--s)) calc(16px * var(--s));
+  text-align: start;
+  font-size: calc(20px * var(--s));
   font-weight: 700;
   letter-spacing: calc(3px * var(--s));
-}
-
-.best {
   white-space: nowrap;
-  font-size: calc(14px * var(--s));
-  letter-spacing: 1px;
-  color: #6b5f7d;
+  color: var(--board);
+  background: transparent;
+  border: 4px solid #6b5f7d;
+  cursor: pointer;
 }
 
-.help {
-  width: var(--control-size);
-  height: var(--control-size);
-  font-size: calc(15px * var(--s));
+.minigameButton:hover {
+  border-color: var(--line);
 }
 
-.description {
-  font-family: var(--font-words);
-  margin: 0;
-  font-size: calc(17px * var(--s));
-  line-height: 1.4;
-  color: #4a4060;
+.minigameButton[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--ink);
+  box-shadow: calc(6px * var(--s)) calc(6px * var(--s)) 0 #000;
 }
 
-.langRow {
-  --control-size: calc(30px * var(--s));
+/* ---------- Settings: difficulty, direction, how-to ---------- */
+
+/* Colours per place: light on the dark side column, dark in the dialog. */
+.settings {
+  --set-fg: var(--ink);
+  --set-sub: #4a4060;
+  --set-line: var(--ink);
+  --switch-track: var(--line);
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: calc(16px * var(--s));
 }
 
-/* Difficulty: three joined buttons, the chosen one lit in its colour. */
+.settingsSide {
+  --set-fg: var(--board);
+  --set-sub: var(--line);
+  --set-line: var(--line);
+  --switch-track: #4e4670;
+  gap: calc(12px * var(--s));
+}
+
+.difficulty {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--s));
+}
+
+.difficultyLabel {
+  margin-block-start: calc(4px * var(--s));
+  font-size: calc(14px * var(--s));
+  letter-spacing: calc(3px * var(--s));
+  color: var(--line);
+}
+
+.settingsSide .difficultySwitch {
+  box-shadow: 4px 4px 0 #000;
+}
+
+/* Three joined buttons, the chosen one lit in its colour. */
 .difficultyOption {
-  gap: calc(10px * var(--s));
-  font-size: calc(17px * var(--s));
+  min-width: 0;
+  min-height: calc(44px * var(--s));
+  gap: calc(8px * var(--s));
+  font-size: calc(15px * var(--s));
+  letter-spacing: 1px;
 }
 
 .difficulty_easy[data-state="on"] {
@@ -296,14 +415,14 @@
 
 /* Signal bars: one lit per tier the difficulty draws. */
 .difficultyBars {
-  height: calc(15px * var(--s));
+  height: calc(12px * var(--s));
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
 }
 
 .difficultyBar {
-  width: calc(5px * var(--s));
+  width: calc(4px * var(--s));
   background: var(--line);
 }
 
@@ -323,144 +442,173 @@
   background: var(--ink);
 }
 
-.difficultyBlurb {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(15px * var(--s));
-  line-height: 1.4;
-  color: #4a4060;
-}
-
-/* One button that swaps the answer direction; same height as the help button. */
-.dirToggle {
-  min-height: 0;
-  height: var(--control-size);
-  padding: 0 calc(10px * var(--s));
+/* A small switch: the direction rounds are asked in, then a track and knob;
+   on (reversed) moves the knob across and lights the track. */
+.directionSwitch {
+  align-self: flex-start;
+  min-height: calc(40px * var(--s));
+  padding: 0 calc(10px * var(--s)) 0 calc(12px * var(--s));
   display: flex;
   align-items: center;
-  gap: calc(7px * var(--s));
+  gap: calc(12px * var(--s));
   font-family: var(--font-words);
-  font-size: calc(14px * var(--s));
-  letter-spacing: normal;
-  border-width: 3px;
-}
-
-.play {
-  height: calc(40px * var(--s) + 8px);
-  margin-inline-start: auto;
-  padding: 0 calc(14px * var(--s));
-  font-size: calc(20px * var(--s));
-}
-
-.navHint {
-  margin: 0;
   font-size: calc(15px * var(--s));
-  letter-spacing: 1px;
-  color: var(--line);
+  color: var(--set-fg);
+  background: transparent;
+  border: 3px solid var(--set-line);
+  cursor: pointer;
 }
 
-/* ---------- Phone carousel controls ---------- */
-
-.carouselBar {
-  display: none;
-}
-
-.navButton {
-  width: 44px;
-  height: 44px;
-  font-size: 20px;
-  font-weight: 400;
-}
-
-.dots {
-  flex: 1;
+.directionLabel {
   display: flex;
-  justify-content: center;
-  gap: 8px;
+  align-items: center;
+  gap: calc(6px * var(--s));
 }
 
-.dot {
-  width: 12px;
-  height: 12px;
-  background: #6b5f7d;
+.switchTrack {
+  flex: none;
+  width: calc(32px * var(--s));
+  height: calc(18px * var(--s));
+  padding: 2px;
+  display: flex;
+  background: var(--switch-track);
+  border: 2px solid var(--set-line);
 }
 
-.dotOn {
-  background: var(--accent);
+.switchKnob {
+  width: calc(10px * var(--s));
+  background: var(--set-fg);
 }
 
-/* ---------- How-to panel ---------- */
+.directionSwitch[aria-checked="true"] .switchTrack {
+  justify-content: flex-end;
+  background: var(--player);
+}
+
+.howTo {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--s));
+}
+
+.settingsDialog .howTo {
+  padding: calc(14px * var(--s));
+  background: var(--strip);
+}
+
+.howToTitle {
+  margin: 0;
+  font-size: calc(14px * var(--s));
+  font-weight: 700;
+  letter-spacing: calc(3px * var(--s));
+  color: var(--set-sub);
+}
+
+/* ---------- How-to steps (built by minigame modules) ---------- */
 
 .steps {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(18px * var(--s));
-}
-
-.step {
-  --heart-empty: var(--line);
-  padding: calc(18px * var(--s)) 12px;
   display: flex;
   flex-direction: column;
+  gap: calc(10px * var(--s));
+}
+
+/* A number, a small picture and its line, in a row. */
+.step {
+  --heart-empty: var(--line);
+  display: flex;
   align-items: center;
-  gap: 12px;
-  background: #efe6f2;
-  border: 4px solid var(--line);
+  gap: calc(10px * var(--s));
 }
 
 .stepNumber {
-  font-size: 14px;
-  letter-spacing: 2px;
-  color: #6b5f7d;
-}
-
-.stepVisual {
-  min-height: calc(70px * var(--s));
+  flex: none;
+  width: calc(26px * var(--s));
+  height: calc(26px * var(--s));
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  font-size: calc(14px * var(--s));
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--accent);
+  border: 3px solid var(--ink);
+}
+
+.stepVisual {
+  flex: none;
+  width: calc(84px * var(--s));
+  height: calc(40px * var(--s));
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4px * var(--s));
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--board);
+  border: 3px solid var(--line);
+}
+
+.settingsSide .stepVisual {
+  width: calc(76px * var(--s));
+}
+
+.stepText {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  line-height: 1.35;
+  color: var(--set-fg);
+}
+
+.settingsSide .stepText {
+  font-size: calc(14px * var(--s));
 }
 
 .stepPrompt {
+  max-width: 100%;
   font-family: var(--font-words);
-  font-size: calc(46px * var(--s));
+  font-size: calc(17px * var(--s));
   line-height: 1.1;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .stepSentence {
-  font-size: calc(30px * var(--s));
+  font-size: calc(11px * var(--s));
 }
 
 .stepInput {
-  padding: 4px 14px;
+  padding: 0 calc(5px * var(--s));
   font-family: var(--font-words);
-  font-size: calc(28px * var(--s));
+  font-size: calc(13px * var(--s));
+  line-height: 1.3;
+  white-space: nowrap;
   background: var(--board);
-  border: 4px solid var(--player);
+  border: 2px solid var(--player);
 }
 
 .stepKey {
-  padding: 4px 8px;
-  font-size: 14px;
+  padding: 1px 2px;
+  font-size: calc(8px * var(--s));
   background: var(--accent);
-  border: 3px solid var(--ink);
+  border: 2px solid var(--ink);
 }
 
 .stepChip {
-  min-width: 2em;
-  padding: 4px 10px;
-  text-align: center;
+  min-width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-words);
-  font-size: calc(22px * var(--s));
+  font-size: calc(12px * var(--s));
+  white-space: nowrap;
   background: var(--board);
-  border: 3px solid var(--ink);
+  border: 2px solid var(--ink);
 }
 
 .stepChipOn {
@@ -470,232 +618,194 @@
 .stepProgress {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  width: calc(150px * var(--s));
-  height: calc(14px * var(--s));
+  gap: 3px;
+  width: calc(56px * var(--s));
+  height: calc(8px * var(--s));
 }
 
 .stepProgress > span {
-  background: var(--line);
+  background: var(--track);
+  outline: 2px solid var(--line);
 }
 
 .stepProgress > .stepProgressOn {
   background: var(--accent);
+  outline: 0;
 }
 
 .stepBlank {
   display: inline-block;
   min-width: 1.3em;
-  border-block-end: 5px solid var(--ink);
-}
-
-.stepText {
-  font-family: var(--font-words);
-  margin: 0;
-  font-size: calc(16px * var(--s));
-  line-height: 1.4;
-  text-align: center;
+  border-block-end: 2px solid var(--player-ink);
 }
 
 .rules {
-  font-family: var(--font-words);
   margin: 0;
-  padding-inline-start: 20px;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: calc(16px * var(--s));
+  gap: calc(6px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
   line-height: 1.4;
+  color: var(--set-fg);
+}
+
+.settingsSide .rules {
+  font-size: calc(13px * var(--s));
+}
+
+.rules li {
+  display: flex;
+  gap: calc(8px * var(--s));
+}
+
+/* A small square bullet. */
+.rules li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-block-start: 0.5em;
+  background: var(--set-sub);
+}
+
+/* ---------- Dialogs: settings and credits ---------- */
+
+.settingsDialogFrame,
+.creditsDialog {
+  width: min(calc(520px * var(--s)), calc(100% - 32px));
+  padding: calc(20px * var(--s));
+  gap: calc(16px * var(--s));
+  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 #000;
+}
+
+.settingsDialogFrame h2,
+.creditsDialog h2 {
+  font-size: calc(22px * var(--s));
+  letter-spacing: calc(4px * var(--s));
+}
+
+.creditsLead {
+  margin: 0;
+  font-size: calc(14px * var(--s));
+  letter-spacing: 1px;
   color: #4a4060;
 }
 
-.dialogPlay {
-  padding: calc(12px * var(--s));
-  font-size: calc(24px * var(--s));
-  letter-spacing: 3px;
-}
-
-.credits {
-  font-family: var(--font-words);
+.creditsList {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
+  line-height: 1.45;
+  color: #4a4060;
+}
+
+.creditsList a {
+  color: var(--ink);
+}
+
+/* ---------- Minigame previews (built by minigame modules) ---------- */
+
+.preview {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(calc(20px * var(--s)), 6cqh);
+}
+
+.pvPrompt {
+  max-width: 100%;
+  font-family: var(--font-words);
+  font-size: min(calc(96px * var(--s)), 38cqh);
+  line-height: 1.1;
   text-align: center;
-  color: #8a7fa6;
+  overflow-wrap: anywhere;
 }
 
-.credits a {
-  color: inherit;
+.pvSentence {
+  font-size: min(calc(76px * var(--s)), 28cqh);
 }
 
-/* ---------- Phone: one full-width card, always active ---------- */
-
-@media (max-width: 640px) {
-  /* Reaches into the screen's 16px gutters and clips there, so a card
-     sliding in comes from the screen's edge, its shadow isn't cut, and the
-     page never scrolls sideways. */
-  .cardsArea {
-    gap: 16px;
-    margin-inline: -16px;
-    padding-inline: 16px;
-    overflow-x: clip;
-  }
-
-  .cards {
-    position: relative;
-    min-height: 0;
-    max-height: none;
-  }
-
-  .card .cardBody {
-    width: 100%;
-    padding: 16px;
-    gap: 14px;
-  }
-
-  .cardOff {
-    display: none;
-  }
-
-  /* The active card follows a swiping finger (useSwipe sets --swipe-dx)
-     and springs back when the drag isn't a swipe. */
-  .cardOn {
-    flex: 1 1 auto;
-    box-shadow: 6px 6px 0 var(--accent);
-    transform: translateX(var(--swipe-dx, 0px));
-    transition: transform 120ms steps(3, end);
-  }
-
-  .cards[data-swiping] .cardOn {
-    transition: none;
-  }
-
-  /* A card change slides both cards together, 16px apart, from where the
-     finger let go (--from-dx): the new card in from the side the finger
-     moved away from, the old one out the other side, on top of the same
-     spot. They share timing, so the gap between them never opens. */
-  .cardLeaving {
-    position: absolute;
-    inset: 0;
-  }
-
-  .slideNext {
-    animation: slideFromRight 240ms steps(8, start);
-  }
-
-  .slidePrev {
-    animation: slideFromLeft 240ms steps(8, start);
-  }
-
-  .slideOutLeft {
-    animation: slideOutLeft 240ms steps(8, start) forwards;
-  }
-
-  .slideOutRight {
-    animation: slideOutRight 240ms steps(8, start) forwards;
-  }
-
-  .previewButton {
-    min-height: 160px;
-  }
-
-  .cardOn .pvPrompt {
-    font-size: min(64px, 38cqh);
-  }
-
-  .cardOn .pvSentence {
-    font-size: min(42px, 28cqh);
-  }
-
-  .navHint {
-    display: none;
-  }
-
-  .infoName {
-    font-size: 24px;
-    letter-spacing: 2px;
-  }
-
-  .carouselBar {
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .langRow {
-    --control-size: 36px;
-  }
-
-  .difficultyOption {
-    min-width: 0;
-    gap: 6px;
-    font-size: 15px;
-    letter-spacing: 1px;
-  }
-
-  .play {
-    flex: 1 0 100%;
-    height: 52px;
-    margin-inline-start: 0;
-    font-size: 22px;
-  }
-
-  .steps {
-    grid-template-columns: 1fr;
-  }
+.pvInput {
+  display: flex;
+  box-sizing: border-box;
+  width: 72%;
+  padding: calc(8px * var(--s)) calc(14px * var(--s));
+  align-items: center;
+  font-family: var(--font-words);
+  font-size: min(calc(34px * var(--s)), 14cqh);
+  background: var(--board);
+  border: 4px solid var(--player);
 }
 
-/* Touch screens swipe between cards, so the < and > buttons take no room
-   and only the dots show. They stay for screen readers, whose own gestures
-   take over a swipe. A tablet already shows every card side by side. */
-@media (max-width: 640px) and (pointer: coarse) {
-  .navButton {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.pvCaret {
+  width: 4px;
+  height: 1em;
+  margin-inline-start: 4px;
+  background: var(--ink);
 }
 
-@keyframes slideFromRight {
-  from {
-    transform: translateX(calc(var(--from-dx) + 100% + 16px));
-  }
+.pvFuse {
+  box-sizing: border-box;
+  width: 72%;
+  height: calc(14px * var(--s));
+  padding: 3px;
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 3px;
+  background: var(--ink);
 }
 
-@keyframes slideFromLeft {
-  from {
-    transform: translateX(calc(var(--from-dx) - 100% - 16px));
-  }
+.pvFuseOn {
+  background: var(--accent);
 }
 
-@keyframes slideOutLeft {
-  from {
-    transform: translateX(var(--from-dx));
-  }
-  to {
-    transform: translateX(calc(-100% - 16px));
-  }
+.pvBlank {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-inline: 0.06em;
+  color: var(--player-ink);
+  border-block-end: 6px solid var(--player-ink);
 }
 
-@keyframes slideOutRight {
-  from {
-    transform: translateX(var(--from-dx));
-  }
-  to {
-    transform: translateX(calc(100% + 16px));
-  }
+.pvChips {
+  width: 82%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(10px * var(--s));
+}
+
+.pvChip {
+  padding-block: calc(8px * var(--s));
+  text-align: center;
+  font-family: var(--font-words);
+  font-size: min(calc(26px * var(--s)), 12cqh);
+  background: var(--board);
+  border: 4px solid var(--ink);
+}
+
+.pvChipOn {
+  background: var(--player);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Cards swap instantly: no finger-following, no slide. */
-  .card,
-  .cardOn {
-    transform: none;
+  /* Cards swap instantly: the row doesn't slide... */
+  .track {
     transition: none;
-    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (width < 1200px) {
+  /* ...nor follow the finger. */
+  .track {
+    transform: translateX(calc(var(--index) * (var(--card-w) + var(--gap)) * -1));
   }
 }

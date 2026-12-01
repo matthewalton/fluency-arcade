@@ -1,5 +1,5 @@
 /**
- * Unit tests for the swipe rules on the minigame cards and the shared wrap-around.
+ * Unit tests for the swipe rules on the minigame cards and the shared step that stops at the ends.
  *
  *   pnpm test
  */
@@ -12,8 +12,8 @@ import {
   FLICK_MIN_SPEED,
   HORIZONTAL_RATIO,
   SWIPE_MIN_DISTANCE,
+  stepIndex,
   swipeStep,
-  wrapIndex,
 } from "./swipe.ts";
 
 /** Long enough that speed never makes a swipe count. */
@@ -74,19 +74,19 @@ describe("clearOfEdges", () => {
   });
 });
 
-describe("wrapIndex", () => {
-  it("steps forward and wraps from the last item to the first", () => {
-    assert.equal(wrapIndex(0, 1, 3), 1);
-    assert.equal(wrapIndex(2, 1, 3), 0);
+describe("stepIndex", () => {
+  it("steps forward and stops at the last item", () => {
+    assert.equal(stepIndex(0, 1, 3), 1);
+    assert.equal(stepIndex(2, 1, 3), 2);
   });
 
-  it("steps backward and wraps from the first item to the last", () => {
-    assert.equal(wrapIndex(1, -1, 3), 0);
-    assert.equal(wrapIndex(0, -1, 3), 2);
+  it("steps backward and stops at the first item", () => {
+    assert.equal(stepIndex(1, -1, 3), 0);
+    assert.equal(stepIndex(0, -1, 3), 0);
   });
 
   it("stays put with one item", () => {
-    assert.equal(wrapIndex(0, 1, 1), 0);
-    assert.equal(wrapIndex(0, -1, 1), 0);
+    assert.equal(stepIndex(0, 1, 1), 0);
+    assert.equal(stepIndex(0, -1, 1), 0);
   });
 });

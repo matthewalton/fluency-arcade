@@ -13,7 +13,6 @@ import { useAccount, type Account } from "@/lib/useAccount";
 import { useChosenPack } from "@/lib/packChoice";
 import { takePracticeWay } from "@/lib/practiceLink";
 import { useSoloSettings, type SoloSettings } from "@/lib/soloSettings";
-import { useBestScores } from "@/lib/useBestScores";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import type { LanguagePack } from "@/packs/types";
@@ -34,8 +33,6 @@ export interface SoloMenuProps {
   pack: LanguagePack;
   /** The minigames the pack has content for. */
   minigames: Minigame[];
-  /** Null for a guest: no best scores are shown. */
-  best: Record<string, number> | null;
   account: Account;
   settings: SoloSettings;
   /** The minigame played last this visit, so its card is the active one. */
@@ -67,10 +64,6 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
   const openSignIn = () => setSignInOpen(true);
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const viewportHeight = useViewportHeight();
-  const best = useBestScores(
-    pack.meta.id,
-    minigames.map((m) => m.id),
-  );
 
   // The page is kept (hidden) between visits. Coming back by a link (not
   // back or forward) never shows a practice duel from an earlier visit.
@@ -107,12 +100,12 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
 
   return (
     <PortalRoot
-      className={view.name === "menu" ? `${styles.page} ${n.menuScale}` : styles.page}
+      className={view.name === "menu" ? `${styles.page} ${n.singleScale}` : styles.page}
       style={{ ...packVars(pack), ...(view.name === "duel" ? viewportHeightVar(viewportHeight) : {}) }}
     >
       <PackFonts pack={pack} />
       {view.name === "menu" ? (
-        menu({ pack, minigames, best, account, settings, lastId: minigameId, play, openSignIn })
+        menu({ pack, minigames, account, settings, lastId: minigameId, play, openSignIn })
       ) : (
         <Duel
           key={view.run}
