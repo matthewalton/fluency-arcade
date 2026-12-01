@@ -104,6 +104,12 @@ export const DIFFICULTIES = ["easy", "normal", "hard"] as const;
 export const DEFAULT_DIFFICULTY = "normal";
 export const MAX_TIER = { easy: 1, normal: 2, hard: 3 } as const;
 
+/** Matching pairs boards. */
+export const MATCH = {
+  /** Pairs on a full board: 12 tiles. */
+  pairsPerBoard: 6,
+} as const;
+
 /** Missed items an account needs before it can start a practice duel. */
 export const PRACTICE_MIN_MISSED = 5;
 

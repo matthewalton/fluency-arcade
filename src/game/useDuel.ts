@@ -119,6 +119,8 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const advance = useCallback(() => {
     setFuseLit(FUSE_SEGMENTS);
     drawRef.current ??= startDraw();
+    const last = stateRef.current.rounds.at(-1);
+    if (last) drawRef.current.settle?.(last.round, last.reason);
     dispatch({ type: "next", round: drawRef.current.next(), at: performance.now() });
   }, [startDraw]);
 
@@ -177,18 +179,20 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const start = useCallback(() => dispatch({ type: "countdown" }), []);
 
   const submit = useCallback(
-    (answer: string) => {
-      const round = roundRef.current;
+    (answer: string, itemId?: string) => {
+      // A minigame that lets the player choose the item judges the pair they made.
+      const round = itemId && minigame.pickRound ? minigame.pickRound(roundRef.current, itemId) : roundRef.current;
       const correct = isAcceptedAnswer(answer, round.accepted, pack.matching, round.answerLang.code);
       dispatch({
         type: "resolve",
+        round,
         loser: correct ? "rival" : "you",
         reason: correct ? "correct" : "wrong",
         given: answer,
         at: performance.now(),
       });
     },
-    [pack.matching],
+    [pack.matching, minigame],
   );
 
   return { state, fuseLit, start, submit };

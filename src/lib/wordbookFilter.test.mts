@@ -7,11 +7,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { filterEntries, isFiltering, NO_FILTERS, type ItemFacts } from "./wordbookFilter.ts";
 
-const entry = (itemId: string, ...kinds: ("toTarget" | "toBase" | "gap")[]) => ({
+const entry = (itemId: string, ...kinds: ("toTarget" | "toBase" | "gap" | "matchToBase")[]) => ({
   itemId,
   kinds: kinds.map((kind) => ({ kind })),
 });
-const entries = [entry("cafe", "toBase"), entry("gato", "toTarget", "gap"), entry("casa", "toTarget"), entry("gone")];
+const entries = [entry("cafe", "toBase"), entry("gato", "toTarget", "gap"), entry("casa", "toTarget", "matchToBase"), entry("gone")];
 const facts: Record<string, ItemFacts> = {
   cafe: { tier: 1, words: ["café", "coffee"] },
   gato: { tier: 2, words: ["gato", "cat"] },
@@ -33,6 +33,7 @@ describe("filterEntries", () => {
   it("filters by the game an item has history in", () => {
     assert.deepEqual(ids({ ...NO_FILTERS, game: "word-strike" }), ["cafe", "gato", "casa"]);
     assert.deepEqual(ids({ ...NO_FILTERS, game: "gap" }), ["gato"]);
+    assert.deepEqual(ids({ ...NO_FILTERS, game: "match" }), ["casa"]);
   });
 
   it("filters by tier, and combines with the rest", () => {

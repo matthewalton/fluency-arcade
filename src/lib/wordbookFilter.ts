@@ -1,10 +1,13 @@
+import { wayOf } from "../game/minigames/ids.ts";
 import type { PromptKind } from "../game/types.ts";
 
-/** A Wordbook tab's game filter: every game, Word Strike (either direction) or Gap Guard. */
-export type GameFilter = "all" | "word-strike" | "gap";
+/** A Wordbook tab's game filter: every game, or one minigame (Word Strike covers both directions). */
+export type GameFilter = "all" | "word-strike" | "gap" | "match";
 
-/** Whether a prompt kind belongs to the game; Word Strike covers both directions. */
-const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => (game === "gap" ? kind === "gap" : kind !== "gap");
+/** Whether a prompt kind belongs to the game. */
+const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => wayOf(kind).minigame === GAME_MINIGAME[game];
+
+export const GAME_MINIGAME = { "word-strike": "word-strike", gap: "gap-guard", match: "matching-pairs" } as const;
 
 /** The Wordbook's search box and Game and Difficulty filters; each tab starts with none set. */
 export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number };

@@ -1120,3 +1120,90 @@
     opacity: 0;
   }
 }
+
+/* ---------- Matching pairs ---------- */
+
+/* 4 by 3 from tablet up, 3 by 4 on a phone (design round 26, option B). */
+.matchGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(10px * var(--s));
+}
+
+.matchTile,
+.matchGap {
+  min-height: calc(64px * var(--s));
+}
+
+.matchTile {
+  padding: calc(8px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(22px * var(--s));
+  overflow-wrap: anywhere;
+  border: 4px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Words are dark tiles, meanings light. */
+.matchWord {
+  color: #fff;
+  background: var(--ink);
+}
+
+.matchMeaning {
+  color: var(--ink);
+  background: #fff;
+}
+
+.matchWord:hover:not(:disabled) {
+  background: #4a4170;
+}
+
+.matchMeaning:hover:not(:disabled) {
+  background: var(--board);
+}
+
+.matchSelected {
+  outline: 4px solid var(--accent);
+  outline-offset: 2px;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.matchRight {
+  color: var(--ink);
+  background: var(--player);
+}
+
+.matchWrong {
+  color: var(--ink);
+  background: var(--rival);
+}
+
+.matchReveal {
+  color: var(--ink);
+  background: var(--accent);
+}
+
+/* A pair that has left the board keeps its place, so the others don't move. */
+.matchGap {
+  border: 4px dashed var(--line);
+}
+
+@media (width < 600px) {
+  .matchGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .matchTile {
+    padding: 6px;
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matchSelected {
+    transform: none;
+  }
+}

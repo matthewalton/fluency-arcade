@@ -7,7 +7,7 @@ import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
 import { pageWindow } from "@/lib/paging";
-import { filterEntries, isFiltering, NO_FILTERS, type GameFilter, type ItemFacts, type WordbookFilters } from "@/lib/wordbookFilter";
+import { filterEntries, GAME_MINIGAME, isFiltering, NO_FILTERS, type GameFilter, type ItemFacts, type WordbookFilters } from "@/lib/wordbookFilter";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
@@ -39,7 +39,7 @@ const ORDERS = ["newest", "most"] as const satisfies readonly WordbookOrder[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
-const GAMES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
+const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
 
 /** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
 export function WordbookScreen() {
@@ -385,7 +385,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
 }
 
 /** The chip text for a Game filter other than ALL. */
-const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap } as const;
+const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap, match: s.chipMatch } as const;
 
 /** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
 const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
@@ -409,7 +409,7 @@ function Filters({
     () => [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort((a, b) => a - b),
     [pack],
   );
-  const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[g === "gap" ? "gap-guard" : g].toUpperCase());
+  const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase());
   const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
   const chipList = useRef<HTMLUListElement>(null);
@@ -671,7 +671,7 @@ function Details({
   detail: WordbookDetail | "failed" | undefined;
 }) {
   const { target, base } = pack.meta;
-  const languageOf = (kind: PromptKind) => (kind === "toBase" ? base : target);
+  const languageOf = (kind: PromptKind) => (kind === "toBase" || kind === "matchToBase" ? base : target);
   const ready = detail && detail !== "failed" ? detail : null;
   const loading = detail === undefined;
   // Placeholder for a value the round log hasn't returned yet: the same height

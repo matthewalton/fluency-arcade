@@ -70,6 +70,11 @@ export function PromptBoard({
 
       {!waiting && (
         <>
+          {round.board ? (
+            // Matching pairs: the tiles are the prompt, so only the instruction shows here.
+            <p className={styles.translation}>{round.hint}</p>
+          ) : (
+          <>
           <p
             ref={promptRef}
             key={`${round.promptId}-${fxKey}`}
@@ -96,6 +101,8 @@ export function PromptBoard({
             <p className={styles.translation} style={wordBreakStyle(round.translation)}>
               <LangSpan t={round.translation} />
             </p>
+          )}
+          </>
           )}
 
           <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
