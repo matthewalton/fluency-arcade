@@ -7,7 +7,19 @@ import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
 import { pageWindow } from "@/lib/paging";
-import { filterEntries, GAME_MINIGAME, isFiltering, NO_FILTERS, type GameFilter, type ItemFacts, type WordbookFilters } from "@/lib/wordbookFilter";
+import {
+  filterEntries,
+  GAME_MINIGAME,
+  isFiltering,
+  ORDERS,
+  WHENS,
+  type GameFilter,
+  type ItemFacts,
+  type WhenFilter,
+  type WordbookFilters,
+  type WordbookOrder,
+} from "@/lib/wordbookFilter";
+import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
@@ -18,7 +30,6 @@ import {
   type Wordbook,
   type WordbookDetail,
   type WordbookEntry,
-  type WordbookOrder,
   type WordbookQuery,
   type WordbookTab,
 } from "@/server/wordbook";
@@ -35,10 +46,19 @@ import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
 
 const TABS = ["missed", "best"] as const satisfies readonly WordbookTab[];
-const ORDERS = ["newest", "most"] as const satisfies readonly WordbookOrder[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
+const ORDER_NAMES: Record<WordbookOrder, string> = {
+  newest: s.newest,
+  oldest: s.oldest,
+  most: s.mostMissed,
+  slowest: s.slowest,
+  tooSlow: s.tooSlowOrder,
+};
+/** The ORDER the select's value names (it only ever holds one of the options). */
+const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "newest";
+const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
 const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
 
 /** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
@@ -120,7 +140,9 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-const FIRST_PAGE: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
+/** The tiers a pack has, easiest first. */
+const tiersOf = (pack: LanguagePack): number[] =>
+  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort((a, b) => a - b);
 
 /** Which load of a tab's whole list the filtered view belongs to. */
 const listKeyOf = (tab: WordbookTab, order: WordbookOrder, attempt: number) => `${tab}:${order}:${attempt}`;
@@ -152,7 +174,10 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const packId = pack.meta.id;
   const id = useId();
   const listRef = useRef<HTMLOListElement>(null);
-  const [query, setQuery] = useState(FIRST_PAGE);
+  const tiers = useMemo(() => tiersOf(pack), [pack]);
+  // The Book opens on MISSED with what this browser remembers for it.
+  const [remembered] = useState(() => readMemory(packId, "missed", tiers));
+  const [query, setQuery] = useState<WordbookQuery>({ tab: "missed", order: remembered.order, page: 1 });
   const [attempt, setAttempt] = useState(0);
   // The last page that arrived, with the query that asked for it; a page past
   // the end comes back as the last page, so its `page` can differ.
@@ -161,7 +186,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
   const [exportFailed, setExportFailed] = useState(false);
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const [filters, setFilters] = useState(remembered.filters);
   const [filterPage, setFilterPage] = useState(1);
   // The tab's whole list, with the load it came from, while filtering.
   const [everything, setEverything] = useState<{ key: string; entries: WordbookEntry[] } | null>(null);
@@ -223,16 +248,35 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     setOpenId(null);
   };
 
+  // Each tab keeps its own search, filters and ORDER in this browser.
   const pick = (tab: WordbookTab) => {
-    ask({ ...query, tab, page: 1 });
+    const memory = readMemory(packId, tab, tiers);
+    ask({ tab, order: memory.order, page: 1 });
     setExportFailed(false);
-    refine(NO_FILTERS);
+    refine(memory.filters);
   };
 
   const refine = (next: WordbookFilters) => {
     setFilters(next);
     setFilterPage(1);
     setOpenId(null);
+  };
+
+  const remember = (next: WordbookFilters, order: WordbookOrder) => {
+    refine(next);
+    writeMemory(packId, query.tab, { filters: next, order });
+  };
+
+  const reorder = (order: WordbookOrder) => {
+    ask({ ...query, order, page: 1 });
+    writeMemory(packId, query.tab, { filters, order });
+  };
+
+  // CLEAR FILTERS forgets the tab's search, filters and ORDER, back to the plain list.
+  const clear = () => {
+    ask({ ...query, order: NO_MEMORY.order, page: 1 });
+    refine(NO_MEMORY.filters);
+    writeMemory(packId, query.tab, null);
   };
 
   const turn = (page: number) => {
@@ -290,7 +334,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   if (everythingFailed)
     contents = (
       <>
-        <Filters pack={pack} filters={filters} onChange={refine} />
+        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
         <LoadFailed onRetry={retry} />
       </>
     );
@@ -307,19 +351,16 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
           <>
             <div className={w.tools}>
               {book.missedCount > 1 && (
-                <div className={w.order}>
-                  <span className={w.orderLabel} aria-hidden="true">
-                    {s.order}
-                  </span>
-                  <ToggleGroup
-                    label={s.order}
-                    options={ORDERS}
-                    value={query.order}
-                    onValueChange={(order) => ask({ ...query, order, page: 1 })}
-                    optionClassName={() => w.orderButton}
-                    renderOption={(o) => (o === "newest" ? s.newest : s.mostMissed)}
-                  />
-                </div>
+                <label className={w.order}>
+                  <span className={w.orderLabel}>{s.order}</span>
+                  <select className={w.orderSelect} value={query.order} onChange={(e) => reorder(pickOrder(e.target.value))}>
+                    {ORDERS.map((o) => (
+                      <option key={o} value={o}>
+                        {ORDER_NAMES[o]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               <AnkiExportButton pack={pack} order={query.order} onFail={setExportFailed} />
             </div>
@@ -332,10 +373,10 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ) : (
           <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
         )}
-        <Filters pack={pack} filters={filters} onChange={refine} />
+        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
         {filtered?.length === 0 ? (
           <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
-            <Button className={w.plain} onClick={() => refine(NO_FILTERS)}>
+            <Button className={w.plain} onClick={clear}>
               {s.clearFilters}
             </Button>
           </Message>
@@ -392,23 +433,22 @@ const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], stri
 
 /**
  * The search box (named by an aria label) and a FILTER button above a tab's
- * list. The button opens a panel of labelled Game and Difficulty toggles (the
- * Difficulty toggles list the tiers the pack has) and shows how many are on;
+ * list. The button opens a panel of labelled Game, Difficulty and (MISSED
+ * only) When toggles (the Difficulty toggles list the tiers the pack has) and
+ * shows how many are on;
  * each one on also shows as a small chip under the row, with a × to remove it.
  */
 function Filters({
-  pack,
+  tiers,
+  tab,
   filters,
   onChange,
 }: {
-  pack: LanguagePack;
+  tiers: number[];
+  tab: WordbookTab;
   filters: WordbookFilters;
   onChange: (next: WordbookFilters) => void;
 }) {
-  const tiers = useMemo(
-    () => [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort((a, b) => a - b),
-    [pack],
-  );
   const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase());
   const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
@@ -428,6 +468,9 @@ function Filters({
     ...(filters.tier === "all"
       ? []
       : [{ key: "tier", text: tierName(filters.tier), clear: { ...filters, tier: "all" as const } }]),
+    ...(filters.when === "all"
+      ? []
+      : [{ key: "when", text: WHEN_NAMES[filters.when], clear: { ...filters, when: "all" as const } }]),
   ];
   return (
     <div className={w.filters}>
@@ -470,6 +513,20 @@ function Filters({
             onValueChange={(v) => onChange({ ...filters, tier: tiers.find((n) => String(n) === v) ?? "all" })}
             renderOption={(v) => (v === "all" ? s.filterAll : tierName(Number(v)))}
           />
+          {tab === "missed" && (
+            <>
+              <span className={w.filterLabel} aria-hidden="true">{s.whenFilter.toUpperCase()}</span>
+              <ToggleGroup
+                label={s.whenFilter}
+                className={w.filterToggles}
+                orientation="vertical"
+                options={WHENS}
+                value={filters.when}
+                onValueChange={(when) => onChange({ ...filters, when })}
+                renderOption={(v) => WHEN_NAMES[v]}
+              />
+            </>
+          )}
         </Popover>
       </div>
       {chips.length > 0 && (
@@ -590,6 +647,7 @@ function whenText(d: Date | null): string {
   return n === 0 ? strings.dates.today : n === 1 ? strings.dates.yesterday : fill(strings.dates.daysAgo, { n });
 }
 
+const secondsText = (ms: number | null) => (ms == null ? s.none : fill(s.seconds, { n: (ms / 1000).toFixed(1) }));
 const missesText = (n: number) => (n === 1 ? s.oneMiss : fill(s.misses, { n }));
 const percent = (right: number, total: number) => Math.round((100 * right) / Math.max(total, 1));
 
@@ -627,6 +685,14 @@ function Row({
     mainClass = w.good;
   } else if (order === "most") {
     main = missesText(entry.misses);
+    sub = fill(s.lastWhen, { when: whenText(entry.lastMissedAt) });
+    mainClass = w.bad;
+  } else if (order === "slowest") {
+    main = secondsText(entry.averageMs);
+    sub = s.averageShort;
+    mainClass = w.bad;
+  } else if (order === "tooSlow") {
+    main = fill(s.tooSlowCount, { n: entry.timeouts });
     sub = fill(s.lastWhen, { when: whenText(entry.lastMissedAt) });
     mainClass = w.bad;
   } else {
@@ -695,7 +761,7 @@ function Details({
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
-      value: ready ? (ready.averageMs == null ? s.none : fill(s.seconds, { n: (ready.averageMs / 1000).toFixed(1) })) : pending,
+      value: ready ? (secondsText(ready.averageMs)) : pending,
     },
     { label: s.firstSeen, value: dateText(entry.firstSeenAt) },
   ];

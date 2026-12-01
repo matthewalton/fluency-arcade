@@ -9,10 +9,21 @@ const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => 
 
 export const GAME_MINIGAME = { "word-strike": "word-strike", gap: "gap-guard", match: "matching-pairs" } as const;
 
-/** The Wordbook's search box and Game and Difficulty filters; each tab starts with none set. */
-export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number };
+/** The MISSED tab's When filter: every miss, or only items last missed in the past 7 or 30 days. */
+export const WHENS = ["all", "7", "30"] as const;
+export type WhenFilter = (typeof WHENS)[number];
 
-export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all" };
+/** The MISSED tab's ORDER choices; BEST has one order. */
+export const ORDERS = ["newest", "oldest", "most", "slowest", "tooSlow"] as const;
+export type WordbookOrder = (typeof ORDERS)[number];
+
+/** The search box and the Game, Difficulty and When filters; unset unless this browser remembers them for the tab. */
+export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number; when: WhenFilter };
+
+export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all", when: "all" };
+
+/** Local midnight at the start of the day `days` ago, so "7 days" is today and the six days before it. */
+export const whenSince = (days: number, now: Date): Date => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
 
 /** What a row is searched and filtered by, read from the pack. */
 export type ItemFacts = {
@@ -22,25 +33,29 @@ export type ItemFacts = {
 };
 
 /** Whether the search box or a filter is narrowing the list. */
-export const isFiltering = (f: WordbookFilters): boolean => f.text.trim() !== "" || f.game !== "all" || f.tier !== "all";
+export const isFiltering = (f: WordbookFilters): boolean => f.text.trim() !== "" || f.game !== "all" || f.tier !== "all" || f.when !== "all";
 
 /** Lower case with accents taken off, so "cafe" finds "café". */
 const fold = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 /**
- * The entries that match the search and both filters, in their order. An
- * entry stays when its item has history in the chosen game and sits in the
- * chosen difficulty (tier), and any of its words contains the search text.
+ * The entries that match the search and the filters, in their order. An
+ * entry stays when its item has history in the chosen game, sits in the
+ * chosen difficulty (tier), was last missed within the When window, and any
+ * of its words contains the search text.
  */
-export function filterEntries<E extends { itemId: string; kinds: { kind: PromptKind }[] }>(
+export function filterEntries<E extends { itemId: string; kinds: { kind: PromptKind }[]; lastMissedAt: Date | null }>(
   entries: E[],
   f: WordbookFilters,
   facts: (itemId: string) => ItemFacts | undefined,
+  now: Date = new Date(),
 ): E[] {
   const needle = fold(f.text.trim());
+  const since = f.when === "all" ? null : whenSince(Number(f.when), now);
   return entries.filter((e) => {
     const item = facts(e.itemId);
     if (!item) return false;
+    if (since && !(e.lastMissedAt && e.lastMissedAt >= since)) return false;
     if (f.tier !== "all" && item.tier !== f.tier) return false;
     const game = f.game;
     if (game !== "all" && !e.kinds.some((k) => inGame(k.kind, game))) return false;
