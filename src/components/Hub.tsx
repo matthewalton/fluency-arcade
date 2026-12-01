@@ -6,7 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { minigamesFor } from "@/game/minigames";
 import { strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
-import { MenuScreen } from "./AreaScreen";
+import { MenuScreen } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import { Brand, HEART_PATH } from "./Brand";
 import n from "./nav.module.css";
@@ -98,7 +98,7 @@ function HubCard({
   icon,
 }: {
   href: string;
-  className: string | undefined;
+  className: string;
   name: string;
   line: string;
   icon: ReactNode;
