@@ -174,7 +174,13 @@ export function MinigameCards({
                 </div>
                 <h2 className={t.cardName}>{name.toUpperCase()}</h2>
                 {info && <p className={t.description}>{fill(info.description, { language: pack.meta.target.name })}</p>}
-                <Button ref={playButton} variant="primary" className={t.play} onClick={() => onPlay(m.id)}>
+                <Button
+                  ref={playButton}
+                  variant="primary"
+                  className={t.play}
+                  disabled={!content}
+                  onClick={() => onPlay(m.id)}
+                >
                   {strings.title.play}
                 </Button>
               </Panel>

@@ -102,6 +102,8 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
 
   const inDuel = view.name === "duel" && pack != null;
   const play = (id: string) => {
+    // Not before the pack's content is there: it says whether this minigame has anything to ask.
+    if (!pack || !getMinigame(id).hasContent(pack)) return;
     setMinigameId(id);
     setView((v) => ({ name: "duel", run: (v.name === "duel" ? v.run : 0) + 1 }));
   };
