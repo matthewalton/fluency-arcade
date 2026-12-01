@@ -291,6 +291,15 @@ export const strings = {
     search: "Search words",
     gameFilter: "Game",
     tierFilter: "Tier",
+    /** The button that opens the Game and Tier panel; the count of filters on follows it. */
+    filterButton: "FILTER",
+    filterCount: "FILTER {n}",
+    /** A Game filter's chip, short: Word Strike by direction, or Gap Guard. */
+    chipToTarget: "STRIKE →",
+    chipToBase: "STRIKE ←",
+    chipGap: "GAP",
+    /** The chip's × button, named by what it removes. */
+    removeFilter: "Remove filter {filter}",
     filterAll: "ALL",
     /** A Word Strike direction in the Game filter, named by the language typed. */
     gameTyped: "{game} to {language}",

@@ -18,6 +18,7 @@ export function ToggleGroup<T extends string>({
   options,
   value,
   onValueChange,
+  orientation = "horizontal",
   className,
   optionClassName,
   isDisabled,
@@ -27,6 +28,8 @@ export function ToggleGroup<T extends string>({
   options: readonly T[];
   value: T;
   onValueChange: (value: T) => void;
+  /** Which way the options run; the arrow keys follow it. */
+  orientation?: "horizontal" | "vertical";
   /** Layout for the group, such as separate tiles instead of joined boxes. */
   className?: string;
   /** A class per option, such as its colour when chosen. */
@@ -50,7 +53,7 @@ export function ToggleGroup<T extends string>({
     <Radix.Root
       ref={root}
       type="single"
-      orientation="horizontal"
+      orientation={orientation}
       loop={false}
       aria-label={label}
       value={value}

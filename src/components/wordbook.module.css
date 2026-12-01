@@ -109,16 +109,15 @@
   background: var(--ink);
 }
 
-/* The search box and the Game and Tier filters, above a tab's list. */
+/* The search box, FILTER button and active-filter chips, above a tab's list. */
 .filters {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: calc(8px * var(--s));
   padding: calc(14px * var(--s)) calc(24px * var(--s)) 0;
 }
 
-.search,
-.select {
+.search {
   min-height: 40px;
   padding: 0 10px;
   font-size: calc(16px * var(--s));
@@ -134,14 +133,69 @@
   font-family: var(--font-words);
 }
 
-.select {
-  flex: none;
-  font-family: var(--font-ui);
-  letter-spacing: 1px;
+.filterRow {
+  display: flex;
+  gap: calc(8px * var(--s));
 }
 
-.search:focus-visible,
-.select:focus-visible {
+.filterRow .plain {
+  flex: none;
+  min-height: 40px;
+}
+
+.filterPanel {
+  width: calc(360px * var(--s));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* One option per row: the Game names are long. */
+.filterToggles {
+  flex-direction: column;
+}
+
+.filterToggles > * + * {
+  margin-inline-start: 0;
+  margin-block-start: -4px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* About half the height of the option buttons: thin border, tight padding. */
+.chip {
+  min-height: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 6px;
+  font-size: calc(12px * var(--s));
+  letter-spacing: 1px;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.chipX {
+  min-width: 18px;
+  height: 18px;
+  font-size: calc(14px * var(--s));
+  line-height: 1;
+  color: inherit;
+}
+
+.chipX:hover {
+  background: var(--track);
+}
+
+.search:focus-visible {
   outline: 3px solid var(--player);
   outline-offset: 2px;
 }

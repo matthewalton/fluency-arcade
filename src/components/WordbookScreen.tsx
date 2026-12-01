@@ -29,6 +29,7 @@ import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
 import { PracticeMissed } from "./PracticeMissed";
 import { Button } from "./ui/Button";
+import { Popover } from "./ui/Popover";
 import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
@@ -383,9 +384,14 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   );
 }
 
+/** The chip text for a Game filter other than ALL. */
+const GAME_CHIPS = { toTarget: s.chipToTarget, toBase: s.chipToBase, gap: s.chipGap } as const;
+
 /**
- * The search box and the Game and Tier filters above a tab's list, named by
- * aria labels only. The Tier filter lists the tiers the pack has.
+ * The search box and a FILTER button above a tab's list, named by aria
+ * labels only. The button opens a panel of Game and Tier toggles (the Tier
+ * toggles list the tiers the pack has) and shows how many are on; each one on
+ * also shows as a small chip under the row, with a × to remove it.
  */
 function Filters({
   pack,
@@ -408,42 +414,81 @@ function Filters({
           ? strings.modes["gap-guard"]
           : fill(s.gameTyped, { game: strings.modes["word-strike"], language: (g === "toTarget" ? target : base).name })
         ).toUpperCase();
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const chipList = useRef<HTMLUListElement>(null);
+  // The × that removes a chip is gone afterwards, so focus moves on first: to
+  // the other chip's ×, or to FILTER when it was the last one.
+  const removeChip = (clicked: HTMLButtonElement, next: WordbookFilters) => {
+    const other = [...(chipList.current?.querySelectorAll("button") ?? [])].find((b) => b !== clicked);
+    (other ?? filterButton.current)?.focus();
+    onChange(next);
+  };
+  const tierOptions = ["all", ...tiers.map(String)];
+  const chips = [
+    ...(filters.game === "all"
+      ? []
+      : [{ key: "game", text: GAME_CHIPS[filters.game], clear: { ...filters, game: "all" as const } }]),
+    ...(filters.tier === "all"
+      ? []
+      : [{ key: "tier", text: fill(s.tierOption, { n: filters.tier }), clear: { ...filters, tier: "all" as const } }]),
+  ];
   return (
     <div className={w.filters}>
-      <input
-        type="search"
-        className={w.search}
-        aria-label={s.search}
-        autoComplete="off"
-        spellCheck={false}
-        value={filters.text}
-        onChange={(e) => onChange({ ...filters, text: e.target.value })}
-      />
-      <select
-        className={w.select}
-        aria-label={s.gameFilter}
-        value={filters.game}
-        onChange={(e) => onChange({ ...filters, game: GAMES.find((g) => g === e.target.value) ?? "all" })}
-      >
-        {GAMES.map((g) => (
-          <option key={g} value={g}>
-            {gameName(g)}
-          </option>
-        ))}
-      </select>
-      <select
-        className={w.select}
-        aria-label={s.tierFilter}
-        value={String(filters.tier)}
-        onChange={(e) => onChange({ ...filters, tier: tiers.find((n) => String(n) === e.target.value) ?? "all" })}
-      >
-        <option value="all">{s.filterAll}</option>
-        {tiers.map((n) => (
-          <option key={n} value={n}>
-            {fill(s.tierOption, { n })}
-          </option>
-        ))}
-      </select>
+      <div className={w.filterRow}>
+        <input
+          type="search"
+          className={w.search}
+          aria-label={s.search}
+          autoComplete="off"
+          spellCheck={false}
+          value={filters.text}
+          onChange={(e) => onChange({ ...filters, text: e.target.value })}
+        />
+        <Popover
+          label={s.filterButton}
+          className={w.filterPanel}
+          trigger={
+            <Button ref={filterButton} className={w.plain}>
+              {chips.length > 0 ? fill(s.filterCount, { n: chips.length }) : s.filterButton}
+            </Button>
+          }
+        >
+          <ToggleGroup
+            label={s.gameFilter}
+            className={w.filterToggles}
+            orientation="vertical"
+            options={GAMES}
+            value={filters.game}
+            onValueChange={(game) => onChange({ ...filters, game })}
+            renderOption={gameName}
+          />
+          <ToggleGroup
+            label={s.tierFilter}
+            className={w.filterToggles}
+            orientation="vertical"
+            options={tierOptions}
+            value={String(filters.tier)}
+            onValueChange={(v) => onChange({ ...filters, tier: tiers.find((n) => String(n) === v) ?? "all" })}
+            renderOption={(v) => (v === "all" ? s.filterAll : fill(s.tierOption, { n: v }))}
+          />
+        </Popover>
+      </div>
+      {chips.length > 0 && (
+        <ul ref={chipList} className={w.chips}>
+          {chips.map((c) => (
+            <li key={c.key} className={w.chip}>
+              {c.text}
+              <Button
+                className={w.chipX}
+                aria-label={fill(s.removeFilter, { filter: c.text })}
+                onClick={(e) => removeChip(e.currentTarget, c.clear)}
+              >
+                ×
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
