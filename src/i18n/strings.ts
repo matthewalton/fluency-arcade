@@ -82,8 +82,9 @@ export const strings = {
     /** The language chip's menu. */
     learning: "LEARNING",
     rememberDevice: "REMEMBER ON THIS DEVICE",
-    back: "HUB",
-    backAria: "Back to the hub",
+    /** The top bar's back button, after a "<"; on a phone the "<" alone. */
+    back: "BACK",
+    backAria: "Back",
     single: "SINGLE PLAYER",
     /** The Single player area's page title. */
     singleTitle: "Single player",
@@ -190,6 +191,8 @@ export const strings = {
   },
   account: {
     signIn: "SIGN IN",
+    /** The top bar's SIGN IN, which on a phone is a person icon alone. */
+    signInAria: "Sign in",
     panelTitle: "SIGN IN",
     panelBody: "Keep your best scores and word history on any device. You don't need an account to play.",
     continueWith: "CONTINUE WITH {provider}",

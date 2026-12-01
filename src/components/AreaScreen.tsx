@@ -29,7 +29,7 @@ export function AreaScreen({ area, children }: { area: Area; children: (props: A
   const openSignIn = () => setSignInOpen(true);
 
   return (
-    <PortalRoot className={styles.page} style={packVars(pack)}>
+    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <PackFonts pack={pack} />
       <div className={n.screen}>
         <AreaBar area={area} pack={pack} account={account} onOpenSignIn={openSignIn} />

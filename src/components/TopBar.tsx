@@ -10,9 +10,9 @@ import { SoundButton } from "./SoundButton";
 import n from "./nav.module.css";
 
 /**
- * The bar on top of the hub and the area screens: the brand or a back button
- * on the left, an area's title strip in the middle, and the sound button,
- * the language chip and the account (or SIGN IN) on the right.
+ * The bar on top of the hub and the area screens (board LayoutSet): the brand,
+ * or BACK and an area's title strip, on the left, and the sound button, the
+ * language chip and the account (or SIGN IN) on the right.
  */
 export function TopBar({
   lead,

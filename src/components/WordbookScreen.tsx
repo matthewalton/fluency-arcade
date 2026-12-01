@@ -20,6 +20,7 @@ import {
 import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
+import n from "./nav.module.css";
 import { PackFonts, packVars } from "./PackFonts";
 import { PracticeMissed } from "./PracticeMissed";
 import { SignInDialog } from "./SignInDialog";
@@ -80,7 +81,7 @@ export function WordbookScreen() {
   else body = <Book pack={pack} book={current.book} userId={userId} />;
 
   return (
-    <PortalRoot className={styles.page} style={packVars(pack)}>
+    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <PackFonts pack={pack} />
       <main className={w.screen}>
         <div className={w.top}>

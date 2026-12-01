@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { COUNTDOWN_MS, DEFAULT_PACK_ID, GAME_NAME, PACK_PENDING_ATTR, RULES } from "@/config/game";
+import { PHONE_QUERY } from "@/config/layout";
 import type { DuelState } from "@/game/duel";
 import { getMinigame } from "@/game/minigames";
 import type { MinigameId } from "@/game/minigames/ids";
@@ -218,7 +219,7 @@ function Waiting({
 
 const noSubscribe = () => () => {};
 /** A phone shares through its share sheet where it has one; elsewhere the link is copied. */
-const canShare = () => window.matchMedia("(max-width: 640px)").matches && typeof navigator.share === "function";
+const canShare = () => window.matchMedia(PHONE_QUERY).matches && typeof navigator.share === "function";
 
 /** The room code in four tiles and the button that copies (or, on a phone, shares) its link. */
 function CodeRow({ code }: { code: string }) {

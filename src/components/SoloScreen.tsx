@@ -20,6 +20,7 @@ import type { LanguagePack } from "@/packs/types";
 import a from "./account.module.css";
 import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
+import n from "./nav.module.css";
 import { Hud } from "./Hud";
 import { PackFonts, packVars } from "./PackFonts";
 import { PromptBoard } from "./PromptBoard";
@@ -114,7 +115,7 @@ export function SoloScreen({
 
   return (
     <PortalRoot
-      className={styles.page}
+      className={view.name === "menu" ? `${styles.page} ${n.menuScale}` : styles.page}
       style={{ ...packVars(pack), ...(view.name === "duel" ? viewportHeightVar(viewportHeight) : {}) }}
     >
       <PackFonts pack={pack} />

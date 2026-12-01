@@ -176,7 +176,7 @@ The home screen at `/` once a language is chosen, with one panel per area: SINGL
 _Avoid_: Title screen, menu, home page
 
 **Area**:
-One of the hub's three parts, Single player, Versus and Study, each with its own screen headed by a title strip in its colour and a back button to the hub.
+One of the hub's three parts, Single player, Versus and Study, each with its own screen headed by BACK (`< BACK`, on a phone just `<`), which goes to the hub as Escape does, and a title strip in its colour beside it (on a phone, on its own row under the top bar).
 _Avoid_: Mode, section, tab
 
 **Single player area**:
@@ -195,7 +195,7 @@ _Avoid_: Study page, review area
 A minigame's PLAY button on the hub: it opens that minigame's duel with the difficulty and direction last picked in the Single player area.
 
 **Top bar**:
-The row on top of the hub and the area screens: the brand or a back button, an area's title strip, the sound button, the language picker and the account corner (SIGN IN or the account chip).
+The row on top of the hub and the area screens: the brand, or BACK and an area's title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
 
 **Active card**:
 The minigame card in the Single player area that Enter or PLAY will start. Other minigames' cards are inactive and show their preview dimmed.
