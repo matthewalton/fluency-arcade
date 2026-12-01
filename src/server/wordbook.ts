@@ -100,6 +100,10 @@ const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
 const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(itemStat.firstSeenAt);
 const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(itemStat.lastMissedAt);
+/** The item's per-prompt-kind totals, as one JSON array, so a page needs no second query. */
+const kinds = sql<WordbookKind[]>`json_agg(json_build_object(
+  'kind', ${itemStat.promptKind}, 'right', ${itemStat.right}, 'wrong', ${itemStat.wrong}, 'timeouts', ${itemStat.timeouts}
+))`;
 /**
  * An item's mean answer time over its whole round log (answered rounds only:
  * avg skips nulls). The SLOWEST order, its rows and the opened row's AVERAGE
@@ -135,7 +139,7 @@ function orderOf(tab: WordbookTab, order: WordbookOrder, averageMs: SQL): SQL[] 
 function tabTotals(userId: string, packId: string, ids: Set<string>, tab: WordbookTab, order: WordbookOrder) {
   const averageMs = averageOf(userId, packId, sql`${itemStat.itemId}`);
   return getDb()
-    .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt, averageMs })
+    .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt, averageMs, kinds })
     .from(itemStat)
     .where(mine(userId, packId, ids))
     .groupBy(itemStat.itemId)
@@ -144,24 +148,9 @@ function tabTotals(userId: string, packId: string, ids: Set<string>, tab: Wordbo
     .$dynamic();
 }
 
-/** Each item's per-prompt-kind totals, in `PROMPT_KINDS` order, for just these items. */
-async function kindsOf(userId: string, packId: string, ids: string[]): Promise<Map<string, WordbookKind[]>> {
-  const byItem = new Map<string, WordbookKind[]>(ids.map((id) => [id, []]));
-  if (ids.length === 0) return byItem;
-  const rows = await getDb()
-    .select({
-      itemId: itemStat.itemId,
-      kind: itemStat.promptKind,
-      right: itemStat.right,
-      wrong: itemStat.wrong,
-      timeouts: itemStat.timeouts,
-    })
-    .from(itemStat)
-    .where(and(eq(itemStat.userId, userId), eq(itemStat.packId, packId), sql`${itemStat.itemId} = any(${sql.param(ids)}::text[])`));
-  for (const { itemId, ...k } of rows) byItem.get(itemId)?.push(k);
-  for (const kinds of byItem.values()) kinds.sort((a, b) => PROMPT_KINDS.indexOf(a.kind) - PROMPT_KINDS.indexOf(b.kind));
-  return byItem;
-}
+/** An item's rows in `PROMPT_KINDS` order, as the wordbook shows them. */
+const inKindOrder = (kinds: WordbookKind[]) =>
+  [...kinds].sort((a, b) => PROMPT_KINDS.indexOf(a.kind) - PROMPT_KINDS.indexOf(b.kind));
 
 /** How many items the account has been asked, missed, and answered enough for BEST. */
 async function countItems(userId: string, packId: string, ids: Set<string>) {
@@ -204,8 +193,7 @@ export async function loadWordbook(packId: unknown, query: unknown): Promise<Wor
   const { page, pageCount } = pageWindow(asked, tab === "missed" ? counts.missed : counts.best, size);
   const rows = page === asked ? askedRows : await pageAt(page);
 
-  const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
-  const entries = rows.map((r) => ({ ...r, kinds: kinds.get(r.itemId) ?? [] }));
+  const entries = rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
   return { seen: counts.seen, missedCount: counts.missed, bestCount: counts.best, page, pageCount, entries };
 }
 
@@ -219,8 +207,7 @@ export async function loadMissedForExport(packId: unknown, order: unknown): Prom
   if (!userId || !isPackId(packId) || !parsed.success) return null;
   const ids = await loadItemIds(packId);
   const rows = await tabTotals(userId, packId, ids, "missed", parsed.data);
-  const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
-  return rows.map((r) => ({ itemId: r.itemId, kinds: kinds.get(r.itemId) ?? [] }));
+  return rows.map((r) => ({ itemId: r.itemId, kinds: inKindOrder(r.kinds) }));
 }
 
 /**
@@ -234,8 +221,7 @@ export async function loadWordbookList(packId: unknown, tab: unknown, order: unk
   if (!userId || !isPackId(packId) || !parsed.success) return null;
   const ids = await loadItemIds(packId);
   const rows = await tabTotals(userId, packId, ids, parsed.data.tab, parsed.data.order);
-  const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
-  return rows.map((r) => ({ ...r, kinds: kinds.get(r.itemId) ?? [] }));
+  return rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
 }
 
 /** How many items the signed-in account has missed in one pack; null for a guest. */
@@ -258,26 +244,29 @@ export async function countMissed(packId: unknown): Promise<number | null> {
 export async function loadWordbookItem(packId: unknown, itemId: unknown): Promise<WordbookDetail | null> {
   const userId = await currentUserId();
   if (!userId || !isPackId(packId) || typeof itemId !== "string" || !(await loadItemIds(packId)).has(itemId)) return null;
-  const rounds = await getDb()
-    .select({
-      kind: roundResult.promptKind,
-      outcome: roundResult.outcome,
-      given: roundResult.given,
-      answerMs: roundResult.answerMs,
-    })
-    .from(roundResult)
-    .where(and(eq(roundResult.userId, userId), eq(roundResult.packId, packId), eq(roundResult.itemId, itemId)))
-    .orderBy(desc(roundResult.at), desc(roundResult.id))
-    .limit(WORDBOOK.roundsRead);
+  // The round log and the item's average don't depend on each other.
+  const [rounds, [stat]] = await Promise.all([
+    getDb()
+      .select({
+        kind: roundResult.promptKind,
+        outcome: roundResult.outcome,
+        given: roundResult.given,
+        answerMs: roundResult.answerMs,
+      })
+      .from(roundResult)
+      .where(and(eq(roundResult.userId, userId), eq(roundResult.packId, packId), eq(roundResult.itemId, itemId)))
+      .orderBy(desc(roundResult.at), desc(roundResult.id))
+      .limit(WORDBOOK.roundsRead),
+    getDb()
+      .select({ averageMs: averageOf(userId, packId, itemId) })
+      .from(itemStat)
+      .where(and(eq(itemStat.userId, userId), eq(itemStat.packId, packId), eq(itemStat.itemId, itemId)))
+      .limit(1),
+  ]);
 
   const firstMiss = rounds.findIndex((r) => r.outcome !== "correct");
   const run = firstMiss === -1 ? rounds.length : firstMiss;
 
-  const [stat] = await getDb()
-    .select({ averageMs: averageOf(userId, packId, itemId) })
-    .from(itemStat)
-    .where(and(eq(itemStat.userId, userId), eq(itemStat.packId, packId), eq(itemStat.itemId, itemId)))
-    .limit(1);
   const averageMs = stat?.averageMs ?? null;
 
   // Newest first, so on equal counts the more recent wrong answer leads.
