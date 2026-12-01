@@ -1,7 +1,7 @@
 /**
  * Makes a fake account on the `dev` branch of the Neon database, for demos that need one: Demo
  * Player (demo@example.invalid), with word history in the default language pack so the Wordbook
- * has missed and best items and the practice chooser opens. Then prints a session cookie to set
+ * has several pages of missed and best items and the practice chooser opens. Then prints a session cookie to set
  * in the demo browser, so nobody signs in or types a password. Refuses to run on any database but
  * the dev branch. Running it again replaces the account and its history.
  *
@@ -14,7 +14,7 @@ import nextEnv from "@next/env";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import { z } from "zod";
-import { DEFAULT_PACK_ID } from "../src/config/game.ts";
+import { DEFAULT_PACK_ID, WORDBOOK } from "../src/config/game.ts";
 import type { MinigameId } from "../src/game/minigames/ids.ts";
 import type { Direction, PromptKind, Reason } from "../src/game/types.ts";
 import { totalsByItem } from "../src/lib/itemTotals.ts";
@@ -49,6 +49,13 @@ if (!host?.startsWith(`${DEV_ENDPOINT}.`) && !host?.startsWith(`${DEV_ENDPOINT}-
 if (!secret) fail("BETTER_AUTH_SECRET isn't set, so no session cookie can be signed.");
 console.log(`Writing the demo account to the dev database at ${host}`);
 
+// Words 16 on: 70 more missed items (the first 40 answered often enough for BEST), then 10
+// always right, so with the first 16 words MISSED and BEST each have 4 pages at 20 items a page.
+const BULK_START = 16;
+const BEST_MISSED_END = 56;
+const MISSED_END = 86;
+const BULK_END = 96;
+
 type Round = { itemId: string; promptId: string; promptKind: PromptKind; outcome: Reason; given: string | null; answerMs: number | null };
 
 const packFile = (name: string) => readJson(join(PACKS_DIR, DEFAULT_PACK_ID, `${name}.json`));
@@ -56,7 +63,7 @@ const meta = packMetaSchema.parse(packFile("meta"));
 const matching = matchingSettingsSchema.parse(packFile("matching"));
 const words = z.array(wordItemSchema).parse(packFile("words")).filter((w) => !w.retired);
 const gaps = z.array(gapPromptSchema).parse(packFile("gaps")).filter((g) => !g.retired);
-if (words.length < 16) fail(`${DEFAULT_PACK_ID} has too few words for the demo history.`);
+if (words.length < BULK_END) fail(`${DEFAULT_PACK_ID} has too few words for the demo history.`);
 
 /** Word i's accepted answers, and the language they're in, for a Word Strike round. */
 const accepted = (i: number, kind: Direction) =>
@@ -99,6 +106,30 @@ for (let d = 0; d < DAYS; d++) {
     return { itemId: g.tests, promptId: g.id, promptKind: "gap", outcome: missed ? "wrong" : "correct", given: missed ? given : g.answer, answerMs: 2600 };
   });
   if (gapRounds.length) duels.push({ day: d, minigameId: "gap-guard", direction: null, rounds: gapRounds });
+  // Enough more history for several Wordbook pages: one more duel each way a day.
+  const bulkTarget: Round[] = [];
+  const bulkBase: Round[] = [];
+  for (let i = BULK_START; i < BULK_END; i++) {
+    if (i < MISSED_END) {
+      // Missed on 1 to 3 days, the last of them varying, so NEWEST and MOST MISSED differ.
+      const missed = d === i % DAYS || (i % 3 === 0 && d === (i + 2) % DAYS) || (i % 5 === 0 && d === (i + 1) % DAYS);
+      if (i < BEST_MISSED_END) {
+        // Six answers: toTarget every day, toBase on two; enough for BEST too.
+        bulkTarget.push(missed ? (i % 4 === 0 ? slow(i, "toTarget") : wrong(i, "toTarget", 10 + d)) : right(i, "toTarget", 2200 + 20 * (i % 30)));
+        if (d % 2 === 0) bulkBase.push(right(i, "toBase", 1900 + 20 * (i % 30)));
+      } else if (d === i % DAYS) {
+        // Two answers on one day: one miss, one right; too few for BEST.
+        bulkTarget.push(wrong(i, "toTarget", 10 + d));
+        bulkBase.push(right(i, "toBase", 2100));
+      }
+    } else {
+      // Right every time, six answers: BEST only.
+      bulkTarget.push(right(i, "toTarget", 1700 + 20 * (i % 30)));
+      if (d % 2 === 0) bulkBase.push(right(i, "toBase", 1600 + 20 * (i % 30)));
+    }
+  }
+  duels.push({ day: d, minigameId: "word-strike", direction: "toTarget", rounds: bulkTarget });
+  if (bulkBase.length) duels.push({ day: d, minigameId: "word-strike", direction: "toBase", rounds: bulkBase });
 }
 
 const userId = randomUUID();
@@ -138,7 +169,10 @@ const signature = Buffer.from(await crypto.subtle.sign("HMAC", key, new TextEnco
 const value = encodeURIComponent(`${token}.${signature}`);
 
 const missed = new Set(stats.filter((t) => t.wrong + t.timeouts > 0).map((t) => t.itemId)).size;
-console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed items in ${DEFAULT_PACK_ID}.
+const answers = new Map<string, number>();
+for (const t of stats) answers.set(t.itemId, (answers.get(t.itemId) ?? 0) + t.right + t.wrong + t.timeouts);
+const best = [...answers.values()].filter((n) => n >= WORDBOOK.bestMinAnswers).length;
+console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed and ${best} BEST items in ${DEFAULT_PACK_ID}.
 
 Set this cookie for localhost in the demo browser (it lasts ${SESSION_DAYS} days):
   ${COOKIE}=${value}`);

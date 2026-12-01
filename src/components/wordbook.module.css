@@ -257,8 +257,50 @@ a.way:focus-visible {
   border-top: 3px solid var(--track);
 }
 
+/* The rows of the page you left, while the next page loads. */
+.list.busy {
+  opacity: 0.5;
+}
+
 .row + .row {
   border-top: 3px solid var(--track);
+}
+
+/* The page row under the list: <, the page as "2 / 7", and >. */
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(16px * var(--s));
+  padding: calc(14px * var(--s)) calc(24px * var(--s));
+  border-top: 3px solid var(--track);
+}
+
+.pager .pageButton {
+  width: 48px;
+  justify-content: center;
+  padding: 0;
+  font-size: calc(22px * var(--s));
+  font-weight: 700;
+}
+
+/* At either end: dimmed, but still focusable (aria-disabled). */
+.pageButton[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pagerBusy .pageButton {
+  cursor: progress;
+}
+
+/* Wide enough for "10 / 10", so the arrows stay put as the page changes. */
+.pageNumber {
+  min-width: 7ch;
+  font-size: calc(18px * var(--s));
+  letter-spacing: 1px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .head {

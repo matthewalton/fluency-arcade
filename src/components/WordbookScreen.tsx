@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
@@ -9,11 +9,15 @@ import { dateText, daysSince } from "@/lib/dates";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
+  loadMissedForExport,
   loadWordbook,
   loadWordbookItem,
   type Wordbook,
   type WordbookDetail,
   type WordbookEntry,
+  type WordbookOrder,
+  type WordbookQuery,
+  type WordbookTab,
 } from "@/server/wordbook";
 import { AreaScreen } from "./AreaScreen";
 import type { AreaProps } from "./MenuScreen";
@@ -26,10 +30,8 @@ import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
 
-const TABS = ["missed", "best"] as const;
-const ORDERS = ["newest", "most"] as const;
-type BookTab = (typeof TABS)[number];
-type Order = (typeof ORDERS)[number];
+const TABS = ["missed", "best"] as const satisfies readonly WordbookTab[];
+const ORDERS = ["newest", "most"] as const satisfies readonly WordbookOrder[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
@@ -41,46 +43,24 @@ export function WordbookScreen() {
 
 /**
  * The Wordbook (boards LayoutSetWordbook*): an account's word history one
- * item at a time, in MISSED and BEST tabs over one panel. Each row opens to
- * show its stats; the round log behind them is only read when a row opens. A
- * guest is asked to sign in.
+ * item at a time, in MISSED and BEST tabs over one panel. A guest is asked to
+ * sign in. A new account or language pack starts again on MISSED, page 1.
  */
 function WordbookContents({ pack, account, openSignIn }: AreaProps) {
-  const packId = pack.meta.id;
   const userId = account.user?.id ?? null;
-
-  // Kept with the user and attempt they belong to, so a new sign-in or a
-  // retry shows LOADING without resetting state inside the effect.
-  const [attempt, setAttempt] = useState(0);
-  const [loaded, setLoaded] = useState<{ key: string; book: Wordbook | null; failed: boolean } | null>(null);
-  const key = `${userId}:${packId}:${attempt}`;
-
-  useEffect(() => {
-    if (!userId) return;
-    let live = true;
-    const done = (book: Wordbook | null, failed: boolean) => {
-      if (live) setLoaded({ key: `${userId}:${packId}:${attempt}`, book, failed });
-    };
-    loadWordbook(packId).then(
-      (book) => done(book, book == null),
-      () => done(null, true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [userId, attempt, packId]);
-
-  const current = loaded?.key === key ? loaded : null;
-
-  const panel = (message: ReactNode) => <div className={w.panel}>{message}</div>;
   let body: ReactNode;
-  if (account.pending || (userId && !current)) body = panel(<p className={w.loading}>{s.loading}</p>);
-  else if (!userId) body = panel(<GuestPrompt onSignIn={openSignIn} />);
-  else if (current?.failed || !current?.book) body = panel(<LoadFailed onRetry={() => setAttempt((n) => n + 1)} />);
-  else if (current.book.seen === 0) body = panel(<Empty />);
-  else body = <Book pack={pack} book={current.book} userId={userId} />;
-
+  if (account.pending) body = <Loading />;
+  else if (!userId) body = <div className={w.panel}><GuestPrompt onSignIn={openSignIn} /></div>;
+  else body = <Book key={`${userId}:${pack.meta.id}`} pack={pack} userId={userId} />;
   return <main className={w.body}>{body}</main>;
+}
+
+function Loading() {
+  return (
+    <div className={w.panel}>
+      <p className={w.loading}>{s.loading}</p>
+    </div>
+  );
 }
 
 function Message({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
@@ -114,12 +94,20 @@ function Empty() {
   );
 }
 
+/**
+ * The load-failed line and RETRY. When it replaces a page whose arrow had
+ * focus, that arrow is gone and focus falls to the page; RETRY takes it.
+ */
 function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const retryRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) retryRef.current?.focus();
+  }, []);
   return (
     <div className={w.message} role="alert">
       <p className={w.messageText}>{s.loadFailed}</p>
       <div className={w.messageActions}>
-        <Button className={w.plain} onClick={onRetry}>
+        <Button ref={retryRef} className={w.plain} onClick={onRetry}>
           {s.retry}
         </Button>
       </div>
@@ -127,18 +115,69 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function Book({ pack, book, userId }: { pack: LanguagePack; book: Wordbook; userId: string }) {
+const FIRST_PAGE: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
+
+/** Which load a page belongs to; a retry is a new load of the same page. */
+const loadKey = (q: WordbookQuery, attempt: number) => `${q.tab}:${q.order}:${q.page}:${attempt}`;
+
+/**
+ * One account's Wordbook in one pack, a page at a time, each page loaded from
+ * the server. While the next page loads, the last one stays on screen,
+ * dimmed. Each row opens to show its stats; the round log behind them is only
+ * read when a row opens, and kept for the visit.
+ */
+function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
+  const packId = pack.meta.id;
   const id = useId();
-  const [tab, setTab] = useState<BookTab>("missed");
-  const [order, setOrder] = useState<Order>("newest");
+  const listRef = useRef<HTMLOListElement>(null);
+  const [query, setQuery] = useState(FIRST_PAGE);
+  const [attempt, setAttempt] = useState(0);
+  // The last page that arrived, with the query that asked for it; a page past
+  // the end comes back as the last page, so its `page` can differ.
+  const [shown, setShown] = useState<{ key: string; query: WordbookQuery; book: Wordbook } | null>(null);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
   const [exportFailed, setExportFailed] = useState(false);
 
-  const pick = (t: BookTab) => {
-    setTab(t);
+  useEffect(() => {
+    let live = true;
+    const key = loadKey(query, attempt);
+    loadWordbook(packId, query).then(
+      (book) => {
+        if (!live) return;
+        if (book) setShown({ key, query, book });
+        else setFailedKey(key);
+      },
+      () => {
+        if (live) setFailedKey(key);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [packId, query, attempt]);
+
+  const key = loadKey(query, attempt);
+  const failed = failedKey === key;
+  const busy = !failed && shown?.key !== key;
+  const retry = () => setAttempt((n) => n + 1);
+
+  const ask = (next: WordbookQuery) => {
+    setQuery(next);
     setOpenId(null);
+  };
+
+  const pick = (tab: WordbookTab) => {
+    ask({ ...query, tab, page: 1 });
     setExportFailed(false);
+  };
+
+  const turn = (page: number) => {
+    if (busy || !shown || page < 1 || page > shown.book.pageCount) return;
+    ask({ ...query, page });
+    const list = listRef.current;
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
   };
 
   const toggle = (itemId: string) => {
@@ -148,106 +187,165 @@ function Book({ pack, book, userId }: { pack: LanguagePack; book: Wordbook; user
     }
     setOpenId(itemId);
     if (details[itemId] && details[itemId] !== "failed") return;
-    loadWordbookItem(pack.meta.id, itemId).then(
+    loadWordbookItem(packId, itemId).then(
       (d) => setDetails((all) => ({ ...all, [itemId]: d ?? "failed" })),
       () => setDetails((all) => ({ ...all, [itemId]: "failed" })),
     );
   };
 
-  const entries =
-    tab === "best"
-      ? book.best
-      : order === "most"
-        ? [...book.missed].sort(
-            (a, b) => b.misses - a.misses || (b.lastMissedAt?.getTime() ?? 0) - (a.lastMissedAt?.getTime() ?? 0),
-          )
-        : book.missed;
+  if (!shown) {
+    if (!failed) return <Loading />;
+    return (
+      <div className={w.panel}>
+        <LoadFailed onRetry={retry} />
+      </div>
+    );
+  }
+  const { book } = shown;
+  // The tab and order the rows on screen were loaded for.
+  const view = shown.query;
+  if (book.seen === 0)
+    return (
+      <div className={w.panel}>
+        <Empty />
+      </div>
+    );
+
+  let contents: ReactNode;
+  if (failed) contents = <LoadFailed onRetry={retry} />;
+  else if (view.tab === "missed" && book.missedCount === 0)
+    contents = <Message title={s.noMissesTitle} text={s.noMissesBody} />;
+  else if (view.tab === "best" && book.bestCount === 0)
+    contents = <Message title={s.noBestTitle} text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })} />;
+  else
+    contents = (
+      <>
+        {view.tab === "missed" && <PracticeMissed pack={pack} userId={userId} />}
+        {view.tab === "missed" ? (
+          <>
+            <div className={w.tools}>
+              {book.missedCount > 1 && (
+                <div className={w.order}>
+                  <span className={w.orderLabel} aria-hidden="true">
+                    {s.order}
+                  </span>
+                  <ToggleGroup
+                    label={s.order}
+                    options={ORDERS}
+                    value={query.order}
+                    onValueChange={(order) => ask({ ...query, order, page: 1 })}
+                    optionClassName={() => w.orderButton}
+                    renderOption={(o) => (o === "newest" ? s.newest : s.mostMissed)}
+                  />
+                </div>
+              )}
+              <AnkiExportButton pack={pack} order={query.order} onFail={setExportFailed} />
+            </div>
+            {exportFailed && (
+              <p className={`${w.intro} ${w.exportError}`} role="alert">
+                {s.ankiExportError}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
+        )}
+        <ol ref={listRef} className={`${w.list} ${busy ? w.busy : ""}`} aria-busy={busy}>
+          {book.entries.map((e) => (
+            <Row
+              key={e.itemId}
+              id={`${id}-${e.itemId}`}
+              pack={pack}
+              entry={e}
+              tab={view.tab}
+              order={view.order}
+              open={openId === e.itemId}
+              detail={details[e.itemId]}
+              onToggle={() => toggle(e.itemId)}
+            />
+          ))}
+        </ol>
+        {book.pageCount > 1 && <Pager page={book.page} pageCount={book.pageCount} busy={busy} onTurn={turn} />}
+      </>
+    );
 
   return (
-    <Tabs tabs={TABS} value={tab} onValueChange={pick} className={w.book}>
+    <Tabs tabs={TABS} value={query.tab} onValueChange={pick} className={w.book}>
       <TabList label={s.tabsLabel} className={w.tabs}>
         {TABS.map((t) => (
           <Tab key={t} value={t} className={w.tab}>
             {t === "missed" ? s.missed : s.best}
-            <span className={w.tabCount}>{(t === "missed" ? book.missed : book.best).length}</span>
+            <span className={w.tabCount}>{t === "missed" ? book.missedCount : book.bestCount}</span>
           </Tab>
         ))}
       </TabList>
 
-      <TabPanel value={tab} className={w.panel}>
-        {entries.length === 0 ? (
-          tab === "missed" ? (
-            <Message title={s.noMissesTitle} text={s.noMissesBody} />
-          ) : (
-            <Message title={s.noBestTitle} text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })} />
-          )
-        ) : (
-          <>
-            {tab === "missed" && <PracticeMissed pack={pack} userId={userId} />}
-            {tab === "missed" ? (
-              <>
-                <div className={w.tools}>
-                  {book.missed.length > 1 && (
-                    <div className={w.order}>
-                      <span className={w.orderLabel} aria-hidden="true">
-                        {s.order}
-                      </span>
-                      <ToggleGroup
-                        label={s.order}
-                        options={ORDERS}
-                        value={order}
-                        onValueChange={setOrder}
-                        optionClassName={() => w.orderButton}
-                        renderOption={(o) => (o === "newest" ? s.newest : s.mostMissed)}
-                      />
-                    </div>
-                  )}
-                  <AnkiExportButton pack={pack} entries={entries} onFail={setExportFailed} />
-                </div>
-                {exportFailed && (
-                  <p className={`${w.intro} ${w.exportError}`} role="alert">
-                    {s.ankiExportError}
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
-            )}
-            <ol className={w.list}>
-              {entries.map((e) => (
-                <Row
-                  key={e.itemId}
-                  id={`${id}-${e.itemId}`}
-                  pack={pack}
-                  entry={e}
-                  tab={tab}
-                  order={order}
-                  open={openId === e.itemId}
-                  detail={details[e.itemId]}
-                  onToggle={() => toggle(e.itemId)}
-                />
-              ))}
-            </ol>
-          </>
-        )}
+      <TabPanel value={query.tab} className={w.panel}>
+        {contents}
       </TabPanel>
     </Tabs>
   );
 }
 
 /**
- * EXPORT TO ANKI: builds the MISSED tab's `.apkg` in the browser. The deck
- * writer loads only on tap; while it works the button reads EXPORTING… and
- * ignores taps, holding the idle label's width so the row doesn't jump. It is
- * aria-disabled rather than disabled so keyboard focus stays on it.
+ * The page row under a tab's list: `<`, the page as "2 / 7", and `>`, named
+ * by aria labels only. At either end its button is aria-disabled rather than
+ * disabled, so keyboard focus stays on it; while a page loads, taps are
+ * ignored.
+ */
+function Pager({
+  page,
+  pageCount,
+  busy,
+  onTurn,
+}: {
+  page: number;
+  pageCount: number;
+  busy: boolean;
+  onTurn: (page: number) => void;
+}) {
+  return (
+    <div className={`${w.pager} ${busy ? w.pagerBusy : ""}`}>
+      <Button
+        className={`${w.plain} ${w.pageButton}`}
+        aria-label={s.previousPage}
+        aria-disabled={page === 1}
+        onClick={() => onTurn(page - 1)}
+      >
+        {s.previous}
+      </Button>
+      {/* A status, so the new page is read out when it arrives while focus stays on the arrow. */}
+      <span className={w.pageNumber} role="status" aria-label={fill(s.pageAria, { page, count: pageCount })}>
+        <span aria-hidden="true">{fill(s.pageNumber, { page, count: pageCount })}</span>
+        <span className={styles.srOnly}>{fill(s.pageAria, { page, count: pageCount })}</span>
+      </span>
+      <Button
+        className={`${w.plain} ${w.pageButton}`}
+        aria-label={s.nextPage}
+        aria-disabled={page === pageCount}
+        onClick={() => onTurn(page + 1)}
+      >
+        {s.next}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * EXPORT TO ANKI: builds the `.apkg` of every missed item, in the MISSED
+ * tab's current order, in the browser. The missed list and the deck writer
+ * load only on tap; while they load and the deck is built the button reads
+ * EXPORTING… and ignores taps, holding the idle label's width so the row
+ * doesn't jump. It is aria-disabled rather than disabled so keyboard focus
+ * stays on it.
  */
 function AnkiExportButton({
   pack,
-  entries,
+  order,
   onFail,
 }: {
   pack: LanguagePack;
-  entries: readonly WordbookEntry[];
+  order: WordbookOrder;
   onFail: (failed: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -257,7 +355,11 @@ function AnkiExportButton({
     setBusy(true);
     onFail(false);
     try {
-      const { exportAnkiDeck } = await import("@/lib/ankiDownload");
+      const [entries, { exportAnkiDeck }] = await Promise.all([
+        loadMissedForExport(pack.meta.id, order),
+        import("@/lib/ankiDownload"),
+      ]);
+      if (!entries) throw new Error("The missed list didn't load for the Anki export.");
       await exportAnkiDeck(pack, entries, new Date());
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
@@ -299,8 +401,8 @@ function Row({
   id: string;
   pack: LanguagePack;
   entry: WordbookEntry;
-  tab: BookTab;
-  order: Order;
+  tab: WordbookTab;
+  order: WordbookOrder;
   open: boolean;
   detail: WordbookDetail | "failed" | undefined;
   onToggle: () => void;
