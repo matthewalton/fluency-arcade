@@ -11,7 +11,7 @@ import { PackFonts, packVars } from "./PackFonts";
 import { SignInDialog } from "./SignInDialog";
 import { PortalRoot } from "./ui/PortalRoot";
 
-/** What an area's contents get from the screen around them. */
+/** What a menu screen's top bar and contents get from the screen around them. */
 export interface AreaProps {
   pack: LanguagePack;
   account: Account;
@@ -19,23 +19,42 @@ export interface AreaProps {
 }
 
 /**
- * An area screen that plays no solo duel (Versus, Study): loads the chosen
- * pack and the session, and puts the area's top bar over its contents.
+ * A menu screen that plays no solo duel (the hub, Versus, Study): loads the
+ * chosen pack and the session, and puts its top bar over its contents.
  */
-export function AreaScreen({ area, children }: { area: Area; children: (props: AreaProps) => ReactNode }) {
+export function MenuScreen({
+  bar,
+  children,
+}: {
+  bar: (props: AreaProps) => ReactNode;
+  children: (props: AreaProps) => ReactNode;
+}) {
   const pack = useChosenPack();
   const account = useAccount(pack.meta.id);
   const [signInOpen, setSignInOpen] = useState(false);
-  const openSignIn = () => setSignInOpen(true);
+  const props: AreaProps = { pack, account, openSignIn: () => setSignInOpen(true) };
 
   return (
     <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <PackFonts pack={pack} />
       <div className={n.screen}>
-        <AreaBar area={area} pack={pack} account={account} onOpenSignIn={openSignIn} />
-        {children({ pack, account, openSignIn })}
+        {bar(props)}
+        {children(props)}
       </div>
       {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}
     </PortalRoot>
+  );
+}
+
+/** An area screen that plays no solo duel (Versus, Study): the area's top bar over its contents. */
+export function AreaScreen({ area, children }: { area: Area; children: (props: AreaProps) => ReactNode }) {
+  return (
+    <MenuScreen
+      bar={({ pack, account, openSignIn }) => (
+        <AreaBar area={area} pack={pack} account={account} onOpenSignIn={openSignIn} />
+      )}
+    >
+      {children}
+    </MenuScreen>
   );
 }

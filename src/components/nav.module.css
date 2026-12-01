@@ -1,7 +1,7 @@
 /*
  * Navigation: the page frame and the top bar of the menu screens (design
  * canvas round 25, LayoutSet and its boards), the language step
- * (NavDoorsLanguage), the hub (NavSplitHub) and the language chip.
+ * (LayoutOptsLanguage*), the hub (LayoutCalmHub*) and the language chip.
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
  * Layout breakpoints (600 and 1200px) come from src/config/layout.ts.
  */
@@ -58,19 +58,6 @@
   }
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.short {
-  display: none;
-}
-
 /* ---------- Brand ---------- */
 
 .brand {
@@ -79,21 +66,11 @@
   gap: calc(10px * var(--s));
 }
 
-.brandBig {
-  justify-content: center;
-  gap: calc(16px * var(--s));
-}
-
 .brandHeart {
   display: block;
   flex: none;
   width: calc(21px * var(--s));
   height: calc(18px * var(--s));
-}
-
-.brandBig .brandHeart {
-  width: calc(28px * var(--s));
-  height: calc(24px * var(--s));
 }
 
 .brandName {
@@ -104,8 +81,13 @@
   white-space: nowrap;
 }
 
-.brandBig .brandName {
-  font-size: calc(30px * var(--s));
+/* Over the language step's heading: small and centred. */
+.brandCentred {
+  justify-content: center;
+}
+
+.brandCentred .brandName {
+  font-size: calc(18px * var(--s));
   letter-spacing: calc(4px * var(--s));
 }
 
@@ -313,7 +295,7 @@
   letter-spacing: 1px;
 }
 
-/* ---------- REMEMBER boxes ---------- */
+/* ---------- REMEMBER ON THIS DEVICE box ---------- */
 
 .checkBox {
   flex: none;
@@ -328,8 +310,7 @@
   border: 3px solid var(--ink);
 }
 
-.langRemember[data-state="checked"] .checkBox,
-.checkInput:checked + .checkBox {
+.langRemember[data-state="checked"] .checkBox {
   background: var(--player);
 }
 
@@ -339,84 +320,41 @@
   height: 10px;
 }
 
-.checkBoxBig {
-  width: 32px;
-  height: 32px;
-  background: transparent;
-  border: 4px solid var(--line);
-}
-
-.checkBoxBig .checkMark {
-  width: 18px;
-  height: 15px;
-}
-
-/* The real checkbox stays focusable under the drawn one. */
-.checkInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-}
-
-.checkInput:focus-visible + .checkBox {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
-}
-
 /* ---------- Language step ---------- */
 
-.languageHead {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
+.languageStep {
+  justify-content: center;
+  gap: calc(32px * var(--s));
 }
 
 .languageTitle {
   margin: 0;
-  font-size: calc(34px * var(--s));
+  text-align: center;
+  font-size: calc(30px * var(--s));
   font-weight: 700;
   letter-spacing: calc(3px * var(--s));
 }
 
-.languageLead {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(18px * var(--s));
-  color: var(--line);
-}
-
+/* Tablet landscape and desktop: three tiles side by side. */
 .tiles {
-  flex: 1;
-  min-height: 0;
-  max-height: calc(380px * var(--s));
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: calc(40px * var(--s));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(24px * var(--s));
   /* Room for the picked tile's shadow. */
   padding: 0 10px 10px 0;
 }
 
-/* The tiles sit in the row beside MORE SOON; the group only adds the radio behaviour. */
-.tileGroup {
-  display: contents;
-}
-
 .tile {
-  flex: 0 1 calc(330px * var(--s));
   min-width: 0;
+  min-height: calc(300px * var(--s));
   /* The language's own name shrinks to fit a narrow tile. */
   container-type: inline-size;
-  padding: calc(18px * var(--s));
+  padding: calc(18px * var(--s)) calc(22px * var(--s));
   font-weight: 400;
   letter-spacing: normal;
   color: var(--board);
   background: #332c4e;
-  border-color: #6b5f7d;
+  border-color: var(--muted);
 }
 
 .tile + .tile {
@@ -436,15 +374,17 @@
 }
 
 .tileBody {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(22px * var(--s));
+  justify-content: center;
+  gap: calc(14px * var(--s));
 }
 
 .tileNative {
   font-family: var(--font-words);
-  font-size: min(calc(68px * var(--s)), 22cqw);
+  font-size: min(calc(48px * var(--s)), 22cqw);
   line-height: 1;
   white-space: nowrap;
 }
@@ -453,18 +393,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tileName {
-  font-size: calc(18px * var(--s));
+  font-size: calc(17px * var(--s));
   font-weight: 700;
   letter-spacing: calc(3px * var(--s));
 }
 
 .tileSample {
   font-family: var(--font-words);
-  font-size: calc(20px * var(--s));
+  font-size: calc(15px * var(--s));
   color: var(--line);
 }
 
@@ -472,364 +412,165 @@
   color: #4a4060;
 }
 
-.moreSoon {
-  flex: 0 1 calc(330px * var(--s));
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: calc(18px * var(--s));
-  font-size: calc(16px * var(--s));
-  letter-spacing: 2px;
-  color: var(--line);
-  border: 4px dashed #6b5f7d;
-}
-
-.rememberRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(48px * var(--s));
-}
-
-.remember {
-  position: relative;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: calc(14px * var(--s));
-  cursor: pointer;
-}
-
-.rememberText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.rememberTitle {
-  font-size: calc(18px * var(--s));
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.rememberNote {
-  font-family: var(--font-words);
-  font-size: calc(15px * var(--s));
-  color: var(--line);
-}
-
 .continue {
+  align-self: center;
   min-height: 56px;
-  padding: 0 calc(28px * var(--s));
-  font-size: calc(24px * var(--s));
+  padding: 0 calc(40px * var(--s));
+  font-size: calc(21px * var(--s));
   letter-spacing: 3px;
 }
 
 /* ---------- Hub ---------- */
 
+/* Tablet landscape and desktop: three cards side by side, icon on top,
+   name and line at the bottom, chevron bottom right. */
 .hub {
-  flex: 1;
+  /* A zero basis, so the cards take the height the frame has left rather
+     than pushing it past the screen. */
+  flex: 1 1 0;
   min-height: 0;
-  max-height: calc(680px * var(--s));
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: calc(32px * var(--s));
-  /* Room for the panels' shadows. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, calc(520px * var(--s)));
+  align-content: center;
+  gap: calc(30px * var(--s));
+  /* Room for the cards' shadows. */
   padding: 0 10px 10px 0;
 }
 
-.single {
-  grid-row: 1 / span 2;
+.card {
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(16px * var(--s));
-  padding: calc(20px * var(--s)) calc(22px * var(--s));
-  border-color: var(--accent);
-  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--accent);
-}
-
-.singleHead {
-  margin: 0;
-}
-
-.singleDoor {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: calc(28px * var(--s));
-  font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
-  color: var(--ink);
+  align-items: stretch;
+  gap: calc(24px * var(--s));
+  padding: calc(30px * var(--s));
+  color: var(--board);
   text-decoration: none;
-}
-
-.singleDoor:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
-}
-
-.allOptions {
-  margin-inline-start: auto;
-  padding: calc(4px * var(--s)) calc(10px * var(--s));
-  font-size: calc(14px * var(--s));
-  font-weight: 400;
-  letter-spacing: 1px;
-  border: 3px solid var(--ink);
-}
-
-.singleDoor:hover .allOptions {
-  background: var(--accent);
-}
-
-.games {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: calc(16px * var(--s));
-}
-
-.game {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: calc(12px * var(--s));
-  background: var(--track);
-  border: 4px solid var(--ink);
-}
-
-/* The minigame's own title-card preview, lit and sized down to the box. */
-.gamePreview {
-  --pv-bg: var(--board);
-  --pv-ink: var(--ink);
-  --pv-panel: var(--board);
-  --pv-accent: var(--player);
-  --pv-good: var(--player-ink);
-  --pv-track: var(--ink);
-  --pv-fuse: var(--accent);
-  --pv-chip-on: var(--player);
-  --pv-prompt: min(calc(40px * var(--s)), 30cqh);
-  --pv-sentence: min(calc(30px * var(--s)), 22cqh);
-  --pv-input: min(calc(20px * var(--s)), 13cqh);
-  --pv-chip: min(calc(16px * var(--s)), 11cqh);
-
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  overflow: hidden;
-  color: var(--ink);
-  background: var(--board);
-  border: 3px solid var(--line);
-  container-type: size;
-}
-
-.gameInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.gameName {
-  font-size: calc(22px * var(--s));
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.gameMeta {
-  /* Two lines, so both cards' PLAY buttons line up when one wraps. */
-  min-height: 2.8em;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: flex-start;
-  font-size: calc(13px * var(--s));
-  letter-spacing: 1px;
-  color: var(--muted);
-}
-
-.gameMeta > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.gameMeta > span + span::before {
-  content: "·";
-  margin-inline: 6px;
-}
-
-.gamePlay {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0 calc(18px * var(--s));
-  font-size: calc(17px * var(--s));
-}
-
-/* VERSUS and STUDY: dark panels edged in their area's colour. */
-.side {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: calc(10px * var(--s));
-  padding: calc(20px * var(--s)) calc(22px * var(--s));
   background: #332c4e;
   border: 4px solid var(--edge);
-  box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) 0 var(--edge);
+  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--edge);
+  /* The area's name shrinks to fit a narrow card. */
+  container-type: inline-size;
 }
 
-.versus {
-  --edge: var(--rival);
+.card:hover {
+  background: #3b335a;
 }
 
-.study {
-  --edge: var(--player);
-}
-
-.sideHead {
-  margin: 0;
-}
-
-.sideDoor {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: calc(24px * var(--s));
-  font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
-  color: var(--board);
-  text-align: start;
-  text-decoration: none;
-}
-
-.sideDoor:hover .sideArrow {
-  color: var(--accent);
-}
-
-.sideDoor:focus-visible {
+.card:focus-visible {
   outline: 4px solid var(--player);
   outline-offset: 2px;
 }
 
-.sideIcon {
+/* SINGLE PLAYER is the light card; VERSUS and STUDY are dark, edged in their area's colour. */
+.cardSingle {
+  --edge: var(--accent);
+  --icon: var(--ink);
+  color: var(--ink);
+  background: var(--board);
+}
+
+.cardSingle:hover {
+  background: var(--track);
+}
+
+.cardVersus {
+  --edge: var(--rival);
+  --icon: var(--rival);
+}
+
+.cardStudy {
+  --edge: var(--player);
+  --icon: var(--player);
+}
+
+.cardIcon {
   display: block;
   flex: none;
-  width: calc(21px * var(--s));
-  height: calc(18px * var(--s));
-  color: var(--line);
+  width: calc(72px * var(--s));
+  height: auto;
+  align-self: flex-start;
+  color: var(--icon);
 }
 
-.sideArrow {
-  margin-inline-start: auto;
-  font-size: calc(20px * var(--s));
-}
-
-.sideLine {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(16px * var(--s));
-  line-height: 1.35;
-  color: var(--line);
-}
-
-.versusRow {
-  margin-top: auto;
-  display: flex;
-  gap: calc(10px * var(--s));
-}
-
-.createRoom {
+.cardText {
   flex: 1;
-  min-height: 46px;
-  font-size: calc(17px * var(--s));
-  letter-spacing: 1px;
-}
-
-.codeInput {
-  width: calc(96px * var(--s));
   min-width: 0;
-  padding: 0 10px;
-  font-size: calc(20px * var(--s));
-  font-weight: 700;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: var(--ink);
-  background: #fff;
-  border: 4px solid var(--ink);
-  outline: none;
-}
-
-.codeInput::placeholder {
-  color: #8a7fa6;
-}
-
-.codeInput:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
-}
-
-.joinButton {
-  min-height: 46px;
-  padding: 0 12px;
-  font-size: calc(17px * var(--s));
-  font-weight: 700;
-  color: var(--board);
-  background: var(--ink);
-  border: 4px solid var(--line);
-}
-
-.joinButton:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-.joinButton:disabled {
-  opacity: 0.6;
-}
-
-.versusError {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(15px * var(--s));
-  color: #ff8fa3;
-}
-
-.sideAction {
-  margin-top: auto;
-  min-height: 46px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(17px * var(--s));
-  letter-spacing: 1px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.sideActionPrimary {
+.cardName {
+  font-size: min(calc(26px * var(--s)), 10cqw);
   font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-  background: var(--accent);
-  border: 4px solid var(--ink);
-  box-shadow: 4px 4px 0 #000;
+  letter-spacing: calc(4px * var(--s));
+  white-space: nowrap;
 }
 
-.sideActionPrimary:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
+.cardLine {
+  font-family: var(--font-words);
+  font-size: calc(18px * var(--s));
+  color: var(--line);
 }
 
-/* A one-line status in place of the actions, on a phone. */
-.sideMeta {
-  display: none;
+.cardSingle .cardLine {
+  color: #4a4060;
+}
+
+.cardChevron {
+  display: block;
+  flex: none;
+  width: calc(15px * var(--s));
+  height: auto;
+  align-self: flex-end;
+}
+
+/* ---------- Tablet portrait and phone: one column of rows ---------- */
+
+/* Breakpoints from src/config/layout.ts (600 and 1200px). */
+@media (600px <= width < 1200px) and (orientation: portrait), (width < 600px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile {
+    min-height: calc(130px * var(--s));
+  }
+
+  /* Native name on the left, name and sample on the right. */
+  .tileBody {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .tileText {
+    align-items: flex-end;
+  }
+
+  .hub {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, calc(230px * var(--s))));
+  }
+
+  /* Icon, name and line, chevron on the right. */
+  .card {
+    flex-direction: row;
+    align-items: center;
+    gap: calc(20px * var(--s));
+  }
+
+  .cardIcon,
+  .cardChevron {
+    align-self: center;
+  }
+
+  .cardName {
+    font-size: calc(28px * var(--s));
+  }
 }
 
 /* ---------- Phone ---------- */
@@ -848,152 +589,50 @@
     font-size: 16px;
     letter-spacing: 2px;
   }
-}
 
-/* The hub's and the language step's contents; they move to 600px with their own layout tickets. */
-@media (max-width: 640px) {
-  .long {
-    display: none;
-  }
-
-  .short {
-    display: inline;
-  }
-
-  .brandBig .brandName {
-    font-size: 22px;
+  .languageStep {
+    gap: 22px;
   }
 
   .languageTitle {
     font-size: 22px;
   }
 
-  .languageLead {
-    font-size: 16px;
-  }
-
   .tiles {
-    flex-direction: column;
     gap: 16px;
-    padding: 0 8px 8px 0;
   }
 
-  .tile,
-  .moreSoon {
-    flex: 1 1 0;
-  }
-
-  .tileBody {
-    flex-direction: row;
-    gap: 18px;
+  .tile {
+    min-height: 96px;
   }
 
   .tileNative {
-    font-size: 44px;
-  }
-
-  .tiles {
-    max-height: none;
-  }
-
-  .tileText {
-    align-items: flex-start;
-  }
-
-  .tile[data-state="on"] {
-    box-shadow: 8px 8px 0 var(--accent);
-  }
-
-  .rememberRow {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
+    font-size: 34px;
   }
 
   .continue {
-    width: 100%;
+    align-self: stretch;
   }
 
   .hub {
-    max-height: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 16px;
-    padding: 0 8px 8px 0;
+    grid-template-rows: repeat(3, minmax(0, 170px));
+    gap: 22px;
   }
 
-  .single {
-    grid-column: 1 / span 2;
-    grid-row: 1;
-    gap: 10px;
-    padding: 12px 14px;
-    box-shadow: 8px 8px 0 var(--accent);
+  .card {
+    padding: 20px;
   }
 
-  .singleDoor {
-    font-size: 20px;
+  .cardIcon {
+    width: 48px;
   }
 
-  .games {
-    grid-auto-flow: row;
-    grid-auto-rows: minmax(0, 1fr);
-    gap: 10px;
+  .cardName {
+    font-size: 21px;
   }
 
-  .game {
-    flex-direction: row;
-  }
-
-  .gamePreview {
-    --pv-detail: none;
-    --pv-prompt: min(26px, 34cqh);
-    --pv-sentence: min(20px, 26cqh);
-  }
-
-  .singleDoor,
-  .allOptions {
-    white-space: nowrap;
-  }
-
-  .allOptions {
-    padding: 4px 8px;
-    font-size: 12px;
-  }
-
-  .gameInfo {
-    flex: none;
-    width: 150px;
-  }
-
-  .gameName {
-    font-size: 16px;
-  }
-
-  .side {
-    padding: 12px 14px;
-    box-shadow: 6px 6px 0 var(--edge);
-  }
-
-  .sideDoor {
-    font-size: 18px;
-    gap: 8px;
-  }
-
-  .sideLine {
-    font-size: 14px;
-  }
-
-  .versusRow,
-  .sideAction {
-    display: none;
-  }
-
-  .sideMeta {
-    display: block;
-    margin-top: auto;
-    font-size: 13px;
-    letter-spacing: 1px;
-    color: var(--line);
+  .cardLine {
+    font-size: 15px;
   }
 }
 

@@ -1,9 +1,8 @@
 "use client";
 
 import { useEntry } from "@/lib/packChoice";
-import { Hub } from "./Hub";
+import { HubScreen } from "./Hub";
 import { LanguageStep } from "./LanguageStep";
-import { SoloScreen } from "./SoloScreen";
 
 /**
  * `/`: the language step until a language is remembered, then the hub. The
@@ -12,6 +11,6 @@ import { SoloScreen } from "./SoloScreen";
 export function HomeScreen() {
   const entry = useEntry();
   if (entry === "language") return <LanguageStep />;
-  if (entry === "hub") return <SoloScreen menu={(props) => <Hub {...props} />} />;
+  if (entry === "hub") return <HubScreen />;
   return null;
 }

@@ -59,7 +59,7 @@ export function choosePack(id: string) {
   for (const l of listeners) l();
 }
 
-/** REMEMBER MY LANGUAGE: on unless the player turned it off on this device. */
+/** Remember the language (REMEMBER ON THIS DEVICE): on unless the player turned it off in the language picker. */
 const rememberSetting = storedSetting(SETTING_KEYS.rememberPack, ["on", "off"] as const, "on");
 
 export const useRememberPack = () => rememberSetting.use() === "on";
