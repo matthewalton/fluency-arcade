@@ -65,23 +65,20 @@ export function MinigameCards({
   const activeName = strings.modes[active.id] ?? active.id;
   const listButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const playButton = useRef<HTMLButtonElement>(null);
-  // A peeking card that was pressed is gone once it is the active card;
-  // focus then goes to the new card's PLAY instead of falling to the page.
-  const peekPressed = useRef(false);
+  // The card focus last followed; the first render moves no focus.
+  const shownIndex = useRef(activeIndex);
 
-  // Focus follows the active card: from one minigame button in the side
-  // column to the next when the keys move on, or onto PLAY after a peeking
-  // card was pressed.
+  // Focus follows the active card when it changes: from one minigame button
+  // in the side column to the next, or onto the new card's PLAY when the
+  // focused control left with the old card (its PLAY, a pressed peeking card).
   useEffect(() => {
-    if (peekPressed.current) {
-      peekPressed.current = false;
-      playButton.current?.focus({ preventScroll: true });
-      return;
-    }
+    if (shownIndex.current === activeIndex) return;
+    shownIndex.current = activeIndex;
     const focused = document.activeElement;
     const target = listButtons.current[activeIndex];
     if (target && focused !== target && listButtons.current.includes(focused as HTMLButtonElement))
       target.focus({ preventScroll: true });
+    else if (!focused || focused === document.body) playButton.current?.focus({ preventScroll: true });
   }, [activeIndex]);
 
   const step = (delta: 1 | -1) => setActiveIndex((i) => stepIndex(i, delta, minigames.length));
@@ -160,10 +157,7 @@ export function MinigameCards({
                   // The name sits on the edge nearest the active card, where the card peeks out.
                   className={`${t.peek} ${i > activeIndex ? t.peekNext : t.peekPrev}`}
                   aria-label={fill(strings.title.choose, { name })}
-                  onClick={() => {
-                    peekPressed.current = true;
-                    setActiveIndex(i);
-                  }}
+                  onClick={() => setActiveIndex(i)}
                 >
                   <span className={t.peekName}>{name.toUpperCase()}</span>
                 </Button>
@@ -192,7 +186,8 @@ export function MinigameCards({
             variant="icon"
             className={t.navButton}
             aria-label={strings.title.previous}
-            disabled={activeIndex === 0}
+            // aria-disabled, not disabled, so focus stays on it at the first card.
+            aria-disabled={activeIndex === 0}
             onClick={() => step(-1)}
           >
             &lt;
@@ -210,7 +205,7 @@ export function MinigameCards({
             variant="icon"
             className={t.navButton}
             aria-label={strings.title.next}
-            disabled={activeIndex === minigames.length - 1}
+            aria-disabled={activeIndex === minigames.length - 1}
             onClick={() => step(1)}
           >
             &gt;
