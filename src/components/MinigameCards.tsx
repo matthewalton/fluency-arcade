@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DIFFICULTIES } from "@/config/game";
+import { PHONE_QUERY } from "@/config/layout";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
 import { fill, padScore, strings } from "@/i18n/strings";
 import { wrapIndex } from "@/lib/swipe";
@@ -86,7 +87,7 @@ export function MinigameCards({
   // card is kept (its animation would never end to drop it).
   const goTo = (i: number, dir: 1 | -1, dx = 0) => {
     const slides =
-      window.matchMedia("(max-width: 640px)").matches &&
+      window.matchMedia(PHONE_QUERY).matches &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setSlide({ dir, dx, leaving: slides && i !== activeIndex ? activeIndex : null });
     setActiveIndex(i);

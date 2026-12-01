@@ -36,7 +36,7 @@ export function LanguageStep() {
   };
 
   return (
-    <PortalRoot className={styles.page} style={packVars(pack)}>
+    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <main className={n.languageStep}>
         <Brand big />
         <div className={n.languageHead}>
