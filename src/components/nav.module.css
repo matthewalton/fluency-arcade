@@ -530,6 +530,7 @@
 }
 
 .cardWait {
+  display: block;
   color: var(--line);
 }
 

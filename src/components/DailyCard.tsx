@@ -46,7 +46,7 @@ export function DailyCard({ packId, account, onOpenSignIn }: { packId: string; a
         {status?.doneToday ? (
           <>
             {s.done}
-            <span className={n.cardWait}> · {fill(s.next, { time: timeLeftText(msLeft) })}</span>
+            <span className={n.cardWait}>{fill(s.next, { time: timeLeftText(msLeft) })}</span>
           </>
         ) : status ? (
           s.play
