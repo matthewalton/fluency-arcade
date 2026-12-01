@@ -175,7 +175,7 @@ The demo runs as a **guest** by default. When the Demo flow needs an account, us
 Matt sets scope. You decide the rest and write the spec.
 
 1. For a feature, agree the scope with Matt: what's in now, and what's deferred to a later ticket. Ask about anything on the short list now, so the build doesn't stop for it. Use `/grill-with-docs` when the scope needs shaping. Bugs, small polish and pack content you found need no scope from Matt.
-2. If it needs a brand-new screen, agree a board with Matt on the round's own canvas. The spec names the agreed boards and links each one (`<canvas link>#artboard-<Board>`, the round canvas, an area canvas or the archive, see `docs/design.md`); there is no export step. Layout within existing screens is yours.
+2. If it needs a brand-new screen, agree a board with Matt on the round's own canvas. The spec names the agreed boards and links each one (`<canvas link>#artboard-<Board>`, the round canvas, the current canvas or the archive, see `docs/design.md`); there is no export step. Layout within existing screens is yours.
 3. Decide everything else within the scope yourself, taking your recommended option. Record lasting decisions in `GLOSSARY.md` or an ADR.
 4. For bigger work, split it with `/to-spec` and then `/to-tickets`, so each child issue fits in one PR. Pieces split off for size stay in scope. Deferred pieces become issues labelled `needs-triage`, waiting for Matt's go.
 5. Write the **Demo flow**: the numbered steps a player takes from the title screen to show the change working end to end. Include the edge cases worth seeing, such as a wrong answer, an expired fuse, or a long prompt, and say whether the demo is played as a guest or as an account.
