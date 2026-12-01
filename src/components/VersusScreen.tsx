@@ -50,7 +50,8 @@ export function VersusScreen({ code }: { code: string }) {
 
   // The waiting screen holds until the countdown is due, or a player has left before it.
   const countdownAt = state.status === "ready" && state.snapshot.rounds[0] ? state.snapshot.rounds[0].startsAt - COUNTDOWN_MS : null;
-  const forfeit = state.status === "ready" && state.snapshot.forfeit != null;
+  // A room nobody joined has no round to show: leaving it (BACK) marks a forfeit but must not open the duel.
+  const forfeit = state.status === "ready" && state.snapshot.forfeit != null && state.snapshot.rounds[0] != null;
   const [inDuel, setInDuel] = useState(false);
   useEffect(() => {
     if (countdownAt == null || inDuel) return;
