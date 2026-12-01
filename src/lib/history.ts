@@ -6,6 +6,7 @@ import type { Direction, PromptKind } from "@/game/types";
 import type { MinigameId } from "@/game/minigames/ids";
 import { loadLastMissed, recordDuel, type DuelRecord } from "@/server/history";
 import { hasAccount } from "./progress";
+import { clearWordbookCache } from "./wordbookCache";
 
 /** A random v4 uuid; crypto.randomUUID needs a secure context, which a LAN address isn't. */
 export function newDuelId(): string {
@@ -20,12 +21,15 @@ export function newDuelId(): string {
 /** Duels on their way to word history; the missed list waits for them. */
 const sending = new Set<Promise<void>>();
 
+/** Resolves once every duel being sent is in, so a read after it counts a duel just left. */
+export const whenSent = () => Promise.all(sending).then(() => undefined);
+
 /**
  * The account's missed items for this prompt kind (null for a guest), once
  * any duel still being sent is in, so a duel just left counts.
  */
 export async function loadMissed(packId: string, promptKind: PromptKind): Promise<string[] | null> {
-  await Promise.all(sending);
+  await whenSent();
   return loadLastMissed(packId, promptKind);
 }
 
@@ -61,6 +65,12 @@ export function sendDuel(
     .catch(() => {
       // Offline or signed out elsewhere: this duel isn't kept.
     })
-    .finally(() => sending.delete(sent));
+    .finally(() => {
+      sending.delete(sent);
+      // The duel is in: anything read while it was on its way is out of date.
+      clearWordbookCache();
+    });
   sending.add(sent);
+  // The new answers change the Wordbook's lists, counts and stats.
+  clearWordbookCache();
 }
