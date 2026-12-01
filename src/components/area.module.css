@@ -343,9 +343,14 @@
 }
 
 /* A guest's Wordbook and practice: shown dimmed, nothing to open. 0.55 is
-   the least that keeps the titles at 4.5:1 on the dark panels. */
+   the least that keeps the titles at 4.5:1 on the dark panels; the notes,
+   muted elsewhere, take the title colour here to stay above it too. */
 .locked {
   opacity: 0.55;
+}
+
+.locked .wayNote {
+  color: var(--board);
 }
 
 .missedList,
