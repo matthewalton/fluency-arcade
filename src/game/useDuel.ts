@@ -7,6 +7,7 @@ import { promptKindOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
+import { type BoardClock, clockFor, sameBoard } from "./boardClock";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
 
@@ -117,16 +118,18 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   }, [minigame, pack, opts, practice]);
 
   const advance = useCallback(() => {
-    setFuseLit(FUSE_SEGMENTS);
     drawRef.current ??= startDraw();
     const last = stateRef.current.rounds.at(-1);
     if (last) drawRef.current.settle?.(last.round, last.reason);
-    dispatch({ type: "next", round: drawRef.current.next(), at: performance.now() });
+    const round = drawRef.current.next();
+    // The next pair on a board burns on with the board's fuse; only a new round or board refills it.
+    if (!sameBoard(stateRef.current.round, round)) setFuseLit(FUSE_SEGMENTS);
+    dispatch({ type: "next", round, at: performance.now() });
   }, [startDraw]);
 
   // A Matching pairs board has one fuse, started when the board is dealt. It keeps
   // burning through each pair's pause, so its deadline outlives the round.
-  const boardClockRef = useRef<{ boardId: string; deadline: number } | null>(null);
+  const boardClockRef = useRef<BoardClock | null>(null);
 
   // Fuse timer while a prompt is live; a board's fuse also burns while a pair's result shows.
   const { board } = state.round;
@@ -139,7 +142,7 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     const total = board ? boardFuseMs(state.fuseMs, board.pairs.length) : state.fuseMs;
     let deadline = performance.now() + total;
     if (board) {
-      if (boardClockRef.current?.boardId !== board.id) boardClockRef.current = { boardId: board.id, deadline };
+      boardClockRef.current = clockFor(boardClockRef.current, board.id, performance.now(), total);
       deadline = boardClockRef.current.deadline;
     }
     const id = window.setInterval(() => {
