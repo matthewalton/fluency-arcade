@@ -8,13 +8,13 @@ import { isAcceptedAnswer } from "../lib/matching.ts";
 import { drawOrder } from "../lib/random.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
-import type { MinigameId } from "./minigames/ids.ts";
+import type { VersusMinigameId } from "./minigames/ids.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
 
 /** A room's settings, fixed when it is made. Direction applies to Word Strike only. */
 export interface RoomSettings {
-  minigame: MinigameId;
+  minigame: VersusMinigameId;
   direction: Direction;
   difficulty: Difficulty;
 }

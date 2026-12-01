@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
-import { gapGuard } from "@/game/minigames/GapGuard";
-import { wordStrike } from "@/game/minigames/WordStrike";
+import { wayOf } from "@/game/minigames/ids";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
 import { isDailyDone } from "@/game/duel";
 import { useDuel, type DailyRun } from "@/game/useDuel";
@@ -91,14 +90,15 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) return;
     const way = takePracticeWay();
-    const minigame = way === "gap" ? gapGuard : wordStrike;
-    if (!way || !minigame.hasContent(pack)) return;
+    const found = way && wayOf(way);
+    const minigame = found && getMinigame(found.minigame);
+    if (!found || !minigame?.hasContent(pack)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
     setMinigameId(minigame.id);
     setView((v) => ({
       name: "duel",
       run: (v.name === "duel" ? v.run : 0) + 1,
-      practice: { direction: way === "gap" ? direction : way },
+      practice: { direction: found.direction ?? direction },
     }));
   }, [pack, direction]);
 
@@ -189,13 +189,31 @@ export function Duel({
   });
   const lost = state.outcome != null && state.outcome.reason !== "correct";
   const Controls = minigame.Controls;
+  // Matching pairs' tiles sit on the board under its fuse; the strip below is only for START at game over.
+  const tilesOnBoard = state.round.board != null;
+  // A finished daily challenge has nothing to play again: BACK to the hub replaces START.
+  const controls =
+    state.phase === "gameOver" && isDailyDone(state) ? (
+      <Button variant="primary" className={styles.goldButton} autoFocus onClick={onMenu}>
+        {strings.nav.back}
+      </Button>
+    ) : (
+      <Controls
+        pack={pack}
+        round={state.round}
+        phase={state.phase}
+        outcome={state.outcome}
+        onSubmit={submit}
+        onStart={start}
+      />
+    );
 
   return (
     <main className={styles.screen}>
       {lost && <div key={state.fxKey} className={styles.hurtFlash} aria-hidden="true" />}
       <div className={styles.modeBar}>
         <Button className={styles.modeButton} aria-label={strings.menuAria} onClick={onMenu}>
-          &lt; {strings.menu}
+          &lt; {strings.nav.back}
         </Button>
         <span className={styles.duelName}>{daily ? strings.daily.tag : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}</span>
         <SoundButton className={styles.modeSound} />
@@ -208,23 +226,9 @@ export function Duel({
           fuseLit={fuseLit}
           onStart={start}
           gameOverExtra={daily ? <DailyResult packId={pack.meta.id} ready={settled} asked={isDailyDone(state)} /> : gameOverExtra}
+          grid={tilesOnBoard ? controls : undefined}
         />
-        <div className={styles.controlStrip}>
-          {state.phase === "gameOver" && isDailyDone(state) ? (
-            <Button variant="primary" className={styles.goldButton} autoFocus onClick={onMenu}>
-              {strings.nav.back}
-            </Button>
-          ) : (
-            <Controls
-              pack={pack}
-              round={state.round}
-              phase={state.phase}
-              outcome={state.outcome}
-              onSubmit={submit}
-              onStart={start}
-            />
-          )}
-        </div>
+        {(!tilesOnBoard || state.phase === "gameOver") && <div className={styles.controlStrip}>{controls}</div>}
       </div>
     </main>
   );

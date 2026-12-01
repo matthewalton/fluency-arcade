@@ -22,7 +22,7 @@ import { MINIGAME_IDS } from "../game/minigames/ids.ts";
 import type { Direction, PromptKind, Reason } from "../game/types";
 
 export const DIRECTIONS = ["toTarget", "toBase"] as const satisfies readonly Direction[];
-export const PROMPT_KINDS = [...DIRECTIONS, "gap"] as const satisfies readonly PromptKind[];
+export const PROMPT_KINDS = [...DIRECTIONS, "gap", "matchToTarget", "matchToBase"] as const satisfies readonly PromptKind[];
 /** A round's outcome for the player: the duel's reason (correct, wrong, timeout). */
 export const OUTCOMES = ["correct", "wrong", "timeout"] as const satisfies readonly Reason[];
 /** A versus room's two seats: PLAYER 1 made the room, PLAYER 2 joined it. */

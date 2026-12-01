@@ -88,25 +88,24 @@
   color: var(--muted);
 }
 
-/* Small separate line boxes, not the toggle group's joined yellow ones. */
-.orderButton {
-  flex: none;
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: calc(14px * var(--s));
-  font-weight: 400;
+/* A select like the search box: square edges, 3px ink border, with a pixel chevron. */
+.orderSelect {
+  min-height: 40px;
+  padding: 0 calc(34px * var(--s)) 0 10px;
+  font: inherit;
+  font-size: calc(15px * var(--s));
   letter-spacing: 1px;
-  background: transparent;
+  color: var(--ink);
+  background: var(--board) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1H3V3H2V2H1V1H0z' fill='%232a2440'/%3E%3C/svg%3E") no-repeat right 10px center / 14px 8px;
   border: 3px solid var(--ink);
+  border-radius: 0;
+  appearance: none;
+  cursor: pointer;
 }
 
-.orderButton + .orderButton {
-  margin-inline-start: 8px;
-}
-
-.orderButton[data-state="on"] {
-  color: var(--board);
-  background: var(--ink);
+.orderSelect:focus-visible {
+  outline: 4px solid var(--player);
+  outline-offset: 2px;
 }
 
 /* The search box, FILTER button and active-filter chips, above a tab's list. */
@@ -145,6 +144,9 @@
 
 .filterPanel {
   width: calc(360px * var(--s));
+  /* Three groups can be taller than a short window: scroll inside the panel. */
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -203,7 +205,7 @@
 }
 
 .search:focus-visible {
-  outline: 3px solid var(--player);
+  outline: 4px solid var(--player);
   outline-offset: 2px;
 }
 

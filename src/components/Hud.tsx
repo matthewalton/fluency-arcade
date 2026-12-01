@@ -45,7 +45,8 @@ export function Hud({ state }: { state: DuelState }) {
           </span>
         </div>
       </div>
-      <StageProgress state={state} stage={stage} />
+      {/* A Matching pairs board is the stage, with its own fuse instead of a bar. */}
+      {!state.round.board && <StageProgress state={state} stage={stage} />}
     </>
   );
 }

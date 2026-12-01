@@ -1,10 +1,12 @@
 import type { LanguagePack } from "@/packs/types";
 import type { Direction, Minigame, PromptKind } from "../types";
+import { promptKindFor } from "./ids";
 import { gapGuard } from "./GapGuard";
+import { matchingPairs } from "./MatchingPairs";
 import { wordStrike } from "./WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
-export const MINIGAMES: Minigame[] = [wordStrike, gapGuard];
+export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, matchingPairs];
 
 export function getMinigame(id: string): Minigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
@@ -17,7 +19,7 @@ export function minigamesFor(pack: LanguagePack): Minigame[] {
 
 /** The prompt kind a duel of this minigame asks: its direction, or gaps. */
 export function promptKindOf(minigame: Minigame, direction: Direction): PromptKind {
-  return minigame.usesDirection ? direction : "gap";
+  return promptKindFor(minigame.id, direction);
 }
 
 /**

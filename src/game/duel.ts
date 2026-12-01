@@ -58,7 +58,8 @@ export type DuelAction =
   | { type: "start"; round: Round; at: number; fuseMs?: number }
   /**
    * `loser` is null when no heart breaks (versus: nobody answered right).
-   * `round` is versus's decided round, now carrying the answers it was dealt without.
+   * `round` is versus's decided round, now carrying the answers it was dealt without,
+   * or Matching pairs' round for the pair the player chose.
    */
   | { type: "resolve"; loser: Side | null; reason: Reason; given?: string; at: number; round?: Round }
   /** `forfeit`: versus, the other player left mid-match, so the duel ends wherever it is. */
@@ -170,17 +171,19 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         // Versus keeps no score.
       } else if (action.loser === "rival") {
         combo += 1;
-        points = RULES.pointsPerHit * state.round.tier * Math.min(combo, RULES.comboCap);
+        points = RULES.pointsPerHit * round.tier * Math.min(combo, RULES.comboCap);
         score += points;
       } else {
         combo = 0;
       }
 
       // One comeback per item per duel.
-      const comeback = !versus && action.loser === "rival" && !!state.lastMissed?.includes(state.round.itemId);
-      const lastMissed = comeback ? state.lastMissed!.filter((id) => id !== state.round.itemId) : state.lastMissed;
+      const comeback = !versus && action.loser === "rival" && !!state.lastMissed?.includes(round.itemId);
+      const lastMissed = comeback ? state.lastMissed!.filter((id) => id !== round.itemId) : state.lastMissed;
 
-      const stageCleared = !versus && hearts.rival === 0;
+      // A Matching pairs board is one stage: cleared when its last pair locks in, not by rival hearts.
+      const boardCleared = round.board != null && action.reason === "correct" && round.board.locked.length + 1 >= round.board.pairs.length;
+      const stageCleared = !versus && (round.board ? boardCleared : hearts.rival === 0);
       if (stageCleared) score += RULES.stageBonus;
       const lastItem = state.dailyTotal != null && state.rounds.length + 1 >= state.dailyTotal;
       const gameOver = hearts.you === 0 || lastItem || (versus && hearts.rival === 0);

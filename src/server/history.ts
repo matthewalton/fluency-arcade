@@ -4,7 +4,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { HISTORY_LIMITS } from "@/config/game";
 import { completedDay, isDailyRun, utcDay } from "@/game/daily";
-import { MINIGAME_PROMPT_KINDS, type MinigameId } from "@/game/minigames/ids";
+import { isKindOf, MINIGAME_PROMPT_KINDS, type MinigameId } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
@@ -73,10 +73,11 @@ function isValidRound(d: DuelRecord, pack: LanguagePack, r: RoundRecord): boolea
   const kinds: readonly string[] = MINIGAME_PROMPT_KINDS[d.minigameId];
   if (!kinds.includes(r.promptKind)) return false;
   // A minigame with a direction asks every round that way; one without never does.
-  if (d.direction ? r.promptKind !== d.direction : r.promptKind !== "gap") return false;
+  if (!isKindOf(d.minigameId, d.direction, r.promptKind)) return false;
   if (r.atMs > d.durationMs || r.stage > d.stageReached) return false;
   if ((r.outcome === "timeout") !== (r.given === null && r.answerMs === null)) return false;
   const { words, gapTests } = lookup(pack);
+  // Matching pairs asks words, like Word Strike.
   return r.promptKind === "gap"
     ? gapTests.get(r.promptId) === r.itemId
     : r.promptId === r.itemId && words.has(r.itemId);
