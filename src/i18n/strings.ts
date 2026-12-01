@@ -287,6 +287,19 @@ export const strings = {
     order: "ORDER",
     newest: "NEWEST",
     mostMissed: "MOST MISSED",
+    /** The search box and the Game and Tier filters, named by aria labels only. */
+    search: "Search words",
+    gameFilter: "Game",
+    tierFilter: "Tier",
+    filterAll: "ALL",
+    /** A Word Strike direction in the Game filter, named by the language typed. */
+    gameTyped: "{game} to {language}",
+    tierOption: "TIER {n}",
+    /** The tab count while filtered: how many match, of how many in all. */
+    filteredCount: "{n}/{total}",
+    noMatchesTitle: "NO MATCHES",
+    noMatchesBody: "No word fits your search.",
+    clearFilters: "CLEAR FILTERS",
     /** Downloads the MISSED tab as an Anki deck (.apkg). */
     ankiExport: "EXPORT TO ANKI",
     /** The export button while the deck is being made. */
