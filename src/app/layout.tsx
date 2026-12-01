@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans } from "next/font/google";
 import { DEFAULT_PACK_ID, GAME_NAME, PACK_PENDING_ATTR, PACK_STORAGE_KEY } from "@/config/game";
+import { siteCopy, siteUrl } from "@/config/site";
+import { SHARE_CARD } from "@/lib/seo";
 import { UI_LANG } from "@/i18n/strings";
 import "./globals.css";
 
@@ -9,9 +11,23 @@ const pixel = Pixelify_Sans({
   subsets: ["latin"],
 });
 
+const copy = siteCopy();
+
+/**
+ * The defaults every page builds on. Canonical and `og:url` are set per
+ * indexed page (`indexedMetadata`), so a noindex page never points at another.
+ */
 export const metadata: Metadata = {
-  title: GAME_NAME,
-  description: `${GAME_NAME}: a tiny pixel word duel for vocabulary practice.`,
+  metadataBase: siteUrl(),
+  title: { default: copy.homeTitle, template: `%s · ${GAME_NAME}` },
+  description: copy.descriptions["/"],
+  openGraph: { type: "website", siteName: GAME_NAME, title: copy.homeTitle, description: copy.descriptions["/"] },
+  twitter: {
+    card: "summary_large_image",
+    title: copy.homeTitle,
+    description: copy.descriptions["/"],
+    images: [{ ...SHARE_CARD, alt: copy.cardAlt }],
+  },
 };
 
 export const viewport: Viewport = {

@@ -330,6 +330,25 @@ export const strings = {
     noBestTitle: "NOTHING YET",
     noBestBody: "Answer a word {n} times and your most accurate ones show up here.",
   },
+  /**
+   * What search engines and link previews show: page titles, meta
+   * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
+   * every pack's target language from the registry. Never shown on a screen.
+   */
+  seo: {
+    homeTitle: "{game} · Vocabulary duels in {languages}",
+    homeDescription:
+      "{game} is a free pixel-art duel for practising vocabulary in {languages}. Right answers break the rival's hearts. No sign-up needed.",
+    playDescription: "Two minigames against the CPU rival, {wordStrike}: type the translation, and {gapGuard}: pick the missing piece. Three difficulties.",
+    versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
+    studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
+    /** The share card's line under the name. */
+    tagline: "Vocabulary duels in {languages}",
+    cardAlt: "{game}: vocabulary duels in {languages}",
+    /** Between the language names, and before the last one. */
+    listComma: ", ",
+    listAnd: " and ",
+  },
 } as const;
 
 /** Replace {name} placeholders with plain strings. */
