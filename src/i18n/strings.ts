@@ -339,7 +339,7 @@ export const strings = {
   seo: {
     homeTitle: "{game} · Vocabulary duels in {languages}",
     homeDescription:
-      "{game} is a free pixel-art duel for practising vocabulary in {languages}. Right answers break the rival's hearts. No sign-up needed.",
+      "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
     playDescription: "Two minigames against the CPU rival, {wordStrike}: type the translation, and {gapGuard}: pick the missing piece. Three difficulties.",
     versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
