@@ -6,6 +6,7 @@ import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import type { ExportEntry } from "@/lib/ankiExport";
 import { pageWindow } from "@/lib/paging";
+import { ORDERS, type WordbookOrder } from "@/lib/wordbookMemory";
 import { listPacks, loadPack } from "@/packs";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
@@ -25,12 +26,12 @@ export type WordbookEntry = {
   timeouts: number;
   firstSeenAt: Date;
   lastMissedAt: Date | null;
+  /** Mean time to answer across the item's rounds, timeouts left out; null if never answered. */
+  averageMs: number | null;
 };
 
 /** The Wordbook's two tabs. */
 export type WordbookTab = "missed" | "best";
-/** The MISSED tab's ORDER: newest miss first, or most missed first. BEST has one order. */
-export type WordbookOrder = "newest" | "most";
 /** Which page of the Wordbook to load. */
 export type WordbookQuery = { tab: WordbookTab; order: WordbookOrder; page: number };
 
@@ -63,7 +64,7 @@ const isPackId = (id: unknown): id is string => typeof id === "string" && listPa
 
 const querySchema = z.strictObject({
   tab: z.enum(["missed", "best"]),
-  order: z.enum(["newest", "most"]),
+  order: z.enum(ORDERS),
   page: z.int().min(1),
 });
 const orderSchema = querySchema.shape.order;
@@ -99,6 +100,11 @@ const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
 const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(itemStat.firstSeenAt);
 const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(itemStat.lastMissedAt);
+// The item's mean answer time from its round log (answered rounds only: avg skips nulls).
+const averageOf = (userId: string, packId: string) => sql<number | null>`(
+  select avg(${roundResult.answerMs})::float8 from ${roundResult}
+  where ${roundResult.userId} = ${userId} and ${roundResult.packId} = ${packId} and ${roundResult.itemId} = ${itemStat.itemId}
+)`;
 
 /** Which items a tab lists. */
 const inTab: Record<WordbookTab, SQL> = {
@@ -107,25 +113,30 @@ const inTab: Record<WordbookTab, SQL> = {
 };
 
 /** A tab's order; the item id last, so pages never overlap or skip an item. */
-function orderOf(tab: WordbookTab, order: WordbookOrder): SQL[] {
+function orderOf(tab: WordbookTab, order: WordbookOrder, averageMs: SQL): SQL[] {
   const by =
     tab === "best"
       ? [sql`${right}::float8 / ${answered} desc`, desc(answered)]
-      : order === "most"
-        ? [desc(misses), desc(lastMissedAt)]
-        : [desc(lastMissedAt)];
+      : {
+          newest: [desc(lastMissedAt)],
+          oldest: [asc(lastMissedAt)],
+          most: [desc(misses), desc(lastMissedAt)],
+          slowest: [sql`${averageMs} desc nulls last`],
+          tooSlow: [desc(timeouts), desc(lastMissedAt)],
+        }[order];
   return [...by, asc(itemStat.itemId)];
 }
 
 /** One tab's items in its order, unpaged; callers add `limit`/`offset` for a page. */
 function tabTotals(userId: string, packId: string, ids: Set<string>, tab: WordbookTab, order: WordbookOrder) {
+  const averageMs = averageOf(userId, packId);
   return getDb()
-    .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt })
+    .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt, averageMs })
     .from(itemStat)
     .where(mine(userId, packId, ids))
     .groupBy(itemStat.itemId)
     .having(inTab[tab])
-    .orderBy(...orderOf(tab, order))
+    .orderBy(...orderOf(tab, order, averageMs))
     .$dynamic();
 }
 
