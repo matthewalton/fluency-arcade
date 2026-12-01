@@ -151,6 +151,13 @@
   padding: 12px;
 }
 
+.filterLabel {
+  font-size: calc(14px * var(--s));
+  letter-spacing: calc(3px * var(--s));
+  color: var(--line);
+  margin-block-end: -6px;
+}
+
 /* One option per row: the Game names are long. */
 .filterToggles {
   flex-direction: column;

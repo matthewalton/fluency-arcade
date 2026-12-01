@@ -1,9 +1,12 @@
 import type { PromptKind } from "../game/types.ts";
 
-/** A Wordbook tab's game filter: every game, or one prompt kind. */
-export type GameFilter = "all" | PromptKind;
+/** A Wordbook tab's game filter: every game, Word Strike (either direction) or Gap Guard. */
+export type GameFilter = "all" | "word-strike" | "gap";
 
-/** The Wordbook's search box and Game and Tier filters; each tab starts with none set. */
+/** Whether a prompt kind belongs to the game; Word Strike covers both directions. */
+const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => (game === "gap" ? kind === "gap" : kind !== "gap");
+
+/** The Wordbook's search box and Game and Difficulty filters; each tab starts with none set. */
 export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number };
 
 export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all" };
@@ -24,7 +27,7 @@ const fold = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").to
 /**
  * The entries that match the search and both filters, in their order. An
  * entry stays when its item has history in the chosen game and sits in the
- * chosen tier, and any of its words contains the search text.
+ * chosen difficulty (tier), and any of its words contains the search text.
  */
 export function filterEntries<E extends { itemId: string; kinds: { kind: PromptKind }[] }>(
   entries: E[],
@@ -36,7 +39,8 @@ export function filterEntries<E extends { itemId: string; kinds: { kind: PromptK
     const item = facts(e.itemId);
     if (!item) return false;
     if (f.tier !== "all" && item.tier !== f.tier) return false;
-    if (f.game !== "all" && !e.kinds.some((k) => k.kind === f.game)) return false;
+    const game = f.game;
+    if (game !== "all" && !e.kinds.some((k) => inGame(k.kind, game))) return false;
     return needle === "" || item.words.some((w) => fold(w).includes(needle));
   });
 }

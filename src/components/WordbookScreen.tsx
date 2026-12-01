@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { WORDBOOK } from "@/config/game";
+import { DIFFICULTIES, WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
@@ -39,7 +39,7 @@ const ORDERS = ["newest", "most"] as const satisfies readonly WordbookOrder[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
-const GAMES = ["all", "toTarget", "toBase", "gap"] as const satisfies readonly GameFilter[];
+const GAMES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
 
 /** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
 export function WordbookScreen() {
@@ -385,12 +385,15 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
 }
 
 /** The chip text for a Game filter other than ALL. */
-const GAME_CHIPS = { toTarget: s.chipToTarget, toBase: s.chipToBase, gap: s.chipGap } as const;
+const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap } as const;
+
+/** The difficulty a tier is shown as, named as the duel setup names it. */
+const TIER_NAMES = DIFFICULTIES.map((d) => strings.difficulty.names[d]);
 
 /**
  * The search box and a FILTER button above a tab's list, named by aria
- * labels only. The button opens a panel of Game and Tier toggles (the Tier
- * toggles list the tiers the pack has) and shows how many are on; each one on
+ * labels only. The button opens a panel of labelled Game and Difficulty
+ * toggles (the Difficulty toggles list the tiers the pack has) and shows how many are on; each one on
  * also shows as a small chip under the row, with a × to remove it.
  */
 function Filters({
@@ -406,14 +409,8 @@ function Filters({
     () => [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort((a, b) => a - b),
     [pack],
   );
-  const { target, base } = pack.meta;
-  const gameName = (g: GameFilter) =>
-    g === "all"
-      ? s.filterAll
-      : (g === "gap"
-          ? strings.modes["gap-guard"]
-          : fill(s.gameTyped, { game: strings.modes["word-strike"], language: (g === "toTarget" ? target : base).name })
-        ).toUpperCase();
+  const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[g === "gap" ? "gap-guard" : g].toUpperCase());
+  const tierName = (n: number) => TIER_NAMES[n - 1] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
   const chipList = useRef<HTMLUListElement>(null);
   // The × that removes a chip is gone afterwards, so focus moves on first: to
@@ -430,7 +427,7 @@ function Filters({
       : [{ key: "game", text: GAME_CHIPS[filters.game], clear: { ...filters, game: "all" as const } }]),
     ...(filters.tier === "all"
       ? []
-      : [{ key: "tier", text: fill(s.tierOption, { n: filters.tier }), clear: { ...filters, tier: "all" as const } }]),
+      : [{ key: "tier", text: tierName(filters.tier), clear: { ...filters, tier: "all" as const } }]),
   ];
   return (
     <div className={w.filters}>
@@ -453,6 +450,7 @@ function Filters({
             </Button>
           }
         >
+          <span className={w.filterLabel}>{s.gameFilter}</span>
           <ToggleGroup
             label={s.gameFilter}
             className={w.filterToggles}
@@ -462,14 +460,15 @@ function Filters({
             onValueChange={(game) => onChange({ ...filters, game })}
             renderOption={gameName}
           />
+          <span className={w.filterLabel}>{s.difficultyFilter}</span>
           <ToggleGroup
-            label={s.tierFilter}
+            label={s.difficultyFilter}
             className={w.filterToggles}
             orientation="vertical"
             options={tierOptions}
             value={String(filters.tier)}
             onValueChange={(v) => onChange({ ...filters, tier: tiers.find((n) => String(n) === v) ?? "all" })}
-            renderOption={(v) => (v === "all" ? s.filterAll : fill(s.tierOption, { n: v }))}
+            renderOption={(v) => (v === "all" ? s.filterAll : tierName(Number(v)))}
           />
         </Popover>
       </div>

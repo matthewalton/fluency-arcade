@@ -31,13 +31,13 @@ describe("filterEntries", () => {
   });
 
   it("filters by the game an item has history in", () => {
-    assert.deepEqual(ids({ ...NO_FILTERS, game: "toTarget" }), ["gato", "casa"]);
+    assert.deepEqual(ids({ ...NO_FILTERS, game: "word-strike" }), ["cafe", "gato", "casa"]);
     assert.deepEqual(ids({ ...NO_FILTERS, game: "gap" }), ["gato"]);
   });
 
   it("filters by tier, and combines with the rest", () => {
     assert.deepEqual(ids({ ...NO_FILTERS, tier: 1 }), ["cafe", "casa"]);
-    assert.deepEqual(ids({ text: "a", game: "toTarget", tier: 1 }), ["casa"]);
+    assert.deepEqual(ids({ text: "a", game: "word-strike", tier: 1 }), ["cafe", "casa"]);
     assert.deepEqual(ids({ ...NO_FILTERS, text: "zzz" }), []);
   });
 });
