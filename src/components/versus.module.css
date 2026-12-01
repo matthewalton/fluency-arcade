@@ -6,7 +6,7 @@
  * steps() motion only.
  */
 
-/* ---------- Waiting screen ---------- */
+/* ---------- Room message ---------- */
 
 .wait {
   box-sizing: border-box;
@@ -26,9 +26,26 @@
   align-self: stretch;
 }
 
-.faceOff {
+/* ---------- Waiting room ----------
+ * Design canvas round 27, option A (VersusRoom* boards), in the page frame
+ * and size steps of the menu screens (nav.module.css). Phone under 600px,
+ * tablet from 600 to 1199px, desktop from 1200px (src/config/layout.ts):
+ * the cards sit side by side on a tablet in landscape and a desktop, and
+ * stacked on a phone and a tablet in portrait.
+ */
+
+.room {
   flex: 1;
-  align-self: stretch;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(22px * var(--s));
+  /* Room for the cards' shadows. */
+  padding: 0 10px 10px 0;
+}
+
+.faceOff {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -36,18 +53,19 @@
 }
 
 .card {
-  height: calc(360px * var(--s));
+  height: calc(340px * var(--s));
+  box-sizing: border-box;
   min-width: 0;
-  padding: 16px;
+  padding: 0 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(22px * var(--s));
+  gap: calc(20px * var(--s));
   text-align: center;
 }
 
-/* Bigger hearts on the player cards. */
+/* The player cards' hearts. */
 .card [role="img"] > span {
   width: calc(49px * var(--s));
   height: calc(42px * var(--s));
@@ -137,6 +155,7 @@
 }
 
 .vs {
+  justify-self: center;
   font-size: calc(64px * var(--s));
   font-weight: 700;
   letter-spacing: 4px;
@@ -145,7 +164,6 @@
 
 .codeRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: calc(22px * var(--s));
@@ -165,7 +183,7 @@
 
 .codeTile {
   width: calc(60px * var(--s));
-  height: calc(70px * var(--s));
+  height: calc(72px * var(--s));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,14 +194,21 @@
   border: var(--border);
 }
 
-/* The primary Button in board white. */
+/* The primary Button in board white; COPIED turns it to the player colour. */
 .linkButton {
-  padding: calc(12px * var(--s)) calc(20px * var(--s));
+  min-width: calc(190px * var(--s));
+  min-height: calc(50px * var(--s));
+  padding: 0 calc(20px * var(--s));
   font-size: calc(18px * var(--s));
   background: var(--board);
 }
 
+.linkButtonDone {
+  background: var(--player);
+}
+
 .getReady {
+  align-self: center;
   font-size: calc(32px * var(--s));
   font-weight: 700;
   letter-spacing: 4px;
@@ -191,6 +216,7 @@
 }
 
 .settings {
+  align-self: center;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -199,6 +225,173 @@
   font-size: calc(15px * var(--s));
   letter-spacing: 1px;
   color: var(--line);
+}
+
+/* Tablet landscape: smaller cards than a desktop's. */
+@media (600px <= width < 1200px) and (orientation: landscape) {
+  .card {
+    height: calc(300px * var(--s));
+    gap: calc(14px * var(--s));
+  }
+
+  .card [role="img"] > span {
+    width: calc(42px * var(--s));
+    height: calc(36px * var(--s));
+  }
+
+  .cardSeat,
+  .cardState {
+    font-size: calc(16px * var(--s));
+  }
+
+  .cardName {
+    font-size: calc(40px * var(--s));
+  }
+
+  .cardEmpty .cardName {
+    font-size: calc(30px * var(--s));
+  }
+
+  .vs {
+    font-size: calc(56px * var(--s));
+  }
+
+  .codeTile {
+    width: calc(56px * var(--s));
+    height: calc(66px * var(--s));
+    font-size: calc(46px * var(--s));
+  }
+
+  .getReady {
+    font-size: calc(30px * var(--s));
+  }
+}
+
+/* Stacked cards: a phone, and a tablet in portrait. */
+@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
+  .faceOff {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(12px * var(--s));
+  }
+
+  .card {
+    height: calc(210px * var(--s));
+    gap: calc(12px * var(--s));
+  }
+
+  .card [role="img"] > span {
+    width: calc(42px * var(--s));
+    height: calc(36px * var(--s));
+  }
+
+  .cardSeat,
+  .cardState {
+    font-size: calc(16px * var(--s));
+  }
+
+  .cardName {
+    font-size: calc(40px * var(--s));
+  }
+
+  .cardEmpty .cardName {
+    font-size: calc(30px * var(--s));
+  }
+
+  .cardNote {
+    display: none;
+  }
+
+  .vs {
+    font-size: calc(44px * var(--s));
+  }
+
+  .codeRow {
+    flex-direction: column;
+    gap: calc(12px * var(--s));
+  }
+
+  .codeTile {
+    width: calc(64px * var(--s));
+    height: calc(74px * var(--s));
+    font-size: calc(50px * var(--s));
+  }
+
+  .getReady {
+    font-size: calc(30px * var(--s));
+  }
+
+  .settings {
+    font-size: calc(15px * var(--s));
+  }
+}
+
+@media (width < 600px) {
+  .room {
+    gap: 16px;
+  }
+
+  .faceOff {
+    gap: 8px;
+  }
+
+  .card {
+    height: 160px;
+    gap: 8px;
+  }
+
+  .card [role="img"] > span {
+    width: 35px;
+    height: 30px;
+  }
+
+  .cardYou,
+  .cardRival {
+    box-shadow: 8px 8px 0 var(--card-shadow, transparent);
+  }
+
+  .cardYou {
+    --card-shadow: var(--player);
+  }
+
+  .cardRival {
+    --card-shadow: var(--rival);
+  }
+
+  .cardSeat,
+  .cardState {
+    font-size: 14px;
+  }
+
+  .cardName {
+    font-size: 34px;
+  }
+
+  .cardEmpty .cardName {
+    font-size: 26px;
+  }
+
+  .vs {
+    font-size: 36px;
+  }
+
+  .codeTile {
+    width: 56px;
+    height: 64px;
+    font-size: 44px;
+  }
+
+  .linkButton {
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .getReady {
+    font-size: 26px;
+  }
+
+  .settings {
+    font-size: 13px;
+  }
 }
 
 /* A room that can't be opened. */
@@ -428,82 +621,6 @@
   .wait {
     padding: 12px 16px 20px;
     gap: 14px;
-  }
-
-  .faceOff {
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 12px;
-  }
-
-  .vs {
-    justify-self: center;
-    font-size: 40px;
-  }
-
-  .card {
-    height: 190px;
-    gap: 12px;
-  }
-
-  .card [role="img"] > span {
-    width: 35px;
-    height: 30px;
-  }
-
-  .cardYou,
-  .cardRival {
-    box-shadow: 8px 8px 0 var(--card-shadow, transparent);
-  }
-
-  .cardYou {
-    --card-shadow: var(--player);
-  }
-
-  .cardRival {
-    --card-shadow: var(--rival);
-  }
-
-  .cardSeat {
-    font-size: 14px;
-  }
-
-  .cardName {
-    font-size: 38px;
-  }
-
-  .cardEmpty .cardName {
-    font-size: 30px;
-  }
-
-  .cardState,
-  .cardNote {
-    display: none;
-  }
-
-  .codeRow {
-    flex-direction: column;
-    align-self: stretch;
-    gap: 12px;
-  }
-
-  .codeTile {
-    width: 56px;
-    height: 64px;
-    font-size: 44px;
-  }
-
-  .linkButton {
-    align-self: stretch;
-    min-height: 50px;
-  }
-
-  .getReady {
-    font-size: 28px;
-  }
-
-  .settings {
-    font-size: 13px;
   }
 
   .roomTag {
