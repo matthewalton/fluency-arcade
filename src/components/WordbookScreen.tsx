@@ -94,12 +94,20 @@ function Empty() {
   );
 }
 
+/**
+ * The load-failed line and RETRY. When it replaces a page whose arrow had
+ * focus, that arrow is gone and focus falls to the page; RETRY takes it.
+ */
 function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const retryRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) retryRef.current?.focus();
+  }, []);
   return (
     <div className={w.message} role="alert">
       <p className={w.messageText}>{s.loadFailed}</p>
       <div className={w.messageActions}>
-        <Button className={w.plain} onClick={onRetry}>
+        <Button ref={retryRef} className={w.plain} onClick={onRetry}>
           {s.retry}
         </Button>
       </div>
@@ -306,8 +314,10 @@ function Pager({
       >
         {s.previous}
       </Button>
-      <span className={w.pageNumber} role="img" aria-label={fill(s.pageAria, { page, count: pageCount })}>
-        {fill(s.pageNumber, { page, count: pageCount })}
+      {/* A status, so the new page is read out when it arrives while focus stays on the arrow. */}
+      <span className={w.pageNumber} role="status" aria-label={fill(s.pageAria, { page, count: pageCount })}>
+        <span aria-hidden="true">{fill(s.pageNumber, { page, count: pageCount })}</span>
+        <span className={styles.srOnly}>{fill(s.pageAria, { page, count: pageCount })}</span>
       </span>
       <Button
         className={`${w.plain} ${w.pageButton}`}
