@@ -71,6 +71,9 @@ export function PromptBoard({
         )}
       </div>
 
+      {/* Matching pairs: the board's fuse is there from the ready screen on, full and unlit. */}
+      {waiting && round.board && <FuseBar lit={20} active={false} edge />}
+
       {!waiting && (
         <>
           {round.board ? (

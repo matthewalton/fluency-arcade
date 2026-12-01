@@ -135,9 +135,11 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
         </div>
       )}
       {phase === "gameOver" && (
-        <Button ref={startRef} variant="primary" className={styles.goldButton} onClick={onStart}>
-          {strings.start}
-        </Button>
+        <div className={styles.matchOver}>
+          <Button ref={startRef} variant="primary" className={styles.goldButton} onClick={onStart}>
+            {strings.start}
+          </Button>
+        </div>
       )}
     </div>
   );

@@ -1131,6 +1131,28 @@
   justify-content: flex-start;
 }
 
+/* START and the countdown sit in the middle of the board, under the fuse. */
+.boardArea .ready,
+.boardArea .countdownLive {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.boardArea .ready > * {
+  pointer-events: auto;
+}
+
+/* START at game over is as wide as its label, in the middle of the strip. */
+.matchOver {
+  display: flex;
+  justify-content: center;
+}
+
 .fuseEdge {
   width: 100%;
   margin-block-start: 0;
@@ -1146,6 +1168,12 @@
   flex: 1;
   display: flex;
   padding: calc(18px * var(--s)) calc(20px * var(--s)) calc(20px * var(--s));
+}
+
+/* The controls fill the board's width and height, whatever the tiles say. */
+.matchArea > * {
+  flex: 1;
+  min-width: 0;
 }
 
 /* 3 by 4, and 4 by 3 on a desktop. */
