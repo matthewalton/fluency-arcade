@@ -217,6 +217,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const retry = () => setAttempt((n) => n + 1);
 
   const ask = (next: WordbookQuery) => {
+    if (next.page === 1) setFilterPage(1);
     setQuery(next);
     setOpenId(null);
   };
@@ -285,7 +286,14 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const pageCount = matchPage?.pageCount ?? book.pageCount;
 
   let contents: ReactNode;
-  if (failed || everythingFailed) contents = <LoadFailed onRetry={retry} />;
+  if (everythingFailed)
+    contents = (
+      <>
+        <Filters pack={pack} filters={filters} onChange={refine} />
+        <LoadFailed onRetry={retry} />
+      </>
+    );
+  else if (failed) contents = <LoadFailed onRetry={retry} />;
   else if (view.tab === "missed" && book.missedCount === 0)
     contents = <Message title={s.noMissesTitle} text={s.noMissesBody} />;
   else if (view.tab === "best" && book.bestCount === 0)
@@ -396,9 +404,10 @@ function Filters({
   const gameName = (g: GameFilter) =>
     g === "all"
       ? s.filterAll
-      : g === "gap"
-        ? strings.modes["gap-guard"]
-        : fill(s.gameTyped, { game: strings.modes["word-strike"], language: (g === "toTarget" ? target : base).name });
+      : (g === "gap"
+          ? strings.modes["gap-guard"]
+          : fill(s.gameTyped, { game: strings.modes["word-strike"], language: (g === "toTarget" ? target : base).name })
+        ).toUpperCase();
   return (
     <div className={w.filters}>
       <input

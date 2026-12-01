@@ -298,7 +298,7 @@ export const strings = {
     /** The tab count while filtered: how many match, of how many in all. */
     filteredCount: "{n}/{total}",
     noMatchesTitle: "NO MATCHES",
-    noMatchesBody: "No word fits your search.",
+    noMatchesBody: "No word fits these filters.",
     clearFilters: "CLEAR FILTERS",
     /** Downloads the MISSED tab as an Anki deck (.apkg). */
     ankiExport: "EXPORT TO ANKI",
