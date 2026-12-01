@@ -39,7 +39,16 @@ export function Menu({
   const container = usePortalContainer();
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange} modal={false}>
-      <Radix.Trigger asChild>{trigger}</Radix.Trigger>
+      <Radix.Trigger
+        asChild
+        // Radix opens on these keys and cancels the button's click, so the
+        // trigger Button can't click for them; a pointer press clicks through it.
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") playPressSound("click");
+        }}
+      >
+        {trigger}
+      </Radix.Trigger>
       <Radix.Portal container={container}>
         <Radix.Content
           aria-label={label}
