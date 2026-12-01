@@ -284,12 +284,23 @@ export const strings = {
     best: "BEST",
     order: "ORDER",
     newest: "NEWEST",
+    oldest: "OLDEST",
     mostMissed: "MOST MISSED",
-    /** The search box and the Game and Difficulty filters; each group has a visible label. */
+    slowest: "SLOWEST",
+    /** The ORDER choice for most too-slow rounds first; the row's count follows it. */
+    tooSlowOrder: "TOO SLOW",
+    tooSlowCount: "{n} TOO SLOW",
+    /** Under a SLOWEST row's average answer time. */
+    averageShort: "AVERAGE",
+    /** The search box and the Game, Difficulty and When filters; each group has a visible label. */
     search: "Search words",
     gameFilter: "Game",
     difficultyFilter: "Difficulty",
-    /** The button that opens the Game and Difficulty panel; the count of filters on follows it. */
+    whenFilter: "When",
+    /** The When filter's choices after ALL, and the chip text; they also name the window for screen readers. */
+    when7: "7 DAYS",
+    when30: "30 DAYS",
+    /** The button that opens the filter panel; the count of filters on follows it. */
     filterButton: "FILTER",
     filterCount: "FILTER {n}",
     /** A Game filter's chip, short. */
