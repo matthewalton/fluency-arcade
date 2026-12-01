@@ -178,6 +178,11 @@
   box-shadow: 8px 8px 0 var(--player);
 }
 
+/* The session is still loading: the banner holds its place, unseen and out of reach. */
+.bannerPending {
+  visibility: hidden;
+}
+
 .bannerText {
   flex: 1;
   display: flex;

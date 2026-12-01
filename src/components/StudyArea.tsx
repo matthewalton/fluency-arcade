@@ -45,8 +45,12 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
 
   return (
     <main className={ar.body}>
-      {guest && (
-        <Panel className={ar.banner} aria-labelledby="study-sign-in">
+      {/* Its space is kept while the session loads, so a guest's panels don't jump down when it shows. */}
+      {(guest || account.pending) && (
+        <Panel
+          className={`${ar.banner} ${account.pending ? ar.bannerPending : ""}`}
+          aria-labelledby="study-sign-in"
+        >
           <span className={ar.bannerText}>
             <h2 id="study-sign-in" className={ar.panelTitle}>
               {s.guestTitle}
