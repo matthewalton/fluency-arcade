@@ -3,10 +3,11 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import { and, asc, desc, eq, gt, isNull, lte, sql } from "drizzle-orm";
 import { COUNTDOWN_MS, RULES, VERSUS, versusFuse } from "@/config/game";
 import type { Round } from "@/game/types";
+import type { LanguagePack } from "@/packs/types";
 import { otherSeat, roomChannel, seatClientId, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
 import { dealDraw, isRightAnswer, roomRound, type RoomSettings } from "@/game/versusRounds";
 import { matchRowOf } from "@/lib/versusRecord";
-import { getPack } from "@/packs";
+import { loadPack } from "@/packs";
 import { presentClients, publish } from "./ably";
 import { getDb } from "./db";
 import { versusMatch, versusRoom, versusRound } from "./schema";
@@ -66,9 +67,9 @@ export function seatOf(room: Room, token: string): Seat | null {
  * the room's id (which browsers never learn), the match and the round, so both
  * players see the same order and it can't be worked out ahead.
  */
-function roundFor(room: Room, row: RoundRow): Round {
+function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
   const rank = (option: string) => sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
-  return roomRound(getPack(room.packId), settingsOf(room), row.promptId, rank);
+  return roomRound(pack, settingsOf(room), row.promptId, rank);
 }
 
 const loadRounds = (roomId: string) =>
@@ -154,7 +155,8 @@ export async function answer(room: Room, seat: Seat, n: number, given: string, n
     .from(versusRound)
     .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)));
   if (!row || row.outcome) return false;
-  const right = isRightAnswer(getPack(room.packId), roundFor(room, row), given);
+  const pack = await loadPack(room.packId);
+  const right = isRightAnswer(pack, roundFor(pack, room, row), given);
 
   const mine = seat === "p1" ? versusRound.p1Given : versusRound.p2Given;
   const theirs = seat === "p1" ? versusRound.p2Given : versusRound.p1Given;
@@ -186,10 +188,10 @@ export async function answer(room: Room, seat: Seat, n: number, given: string, n
 
 /** The room as both browsers may see it. */
 export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
-  const rows = await loadRounds(room.id);
+  const [rows, pack] = await Promise.all([loadRounds(room.id), loadPack(room.packId)]);
   const hearts = heartsOf(rows);
   const rounds: VersusRound[] = rows.map((r) => {
-    const { accepted, reveal, ...prompt } = roundFor(room, r);
+    const { accepted, reveal, ...prompt } = roundFor(pack, room, r);
     return {
       n: r.n,
       round: prompt,
@@ -346,7 +348,7 @@ export async function askRematch(room: Room, seat: Seat, now: Date): Promise<boo
   // Row locks make exactly one press see both: the second one, which starts the match.
   if (!asked.p1Rematch || !asked.p2Rematch) return true;
 
-  const draw = dealDraw(getPack(room.packId), settingsOf(room));
+  const draw = dealDraw(await loadPack(room.packId), settingsOf(room));
   const fuseMs = versusFuse(0);
   const startsAt = new Date(now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS);
   await db.batch([

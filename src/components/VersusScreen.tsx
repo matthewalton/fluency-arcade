@@ -14,8 +14,9 @@ import { fill, strings } from "@/i18n/strings";
 import { playSound } from "@/lib/sound";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
-import { getPack, listPacks } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import { getPackShell, listPacks } from "@/packs";
+import { usePackContent } from "@/lib/usePackContent";
+import type { LanguagePack, PackShell } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
@@ -35,11 +36,11 @@ export function VersusScreen({ code }: { code: string }) {
   const { state, now } = room;
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const viewportHeight = useViewportHeight();
-  const pack = getPack(
-    state.status === "ready" && listPacks().some((p) => p.id === state.snapshot.packId)
-      ? state.snapshot.packId
-      : DEFAULT_PACK_ID,
-  );
+  const roomPackId =
+    state.status === "ready" && listPacks().some((p) => p.id === state.snapshot.packId) ? state.snapshot.packId : null;
+  const pack = getPackShell(roomPackId ?? DEFAULT_PACK_ID);
+  // Words and gaps load while the waiting screen shows, only for a room that is open.
+  const content = usePackContent(roomPackId);
 
   // The room's pack is shown, not the one stored by the language picker, so the page needn't wait for it.
   useLayoutEffect(() => {
@@ -69,6 +70,9 @@ export function VersusScreen({ code }: { code: string }) {
     body = <RoomMessage title={strings.versus.connecting} quiet />;
   } else if (!inDuel && !forfeit) {
     body = <Waiting snapshot={state.snapshot} seat={state.seat} pack={pack} onLeave={room.leave} />;
+  } else if (!content) {
+    // The duel's words haven't arrived yet; the countdown is on screen again as soon as they do.
+    body = <RoomMessage title={strings.versus.connecting} quiet />;
   } else {
     // A rematch is a fresh duel controller: fresh hearts and the countdown again.
     body = (
@@ -76,7 +80,7 @@ export function VersusScreen({ code }: { code: string }) {
         key={state.snapshot.match}
         snapshot={state.snapshot}
         seat={state.seat}
-        pack={pack}
+        pack={content}
         now={room.now}
         submit={room.submit}
         nudge={room.nudge}
@@ -140,7 +144,7 @@ function Waiting({
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
-  pack: LanguagePack;
+  pack: PackShell;
   onLeave: () => void;
 }) {
   const rival = otherSeat(seat);
@@ -377,7 +381,7 @@ function VersusBand({
   rivalName,
 }: {
   state: DuelState;
-  pack: LanguagePack;
+  pack: PackShell;
   current: VersusRound | null;
   locked: boolean;
   rivalName: string;
@@ -423,7 +427,7 @@ function VersusBand({
 }
 
 /** Versus game over, in the duel frame: who won, with the hearts left, and rounds won by each player. */
-function VersusOver({ snapshot, seat, pack }: { snapshot: RoomSnapshot; seat: Seat; pack: LanguagePack }) {
+function VersusOver({ snapshot, seat, pack }: { snapshot: RoomSnapshot; seat: Seat; pack: PackShell }) {
   const rival = otherSeat(seat);
   const won = snapshot.winner === seat;
   const left = snapshot.hearts[seat];

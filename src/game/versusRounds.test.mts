@@ -7,9 +7,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MAX_TIER, VERSUS } from "../config/game.ts";
-import { askableGaps, askableWords, getPack, itemTier, listPacks } from "../packs/index.ts";
+import { askableGaps, askableWords, itemTier, listPacks, loadPack } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import { canDeal, dealDraw, isRightAnswer, roomRound, type RoomSettings } from "./versusRounds.ts";
+
+const packs = new Map(await Promise.all(listPacks().map(async (m) => [m.id, await loadPack(m.id)] as const)));
+const getPack = (id: string): LanguagePack => {
+  const pack = packs.get(id);
+  if (!pack) throw new Error(`Unknown pack: ${id}`);
+  return pack;
+};
 
 const gapRoom: RoomSettings = { minigame: "gap-guard", direction: "toTarget", difficulty: "easy" };
 const wordRoom: RoomSettings = { minigame: "word-strike", direction: "toTarget", difficulty: "easy" };

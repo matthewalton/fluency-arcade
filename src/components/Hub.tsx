@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { minigamesFor } from "@/game/minigames";
+import { MINIGAMES, minigamesFor } from "@/game/minigames";
 import { strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 import { MenuScreen } from "./MenuScreen";
@@ -25,7 +25,7 @@ export function HubScreen() {
         <TopBar lead={<Brand />} pack={pack} account={account} onOpenSignIn={openSignIn} />
       )}
     >
-      {({ pack }) => <Hub pack={pack} />}
+      {({ content }) => <Hub content={content} />}
     </MenuScreen>
   );
 }
@@ -35,7 +35,7 @@ export function HubScreen() {
  * SINGLE PLAYER's line names the minigames the pack has content for, so a
  * new minigame shows up there by itself.
  */
-function Hub({ pack }: { pack: LanguagePack }) {
+function Hub({ content }: { content: LanguagePack | null }) {
   const router = useRouter();
 
   // V opens the Versus area, unless typing or a dialog or a menu is open.
@@ -50,7 +50,8 @@ function Hub({ pack }: { pack: LanguagePack }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  const minigames = minigamesFor(pack)
+  // Until the pack's content has loaded, every minigame is taken to have content.
+  const minigames = (content ? minigamesFor(content) : MINIGAMES)
     .map((m) => strings.modes[m.id] ?? m.id)
     .join(s.listSeparator);
 

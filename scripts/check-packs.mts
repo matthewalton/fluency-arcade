@@ -85,6 +85,12 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => 
     }
   }
 
+  const [first] = askableWords(pack);
+  const { sample } = pack.meta;
+  if (sample.target !== first.target || sample.base !== first.base[0]) {
+    fail(name, `meta.json sample must be the first askable word: "${first.target}" / "${first.base[0]}"`);
+  }
+
   if (!failed) {
     console.log(`✓ ${name}: ${pack.words.length} words, ${pack.grammar.length} grammar items, ${pack.gaps.length} gaps`);
   }

@@ -13,7 +13,7 @@ import type { VersusRecord } from "@/lib/versusRecord";
 import { loadVersusRecord } from "@/server/versusRecord";
 import ar from "./area.module.css";
 import { AreaScreen } from "./AreaScreen";
-import type { AreaProps } from "./MenuScreen";
+import type { MenuProps } from "./MenuScreen";
 import { DirectionLabel } from "./DirectionLabel";
 import styles from "./game.module.css";
 import { Button } from "./ui/Button";
@@ -38,12 +38,13 @@ export function VersusAreaScreen() {
  * both (for a guest, a line and SIGN IN). A minigame with nothing to deal at
  * that difficulty can't be picked.
  */
-function VersusArea({ pack, account, openSignIn }: AreaProps) {
+function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
   const { direction, difficulty } = useSoloSettings();
   const [picked, setPicked] = useState<MinigameId>("word-strike");
   const [code, setCode] = useState("");
 
-  const dealable = (m: MinigameId) => canDeal(pack, { minigame: m, direction, difficulty });
+  // Until the pack's words and gaps have loaded, every minigame is taken to be dealable.
+  const dealable = (m: MinigameId) => !content || canDeal(content, { minigame: m, direction, difficulty });
   const minigame = dealable(picked) ? picked : "word-strike";
   // Word Strike always has words at every difficulty; a pack may lack gap sentences.
   const noGaps = !dealable("gap-guard");

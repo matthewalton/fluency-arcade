@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import n from "./nav.module.css";
 import { TopBar } from "./TopBar";
 
@@ -37,7 +37,7 @@ export function AreaBar({
   onOpenSignIn,
 }: {
   screen: BarScreen;
-  pack: LanguagePack;
+  pack: PackShell;
   account: Account;
   onOpenSignIn: () => void;
 }) {

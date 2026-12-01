@@ -2,8 +2,8 @@
 
 import { fill, strings } from "@/i18n/strings";
 import { setRememberPack, useRememberPack } from "@/lib/packChoice";
-import { getPack, listPacks } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import { getPackShell, listPacks } from "@/packs";
+import type { PackShell } from "@/packs/types";
 import { CheckMark } from "./CheckMark";
 import n from "./nav.module.css";
 import { PackFonts, packVars } from "./PackFonts";
@@ -18,7 +18,7 @@ const s = strings.languagePicker;
  * the REMEMBER ON THIS DEVICE switch (whether `/` skips the language step).
  * Shows nothing with one pack.
  */
-export function LanguagePicker({ pack, onChoose }: { pack: LanguagePack; onChoose: (id: string) => void }) {
+export function LanguagePicker({ pack, onChoose }: { pack: PackShell; onChoose: (id: string) => void }) {
   const packs = listPacks();
   const remember = useRememberPack();
   const { target } = pack.meta;
@@ -52,7 +52,7 @@ export function LanguagePicker({ pack, onChoose }: { pack: LanguagePack; onChoos
         }}
       >
         {packs.map((meta) => {
-          const other = getPack(meta.id);
+          const other = getPackShell(meta.id);
           return (
             <MenuRadioItem key={meta.id} value={meta.id} className={n.langOption} style={packVars(other)}>
               <PackFonts pack={other} />

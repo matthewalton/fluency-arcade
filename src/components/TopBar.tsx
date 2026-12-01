@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { choosePack } from "@/lib/packChoice";
 import type { Account } from "@/lib/useAccount";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import { AccountCorner } from "./AccountCorner";
 import { LanguagePicker } from "./LanguagePicker";
 import { SoundButton } from "./SoundButton";
@@ -24,7 +24,7 @@ export function TopBar({
   lead: ReactNode;
   /** An area screen's coloured title strip; on a phone it drops under the bar. */
   title?: ReactNode;
-  pack: LanguagePack;
+  pack: PackShell;
   account: Account;
   onOpenSignIn: () => void;
 }) {

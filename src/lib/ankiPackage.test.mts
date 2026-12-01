@@ -9,13 +9,13 @@ import { createHash } from "node:crypto";
 import { before, describe, it } from "node:test";
 import JSZip from "jszip";
 import initSqlJs, { type Database, type SqlJsStatic, type SqlValue } from "sql.js";
-import { getPack } from "../packs/index.ts";
+import { getPackShell } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import type { ExportEntry } from "./ankiExport.ts";
 import { ankiDeckId, buildApkg, GAP_NOTE_TYPE_ID, ITEM_NOTE_TYPE_ID } from "./ankiPackage.ts";
 
 const pack: LanguagePack = {
-  ...getPack("ko-en"),
+  ...getPackShell("ko-en"),
   words: [
     { id: "불.fire", kind: "word", target: "불", base: ["fire", "light"], tier: 1 },
     { id: "odd", kind: "word", target: "<b>\t가&나", base: ['say "hi"\n'], tier: 3 },

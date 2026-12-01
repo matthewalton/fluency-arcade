@@ -6,7 +6,7 @@ import type { MinigameId } from "@/game/minigames/ids";
 import type { Difficulty, Direction } from "@/game/types";
 import { isRoomCode } from "@/game/versus";
 import { strings } from "@/i18n/strings";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import { createRoom, joinRoom } from "@/server/versus";
 import { keepSeat } from "./versusSeat";
 
@@ -27,7 +27,7 @@ export function useRoomActions({
   direction,
   difficulty,
 }: {
-  pack: LanguagePack;
+  pack: PackShell;
   minigame: MinigameId;
   direction: Direction;
   difficulty: Difficulty;

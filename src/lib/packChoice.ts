@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { DEFAULT_PACK_ID, PACK_PENDING_ATTR, PACK_STORAGE_KEY, SETTING_KEYS } from "@/config/game";
-import { getPack, listPacks } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import { getPackShell, listPacks, loadPack } from "@/packs";
+import type { PackShell } from "@/packs/types";
 import { entryFor, type Entry } from "./entry";
 import { storedSetting } from "./storedSetting";
 
@@ -32,6 +32,10 @@ function currentPackId(): string {
   const id = chosen ?? readStored();
   return isPackId(id) ? id : DEFAULT_PACK_ID;
 }
+
+// Start fetching the stored language's words and gaps as this script runs, a
+// beat before hydration would ask for them, so a screen that needs them waits less.
+if (typeof window !== "undefined") loadPack(currentPackId()).catch(() => {});
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
@@ -91,11 +95,11 @@ export function useEntry(): Entry | null {
  * The chosen pack. The server snapshot is the default pack, so the static
  * page hydrates without a mismatch and then switches to the stored choice.
  */
-export function useChosenPack(): LanguagePack {
+export function useChosenPack(): PackShell {
   const id = useSyncExternalStore(subscribe, currentPackId, () => DEFAULT_PACK_ID);
   // Show the page once it shows the chosen pack (see PACK_PENDING_ATTR).
   useLayoutEffect(() => {
     if (id === currentPackId()) document.documentElement.removeAttribute(PACK_PENDING_ATTR);
   }, [id]);
-  return getPack(id);
+  return getPackShell(id);
 }

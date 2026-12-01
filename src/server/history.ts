@@ -5,7 +5,7 @@ import { z } from "zod";
 import { HISTORY_LIMITS } from "@/config/game";
 import { MINIGAME_PROMPT_KINDS, type MinigameId } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
-import { getPack, listPacks } from "@/packs";
+import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
@@ -79,12 +79,12 @@ function isValidRound(d: DuelRecord, pack: LanguagePack, r: RoundRecord): boolea
     : r.promptId === r.itemId && words.has(r.itemId);
 }
 
-function parseDuel(input: unknown): DuelRecord | null {
+async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   const parsed = duelSchema.safeParse(input);
   if (!parsed.success) return null;
   const d = parsed.data;
   if (!listPacks().some((p) => p.id === d.packId)) return null;
-  const pack = getPack(d.packId);
+  const pack = await loadPack(d.packId);
   return d.rounds.every((r) => isValidRound(d, pack, r)) ? d : null;
 }
 
@@ -104,7 +104,7 @@ function isDuplicate(error: unknown): boolean {
 export async function recordDuel(input: unknown): Promise<void> {
   const userId = await currentUserId();
   if (!userId) return;
-  const d = parseDuel(input);
+  const d = await parseDuel(input);
   if (!d) return;
 
   // Times come from the server's clock; the browser only sends offsets.

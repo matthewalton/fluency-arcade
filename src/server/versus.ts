@@ -7,7 +7,7 @@ import { DIFFICULTIES, HISTORY_LIMITS, VERSUS } from "@/config/game";
 import { MINIGAME_IDS } from "@/game/minigames/ids";
 import { isRoomCode, roomChannel, seatClientId, type RoomView, type Seat } from "@/game/versus";
 import { canDeal, dealDraw } from "@/game/versusRounds";
-import { getPack, listPacks } from "@/packs";
+import { listPacks, loadPack } from "@/packs";
 import { subscribeToken } from "./ably";
 import { getAuth } from "./auth";
 import { getDb } from "./db";
@@ -94,7 +94,7 @@ export async function createRoom(input: unknown): Promise<{ code: string; token:
   const parsed = settings.safeParse(input);
   if (!parsed.success) return null;
   const { packId, ...room } = parsed.data;
-  const pack = getPack(packId);
+  const pack = await loadPack(packId);
   if (!canDeal(pack, room)) return null;
   const db = getDb();
   const now = new Date();
