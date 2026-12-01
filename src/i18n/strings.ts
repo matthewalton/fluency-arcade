@@ -322,7 +322,6 @@ export const strings = {
     order: "ORDER",
     newest: "NEWEST",
     mostMissed: "MOST MISSED",
-    missedIntro: "Words you got wrong or ran out of time on.",
     /** Downloads the MISSED tab as an Anki deck (.apkg). */
     ankiExport: "EXPORT TO ANKI",
     /** The export button while the deck is being made. */
@@ -359,7 +358,6 @@ export const strings = {
     guestTitle: "KEEP A WORDBOOK",
     guestBody:
       "Sign in and every word you answer goes in your wordbook: the ones you keep missing, and the ones you know best. You can still play as a guest.",
-    backToMenu: "BACK TO MENU",
     emptyTitle: "NO WORDS YET",
     emptyBody: "Play a duel and the words you answer show up here: the ones to practise, and the ones you know best.",
     play: "PLAY",
