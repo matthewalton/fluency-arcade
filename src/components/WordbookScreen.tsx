@@ -450,7 +450,7 @@ function Filters({
             </Button>
           }
         >
-          <span className={w.filterLabel} aria-hidden="true">{s.gameFilter}</span>
+          <span className={w.filterLabel} aria-hidden="true">{s.gameFilter.toUpperCase()}</span>
           <ToggleGroup
             label={s.gameFilter}
             className={w.filterToggles}
@@ -460,7 +460,7 @@ function Filters({
             onValueChange={(game) => onChange({ ...filters, game })}
             renderOption={gameName}
           />
-          <span className={w.filterLabel} aria-hidden="true">{s.difficultyFilter}</span>
+          <span className={w.filterLabel} aria-hidden="true">{s.difficultyFilter.toUpperCase()}</span>
           <ToggleGroup
             label={s.difficultyFilter}
             className={w.filterToggles}
