@@ -88,9 +88,10 @@
   gap: 4px;
 }
 
-/* The span's gap already spaces the dot from the difficulty. */
+/* The span's gap already spaces the dot from the difficulty; empty alt text
+   keeps screen readers from reading it. */
 .settings > span + span::before {
-  content: "·";
+  content: "·" / "";
   margin-inline-start: 6px;
 }
 
