@@ -1,7 +1,8 @@
 "use client";
 
 import { Dialog as Radix } from "radix-ui";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { playSound } from "@/lib/sound";
 import { Button } from "./Button";
 import { usePortalContainer } from "./PortalRoot";
 import u from "./ui.module.css";
@@ -9,7 +10,8 @@ import u from "./ui.module.css";
 /**
  * A modal panel, open while mounted. Escape, a click outside and the ×
  * button call onClose; focus stays inside while it is open and goes back to
- * the control that opened it.
+ * the control that opened it. Mounting plays the open UI sound and unmounting
+ * the close one, in place of the click of the press that did it.
  */
 export function Dialog({
   title,
@@ -33,6 +35,10 @@ export function Dialog({
   // Radix only hands focus back to its own trigger; these dialogs are opened
   // by plain buttons (or the V key), so remember what had focus instead.
   const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    playSound("open");
+    return () => playSound("close");
+  }, []);
   return (
     <Radix.Root
       open

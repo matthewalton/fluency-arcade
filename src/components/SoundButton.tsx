@@ -24,6 +24,7 @@ export function SoundButton({ className }: { className: string }) {
       aria-pressed={on}
       title={on ? strings.sound.on : strings.sound.off}
       onMouseDown={(e) => e.preventDefault()}
+      silent
       onClick={() => setSoundOn(!on)}
     >
       <SpeakerIcon on={on} className={n.soundIcon} />

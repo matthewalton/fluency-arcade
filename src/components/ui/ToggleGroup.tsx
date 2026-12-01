@@ -2,6 +2,7 @@
 
 import { ToggleGroup as Radix } from "radix-ui";
 import { useEffect, useRef, type ReactNode } from "react";
+import { playPressSound } from "@/lib/sound";
 import u from "./ui.module.css";
 
 /**
@@ -9,7 +10,8 @@ import u from "./ui.module.css";
  * move along them and the option they land on is chosen. They stop at the
  * ends, and the chosen option can't be switched off. When the value changes
  * from outside (the minigame cards' up and down keys) while the group has
- * focus, focus moves to the new choice too.
+ * focus, focus moves to the new choice too. Every change of the chosen option,
+ * from inside or outside, plays the toggle UI sound.
  */
 export function ToggleGroup<T extends string>({
   label,
@@ -34,7 +36,11 @@ export function ToggleGroup<T extends string>({
   renderOption: (option: T, index: number) => ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const shown = useRef(value);
   useEffect(() => {
+    if (shown.current === value) return;
+    shown.current = value;
+    playPressSound("toggle");
     const focused = document.activeElement;
     if (!root.current?.contains(focused) || focused === root.current) return;
     root.current.querySelector<HTMLElement>('[data-state="on"]')?.focus();
