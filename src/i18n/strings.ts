@@ -329,6 +329,13 @@ export const strings = {
     noMissesBody: "Every word you've answered, you got right. Your strongest ones are under BEST.",
     noBestTitle: "NOTHING YET",
     noBestBody: "Answer a word {n} times and your most accurate ones show up here.",
+    /** The page row under MISSED and BEST: arrow buttons and the page, named by aria labels only. */
+    previous: "<",
+    next: ">",
+    previousPage: "Previous page",
+    nextPage: "Next page",
+    pageNumber: "{page} / {count}",
+    pageAria: "Page {page} of {count}",
   },
 } as const;
 

@@ -1,8 +1,11 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { z } from "zod";
 import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
+import type { ExportEntry } from "@/lib/ankiExport";
+import { pageWindow } from "@/lib/paging";
 import { getPack, listPacks } from "@/packs";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
@@ -24,13 +27,26 @@ export type WordbookEntry = {
   lastMissedAt: Date | null;
 };
 
+/** The Wordbook's two tabs. */
+export type WordbookTab = "missed" | "best";
+/** The MISSED tab's ORDER: newest miss first, or most missed first. BEST has one order. */
+export type WordbookOrder = "newest" | "most";
+/** Which page of the Wordbook to load. */
+export type WordbookQuery = { tab: WordbookTab; order: WordbookOrder; page: number };
+
+/** One page of one Wordbook tab, with the counts the whole Wordbook shows. */
 export type Wordbook = {
   /** Items the account has been asked at all. */
   seen: number;
-  /** Items missed at least once, last missed first. */
-  missed: WordbookEntry[];
-  /** Most accurate items with enough answers behind them. */
-  best: WordbookEntry[];
+  /** Every item missed at least once. */
+  missedCount: number;
+  /** Every item answered at least `WORDBOOK.bestMinAnswers` times. */
+  bestCount: number;
+  /** The page returned: the one asked for, or the last page if that was past the end. */
+  page: number;
+  pageCount: number;
+  /** Up to `WORDBOOK.pageSize` items, in the tab's order. */
+  entries: WordbookEntry[];
 };
 
 /** What the round log adds when a wordbook row opens. */
@@ -45,6 +61,13 @@ export type WordbookDetail = {
 
 const isPackId = (id: unknown): id is string => typeof id === "string" && listPacks().some((p) => p.id === id);
 
+const querySchema = z.strictObject({
+  tab: z.enum(["missed", "best"]),
+  order: z.enum(["newest", "most"]),
+  page: z.int().min(1),
+});
+const orderSchema = querySchema.shape.order;
+
 const itemIds = new Map<string, Set<string>>();
 
 /** Every item id in the pack, retired ones included (ids are never reused). */
@@ -58,54 +81,141 @@ function packItemIds(packId: string): Set<string> {
   return ids;
 }
 
-const answered = (e: WordbookEntry) => e.right + e.misses;
+/**
+ * The account's item stats in one pack, for items the pack knows: one array
+ * parameter, so counts and pages leave out the same unknown items.
+ */
+const mine = (userId: string, packId: string) =>
+  and(
+    eq(itemStat.userId, userId),
+    eq(itemStat.packId, packId),
+    sql`${itemStat.itemId} = any(${sql.param([...packItemIds(packId)])}::text[])`,
+  );
+
+// One item's totals across its prompt kinds, for a query grouped by item id.
+const right = sql<number>`sum(${itemStat.right})::int`;
+const misses = sql<number>`sum(${itemStat.wrong} + ${itemStat.timeouts})::int`;
+const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
+const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemStat.timeouts})::int`;
+const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(itemStat.firstSeenAt);
+const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(itemStat.lastMissedAt);
+
+/** Which items a tab lists. */
+const inTab: Record<WordbookTab, SQL> = {
+  missed: sql`${misses} > 0`,
+  best: sql`${answered} >= ${WORDBOOK.bestMinAnswers}`,
+};
+
+/** A tab's order; the item id last, so pages never overlap or skip an item. */
+function orderOf(tab: WordbookTab, order: WordbookOrder): SQL[] {
+  const by =
+    tab === "best"
+      ? [sql`${right}::float8 / ${answered} desc`, desc(answered)]
+      : order === "most"
+        ? [desc(misses), desc(lastMissedAt)]
+        : [desc(lastMissedAt)];
+  return [...by, asc(itemStat.itemId)];
+}
+
+/** One tab's items in its order, `limit` from `offset`, or every one without a limit. */
+function tabTotals(userId: string, packId: string, tab: WordbookTab, order: WordbookOrder) {
+  return getDb()
+    .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt })
+    .from(itemStat)
+    .where(mine(userId, packId))
+    .groupBy(itemStat.itemId)
+    .having(inTab[tab])
+    .orderBy(...orderOf(tab, order))
+    .$dynamic();
+}
+
+/** Each item's per-prompt-kind totals, in `PROMPT_KINDS` order, for just these items. */
+async function kindsOf(userId: string, packId: string, ids: string[]): Promise<Map<string, WordbookKind[]>> {
+  const byItem = new Map<string, WordbookKind[]>(ids.map((id) => [id, []]));
+  if (ids.length === 0) return byItem;
+  const rows = await getDb()
+    .select({
+      itemId: itemStat.itemId,
+      kind: itemStat.promptKind,
+      right: itemStat.right,
+      wrong: itemStat.wrong,
+      timeouts: itemStat.timeouts,
+    })
+    .from(itemStat)
+    .where(and(eq(itemStat.userId, userId), eq(itemStat.packId, packId), sql`${itemStat.itemId} = any(${sql.param(ids)}::text[])`));
+  for (const { itemId, ...k } of rows) byItem.get(itemId)?.push(k);
+  for (const kinds of byItem.values()) kinds.sort((a, b) => PROMPT_KINDS.indexOf(a.kind) - PROMPT_KINDS.indexOf(b.kind));
+  return byItem;
+}
+
+/** How many items the account has been asked, missed, and answered enough for BEST. */
+async function countItems(userId: string, packId: string) {
+  const totals = getDb()
+    .select({ misses: misses.as("misses"), answered: answered.as("answered") })
+    .from(itemStat)
+    .where(mine(userId, packId))
+    .groupBy(itemStat.itemId)
+    .as("totals");
+  const [counts] = await getDb()
+    .select({
+      seen: sql<number>`count(*)::int`,
+      missed: sql<number>`(count(*) filter (where ${totals.misses} > 0))::int`,
+      best: sql<number>`(count(*) filter (where ${totals.answered} >= ${WORDBOOK.bestMinAnswers}))::int`,
+    })
+    .from(totals);
+  return counts;
+}
 
 /**
- * The signed-in account's wordbook for one pack, from item stats. Null for a
- * guest. Items the pack doesn't know are left out.
+ * One page of the signed-in account's wordbook for one pack, from item
+ * stats: grouped, filtered, sorted and paged in the database. A page past the
+ * end gives the last page. Null for a guest or a query the server can't read.
  */
-export async function loadWordbook(packId: unknown): Promise<Wordbook | null> {
+export async function loadWordbook(packId: unknown, query: unknown): Promise<Wordbook | null> {
   const userId = await currentUserId();
-  if (!userId || !isPackId(packId)) return null;
-  const rows = await getDb()
-    .select()
-    .from(itemStat)
-    .where(and(eq(itemStat.userId, userId), eq(itemStat.packId, packId)));
+  const parsed = querySchema.safeParse(query);
+  if (!userId || !isPackId(packId) || !parsed.success) return null;
+  const { tab, order, page: asked } = parsed.data;
+  const size = WORDBOOK.pageSize;
+  const pageAt = (page: number) =>
+    tabTotals(userId, packId, tab, order)
+      .limit(size)
+      .offset((page - 1) * size);
 
-  const known = packItemIds(packId);
-  const byItem = new Map<string, WordbookEntry>();
-  for (const r of rows) {
-    if (!known.has(r.itemId)) continue;
-    let e = byItem.get(r.itemId);
-    if (!e) {
-      e = { itemId: r.itemId, kinds: [], right: 0, misses: 0, timeouts: 0, firstSeenAt: r.firstSeenAt, lastMissedAt: null };
-      byItem.set(r.itemId, e);
-    }
-    e.kinds.push({ kind: r.promptKind, right: r.right, wrong: r.wrong, timeouts: r.timeouts });
-    e.right += r.right;
-    e.misses += r.wrong + r.timeouts;
-    e.timeouts += r.timeouts;
-    if (r.firstSeenAt < e.firstSeenAt) e.firstSeenAt = r.firstSeenAt;
-    if (r.lastMissedAt && (!e.lastMissedAt || r.lastMissedAt > e.lastMissedAt)) e.lastMissedAt = r.lastMissedAt;
-  }
+  // The page asked for is read alongside the counts; it is read again only
+  // in the rare case the counts show it is now past the end.
+  const [counts, askedRows] = await Promise.all([countItems(userId, packId), pageAt(asked)]);
+  const { page, pageCount } = pageWindow(asked, tab === "missed" ? counts.missed : counts.best, size);
+  const rows = page === asked ? askedRows : await pageAt(page);
 
-  const entries = [...byItem.values()];
-  for (const e of entries) e.kinds.sort((a, b) => PROMPT_KINDS.indexOf(a.kind) - PROMPT_KINDS.indexOf(b.kind));
+  const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
+  const entries = rows.map((r) => ({ ...r, kinds: kinds.get(r.itemId) ?? [] }));
+  return { seen: counts.seen, missedCount: counts.missed, bestCount: counts.best, page, pageCount, entries };
+}
 
-  const missed = entries
-    .filter((e) => e.misses > 0)
-    .sort((a, b) => (b.lastMissedAt?.getTime() ?? 0) - (a.lastMissedAt?.getTime() ?? 0));
-  const best = entries
-    .filter((e) => answered(e) >= WORDBOOK.bestMinAnswers)
-    .sort((a, b) => b.right / answered(b) - a.right / answered(a) || answered(b) - answered(a))
-    .slice(0, WORDBOOK.bestLimit);
-  return { seen: entries.length, missed, best };
+/**
+ * Every item the signed-in account has missed in one pack, in the MISSED
+ * tab's order, unpaged, for the Anki export. Null for a guest.
+ */
+export async function loadMissedForExport(packId: unknown, order: unknown): Promise<ExportEntry[] | null> {
+  const userId = await currentUserId();
+  const parsed = orderSchema.safeParse(order);
+  if (!userId || !isPackId(packId) || !parsed.success) return null;
+  const rows = await tabTotals(userId, packId, "missed", parsed.data);
+  const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
+  return rows.map((r) => ({ itemId: r.itemId, kinds: kinds.get(r.itemId) ?? [] }));
 }
 
 /** How many items the signed-in account has missed in one pack; null for a guest. */
 export async function countMissed(packId: unknown): Promise<number | null> {
-  const book = await loadWordbook(packId);
-  return book ? book.missed.length : null;
+  const userId = await currentUserId();
+  if (!userId || !isPackId(packId)) return null;
+  // An item is missed once any of its prompt kinds has a miss.
+  const [{ n }] = await getDb()
+    .select({ n: sql<number>`count(distinct ${itemStat.itemId})::int` })
+    .from(itemStat)
+    .where(and(mine(userId, packId), sql`${itemStat.wrong} + ${itemStat.timeouts} > 0`));
+  return n;
 }
 
 /**

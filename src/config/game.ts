@@ -107,8 +107,8 @@ export function fuseForStage(stage: number): number {
 export const WORDBOOK = {
   /** Answers an item needs before it can show under BEST. */
   bestMinAnswers: 5,
-  /** Most items listed under BEST. */
-  bestLimit: 20,
+  /** Items on one page of MISSED or BEST. */
+  pageSize: 20,
   /** Most distinct wrong answers shown for one item. */
   wrongAnswersShown: 6,
   /** Newest rounds read for one item's details. */

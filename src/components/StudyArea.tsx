@@ -9,7 +9,7 @@ import { startPractice } from "@/lib/practiceLink";
 import { useLastMissed } from "@/lib/useLastMissed";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
-import { loadWordbook, type Wordbook } from "@/server/wordbook";
+import { loadWordbook, type Wordbook, type WordbookQuery } from "@/server/wordbook";
 import ar from "./area.module.css";
 import { AreaScreen } from "./AreaScreen";
 import type { AreaProps } from "./MenuScreen";
@@ -25,6 +25,9 @@ const s = strings.studyArea;
 
 /** Missed items the Wordbook panel lists on a desktop. */
 const MISSED_SHOWN = 3;
+
+/** The Wordbook panel's page: MISSED, newest miss first. */
+const FIRST_MISSED: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
 
 /** `/study`: the Study area. */
 export function StudyAreaScreen() {
@@ -67,9 +70,9 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
               {strings.wordbook.title}
             </h2>
           </div>
-          {book && book.missed.length > 0 && <MissedList pack={pack} book={book} />}
+          {book && book.missedCount > 0 && <MissedList pack={pack} book={book} />}
           <div className={ar.wordbookFoot}>
-            {book && <span className={ar.counts}>{fill(s.counts, { missed: book.missed.length, best: book.best.length })}</span>}
+            {book && <span className={ar.counts}>{fill(s.counts, { missed: book.missedCount, best: book.bestCount })}</span>}
             {userId ? (
               <Link href="/wordbook" className={ar.openWordbook}>
                 {s.openWordbook}
@@ -145,7 +148,7 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
   const { target, base } = pack.meta;
   return (
     <ul className={ar.missedList} aria-label={s.latestMissed}>
-      {book.missed.slice(0, MISSED_SHOWN).map((entry) => {
+      {book.entries.slice(0, MISSED_SHOWN).map((entry) => {
         const item = findItem(pack, entry.itemId);
         if (!item) return null;
         const baseWord = item.kind === "word" ? item.base[0] : item.base;
@@ -162,7 +165,8 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
 }
 
 /**
- * The account's wordbook for the Wordbook panel. Null for a guest, while it
+ * The first page of the account's MISSED tab, newest first, and the
+ * Wordbook's counts, for the Wordbook panel. Null for a guest, while it
  * loads, and when it didn't load (the panel then shows no list or counts;
  * OPEN WORDBOOK still works).
  */
@@ -173,7 +177,7 @@ function useWordbook(packId: string, userId: string | null): Wordbook | null {
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    loadWordbook(packId)
+    loadWordbook(packId, FIRST_MISSED)
       .then((book) => {
         if (live) setLoaded({ key, book });
       })
