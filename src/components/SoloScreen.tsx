@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
+import { practiceWayOf } from "@/game/minigames/ids";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
 import { useDuel } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
@@ -87,17 +88,15 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) return;
     const way = takePracticeWay();
-    if (!way) return;
-    // A Word Strike way is its direction; any other is its minigame's id.
-    const isDirection = way === "toTarget" || way === "toBase";
-    const minigame = getMinigame(isDirection ? "word-strike" : way);
-    if (!minigame.hasContent(pack)) return;
+    const found = way && practiceWayOf(way);
+    const minigame = found && getMinigame(found.minigame);
+    if (!found || !minigame?.hasContent(pack)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
     setMinigameId(minigame.id);
     setView((v) => ({
       name: "duel",
       run: (v.name === "duel" ? v.run : 0) + 1,
-      practice: { direction: isDirection ? way : direction },
+      practice: { direction: found.direction ?? direction },
     }));
   }, [pack, direction]);
 
@@ -183,30 +182,40 @@ function Duel({
   });
   const lost = state.outcome != null && state.outcome.reason !== "correct";
   const Controls = minigame.Controls;
+  // Matching pairs' tiles sit on the board under its fuse; the strip below is only for START at game over.
+  const tilesOnBoard = state.round.board != null;
+  const controls = (
+    <Controls
+      pack={pack}
+      round={state.round}
+      phase={state.phase}
+      outcome={state.outcome}
+      onSubmit={submit}
+      onStart={start}
+    />
+  );
 
   return (
     <main className={styles.screen}>
       {lost && <div key={state.fxKey} className={styles.hurtFlash} aria-hidden="true" />}
       <div className={styles.modeBar}>
         <Button className={styles.modeButton} aria-label={strings.menuAria} onClick={onMenu}>
-          &lt; {strings.menu}
+          &lt; {strings.nav.back}
         </Button>
         <span className={styles.duelName}>{(strings.modes[minigame.id] ?? minigame.id).toUpperCase()}</span>
         <SoundButton className={styles.modeSound} />
       </div>
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
         <Hud state={state} />
-        <PromptBoard state={state} pack={pack} fuseLit={fuseLit} onStart={start} gameOverExtra={gameOverExtra} />
-        <div className={styles.controlStrip}>
-          <Controls
-            pack={pack}
-            round={state.round}
-            phase={state.phase}
-            outcome={state.outcome}
-            onSubmit={submit}
-            onStart={start}
-          />
-        </div>
+        <PromptBoard
+          state={state}
+          pack={pack}
+          fuseLit={fuseLit}
+          onStart={start}
+          gameOverExtra={gameOverExtra}
+          grid={tilesOnBoard ? controls : undefined}
+        />
+        {(!tilesOnBoard || state.phase === "gameOver") && <div className={styles.controlStrip}>{controls}</div>}
       </div>
     </main>
   );

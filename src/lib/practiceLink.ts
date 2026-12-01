@@ -1,10 +1,10 @@
 "use client";
 
 import type { MinigameId } from "@/game/minigames/ids";
-import type { Direction } from "@/game/types";
+import type { PromptKind } from "@/game/types";
 
-/** A way to practise: a Word Strike direction, or another minigame by id. */
-export type PracticeKind = Direction | MinigameId;
+/** A way to practise: the prompt kind of a minigame with a direction, or a minigame without one by id. */
+export type PracticeKind = PromptKind | MinigameId;
 
 /**
  * The way to practise, handed from the Wordbook to the Single player area in

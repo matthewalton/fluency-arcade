@@ -34,25 +34,31 @@ export function FeedbackBand({ state, pack }: { state: DuelState; pack: PackShel
     FIT_STEPS_BAND_WORD,
   );
 
+  // One band, not CORRECT then a second band: the stage it leads to.
+  const stageBand = {
+    tone: styles.bandStage,
+    label: fill(strings.stageUp, { stage: stage + 1 }),
+    word: (
+      <span lang={target.code} dir={target.dir}>
+        {pack.feedback.stageClear ?? pack.feedback.correct}
+      </span>
+    ),
+  };
+
   let band: { tone: string; label: string; word: ReactNode } | null = null;
   if (phase === "resolving" && outcome) {
-    if (outcome.reason !== "correct") {
+    if (round.board) {
+      // Matching pairs: a pair's result stays on its tiles; a band only when the board ends.
+      if (outcome.reason === "timeout") band = { tone: styles.bandWrong, label: strings.timeUp, word: null };
+      else if (outcome.stageCleared) band = stageBand;
+    } else if (outcome.reason !== "correct") {
       band = {
         tone: styles.bandWrong,
         label: outcome.reason === "timeout" ? strings.tooSlow : strings.wrong,
         word: <LangSpan t={round.reveal} />,
       };
     } else if (outcome.stageCleared) {
-      // One band, not CORRECT then a second band: the stage it leads to.
-      band = {
-        tone: styles.bandStage,
-        label: fill(strings.stageUp, { stage: stage + 1 }),
-        word: (
-          <span lang={target.code} dir={target.dir}>
-            {pack.feedback.stageClear ?? pack.feedback.correct}
-          </span>
-        ),
-      };
+      band = stageBand;
     } else if (outcome.comeback) {
       band = {
         tone: styles.bandRight,

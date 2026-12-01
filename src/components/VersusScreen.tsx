@@ -9,7 +9,7 @@ import { getMinigame } from "@/game/minigames";
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import { useVersusDuel } from "@/game/useVersusDuel";
 import { useVersusRoom } from "@/game/useVersusRoom";
-import { otherSeat, roundsWon, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
+import { hasForfeitedMatch, otherSeat, roundsWon, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
 import { fill, strings } from "@/i18n/strings";
 import { playSound } from "@/lib/sound";
 import { useDuelSounds } from "@/lib/useDuelSounds";
@@ -20,6 +20,7 @@ import type { LanguagePack, PackShell } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
+import n from "./nav.module.css";
 import { PackFonts, packVars } from "./PackFonts";
 import { PromptBoard } from "./PromptBoard";
 import { SoundButton } from "./SoundButton";
@@ -49,7 +50,7 @@ export function VersusScreen({ code }: { code: string }) {
 
   // The waiting screen holds until the countdown is due, or a player has left before it.
   const countdownAt = state.status === "ready" && state.snapshot.rounds[0] ? state.snapshot.rounds[0].startsAt - COUNTDOWN_MS : null;
-  const forfeit = state.status === "ready" && state.snapshot.forfeit != null;
+  const forfeit = state.status === "ready" && hasForfeitedMatch(state.snapshot);
   const [inDuel, setInDuel] = useState(false);
   useEffect(() => {
     if (countdownAt == null || inDuel) return;
@@ -62,6 +63,7 @@ export function VersusScreen({ code }: { code: string }) {
   }, [countdownAt, inDuel, now]);
 
   let body: ReactNode;
+  let waiting = false;
   if (state.status === "error" && state.error === "left") {
     body = <RoomMessage title={strings.versus.youLeft} body={strings.versus.youLeftBody} />;
   } else if (state.status === "error") {
@@ -69,6 +71,7 @@ export function VersusScreen({ code }: { code: string }) {
   } else if (state.status === "loading") {
     body = <RoomMessage title={strings.versus.connecting} quiet />;
   } else if (!inDuel && !forfeit) {
+    waiting = true;
     body = <Waiting snapshot={state.snapshot} seat={state.seat} pack={pack} onLeave={room.leave} />;
   } else if (!content) {
     // The duel's words haven't arrived yet; the countdown is on screen again as soon as they do.
@@ -91,7 +94,8 @@ export function VersusScreen({ code }: { code: string }) {
   }
 
   return (
-    <div className={styles.page} style={{ ...packVars(pack), ...viewportHeightVar(viewportHeight) }}>
+    // The waiting room takes the menu screens' size step; the duel keeps its own.
+    <div className={`${styles.page} ${waiting ? n.menuScale : ""}`} style={{ ...packVars(pack), ...viewportHeightVar(viewportHeight) }}>
       <PackFonts pack={pack} />
       {body}
     </div>
@@ -161,13 +165,20 @@ function Waiting({
   }, [joined]);
 
   return (
-    <main className={v.wait}>
-      <div className={styles.modeBar}>
-        <MenuLink onLeave={onLeave} />
-        <span className={styles.duelName}>{strings.versus.title}</span>
-        <SoundButton className={styles.modeSound} />
-      </div>
+    <div className={n.screen}>
+      <header className={n.bar}>
+        <div className={n.barLead}>
+          <Link href="/" className={n.back} aria-label={strings.nav.backAria} onClick={onLeave}>
+            &lt;<span className={n.backLabel}> {strings.nav.back}</span>
+          </Link>
+        </div>
+        <h1 className={`${n.areaTitle} ${n.areaVersus}`}>{strings.nav.versus}</h1>
+        <div className={n.barCorner}>
+          <SoundButton className={n.barSound} />
+        </div>
+      </header>
 
+      <main className={v.room}>
       <div className={v.faceOff}>
         <section className={`${v.card} ${v.cardYou}`} aria-label={seatNumber(seat)}>
           <span className={v.cardSeat}>{seatNumber(seat)}</span>
@@ -186,7 +197,6 @@ function Waiting({
             <span className={v.cardName}>{nameOf(snapshot, rival)}</span>
             <Hearts n={RULES.startHearts} color="var(--rival)" label={fill(strings.heartsAria, { who: nameOf(snapshot, rival), n: RULES.startHearts, max: RULES.startHearts })} />
             <span className={v.cardState}>{strings.versus.joined}</span>
-            <span className={v.cardState}>{fill(strings.versus.joinedMinigame, { minigame: minigameName(snapshot.minigame) })}</span>
           </section>
         ) : (
           <section className={`${v.card} ${v.cardEmpty}`} aria-label={seatNumber(rival)}>
@@ -217,7 +227,8 @@ function Waiting({
         )}
         {strings.difficulty.names[snapshot.difficulty]}
       </span>
-    </main>
+      </main>
+    </div>
   );
 }
 
@@ -259,7 +270,7 @@ function CodeRow({ code }: { code: string }) {
           </span>
         ))}
       </span>
-      <Button variant="primary" className={v.linkButton} onClick={send} aria-live="polite">
+      <Button variant="primary" className={`${v.linkButton} ${copied ? v.linkButtonDone : ""}`} onClick={send} aria-live="polite">
         {copied ? strings.versus.copied : share ? strings.versus.shareLink : strings.versus.copyLink}
       </Button>
     </div>

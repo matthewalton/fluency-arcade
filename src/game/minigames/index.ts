@@ -1,12 +1,13 @@
 import type { LanguagePack } from "@/packs/types";
 import type { Direction, Minigame, PromptKind } from "../types";
-import { MINIGAME_PROMPT_KINDS } from "./ids";
+import { MINIGAME_PROMPT_KINDS, promptKindFor } from "./ids";
 import { gapGuard } from "./GapGuard";
+import { matchingPairs } from "./MatchingPairs";
 import { multipleChoice } from "./MultipleChoice";
 import { wordStrike } from "./WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
-export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice];
+export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice, matchingPairs];
 
 export function getMinigame(id: string): Minigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
@@ -19,10 +20,10 @@ export function minigamesFor(pack: LanguagePack): Minigame[] {
 
 /**
  * The prompt kinds a duel of this minigame asks, so the missed items it works
- * in come from them: its one direction, or every kind it may ask.
+ * in come from them: its one direction's kind, or every kind it may ask.
  */
 export function promptKindsOf(minigame: Minigame, direction: Direction): readonly PromptKind[] {
-  return minigame.usesDirection ? [direction] : MINIGAME_PROMPT_KINDS[minigame.id];
+  return minigame.usesDirection ? [promptKindFor(minigame.id, direction)] : MINIGAME_PROMPT_KINDS[minigame.id];
 }
 
 /**

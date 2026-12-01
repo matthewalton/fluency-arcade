@@ -9,6 +9,7 @@ export const strings = {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
     "multiple-choice": "Multiple choice",
+    "matching-pairs": "Matching Pairs",
   } as Record<string, string>,
   modesLabel: "Minigame",
   /** The direction switch's name; on means target → base. */
@@ -38,6 +39,7 @@ export const strings = {
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
   hintPickAnswer: "Pick the right answer",
+  matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   correct: "CORRECT",
   wrong: "THE ANSWER WAS",
@@ -51,6 +53,8 @@ export const strings = {
   toReview: "TO REVIEW",
   youAnswered: "You answered",
   tooSlowShort: "TOO SLOW",
+  /** Matching pairs: the band when a board's fuse runs out. */
+  timeUp: "TIME UP",
   pointsLabel: "+{points}",
   heartsAria: "{who}: {n} of {max} hearts",
   stageProgressAria: "Stage {stage}: {n} of {max} right answers to the next stage",
@@ -153,6 +157,15 @@ export const strings = {
       ],
       rules: ["Each round asks one way round or the other, picked at random."],
     },
+    "matching-pairs": {
+      description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",
+      steps: [
+        "Tap a word, or a meaning",
+        "Tap the tile it pairs with",
+        "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
+      ],
+      rules: ["One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways."],
+    },
   } as Record<string, { description: string; steps: [string, string, string]; rules: string[] }>,
   sharedRules: [
     "Right answers in a row build a combo: up to {cap}× points.",
@@ -242,8 +255,6 @@ export const strings = {
     guest: "GUEST",
     ready: "READY",
     joined: "JOINED",
-    /** On the joined player's card: the room's minigame. */
-    joinedMinigame: "PLAYING {minigame}",
     waiting: "WAITING…",
     waitingBody: "Your friend joins with the code below.",
     emptySlot: "Empty slot",
@@ -297,17 +308,29 @@ export const strings = {
     best: "BEST",
     order: "ORDER",
     newest: "NEWEST",
+    oldest: "OLDEST",
     mostMissed: "MOST MISSED",
-    /** The search box and the Game and Difficulty filters; each group has a visible label. */
+    slowest: "SLOWEST",
+    /** The ORDER choice for most too-slow rounds first; the row's count follows it. */
+    tooSlowOrder: "TOO SLOW",
+    tooSlowCount: "{n} TOO SLOW",
+    /** Under a SLOWEST row's average answer time. */
+    averageShort: "AVERAGE",
+    /** The search box and the Game, Difficulty and When filters; each group has a visible label. */
     search: "Search words",
     gameFilter: "Game",
     difficultyFilter: "Difficulty",
-    /** The button that opens the Game and Difficulty panel; the count of filters on follows it. */
+    whenFilter: "When",
+    /** The When filter's choices after ALL, and the chip text; they also name the window for screen readers. */
+    when7: "7 DAYS",
+    when30: "30 DAYS",
+    /** The button that opens the filter panel; the count of filters on follows it. */
     filterButton: "FILTER",
     filterCount: "FILTER {n}",
     /** A Game filter's chip, short. */
     chipWordStrike: "STRIKE",
     chipGap: "GAP",
+    chipMatch: "PAIRS",
     /** The chip's × button, named by what it removes. */
     removeFilter: "Remove filter {filter}",
     filterAll: "ALL",
@@ -335,6 +358,8 @@ export const strings = {
       toTarget: "Type it in {language}",
       toBase: "Type it in {language}",
       gap: "Gap sentences",
+      matchToTarget: "Pair with {language}",
+      matchToBase: "Pair with {language}",
     } as Record<string, string>,
     meterAria: "{n}% right",
     run: "RIGHT IN A ROW",

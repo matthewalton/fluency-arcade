@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { minigamesFor, practiceCount } from "@/game/minigames";
+import { promptKindFor } from "@/game/minigames/ids";
 import type { Direction, Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { startPractice, type PracticeKind } from "@/lib/practiceLink";
@@ -14,7 +15,7 @@ import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import w from "./wordbook.module.css";
 
-/** One way to practise: a Word Strike direction or another minigame, with how many missed items it would ask. */
+/** One way to practise: a directional minigame's prompt kind or another minigame, with how many missed items it would ask. */
 export type PracticeWay = {
   kind: PracticeKind;
   minigame: Minigame;
@@ -42,7 +43,7 @@ export function practiceWays(pack: LanguagePack, missed: MissedLists | null): Pr
         ["toBase", target, base],
       ] as const
     ).map(([direction, from, to]) => ({
-      kind: direction,
+      kind: promptKindFor(minigame.id, direction),
       minigame,
       languages: [from, to] as const,
       count: countOf(minigame, direction),
