@@ -38,7 +38,7 @@ const METER_SQUARES = 5;
 
 /** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
 export function WordbookScreen() {
-  return <AreaScreen screen="wordbook">{(props) => <WordbookContents {...props} />}</AreaScreen>;
+  return <AreaScreen screen="wordbook">{({ content, ...props }) => content && <WordbookContents {...props} pack={content} />}</AreaScreen>;
 }
 
 /**

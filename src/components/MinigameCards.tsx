@@ -7,7 +7,7 @@ import { fill, strings } from "@/i18n/strings";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack, PackShell } from "@/packs/types";
 import { CreditsLink } from "./CreditsLink";
 import { MinigameSettings } from "./MinigameSettings";
 import t from "./title.module.css";
@@ -41,12 +41,15 @@ function SlidersIcon() {
  */
 export function MinigameCards({
   pack,
+  content,
   minigames,
   initialId,
   settings,
   onPlay,
 }: {
-  pack: LanguagePack;
+  pack: PackShell;
+  /** The pack with its words and gaps; previews wait for it (their boxes keep their size). */
+  content: LanguagePack | null;
   minigames: Minigame[];
   initialId: string;
   settings: SoloSettings;
@@ -137,7 +140,7 @@ export function MinigameCards({
         {/* Hidden under the dialog's copy while it is open (only on a phone or
             tablet, where the side column never shows), so a difficulty change
             plays one toggle sound, not two. */}
-        {!settingsOpen && <MinigameSettings pack={pack} minigame={active} settings={settings} place="side" />}
+        {!settingsOpen && <MinigameSettings pack={pack} content={content} minigame={active} settings={settings} place="side" />}
       </div>
 
       <Button className={t.settingsButton} aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
@@ -167,7 +170,7 @@ export function MinigameCards({
             return (
               <Panel key={m.id} className={t.card} aria-label={name}>
                 <div className={t.previewBox}>
-                  <Preview pack={pack} opts={opts} />
+                  {content && <Preview pack={content} opts={opts} />}
                 </div>
                 <h2 className={t.cardName}>{name.toUpperCase()}</h2>
                 {info && <p className={t.description}>{fill(info.description, { language: pack.meta.target.name })}</p>}
@@ -222,7 +225,7 @@ export function MinigameCards({
           onClose={() => setSettingsOpen(false)}
           className={t.settingsDialogFrame}
         >
-          <MinigameSettings pack={pack} minigame={active} settings={settings} place="dialog" />
+          <MinigameSettings pack={pack} content={content} minigame={active} settings={settings} place="dialog" />
         </Dialog>
       )}
     </div>

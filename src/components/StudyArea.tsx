@@ -31,7 +31,7 @@ const FIRST_MISSED: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
 
 /** `/study`: the Study area. */
 export function StudyAreaScreen() {
-  return <AreaScreen screen="study">{(props) => <StudyArea {...props} />}</AreaScreen>;
+  return <AreaScreen screen="study">{({ content, ...props }) => content && <StudyArea {...props} pack={content} />}</AreaScreen>;
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { DEFAULT_PACK_ID, PACK_PENDING_ATTR, PACK_STORAGE_KEY, SETTING_KEYS } from "@/config/game";
-import { getPackShell, listPacks } from "@/packs";
+import { getPackShell, listPacks, loadPack } from "@/packs";
 import type { PackShell } from "@/packs/types";
 import { entryFor, type Entry } from "./entry";
 import { storedSetting } from "./storedSetting";
@@ -32,6 +32,10 @@ function currentPackId(): string {
   const id = chosen ?? readStored();
   return isPackId(id) ? id : DEFAULT_PACK_ID;
 }
+
+// Start fetching the stored language's words and gaps as this script runs, a
+// beat before hydration would ask for them, so a screen that needs them waits less.
+if (typeof window !== "undefined") loadPack(currentPackId()).catch(() => {});
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);

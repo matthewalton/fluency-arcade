@@ -34,7 +34,7 @@ export interface SoloMenuProps {
   pack: PackShell;
   /** The pack with its words and gaps; null until they have loaded. */
   content: LanguagePack | null;
-  /** The minigames the pack has content for; none until it has loaded. */
+  /** The minigames the pack has content for; all of them until it has loaded. */
   minigames: Minigame[];
   account: Account;
   settings: SoloSettings;
@@ -59,7 +59,8 @@ type View = { name: "menu" } | { name: "duel"; run: number; practice?: { directi
 export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode }) {
   const shell = useChosenPack();
   const pack = usePackContent(shell.meta.id);
-  const minigames = pack ? minigamesFor(pack) : [];
+  // Until the pack's content has loaded, every minigame is taken to have content.
+  const minigames = pack ? minigamesFor(pack) : MINIGAMES;
   const [view, setView] = useState<View>({ name: "menu" });
   const [minigameId, setMinigameId] = useState<string>(MINIGAMES[0].id);
   const settings = useSoloSettings();

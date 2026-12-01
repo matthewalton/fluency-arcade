@@ -6,7 +6,7 @@ import type { Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { playPressSound } from "@/lib/sound";
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack, PackShell } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import t from "./title.module.css";
 import { Button } from "./ui/Button";
@@ -22,11 +22,14 @@ import { ToggleGroup } from "./ui/ToggleGroup";
  */
 export function MinigameSettings({
   pack,
+  content,
   minigame,
   settings,
   place,
 }: {
-  pack: LanguagePack;
+  pack: PackShell;
+  /** The pack with its words and gaps; the how-to steps wait for it. */
+  content: LanguagePack | null;
   minigame: Minigame;
   settings: SoloSettings;
   place: "side" | "dialog";
@@ -104,7 +107,7 @@ export function MinigameSettings({
           {strings.title.howTo}
         </Heading>
         <ol className={t.steps}>
-          <HowTo pack={pack} opts={{ direction, difficulty }} />
+          {content && <HowTo pack={content} opts={{ direction, difficulty }} />}
         </ol>
         <ul className={t.rules}>
           {rules.map((r) => (

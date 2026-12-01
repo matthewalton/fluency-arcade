@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { minigamesFor } from "@/game/minigames";
+import { MINIGAMES, minigamesFor } from "@/game/minigames";
 import { strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 import { MenuScreen } from "./MenuScreen";
@@ -50,12 +50,10 @@ function Hub({ content }: { content: LanguagePack | null }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  // The line keeps its height (a no-break space) until the pack's content has loaded.
-  const minigames = content
-    ? minigamesFor(content)
-        .map((m) => strings.modes[m.id] ?? m.id)
-        .join(s.listSeparator)
-    : "\u00a0";
+  // Until the pack's content has loaded, every minigame is taken to have content.
+  const minigames = (content ? minigamesFor(content) : MINIGAMES)
+    .map((m) => strings.modes[m.id] ?? m.id)
+    .join(s.listSeparator);
 
   return (
     <nav className={n.hub} aria-label={s.areasLabel}>
