@@ -12,23 +12,9 @@
   --s: var(--s-menu);
 }
 
-/* The Single player area's page: on a desktop, one size step under the other
-   menu screens (board LayoutSet: 1.1 instead of 1.25 at 1440×900), so the
-   side column's how-to fits beside the card. */
+/* The Single player area's page: its own size step (src/app/globals.css). */
 .singleScale {
-  --s: var(--s-menu);
-}
-
-@media (width >= 1200px) and (height >= 760px) {
-  .singleScale { --s: 1.1; }
-}
-
-@media (width >= 1600px) and (height >= 1040px) {
-  .singleScale { --s: 1.25; }
-}
-
-@media (width >= 2200px) and (height >= 1300px) {
-  .singleScale { --s: 1.5; }
+  --s: var(--s-single);
 }
 
 /* The page frame of the menu screens: its content is capped at --frame-max. */
