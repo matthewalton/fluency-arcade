@@ -97,6 +97,8 @@ export const strings = {
     minutes: "{m}m",
     /** Game over: the streak after this run, and what a lost run means. */
     streakNow: "STREAK {n}",
+    /** A run that asked every item but ended after the day changed. */
+    dayChanged: "The day changed before you finished, so this run didn't count.",
     notDone: "Not done: answer all {n} to count. Try again.",
   },
   /** The Versus area at `/versus`; its room parts share `versus` below. */

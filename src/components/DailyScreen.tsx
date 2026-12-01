@@ -55,7 +55,12 @@ export function DailyScreen() {
 
   const day = arrival?.key === key ? arrival.day : null;
   const run = useMemo(() => (day ? { day } : null), [day]);
-  const ready = pack != null && run != null && dailyWords(pack, run.day).length > 0;
+  const empty = pack != null && run != null && dailyWords(pack, run.day).length === 0;
+  const ready = pack != null && run != null && !empty;
+  // A pack with nothing to ask has no daily challenge: back to the hub.
+  useEffect(() => {
+    if (empty) router.replace("/");
+  }, [empty, router]);
 
   return (
     <PortalRoot className={styles.page} style={{ ...packVars(shell), ...viewportHeightVar(viewportHeight) }}>

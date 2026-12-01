@@ -51,6 +51,36 @@ export function dailyDraw(pack: LanguagePack, day: string): RoundDraw {
   };
 }
 
+/** The parts of a sent duel that decide whether it is a valid daily run. */
+export interface DailyRunCheck {
+  minigameId: string;
+  direction: string | null;
+  itemIds: readonly string[];
+}
+
+/** Whether the duel is Word Strike, target to base, asked over the day's set in order as far as it got. */
+export function isDailyRun(run: DailyRunCheck, pack: LanguagePack, day: string): boolean {
+  const set = dailyWords(pack, day);
+  return (
+    run.minigameId === "word-strike" &&
+    run.direction === DAILY_OPTS.direction &&
+    run.itemIds.length <= set.length &&
+    run.itemIds.every((id, i) => id === set[i].id)
+  );
+}
+
+/**
+ * The day a valid daily run counts for: only when it was dealt `today` and
+ * asked every item, win or lose. A run that crossed midnight is plain history.
+ */
+export function completedDay(
+  run: DailyRunCheck & { day: string },
+  pack: LanguagePack,
+  today: string,
+): string | null {
+  return run.day === today && run.itemIds.length === dailyWords(pack, today).length ? today : null;
+}
+
 /** What an account keeps per pack: its last completed UTC day and the run ending on it. */
 export interface StreakRow {
   lastDay: string;

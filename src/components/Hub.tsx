@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { dailyWords, utcDay } from "@/game/daily";
 import { MINIGAMES, minigamesFor } from "@/game/minigames";
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
@@ -100,7 +101,10 @@ function Hub({
         line={s.studyLine}
         icon={<BookIcon className={n.cardIcon} />}
       />
-      <DailyCard packId={packId} account={account} onOpenSignIn={onOpenSignIn} />
+      {/* A pack with no daily set has no card. */}
+      {(!content || dailyWords(content, utcDay(new Date())).length > 0) && (
+        <DailyCard packId={packId} account={account} onOpenSignIn={onOpenSignIn} />
+      )}
     </nav>
   );
 }

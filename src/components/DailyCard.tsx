@@ -5,6 +5,7 @@ import { strings, fill } from "@/i18n/strings";
 import { timeLeftText } from "@/lib/dates";
 import { useDaily, useUtcDay } from "@/lib/useDaily";
 import type { Account } from "@/lib/useAccount";
+import { Button } from "./ui/Button";
 import { FlameIcon } from "./FlameIcon";
 import n from "./nav.module.css";
 
@@ -23,17 +24,29 @@ export function DailyCard({ packId, account, onOpenSignIn }: { packId: string; a
     </svg>
   );
 
-  // A guest sees the card with a sign-in prompt (ADR 0008); nothing shows until the session is known.
+  // Until the session is known the card is empty, so an account never sees the guest card first.
+  if (account.pending) {
+    return (
+      <div className={`${n.card} ${n.cardDaily} ${n.cardIdle}`}>
+        {icon}
+        <span className={n.cardText}>
+          <span className={n.cardName}>{s.tag}</span>
+        </span>
+      </div>
+    );
+  }
+
+  // A guest sees the card with a sign-in prompt (ADR 0008).
   if (!userId) {
     return (
-      <button type="button" className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn} disabled={account.pending}>
+      <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
         {icon}
         <span className={n.cardText}>
           <span className={n.cardName}>{s.tag}</span>
           <span className={n.cardLine}>{s.guestLine}</span>
         </span>
         {chevron}
-      </button>
+      </Button>
     );
   }
 

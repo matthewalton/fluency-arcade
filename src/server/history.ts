@@ -3,7 +3,7 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { HISTORY_LIMITS } from "@/config/game";
-import { dailyWords, DAILY_OPTS, utcDay } from "@/game/daily";
+import { completedDay, isDailyRun, utcDay } from "@/game/daily";
 import { MINIGAME_PROMPT_KINDS, type MinigameId } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
 import { listPacks, loadPack } from "@/packs";
@@ -82,6 +82,13 @@ function isValidRound(d: DuelRecord, pack: LanguagePack, r: RoundRecord): boolea
     : r.promptId === r.itemId && words.has(r.itemId);
 }
 
+/** The parts of a duel the daily checks look at. */
+const runOf = (d: DuelRecord) => ({
+  minigameId: d.minigameId,
+  direction: d.direction,
+  itemIds: d.rounds.map((r) => r.itemId),
+});
+
 async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   const parsed = duelSchema.safeParse(input);
   if (!parsed.success) return null;
@@ -89,18 +96,7 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   if (!listPacks().some((p) => p.id === d.packId)) return null;
   const pack = await loadPack(d.packId);
   if (!d.rounds.every((r) => isValidRound(d, pack, r))) return null;
-  return !d.daily || isDailyRun(d, d.daily.day, pack) ? d : null;
-}
-
-/** Whether the duel is Word Strike asked over the day's set, in order, as far as it got. */
-function isDailyRun(d: DuelRecord, day: string, pack: LanguagePack): boolean {
-  const set = dailyWords(pack, day);
-  return (
-    d.minigameId === "word-strike" &&
-    d.direction === DAILY_OPTS.direction &&
-    d.rounds.length <= set.length &&
-    d.rounds.every((r, i) => r.itemId === set[i].id)
-  );
+  return !d.daily || isDailyRun(runOf(d), pack, d.daily.day) ? d : null;
 }
 
 /** Postgres unique violation, possibly wrapped by drizzle. */
@@ -148,8 +144,7 @@ export async function recordDuel(input: unknown): Promise<void> {
   // A daily challenge counts once all of its items were asked, win or lose,
   // and only on the day it was dealt (a run that crossed midnight is kept as plain history).
   const today = utcDay(endedAt);
-  const completedDay =
-    d.daily?.day === today && d.rounds.length === dailyWords(await loadPack(d.packId), today).length ? today : null;
+  const countedDay = d.daily ? completedDay({ ...runOf(d), day: d.daily.day }, await loadPack(d.packId), today) : null;
 
   try {
     // neon-http runs a batch as one transaction. A duel id sent before fails
@@ -198,7 +193,7 @@ export async function recordDuel(input: unknown): Promise<void> {
             lastMissedAt: sql`coalesce(excluded.last_missed_at, ${itemStat.lastMissedAt})`,
           },
         }),
-    ...(completedDay ? [keepStreak(userId, d.packId, completedDay)] : []),
+    ...(countedDay ? [keepStreak(userId, d.packId, countedDay)] : []),
     ]);
   } catch (error) {
     if (isDuplicate(error)) return;

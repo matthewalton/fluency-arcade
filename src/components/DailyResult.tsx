@@ -11,9 +11,10 @@ import styles from "./game.module.css";
 /**
  * A daily challenge's game over, beside the review list: the streak once the
  * run is in, or that it didn't count because the player ran out of hearts early.
- * `ready` is true once the duel has been sent to word history.
+ * `ready` is true once the duel has been sent to word history; `asked`, that
+ * every item was asked (so a run that still didn't count crossed midnight).
  */
-export function DailyResult({ packId, ready }: { packId: string; ready: boolean }) {
+export function DailyResult({ packId, ready, asked }: { packId: string; ready: boolean; asked: boolean }) {
   const [status, setStatus] = useState<DailyStatus | null>(null);
 
   useEffect(() => {
@@ -35,7 +36,11 @@ export function DailyResult({ packId, ready }: { packId: string; ready: boolean 
   return (
     <div className={a.nudge}>
       <p className={styles.dailyStreak}>{fill(strings.daily.streakNow, { n: status.streak })}</p>
-      {!status.doneToday && <p className={a.nudgeText}>{fill(strings.daily.notDone, { n: DAILY_ITEMS })}</p>}
+      {!status.doneToday && (
+        <p className={a.nudgeText}>
+          {asked ? strings.daily.dayChanged : fill(strings.daily.notDone, { n: DAILY_ITEMS })}
+        </p>
+      )}
     </div>
   );
 }

@@ -207,7 +207,7 @@ export function Duel({
           pack={pack}
           fuseLit={fuseLit}
           onStart={start}
-          gameOverExtra={daily ? <DailyResult packId={pack.meta.id} ready={settled} /> : gameOverExtra}
+          gameOverExtra={daily ? <DailyResult packId={pack.meta.id} ready={settled} asked={isDailyDone(state)} /> : gameOverExtra}
         />
         <div className={styles.controlStrip}>
           {state.phase === "gameOver" && isDailyDone(state) ? (

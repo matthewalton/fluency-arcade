@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { DAILY_ITEMS } from "../config/game.ts";
 import { seededShuffle } from "../lib/random.ts";
-import { dailyWords, dayBefore, msUntilNextDay, shownStreak, streakAfter, utcDay } from "./daily.ts";
+import { completedDay, dailyWords, dayBefore, isDailyRun, msUntilNextDay, shownStreak, streakAfter, utcDay } from "./daily.ts";
 import { duelReducer, initialDuel, isDailyDone } from "./duel.ts";
 import type { Round } from "./types.ts";
 import type { LanguagePack } from "../packs/types.ts";
@@ -48,6 +48,27 @@ describe("dailyWords", () => {
   });
   it("seeded shuffle keeps every item", () => {
     assert.deepEqual([...seededShuffle([1, 2, 3, 4, 5], "s")].sort(), [1, 2, 3, 4, 5]);
+  });
+});
+
+describe("daily run checks", () => {
+  const day = "2026-12-01";
+  const ids = dailyWords(pack, day).map((w) => w.id);
+  const run = { minigameId: "word-strike", direction: "toBase", itemIds: ids };
+  it("accepts the set in order, whole or as far as it got", () => {
+    assert.ok(isDailyRun(run, pack, day));
+    assert.ok(isDailyRun({ ...run, itemIds: ids.slice(0, 4) }, pack, day));
+  });
+  it("rejects another order, too many rounds, another minigame or direction", () => {
+    assert.ok(!isDailyRun({ ...run, itemIds: [ids[1], ids[0], ...ids.slice(2)] }, pack, day));
+    assert.ok(!isDailyRun({ ...run, itemIds: [...ids, ids[0]] }, pack, day));
+    assert.ok(!isDailyRun({ ...run, minigameId: "gap-guard" }, pack, day));
+    assert.ok(!isDailyRun({ ...run, direction: "toTarget" }, pack, day));
+  });
+  it("counts only a full run dealt today", () => {
+    assert.equal(completedDay({ ...run, day }, pack, day), day);
+    assert.equal(completedDay({ ...run, day, itemIds: ids.slice(0, 9) }, pack, day), null);
+    assert.equal(completedDay({ ...run, day }, pack, "2026-12-02"), null);
   });
 });
 
