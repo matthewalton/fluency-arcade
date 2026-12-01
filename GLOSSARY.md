@@ -98,13 +98,9 @@ _Avoid_: Room ID, PIN, invite code
 A self-contained set of data for one target language learned from one base language: words, gap sentences, fonts, feedback phrases and matching settings.
 _Avoid_: Language, course, deck
 
-**Language picker**:
-The language chip in the top bar: it names the current language pack's target language in its own words and opens a menu of every pack, with REMEMBER ON THIS DEVICE. The choice is remembered in this browser, not on the account; it shows only when there are two or more packs.
-_Avoid_: Language switcher, language menu, settings
-
 **Language step**:
-The first screen at `/`: WHAT ARE YOU LEARNING?, one tile per language pack and CONTINUE, which remembers the language on this device and opens the hub. Skipped when a language is remembered on this device; turning off REMEMBER ON THIS DEVICE in the language picker brings it back on the next visit.
-_Avoid_: Onboarding, language screen
+The screen for choosing a language: WHAT ARE YOU LEARNING?, one tile per language pack and CONTINUE, which remembers the language on this device and opens the hub. It is the first screen at `/` until a language is chosen, and the only place to choose another one: the hub's logo links to it (`/language`, with `< BACK` to the hub). There is no language chip in the top bar.
+_Avoid_: Onboarding, language picker, language chip, language switcher
 
 **Target language**:
 The language being learned.
@@ -196,7 +192,7 @@ The area screen at `/study`: the Wordbook, with the latest missed items, and PRA
 _Avoid_: Study page, review area
 
 **Top bar**:
-The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
+The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
 
 **Active card**:
 The minigame card in the Single player area that Enter or PLAY will start: its preview, name, description and PLAY, nothing else. On a desktop it is the one chosen in the side column and fills the rest of the screen; on a phone or tablet it is the middle card of a carousel, with the other minigames peeking dark at its sides, their names written down the edge. ← →, the number keys, a swipe or a tap on a peeking card choose another.

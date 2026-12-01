@@ -43,7 +43,7 @@ export function VersusScreen({ code }: { code: string }) {
   // Words and gaps load while the waiting screen shows, only for a room that is open.
   const content = usePackContent(roomPackId);
 
-  // The room's pack is shown, not the one stored by the language picker, so the page needn't wait for it.
+  // The room's pack is shown, not the one stored by the language step, so the page needn't wait for it.
   useLayoutEffect(() => {
     document.documentElement.removeAttribute(PACK_PENDING_ATTR);
   }, []);

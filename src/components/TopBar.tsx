@@ -1,18 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { choosePack } from "@/lib/packChoice";
 import type { Account } from "@/lib/useAccount";
 import type { PackShell } from "@/packs/types";
 import { AccountCorner } from "./AccountCorner";
-import { LanguagePicker } from "./LanguagePicker";
 import { SoundButton } from "./SoundButton";
 import n from "./nav.module.css";
 
 /**
  * The bar on top of the hub and the area screens (board LayoutSet): the brand,
- * or BACK and an area's title strip, on the left, and the sound button, the
- * language chip and the account (or SIGN IN) on the right.
+ * or BACK and an area's title strip, on the left, and the sound button and
+ * the account (or SIGN IN) on the right.
  */
 export function TopBar({
   lead,
@@ -34,7 +32,6 @@ export function TopBar({
       {title}
       <div className={n.barCorner}>
         <SoundButton className={n.barSound} />
-        <LanguagePicker pack={pack} onChoose={choosePack} />
         <AccountCorner account={account} packId={pack.meta.id} onOpenSignIn={onOpenSignIn} />
       </div>
     </header>

@@ -2,9 +2,9 @@
 export type Entry = "language" | "hub";
 
 /**
- * Which screen `/` opens on a fresh page load: the hub only when the player
- * has picked a language before and asked to remember it on this device.
+ * Which screen `/` opens on a fresh page load: the hub once the player has
+ * picked a language before (choosing one always remembers it).
  */
-export function entryFor(rememberPack: boolean, packStored: boolean): Entry {
-  return rememberPack && packStored ? "hub" : "language";
+export function entryFor(packStored: boolean): Entry {
+  return packStored ? "hub" : "language";
 }

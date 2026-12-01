@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
+import { HOME_HUB_ATTR } from "@/config/game";
 import { strings } from "@/i18n/strings";
-import { enterHub, setRememberPack, useChosenPack } from "@/lib/packChoice";
+import { enterHub, useChosenPack } from "@/lib/packChoice";
 import { getPackShell, listPacks } from "@/packs";
 import { Brand } from "./Brand";
 import styles from "./game.module.css";
@@ -17,21 +20,34 @@ const s = strings.nav;
 
 /**
  * The language step (boards LayoutOptsLanguage*): the first screen at `/`
- * until a language is remembered. One tile per pack; CONTINUE switches to
- * the picked pack, remembers it on this device, and opens the hub.
+ * until a language is chosen, and the only place to choose another one
+ * (`/language`, from the hub's logo, with `< BACK` to the hub; board
+ * LangHomeC). One tile per pack; CONTINUE switches to the picked pack,
+ * remembers it on this device, and opens the hub.
  */
-export function LanguageStep() {
+export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
+  const router = useRouter();
   const pack = useChosenPack();
   const [picked, setPicked] = useState(pack.meta.id);
 
+  // Reached from the hub, which hid `/`'s language step (HOME_HUB_ATTR): this one must show.
+  useLayoutEffect(() => {
+    if (withBack) document.documentElement.removeAttribute(HOME_HUB_ATTR);
+  }, [withBack]);
+
   const go = () => {
-    setRememberPack(true);
     enterHub(picked);
+    if (withBack) router.push("/");
   };
 
   return (
     <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <main className={n.languageStep}>
+        {withBack && (
+          <Link href="/" className={`${n.back} ${n.languageBack}`} aria-label={s.backAria}>
+            &lt;<span className={n.backLabel}> {s.back}</span>
+          </Link>
+        )}
         <Brand centred />
         <h1 className={n.languageTitle}>{s.languageHeading}</h1>
         <ToggleGroup

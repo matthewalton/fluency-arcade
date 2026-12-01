@@ -1,7 +1,7 @@
 /*
  * Navigation: the page frame and the top bar of the menu screens (design
  * canvas round 25, LayoutSet and its boards), the language step
- * (LayoutOptsLanguage*), the hub (LayoutCalmHub*) and the language chip.
+ * (LayoutOptsLanguage*, LangHomeC*) and the hub (LayoutCalmHub*).
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
  * Layout breakpoints (600 and 1200px) come from src/config/layout.ts.
  */
@@ -83,6 +83,27 @@
   gap: calc(10px * var(--s));
 }
 
+/* The hub's logo as a link (board LangHomeC): no underline or hint, only the
+   accent hover with a hand pointer and the focus ring BACK uses. */
+.brandHeading {
+  margin: 0;
+}
+
+.brandLink {
+  color: var(--board);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.brandLink:hover {
+  color: var(--accent);
+}
+
+.brandLink:focus-visible {
+  outline: 4px solid var(--player);
+  outline-offset: 4px;
+}
+
 .brandHeart {
   display: block;
   flex: none;
@@ -111,7 +132,7 @@
 /* ---------- Top bar ---------- */
 
 /* BACK and an area's title strip, or the brand, on the left; the sound
-   button, the language chip and the account on the right. */
+   button and the account on the right. */
 .bar {
   container: bar / inline-size;
   display: grid;
@@ -218,130 +239,25 @@
   height: 1em;
 }
 
-/* In the top bar, square and as tall as the language chip. */
+/* In the top bar, square like the account button. */
 .barSound {
   width: calc(44px * var(--s));
   height: calc(44px * var(--s));
 }
 
-/* The language chip: the target language's own name, opening a menu of packs. */
-.langButton {
-  flex: none;
-  height: calc(44px * var(--s));
-  display: inline-flex;
-  align-items: center;
-  gap: calc(8px * var(--s));
-  padding: 0 calc(12px * var(--s));
-  letter-spacing: normal;
-}
-
-.langButton[data-state="open"] {
-  background: #4e4670;
-}
-
-.langButtonName {
-  font-family: var(--font-words);
-  font-size: calc(18px * var(--s));
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.langCaret {
-  flex: none;
-  width: 10px;
-  height: 6px;
-  color: var(--line);
-}
-
-.langMenu {
-  width: calc(260px * var(--s));
-  padding: calc(14px * var(--s));
-  gap: 8px;
-}
-
-.langMenuLabel {
-  font-size: calc(13px * var(--s));
-  letter-spacing: 2px;
-  color: var(--muted);
-}
-
-.langList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.langOption {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: start;
-  border: 3px solid var(--ink);
-}
-
-.langOption:hover,
-.langOption[data-highlighted] {
-  background: var(--track);
-}
-
-.langOption[data-state="checked"] {
-  background: var(--player);
-}
-
-.langOptionNative {
-  font-family: var(--font-words);
-  font-size: calc(20px * var(--s));
-  line-height: 1.1;
-}
-
-.langOptionName {
-  margin-inline-start: auto;
-  font-size: calc(15px * var(--s));
-  letter-spacing: 1px;
-}
-
-.langRemember {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: calc(14px * var(--s));
-  letter-spacing: 1px;
-}
-
-/* ---------- REMEMBER ON THIS DEVICE box ---------- */
-
-.checkBox {
-  flex: none;
-  box-sizing: border-box;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  background: #fff;
-  border: 3px solid var(--ink);
-}
-
-.langRemember[data-state="checked"] .checkBox {
-  background: var(--player);
-}
-
-.checkMark {
-  display: block;
-  width: 12px;
-  height: 10px;
-}
-
 /* ---------- Language step ---------- */
 
 .languageStep {
+  position: relative;
   justify-content: center;
   gap: calc(32px * var(--s));
+}
+
+/* `< BACK` on the language screen opened from the logo: top left of the frame. */
+.languageBack {
+  position: absolute;
+  top: calc(28px * var(--s));
+  inset-inline-start: calc(var(--frame-pad-x) * var(--s));
 }
 
 .languageTitle {
@@ -609,6 +525,11 @@
 
   .languageStep {
     gap: 22px;
+  }
+
+  .languageBack {
+    top: 16px;
+    inset-inline-start: 16px;
   }
 
   .languageTitle {

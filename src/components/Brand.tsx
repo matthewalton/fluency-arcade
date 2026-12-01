@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { GAME_NAME } from "@/config/game";
+import { fill, strings } from "@/i18n/strings";
 import n from "./nav.module.css";
 
 /** The 7×6 pixel heart, as an SVG path on a 0 0 7 6 viewBox. */
@@ -15,17 +17,26 @@ function BrandHeart() {
 
 /**
  * The game's name after the player's heart: the page heading in the hub's
- * top bar, or small and centred over the language step's heading.
+ * top bar, or small and centred over the language step's heading. With
+ * `languageHref` it is a quiet link to the language screen: its only signs
+ * are the accent hover and the focus ring (board LangHomeC).
  */
-export function Brand({ centred = false }: { centred?: boolean }) {
+export function Brand({ centred = false, languageHref }: { centred?: boolean; languageHref?: string }) {
+  const name = GAME_NAME.toUpperCase();
+  if (languageHref) {
+    return (
+      <h1 className={`${n.brand} ${n.brandHeading}`}>
+        <Link href={languageHref} className={`${n.brand} ${n.brandLink}`} aria-label={fill(strings.nav.logoAria, { game: name })}>
+          <BrandHeart />
+          <span className={n.brandName}>{name}</span>
+        </Link>
+      </h1>
+    );
+  }
   return (
     <div className={`${n.brand} ${centred ? n.brandCentred : ""}`}>
       <BrandHeart />
-      {centred ? (
-        <span className={n.brandName}>{GAME_NAME.toUpperCase()}</span>
-      ) : (
-        <h1 className={n.brandName}>{GAME_NAME.toUpperCase()}</h1>
-      )}
+      {centred ? <span className={n.brandName}>{name}</span> : <h1 className={n.brandName}>{name}</h1>}
     </div>
   );
 }
