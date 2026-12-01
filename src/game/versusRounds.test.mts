@@ -46,12 +46,19 @@ describe("dealDraw for a Gap Guard room", () => {
     });
   }
 
-  it("deals the whole pool before repeating a gap sentence", () => {
+  it("never repeats a gap sentence within a draw", () => {
     const pack = getPack("ko-en");
-    const pool = askableGaps(pack).filter((g) => itemTier(pack, g.tests) <= MAX_TIER.easy);
     const draw = dealDraw(pack, gapRoom);
-    const first = draw.slice(0, Math.min(pool.length, draw.length));
-    assert.equal(new Set(first).size, first.length);
+    assert.equal(new Set(draw).size, draw.length);
+  });
+
+  it("deals the whole pool before repeating a gap sentence", () => {
+    const full = getPack("ko-en");
+    const pool = askableGaps(full).filter((g) => itemTier(full, g.tests) <= MAX_TIER.easy);
+    const keep = new Set(pool.slice(0, 30).map((g) => g.id));
+    const pack = { ...full, gaps: full.gaps.map((g) => (keep.has(g.id) ? g : { ...g, retired: true })) };
+    const draw = dealDraw(pack, gapRoom);
+    assert.equal(new Set(draw.slice(0, keep.size)).size, keep.size);
   });
 
   it("Word Strike rooms still deal words", () => {
