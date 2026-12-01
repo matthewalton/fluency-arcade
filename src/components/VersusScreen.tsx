@@ -9,7 +9,7 @@ import { getMinigame } from "@/game/minigames";
 import type { MinigameId } from "@/game/minigames/ids";
 import { useVersusDuel } from "@/game/useVersusDuel";
 import { useVersusRoom } from "@/game/useVersusRoom";
-import { otherSeat, roundsWon, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
+import { hasForfeitedMatch, otherSeat, roundsWon, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
 import { fill, strings } from "@/i18n/strings";
 import { playSound } from "@/lib/sound";
 import { useDuelSounds } from "@/lib/useDuelSounds";
@@ -50,8 +50,7 @@ export function VersusScreen({ code }: { code: string }) {
 
   // The waiting screen holds until the countdown is due, or a player has left before it.
   const countdownAt = state.status === "ready" && state.snapshot.rounds[0] ? state.snapshot.rounds[0].startsAt - COUNTDOWN_MS : null;
-  // A room nobody joined has no round to show: leaving it (BACK) marks a forfeit but must not open the duel.
-  const forfeit = state.status === "ready" && state.snapshot.forfeit != null && state.snapshot.rounds[0] != null;
+  const forfeit = state.status === "ready" && hasForfeitedMatch(state.snapshot);
   const [inDuel, setInDuel] = useState(false);
   useEffect(() => {
     if (countdownAt == null || inDuel) return;
