@@ -17,7 +17,14 @@
     "words": {
       "family": "Fredoka",
       "google": "Fredoka",
-      "fallback": "sans-serif"
+      "fallback": "sans-serif",
+      "fallbackFace": {
+        "local": "Arial",
+        "sizeAdjust": "101.84%",
+        "ascentOverride": "95.64%",
+        "descentOverride": "23.17%",
+        "lineGapOverride": "0.00%"
+      }
     }
   },
   "credits": [
