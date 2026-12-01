@@ -28,8 +28,8 @@ export function Hud({ state }: { state: DuelState }) {
           />
         </div>
         <div className={styles.scoreBox} aria-live="polite">
-          {state.practice ? (
-            <span className={styles.best}>{strings.practice.tag}</span>
+          {state.practice || state.dailyTotal != null ? (
+            <span className={styles.best}>{state.practice ? strings.practice.tag : strings.daily.tag}</span>
           ) : (
             state.best != null && <span className={styles.best}>{fill(strings.best, { score: padScore(state.best) })}</span>
           )}

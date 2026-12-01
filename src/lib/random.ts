@@ -75,3 +75,27 @@ export function drawOrder<T>(pool: readonly T[], isMissed: (item: T) => boolean 
     },
   };
 }
+
+/** A seeded generator (mulberry32) over a text seed hashed with FNV-1a; the same seed always gives the same numbers. */
+function seededRandom(seed: string): () => number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** `shuffle` with a seed: every caller with the same seed and items gets the same order. */
+export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
+  const random = seededRandom(seed);
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

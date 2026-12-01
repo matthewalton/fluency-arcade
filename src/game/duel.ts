@@ -21,6 +21,8 @@ export interface DuelState {
   newBest: boolean;
   /** A practice duel: only missed items, and no best score is kept or shown. */
   practice: boolean;
+  /** A daily challenge: how many items it asks. The duel ends once all are asked, and keeps no best score. Null otherwise. */
+  dailyTotal: number | null;
   /**
    * Ids of items whose last outcome for this duel's prompt kind was a miss,
    * still open for a comeback this duel. Null for a guest, who gets none.
@@ -69,6 +71,11 @@ export function missesOf(rounds: PlayedRound[]): Miss[] {
   return rounds.filter((r): r is Miss => r.reason !== "correct");
 }
 
+/** Whether a daily challenge has asked all of its items, win or lose: it counts as done. */
+export function isDailyDone(state: DuelState): boolean {
+  return state.dailyTotal != null && state.rounds.length >= state.dailyTotal;
+}
+
 /**
  * The items last missed once these rounds are played, oldest first: a miss
  * adds its item, a right answer takes it out. Lets play again carry on
@@ -87,9 +94,10 @@ function afterRounds(lastMissed: string[], rounds: PlayedRound[]): string[] {
 export interface DuelKind {
   practice?: boolean;
   versus?: boolean;
+  dailyTotal?: number | null;
 }
 
-export function initialDuel(sample: Round, { practice = false, versus = false }: DuelKind = {}): DuelState {
+export function initialDuel(sample: Round, { practice = false, versus = false, dailyTotal = null }: DuelKind = {}): DuelState {
   return {
     versus,
     phase: "idle",
@@ -99,6 +107,7 @@ export function initialDuel(sample: Round, { practice = false, versus = false }:
     best: null,
     newBest: false,
     practice,
+    dailyTotal,
     lastMissed: null,
     hearts: { you: RULES.startHearts, rival: RULES.startHearts },
     maxHearts: RULES.startHearts,
@@ -176,8 +185,9 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       const boardCleared = round.board != null && action.reason === "correct" && round.board.locked.length + 1 >= round.board.pairs.length;
       const stageCleared = !versus && (round.board ? boardCleared : hearts.rival === 0);
       if (stageCleared) score += RULES.stageBonus;
-      const gameOver = hearts.you === 0 || (versus && hearts.rival === 0);
-      const newBest = gameOver && !state.practice && state.best != null && score > state.best;
+      const lastItem = state.dailyTotal != null && state.rounds.length + 1 >= state.dailyTotal;
+      const gameOver = hearts.you === 0 || lastItem || (versus && hearts.rival === 0);
+      const newBest = gameOver && !state.practice && state.dailyTotal == null && state.best != null && score > state.best;
       const played: PlayedRound = {
         round,
         reason: action.reason,

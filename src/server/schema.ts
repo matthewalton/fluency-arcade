@@ -8,6 +8,7 @@
 import {
   bigserial,
   boolean,
+  date,
   index,
   integer,
   pgTable,
@@ -111,6 +112,25 @@ export const bestScore = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.packId, t.minigameId] })],
+);
+
+/**
+ * An account's daily challenge streak in one language pack: the last UTC day
+ * it completed the challenge, the run of days ending there, and its longest.
+ */
+export const dailyStreak = pgTable(
+  "daily_streak",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    packId: text("pack_id").notNull(),
+    lastDay: date("last_day", { mode: "string" }).notNull(),
+    current: integer("current").notNull(),
+    best: integer("best").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.packId] })],
 );
 
 const userId = () =>

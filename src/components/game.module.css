@@ -1121,6 +1121,13 @@
   }
 }
 
+/* The streak on a daily challenge's game over. */
+.dailyStreak {
+  margin: 0;
+  font-size: calc(26px * var(--s));
+  color: var(--accent);
+}
+
 /* ---------- Matching pairs ---------- */
 
 /* The board: the fuse edge to edge along the top, then the tiles, then a band only when a board ends (design round 28, option A). */

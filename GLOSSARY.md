@@ -159,6 +159,14 @@ The feedback band shown on a comeback: COMEBACK and the pack's comeback phrase.
 A duel, for an account, that asks only its missed items for one prompt kind, any tier, started from PRACTISE MISSED in the Study area or PRACTISE MISSED WORDS in the Wordbook. Its rounds go into word history, but it never keeps a best score; the HUD and game over show PRACTICE instead. A prompt kind needs at least 5 missed items (ADR 0010).
 _Avoid_: Training, review mode, missed mode
 
+**Daily challenge**:
+A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It counts as done once all 10 have been asked, win or lose; losing all hearts early ends it as not done and it can be tried again. Its rounds go into word history, but it never keeps a best score; the HUD and game over show DAILY. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
+_Avoid_: Daily duel, daily quiz
+
+**Streak**:
+The run of consecutive UTC days an account has completed the daily challenge in one language pack, kept per pack in the `daily_streak` table. Completing the day after the last one adds 1, a missed day starts again at 1, and a second completion the same day changes nothing.
+_Avoid_: Daily count
+
 **Review list**:
 The rounds the player lost in a duel, each with its accepted answer and what they gave (or "too slow"), shown at game over. Kept in memory for the duel only.
 _Avoid_: Missed-words list, mistakes
