@@ -4,7 +4,7 @@
  */
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
-import { normalizeAnswer } from "../../lib/matching.ts";
+import { isAcceptedAnswer, normalizeAnswer } from "../../lib/matching.ts";
 import { drawOrder, shuffle } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
@@ -23,12 +23,21 @@ function sameAnswer(pack: LanguagePack, a: WordItem, b: WordItem): boolean {
 }
 
 /**
- * The wrong options for a word: other words of the pack that share neither its
- * answer nor its meaning, nor each other's, nearest tier first and random
- * within a tier. Fewer than asked only in a pack too small to have enough.
+ * The wrong options for a word: other words of the pack whose shown text is
+ * not accepted as the round's answer (`isRight`, so homographs, folded
+ * accents and dropped articles count) and that share neither an answer nor a
+ * meaning with the word or each other. Nearest tier first, random within a
+ * tier. Fewer than asked only in a pack too small to have enough.
  */
-export function distractors(pack: LanguagePack, word: WordItem, count: number, random: boolean): WordItem[] {
-  const pool = askableWords(pack).filter((w) => w.id !== word.id);
+export function distractors(
+  pack: LanguagePack,
+  word: WordItem,
+  count: number,
+  random: boolean,
+  shown: (w: WordItem) => string,
+  isRight: (text: string) => boolean,
+): WordItem[] {
+  const pool = askableWords(pack).filter((w) => w.id !== word.id && !isRight(shown(w)));
   const near = (random ? shuffle(pool) : pool).sort((a, b) => Math.abs(a.tier - word.tier) - Math.abs(b.tier - word.tier));
   const picked: WordItem[] = [];
   for (const candidate of near) {
@@ -47,7 +56,10 @@ export function buildChoiceRound(pack: LanguagePack, word: WordItem, direction: 
   const toTarget = direction === "toTarget";
   const shown = (w: WordItem) => (toTarget ? w.target : w.base[0]);
   const answer = toTarget ? target : base;
-  const options = [word, ...distractors(pack, word, RULES.choiceOptions - 1, random)].map(shown);
+  const accepted = toTarget ? acceptedTargets(pack, word.base[0]) : acceptedBases(pack, word);
+  const isRight = (text: string) => isAcceptedAnswer(text, accepted, pack.matching, answer.code);
+  const wrong = distractors(pack, word, RULES.choiceOptions - 1, random, shown, isRight);
+  const options = [word, ...wrong].map(shown);
   return {
     itemId: word.id,
     promptId: word.id,
@@ -55,7 +67,7 @@ export function buildChoiceRound(pack: LanguagePack, word: WordItem, direction: 
     tier: word.tier,
     hint: strings.hintPickAnswer,
     prompt: toTarget ? langText(base, word.base[0]) : langText(target, word.target),
-    accepted: toTarget ? acceptedTargets(pack, word.base[0]) : acceptedBases(pack, word),
+    accepted,
     reveal: langText(answer, shown(word)),
     answerLang: { code: answer.code, dir: answer.dir },
     options: random ? shuffle(options) : options,

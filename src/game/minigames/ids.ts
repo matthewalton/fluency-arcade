@@ -14,7 +14,9 @@ export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
 
 /**
  * The minigames whose duel asks every round the duel's one direction. Multiple
- * choice picks a direction per round instead, so its duel has none.
+ * choice picks a direction per round instead, so its duel has none. Keep in
+ * step with `usesDirection` on each minigame module (components stay out of
+ * this file so the server can load it).
  */
 export const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = ["word-strike"];
 

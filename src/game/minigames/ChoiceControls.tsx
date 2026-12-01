@@ -8,9 +8,12 @@ import { strings } from "@/i18n/strings";
 import { FIT_STEPS_CHOICE, useFitText } from "@/lib/useFitText";
 import type { ControlsProps } from "../types";
 
-/** The picking layout shared by the choice minigames: the options in a row, picked by tap or keys 1 to 9. */
 const NO_OPTIONS: string[] = [];
 
+/**
+ * The picking layout shared by the choice minigames: the options in a row
+ * (two by two when there are four, on a phone), picked by tap or keys 1 to 9.
+ */
 export function ChoiceControls({ round, phase, outcome, onSubmit, onStart, locked = false }: ControlsProps) {
   const startRef = useRef<HTMLButtonElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);

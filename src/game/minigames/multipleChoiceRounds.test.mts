@@ -8,25 +8,31 @@ import { describe, it } from "node:test";
 import { RULES } from "../../config/game.ts";
 import { isAcceptedAnswer, normalizeAnswer } from "../../lib/matching.ts";
 import { askableWords, listPacks, loadPack } from "../../packs/index.ts";
+import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import type { Direction } from "../types.ts";
 import { buildChoiceRound, distractors, startChoiceDraw, startChoicePracticeDraw } from "./multipleChoiceRounds.ts";
 
 const DIRECTIONS: Direction[] = ["toTarget", "toBase"];
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
 
+function checkRound(pack: LanguagePack, word: WordItem, direction: Direction, random: boolean) {
+  const round = buildChoiceRound(pack, word, direction, random);
+  const options = round.options ?? [];
+  const lang = round.answerLang.code;
+  const label = `${pack.meta.id} ${word.id} ${direction}`;
+  assert.equal(options.length, RULES.choiceOptions, label);
+  const keys = options.map((o) => normalizeAnswer(o, pack.matching, lang));
+  assert.equal(new Set(keys).size, options.length, `${label}: duplicate option`);
+  const right = options.filter((o) => isAcceptedAnswer(o, round.accepted, pack.matching, lang));
+  assert.deepEqual(right, [round.reveal.text], `${label}: a second right option`);
+}
+
 describe("buildChoiceRound", () => {
   for (const pack of packs) {
     it(`${pack.meta.id}: every word has distinct options with exactly one right answer, both ways`, () => {
       for (const word of askableWords(pack)) {
         for (const direction of DIRECTIONS) {
-          const round = buildChoiceRound(pack, word, direction, true);
-          const options = round.options ?? [];
-          const lang = round.answerLang.code;
-          assert.equal(options.length, RULES.choiceOptions, `${word.id} ${direction}`);
-          const keys = options.map((o) => normalizeAnswer(o, pack.matching, lang));
-          assert.equal(new Set(keys).size, options.length, `${word.id} ${direction}: duplicate option`);
-          const right = options.filter((o) => isAcceptedAnswer(o, round.accepted, pack.matching, lang));
-          assert.deepEqual(right, [round.reveal.text], `${word.id} ${direction}: a second right option`);
+          for (const random of [false, true, true]) checkRound(pack, word, direction, random);
         }
       }
     });
@@ -60,7 +66,7 @@ describe("distractors", () => {
       assert.ok(word);
       const sameTier = askableWords(pack).filter((w) => w.tier === 1).length;
       if (sameTier < 40) continue;
-      assert.ok(distractors(pack, word, 3, true).every((d) => d.tier === 1));
+      assert.ok(distractors(pack, word, 3, true, (w) => w.target, () => false).every((d) => d.tier === 1));
     }
   });
 
@@ -68,7 +74,7 @@ describe("distractors", () => {
     const pack = packs[0];
     const only = askableWords(pack).filter((w) => w.tier === 1).slice(0, 2);
     const small = { ...pack, words: pack.words.map((w) => (w.tier === 1 && !only.includes(w) ? { ...w, tier: 2 as const } : w)) };
-    const found = distractors(small, only[0], 3, true);
+    const found = distractors(small, only[0], 3, true, (w) => w.target, () => false);
     assert.equal(found.length, 3);
     assert.ok(found.some((d) => d.tier === 2));
   });

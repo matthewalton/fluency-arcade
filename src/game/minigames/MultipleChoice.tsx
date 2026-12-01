@@ -1,5 +1,6 @@
 "use client";
 
+import { RULES } from "@/config/game";
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
 import t from "@/components/title.module.css";
@@ -81,7 +82,7 @@ export const multipleChoice: Minigame = {
   usesDirection: false,
   usesDifficulty: true,
   // Enough words for the right option and the wrong ones.
-  hasContent: (pack) => askableWords(pack).length >= 4,
+  hasContent: (pack) => askableWords(pack).length >= RULES.choiceOptions,
   sampleRound: (pack) => sampleOf(pack),
   startDraw: startChoiceDraw,
   practiceItems: (pack, missedItemIds) => practiceWords(pack, missedItemIds).map((w) => w.id),
