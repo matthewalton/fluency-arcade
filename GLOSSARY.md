@@ -46,7 +46,7 @@ _Avoid_: Level, wave
 The number of right answers in a row; it multiplies points up to a cap.
 
 **Difficulty**:
-Easy, Normal or Hard, picked on the minigame cards in the Single player area; one setting shared by both minigames, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
+Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by both minigames, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
 _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
@@ -199,18 +199,22 @@ _Avoid_: Study page, review area
 The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
 
 **Active card**:
-The minigame card in the Single player area that Enter or PLAY will start. Other minigames' cards are inactive and show their preview dimmed.
+The minigame card in the Single player area that Enter or PLAY will start: its preview, name, description and PLAY, nothing else. On a desktop it is the one chosen in the side column and fills the rest of the screen; on a phone or tablet it is the middle card of a carousel, with the other minigames peeking dark at its sides, their names written down the edge. ← →, the number keys, a swipe or a tap on a peeking card choose another.
 _Avoid_: Selected mode
 
 **Swipe**:
-A horizontal touch drag on the minigame cards in the Single player area; swipe left for the next card, right for the previous, like ← →. Touch only.
+A horizontal touch drag on the minigame carousel in the Single player area; swipe left for the next card, right for the previous, like ← →. It stops at the first and last card. Touch only: on touch there are no < > buttons, which show beside the dots only with a mouse.
 
 **Preview**:
-A static picture of one round of a minigame, built from the language pack, shown on its card.
+A static picture of one round of a minigame, built from the language pack, shown on its card (not on a phone).
 
 **How-to panel**:
-The illustrated rules for one minigame, opened from the active card's ? button.
+The illustrated steps and the rules for one minigame, under HOW TO PLAY: in the side column on a desktop, in the settings dialog on a phone or tablet.
 _Avoid_: Help, tutorial
+
+**Settings dialog**:
+On a phone or tablet, the dialog the SETTINGS button opens: titled with the active card's minigame, it holds the difficulty switch, the direction switch (Word Strike only) and the how-to panel, and no PLAY. The SETTINGS button sits above the carousel, as wide as a card, and shows the current difficulty. A desktop shows the same settings in the side column instead.
+_Avoid_: Options, settings page, menu
 
 **Gap Guard**:
 The minigame in which the player picks the missing piece of a target-language sentence from three options.
