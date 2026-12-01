@@ -55,6 +55,8 @@ const ORDER_NAMES: Record<WordbookOrder, string> = {
   slowest: s.slowest,
   tooSlow: s.tooSlowOrder,
 };
+/** The ORDER the select's value names (it only ever holds one of the options). */
+const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "newest";
 const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
 const GAMES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
 
@@ -348,19 +350,16 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
           <>
             <div className={w.tools}>
               {book.missedCount > 1 && (
-                <div className={w.order}>
-                  <span className={w.orderLabel} aria-hidden="true">
-                    {s.order}
-                  </span>
-                  <ToggleGroup
-                    label={s.order}
-                    options={ORDERS}
-                    value={query.order}
-                    onValueChange={reorder}
-                    optionClassName={() => w.orderButton}
-                    renderOption={(o) => ORDER_NAMES[o]}
-                  />
-                </div>
+                <label className={w.order}>
+                  <span className={w.orderLabel}>{s.order}</span>
+                  <select className={w.orderSelect} value={query.order} onChange={(e) => reorder(pickOrder(e.target.value))}>
+                    {ORDERS.map((o) => (
+                      <option key={o} value={o}>
+                        {ORDER_NAMES[o]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               <AnkiExportButton pack={pack} order={query.order} onFail={setExportFailed} />
             </div>
