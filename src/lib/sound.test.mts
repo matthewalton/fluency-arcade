@@ -206,6 +206,52 @@ describe("createSoundPlayer", () => {
     assert.equal(ctx.oscillators.length, 2);
   });
 
+  it("starts at most one UI sound in 60 ms, dropping the rest rather than queueing them", async () => {
+    const { ctx, clock, player } = await setUp();
+    player.play("click");
+    clock.ms = 30;
+    player.play("toggle");
+    clock.ms = 59;
+    player.play("open");
+    assert.equal(ctx.oscillators.length, 1);
+    clock.ms = 60;
+    player.play("toggle");
+    assert.equal(ctx.oscillators.length, 2);
+    clock.ms = 500;
+    assert.equal(ctx.oscillators.length, 2);
+  });
+
+  it("doesn't throttle duel sounds by the UI gap", async () => {
+    const { ctx, player } = await setUp();
+    player.play("click");
+    player.play("count");
+    player.play("tick");
+    assert.equal(ctx.oscillators.length, 3);
+    player.play("toggle");
+    assert.equal(ctx.oscillators.length, 3);
+  });
+
+  it("plays a press's click once the press is handled, unless it opened or closed a dialog", async () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const { ctx, clock, player } = await setUp();
+    player.playPress("click");
+    assert.equal(ctx.oscillators.length, 0);
+    await tick();
+    assert.equal(ctx.oscillators.length, 1);
+
+    clock.ms = 100;
+    player.playPress("click");
+    player.play("open");
+    await tick();
+    assert.equal(ctx.oscillators.length, 3, "open's two notes, no click");
+
+    clock.ms = 200;
+    player.playPress("click");
+    player.playPress("click");
+    await tick();
+    assert.equal(ctx.oscillators.length, 4, "two press sounds in one press play once");
+  });
+
   it("lets different sounds overlap", async () => {
     const { ctx, player } = await setUp();
     player.play("count");

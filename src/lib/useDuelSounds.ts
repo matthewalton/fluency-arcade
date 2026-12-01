@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { duelSounds, type SoundView } from "@/game/duelSounds";
-import { armUnlock, playSound } from "./sound";
+import { playSound } from "./sound";
 
 /**
  * Plays a duel's sound effects (ADR 0016): each change in what the duel
@@ -11,8 +11,6 @@ import { armUnlock, playSound } from "./sound";
  */
 export function useDuelSounds({ versus, phase, count, fxKey, outcome, fuseLit, lockedOut, result }: SoundView) {
   const prev = useRef<SoundView | null>(null);
-
-  useEffect(armUnlock, []);
 
   useEffect(() => {
     const view = { versus, phase, count, fxKey, outcome, fuseLit, lockedOut, result };
