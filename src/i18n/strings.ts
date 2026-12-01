@@ -70,14 +70,9 @@ export const strings = {
   /** The language step, the hub, the area screens and the top bar they share. */
   nav: {
     languageHeading: "WHAT ARE YOU LEARNING?",
-    /** Under the heading when every pack is learned from one base language. */
-    languageLead: "Every language is taught from {base}.",
     languagesLabel: "Language",
     /** A pack's sample word on its language step tile. */
     sample: "{target} = {base}",
-    moreSoon: "MORE SOON",
-    remember: "REMEMBER MY LANGUAGE",
-    rememberNote: "Next time, go straight to the hub. Switch from the top bar.",
     continue: "CONTINUE",
     /** The language chip's menu. */
     learning: "LEARNING",
@@ -85,26 +80,17 @@ export const strings = {
     /** The top bar's back button, after a "<"; on a phone the "<" alone. */
     back: "BACK",
     backAria: "Back",
+    /** The hub's cards, one per area. */
+    areasLabel: "Areas",
     single: "SINGLE PLAYER",
     /** The Single player area's page title. */
     singleTitle: "Single player",
-    allOptions: "ALL OPTIONS",
-    singleAria: "Single player: all options",
+    /** Between the minigames' names on the hub's SINGLE PLAYER card. */
+    listSeparator: " · ",
     versus: "VERSUS",
-    versusAria: "Versus: make or join a room",
-    versusLine: "Race a friend on Word Strike. Make a room or type their code.",
-    versusLineShort: "Race a friend in a room.",
-    guestsWelcome: "GUESTS WELCOME",
-    codePlaceholder: "CODE",
+    versusLine: "Race a friend",
     study: "STUDY",
-    studyAria: "Study: your Wordbook and practice",
-    studyLine: "Your Wordbook and a practice duel of the words you missed.",
-    studyLineGuest: "Your Wordbook keeps every word you miss, once you sign in.",
-    studyLineShort: "Wordbook and missed words.",
-    practise: "PRACTISE",
-    signInToKeep: "SIGN IN TO KEEP WORDS",
-    signInToKeepShort: "SIGN IN TO KEEP",
-    wordbookShort: "WORDBOOK",
+    studyLine: "Your Wordbook",
   },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
   versusArea: {

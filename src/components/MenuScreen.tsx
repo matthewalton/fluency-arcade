@@ -1,0 +1,50 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { useAccount, type Account } from "@/lib/useAccount";
+import { useChosenPack } from "@/lib/packChoice";
+import type { LanguagePack } from "@/packs/types";
+import styles from "./game.module.css";
+import n from "./nav.module.css";
+import { PackFonts, packVars } from "./PackFonts";
+import { SignInDialog } from "./SignInDialog";
+import { PortalRoot } from "./ui/PortalRoot";
+
+/** What a menu screen's top bar and contents get from the screen around them. */
+export interface AreaProps {
+  pack: LanguagePack;
+  account: Account;
+  openSignIn: () => void;
+}
+
+/**
+ * A menu screen that plays no solo duel (the hub, the Versus and Study
+ * areas, the Wordbook): loads the chosen pack and the session, and puts its
+ * top bar over its contents.
+ */
+export function MenuScreen({
+  frameClassName,
+  bar,
+  children,
+}: {
+  /** A narrower page frame, such as the Wordbook's. */
+  frameClassName?: string;
+  bar: (props: AreaProps) => ReactNode;
+  children: (props: AreaProps) => ReactNode;
+}) {
+  const pack = useChosenPack();
+  const account = useAccount(pack.meta.id);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const props: AreaProps = { pack, account, openSignIn: () => setSignInOpen(true) };
+
+  return (
+    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
+      <PackFonts pack={pack} />
+      <div className={`${n.screen} ${frameClassName ?? ""}`}>
+        {bar(props)}
+        {children(props)}
+      </div>
+      {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}
+    </PortalRoot>
+  );
+}

@@ -9,7 +9,7 @@ One game from START to game over, made of rounds against a single rival.
 _Avoid_: Match, session
 
 **Ready screen**:
-The duel board before the first round: hearts and score are shown, the prompt is hidden, and a START button sits in the middle. Shown when a duel is opened from the hub or the Single player area; play again after game over skips it.
+The duel board before the first round: hearts and score are shown, the prompt is hidden, and a START button sits in the middle. Shown when a duel is opened from the Single player area; play again after game over skips it.
 _Avoid_: Lobby, start screen
 
 **Countdown**:
@@ -46,7 +46,7 @@ _Avoid_: Level, wave
 The number of right answers in a row; it multiplies points up to a cap.
 
 **Difficulty**:
-Easy, Normal or Hard, picked on the minigame cards in the Single player area; one setting shared by both minigames, remembered in this browser, and used by the hub's quick PLAY and by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
+Easy, Normal or Hard, picked on the minigame cards in the Single player area; one setting shared by both minigames, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
 _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
@@ -89,7 +89,7 @@ An account's versus duels, read from the account menu's VERSUS RECORD: played, w
 _Avoid_: Stats, versus history, ladder
 
 **Room code**:
-The four letters that name a room, from consonants that can't be misread (no I, O, L, Y or vowels, so they never spell a word). Typed into the hub's VERSUS panel or the Versus area, or opened as the link `/versus/<code>`.
+The four letters that name a room, from consonants that can't be misread (no I, O, L, Y or vowels, so they never spell a word). Typed into the Versus area, or opened as the link `/versus/<code>`.
 _Avoid_: Room ID, PIN, invite code
 
 ## Content
@@ -103,7 +103,7 @@ The language chip in the top bar: it names the current language pack's target la
 _Avoid_: Language switcher, language menu, settings
 
 **Language step**:
-The first screen at `/`: one tile per language pack, REMEMBER MY LANGUAGE (on by default) and CONTINUE, which opens the hub. Skipped when a language is remembered on this device.
+The first screen at `/`: WHAT ARE YOU LEARNING?, one tile per language pack and CONTINUE, which remembers the language on this device and opens the hub. Skipped when a language is remembered on this device; turning off REMEMBER ON THIS DEVICE in the language picker brings it back on the next visit.
 _Avoid_: Onboarding, language screen
 
 **Target language**:
@@ -176,11 +176,11 @@ _Avoid_: Mode, game type
 The minigame in which the player types the translation of a word.
 
 **Hub**:
-The home screen at `/` once a language is chosen, with one panel per area: SINGLE PLAYER (a quick PLAY per minigame), VERSUS (CREATE ROOM and a room code box) and STUDY. Each panel's heading is the door to its area.
+The home screen at `/` once a language is chosen: the top bar over three link cards, one per area (SINGLE PLAYER, VERSUS, STUDY), each with the area's icon, name and one short line. The hub starts no duel itself; V opens the Versus area.
 _Avoid_: Title screen, menu, home page
 
 **Area**:
-One of the hub's three parts, Single player, Versus and Study, each with its own screen headed by BACK (`< BACK`, on a phone just `<`), which goes to the hub as Escape does, and a title strip in its colour beside it (on a phone, on its own row under the top bar).
+One of the three screens the hub's cards open, Single player, Versus and Study, each with its own screen headed by BACK (`< BACK`, on a phone just `<`), which goes to the hub as Escape does, and a title strip in its colour beside it (on a phone, on its own row under the top bar).
 _Avoid_: Mode, section, tab
 
 **Single player area**:
@@ -194,9 +194,6 @@ _Avoid_: Versus panel, versus dialog, lobby
 **Study area**:
 The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction and Gap Guard), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
 _Avoid_: Study page, review area
-
-**Quick PLAY**:
-A minigame's PLAY button on the hub: it opens that minigame's duel with the difficulty and direction last picked in the Single player area.
 
 **Top bar**:
 The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.

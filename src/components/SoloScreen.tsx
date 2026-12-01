@@ -29,7 +29,7 @@ import { SoundButton } from "./SoundButton";
 import { Button } from "./ui/Button";
 import { PortalRoot } from "./ui/PortalRoot";
 
-/** What a menu screen (the hub, the Single player area) gets from the solo screen around it. */
+/** What the Single player area gets from the solo screen around it. */
 export interface SoloMenuProps {
   pack: LanguagePack;
   /** The minigames the pack has content for. */
@@ -52,18 +52,11 @@ export interface SoloMenuProps {
 type View = { name: "menu" } | { name: "duel"; run: number; practice?: { direction: Direction } };
 
 /**
- * A screen that starts solo duels: loads the chosen pack and the session,
- * shows its menu (the hub or the Single player area), and swaps it for the
- * duel until MENU brings the menu back. `practice` is set on the Single
- * player area, the only screen the Wordbook's practice links go to.
+ * The screen that starts solo duels: loads the chosen pack and the session,
+ * shows its menu (the Single player area), and swaps it for the duel until
+ * MENU brings the menu back. The Wordbook's practice links land here too.
  */
-export function SoloScreen({
-  menu,
-  practice = false,
-}: {
-  menu: (props: SoloMenuProps) => ReactNode;
-  practice?: boolean;
-}) {
+export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode }) {
   const pack = useChosenPack();
   const minigames = minigamesFor(pack);
   const [view, setView] = useState<View>({ name: "menu" });
@@ -95,7 +88,6 @@ export function SoloScreen({
   // see practice links.
   const { direction } = settings;
   useLayoutEffect(() => {
-    if (!practice) return;
     const way = takePracticeWay();
     const minigame = way === "gap" ? gapGuard : wordStrike;
     if (!way || !minigame.hasContent(pack)) return;
@@ -106,7 +98,7 @@ export function SoloScreen({
       run: (v.name === "duel" ? v.run : 0) + 1,
       practice: { direction: way === "gap" ? direction : way },
     }));
-  }, [practice, pack, direction]);
+  }, [pack, direction]);
 
   const play = (id: string) => {
     setMinigameId(id);

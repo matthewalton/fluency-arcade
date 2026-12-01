@@ -15,7 +15,8 @@ import {
   type WordbookDetail,
   type WordbookEntry,
 } from "@/server/wordbook";
-import { AreaScreen, type AreaProps } from "./AreaScreen";
+import { AreaScreen } from "./AreaScreen";
+import type { AreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
