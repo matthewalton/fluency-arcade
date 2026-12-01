@@ -188,18 +188,18 @@ The area screen at `/play` where the player chooses a minigame, its direction an
 _Avoid_: Title screen, solo menu
 
 **Versus area**:
-The area screen at `/versus`: make a room (with its Word Strike / Gap Guard switch), join one by room code, and, for an account, the versus record in short with FULL RECORD.
+The area screen at `/versus`: CREATE A ROOM (its Word Strike / Gap Guard switch, one quiet line with the room's direction and difficulty, just the difficulty for Gap Guard), JOIN A ROOM by room code, and the versus record as a strip under both: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:
-The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction and Gap Guard), off until it has 5 missed items. A guest sees both dimmed under a SIGN IN banner.
+The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction and Gap Guard), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
 _Avoid_: Study page, review area
 
 **Quick PLAY**:
 A minigame's PLAY button on the hub: it opens that minigame's duel with the difficulty and direction last picked in the Single player area.
 
 **Top bar**:
-The row on top of the hub and the area screens: the brand, or BACK and an area's title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
+The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
 
 **Active card**:
 The minigame card in the Single player area that Enter or PLAY will start. Other minigames' cards are inactive and show their preview dimmed.
@@ -241,7 +241,7 @@ An account's running totals for one item and prompt kind: right, wrong and too s
 _Avoid_: Word score, mastery
 
 **Wordbook**:
-The page where an account reads its word history one item at a time, in two tabs: MISSED (newest miss or most missed first) and BEST (most accurate, once answered enough times). Each row opens like an accordion to show the item's stats by prompt kind, run, too slow count, average answer time and wrong answers. Reached from the Study area, the account menu and game over; a guest who opens it is asked to sign in. The MISSED tab's EXPORT TO ANKI saves its items as an Anki export.
+The page where an account reads its word history one item at a time, in two tabs: MISSED (newest miss or most missed first) and BEST (most accurate, once answered enough times). Each row opens like an accordion to show the item's stats by prompt kind, run, too slow count, average answer time and wrong answers. Reached from the Study area, the account menu and game over; its BACK (and Escape) goes to the Study area however it was opened. A guest who opens it is asked to sign in. The MISSED tab's EXPORT TO ANKI saves its items as an Anki export.
 _Avoid_: Word history page (word history is the data), mistakes, review list (that is game over's list)
 
 **Anki export**:
