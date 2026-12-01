@@ -300,8 +300,6 @@ export const strings = {
     /** The chip's × button, named by what it removes. */
     removeFilter: "Remove filter {filter}",
     filterAll: "ALL",
-    /** A Word Strike direction in the Game filter, named by the language typed. */
-    gameTyped: "{game} to {language}",
     /** The tab count while filtered: how many match, of how many in all. */
     filteredCount: "{n}/{total}",
     noMatchesTitle: "NO MATCHES",

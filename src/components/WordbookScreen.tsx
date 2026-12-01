@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { DIFFICULTIES, WORDBOOK } from "@/config/game";
+import { DIFFICULTIES, MAX_TIER, WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
@@ -387,14 +387,14 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
 /** The chip text for a Game filter other than ALL. */
 const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap } as const;
 
-/** The difficulty a tier is shown as, named as the duel setup names it. */
-const TIER_NAMES = DIFFICULTIES.map((d) => strings.difficulty.names[d]);
+/** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
+const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
 
 /**
- * The search box and a FILTER button above a tab's list, named by aria
- * labels only. The button opens a panel of labelled Game and Difficulty
- * toggles (the Difficulty toggles list the tiers the pack has) and shows how many are on; each one on
- * also shows as a small chip under the row, with a × to remove it.
+ * The search box (named by an aria label) and a FILTER button above a tab's
+ * list. The button opens a panel of labelled Game and Difficulty toggles (the
+ * Difficulty toggles list the tiers the pack has) and shows how many are on;
+ * each one on also shows as a small chip under the row, with a × to remove it.
  */
 function Filters({
   pack,
@@ -410,7 +410,7 @@ function Filters({
     [pack],
   );
   const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[g === "gap" ? "gap-guard" : g].toUpperCase());
-  const tierName = (n: number) => TIER_NAMES[n - 1] ?? String(n);
+  const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
   const chipList = useRef<HTMLUListElement>(null);
   // The × that removes a chip is gone afterwards, so focus moves on first: to
@@ -450,7 +450,7 @@ function Filters({
             </Button>
           }
         >
-          <span className={w.filterLabel}>{s.gameFilter}</span>
+          <span className={w.filterLabel} aria-hidden="true">{s.gameFilter}</span>
           <ToggleGroup
             label={s.gameFilter}
             className={w.filterToggles}
@@ -460,7 +460,7 @@ function Filters({
             onValueChange={(game) => onChange({ ...filters, game })}
             renderOption={gameName}
           />
-          <span className={w.filterLabel}>{s.difficultyFilter}</span>
+          <span className={w.filterLabel} aria-hidden="true">{s.difficultyFilter}</span>
           <ToggleGroup
             label={s.difficultyFilter}
             className={w.filterToggles}
