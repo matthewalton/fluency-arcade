@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { HOME_HUB_ATTR } from "@/config/game";
 import { strings } from "@/i18n/strings";
+import { selectedPack } from "@/lib/entry";
 import { enterHub, useChosenPack } from "@/lib/packChoice";
 import { getPackShell, listPacks } from "@/packs";
 import { Brand } from "./Brand";
@@ -28,7 +29,10 @@ const s = strings.nav;
 export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   const router = useRouter();
   const pack = useChosenPack();
-  const [picked, setPicked] = useState(pack.meta.id);
+  // Only the player's own pick is state: until then the tile is the chosen pack, which
+  // is the default during hydration and the stored language right after.
+  const [picked, setPicked] = useState<string | null>(null);
+  const value = selectedPack(picked, pack.meta.id);
 
   // Reached from the hub, which hid `/`'s language step (HOME_HUB_ATTR): this one must show.
   useLayoutEffect(() => {
@@ -36,7 +40,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   }, [withBack]);
 
   const go = () => {
-    enterHub(picked);
+    enterHub(value);
     if (withBack) router.push("/");
   };
 
@@ -53,7 +57,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
         <ToggleGroup
           label={s.languagesLabel}
           options={listPacks().map((p) => p.id)}
-          value={picked}
+          value={value}
           onValueChange={setPicked}
           className={n.tiles}
           optionClassName={() => n.tile}

@@ -8,3 +8,11 @@ export type Entry = "language" | "hub";
 export function entryFor(packStored: boolean): Entry {
   return packStored ? "hub" : "language";
 }
+
+/**
+ * The tile selected on the language step: the player's own pick, else the
+ * chosen pack, which is only the stored language once the browser has hydrated.
+ */
+export function selectedPack(picked: string | null, chosen: string): string {
+  return picked ?? chosen;
+}

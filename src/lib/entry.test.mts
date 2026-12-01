@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { entryFor } from "./entry.ts";
+import { entryFor, selectedPack } from "./entry.ts";
 import { pickSetting } from "./storedSetting.ts";
 
 describe("entryFor", () => {
@@ -15,6 +15,16 @@ describe("entryFor", () => {
 
   it("shows the language step on a first visit", () => {
     assert.equal(entryFor(false), "language");
+  });
+});
+
+describe("selectedPack", () => {
+  it("follows the chosen pack until the player picks a tile", () => {
+    assert.equal(selectedPack(null, "es-en"), "es-en");
+  });
+
+  it("keeps the player's own pick", () => {
+    assert.equal(selectedPack("fr-en", "es-en"), "fr-en");
   });
 });
 

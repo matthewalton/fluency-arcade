@@ -18,15 +18,15 @@ function BrandHeart() {
 /**
  * The game's name after the player's heart: the page heading in the hub's
  * top bar, or small and centred over the language step's heading. With
- * `languageHref` it is a quiet link to the language screen: its only signs
+ * `linked` it is a quiet link to the language screen: its only signs
  * are the accent hover and the focus ring (board LangHomeC).
  */
-export function Brand({ centred = false, languageHref }: { centred?: boolean; languageHref?: string }) {
+export function Brand({ centred = false, linked = false }: { centred?: boolean; linked?: boolean }) {
   const name = GAME_NAME.toUpperCase();
-  if (languageHref) {
+  if (linked) {
     return (
-      <h1 className={`${n.brand} ${n.brandHeading}`}>
-        <Link href={languageHref} className={`${n.brand} ${n.brandLink}`} aria-label={fill(strings.nav.logoAria, { game: name })}>
+      <h1 className={n.brandHeading}>
+        <Link href="/language" className={`${n.brand} ${n.brandLink}`} aria-label={fill(strings.nav.logoAria, { game: name })}>
           <BrandHeart />
           <span className={n.brandName}>{name}</span>
         </Link>
