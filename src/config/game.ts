@@ -27,6 +27,14 @@ export const SETTING_KEYS = {
  */
 export const PACK_PENDING_ATTR = "data-pack-pending";
 
+/**
+ * Set on <html> before the first paint when `/` will open on the hub (a
+ * remembered language, see `entryFor`). The static page renders the language
+ * step, for a first visit and for crawlers; this hides it until the hub
+ * replaces it, so a remembered visitor never sees it flash.
+ */
+export const HOME_HUB_ATTR = "data-home-hub";
+
 /** Solo duel rules. */
 export const RULES = {
   startHearts: 3,

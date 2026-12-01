@@ -82,7 +82,7 @@ export function enterHub(id: string) {
   choosePack(id);
 }
 
-/** The first screen at `/`; null on the server, which can't know it. */
+/** The first screen at `/`; null on the server and during hydration, which can't know it. */
 export function useEntry(): Entry | null {
   return useSyncExternalStore(subscribe, currentEntry, () => null);
 }
