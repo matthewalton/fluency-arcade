@@ -1,10 +1,12 @@
 import type { LanguagePack } from "@/packs/types";
 import type { Direction, Minigame, PromptKind } from "../types";
+import { MINIGAME_PROMPT_KINDS } from "./ids";
 import { gapGuard } from "./GapGuard";
+import { multipleChoice } from "./MultipleChoice";
 import { wordStrike } from "./WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
-export const MINIGAMES: Minigame[] = [wordStrike, gapGuard];
+export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice];
 
 export function getMinigame(id: string): Minigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
@@ -15,9 +17,12 @@ export function minigamesFor(pack: LanguagePack): Minigame[] {
   return MINIGAMES.filter((m) => m.hasContent(pack));
 }
 
-/** The prompt kind a duel of this minigame asks: its direction, or gaps. */
-export function promptKindOf(minigame: Minigame, direction: Direction): PromptKind {
-  return minigame.usesDirection ? direction : "gap";
+/**
+ * The prompt kinds a duel of this minigame asks, so the missed items it works
+ * in come from them: its one direction, or every kind it may ask.
+ */
+export function promptKindsOf(minigame: Minigame, direction: Direction): readonly PromptKind[] {
+  return minigame.usesDirection ? [direction] : MINIGAME_PROMPT_KINDS[minigame.id];
 }
 
 /**
@@ -30,6 +35,8 @@ export function practiceCount(
   missed: Partial<Record<PromptKind, readonly string[]>> | null,
   direction: Direction,
 ): number | null {
-  const list = missed?.[promptKindOf(minigame, direction)];
-  return list ? minigame.practiceItems(pack, list).length : null;
+  const lists = promptKindsOf(minigame, direction).map((kind) => missed?.[kind]);
+  if (lists.some((list) => !list)) return null;
+  const ids = new Set(lists.flatMap((list) => list ?? []));
+  return minigame.practiceItems(pack, [...ids]).length;
 }

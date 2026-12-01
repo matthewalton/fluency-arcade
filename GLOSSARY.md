@@ -46,7 +46,7 @@ _Avoid_: Level, wave
 The number of right answers in a row; it multiplies points up to a cap.
 
 **Difficulty**:
-Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by both minigames, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
+Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by every minigame, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
 _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
@@ -192,7 +192,7 @@ The area screen at `/versus`: CREATE A ROOM (its Word Strike / Gap Guard switch,
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:
-The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction and Gap Guard), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
+The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction, Gap Guard and Multiple choice), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
 _Avoid_: Study page, review area
 
 **Top bar**:
@@ -218,6 +218,9 @@ _Avoid_: Options, settings page, menu
 
 **Gap Guard**:
 The minigame in which the player picks the missing piece of a target-language sentence from three options.
+
+**Multiple choice**:
+The minigame in which the player is shown a word (or its meaning) and picks the right answer from four options, by tap or the keys 1 to 4. Which way round it asks is random per round, so it has no direction switch; the wrong options are other words of the pack, nearest tier first, never another accepted answer of the same item or a second option with the same meaning. Rounds count in word history under the existing prompt kinds (to target, to base). Solo and practice only; a versus room does not offer it yet.
 
 ## Accounts
 

@@ -3,7 +3,7 @@
  * data and pure helpers, shared by the server and the browser.
  */
 import { VERSUS } from "../config/game.ts";
-import type { MinigameId } from "./minigames/ids";
+import type { VersusMinigameId } from "./minigames/ids";
 import type { Difficulty, Direction, LangText, Reason, Round, Side } from "./types";
 
 /** PLAYER 1 made the room; PLAYER 2 joined it. */
@@ -36,7 +36,7 @@ export interface RoomSnapshot {
   code: string;
   packId: string;
   /** Every match in the room plays this minigame. */
-  minigame: MinigameId;
+  minigame: VersusMinigameId;
   /** Word Strike only. */
   direction: Direction;
   difficulty: Difficulty;

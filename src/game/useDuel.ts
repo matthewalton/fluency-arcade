@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { FUSE_SEGMENTS, RULES } from "@/config/game";
 import { isAcceptedAnswer } from "@/lib/matching";
-import { promptKindOf } from "@/game/minigames";
+import { promptKindsOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
@@ -44,12 +44,14 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   // (accounts only). Play again carries the list on from the duel's rounds
   // instead of reloading. If it arrives after the first round, the draw
   // works the missed items in from then on.
-  const promptKind = promptKindOf(minigame, opts.direction);
+  const { direction } = opts;
   useEffect(() => {
     let live = true;
-    loadMissed(pack.meta.id, promptKind)
-      .then((itemIds) => {
+    // A minigame that picks its direction per round works in what was missed either way.
+    Promise.all(promptKindsOf(minigame, direction).map((kind) => loadMissed(pack.meta.id, kind)))
+      .then((lists) => {
         if (!live) return;
+        const itemIds = lists.some((list) => list == null) ? null : [...new Set(lists.flatMap((list) => list ?? []))];
         loadedMissedRef.current = itemIds;
         if (itemIds?.length) drawRef.current?.workIn(itemIds);
         dispatch({ type: "loadLastMissed", itemIds });
@@ -60,7 +62,7 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     return () => {
       live = false;
     };
-  }, [pack.meta.id, promptKind]);
+  }, [pack.meta.id, minigame, direction]);
 
   useEffect(() => {
     if (state.phase === "gameOver" && state.newBest && !practice) {

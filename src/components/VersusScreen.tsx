@@ -6,7 +6,7 @@ import { COUNTDOWN_MS, DEFAULT_PACK_ID, GAME_NAME, PACK_PENDING_ATTR, RULES } fr
 import { PHONE_QUERY } from "@/config/layout";
 import type { DuelState } from "@/game/duel";
 import { getMinigame } from "@/game/minigames";
-import type { MinigameId } from "@/game/minigames/ids";
+import type { VersusMinigameId } from "@/game/minigames/ids";
 import { useVersusDuel } from "@/game/useVersusDuel";
 import { useVersusRoom } from "@/game/useVersusRoom";
 import { otherSeat, roundsWon, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
@@ -27,7 +27,7 @@ import { Button, buttonClass } from "./ui/Button";
 import { HeartRow } from "./ui/PixelHeart";
 import v from "./versus.module.css";
 
-const minigameName = (id: MinigameId) => (strings.modes[id] ?? id).toUpperCase();
+const minigameName = (id: VersusMinigameId) => (strings.modes[id] ?? id).toUpperCase();
 const nameOf = (s: RoomSnapshot, seat: Seat) => (s.players[seat]?.name ?? strings.versus.guest).toUpperCase();
 
 /** A versus room at /versus/<code>: the waiting screen, then the race, then game over and rematches (ADR 0012). */

@@ -24,7 +24,7 @@ const promptKey = (text: string, pack: LanguagePack, lang: string) =>
  * Accepted answers are gathered across the whole pack, so homographs work:
  * 눈 accepts "eye" and "snow", and "teacher" accepts 선생님 and 선생.
  */
-function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
+export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
   const lang = pack.meta.base.code;
   const key = promptKey(prompt, pack, lang);
   return unique(
@@ -34,7 +34,7 @@ function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
   );
 }
 
-function acceptedBases(pack: LanguagePack, word: WordItem): string[] {
+export function acceptedBases(pack: LanguagePack, word: WordItem): string[] {
   const forms = [word.target, ...(word.targetAlt ?? [])];
   return unique(
     askableWords(pack)

@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
-import { gapGuard } from "@/game/minigames/GapGuard";
-import { wordStrike } from "@/game/minigames/WordStrike";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
 import { useDuel } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
@@ -89,14 +87,17 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) return;
     const way = takePracticeWay();
-    const minigame = way === "gap" ? gapGuard : wordStrike;
-    if (!way || !minigame.hasContent(pack)) return;
+    if (!way) return;
+    // A Word Strike way is its direction; any other is its minigame's id.
+    const isDirection = way === "toTarget" || way === "toBase";
+    const minigame = getMinigame(isDirection ? "word-strike" : way);
+    if (!minigame.hasContent(pack)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
     setMinigameId(minigame.id);
     setView((v) => ({
       name: "duel",
       run: (v.name === "duel" ? v.run : 0) + 1,
-      practice: { direction: way === "gap" ? direction : way },
+      practice: { direction: isDirection ? way : direction },
     }));
   }, [pack, direction]);
 

@@ -17,7 +17,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { DIFFICULTIES } from "../config/game.ts";
-import { MINIGAME_IDS } from "../game/minigames/ids.ts";
+import { VERSUS_MINIGAME_IDS } from "../game/minigames/ids.ts";
 import type { Direction, PromptKind, Reason } from "../game/types";
 
 export const DIRECTIONS = ["toTarget", "toBase"] as const satisfies readonly Direction[];
@@ -201,7 +201,7 @@ export const versusRoom = pgTable(
     code: text("code").notNull(),
     packId: text("pack_id").notNull(),
     /** Every match and rematch in the room plays this minigame. Rooms made before Gap Guard rooms are Word Strike. */
-    minigame: text("minigame", { enum: MINIGAME_IDS }).notNull().default("word-strike"),
+    minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS }).notNull().default("word-strike"),
     /** Word Strike only; a Gap Guard room keeps the maker's but ignores it. */
     direction: text("direction", { enum: DIRECTIONS }).notNull(),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull(),
@@ -276,7 +276,7 @@ export const versusMatch = pgTable(
     roomId: uuid("room_id").notNull(),
     /** The room's match number: 1, then one more per rematch. */
     match: integer("match").notNull(),
-    minigame: text("minigame", { enum: MINIGAME_IDS }).notNull(),
+    minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS }).notNull(),
     /** Null for a guest, or once the account is deleted. */
     p1UserId: seatUserId("p1_user_id"),
     /** The name the room showed; null for a guest. */

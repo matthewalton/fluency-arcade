@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
 import { PRACTICE_MIN_MISSED } from "@/config/game";
-import { minigamesFor, practiceCount, promptKindOf } from "@/game/minigames";
-import type { Direction, Minigame, PromptKind } from "@/game/types";
+import { minigamesFor, practiceCount } from "@/game/minigames";
+import type { Direction, Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
-import { startPractice } from "@/lib/practiceLink";
+import { startPractice, type PracticeKind } from "@/lib/practiceLink";
 import { useLastMissed, type MissedLists } from "@/lib/useLastMissed";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
@@ -14,9 +14,9 @@ import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import w from "./wordbook.module.css";
 
-/** One way to practise: a minigame's prompt kind, with how many missed items it would ask. */
+/** One way to practise: a Word Strike direction or another minigame, with how many missed items it would ask. */
 export type PracticeWay = {
-  kind: PromptKind;
+  kind: PracticeKind;
   minigame: Minigame;
   /** Word Strike's direction, as from and to languages; absent for a minigame without one. */
   languages?: readonly [LanguageInfo, LanguageInfo];
@@ -26,7 +26,7 @@ export type PracticeWay = {
 
 /**
  * Every way to practise in this pack, in registry order: Word Strike both
- * ways, and Gap Guard when the pack has gap sentences. Counts come from the
+ * ways, Gap Guard when the pack has gap sentences, and Multiple choice. Counts come from the
  * account's missed lists (null for a guest).
  */
 export function practiceWays(pack: LanguagePack, missed: MissedLists | null): PracticeWay[] {
@@ -35,14 +35,14 @@ export function practiceWays(pack: LanguagePack, missed: MissedLists | null): Pr
     missed == null ? null : (practiceCount(minigame, pack, missed, direction) ?? "loading");
   return minigamesFor(pack).flatMap((minigame): PracticeWay[] => {
     if (!minigame.usesDirection)
-      return [{ kind: promptKindOf(minigame, "toTarget"), minigame, count: countOf(minigame, "toTarget") }];
+      return [{ kind: minigame.id, minigame, count: countOf(minigame, "toTarget") }];
     return (
       [
         ["toTarget", base, target],
         ["toBase", target, base],
       ] as const
     ).map(([direction, from, to]) => ({
-      kind: promptKindOf(minigame, direction),
+      kind: direction,
       minigame,
       languages: [from, to] as const,
       count: countOf(minigame, direction),
