@@ -267,8 +267,9 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     writeMemory(packId, query.tab, { filters, order });
   };
 
-  // CLEAR FILTERS forgets the tab's search, filters and ORDER; the list keeps its order until it is changed.
+  // CLEAR FILTERS forgets the tab's search, filters and ORDER, back to the plain list.
   const clear = () => {
+    ask({ ...query, order: NO_MEMORY.order, page: 1 });
     refine(NO_MEMORY.filters);
     writeMemory(packId, query.tab, null);
   };

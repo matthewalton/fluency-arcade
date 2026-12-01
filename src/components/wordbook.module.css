@@ -145,6 +145,9 @@
 
 .filterPanel {
   width: calc(360px * var(--s));
+  /* Three groups can be taller than a short window: scroll inside the panel. */
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
