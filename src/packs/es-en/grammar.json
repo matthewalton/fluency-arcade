@@ -14,5 +14,9 @@
   { "id": "grammar.demonstrative", "kind": "grammar", "target": "este/esta/estos/estas", "base": "this, these", "tier": 2},
   { "id": "grammar.preterite", "kind": "grammar", "target": "habló/comió", "base": "past tense (preterite)", "tier": 3},
   { "id": "grammar.por-para", "kind": "grammar", "target": "por/para", "base": "for, through, by (por or para)", "tier": 3},
-  { "id": "grammar.reflexive", "kind": "grammar", "target": "se", "base": "reflexive se (oneself)", "tier": 3}
+  { "id": "grammar.reflexive", "kind": "grammar", "target": "se", "base": "reflexive se (oneself)", "tier": 3},
+  { "id": "grammar.progressive", "kind": "grammar", "target": "estar + -ando/-iendo", "base": "is doing (present progressive)", "tier": 2},
+  { "id": "grammar.comparative", "kind": "grammar", "target": "más/menos … que, tan … como", "base": "more/less … than, as … as", "tier": 2},
+  { "id": "grammar.imperfect", "kind": "grammar", "target": "-aba/-ía", "base": "used to / was doing (imperfect)", "tier": 3},
+  { "id": "grammar.object-pronoun", "kind": "grammar", "target": "lo/la/los/las", "base": "it, him, her, them (object pronouns)", "tier": 3}
 ]
