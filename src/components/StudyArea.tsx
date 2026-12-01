@@ -45,12 +45,8 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
 
   return (
     <main className={ar.body}>
-      {/* Its space is kept while the session loads, so a guest's panels don't jump down when it shows. */}
-      {(guest || account.pending) && (
-        <Panel
-          className={`${ar.banner} ${account.pending ? ar.bannerPending : ""}`}
-          aria-labelledby="study-sign-in"
-        >
+      {guest && (
+        <Panel className={ar.banner} aria-labelledby="study-sign-in">
           <span className={ar.bannerText}>
             <h2 id="study-sign-in" className={ar.panelTitle}>
               {s.guestTitle}
@@ -63,7 +59,8 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
         </Panel>
       )}
 
-      <div className={`${ar.studyPanels} ${guest ? ar.locked : ""}`}>
+      {/* Unseen until the session is known, so neither a guest's banner nor its absence moves them. */}
+      <div className={`${ar.studyPanels} ${guest ? ar.locked : ""} ${account.pending ? ar.studyPending : ""}`}>
         <section className={ar.dark} aria-labelledby="study-wordbook">
           <div className={ar.darkHead}>
             <BookIcon className={ar.darkIcon} />

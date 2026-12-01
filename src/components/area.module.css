@@ -178,11 +178,6 @@
   box-shadow: 8px 8px 0 var(--player);
 }
 
-/* The session is still loading: the banner holds its place, unseen and out of reach. */
-.bannerPending {
-  visibility: hidden;
-}
-
 .bannerText {
   flex: 1;
   display: flex;
@@ -356,6 +351,11 @@
 
 .locked .wayNote {
   color: var(--board);
+}
+
+/* The session is still loading: the panels wait, unseen and out of reach, for the banner (or none) above them. */
+.studyPending {
+  visibility: hidden;
 }
 
 .missedList,
