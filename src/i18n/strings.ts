@@ -293,6 +293,7 @@ export const strings = {
     tierFilter: "Tier",
     /** The button that opens the Game and Tier panel; the count of filters on follows it. */
     filterButton: "FILTER",
+    filterCount: "FILTER {n}",
     /** A Game filter's chip, short: Word Strike by direction, or Gap Guard. */
     chipToTarget: "STRIKE →",
     chipToBase: "STRIKE ←",

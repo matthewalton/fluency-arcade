@@ -414,6 +414,15 @@ function Filters({
           ? strings.modes["gap-guard"]
           : fill(s.gameTyped, { game: strings.modes["word-strike"], language: (g === "toTarget" ? target : base).name })
         ).toUpperCase();
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const chipList = useRef<HTMLUListElement>(null);
+  // The × that removes a chip is gone afterwards, so focus moves on first: to
+  // the other chip's ×, or to FILTER when it was the last one.
+  const removeChip = (clicked: HTMLButtonElement, next: WordbookFilters) => {
+    const other = [...(chipList.current?.querySelectorAll("button") ?? [])].find((b) => b !== clicked);
+    (other ?? filterButton.current)?.focus();
+    onChange(next);
+  };
   const tierOptions = ["all", ...tiers.map(String)];
   const chips = [
     ...(filters.game === "all"
@@ -437,17 +446,17 @@ function Filters({
         />
         <Popover
           label={s.filterButton}
-          align="end"
           className={w.filterPanel}
           trigger={
-            <Button className={w.plain}>
-              {chips.length > 0 ? `${s.filterButton} ${chips.length}` : s.filterButton}
+            <Button ref={filterButton} className={w.plain}>
+              {chips.length > 0 ? fill(s.filterCount, { n: chips.length }) : s.filterButton}
             </Button>
           }
         >
           <ToggleGroup
             label={s.gameFilter}
             className={w.filterToggles}
+            orientation="vertical"
             options={GAMES}
             value={filters.game}
             onValueChange={(game) => onChange({ ...filters, game })}
@@ -456,6 +465,7 @@ function Filters({
           <ToggleGroup
             label={s.tierFilter}
             className={w.filterToggles}
+            orientation="vertical"
             options={tierOptions}
             value={String(filters.tier)}
             onValueChange={(v) => onChange({ ...filters, tier: tiers.find((n) => String(n) === v) ?? "all" })}
@@ -464,14 +474,14 @@ function Filters({
         </Popover>
       </div>
       {chips.length > 0 && (
-        <ul className={w.chips}>
+        <ul ref={chipList} className={w.chips}>
           {chips.map((c) => (
             <li key={c.key} className={w.chip}>
               {c.text}
               <Button
                 className={w.chipX}
                 aria-label={fill(s.removeFilter, { filter: c.text })}
-                onClick={() => onChange(c.clear)}
+                onClick={(e) => removeChip(e.currentTarget, c.clear)}
               >
                 ×
               </Button>

@@ -6,14 +6,13 @@ import { usePortalContainer } from "./PortalRoot";
 import u from "./ui.module.css";
 
 /**
- * A button that opens a small panel of controls under it. Unlike a Menu, the
+ * A button that opens a small panel of controls under it, lined up with its right edge. Unlike a Menu, the
  * panel holds ordinary controls (toggles) that stay open while they change.
  * Escape or a click outside closes it and focus goes back to the button.
  */
 export function Popover({
   trigger,
   label,
-  align,
   className,
   children,
 }: {
@@ -21,8 +20,6 @@ export function Popover({
   trigger: ReactNode;
   /** The panel's accessible name. */
   label: string;
-  /** Which edge of the button the panel lines up with. */
-  align: "start" | "end";
   /** Width and padding for this panel. */
   className?: string;
   children: ReactNode;
@@ -34,7 +31,7 @@ export function Popover({
       <Radix.Portal container={container}>
         <Radix.Content
           aria-label={label}
-          align={align}
+          align="end"
           sideOffset={8}
           collisionPadding={16}
           className={`${u.panel} ${u.popover} ${className ?? ""}`}
