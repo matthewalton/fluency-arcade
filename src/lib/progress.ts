@@ -8,29 +8,14 @@ import { saveAccountBest } from "@/server/progress";
  * once loaded, and new bests are written to the server.
  */
 let account: { packId: string; bests: Record<string, number> } | null = null;
-const listeners = new Set<() => void>();
-
-function notify() {
-  for (const l of listeners) l();
-}
-
-export function subscribeProgress(onChange: () => void) {
-  listeners.add(onChange);
-  return () => {
-    listeners.delete(onChange);
-  };
-}
 
 /** Signed out or a guest: no best scores. */
 export function setGuestProgress() {
-  if (!account) return;
   account = null;
-  notify();
 }
 
 export function setAccountProgress(packId: string, bests: Record<string, number>) {
   account = { packId, bests };
-  notify();
 }
 
 /** The account's best score, or null for a guest (no best score is tracked). */
@@ -46,7 +31,6 @@ export function recordBest(packId: string, minigameId: string, score: number) {
   saveAccountBest({ packId, minigameId, score }).catch(() => {
     // Offline or signed out elsewhere: the score shows this session only.
   });
-  notify();
 }
 
 /** Whether a signed-in account's progress is loaded; false for a guest. */

@@ -1,6 +1,6 @@
 /**
- * The rules for a swipe on the minigame cards, and the wrap-around shared by
- * the arrow keys, the carousel buttons and a swipe. No React, no DOM.
+ * The rules for a swipe on the minigame cards, and the step shared by the
+ * arrow keys, the carousel buttons and a swipe. No React, no DOM.
  */
 
 /** A swipe at least this long (px) counts at any speed. */
@@ -34,7 +34,7 @@ export function clearOfEdges(x: number, viewportWidth: number): boolean {
   return x >= EDGE_GUARD && x <= viewportWidth - EDGE_GUARD;
 }
 
-/** Moves index `i` by `delta` through `length` items, wrapping at both ends. */
-export function wrapIndex(i: number, delta: number, length: number): number {
-  return (((i + delta) % length) + length) % length;
+/** Moves index `i` by `delta` through `length` items, stopping at the first and last. */
+export function stepIndex(i: number, delta: number, length: number): number {
+  return Math.min(Math.max(i + delta, 0), length - 1);
 }

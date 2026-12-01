@@ -12,6 +12,11 @@
   --s: var(--s-menu);
 }
 
+/* The Single player area's page: its own size step (src/app/globals.css). */
+.singleScale {
+  --s: var(--s-single);
+}
+
 /* The page frame of the menu screens: its content is capped at --frame-max. */
 .screen,
 .languageStep {

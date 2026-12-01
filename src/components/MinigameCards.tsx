@@ -2,55 +2,54 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DIFFICULTIES } from "@/config/game";
-import { PHONE_QUERY } from "@/config/layout";
-import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
-import { fill, padScore, strings } from "@/i18n/strings";
-import { wrapIndex } from "@/lib/swipe";
+import type { Minigame } from "@/game/types";
+import { fill, strings } from "@/i18n/strings";
+import type { SoloSettings } from "@/lib/soloSettings";
+import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
 import type { LanguagePack } from "@/packs/types";
-import { DirectionLabel } from "./DirectionLabel";
-import { HowToDialog } from "./HowToDialog";
+import { CreditsLink } from "./CreditsLink";
+import { MinigameSettings } from "./MinigameSettings";
 import t from "./title.module.css";
 import { Button } from "./ui/Button";
+import { Dialog } from "./ui/Dialog";
 import { Panel } from "./ui/Panel";
-import { ToggleGroup } from "./ui/ToggleGroup";
 
+/** Pixel sliders, the SETTINGS button's icon. */
+function SlidersIcon() {
+  return (
+    <svg className={t.settingsIcon} viewBox="0 0 9 9" shapeRendering="crispEdges" aria-hidden="true">
+      <path fill="currentColor" d="M0 1h9v1h-9zM0 4h9v1h-9zM0 7h9v1h-9zM2 0h2v3h-2zM5 3h2v3h-2zM3 6h2v3h-2z" />
+    </svg>
+  );
+}
 
 /**
- * The last card change, for the phone carousel's slide: `dir` 1 to the next
- * card, -1 to the previous; `dx` where the swiping finger let go (0 for keys
- * and buttons); `leaving` the old card while it slides out, else null.
- */
-type Slide = { dir: 1 | -1; dx: number; leaving: number | null };
-
-/**
- * The minigame cards, the Single player area's contents (board NavKitCards):
- * one card per minigame, one of them active. The active card grows and shows
- * details; the others keep their preview with the lights off. On a phone only
- * the active card shows, as a carousel. A swipe moves between cards like the
- * arrow keys; on a phone the card follows the finger and the next one
- * slides in.
+ * The Single player area's contents: the minigame cards, one of them the
+ * active card, with its settings and how-to panel.
+ *
+ * On a desktop (board LayoutSet, LayoutSetCardDesk) a side column lists the
+ * minigames and holds the settings and the how-to panel; the active card
+ * fills the rest. On a phone or tablet (LayoutSetSingle*) the cards are a
+ * peeking carousel, the active card in the middle and its neighbours dark at
+ * its sides, under the SETTINGS button, which opens the settings dialog
+ * (LayoutSetDialog*). Both layouts are always rendered; CSS shows one.
+ *
+ * Keys: ← → and the number keys choose a card, ↑ ↓ change the difficulty,
+ * Enter plays. A swipe moves like ← →, and the carousel stops at the first
+ * and last card.
  */
 export function MinigameCards({
   pack,
   minigames,
-  best,
   initialId,
-  direction,
-  onDirection,
-  difficulty,
-  onDifficulty,
+  settings,
   onPlay,
 }: {
   pack: LanguagePack;
   minigames: Minigame[];
-  /** Null for a guest: no best scores are shown. */
-  best: Record<string, number> | null;
   initialId: string;
-  direction: Direction;
-  onDirection: (d: Direction) => void;
-  difficulty: Difficulty;
-  onDifficulty: (d: Difficulty) => void;
+  settings: SoloSettings;
   onPlay: (id: string) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(() =>
@@ -59,64 +58,48 @@ export function MinigameCards({
       minigames.findIndex((m) => m.id === initialId),
     ),
   );
-  const [helpFor, setHelpFor] = useState<Minigame | null>(null);
-  const [slide, setSlide] = useState<Slide | null>(null);
-  const opts: MinigameOptions = { direction, difficulty };
-  const { base, target } = pack.meta;
-  const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { difficulty, setDifficulty } = settings;
+  const opts = { direction: settings.direction, difficulty };
   const active = minigames[activeIndex];
-  const previews = useRef<(HTMLButtonElement | null)[]>([]);
+  const activeName = strings.modes[active.id] ?? active.id;
+  const listButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const playButton = useRef<HTMLButtonElement>(null);
+  // The card focus last followed; the first render moves no focus.
+  const shownIndex = useRef(activeIndex);
 
-  // Focus follows the active card. Without this, a preview that was clicked
-  // keeps focus after the arrow keys move on, and the keyboard press makes
-  // its focus ring show on the now-inactive card.
+  // Focus follows the active card when it changes: from one minigame button
+  // in the side column to the next, or onto the new card's PLAY when the
+  // focused control left with the old card (its PLAY, a pressed peeking card).
   useEffect(() => {
+    if (shownIndex.current === activeIndex) return;
+    shownIndex.current = activeIndex;
     const focused = document.activeElement;
-    const target = previews.current[activeIndex];
-    if (
-      target &&
-      focused !== target &&
-      previews.current.includes(focused as HTMLButtonElement)
-    )
+    const target = listButtons.current[activeIndex];
+    if (target && focused !== target && listButtons.current.includes(focused as HTMLButtonElement))
       target.focus({ preventScroll: true });
+    else if (!focused || focused === document.body) playButton.current?.focus({ preventScroll: true });
   }, [activeIndex]);
 
-  // Every card change goes through here. On a phone the old card stays on
-  // screen and slides out beside the new one, starting where the finger let
-  // go (`dx`); on desktop or with reduced motion nothing slides, so no old
-  // card is kept (its animation would never end to drop it).
-  const goTo = (i: number, dir: 1 | -1, dx = 0) => {
-    const slides =
-      window.matchMedia(PHONE_QUERY).matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setSlide({ dir, dx, leaving: slides && i !== activeIndex ? activeIndex : null });
-    setActiveIndex(i);
-  };
+  const step = (delta: 1 | -1) => setActiveIndex((i) => stepIndex(i, delta, minigames.length));
 
-  const step = (delta: 1 | -1, dx?: number) =>
-    goTo(wrapIndex(activeIndex, delta, minigames.length), delta, dx);
-
-  const pick = (i: number) => {
-    if (i !== activeIndex) goTo(i, i > activeIndex ? 1 : -1);
-  };
-
-  // A touch swipe on the cards moves like the arrow keys; off while the
-  // how-to panel is open, and with one minigame there is nowhere to go.
-  const swipe = useSwipe(step, !helpFor && minigames.length > 1);
+  // A touch swipe on the carousel moves like the arrow keys; off while the
+  // settings dialog is open, and with one minigame there is nowhere to go.
+  const swipe = useSwipe(step, !settingsOpen && minigames.length > 1);
 
   // Up and down move along the switch and stop at its ends.
   const stepDifficulty = (delta: number) => {
     const i = DIFFICULTIES.indexOf(difficulty) + delta;
-    if (i >= 0 && i < DIFFICULTIES.length) onDifficulty(DIFFICULTIES[i]);
+    if (i >= 0 && i < DIFFICULTIES.length) setDifficulty(DIFFICULTIES[i]);
   };
 
-  // Arrow keys move between cards, and up and down change the active card's
-  // difficulty; Enter plays (unless a button has focus, which handles Enter
-  // itself). Number keys pick a card directly. Keys a control already used
-  // (the difficulty switch's arrows, opening a menu) and keys inside an open
-  // menu or dialog are left alone.
+  // Arrow keys move between cards, up and down change the difficulty, Enter
+  // plays (unless a control has focus, which handles Enter itself), number
+  // keys pick a card directly. Keys a control already used (the difficulty
+  // switch's arrows, opening a menu) and keys inside an open menu or dialog
+  // are left alone.
   useEffect(() => {
-    if (helpFor) return;
+    if (settingsOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (e.target instanceof Element && e.target.closest('[role="menu"], [role="dialog"]')) return;
@@ -126,174 +109,121 @@ export function MinigameCards({
       else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && active.usesDifficulty) {
         e.preventDefault();
         stepDifficulty(e.key === "ArrowUp" ? 1 : -1);
-      }
-      else if (e.key === "Enter" && !onControl) onPlay(active.id);
-      else if (/^[1-9]$/.test(e.key) && Number(e.key) <= minigames.length)
-        pick(Number(e.key) - 1);
+      } else if (e.key === "Enter" && !onControl) onPlay(active.id);
+      else if (/^[1-9]$/.test(e.key) && Number(e.key) <= minigames.length) setActiveIndex(Number(e.key) - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const slideIn = slide ? (slide.dir === 1 ? t.slideNext : t.slidePrev) : "";
-  const slideOut = slide?.dir === 1 ? t.slideOutLeft : t.slideOutRight;
-
   return (
-    <div className={t.cardsArea}>
-      <div
-        className={`${t.cards} ${minigames.length === 1 ? t.cardsOne : ""}`}
-        style={{ "--cards": Math.max(2, minigames.length), "--from-dx": `${slide?.dx ?? 0}px` } as CSSProperties}
-        {...swipe}
-      >
-        {minigames.map((m, i) => {
-          const on = i === activeIndex;
-          const leaving = !on && i === slide?.leaving;
-          const name = strings.modes[m.id] ?? m.id;
-          const info = strings.minigameInfo[m.id];
-          const Preview = m.Preview;
-          return (
-            <Panel
+    <div className={t.single}>
+      <div className={t.side}>
+        <div className={t.minigameList}>
+          {minigames.map((m, i) => (
+            <Button
               key={m.id}
-              className={`${t.card} ${on ? `${t.cardOn} ${slideIn}` : leaving ? `${t.cardOn} ${t.cardLeaving} ${slideOut}` : t.cardOff}`}
-              aria-label={name}
-              inert={leaving}
-              onAnimationEnd={(e) => {
-                if (leaving && e.target === e.currentTarget)
-                  setSlide((s) => s && { ...s, leaving: null });
+              ref={(el) => {
+                listButtons.current[i] = el;
               }}
+              className={t.minigameButton}
+              aria-pressed={i === activeIndex}
+              onClick={() => setActiveIndex(i)}
             >
-              <div className={t.cardBody}>
-                <Button
-                  ref={(el) => {
-                    previews.current[i] = el;
-                  }}
-                  className={t.previewButton}
-                  aria-label={fill(
-                    on ? strings.title.playName : strings.title.choose,
-                    { name },
-                  )}
-                  aria-current={on ? "true" : undefined}
-                  onClick={() => (on ? onPlay(m.id) : pick(i))}
-                >
-                  <Preview pack={pack} opts={opts} />
-                </Button>
-
-                {(on || leaving) && (
-                  <div className={t.info}>
-                    <div className={t.infoHead}>
-                      <h2 className={t.infoName}>{name.toUpperCase()}</h2>
-                      {best && (
-                        <span className={t.best}>{fill(strings.best, { score: padScore(best[m.id] ?? 0) })}</span>
-                      )}
-                    </div>
-                    {info && (
-                      <p className={t.description}>
-                        {fill(info.description, { language: target.name })}
-                      </p>
-                    )}
-                    {m.usesDifficulty && (
-                      <>
-                        <ToggleGroup
-                          label={strings.difficulty.label}
-                          options={DIFFICULTIES}
-                          value={difficulty}
-                          onValueChange={onDifficulty}
-                          optionClassName={(d) => `${t.difficultyOption} ${t[`difficulty_${d}`]}`}
-                          renderOption={(d, level) => (
-                            <>
-                              <span className={t.difficultyBars} aria-hidden="true">
-                                {DIFFICULTIES.map((b, n) => (
-                                  <span key={b} className={`${t.difficultyBar} ${n <= level ? t.difficultyBarOn : ""}`} />
-                                ))}
-                              </span>
-                              {strings.difficulty.names[d]}
-                            </>
-                          )}
-                        />
-                        <p className={t.difficultyBlurb}>{strings.difficulty.blurbs[m.id]?.[difficulty]}</p>
-                      </>
-                    )}
-                    <div className={t.langRow}>
-                      {m.usesDirection && (
-                        <Button
-                          variant="outlined"
-                          className={t.dirToggle}
-                          aria-label={fill(strings.directionAria, {
-                            from: from.name,
-                            to: to.name,
-                          })}
-                          onClick={() =>
-                            onDirection(
-                              direction === "toTarget" ? "toBase" : "toTarget",
-                            )
-                          }
-                        >
-                          <DirectionLabel from={from} to={to} />
-                        </Button>
-                      )}
-                      <Button
-                        variant="icon"
-                        className={t.help}
-                        aria-label={fill(strings.title.help, { name })}
-                        onClick={() => setHelpFor(m)}
-                      >
-                        ?
-                      </Button>
-                      <Button variant="primary" className={t.play} onClick={() => onPlay(m.id)}>
-                        {strings.title.play}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </Panel>
-          );
-        })}
+              {(strings.modes[m.id] ?? m.id).toUpperCase()}
+            </Button>
+          ))}
+        </div>
+        {/* Hidden under the dialog's copy while it is open (only on a phone or
+            tablet, where the side column never shows), so a difficulty change
+            plays one toggle sound, not two. */}
+        {!settingsOpen && <MinigameSettings pack={pack} minigame={active} settings={settings} place="side" />}
       </div>
 
-      <p className={t.navHint}>
-        {minigames.length > 1
-          ? active.usesDifficulty
-            ? strings.title.navHintDifficulty
-            : strings.title.navHint
-          : active.usesDifficulty
-            ? strings.title.navHintOneDifficulty
-            : strings.title.navHintOne}
-      </p>
+      <Button className={t.settingsButton} aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
+        <SlidersIcon />
+        {strings.title.settings}
+        {active.usesDifficulty && <span className={t.settingsValue}>{strings.difficulty.names[difficulty]}</span>}
+      </Button>
+
+      <div className={t.carousel} {...swipe}>
+        <div className={t.track} style={{ "--index": activeIndex } as CSSProperties}>
+          {minigames.map((m, i) => {
+            const name = strings.modes[m.id] ?? m.id;
+            if (i !== activeIndex)
+              return (
+                <Button
+                  key={m.id}
+                  // The name sits on the edge nearest the active card, where the card peeks out.
+                  className={`${t.peek} ${i > activeIndex ? t.peekNext : t.peekPrev}`}
+                  aria-label={fill(strings.title.choose, { name })}
+                  onClick={() => setActiveIndex(i)}
+                >
+                  <span className={t.peekName}>{name.toUpperCase()}</span>
+                </Button>
+              );
+            const info = strings.minigameInfo[m.id];
+            const Preview = m.Preview;
+            return (
+              <Panel key={m.id} className={t.card} aria-label={name}>
+                <div className={t.previewBox}>
+                  <Preview pack={pack} opts={opts} />
+                </div>
+                <h2 className={t.cardName}>{name.toUpperCase()}</h2>
+                {info && <p className={t.description}>{fill(info.description, { language: pack.meta.target.name })}</p>}
+                <Button ref={playButton} variant="primary" className={t.play} onClick={() => onPlay(m.id)}>
+                  {strings.title.play}
+                </Button>
+              </Panel>
+            );
+          })}
+        </div>
+      </div>
 
       {minigames.length > 1 && (
         <div className={t.carouselBar}>
-          <Button variant="icon" className={t.navButton} aria-label={strings.title.previous} onClick={() => step(-1)}>
+          <Button
+            variant="icon"
+            className={t.navButton}
+            aria-label={strings.title.previous}
+            // aria-disabled, not disabled, so focus stays on it at the first card.
+            aria-disabled={activeIndex === 0}
+            onClick={() => step(-1)}
+          >
             &lt;
           </Button>
           <span
             className={t.dots}
-            aria-label={fill(strings.title.pageOf, {
-              n: activeIndex + 1,
-              total: minigames.length,
-            })}
+            role="img"
+            aria-label={fill(strings.title.pageOf, { n: activeIndex + 1, total: minigames.length })}
           >
             {minigames.map((m, i) => (
-              <span
-                key={m.id}
-                className={`${t.dot} ${i === activeIndex ? t.dotOn : ""}`}
-              />
+              <span key={m.id} className={`${t.dot} ${i === activeIndex ? t.dotOn : ""}`} />
             ))}
           </span>
-          <Button variant="icon" className={t.navButton} aria-label={strings.title.next} onClick={() => step(1)}>
+          <Button
+            variant="icon"
+            className={t.navButton}
+            aria-label={strings.title.next}
+            aria-disabled={activeIndex === minigames.length - 1}
+            onClick={() => step(1)}
+          >
             &gt;
           </Button>
         </div>
       )}
 
-      {helpFor && (
-        <HowToDialog
-          pack={pack}
-          minigame={helpFor}
-          opts={opts}
-          onClose={() => setHelpFor(null)}
-          onPlay={() => onPlay(helpFor.id)}
-        />
+      <CreditsLink pack={pack} className={t.credits} />
+
+      {settingsOpen && (
+        <Dialog
+          title={activeName.toUpperCase()}
+          closeLabel={strings.title.close}
+          onClose={() => setSettingsOpen(false)}
+          className={t.settingsDialogFrame}
+        >
+          <MinigameSettings pack={pack} minigame={active} settings={settings} place="dialog" />
+        </Dialog>
       )}
     </div>
   );

@@ -10,23 +10,11 @@ export const strings = {
     "gap-guard": "Gap Guard",
   } as Record<string, string>,
   modesLabel: "Minigame",
-  directionAria: "Answer direction: {from} to {to}. Click to switch.",
+  /** The direction switch's name; on means target → base. */
+  directionSwitch: "Reverse direction",
   difficulty: {
     label: "Difficulty",
     names: { easy: "EASY", normal: "NORMAL", hard: "HARD" },
-    /** What each difficulty draws, per minigame. */
-    blurbs: {
-      "word-strike": {
-        easy: "Everyday words only. 10 points each.",
-        normal: "Everyday and common words. Common ones are worth 20.",
-        hard: "Every word, rare ones too. Rare ones are worth 30.",
-      },
-      "gap-guard": {
-        easy: "First grammar and everyday words. 10 points each.",
-        normal: "Adds more grammar and common words. Worth up to 20.",
-        hard: "Every sentence, the hardest grammar too. Hard ones are worth 30.",
-      },
-    } as Record<string, Record<"easy" | "normal" | "hard", string>>,
   },
   /** The practice duel: only the account's missed items, no best score. */
   practice: {
@@ -123,19 +111,17 @@ export const strings = {
     minigameWay: "{minigame}, {way}",
   },
   title: {
-    navHint: "← → or click to choose · Enter to play · Esc back",
-    navHintDifficulty: "← → choose · ↑ ↓ difficulty · Enter to play · Esc back",
-    /** When the pack has content for only one minigame. */
-    navHintOne: "Enter to play · Esc back",
-    navHintOneDifficulty: "↑ ↓ difficulty · Enter to play · Esc back",
     play: "PLAY",
     choose: "Choose {name}",
-    playName: "Play {name}",
-    help: "How {name} works",
     close: "Close",
     previous: "Previous minigame",
     next: "Next minigame",
-    pageOf: "{n} of {total}",
+    pageOf: "Minigame {n} of {total}",
+    /** The button over the carousel that opens the settings dialog. */
+    settings: "SETTINGS",
+    howTo: "HOW TO PLAY",
+    credits: "Credits",
+    creditsTitle: "CREDITS",
   },
   minigameInfo: {
     "word-strike": {
