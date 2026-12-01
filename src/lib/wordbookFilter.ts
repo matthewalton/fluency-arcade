@@ -10,7 +10,11 @@ const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => 
 export const WHENS = ["all", "7", "30"] as const;
 export type WhenFilter = (typeof WHENS)[number];
 
-/** The search box and the Game, Difficulty and When filters; each tab starts with none set. */
+/** The MISSED tab's ORDER choices; BEST has one order. */
+export const ORDERS = ["newest", "oldest", "most", "slowest", "tooSlow"] as const;
+export type WordbookOrder = (typeof ORDERS)[number];
+
+/** The search box and the Game, Difficulty and When filters; unset unless this browser remembers them for the tab. */
 export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number; when: WhenFilter };
 
 export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all", when: "all" };

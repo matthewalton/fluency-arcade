@@ -1,8 +1,4 @@
-import { isFiltering, NO_FILTERS, WHENS, type GameFilter, type WordbookFilters } from "./wordbookFilter.ts";
-
-/** The MISSED tab's ORDER choices; BEST has one order. */
-export const ORDERS = ["newest", "oldest", "most", "slowest", "tooSlow"] as const;
-export type WordbookOrder = (typeof ORDERS)[number];
+import { isFiltering, NO_FILTERS, ORDERS, WHENS, type GameFilter, type WordbookFilters, type WordbookOrder } from "./wordbookFilter.ts";
 
 const GAME_VALUES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
 

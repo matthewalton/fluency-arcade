@@ -6,7 +6,7 @@ import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import type { ExportEntry } from "@/lib/ankiExport";
 import { pageWindow } from "@/lib/paging";
-import { ORDERS, type WordbookOrder } from "@/lib/wordbookMemory";
+import { ORDERS, type WordbookOrder } from "@/lib/wordbookFilter";
 import { listPacks, loadPack } from "@/packs";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
@@ -54,7 +54,7 @@ export type Wordbook = {
 export type WordbookDetail = {
   /** Right answers in a row, newest first, across prompt kinds. */
   run: number;
-  /** Mean time to answer, timeouts left out; null if never answered. */
+  /** Mean time to answer over every round, timeouts left out; null if never answered. */
   averageMs: number | null;
   /** Distinct wrong answers, most often given first. */
   wrongAnswers: { given: string; kind: PromptKind; count: number }[];
@@ -100,10 +100,14 @@ const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
 const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(itemStat.firstSeenAt);
 const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(itemStat.lastMissedAt);
-// The item's mean answer time from its round log (answered rounds only: avg skips nulls).
-const averageOf = (userId: string, packId: string) => sql<number | null>`(
+/**
+ * An item's mean answer time over its whole round log (answered rounds only:
+ * avg skips nulls). The SLOWEST order, its rows and the opened row's AVERAGE
+ * all read this, so one item shows one number.
+ */
+const averageOf = (userId: string, packId: string, itemId: SQL | string) => sql<number | null>`(
   select avg(${roundResult.answerMs})::float8 from ${roundResult}
-  where ${roundResult.userId} = ${userId} and ${roundResult.packId} = ${packId} and ${roundResult.itemId} = ${itemStat.itemId}
+  where ${roundResult.userId} = ${userId} and ${roundResult.packId} = ${packId} and ${roundResult.itemId} = ${itemId}
 )`;
 
 /** Which items a tab lists. */
@@ -129,7 +133,7 @@ function orderOf(tab: WordbookTab, order: WordbookOrder, averageMs: SQL): SQL[] 
 
 /** One tab's items in its order, unpaged; callers add `limit`/`offset` for a page. */
 function tabTotals(userId: string, packId: string, ids: Set<string>, tab: WordbookTab, order: WordbookOrder) {
-  const averageMs = averageOf(userId, packId);
+  const averageMs = averageOf(userId, packId, sql`${itemStat.itemId}`);
   return getDb()
     .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt, averageMs })
     .from(itemStat)
@@ -269,8 +273,12 @@ export async function loadWordbookItem(packId: unknown, itemId: unknown): Promis
   const firstMiss = rounds.findIndex((r) => r.outcome !== "correct");
   const run = firstMiss === -1 ? rounds.length : firstMiss;
 
-  const times = rounds.flatMap((r) => (r.answerMs == null ? [] : [r.answerMs]));
-  const averageMs = times.length ? times.reduce((s, t) => s + t, 0) / times.length : null;
+  const [stat] = await getDb()
+    .select({ averageMs: averageOf(userId, packId, itemId) })
+    .from(itemStat)
+    .where(and(eq(itemStat.userId, userId), eq(itemStat.packId, packId), eq(itemStat.itemId, itemId)))
+    .limit(1);
+  const averageMs = stat?.averageMs ?? null;
 
   // Newest first, so on equal counts the more recent wrong answer leads.
   const wrong = new Map<string, WordbookDetail["wrongAnswers"][number]>();

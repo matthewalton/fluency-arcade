@@ -10,13 +10,15 @@ import { pageWindow } from "@/lib/paging";
 import {
   filterEntries,
   isFiltering,
+  ORDERS,
   WHENS,
   type GameFilter,
   type ItemFacts,
   type WhenFilter,
   type WordbookFilters,
+  type WordbookOrder,
 } from "@/lib/wordbookFilter";
-import { NO_MEMORY, ORDERS, readMemory, writeMemory, type WordbookOrder } from "@/lib/wordbookMemory";
+import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
@@ -329,7 +331,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   if (everythingFailed)
     contents = (
       <>
-        <Filters tiers={tiers} tab={view.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
+        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
         <LoadFailed onRetry={retry} />
       </>
     );
@@ -371,7 +373,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ) : (
           <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
         )}
-        <Filters tiers={tiers} tab={view.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
+        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
         {filtered?.length === 0 ? (
           <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
             <Button className={w.plain} onClick={clear}>
@@ -645,6 +647,7 @@ function whenText(d: Date | null): string {
   return n === 0 ? strings.dates.today : n === 1 ? strings.dates.yesterday : fill(strings.dates.daysAgo, { n });
 }
 
+const secondsText = (ms: number | null) => (ms == null ? s.none : fill(s.seconds, { n: (ms / 1000).toFixed(1) }));
 const missesText = (n: number) => (n === 1 ? s.oneMiss : fill(s.misses, { n }));
 const percent = (right: number, total: number) => Math.round((100 * right) / Math.max(total, 1));
 
@@ -685,7 +688,7 @@ function Row({
     sub = fill(s.lastWhen, { when: whenText(entry.lastMissedAt) });
     mainClass = w.bad;
   } else if (order === "slowest") {
-    main = entry.averageMs == null ? s.none : fill(s.seconds, { n: (entry.averageMs / 1000).toFixed(1) });
+    main = secondsText(entry.averageMs);
     sub = s.averageShort;
     mainClass = w.bad;
   } else if (order === "tooSlow") {
@@ -758,7 +761,7 @@ function Details({
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
-      value: ready ? (ready.averageMs == null ? s.none : fill(s.seconds, { n: (ready.averageMs / 1000).toFixed(1) })) : pending,
+      value: ready ? (secondsText(ready.averageMs)) : pending,
     },
     { label: s.firstSeen, value: dateText(entry.firstSeenAt) },
   ];
