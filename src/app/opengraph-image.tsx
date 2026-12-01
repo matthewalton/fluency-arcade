@@ -31,12 +31,19 @@ const NAME = GAME_NAME.toUpperCase();
 async function pixelFont(text: string): Promise<ArrayBuffer> {
   "use cache";
   cacheLife("max");
-  const css = await fetch(
+  const css = await download(
     `https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&text=${encodeURIComponent(text)}`,
   ).then((r) => r.text());
   const url = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(css)?.[1];
   if (!url) throw new Error("Share card: no TrueType Pixelify Sans in the Google Fonts response");
-  return fetch(url).then((r) => r.arrayBuffer());
+  return download(url).then((r) => r.arrayBuffer());
+}
+
+/** A fetch that fails the build with a clear message when Google answers with an error. */
+async function download(url: string): Promise<Response> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Share card: Pixelify Sans download failed (${r.status} from ${url})`);
+  return r;
 }
 
 function Heart({ colour }: { colour: string }) {
