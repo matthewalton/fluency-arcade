@@ -20,9 +20,9 @@ const AREAS = {
 } as const satisfies Record<Area, { name: string; strip: string | undefined }>;
 
 /**
- * An area screen's top bar (board NavDoorsSingle and its siblings): BACK to
- * the hub, the area's title strip in its colour, the language chip and the
- * account. Escape goes back to the hub too, unless a menu or dialog is open
+ * An area screen's top bar (board LayoutSet): BACK to the hub (`<` alone on
+ * a phone), the area's title strip in its colour beside it, the language
+ * chip and the account. Escape goes back to the hub too, unless a menu or dialog is open
  * (it closes that instead) or the player is typing (a room code, say).
  */
 export function AreaBar({

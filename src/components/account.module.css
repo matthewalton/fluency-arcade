@@ -6,7 +6,25 @@
 
 /* ---------- Corner ---------- */
 
+/* SIGN IN and the account chip, as tall as the rest of the top bar. */
+.signIn,
 .chip {
+  height: calc(44px * var(--s));
+}
+
+.signIn {
+  font-size: calc(15px * var(--s));
+}
+
+/* Shown in place of the SIGN IN label on a phone. */
+.person {
+  display: none;
+  width: calc(16px * var(--s));
+  height: calc(18px * var(--s));
+}
+
+.chip {
+  min-width: 0;
   max-width: calc(260px * var(--s));
   padding: 4px calc(12px * var(--s)) 4px 4px;
   display: flex;
@@ -349,18 +367,38 @@
   color: #a31f3a;
 }
 
-@media (max-width: 640px) {
-  /* Narrower, so SIGN IN stays on one line beside the sound button and the language chip. */
-  .signIn {
-    padding-inline: 6px;
-    letter-spacing: 0;
+/* A phone (breakpoint from src/config/layout.ts): the corner is one 44px
+   square, the person icon for a guest or the account's initial (board
+   LayoutSetSinglePhone); the label is the button's aria-label. */
+@media (width < 600px) {
+  .signIn,
+  .chip {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* The initial alone (board NavSplitHubPhone); the name is the chip's aria-label. */
-  .chipName {
+  .person {
+    display: block;
+  }
+
+  .signInLabel,
+  .chipName,
+  .caret {
     display: none;
   }
 
+  .chip .initial {
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 640px) {
   .dialog {
     width: 100%;
     max-width: 100%;

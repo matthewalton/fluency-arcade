@@ -9,6 +9,7 @@ import type { Account, LinkResult } from "@/lib/useAccount";
 import { countMissed } from "@/server/wordbook";
 import a from "./account.module.css";
 import { BookIcon } from "./BookIcon";
+import { PersonIcon } from "./PersonIcon";
 import { ProviderMark } from "./ProviderMark";
 import { TrophyIcon } from "./TrophyIcon";
 import { Button } from "./ui/Button";
@@ -20,8 +21,8 @@ const isProvider = (id: string): id is ProviderId => (PROVIDERS as readonly stri
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
  * menu to the wordbook and the versus record, to link sign-in methods and
- * sign out. Shows nothing while the
- * session loads. The menu opens by itself on return from linking a provider.
+ * sign out. On a phone each is one square button: a person icon, or the
+ * account's initial. Shows nothing while the session loads. The menu opens by itself on return from linking a provider.
  */
 export function AccountCorner({
   account,
@@ -47,8 +48,9 @@ export function AccountCorner({
 
   if (!user)
     return (
-      <Button variant="outlined" className={a.signIn} onClick={onOpenSignIn}>
-        {strings.account.signIn}
+      <Button variant="outlined" className={a.signIn} aria-label={strings.account.signInAria} onClick={onOpenSignIn}>
+        <PersonIcon className={a.person} />
+        <span className={a.signInLabel}>{strings.account.signIn}</span>
       </Button>
     );
 

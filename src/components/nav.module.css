@@ -98,7 +98,7 @@
 
 .brandName {
   margin: 0;
-  font-size: calc(22px * var(--s));
+  font-size: calc(20px * var(--s));
   font-weight: 700;
   letter-spacing: calc(3px * var(--s));
   white-space: nowrap;
@@ -111,35 +111,37 @@
 
 /* ---------- Top bar ---------- */
 
-/* Back or brand on the left, an area's title strip in the middle, the language chip and account on the right. */
+/* BACK and an area's title strip, or the brand, on the left; the sound
+   button, the language chip and the account on the right. */
 .bar {
+  container: bar / inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
-  gap: calc(12px * var(--s));
+  gap: 16px calc(10px * var(--s));
 }
 
 .barLead {
   grid-column: 1;
   grid-row: 1;
   display: flex;
-  justify-content: flex-start;
   min-width: 0;
 }
 
+/* Takes what the left leaves; a long account name shortens to fit. */
 .barCorner {
   grid-column: 3;
   grid-row: 1;
+  min-width: 0;
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: calc(12px * var(--s));
-  min-width: 0;
+  gap: calc(8px * var(--s));
 }
 
 .back {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: calc(44px * var(--s));
+  min-height: calc(44px * var(--s));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -161,19 +163,36 @@
   outline-offset: 2px;
 }
 
-/* An area's heading: its name on a strip of the area's colour. */
+/* An area's heading: its name on a strip of the area's colour, beside BACK. */
 .areaTitle {
   grid-column: 2;
   grid-row: 1;
+  height: calc(44px * var(--s));
   margin: 0;
-  padding: calc(6px * var(--s)) calc(28px * var(--s));
-  font-size: calc(26px * var(--s));
+  display: flex;
+  align-items: center;
+  padding: 0 calc(22px * var(--s));
+  font-size: calc(20px * var(--s));
   font-weight: 700;
   letter-spacing: calc(4px * var(--s));
   white-space: nowrap;
   color: var(--ink);
-  border: 4px solid var(--ink);
   box-shadow: calc(6px * var(--s)) calc(6px * var(--s)) 0 #000;
+}
+
+/* Too narrow for one row (a phone, a tablet narrower than the board's): the
+   strip drops to a full-width row of its own under the bar. */
+@container bar (width < 720px) {
+  .areaTitle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: calc(40px * var(--s));
+    justify-content: center;
+    /* Room for its shadow, so it lines up with the panels under it. */
+    margin-inline-end: 6px;
+    padding: 0;
+    font-size: calc(18px * var(--s));
+  }
 }
 
 .areaSingle {
@@ -198,19 +217,20 @@
   height: 1em;
 }
 
-/* In the top bar, as tall as the language chip. */
+/* In the top bar, square and as tall as the language chip. */
 .barSound {
-  width: 44px;
-  height: 44px;
+  width: calc(44px * var(--s));
+  height: calc(44px * var(--s));
 }
 
 /* The language chip: the target language's own name, opening a menu of packs. */
 .langButton {
   flex: none;
+  height: calc(44px * var(--s));
   display: inline-flex;
   align-items: center;
   gap: calc(8px * var(--s));
-  padding: 4px calc(14px * var(--s));
+  padding: 0 calc(12px * var(--s));
   letter-spacing: normal;
 }
 
@@ -220,7 +240,7 @@
 
 .langButtonName {
   font-family: var(--font-words);
-  font-size: calc(19px * var(--s));
+  font-size: calc(18px * var(--s));
   line-height: 1;
   white-space: nowrap;
 }
@@ -812,6 +832,23 @@
 
 /* ---------- Phone ---------- */
 
+/* The top bar on a phone: BACK shrinks to "<", and the brand to fit beside the corner. */
+@media (width < 600px) {
+  .back {
+    padding: 0;
+  }
+
+  .backLabel {
+    display: none;
+  }
+
+  .brandName {
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+}
+
+/* The hub's and the language step's contents; they move to 600px with their own layout tickets. */
 @media (max-width: 640px) {
   .long {
     display: none;
@@ -821,58 +858,8 @@
     display: inline;
   }
 
-  /* The area's title strip drops under the back button and the corner. */
-  .bar {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 8px;
-    row-gap: 16px;
-  }
-
-  .barCorner {
-    grid-column: 2;
-    gap: 4px;
-  }
-
-  /* A smaller speaker, so the corner fits beside the brand. */
-  .barSound {
-    width: 28px;
-    font-size: 14px;
-  }
-
-  .brandName {
-    font-size: 16px;
-    letter-spacing: 2px;
-  }
-
   .brandBig .brandName {
     font-size: 22px;
-  }
-
-  .back {
-    padding: 0 10px;
-  }
-
-  .backLabel {
-    display: none;
-  }
-
-  .areaTitle {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-inline-end: 8px;
-    padding: 6px 0;
-    text-align: center;
-    font-size: 20px;
-    letter-spacing: 3px;
-    box-shadow: 6px 6px 0 #000;
-  }
-
-  .langButton {
-    padding: 4px 6px;
-  }
-
-  .langButtonName {
-    font-size: 17px;
   }
 
   .languageTitle {
