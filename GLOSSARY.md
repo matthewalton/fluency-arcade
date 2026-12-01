@@ -219,6 +219,9 @@ _Avoid_: Options, settings page, menu
 **Gap Guard**:
 The minigame in which the player picks the missing piece of a target-language sentence from three options.
 
+**Matching pairs**:
+The minigame in which the player pairs words with their meanings on a **board** of 12 mixed tiles: 6 pack words (dark tiles) and their 6 meanings (light tiles), tapped in either order. Each pair has its own **fuse**, refilled when a pair locks in. A right pair leaves the board and breaks a rival **heart**; a wrong pair or an expired fuse breaks one of the player's, and the miss is kept for the word the player started from. A **stage** is 3 right pairs, so one board is two stages; a cleared board deals the next. The **direction switch** picks which language is on the dark tiles. Solo and practice only (versus follows in #69).
+
 ## Accounts
 
 **Guest**:

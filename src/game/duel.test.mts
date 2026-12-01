@@ -51,3 +51,23 @@ describe("resolve in versus", () => {
     assert.deepEqual(nobody.hearts, playing().hearts);
   });
 });
+
+describe("resolve in solo with a chosen pair (Matching pairs)", () => {
+  const soloPlaying = (): DuelState => {
+    const countdown = duelReducer({ ...initialDuel(dealt), lastMissed: ["other"] }, { type: "countdown" });
+    return duelReducer(countdown, { type: "start", round: dealt, at: 0 });
+  };
+  const chosen: Round = { ...dealt, itemId: "other", tier: 3 };
+
+  it("scores and logs the pair the player chose, not the board's lead pair", () => {
+    const after = duelReducer(soloPlaying(), { type: "resolve", loser: "rival", reason: "correct", round: chosen, at: 1 });
+    assert.equal(after.outcome?.points, 10 * 3);
+    assert.equal(after.rounds.at(-1)?.round.itemId, "other");
+  });
+
+  it("counts a comeback for the chosen item", () => {
+    const after = duelReducer(soloPlaying(), { type: "resolve", loser: "rival", reason: "correct", round: chosen, at: 1 });
+    assert.equal(after.outcome?.comeback, true);
+    assert.deepEqual(after.lastMissed, []);
+  });
+});

@@ -74,35 +74,35 @@ export function PromptBoard({
             // Matching pairs: the tiles are the prompt, so only the instruction shows here.
             <p className={styles.translation}>{round.hint}</p>
           ) : (
-          <>
-          <p
-            ref={promptRef}
-            key={`${round.promptId}-${fxKey}`}
-            className={`${styles.prompt} ${round.gap ? styles.promptSentence : ""} ${fxClass} ${comeback ? styles.promptComeback : ""}`}
-            lang={round.prompt.lang}
-            dir={round.prompt.dir}
-            style={wordBreakStyle(round.prompt)}
-          >
-            {round.gap ? (
-              <>
-                {round.gap.before}
-                <span className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}>
-                  {filled ? round.reveal.text : " "}
-                </span>
-                {round.gap.after}
-              </>
-            ) : (
-              round.prompt.text
-            )}
-            {comeback && <ComebackSparks />}
-          </p>
+            <>
+              <p
+                ref={promptRef}
+                key={`${round.promptId}-${fxKey}`}
+                className={`${styles.prompt} ${round.gap ? styles.promptSentence : ""} ${fxClass} ${comeback ? styles.promptComeback : ""}`}
+                lang={round.prompt.lang}
+                dir={round.prompt.dir}
+                style={wordBreakStyle(round.prompt)}
+              >
+                {round.gap ? (
+                  <>
+                    {round.gap.before}
+                    <span className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}>
+                      {filled ? round.reveal.text : " "}
+                    </span>
+                    {round.gap.after}
+                  </>
+                ) : (
+                  round.prompt.text
+                )}
+                {comeback && <ComebackSparks />}
+              </p>
 
-          {round.translation && (
-            <p className={styles.translation} style={wordBreakStyle(round.translation)}>
-              <LangSpan t={round.translation} />
-            </p>
-          )}
-          </>
+              {round.translation && (
+                <p className={styles.translation} style={wordBreakStyle(round.translation)}>
+                  <LangSpan t={round.translation} />
+                </p>
+              )}
+            </>
           )}
 
           <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />

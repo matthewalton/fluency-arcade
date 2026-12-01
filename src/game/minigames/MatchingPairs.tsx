@@ -87,38 +87,41 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
 
   return (
     <div className={styles.choiceArea}>
-      <div className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
-        {board.tiles.map(({ itemId, side }) => {
-          const id = tileId(itemId, side);
-          if (board.locked.includes(itemId)) {
-            return <span key={id} className={styles.matchGap} aria-hidden="true" />;
-          }
-          const pair = pairOf(itemId);
-          const text = side === "word" ? pair.word : pair.meaning;
-          const mark = markOf(round, pair, side, outcome?.given, outcome?.reason);
-          return (
-            <Button
-              key={id}
-              silent
-              ref={(el) => {
-                if (el) tileRefs.current.set(id, el);
-                else tileRefs.current.delete(id);
-              }}
-              className={`${styles.matchTile} ${side === "word" ? styles.matchWord : styles.matchMeaning} ${
-                selected?.id === id ? styles.matchSelected : ""
-              } ${mark ? MARK_CLASS[mark] : ""}`}
-              lang={text.lang}
-              dir={text.dir}
-              style={wordBreakStyle(text)}
-              aria-pressed={live ? selected?.id === id : undefined}
-              disabled={!live}
-              onClick={() => pick(itemId, side)}
-            >
-              {waiting ? " " : text.text}
-            </Button>
-          );
-        })}
-      </div>
+      {/* At game over the grid gives way to START, so the review list has the room. */}
+      {phase !== "gameOver" && (
+        <div className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
+          {board.tiles.map(({ itemId, side }) => {
+            const id = tileId(itemId, side);
+            if (board.locked.includes(itemId)) {
+              return <span key={id} className={styles.matchGap} aria-hidden="true" />;
+            }
+            const pair = pairOf(itemId);
+            const text = side === "word" ? pair.word : pair.meaning;
+            const mark = markOf(round, pair, side, outcome?.given, outcome?.reason);
+            return (
+              <Button
+                key={id}
+                silent
+                ref={(el) => {
+                  if (el) tileRefs.current.set(id, el);
+                  else tileRefs.current.delete(id);
+                }}
+                className={`${styles.matchTile} ${side === "word" ? styles.matchWord : styles.matchMeaning} ${
+                  selected?.id === id ? styles.matchSelected : ""
+                } ${mark ? MARK_CLASS[mark] : ""}`}
+                lang={text.lang}
+                dir={text.dir}
+                style={wordBreakStyle(text)}
+                aria-pressed={live ? selected?.id === id : undefined}
+                disabled={!live}
+                onClick={() => pick(itemId, side)}
+              >
+                {waiting ? " " : text.text}
+              </Button>
+            );
+          })}
+        </div>
+      )}
       {phase === "gameOver" && (
         <Button ref={startRef} variant="primary" className={styles.goldButton} onClick={onStart}>
           {strings.start}
