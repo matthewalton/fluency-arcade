@@ -287,23 +287,19 @@ export const strings = {
     order: "ORDER",
     newest: "NEWEST",
     mostMissed: "MOST MISSED",
-    /** The search box and the Game and Tier filters, named by aria labels only. */
+    /** The search box and the Game and Difficulty filters; each group has a visible label. */
     search: "Search words",
     gameFilter: "Game",
-    tierFilter: "Tier",
-    /** The button that opens the Game and Tier panel; the count of filters on follows it. */
+    difficultyFilter: "Difficulty",
+    /** The button that opens the Game and Difficulty panel; the count of filters on follows it. */
     filterButton: "FILTER",
     filterCount: "FILTER {n}",
-    /** A Game filter's chip, short: Word Strike by direction, or Gap Guard. */
-    chipToTarget: "STRIKE →",
-    chipToBase: "STRIKE ←",
+    /** A Game filter's chip, short. */
+    chipWordStrike: "STRIKE",
     chipGap: "GAP",
     /** The chip's × button, named by what it removes. */
     removeFilter: "Remove filter {filter}",
     filterAll: "ALL",
-    /** A Word Strike direction in the Game filter, named by the language typed. */
-    gameTyped: "{game} to {language}",
-    tierOption: "TIER {n}",
     /** The tab count while filtered: how many match, of how many in all. */
     filteredCount: "{n}/{total}",
     noMatchesTitle: "NO MATCHES",
