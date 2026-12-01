@@ -1146,21 +1146,21 @@
 
 /* Words are dark tiles, meanings light. */
 .matchWord {
-  color: #fff;
+  color: var(--board);
   background: var(--ink);
 }
 
 .matchMeaning {
   color: var(--ink);
-  background: #fff;
-}
-
-.matchWord:hover:not(:disabled) {
-  background: #4a4170;
-}
-
-.matchMeaning:hover:not(:disabled) {
   background: var(--board);
+}
+
+.matchWord:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--ink) 80%, var(--board));
+}
+
+.matchMeaning:hover:not([aria-disabled="true"]) {
+  background: var(--strip);
 }
 
 .matchSelected {
@@ -1193,12 +1193,12 @@
 @media (width < 600px) {
   .matchGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: calc(8px * var(--s));
   }
 
   .matchTile {
-    padding: 6px;
-    font-size: 18px;
+    padding: calc(6px * var(--s));
+    font-size: calc(18px * var(--s));
   }
 }
 

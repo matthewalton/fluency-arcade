@@ -9,7 +9,7 @@ import { MATCH, MAX_TIER } from "../../config/game.ts";
 import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { listPacks, loadPack } from "../../packs/index.ts";
 import type { MinigameOptions, Round } from "../types.ts";
-import { promptKindFor, wayOf } from "./ids.ts";
+import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
 import { matchPool, pickRound, startMatchDraw } from "./matchingPairsRounds.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
@@ -127,5 +127,24 @@ describe("prompt kinds", () => {
         if (minigame !== "gap-guard") assert.equal(way.direction, direction);
       }
     }
+  });
+});
+
+describe("isKindOf (the server's check of a duel's rounds)", () => {
+  it("accepts a kind the minigame asks in the duel's direction", () => {
+    assert.ok(isKindOf("word-strike", "toBase", "toBase"));
+    assert.ok(isKindOf("matching-pairs", "toTarget", "matchToTarget"));
+    assert.ok(isKindOf("gap-guard", null, "gap"));
+  });
+
+  it("rejects a missing direction for a minigame that has one, and a direction for one that has none", () => {
+    assert.ok(!isKindOf("word-strike", null, "toTarget"));
+    assert.ok(!isKindOf("matching-pairs", null, "matchToTarget"));
+    assert.ok(!isKindOf("gap-guard", "toTarget", "gap"));
+  });
+
+  it("rejects another minigame's kind or direction", () => {
+    assert.ok(!isKindOf("matching-pairs", "toBase", "toBase"));
+    assert.ok(!isKindOf("word-strike", "toBase", "toTarget"));
   });
 });

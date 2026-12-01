@@ -24,7 +24,11 @@ const MARK_CLASS: Record<Mark, string> = {
 
 const tileId = (itemId: string, side: Side) => `${itemId}:${side}`;
 
-/** How the round's outcome colours a tile: the pairing made, and the right pair when it was missed. */
+/**
+ * How the round's outcome colours a tile: the pairing made, and the right pair when it was missed.
+ * A pairing is logged for the word tile's item, whichever tile was tapped first; a fuse that runs out
+ * is logged for the board's lead pair.
+ */
 function markOf(round: Round, pair: MatchPair, side: Side, given: string | undefined, outcomeReason: string | undefined): Mark | undefined {
   if (!outcomeReason) return undefined;
   const asked = round.itemId === pair.itemId;
@@ -50,8 +54,17 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
     if (phase === "gameOver") startRef.current?.focus();
   }, [phase]);
 
+  // Tiles stay focusable (aria-disabled) between rounds, so focus isn't dropped to the page; picks are guarded instead.
+  // A new round while playing: if focus has left the grid, it goes back to the first tile on the board.
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (phase !== "playing" || !grid || grid.contains(document.activeElement)) return;
+    grid.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }, [phase, round]);
+
   if (!board) return null;
-  const pairOf = (itemId: string) => board.pairs.find((p) => p.itemId === itemId) as MatchPair;
+  const pairOf = (itemId: string) => board.pairs.find((p) => p.itemId === itemId);
 
   const pick = (itemId: string, side: Side) => {
     if (!live) return;
@@ -61,8 +74,9 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
       return;
     }
     const [wordItem, meaningItem] = side === "word" ? [itemId, selected.itemId] : [selected.itemId, itemId];
+    const meaning = pairOf(meaningItem)?.meaning;
     setPicked(null);
-    onSubmit(pairOf(meaningItem).meaning.text, wordItem);
+    if (meaning) onSubmit(meaning.text, wordItem);
   };
 
   // Arrow keys move between the tiles still on the board, by the grid as laid out.
@@ -70,15 +84,14 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
     const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
     if (!keys.includes(e.key)) return;
     const tiles = board.tiles.filter((x) => !board.locked.includes(x.itemId));
-    const buttons = tiles.map((x) => tileRefs.current.get(tileId(x.itemId, x.side)));
-    const at = buttons.findIndex((b) => b === document.activeElement);
-    if (at < 0) return;
-    const here = buttons[at] as HTMLButtonElement;
+    const buttons = tiles.flatMap((x) => tileRefs.current.get(tileId(x.itemId, x.side)) ?? []);
+    const here = buttons.find((b) => b === document.activeElement);
+    if (!here) return;
     e.preventDefault();
     // Next tile in the key's direction among those left, by position on screen.
     const step = e.key === "ArrowLeft" ? [-1, 0] : e.key === "ArrowRight" ? [1, 0] : e.key === "ArrowUp" ? [0, -1] : [0, 1];
     const best = buttons
-      .filter((b): b is HTMLButtonElement => !!b && b !== here)
+      .filter((b) => b !== here)
       .map((b) => ({ b, dx: b.offsetLeft - here.offsetLeft, dy: b.offsetTop - here.offsetTop }))
       .filter(({ dx, dy }) => (step[0] !== 0 ? Math.sign(dx) === step[0] && Math.abs(dy) < Math.abs(dx) : Math.sign(dy) === step[1]))
       .sort((a, c) => Math.hypot(a.dx, a.dy) - Math.hypot(c.dx, c.dy))[0];
@@ -89,13 +102,14 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
     <div className={styles.choiceArea}>
       {/* At game over the grid gives way to START, so the review list has the room. */}
       {phase !== "gameOver" && (
-        <div className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
+        <div ref={gridRef} className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
           {board.tiles.map(({ itemId, side }) => {
             const id = tileId(itemId, side);
             if (board.locked.includes(itemId)) {
               return <span key={id} className={styles.matchGap} aria-hidden="true" />;
             }
             const pair = pairOf(itemId);
+            if (!pair) return null;
             const text = side === "word" ? pair.word : pair.meaning;
             const mark = markOf(round, pair, side, outcome?.given, outcome?.reason);
             return (
@@ -113,7 +127,7 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
                 dir={text.dir}
                 style={wordBreakStyle(text)}
                 aria-pressed={live ? selected?.id === id : undefined}
-                disabled={!live}
+                aria-disabled={!live || undefined}
                 onClick={() => pick(itemId, side)}
               >
                 {waiting ? " " : text.text}
@@ -143,12 +157,12 @@ function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
     <span className={t.preview}>
       <span className={t.pvMatch}>
         {shown.map((p) => (
-          <span key={`${p.itemId}-w`} lang={p.word.lang} dir={p.word.dir} className={`${t.pvTile} ${t.pvTileWord}`}>
+          <span key={`${p.itemId}-w`} lang={p.word.lang} dir={p.word.dir} style={wordBreakStyle(p.word)} className={`${t.pvTile} ${t.pvTileWord}`}>
             {p.word.text}
           </span>
         ))}
         {shown.map((p, i) => (
-          <span key={`${p.itemId}-m`} lang={p.meaning.lang} dir={p.meaning.dir} className={`${t.pvTile} ${i === 0 ? t.pvTileOn : ""}`}>
+          <span key={`${p.itemId}-m`} lang={p.meaning.lang} dir={p.meaning.dir} style={wordBreakStyle(p.meaning)} className={`${t.pvTile} ${i === 0 ? t.pvTileOn : ""}`}>
             {p.meaning.text}
           </span>
         ))}
@@ -167,7 +181,7 @@ function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
         n={1}
         text={steps[0]}
         visual={
-          <span lang={a.word.lang} dir={a.word.dir} className={`${t.stepChip} ${t.stepChipWord}`}>
+          <span lang={a.word.lang} dir={a.word.dir} style={wordBreakStyle(a.word)} className={`${t.stepChip} ${t.stepChipWord}`}>
             {a.word.text}
           </span>
         }
@@ -176,7 +190,7 @@ function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
         n={2}
         text={steps[1]}
         visual={[a, b].map((p) => (
-          <span key={p.itemId} lang={p.meaning.lang} dir={p.meaning.dir} className={`${t.stepChip} ${p === a ? t.stepChipOn : ""}`}>
+          <span key={p.itemId} lang={p.meaning.lang} dir={p.meaning.dir} style={wordBreakStyle(p.meaning)} className={`${t.stepChip} ${p === a ? t.stepChipOn : ""}`}>
             {p.meaning.text}
           </span>
         ))}

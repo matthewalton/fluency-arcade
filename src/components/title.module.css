@@ -830,12 +830,12 @@
   text-align: center;
   font-family: var(--font-words);
   font-size: min(calc(26px * var(--s)), 12cqh);
-  background: #fff;
+  background: var(--board);
   border: 4px solid var(--ink);
 }
 
 .pvTileWord {
-  color: #fff;
+  color: var(--board);
   background: var(--ink);
 }
 
@@ -845,6 +845,6 @@
 
 .stepChipWord {
   padding-inline: calc(4px * var(--s));
-  color: #fff;
+  color: var(--board);
   background: var(--ink);
 }

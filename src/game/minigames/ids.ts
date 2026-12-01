@@ -33,6 +33,12 @@ export function promptKindFor(minigame: MinigameId, direction: Direction): Promp
   }
 }
 
+/** Whether a duel's prompt kind is one this minigame asks in this direction; a minigame without one (Gap Guard) has `null`. */
+export function isKindOf(minigame: MinigameId, direction: Direction | null, kind: PromptKind): boolean {
+  if ((minigame !== "gap-guard") !== (direction !== null)) return false;
+  return kind === promptKindFor(minigame, direction ?? "toTarget");
+}
+
 /** The minigame and direction a prompt kind belongs to; the way back from `promptKindFor`. */
 export function wayOf(kind: PromptKind): { minigame: MinigameId; direction: Direction | null } {
   switch (kind) {
