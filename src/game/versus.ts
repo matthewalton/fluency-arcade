@@ -95,6 +95,15 @@ export function loserSide(winner: Seat | null, me: Seat): Side | null {
 }
 
 /** Rounds each seat won. */
+/**
+ * Whether the room has a match to show: someone left it (`forfeit`) after a
+ * first round was dealt. Leaving a room nobody joined also marks a forfeit,
+ * but there is no round to open the duel with, so it stays on the waiting room.
+ */
+export function hasForfeitedMatch(snapshot: { forfeit: Seat | null; rounds: readonly unknown[] }): boolean {
+  return snapshot.forfeit != null && snapshot.rounds.length > 0;
+}
+
 export function roundsWon(snapshot: RoomSnapshot): Record<Seat, number> {
   const won = { p1: 0, p2: 0 };
   for (const r of snapshot.rounds) if (r.result?.winner) won[r.result.winner] += 1;

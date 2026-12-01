@@ -244,8 +244,6 @@ export const strings = {
     guest: "GUEST",
     ready: "READY",
     joined: "JOINED",
-    /** On the joined player's card: the room's minigame. */
-    joinedMinigame: "PLAYING {minigame}",
     waiting: "WAITING…",
     waitingBody: "Your friend joins with the code below.",
     emptySlot: "Empty slot",
