@@ -12,7 +12,7 @@ import type { LanguagePack } from "@/packs/types";
 import { loadWordbook, type Wordbook, type WordbookQuery } from "@/server/wordbook";
 import ar from "./area.module.css";
 import { AreaScreen } from "./AreaScreen";
-import type { AreaProps } from "./MenuScreen";
+import type { ContentAreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import { HEART_PATH } from "./Brand";
 import { DirectionLabel } from "./DirectionLabel";
@@ -40,7 +40,7 @@ export function StudyAreaScreen() {
  * items and its counts, and PRACTISE MISSED for each way to practise. A
  * guest sees both dimmed under a SIGN IN banner.
  */
-function StudyArea({ pack, account, openSignIn }: AreaProps) {
+function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
   const userId = account.user?.id ?? null;
   const guest = !account.pending && !userId;
   const book = useWordbook(pack.meta.id, userId);

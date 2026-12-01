@@ -36,3 +36,11 @@ export type Item = WordItem | GrammarItem;
 export type GapPrompt = z.infer<typeof gapPromptSchema>;
 
 export type LanguagePack = z.infer<typeof languagePackSchema>;
+
+/**
+ * What every screen has at once: the pack's meta, feedback phrases, matching
+ * settings and grammar points. Words and gaps are the big files, so they load
+ * apart (`PackContent`) for the chosen language only.
+ */
+export type PackShell = Omit<LanguagePack, "words" | "gaps">;
+export type PackContent = Pick<LanguagePack, "words" | "gaps">;

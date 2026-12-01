@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { DuelState } from "@/game/duel";
 import { strings } from "@/i18n/strings";
 import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import { FeedbackBand } from "./FeedbackBand";
 import { FuseBar } from "./FuseBar";
 import { GameOverPanel } from "./GameOverPanel";
@@ -24,7 +24,7 @@ export function PromptBoard({
   gameOverPanel,
 }: {
   state: DuelState;
-  pack: LanguagePack;
+  pack: PackShell;
   fuseLit: number;
   onStart: () => void;
   gameOverExtra?: ReactNode;

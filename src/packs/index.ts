@@ -5,26 +5,22 @@ import type {
   Item,
   LanguagePack,
   MatchingSettings,
+  PackContent,
   PackMeta,
+  PackShell,
   WordItem,
 } from "./types";
 
 import koEnMeta from "./ko-en/meta.json" with { type: "json" };
-import koEnWords from "./ko-en/words.json" with { type: "json" };
 import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
-import koEnGaps from "./ko-en/gaps.json" with { type: "json" };
 import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
 import koEnMatching from "./ko-en/matching.json" with { type: "json" };
 import esEnMeta from "./es-en/meta.json" with { type: "json" };
-import esEnWords from "./es-en/words.json" with { type: "json" };
 import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
-import esEnGaps from "./es-en/gaps.json" with { type: "json" };
 import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
 import esEnMatching from "./es-en/matching.json" with { type: "json" };
 import frEnMeta from "./fr-en/meta.json" with { type: "json" };
-import frEnWords from "./fr-en/words.json" with { type: "json" };
 import frEnGrammar from "./fr-en/grammar.json" with { type: "json" };
-import frEnGaps from "./fr-en/gaps.json" with { type: "json" };
 import frEnFeedback from "./fr-en/feedback.json" with { type: "json" };
 import frEnMatching from "./fr-en/matching.json" with { type: "json" };
 
@@ -34,42 +30,91 @@ import frEnMatching from "./fr-en/matching.json" with { type: "json" };
  * here. Nothing else in the game needs to change. The JSON is cast, not
  * parsed: `pnpm check:packs` validates it against `./schema.ts` instead, so
  * zod stays out of the browser.
+ *
+ * Each entry has the pack's shell (small, always bundled) and a loader for its
+ * words and gaps (the bulk, a separate chunk fetched only for a pack in use).
  */
-const PACKS: Record<string, LanguagePack> = {
+type PackEntry = { shell: PackShell; loadContent: () => Promise<PackContent> };
+
+const PACKS: Record<string, PackEntry> = {
   "ko-en": {
-    meta: koEnMeta as PackMeta,
-    words: koEnWords as WordItem[],
-    grammar: koEnGrammar as GrammarItem[],
-    gaps: koEnGaps as GapPrompt[],
-    feedback: koEnFeedback as FeedbackPhrases,
-    matching: koEnMatching as MatchingSettings,
+    shell: {
+      meta: koEnMeta as PackMeta,
+      grammar: koEnGrammar as GrammarItem[],
+      feedback: koEnFeedback as FeedbackPhrases,
+      matching: koEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./ko-en/words.json", { with: { type: "json" } })).default as WordItem[],
+      gaps: (await import("./ko-en/gaps.json", { with: { type: "json" } })).default as GapPrompt[],
+    }),
   },
   "es-en": {
-    meta: esEnMeta as PackMeta,
-    words: esEnWords as WordItem[],
-    grammar: esEnGrammar as GrammarItem[],
-    gaps: esEnGaps as GapPrompt[],
-    feedback: esEnFeedback as FeedbackPhrases,
-    matching: esEnMatching as MatchingSettings,
+    shell: {
+      meta: esEnMeta as PackMeta,
+      grammar: esEnGrammar as GrammarItem[],
+      feedback: esEnFeedback as FeedbackPhrases,
+      matching: esEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./es-en/words.json", { with: { type: "json" } })).default as WordItem[],
+      gaps: (await import("./es-en/gaps.json", { with: { type: "json" } })).default as GapPrompt[],
+    }),
   },
   "fr-en": {
-    meta: frEnMeta as PackMeta,
-    words: frEnWords as WordItem[],
-    grammar: frEnGrammar as GrammarItem[],
-    gaps: frEnGaps as GapPrompt[],
-    feedback: frEnFeedback as FeedbackPhrases,
-    matching: frEnMatching as MatchingSettings,
+    shell: {
+      meta: frEnMeta as PackMeta,
+      grammar: frEnGrammar as GrammarItem[],
+      feedback: frEnFeedback as FeedbackPhrases,
+      matching: frEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./fr-en/words.json", { with: { type: "json" } })).default as WordItem[],
+      gaps: (await import("./fr-en/gaps.json", { with: { type: "json" } })).default as GapPrompt[],
+    }),
   },
 };
 
 export function listPacks(): PackMeta[] {
-  return Object.values(PACKS).map((p) => p.meta);
+  return Object.values(PACKS).map((p) => p.shell.meta);
 }
 
-export function getPack(id: string): LanguagePack {
-  const pack = PACKS[id];
-  if (!pack) throw new Error(`Unknown language pack: ${id}`);
-  return pack;
+/** The pack's shell, there at once. Throws for an unknown id. */
+export function getPackShell(id: string): PackShell {
+  const entry = PACKS[id];
+  if (!entry) throw new Error(`Unknown language pack: ${id}`);
+  return entry.shell;
+}
+
+const loading = new Map<string, Promise<LanguagePack>>();
+const loaded = new Map<string, LanguagePack>();
+const loadedListeners = new Set<() => void>();
+
+/** The whole pack, words and gaps included. Fetched once per id; every caller shares the result. */
+export function loadPack(id: string): Promise<LanguagePack> {
+  let pending = loading.get(id);
+  if (!pending) {
+    const shell = getPackShell(id);
+    pending = PACKS[id].loadContent().then((content) => {
+      const pack: LanguagePack = { ...shell, ...content };
+      loaded.set(id, pack);
+      for (const l of loadedListeners) l();
+      return pack;
+    });
+    // A failed fetch (offline) is dropped so the next ask tries again.
+    pending.catch(() => loading.delete(id));
+    loading.set(id, pending);
+  }
+  return pending;
+}
+
+/** The whole pack if its words and gaps have already arrived. */
+export const loadedPack = (id: string): LanguagePack | null => loaded.get(id) ?? null;
+
+/** Calls `onChange` whenever a pack's words and gaps arrive. Returns the unsubscribe. */
+export function onPackLoaded(onChange: () => void): () => void {
+  loadedListeners.add(onChange);
+  return () => void loadedListeners.delete(onChange);
 }
 
 const askable = new WeakMap<LanguagePack, { words: WordItem[]; gaps: GapPrompt[] }>();
@@ -126,7 +171,7 @@ export const gapsUpToTier = (pack: LanguagePack, maxTier: number): GapPrompt[] =
   askableGaps(pack).filter((g) => itemTier(pack, g.tests) <= maxTier);
 
 /** Google Fonts stylesheet URL for the pack's font, or null if it is local. */
-export function packFontsHref(pack: LanguagePack): string | null {
+export function packFontsHref(pack: PackShell): string | null {
   const family = pack.meta.fonts.words.google;
   if (!family) return null;
   const query = `family=${encodeURIComponent(family).replace(/%20/g, "+")}`;

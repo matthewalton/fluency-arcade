@@ -15,7 +15,8 @@ import { takePracticeWay } from "@/lib/practiceLink";
 import { useSoloSettings, type SoloSettings } from "@/lib/soloSettings";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
-import type { LanguagePack } from "@/packs/types";
+import { usePackContent } from "@/lib/usePackContent";
+import type { LanguagePack, PackShell } from "@/packs/types";
 import a from "./account.module.css";
 import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
@@ -30,8 +31,10 @@ import { PortalRoot } from "./ui/PortalRoot";
 
 /** What the Single player area gets from the solo screen around it. */
 export interface SoloMenuProps {
-  pack: LanguagePack;
-  /** The minigames the pack has content for. */
+  pack: PackShell;
+  /** The pack with its words and gaps; null until they have loaded. */
+  content: LanguagePack | null;
+  /** The minigames the pack has content for; none until it has loaded. */
   minigames: Minigame[];
   account: Account;
   settings: SoloSettings;
@@ -54,12 +57,13 @@ type View = { name: "menu" } | { name: "duel"; run: number; practice?: { directi
  * MENU brings the menu back. The Wordbook's practice links land here too.
  */
 export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode }) {
-  const pack = useChosenPack();
-  const minigames = minigamesFor(pack);
+  const shell = useChosenPack();
+  const pack = usePackContent(shell.meta.id);
+  const minigames = pack ? minigamesFor(pack) : [];
   const [view, setView] = useState<View>({ name: "menu" });
   const [minigameId, setMinigameId] = useState<string>(MINIGAMES[0].id);
   const settings = useSoloSettings();
-  const account = useAccount(pack.meta.id);
+  const account = useAccount(shell.meta.id);
   const [signInOpen, setSignInOpen] = useState(false);
   const openSignIn = () => setSignInOpen(true);
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
@@ -81,6 +85,8 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
   // see practice links.
   const { direction } = settings;
   useLayoutEffect(() => {
+    // Nothing is taken before the pack's content is there; this runs again when it lands.
+    if (!pack) return;
     const way = takePracticeWay();
     const minigame = way === "gap" ? gapGuard : wordStrike;
     if (!way || !minigame.hasContent(pack)) return;
@@ -93,6 +99,7 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
     }));
   }, [pack, direction]);
 
+  const inDuel = view.name === "duel" && pack != null;
   const play = (id: string) => {
     setMinigameId(id);
     setView((v) => ({ name: "duel", run: (v.name === "duel" ? v.run : 0) + 1 }));
@@ -100,12 +107,12 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
 
   return (
     <PortalRoot
-      className={view.name === "menu" ? `${styles.page} ${n.singleScale}` : styles.page}
-      style={{ ...packVars(pack), ...(view.name === "duel" ? viewportHeightVar(viewportHeight) : {}) }}
+      className={inDuel ? styles.page : `${styles.page} ${n.singleScale}`}
+      style={{ ...packVars(shell), ...(inDuel ? viewportHeightVar(viewportHeight) : {}) }}
     >
-      <PackFonts pack={pack} />
-      {view.name === "menu" ? (
-        menu({ pack, minigames, account, settings, lastId: minigameId, play, openSignIn })
+      <PackFonts pack={shell} />
+      {!inDuel ? (
+        menu({ pack: shell, content: pack, minigames, account, settings, lastId: minigameId, play, openSignIn })
       ) : (
         <Duel
           key={view.run}

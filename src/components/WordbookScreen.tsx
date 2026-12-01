@@ -20,7 +20,7 @@ import {
   type WordbookTab,
 } from "@/server/wordbook";
 import { AreaScreen } from "./AreaScreen";
-import type { AreaProps } from "./MenuScreen";
+import type { ContentAreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
@@ -46,7 +46,7 @@ export function WordbookScreen() {
  * item at a time, in MISSED and BEST tabs over one panel. A guest is asked to
  * sign in. A new account or language pack starts again on MISSED, page 1.
  */
-function WordbookContents({ pack, account, openSignIn }: AreaProps) {
+function WordbookContents({ pack, account, openSignIn }: ContentAreaProps) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
   if (account.pending) body = <Loading />;

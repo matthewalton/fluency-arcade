@@ -13,7 +13,7 @@ import type { VersusRecord } from "@/lib/versusRecord";
 import { loadVersusRecord } from "@/server/versusRecord";
 import ar from "./area.module.css";
 import { AreaScreen } from "./AreaScreen";
-import type { AreaProps } from "./MenuScreen";
+import type { ContentAreaProps } from "./MenuScreen";
 import { DirectionLabel } from "./DirectionLabel";
 import styles from "./game.module.css";
 import { Button } from "./ui/Button";
@@ -38,7 +38,7 @@ export function VersusAreaScreen() {
  * both (for a guest, a line and SIGN IN). A minigame with nothing to deal at
  * that difficulty can't be picked.
  */
-function VersusArea({ pack, account, openSignIn }: AreaProps) {
+function VersusArea({ pack, account, openSignIn }: ContentAreaProps) {
   const { direction, difficulty } = useSoloSettings();
   const [picked, setPicked] = useState<MinigameId>("word-strike");
   const [code, setCode] = useState("");

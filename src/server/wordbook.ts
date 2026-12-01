@@ -6,7 +6,7 @@ import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import type { ExportEntry } from "@/lib/ankiExport";
 import { pageWindow } from "@/lib/paging";
-import { getPack, listPacks } from "@/packs";
+import { listPacks, loadPack } from "@/packs";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS, roundResult } from "./schema";
@@ -70,14 +70,21 @@ const orderSchema = querySchema.shape.order;
 
 const itemIds = new Map<string, Set<string>>();
 
-/** Every item id in the pack, retired ones included (ids are never reused). */
-function packItemIds(packId: string): Set<string> {
+/** Every item id in the pack, retired ones included (ids are never reused). Loads the pack on first use. */
+async function loadItemIds(packId: string): Promise<Set<string>> {
   let ids = itemIds.get(packId);
   if (!ids) {
-    const pack = getPack(packId);
+    const pack = await loadPack(packId);
     ids = new Set([...pack.words, ...pack.grammar].map((i) => i.id));
     itemIds.set(packId, ids);
   }
+  return ids;
+}
+
+/** The ids `loadItemIds` has loaded; the actions below load them before building a query with `mine`. */
+function itemIdsOf(packId: string): Set<string> {
+  const ids = itemIds.get(packId);
+  if (!ids) throw new Error(`Item ids of ${packId} are not loaded`);
   return ids;
 }
 
@@ -89,7 +96,7 @@ const mine = (userId: string, packId: string) =>
   and(
     eq(itemStat.userId, userId),
     eq(itemStat.packId, packId),
-    sql`${itemStat.itemId} = any(${sql.param([...packItemIds(packId)])}::text[])`,
+    sql`${itemStat.itemId} = any(${sql.param([...itemIdsOf(packId)])}::text[])`,
   );
 
 // One item's totals across its prompt kinds, for a query grouped by item id.
@@ -175,6 +182,7 @@ export async function loadWordbook(packId: unknown, query: unknown): Promise<Wor
   const userId = await currentUserId();
   const parsed = querySchema.safeParse(query);
   if (!userId || !isPackId(packId) || !parsed.success) return null;
+  await loadItemIds(packId);
   const { tab, order, page: asked } = parsed.data;
   const size = WORDBOOK.pageSize;
   const pageAt = (page: number) =>
@@ -201,6 +209,7 @@ export async function loadMissedForExport(packId: unknown, order: unknown): Prom
   const userId = await currentUserId();
   const parsed = orderSchema.safeParse(order);
   if (!userId || !isPackId(packId) || !parsed.success) return null;
+  await loadItemIds(packId);
   const rows = await tabTotals(userId, packId, "missed", parsed.data);
   const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
   return rows.map((r) => ({ itemId: r.itemId, kinds: kinds.get(r.itemId) ?? [] }));
@@ -210,6 +219,7 @@ export async function loadMissedForExport(packId: unknown, order: unknown): Prom
 export async function countMissed(packId: unknown): Promise<number | null> {
   const userId = await currentUserId();
   if (!userId || !isPackId(packId)) return null;
+  await loadItemIds(packId);
   // An item is missed once any of its prompt kinds has a miss.
   const [{ n }] = await getDb()
     .select({ n: sql<number>`count(distinct ${itemStat.itemId})::int` })
@@ -224,7 +234,7 @@ export async function countMissed(packId: unknown): Promise<number | null> {
  */
 export async function loadWordbookItem(packId: unknown, itemId: unknown): Promise<WordbookDetail | null> {
   const userId = await currentUserId();
-  if (!userId || !isPackId(packId) || typeof itemId !== "string" || !packItemIds(packId).has(itemId)) return null;
+  if (!userId || !isPackId(packId) || typeof itemId !== "string" || !(await loadItemIds(packId)).has(itemId)) return null;
   const rounds = await getDb()
     .select({
       kind: roundResult.promptKind,

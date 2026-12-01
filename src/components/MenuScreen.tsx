@@ -3,7 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { useAccount, type Account } from "@/lib/useAccount";
 import { useChosenPack } from "@/lib/packChoice";
-import type { LanguagePack } from "@/packs/types";
+import { usePackContent } from "@/lib/usePackContent";
+import type { LanguagePack, PackShell } from "@/packs/types";
 import styles from "./game.module.css";
 import n from "./nav.module.css";
 import { PackFonts, packVars } from "./PackFonts";
@@ -12,10 +13,18 @@ import { PortalRoot } from "./ui/PortalRoot";
 
 /** What a menu screen's top bar and contents get from the screen around them. */
 export interface AreaProps {
-  pack: LanguagePack;
+  pack: PackShell;
   account: Account;
   openSignIn: () => void;
 }
+
+/** What a menu screen's contents get: the above, and the pack with its words and gaps once they have loaded. */
+export interface MenuProps extends AreaProps {
+  content: LanguagePack | null;
+}
+
+/** An area that needs the pack's words and gaps: `pack` is the whole pack. */
+export type ContentAreaProps = Omit<AreaProps, "pack"> & { pack: LanguagePack };
 
 /**
  * A menu screen that plays no solo duel (the hub, the Versus and Study
@@ -30,9 +39,10 @@ export function MenuScreen({
   /** A narrower page frame, such as the Wordbook's. */
   frameClassName?: string;
   bar: (props: AreaProps) => ReactNode;
-  children: (props: AreaProps) => ReactNode;
+  children: (props: MenuProps) => ReactNode;
 }) {
   const pack = useChosenPack();
+  const content = usePackContent(pack.meta.id);
   const account = useAccount(pack.meta.id);
   const [signInOpen, setSignInOpen] = useState(false);
   const props: AreaProps = { pack, account, openSignIn: () => setSignInOpen(true) };
@@ -42,7 +52,7 @@ export function MenuScreen({
       <PackFonts pack={pack} />
       <div className={`${n.screen} ${frameClassName ?? ""}`}>
         {bar(props)}
-        {children(props)}
+        {children({ ...props, content })}
       </div>
       {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}
     </PortalRoot>

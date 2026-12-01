@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { missesOf, type DuelState } from "@/game/duel";
 import type { Miss } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import styles from "./game.module.css";
 import { LangSpan, wordBreakStyle } from "./LangSpan";
 
@@ -16,7 +16,7 @@ export function GameOverPanel({
   extra,
 }: {
   state: DuelState;
-  pack: LanguagePack;
+  pack: PackShell;
   /** Shown under the review list, e.g. the sign-in nudge for guests. */
   extra?: ReactNode;
 }) {

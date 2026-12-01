@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from "react";
 import type { DuelState } from "@/game/duel";
 import { fill, strings } from "@/i18n/strings";
 import { FIT_STEPS_BAND_WORD, useFitText } from "@/lib/useFitText";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
 
@@ -12,7 +12,7 @@ import { LangSpan } from "./LangSpan";
  * The right answer that clears a stage shows the STAGE band instead of CORRECT,
  * and a comeback (an item last missed, now right) shows the COMEBACK band.
  */
-export function FeedbackBand({ state, pack }: { state: DuelState; pack: LanguagePack }) {
+export function FeedbackBand({ state, pack }: { state: DuelState; pack: PackShell }) {
   const { outcome, phase, round, fxKey, stage } = state;
   const target = pack.meta.target;
 

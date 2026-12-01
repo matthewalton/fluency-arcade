@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { strings } from "@/i18n/strings";
 import { enterHub, setRememberPack, useChosenPack } from "@/lib/packChoice";
-import { askableWords, getPack, listPacks } from "@/packs";
+import { askableWords, getPackShell, listPacks } from "@/packs";
+import { usePackContent } from "@/lib/usePackContent";
 import { Brand } from "./Brand";
 import styles from "./game.module.css";
 import { Template } from "./LangSpan";
@@ -53,9 +54,12 @@ export function LanguageStep() {
 
 /** One pack's tile: its target language in its own words and font, its name, and a sample word. */
 function PackTile({ id }: { id: string }) {
-  const pack = getPack(id);
+  const pack = getPackShell(id);
   const { target, base } = pack.meta;
-  const [word] = askableWords(pack);
+  // The sample word comes with the pack's words, a moment after the tile; its line keeps its height meanwhile.
+  const content = usePackContent(id);
+  const word = content ? askableWords(content)[0] : undefined;
+  const loading = content == null;
   return (
     <span className={n.tileBody} style={packVars(pack)}>
       <PackFonts pack={pack} />
@@ -64,23 +68,27 @@ function PackTile({ id }: { id: string }) {
       </span>
       <span className={n.tileText}>
         <span className={n.tileName}>{target.name.toUpperCase()}</span>
-        {word && (
+        {(word || loading) && (
           <span className={n.tileSample}>
-            <Template
-              text={s.sample}
-              values={{
-                target: (
-                  <span lang={target.code} dir={target.dir}>
-                    {word.target}
-                  </span>
-                ),
-                base: (
-                  <span lang={base.code} dir={base.dir}>
-                    {word.base[0]}
-                  </span>
-                ),
-              }}
-            />
+            {word ? (
+              <Template
+                text={s.sample}
+                values={{
+                  target: (
+                    <span lang={target.code} dir={target.dir}>
+                      {word.target}
+                    </span>
+                  ),
+                  base: (
+                    <span lang={base.code} dir={base.dir}>
+                      {word.base[0]}
+                    </span>
+                  ),
+                }}
+              />
+            ) : (
+              "\u00a0"
+            )}
           </span>
         )}
       </span>

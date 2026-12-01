@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { strings } from "@/i18n/strings";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 import t from "./title.module.css";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
@@ -12,7 +12,7 @@ import { Dialog } from "./ui/Dialog";
  * pack's credit lines (author, name and licence, each linked to its source).
  * Nothing shows when the pack has no credits.
  */
-export function CreditsLink({ pack, className }: { pack: LanguagePack; className?: string }) {
+export function CreditsLink({ pack, className }: { pack: PackShell; className?: string }) {
   const [open, setOpen] = useState(false);
   const credits = pack.meta.credits ?? [];
   if (credits.length === 0) return null;

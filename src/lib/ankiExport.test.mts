@@ -5,12 +5,12 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getPack } from "../packs/index.ts";
+import { getPackShell } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import { ankiCards, ankiDeckName, ankiFileName, type ExportEntry } from "./ankiExport.ts";
 
 const pack: LanguagePack = {
-  ...getPack("ko-en"),
+  ...getPackShell("ko-en"),
   words: [
     { id: "불.fire", kind: "word", target: "불", base: ["fire", "light"], tier: 1 },
     { id: "물.water", kind: "word", target: "물", targetAlt: ["믈"], base: ["water"], tier: 2 },

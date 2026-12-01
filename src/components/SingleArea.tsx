@@ -10,11 +10,13 @@ import { SoloScreen, type SoloMenuProps } from "./SoloScreen";
  * yellow title strip, and the minigame cards with their settings and how-to
  * panel. Escape goes back too.
  */
-export function SingleArea({ pack, minigames, account, settings, lastId, play, openSignIn }: SoloMenuProps) {
+export function SingleArea({ pack, content, minigames, account, settings, lastId, play, openSignIn }: SoloMenuProps) {
   return (
     <div className={n.screen}>
       <AreaBar screen="single" pack={pack} account={account} onOpenSignIn={openSignIn} />
-      <MinigameCards key={pack.meta.id} pack={pack} minigames={minigames} initialId={lastId} settings={settings} onPlay={play} />
+      {content && (
+        <MinigameCards key={pack.meta.id} pack={content} minigames={minigames} initialId={lastId} settings={settings} onPlay={play} />
+      )}
     </div>
   );
 }

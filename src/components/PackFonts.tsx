@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { preconnect, preload } from "react-dom";
 import { fallbackFaceCss, fontStack, packFontsHref } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import type { PackShell } from "@/packs/types";
 
 const noSubscribe = () => () => {};
 
@@ -16,7 +16,7 @@ const noSubscribe = () => () => {};
  * nothing moves when it swaps in. A screen first rendered in the browser
  * adds the stylesheet at once.
  */
-export function PackFonts({ pack }: { pack: LanguagePack }) {
+export function PackFonts({ pack }: { pack: PackShell }) {
   const hydrated = useSyncExternalStore(
     noSubscribe,
     () => true,
@@ -42,6 +42,6 @@ export function PackFonts({ pack }: { pack: LanguagePack }) {
 }
 
 /** CSS variables a page sets from its pack: `--font-words`. */
-export function packVars(pack: LanguagePack): CSSProperties {
+export function packVars(pack: PackShell): CSSProperties {
   return { "--font-words": fontStack(pack.meta.fonts.words) } as CSSProperties;
 }

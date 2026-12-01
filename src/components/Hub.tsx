@@ -25,7 +25,7 @@ export function HubScreen() {
         <TopBar lead={<Brand />} pack={pack} account={account} onOpenSignIn={openSignIn} />
       )}
     >
-      {({ pack }) => <Hub pack={pack} />}
+      {({ content }) => <Hub content={content} />}
     </MenuScreen>
   );
 }
@@ -35,7 +35,7 @@ export function HubScreen() {
  * SINGLE PLAYER's line names the minigames the pack has content for, so a
  * new minigame shows up there by itself.
  */
-function Hub({ pack }: { pack: LanguagePack }) {
+function Hub({ content }: { content: LanguagePack | null }) {
   const router = useRouter();
 
   // V opens the Versus area, unless typing or a dialog or a menu is open.
@@ -50,9 +50,12 @@ function Hub({ pack }: { pack: LanguagePack }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  const minigames = minigamesFor(pack)
-    .map((m) => strings.modes[m.id] ?? m.id)
-    .join(s.listSeparator);
+  // The line keeps its height (a no-break space) until the pack's content has loaded.
+  const minigames = content
+    ? minigamesFor(content)
+        .map((m) => strings.modes[m.id] ?? m.id)
+        .join(s.listSeparator)
+    : "\u00a0";
 
   return (
     <nav className={n.hub} aria-label={s.areasLabel}>
