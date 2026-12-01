@@ -129,3 +129,6 @@ export const HISTORY_LIMITS = {
   /** Longest answer kept; longer answers are cut before sending. */
   maxGivenLength: 200,
 } as const;
+
+/** Items in each pack's daily challenge: the same list for every player on a UTC day. */
+export const DAILY_ITEMS = 10;
