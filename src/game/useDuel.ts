@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { FUSE_SEGMENTS, RULES } from "@/config/game";
+import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 import { isAcceptedAnswer } from "@/lib/matching";
 import { promptKindOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
+import { type BoardClock, clockFor, sameBoard } from "./boardClock";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
 
@@ -117,41 +118,59 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   }, [minigame, pack, opts, practice]);
 
   const advance = useCallback(() => {
-    setFuseLit(FUSE_SEGMENTS);
     drawRef.current ??= startDraw();
-    dispatch({ type: "next", round: drawRef.current.next(), at: performance.now() });
+    const last = stateRef.current.rounds.at(-1);
+    if (last) drawRef.current.settle?.(last.round, last.reason);
+    const round = drawRef.current.next();
+    // The next pair on a board burns on with the board's fuse; only a new round or board refills it.
+    if (!sameBoard(stateRef.current.round, round)) setFuseLit(FUSE_SEGMENTS);
+    dispatch({ type: "next", round, at: performance.now() });
   }, [startDraw]);
 
-  // Fuse timer while a prompt is live.
+  // A Matching pairs board has one fuse, started when the board is dealt. It keeps
+  // burning through each pair's pause, so its deadline outlives the round.
+  const boardClockRef = useRef<BoardClock | null>(null);
+
+  // Fuse timer while a prompt is live; a board's fuse also burns while a pair's result shows.
+  const { board } = state.round;
+  // It stops when the board ends: cleared, or out of time.
+  const boardBurning =
+    board != null && state.phase === "resolving" && state.outcome != null && state.outcome.reason !== "timeout" && !state.outcome.stageCleared;
   useEffect(() => {
-    if (state.phase !== "playing") return;
-    const total = state.fuseMs;
-    const deadline = performance.now() + total;
+    const burning = state.phase === "playing" || boardBurning;
+    if (!burning) return;
+    const total = board ? boardFuseMs(state.fuseMs, board.pairs.length) : state.fuseMs;
+    let deadline = performance.now() + total;
+    if (board) {
+      boardClockRef.current = clockFor(boardClockRef.current, board.id, performance.now(), total);
+      deadline = boardClockRef.current.deadline;
+    }
     const id = window.setInterval(() => {
       const left = (deadline - performance.now()) / total;
       if (left <= 0) {
         window.clearInterval(id);
         setFuseLit(0);
-        dispatch({ type: "resolve", loser: "you", reason: "timeout", at: performance.now() });
+        if (state.phase === "playing") dispatch({ type: "resolve", loser: "you", reason: "timeout", at: performance.now() });
       } else {
         setFuseLit(Math.ceil(left * FUSE_SEGMENTS));
       }
     }, 50);
     return () => window.clearInterval(id);
-  }, [state.phase, state.round, state.fuseMs]);
+  }, [state.phase, state.round, state.fuseMs, board, boardBurning]);
 
   // After an outcome: hold it on screen, then the next prompt or game over.
   const { phase, outcome, fxKey } = state;
   useEffect(() => {
     if (phase !== "resolving" || !outcome) return;
-    const delay =
-      outcome.reason !== "correct" ? RULES.revealMs : outcome.stageCleared ? RULES.stageClearMs : RULES.hitPauseMs;
+    // A wrong Matching pairs pair has no answer to reveal: its tiles just shake, and the fuse burns on.
+    const reveal = outcome.reason === "timeout" || (outcome.reason === "wrong" && !state.round.board);
+    const delay = reveal ? RULES.revealMs : outcome.stageCleared ? RULES.stageClearMs : RULES.hitPauseMs;
     const t = window.setTimeout(() => {
       if (outcome.gameOver) dispatch({ type: "gameOver" });
       else advance();
     }, delay);
     return () => window.clearTimeout(t);
-  }, [phase, outcome, fxKey, advance]);
+  }, [phase, outcome, fxKey, advance, state.round.board]);
 
   // Countdown: one beat per number, a shorter one on GO, then the first round.
   const { count } = state;
@@ -164,6 +183,7 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
         } else {
           setFuseLit(FUSE_SEGMENTS);
           duelIdRef.current = newDuelId();
+          boardClockRef.current = null;
           drawRef.current = startDraw();
           dispatch({ type: "start", round: drawRef.current.next(), at: performance.now() });
         }
@@ -177,18 +197,20 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const start = useCallback(() => dispatch({ type: "countdown" }), []);
 
   const submit = useCallback(
-    (answer: string) => {
-      const round = roundRef.current;
+    (answer: string, itemId?: string) => {
+      // A minigame that lets the player choose the item judges the pair they made.
+      const round = itemId && minigame.pickRound ? minigame.pickRound(roundRef.current, itemId) : roundRef.current;
       const correct = isAcceptedAnswer(answer, round.accepted, pack.matching, round.answerLang.code);
       dispatch({
         type: "resolve",
+        round,
         loser: correct ? "rival" : "you",
         reason: correct ? "correct" : "wrong",
         given: answer,
         at: performance.now(),
       });
     },
-    [pack.matching],
+    [pack.matching, minigame],
   );
 
   return { state, fuseLit, start, submit };
