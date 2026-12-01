@@ -154,7 +154,8 @@ export const strings = {
     off: "Sound off",
   },
   languagePicker: {
-    buttonAria: "Language: {language}. Choose another language",
+    /** Starts with the button's visible text, the endonym (WCAG 2.5.3). */
+    buttonAria: "{native} ({language}): choose another language",
     menuLabel: "Language",
   },
   account: {

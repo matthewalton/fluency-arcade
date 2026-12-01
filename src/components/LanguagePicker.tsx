@@ -31,7 +31,7 @@ export function LanguagePicker({ pack, onChoose }: { pack: LanguagePack; onChoos
       align="end"
       className={n.langMenu}
       trigger={
-        <Button variant="outlined" className={n.langButton} aria-label={fill(s.buttonAria, { language: target.name })}>
+        <Button variant="outlined" className={n.langButton} aria-label={fill(s.buttonAria, { native: target.nativeName, language: target.name })}>
           <span lang={target.code} dir={target.dir} className={n.langButtonName}>
             {target.nativeName}
           </span>
