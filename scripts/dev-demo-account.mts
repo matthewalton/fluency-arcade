@@ -50,7 +50,7 @@ if (!secret) fail("BETTER_AUTH_SECRET isn't set, so no session cookie can be sig
 console.log(`Writing the demo account to the dev database at ${host}`);
 
 // Words 16 on: 70 more missed items (the first 40 answered often enough for BEST), then 10
-// always right, so MISSED has 4 pages and BEST 3 at 20 items a page.
+// always right, so with the first 16 words MISSED and BEST each have 4 pages at 20 items a page.
 const BULK_START = 16;
 const BEST_MISSED_END = 56;
 const MISSED_END = 86;

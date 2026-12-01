@@ -117,7 +117,7 @@ function orderOf(tab: WordbookTab, order: WordbookOrder): SQL[] {
   return [...by, asc(itemStat.itemId)];
 }
 
-/** One tab's items in its order, `limit` from `offset`, or every one without a limit. */
+/** One tab's items in its order, unpaged; callers add `limit`/`offset` for a page. */
 function tabTotals(userId: string, packId: string, tab: WordbookTab, order: WordbookOrder) {
   return getDb()
     .select({ itemId: itemStat.itemId, right, misses, timeouts, firstSeenAt, lastMissedAt })
