@@ -7,7 +7,7 @@ import { loadMissed } from "./history";
 /** The account's missed items (ids) per prompt kind; a kind is missing until it loads. */
 export type MissedLists = Partial<Record<PromptKind, string[]>>;
 
-const KINDS: PromptKind[] = ["toTarget", "toBase", "gap"];
+const KINDS: PromptKind[] = ["toTarget", "toBase", "gap", "matchToTarget", "matchToBase"];
 
 /**
  * The signed-in account's missed items in this pack, for the Wordbook's

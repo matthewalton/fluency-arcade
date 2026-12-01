@@ -8,6 +8,7 @@ export const strings = {
   modes: {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
+    "matching-pairs": "Matching Pairs",
   } as Record<string, string>,
   modesLabel: "Minigame",
   /** The direction switch's name; on means target → base. */
@@ -36,6 +37,7 @@ export const strings = {
   score: "Score",
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
+  matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   correct: "CORRECT",
   wrong: "THE ANSWER WAS",
@@ -49,6 +51,8 @@ export const strings = {
   toReview: "TO REVIEW",
   youAnswered: "You answered",
   tooSlowShort: "TOO SLOW",
+  /** Matching pairs: the band when a board's fuse runs out. */
+  timeUp: "TIME UP",
   pointsLabel: "+{points}",
   heartsAria: "{who}: {n} of {max} hearts",
   stageProgressAria: "Stage {stage}: {n} of {max} right answers to the next stage",
@@ -142,6 +146,15 @@ export const strings = {
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
       rules: [],
+    },
+    "matching-pairs": {
+      description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",
+      steps: [
+        "Tap a word, or a meaning",
+        "Tap the tile it pairs with",
+        "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
+      ],
+      rules: ["One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways."],
     },
   } as Record<string, { description: string; steps: [string, string, string]; rules: string[] }>,
   sharedRules: [
@@ -302,6 +315,7 @@ export const strings = {
     /** A Game filter's chip, short. */
     chipWordStrike: "STRIKE",
     chipGap: "GAP",
+    chipMatch: "PAIRS",
     /** The chip's × button, named by what it removes. */
     removeFilter: "Remove filter {filter}",
     filterAll: "ALL",
@@ -329,6 +343,8 @@ export const strings = {
       toTarget: "Type it in {language}",
       toBase: "Type it in {language}",
       gap: "Gap sentences",
+      matchToTarget: "Pair with {language}",
+      matchToBase: "Pair with {language}",
     } as Record<string, string>,
     meterAria: "{n}% right",
     run: "RIGHT IN A ROW",

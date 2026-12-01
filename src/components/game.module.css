@@ -1120,3 +1120,170 @@
     opacity: 0;
   }
 }
+
+/* ---------- Matching pairs ---------- */
+
+/* The board: the fuse edge to edge along the top, then the tiles, then a band only when a board ends (design round 28, option A). */
+.boardArea {
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+/* START and the countdown sit in the middle of the board, under the fuse. */
+.boardArea .ready,
+.boardArea .countdownLive {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.boardArea .ready > * {
+  pointer-events: auto;
+}
+
+/* START at game over is as wide as its label, in the middle of the strip. */
+.matchOver {
+  display: flex;
+  justify-content: center;
+}
+
+.fuseEdge {
+  width: 100%;
+  margin-block-start: 0;
+  gap: calc(4px * var(--s));
+  height: calc(12px * var(--s));
+}
+
+.boardArea .bandSlot {
+  position: static;
+}
+
+.matchArea {
+  flex: 1;
+  display: flex;
+  padding: calc(18px * var(--s)) calc(20px * var(--s)) calc(20px * var(--s));
+}
+
+/* The controls fill the board's width and height, whatever the tiles say. */
+.matchArea > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 3 by 4, and 4 by 3 on a desktop. */
+.matchGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(14px * var(--s));
+  padding: 0 4px 4px 0;
+}
+
+.matchTile,
+.matchGap {
+  min-height: 44px;
+}
+
+/* Every tile is the same white; words and meanings are told apart by the player. */
+.matchTile {
+  padding: calc(6px * var(--s)) calc(10px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(24px * var(--s));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--board);
+  border: 4px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.matchTile:hover:not([aria-disabled="true"]) {
+  background: var(--strip);
+}
+
+.matchSelected,
+.matchSelected:hover:not([aria-disabled="true"]) {
+  background: var(--accent);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.matchRight {
+  background: var(--player);
+  animation: matchPop 240ms steps(3, end) both;
+}
+
+.matchWrong {
+  background: var(--rival);
+  animation: matchShake 280ms steps(4, end) 2;
+}
+
+/* The fuse ran out: what is left of the board goes grey. */
+.matchDead,
+.matchDead:hover:not([aria-disabled="true"]) {
+  color: var(--muted);
+  background: var(--strip);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* A pair that has left the board keeps its place, so the others don't move. */
+.matchGap {
+  border: 4px solid var(--strip);
+}
+
+@keyframes matchPop {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes matchShake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (width >= 1200px) {
+  .matchGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width < 600px) {
+  .matchArea {
+    padding: calc(12px * var(--s));
+  }
+
+  .matchGrid {
+    gap: calc(10px * var(--s));
+  }
+
+  .matchTile {
+    font-size: calc(20px * var(--s));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matchSelected {
+    transform: none;
+  }
+
+  .matchRight,
+  .matchWrong {
+    animation: none;
+  }
+}
