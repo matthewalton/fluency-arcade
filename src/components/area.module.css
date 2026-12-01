@@ -1,7 +1,9 @@
 /*
- * The Versus and Study areas' contents (design canvas round 20, NavKitVersus
- * and NavKitStudy, framed as NavDoorsVersus and NavDoorsStudy). The frame
- * and the top bar are in nav.module.css.
+ * The Versus and Study areas' contents (design canvas round 25,
+ * LayoutSetVersus* and its round-23 phone and tablet-landscape boards; the
+ * Study area has no board and follows the same grid). The frame and the top
+ * bar are in nav.module.css. Breakpoints from src/config/layout.ts (600 and
+ * 1200px).
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
  */
 
@@ -15,25 +17,20 @@
   padding: 0 10px 10px 0;
 }
 
-.short {
-  display: none;
+/* Two columns on a tablet in landscape and a desktop; one on a phone and a
+   tablet in portrait (the query after the Study panels). */
+.versus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
 }
 
-.lead {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(18px * var(--s));
-  line-height: 1.4;
-  color: var(--line);
+.record,
+.error {
+  grid-column: 1 / -1;
 }
 
 /* ---------- Light panels: make and join a room, the guest banner ---------- */
-
-.pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(32px * var(--s));
-}
 
 .create,
 .join {
@@ -41,7 +38,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(14px * var(--s));
-  padding: calc(22px * var(--s));
+  padding: calc(20px * var(--s));
 }
 
 .create {
@@ -53,16 +50,11 @@
   box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 #000;
 }
 
-/* On a desktop the chips sit under the minigame switch; on a phone, beside the title. */
-.createHead {
-  display: contents;
-}
-
 .panelTitle {
   margin: 0;
-  font-size: calc(24px * var(--s));
+  font-size: calc(19px * var(--s));
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
 }
 
 .panelBody {
@@ -73,46 +65,34 @@
   color: #4a4060;
 }
 
-.create > .panelBody {
-  order: 1;
+.minigameOption {
+  min-height: calc(46px * var(--s));
+  padding: 0 calc(8px * var(--s));
+  font-size: calc(15px * var(--s));
 }
 
-.toggle,
-.note {
-  order: 2;
-}
-
-.chips {
-  order: 3;
+/* The room's direction and difficulty in one quiet line. */
+.settings {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  font-family: var(--font-words);
+  font-size: calc(14px * var(--s));
+  color: #4a4060;
 }
 
-.createButton {
-  order: 4;
-  margin-top: auto;
-  min-height: calc(52px * var(--s));
-  font-size: calc(22px * var(--s));
-}
-
-.chip,
-.chipDark {
+.settings > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  font-size: calc(14px * var(--s));
-  font-weight: 400;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  border: 3px solid var(--ink);
+  gap: 4px;
 }
 
-.minigameOption {
-  min-height: calc(44px * var(--s));
-  padding: 0 calc(8px * var(--s));
-  font-size: calc(16px * var(--s));
+/* The span's gap already spaces the dot from the difficulty; empty alt text
+   keeps screen readers from reading it. */
+.settings > span + span::before {
+  content: "·" / "";
+  margin-inline-start: 6px;
 }
 
 .note {
@@ -122,15 +102,18 @@
   color: var(--muted);
 }
 
-.joinForm {
-  display: flex;
-  flex-direction: column;
-  gap: calc(14px * var(--s));
+.createButton {
+  margin-top: auto;
+  min-height: calc(56px * var(--s));
+  font-size: calc(20px * var(--s));
+  letter-spacing: 3px;
 }
 
+/* The room code box and JOIN, at the foot of the panel. */
 .joinRow {
+  margin-top: auto;
   display: flex;
-  gap: calc(12px * var(--s));
+  gap: calc(10px * var(--s));
 }
 
 /* Shrinks with the panel, so a typed code never widens the screen. */
@@ -138,12 +121,13 @@
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
+  min-height: calc(56px * var(--s));
   box-sizing: border-box;
-  padding: 4px calc(14px * var(--s));
+  padding: 0 calc(14px * var(--s));
   font-family: inherit;
-  font-size: calc(32px * var(--s));
+  font-size: calc(24px * var(--s));
   font-weight: 700;
-  letter-spacing: calc(14px * var(--s));
+  letter-spacing: calc(8px * var(--s));
   text-transform: uppercase;
   color: var(--ink);
   background: #fff;
@@ -164,18 +148,18 @@
 /* The ink version of the primary button. */
 .joinButton {
   flex: none;
-  padding: 0 calc(24px * var(--s));
-  font-size: calc(22px * var(--s));
+  padding: 0 calc(22px * var(--s));
+  font-size: calc(18px * var(--s));
   font-weight: 700;
   letter-spacing: 2px;
   color: var(--board);
   background: var(--ink);
   border: 4px solid var(--ink);
-  box-shadow: 4px 4px 0 #000;
 }
 
 .joinButton:disabled {
-  opacity: 0.6;
+  color: var(--board);
+  background: #8a7fa6;
 }
 
 .error {
@@ -315,14 +299,30 @@
   color: var(--line);
 }
 
+/* The versus record: a dark strip under both panels. */
+.record {
+  padding: calc(18px * var(--s)) calc(20px * var(--s));
+}
+
+.record .darkTitle {
+  font-size: calc(17px * var(--s));
+  letter-spacing: 3px;
+}
+
+.record .darkBody {
+  font-size: calc(15px * var(--s));
+}
+
+/* A guest's strip: the title, one line and SIGN IN, wrapping on a phone. */
 .guestRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: calc(20px * var(--s));
+  gap: calc(14px * var(--s));
 }
 
 .guestRow .darkBody {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .signIn,
@@ -337,12 +337,9 @@
 .studyPanels {
   flex: 1;
   min-height: 0;
-  display: flex;
-  gap: calc(28px * var(--s));
-}
-
-.studyPanels > .dark {
-  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(24px * var(--s));
 }
 
 /* A guest's Wordbook and practice: shown dimmed, nothing to open. */
@@ -454,10 +451,17 @@
   letter-spacing: 1px;
 }
 
+/* A Word Strike way's direction. */
 .chipDark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 8px;
   font-size: calc(13px * var(--s));
-  border-color: #4e4670;
+  font-weight: 400;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  border: 3px solid #4e4670;
 }
 
 .wayNote {
@@ -486,38 +490,37 @@
   outline-offset: 2px;
 }
 
+/* ---------- One column: a phone, and a tablet in portrait ---------- */
+
+@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
+  .versus,
+  .studyPanels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studyPanels {
+    flex: none;
+  }
+}
+
 /* ---------- Phone ---------- */
 
-@media (max-width: 640px) {
+@media (width < 600px) {
   .body {
-    gap: 14px;
+    gap: 16px;
     padding: 0 8px 8px 0;
   }
 
-  .long {
-    display: none;
-  }
-
-  .short {
-    display: inline;
-  }
-
   /* The third of RECENT_SHOWN latest matches (VersusArea.tsx). */
-  .lead,
   .missedList,
   .match:nth-child(3) {
     display: none;
   }
 
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
   .create,
   .join {
-    gap: 10px;
-    padding: 14px 16px 16px;
+    gap: 12px;
+    padding: 16px;
   }
 
   .create {
@@ -528,66 +531,12 @@
     box-shadow: 8px 8px 0 #000;
   }
 
-  .createHead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .createHead .panelTitle {
-    white-space: nowrap;
-  }
-
-  .chips {
-    margin-inline-start: auto;
-    gap: 4px;
-  }
-
-  .chip {
-    padding: 3px 8px;
-    font-size: 12px;
-  }
-
-  .create > .panelBody {
-    display: none;
-  }
-
   .panelTitle {
     font-size: 18px;
-    letter-spacing: 1px;
-  }
-
-  .createButton {
-    min-height: 50px;
-    font-size: 20px;
-  }
-
-  /* The panel's title names the box on a phone; the label stays for screen readers. */
-  .joinLabel {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .joinRow {
-    gap: 8px;
-  }
-
-  .codeInput {
-    padding: 4px 10px;
-    font-size: 28px;
-    letter-spacing: 10px;
   }
 
   .joinButton {
     padding: 0 16px;
-    font-size: 18px;
-    letter-spacing: 1px;
-    box-shadow: none;
   }
 
   .banner {
@@ -623,22 +572,6 @@
   .match {
     gap: 10px;
     padding: 4px 10px;
-  }
-
-  .guestRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .studyPanels {
-    flex: none;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .studyPanels > .dark {
-    flex: none;
   }
 }
 

@@ -4,62 +4,16 @@
  * offset shadows, no smooth motion.
  */
 
-.screen {
+/* The Wordbook under the top bar (board LayoutSetWordbook*): the tabs, then
+   one light panel edged in the Study area's teal. The frame caps its width
+   (nav.module.css). Breakpoints from src/config/layout.ts (600px). */
+.body {
   flex: 1;
-  width: 100%;
-  max-width: calc(1080px * var(--s));
-  margin-inline: auto;
-  padding: calc(28px * var(--s)) calc(32px * var(--s)) calc(40px * var(--s));
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(18px * var(--s));
-  color: var(--board);
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(14px * var(--s));
-}
-
-.back {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: calc(6px * var(--s)) calc(12px * var(--s));
-  font-size: calc(16px * var(--s));
-  color: var(--board);
-  text-decoration: none;
-  border: 4px solid var(--line);
-}
-
-.back:hover {
-  border-color: var(--accent);
-}
-
-.title {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: calc(10px * var(--s));
-  font-size: calc(26px * var(--s));
-  font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
-}
-
-.titleIcon {
-  display: block;
-  width: calc(28px * var(--s));
-  height: calc(24px * var(--s));
-  color: var(--board);
-}
-
-.language {
-  margin-inline-start: auto;
-  font-family: var(--font-words);
-  font-size: calc(18px * var(--s));
-  color: var(--line);
+  /* Room for the panel's shadow. */
+  padding: 0 10px 10px 0;
 }
 
 .panel {
@@ -68,8 +22,13 @@
   flex-direction: column;
   color: var(--ink);
   background: var(--board);
-  border: var(--border);
-  box-shadow: 8px 8px 0 #000;
+  border: 4px solid var(--player);
+  box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) 0 var(--player);
+}
+
+/* The shared tab panel ring is teal too, so on this teal edge it turns ink. */
+.panel:focus-visible {
+  outline-color: var(--ink);
 }
 
 .loading {
@@ -82,40 +41,41 @@
 
 /* ---------- Tabs and order ---------- */
 
-/* Holds the tab bar and the panel under it, filling the panel box. */
+/* Holds the tabs and the panel under them. */
 .book {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: calc(16px * var(--s));
 }
 
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(12px * var(--s)) calc(24px * var(--s));
-  padding: calc(14px * var(--s)) calc(24px * var(--s));
-  background: var(--strip);
-  border-bottom: var(--border);
-}
-
+/* MISSED and BEST: two halves of one line box on the dark grid, the shown one teal. */
 .tabs {
-  flex: 0 1 calc(360px * var(--s));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 4px solid var(--line);
 }
 
 .tab {
-  padding: 0 calc(18px * var(--s));
-  font-size: calc(18px * var(--s));
+  min-height: calc(48px * var(--s));
+  font-size: calc(16px * var(--s));
+  color: var(--board);
+  background: transparent;
+  border: 0;
+}
+
+.tab[data-state="active"] {
+  color: var(--ink);
+  background: var(--player);
+  box-shadow: none;
 }
 
 .tabCount {
-  font-size: calc(14px * var(--s));
   font-weight: 400;
-  color: #4a4060;
 }
 
 .order {
-  margin-inline-start: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -149,12 +109,6 @@
   background: var(--ink);
 }
 
-.tabPanel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
 .intro {
   margin: 0;
   padding: calc(14px * var(--s)) calc(24px * var(--s)) 0;
@@ -164,25 +118,22 @@
   color: #4a4060;
 }
 
-/* The MISSED tab's intro, with EXPORT TO ANKI to its right. */
-.introRow {
+/* The MISSED tab's ORDER switch, with EXPORT TO ANKI on the end. */
+.tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: calc(8px * var(--s)) calc(16px * var(--s));
   padding: calc(14px * var(--s)) calc(24px * var(--s)) 0;
 }
 
-.introRow .intro {
-  padding: 0;
-}
-
-.introRow .plain {
+.tools .plain {
   flex: none;
+  margin-inline-start: auto;
 }
 
 /* EXPORT TO ANKI: both labels in one grid cell, so EXPORTING… doesn't change the width. */
-.introRow .export {
+.tools .export {
   display: inline-grid;
   place-items: center;
 }
@@ -200,7 +151,7 @@
   cursor: progress;
 }
 
-/* The export's failure line, under the intro row. */
+/* The export's failure line, under the ORDER row. */
 .intro.exportError {
   padding-top: calc(8px * var(--s));
   font-size: calc(15px * var(--s));
@@ -296,50 +247,61 @@ a.way:focus-visible {
 
 /* ---------- Rows ---------- */
 
+/* The rows run edge to edge in the panel, a line between each. */
 .list {
-  margin: 0;
-  padding: calc(12px * var(--s)) calc(24px * var(--s)) calc(24px * var(--s));
+  margin: calc(14px * var(--s)) 0 0;
+  padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: calc(12px * var(--s));
+  border-top: 3px solid var(--track);
 }
 
-.row {
-  background: #fff;
-  border: var(--border);
-  box-shadow: 4px 4px 0 var(--ink);
+.row + .row {
+  border-top: 3px solid var(--track);
 }
 
 .head {
   width: 100%;
+  min-height: calc(58px * var(--s));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto calc(28px * var(--s));
   align-items: center;
-  gap: calc(10px * var(--s)) calc(20px * var(--s));
-  padding: calc(10px * var(--s)) calc(16px * var(--s));
+  gap: calc(10px * var(--s)) calc(16px * var(--s));
+  padding: calc(6px * var(--s)) calc(16px * var(--s));
   text-align: start;
   color: var(--ink);
-  background: #fff;
+  background: var(--board);
 }
 
+.rowOpen .head {
+  background: var(--track);
+}
+
+/* The target word, then its base-language meaning on the same line. */
 .words {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  gap: calc(14px * var(--s));
   min-width: 0;
 }
 
 .target {
+  flex: none;
   font-family: var(--font-words);
-  font-size: calc(28px * var(--s));
+  font-size: calc(22px * var(--s));
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .base {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-words);
-  font-size: calc(16px * var(--s));
-  color: var(--muted);
+  font-size: calc(15px * var(--s));
+  color: #4a4060;
 }
 
 .meta {
@@ -417,9 +379,8 @@ a.way:focus-visible {
   display: flex;
   flex-direction: column;
   gap: calc(14px * var(--s));
-  padding: calc(14px * var(--s)) calc(16px * var(--s)) calc(16px * var(--s));
-  background: #f4eef6;
-  border-top: var(--border);
+  padding: calc(4px * var(--s)) calc(16px * var(--s)) calc(16px * var(--s));
+  background: var(--track);
 }
 
 .section {
@@ -640,36 +601,30 @@ a.way:focus-visible {
 }
 
 /* Links get the shared controls' focus ring by hand. */
-.back:focus-visible,
 a.gold:focus-visible,
 a.plain:focus-visible {
   outline: 4px solid var(--player);
   outline-offset: 2px;
 }
 
-/* Inside the row's border, which would otherwise hide it. */
+/* Inside the row, so the ring stays off the panel's edge and the rows beside it. */
 .head:focus-visible {
   outline-offset: -4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .drawer,
-  .skeleton,
-  .skeletonChip {
-    animation: none;
-  }
-}
-
 /* ---------- Phone ---------- */
 
-@media (max-width: 640px) {
-  .screen {
-    padding: 20px 16px 24px;
-    gap: 16px;
+@media (width < 600px) {
+  .body {
+    padding: 0 8px 8px 0;
+  }
+
+  .panel {
+    box-shadow: 8px 8px 0 var(--player);
   }
 
   .practice {
-    padding: 16px 16px 0;
+    padding: 16px 12px 0;
   }
 
   .practice .gold {
@@ -680,47 +635,19 @@ a.plain:focus-visible {
     letter-spacing: 1px;
   }
 
-  .title {
-    font-size: 22px;
-  }
-
-  .language {
-    display: none;
-  }
-
-  .bar {
-    padding: 12px;
-  }
-
-  .tabs {
-    flex: 1 1 100%;
-  }
-
-  .order {
-    margin-inline-start: 0;
-  }
-
   .intro,
-  .introRow {
+  .tools {
     padding-inline: 12px;
   }
 
-  .introRow {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .list {
-    padding: 12px 12px 20px;
-  }
-
   .head {
-    padding: 10px 12px;
+    min-height: 52px;
+    padding: 6px 12px;
     gap: 12px;
   }
 
   .target {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .metaMain {
@@ -728,7 +655,7 @@ a.plain:focus-visible {
   }
 
   .details {
-    padding: 12px;
+    padding: 4px 12px 12px;
   }
 
   .kind {
@@ -746,5 +673,13 @@ a.plain:focus-visible {
 
   .messageTitle {
     font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .skeleton,
+  .skeletonChip {
+    animation: none;
   }
 }

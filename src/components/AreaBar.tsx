@@ -12,48 +12,52 @@ import { TopBar } from "./TopBar";
 const s = strings.nav;
 
 export type Area = "single" | "versus" | "study";
+/** A screen under the shared top bar: an area, or the Wordbook, which sits under the Study area. */
+export type BarScreen = Area | "wordbook";
 
-const AREAS = {
-  single: { name: s.single, strip: n.areaSingle },
-  versus: { name: s.versus, strip: n.areaVersus },
-  study: { name: s.study, strip: n.areaStudy },
-} as const satisfies Record<Area, { name: string; strip: string | undefined }>;
+const SCREENS = {
+  single: { name: s.single, strip: n.areaSingle, back: "/" },
+  versus: { name: s.versus, strip: n.areaVersus, back: "/" },
+  study: { name: s.study, strip: n.areaStudy, back: "/" },
+  wordbook: { name: strings.wordbook.title, strip: n.areaStudy, back: "/study" },
+} as const satisfies Record<BarScreen, { name: string; strip: string | undefined; back: string }>;
 
 /**
- * An area screen's top bar (board LayoutSet): BACK to the hub (`<` alone on
- * a phone), the area's title strip in its colour beside it, the sound
- * button, the language chip and the account. Escape goes back to the hub
- * too, unless a menu or dialog is open (it closes that instead) or the
- * player is typing (a room code, say).
+ * An area screen's top bar (board LayoutSet): BACK (`<` alone on a phone),
+ * the screen's title strip in its colour beside it, the sound button, the
+ * language chip and the account. BACK goes to the hub, or to the Study area
+ * from the Wordbook however it was opened. Escape goes back too, unless a
+ * menu or dialog is open (it closes that instead) or the player is typing
+ * (a room code, say).
  */
 export function AreaBar({
-  area,
+  screen,
   pack,
   account,
   onOpenSignIn,
 }: {
-  area: Area;
+  screen: BarScreen;
   pack: LanguagePack;
   account: Account;
   onOpenSignIn: () => void;
 }) {
   const router = useRouter();
+  const { name, strip, back } = SCREENS[screen];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (e.target instanceof Element && e.target.closest('input, textarea, [role="menu"], [role="dialog"]')) return;
-      router.push("/");
+      router.push(back);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, back]);
 
-  const { name, strip } = AREAS[area];
   return (
     <TopBar
       lead={
-        <Link href="/" className={n.back} aria-label={s.backAria}>
+        <Link href={back} className={n.back} aria-label={s.backAria}>
           &lt;<span className={n.backLabel}> {s.back}</span>
         </Link>
       }
