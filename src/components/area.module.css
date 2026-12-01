@@ -342,9 +342,10 @@
   gap: calc(24px * var(--s));
 }
 
-/* A guest's Wordbook and practice: shown dimmed, nothing to open. */
+/* A guest's Wordbook and practice: shown dimmed, nothing to open. 0.55 is
+   the least that keeps the titles at 4.5:1 on the dark panels. */
 .locked {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .missedList,
