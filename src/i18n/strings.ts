@@ -96,9 +96,7 @@ export const strings = {
   versusArea: {
     /** The page title. */
     title: "Versus",
-    lead: "Race a friend on Word Strike or Gap Guard. The first right answer breaks the other player's heart.",
-    recordGuest: "Guests can make and join rooms. Sign in to keep your wins, losses and the rivals you've raced.",
-    recordGuestShort: "Sign in to keep your wins and losses.",
+    recordGuest: "Sign in to keep your wins and losses.",
     recordFailed: "Your versus record didn't load. Come back to this screen to try again.",
     wins: "W {n}",
     losses: "L {n}",
@@ -111,13 +109,11 @@ export const strings = {
     title: "Study",
     guestTitle: "STUDY NEEDS AN ACCOUNT",
     guestBody: "Sign in and every word you miss goes into your Wordbook, ready to practise. Guests can still play everything else.",
-    wordbookBody: "Your missed and best words, with how often you got each one right.",
     latestMissed: "Latest missed words",
     missedTimes: "MISSED {n}",
     counts: "MISSED {missed} · BEST {best}",
     openWordbook: "OPEN WORDBOOK",
     practiseTitle: "PRACTISE MISSED",
-    practiseBody: "A practice duel made only of words you missed. No best score, just the words.",
     nothingKept: "Nothing kept yet",
     missed: "{n} missed words",
     needs: "{n} missed, needs {min}",
@@ -228,14 +224,10 @@ export const strings = {
   versus: {
     panelTitle: "VERSUS",
     createTitle: "CREATE A ROOM",
-    createBody: "Pick a minigame. You get a code to send your friend.",
     /** Under the minigame switch when the pack has no gap sentences at the saved difficulty. */
     noGaps: "No gap sentences at {difficulty} in this language yet.",
     createButton: "CREATE ROOM",
     joinTitle: "JOIN A ROOM",
-    joinBody: "Type the 4-letter code your friend sent you.",
-    /** The join box's label on a phone, where the body text is left out. */
-    joinTitleShort: "JOIN WITH A CODE",
     codeLabel: "Room code",
     codePlaceholder: "BKTR",
     joinButton: "JOIN",
@@ -308,7 +300,6 @@ export const strings = {
     order: "ORDER",
     newest: "NEWEST",
     mostMissed: "MOST MISSED",
-    missedIntro: "Words you got wrong or ran out of time on.",
     /** Downloads the MISSED tab as an Anki deck (.apkg). */
     ankiExport: "EXPORT TO ANKI",
     /** The export button while the deck is being made. */
@@ -345,7 +336,6 @@ export const strings = {
     guestTitle: "KEEP A WORDBOOK",
     guestBody:
       "Sign in and every word you answer goes in your wordbook: the ones you keep missing, and the ones you know best. You can still play as a guest.",
-    backToMenu: "BACK TO MENU",
     emptyTitle: "NO WORDS YET",
     emptyBody: "Play a duel and the words you answer show up here: the ones to practise, and the ones you know best.",
     play: "PLAY",

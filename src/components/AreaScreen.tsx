@@ -1,15 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AreaBar, type Area } from "./AreaBar";
+import { AreaBar, type BarScreen } from "./AreaBar";
 import { MenuScreen, type AreaProps } from "./MenuScreen";
+import n from "./nav.module.css";
 
-/** An area screen that plays no solo duel (Versus, Study): the area's top bar over its contents. */
-export function AreaScreen({ area, children }: { area: Area; children: (props: AreaProps) => ReactNode }) {
+/**
+ * A screen under the shared top bar that plays no solo duel (the Versus and
+ * Study areas, the Wordbook): the top bar over its contents. The Wordbook's
+ * frame is narrower on a desktop.
+ */
+export function AreaScreen({ screen, children }: { screen: BarScreen; children: (props: AreaProps) => ReactNode }) {
   return (
     <MenuScreen
+      frameClassName={screen === "wordbook" ? n.wordbookFrame : undefined}
       bar={({ pack, account, openSignIn }) => (
-        <AreaBar area={area} pack={pack} account={account} onOpenSignIn={openSignIn} />
+        <AreaBar screen={screen} pack={pack} account={account} onOpenSignIn={openSignIn} />
       )}
     >
       {children}

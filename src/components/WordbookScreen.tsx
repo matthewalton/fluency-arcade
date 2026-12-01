@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
-import { fill, strings, UI_LANG } from "@/i18n/strings";
-import { useChosenPack } from "@/lib/packChoice";
+import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
-import { useAccount } from "@/lib/useAccount";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
@@ -17,15 +15,13 @@ import {
   type WordbookDetail,
   type WordbookEntry,
 } from "@/server/wordbook";
+import { AreaScreen } from "./AreaScreen";
+import type { AreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
-import n from "./nav.module.css";
-import { PackFonts, packVars } from "./PackFonts";
 import { PracticeMissed } from "./PracticeMissed";
-import { SignInDialog } from "./SignInDialog";
 import { Button } from "./ui/Button";
-import { PortalRoot } from "./ui/PortalRoot";
 import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
@@ -38,17 +34,20 @@ type Order = (typeof ORDERS)[number];
 const s = strings.wordbook;
 const METER_SQUARES = 5;
 
-/**
- * The wordbook: an account's word history one item at a time, in MISSED and
- * BEST tabs. Each row opens to show its stats; the round log behind them is
- * only read when a row opens. A guest is asked to sign in.
- */
+/** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
 export function WordbookScreen() {
-  const pack = useChosenPack();
+  return <AreaScreen screen="wordbook">{(props) => <WordbookContents {...props} />}</AreaScreen>;
+}
+
+/**
+ * The Wordbook (boards LayoutSetWordbook*): an account's word history one
+ * item at a time, in MISSED and BEST tabs over one panel. Each row opens to
+ * show its stats; the round log behind them is only read when a row opens. A
+ * guest is asked to sign in.
+ */
+function WordbookContents({ pack, account, openSignIn }: AreaProps) {
   const packId = pack.meta.id;
-  const account = useAccount(packId);
   const userId = account.user?.id ?? null;
-  const [signInOpen, setSignInOpen] = useState(false);
 
   // Kept with the user and attempt they belong to, so a new sign-in or a
   // retry shows LOADING without resetting state inside the effect.
@@ -73,34 +72,15 @@ export function WordbookScreen() {
 
   const current = loaded?.key === key ? loaded : null;
 
-  let body;
-  if (account.pending || (userId && !current)) body = <p className={w.loading}>{s.loading}</p>;
-  else if (!userId) body = <GuestPrompt onSignIn={() => setSignInOpen(true)} />;
-  else if (current?.failed || !current?.book) body = <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />;
-  else if (current.book.seen === 0) body = <Empty />;
+  const panel = (message: ReactNode) => <div className={w.panel}>{message}</div>;
+  let body: ReactNode;
+  if (account.pending || (userId && !current)) body = panel(<p className={w.loading}>{s.loading}</p>);
+  else if (!userId) body = panel(<GuestPrompt onSignIn={openSignIn} />);
+  else if (current?.failed || !current?.book) body = panel(<LoadFailed onRetry={() => setAttempt((n) => n + 1)} />);
+  else if (current.book.seen === 0) body = panel(<Empty />);
   else body = <Book pack={pack} book={current.book} userId={userId} />;
 
-  return (
-    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
-      <PackFonts pack={pack} />
-      <main className={w.screen}>
-        <div className={w.top}>
-          <Link href="/" className={w.back} aria-label={strings.menuAria}>
-            &lt; {strings.menu}
-          </Link>
-          <h1 className={w.title}>
-            <BookIcon className={w.titleIcon} />
-            {s.title}
-          </h1>
-          <span className={w.language} lang={UI_LANG}>
-            {pack.meta.target.name}
-          </span>
-        </div>
-        <div className={w.panel}>{body}</div>
-      </main>
-      {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}
-    </PortalRoot>
-  );
+  return <main className={w.body}>{body}</main>;
 }
 
 function Message({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
@@ -120,9 +100,6 @@ function GuestPrompt({ onSignIn }: { onSignIn: () => void }) {
       <Button className={w.gold} onClick={onSignIn}>
         {strings.account.signIn}
       </Button>
-      <Link href="/" className={w.plain}>
-        {s.backToMenu}
-      </Link>
     </Message>
   );
 }
@@ -188,33 +165,16 @@ function Book({ pack, book, userId }: { pack: LanguagePack; book: Wordbook; user
 
   return (
     <Tabs tabs={TABS} value={tab} onValueChange={pick} className={w.book}>
-      <div className={w.bar}>
-        <TabList label={s.tabsLabel} className={w.tabs}>
-          {TABS.map((t) => (
-            <Tab key={t} value={t} className={w.tab}>
-              {t === "missed" ? s.missed : s.best}
-              <span className={w.tabCount}>{(t === "missed" ? book.missed : book.best).length}</span>
-            </Tab>
-          ))}
-        </TabList>
-        {tab === "missed" && book.missed.length > 1 && (
-          <div className={w.order}>
-            <span className={w.orderLabel} aria-hidden="true">
-              {s.order}
-            </span>
-            <ToggleGroup
-              label={s.order}
-              options={ORDERS}
-              value={order}
-              onValueChange={setOrder}
-              optionClassName={() => w.orderButton}
-              renderOption={(o) => (o === "newest" ? s.newest : s.mostMissed)}
-            />
-          </div>
-        )}
-      </div>
+      <TabList label={s.tabsLabel} className={w.tabs}>
+        {TABS.map((t) => (
+          <Tab key={t} value={t} className={w.tab}>
+            {t === "missed" ? s.missed : s.best}
+            <span className={w.tabCount}>{(t === "missed" ? book.missed : book.best).length}</span>
+          </Tab>
+        ))}
+      </TabList>
 
-      <TabPanel value={tab} className={w.tabPanel}>
+      <TabPanel value={tab} className={w.panel}>
         {entries.length === 0 ? (
           tab === "missed" ? (
             <Message title={s.noMissesTitle} text={s.noMissesBody} />
@@ -226,8 +186,22 @@ function Book({ pack, book, userId }: { pack: LanguagePack; book: Wordbook; user
             {tab === "missed" && <PracticeMissed pack={pack} userId={userId} />}
             {tab === "missed" ? (
               <>
-                <div className={w.introRow}>
-                  <p className={w.intro}>{s.missedIntro}</p>
+                <div className={w.tools}>
+                  {book.missed.length > 1 && (
+                    <div className={w.order}>
+                      <span className={w.orderLabel} aria-hidden="true">
+                        {s.order}
+                      </span>
+                      <ToggleGroup
+                        label={s.order}
+                        options={ORDERS}
+                        value={order}
+                        onValueChange={setOrder}
+                        optionClassName={() => w.orderButton}
+                        renderOption={(o) => (o === "newest" ? s.newest : s.mostMissed)}
+                      />
+                    </div>
+                  )}
                   <AnkiExportButton pack={pack} entries={entries} onFail={setExportFailed} />
                 </div>
                 {exportFailed && (

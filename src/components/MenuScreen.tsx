@@ -18,13 +18,17 @@ export interface AreaProps {
 }
 
 /**
- * A menu screen that plays no solo duel (the hub, Versus, Study): loads the
- * chosen pack and the session, and puts its top bar over its contents.
+ * A menu screen that plays no solo duel (the hub, the Versus and Study
+ * areas, the Wordbook): loads the chosen pack and the session, and puts its
+ * top bar over its contents.
  */
 export function MenuScreen({
+  frameClassName,
   bar,
   children,
 }: {
+  /** A narrower page frame, such as the Wordbook's. */
+  frameClassName?: string;
   bar: (props: AreaProps) => ReactNode;
   children: (props: AreaProps) => ReactNode;
 }) {
@@ -36,7 +40,7 @@ export function MenuScreen({
   return (
     <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <PackFonts pack={pack} />
-      <div className={n.screen}>
+      <div className={`${n.screen} ${frameClassName ?? ""}`}>
         {bar(props)}
         {children(props)}
       </div>
