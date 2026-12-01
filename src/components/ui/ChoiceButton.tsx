@@ -13,6 +13,7 @@ const MARK_CLASS: Record<ChoiceMark, string> = {
 /**
  * One option of a pick-one prompt (Gap Guard): a white tile in the words
  * font with its number key in the corner. `mark` colours it once judged.
+ * Silent: the answer's own duel sound plays instead of a click.
  */
 export function ChoiceButton({
   keyNumber,
@@ -22,7 +23,7 @@ export function ChoiceButton({
   ...props
 }: Omit<ButtonProps, "variant"> & { keyNumber: number; mark?: ChoiceMark }) {
   return (
-    <Button className={`${u.choice} ${mark ? MARK_CLASS[mark] : ""} ${className ?? ""}`} {...props}>
+    <Button silent className={`${u.choice} ${mark ? MARK_CLASS[mark] : ""} ${className ?? ""}`} {...props}>
       <span className={u.choiceKey} aria-hidden="true">
         {keyNumber}
       </span>

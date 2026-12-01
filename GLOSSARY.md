@@ -51,11 +51,15 @@ _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
 **Sound effects**:
-The duel's short chiptune sounds (the countdown beeps, a right answer, a heart breaking, the last ticks of the fuse, a stage clear, a comeback, winning or losing, and in versus the rival joining and the rival striking first), synthesised in code when they play. On by default, switched by the sound button and remembered in this browser. No music.
+The duel's short chiptune sounds (the countdown beeps, a right answer, a heart breaking, the last ticks of the fuse, a stage clear, a comeback, winning or losing, and in versus the rival joining and the rival striking first), synthesised in code when they play. On by default, switched by the sound button and remembered in this browser. No music. The shared controls' quieter UI sounds are a separate term.
 _Avoid_: SFX, audio, music
 
+**UI sounds**:
+The click, toggle, open and close sounds of the shared controls: a button press or menu pick clicks, switching a toggle group or tab toggles, and a dialog opening or closing plays open or close. Shorter and quieter than every sound effect; switched by the sound button.
+_Avoid_: SFX, button sounds
+
 **Sound button**:
-The speaker button that turns sound effects on or off: first in the top bar's corner, and at the end of the duel's and the versus room's bar beside MENU.
+The speaker button that turns sound effects and UI sounds on or off: first in the top bar's corner, and at the end of the duel's and the versus room's bar beside MENU.
 _Avoid_: Mute button, volume
 
 **Best score**:

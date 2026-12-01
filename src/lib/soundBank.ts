@@ -1,11 +1,11 @@
 /**
- * The duel's sound effects as data (ADR 0016): each sound is a few chiptune
- * voices, synthesised in code when it plays (`src/lib/sound.ts`), so nothing
- * is downloaded or licensed. Pure, so `node --test` can check every sound
- * without listening.
+ * The duel's sound effects and the shared controls' UI sounds as data
+ * (ADR 0016): each sound is a few chiptune voices, synthesised in code when it
+ * plays (`src/lib/sound.ts`), so nothing is downloaded or licensed. Pure, so
+ * `node --test` can check every sound without listening.
  */
 
-export const SOUND_NAMES = [
+export const DUEL_SOUND_NAMES = [
   "count",
   "go",
   "right",
@@ -20,7 +20,15 @@ export const SOUND_NAMES = [
   "rivalJoined",
 ] as const satisfies readonly string[];
 
+/** The UI sounds: a press, a toggle group or tab switch, a dialog opening and closing. */
+export const UI_SOUND_NAMES = ["click", "toggle", "open", "close"] as const satisfies readonly string[];
+
+export const SOUND_NAMES = [...DUEL_SOUND_NAMES, ...UI_SOUND_NAMES] as const;
+
 export type SoundName = (typeof SOUND_NAMES)[number];
+export type UiSoundName = (typeof UI_SOUND_NAMES)[number];
+
+export const isUiSound = (name: SoundName): name is UiSoundName => UI_SOUND_NAMES.some((n) => n === name);
 
 /** One note: when it starts and how long it lasts (ms, from the sound's start), and its gain before the master. */
 interface Timing {
@@ -69,6 +77,7 @@ const B5 = 987.77;
 const C6 = 1046.5;
 const E6 = 1318.51;
 const G6 = 1567.98;
+const C7 = 2093;
 
 const heartBreak: Voice[] = [
   { wave: "noise", start: 0, length: 60, level: 0.5 },
@@ -119,6 +128,19 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
   ],
   /** Versus: the rival joins your room, a two-note doorbell. */
   rivalJoined: [triangle(B5, 0, 120, 0.5), triangle(E6, 120, 240, 0.5)],
+  /*
+   * UI sounds: shorter than the shortest duel sound (tick, 30 ms) and at most
+   * half as loud as the quietest duel voice (0.4), so one under a duel sound
+   * never masks it.
+   */
+  /** A Button press or a menu pick: one soft, high blip. */
+  click: [triangle(C7, 0, 20, 0.15)],
+  /** A toggle group option or a tab chosen: a short square tick. */
+  toggle: [square(C6, 0, 24, 0.08)],
+  /** A dialog opening: two quick notes, up. */
+  open: [triangle(G5, 0, 13, 0.18), triangle(C6, 13, 15, 0.18)],
+  /** A dialog closing: the same two notes, down. */
+  close: [triangle(C6, 0, 13, 0.18), triangle(G5, 13, 15, 0.18)],
 };
 
 /** How long a sound lasts, in ms: the end of its last voice. */

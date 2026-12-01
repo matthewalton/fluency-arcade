@@ -64,6 +64,8 @@ function WordStrikeControls({ round, phase, onSubmit, onStart, locked = false }:
         variant="primary"
         className={styles.goldButton}
         onClick={phase === "gameOver" ? onStart : submitNow}
+        // GO is an answer control: the answer's duel sound plays, not a click.
+        silent={phase !== "gameOver"}
         disabled={phase !== "gameOver" && (phase !== "playing" || locked)}
       >
         {phase === "gameOver" ? strings.start : strings.go}

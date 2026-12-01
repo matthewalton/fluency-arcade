@@ -2,6 +2,7 @@
 
 import { DropdownMenu as Radix } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
+import { playPressSound } from "@/lib/sound";
 import { usePortalContainer } from "./PortalRoot";
 import u from "./ui.module.css";
 
@@ -38,7 +39,16 @@ export function Menu({
   const container = usePortalContainer();
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange} modal={false}>
-      <Radix.Trigger asChild>{trigger}</Radix.Trigger>
+      <Radix.Trigger
+        asChild
+        // Radix opens on these keys and cancels the button's click, so the
+        // trigger Button can't click for them; a pointer press clicks through it.
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") playPressSound("click");
+        }}
+      >
+        {trigger}
+      </Radix.Trigger>
       <Radix.Portal container={container}>
         <Radix.Content
           aria-label={label}
@@ -55,9 +65,17 @@ export function Menu({
   );
 }
 
+/** Picking an item plays the click UI sound; a disabled item can't be picked. */
+function clickOnSelect(onSelect: ((e: Event) => void) | undefined) {
+  return (e: Event) => {
+    onSelect?.(e);
+    playPressSound("click");
+  };
+}
+
 /** One thing to pick. With asChild, it styles a Link or Button as the item. */
-export function MenuItem({ className, ...props }: ComponentProps<typeof Radix.Item>) {
-  return <Radix.Item className={`${u.menuItem} ${className ?? ""}`} {...props} />;
+export function MenuItem({ className, onSelect, ...props }: ComponentProps<typeof Radix.Item>) {
+  return <Radix.Item className={`${u.menuItem} ${className ?? ""}`} onSelect={clickOnSelect(onSelect)} {...props} />;
 }
 
 /** Items that belong together, named by a MenuLabel's id (aria-labelledby). */
@@ -75,11 +93,15 @@ export function MenuRadioGroup(props: ComponentProps<typeof Radix.RadioGroup>) {
   return <Radix.RadioGroup {...props} />;
 }
 
-export function MenuRadioItem({ className, ...props }: ComponentProps<typeof Radix.RadioItem>) {
-  return <Radix.RadioItem className={`${u.menuItem} ${className ?? ""}`} {...props} />;
+export function MenuRadioItem({ className, onSelect, ...props }: ComponentProps<typeof Radix.RadioItem>) {
+  return (
+    <Radix.RadioItem className={`${u.menuItem} ${className ?? ""}`} onSelect={clickOnSelect(onSelect)} {...props} />
+  );
 }
 
 /** An item that switches a setting on or off (REMEMBER ON THIS DEVICE); data-state is checked or unchecked. */
-export function MenuCheckboxItem({ className, ...props }: ComponentProps<typeof Radix.CheckboxItem>) {
-  return <Radix.CheckboxItem className={`${u.menuItem} ${className ?? ""}`} {...props} />;
+export function MenuCheckboxItem({ className, onSelect, ...props }: ComponentProps<typeof Radix.CheckboxItem>) {
+  return (
+    <Radix.CheckboxItem className={`${u.menuItem} ${className ?? ""}`} onSelect={clickOnSelect(onSelect)} {...props} />
+  );
 }

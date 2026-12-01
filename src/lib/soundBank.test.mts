@@ -1,16 +1,27 @@
 /**
- * Unit tests for the sound bank: every sound is well formed and ends before
- * the duel moves on, so sounds never run into each other.
+ * Unit tests for the sound bank: every sound is well formed, each duel sound
+ * ends before the duel moves on, so sounds never run into each other, and the
+ * UI sounds stay shorter and quieter than every duel sound.
  *
  *   pnpm test
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { FUSE_SEGMENTS, RULES } from "../config/game.ts";
-import { SOUND_NAMES, SOUNDS, soundLength, type SoundName } from "./soundBank.ts";
+import {
+  DUEL_SOUND_NAMES,
+  SOUND_NAMES,
+  SOUNDS,
+  soundLength,
+  UI_SOUND_NAMES,
+  type SoundName,
+  type UiSoundName,
+} from "./soundBank.ts";
 
-/** The pause after each sound's event: the sound must end inside it. */
-const LIMITS: Record<SoundName, number> = {
+type DuelSoundName = Exclude<SoundName, UiSoundName>;
+
+/** The pause after each duel sound's event: the sound must end inside it. */
+const LIMITS: Record<DuelSoundName, number> = {
   count: RULES.countdownBeatMs,
   go: RULES.countdownGoMs,
   right: RULES.hitPauseMs,
@@ -24,6 +35,14 @@ const LIMITS: Record<SoundName, number> = {
   lose: 1_000,
   rivalJoined: 1_000,
 };
+
+/** The longest each UI sound may last: one note, or a two-note blip. */
+const UI_LIMITS: Record<UiSoundName, number> = { click: 40, toggle: 40, open: 80, close: 80 };
+const UI_MAX_LEVEL = 0.2;
+
+const levels = (names: readonly SoundName[]) => names.flatMap((n) => SOUNDS[n].map((v) => v.level));
+const quietestDuelVoice = Math.min(...levels(DUEL_SOUND_NAMES));
+const shortestDuelSound = Math.min(...DUEL_SOUND_NAMES.map(soundLength));
 
 describe("SOUNDS", () => {
   for (const name of SOUND_NAMES) {
@@ -41,11 +60,31 @@ describe("SOUNDS", () => {
         assert.ok(v.level > 0 && v.level <= 1);
       }
     });
+  }
 
+  for (const name of DUEL_SOUND_NAMES) {
     it(`${name} ends before the duel moves on (${soundLength(name)} < ${LIMITS[name]} ms)`, () => {
       assert.ok(soundLength(name) < LIMITS[name]);
     });
   }
+
+  for (const name of UI_SOUND_NAMES) {
+    it(`${name} lasts at most ${UI_LIMITS[name]} ms, shorter than every duel sound`, () => {
+      assert.ok(soundLength(name) <= UI_LIMITS[name]);
+      assert.ok(soundLength(name) < shortestDuelSound);
+    });
+
+    it(`${name} is at most ${UI_MAX_LEVEL} and quieter than the quietest duel voice`, () => {
+      for (const level of levels([name])) {
+        assert.ok(level <= UI_MAX_LEVEL);
+        assert.ok(level < quietestDuelVoice);
+      }
+    });
+  }
+
+  it("the quietest duel voice is 0.4, so UI sounds are at most half of it", () => {
+    assert.equal(quietestDuelVoice, 0.4);
+  });
 
   it("rivalHit is a strike, then heartBreak 50 ms later", () => {
     assert.equal(soundLength("rivalHit"), soundLength("heartBreak") + 50);

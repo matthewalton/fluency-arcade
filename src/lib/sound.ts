@@ -1,6 +1,6 @@
 "use client";
 
-import { SOUNDS, type SoundName, type Voice } from "./soundBank.ts";
+import { isUiSound, SOUNDS, type SoundName, type Voice } from "./soundBank.ts";
 import { soundOn, storeSoundOn } from "./soundSetting.ts";
 
 /*
@@ -23,6 +23,8 @@ const STOP_AFTER_S = 0.01;
 const NOISE_S = 0.25;
 /** A second play of the same sound this soon after the first is dropped (React's dev Strict Mode, two controller frames). */
 const DEDUPE_MS = 50;
+/** At most one UI sound starts in this window; the rest are dropped, so mashing or key repeat ticks instead of buzzing. */
+const UI_GAP_MS = 60;
 
 /*
  * The parts of Web Audio the synth uses. A real AudioContext fits them, and
@@ -74,7 +76,7 @@ export interface SoundContext {
 }
 
 /** What happened to a play: the development sound log prints it. */
-type PlayResult = "played" | "muted" | "hidden" | "locked" | "unsupported";
+type PlayResult = "played" | "dropped" | "muted" | "hidden" | "locked" | "unsupported";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -96,6 +98,12 @@ function fillNoise(data: Float32Array) {
 export interface SoundPlayer {
   /** Plays a sound now, unless it is off, the tab is hidden or audio isn't unlocked; such sounds are dropped, never queued. */
   play: (name: SoundName) => void;
+  /**
+   * Plays a press's UI sound (`click`, `toggle`) once the press has been
+   * handled: if the press opened or closed a dialog, only the dialog's sound
+   * plays. A second press sound in the same press replaces the first.
+   */
+  playPress: (name: "click" | "toggle") => void;
   /** Creates or resumes the audio context; call it inside a gesture. Resolves to whether audio now runs. */
   unlock: () => Promise<boolean>;
 }
@@ -117,6 +125,8 @@ export function createSoundPlayer({
   let master: SoundGain | null = null;
   let noise: SoundBuffer | null = null;
   const lastPlayed = new Map<SoundName, number>();
+  let lastUi: number | null = null;
+  let pendingPress: ReturnType<typeof setTimeout> | null = null;
 
   const noiseBuffer = (context: SoundContext) => {
     if (!noise) {
@@ -174,8 +184,18 @@ export function createSoundPlayer({
   const play = (name: SoundName) => {
     const at = now();
     const last = lastPlayed.get(name);
-    if (last != null && at - last < DEDUPE_MS) return;
+    const ui = isUiSound(name);
+    if ((last != null && at - last < DEDUPE_MS) || (ui && lastUi != null && at - lastUi < UI_GAP_MS)) {
+      if (isDev) console.debug(`[sound] ${name} (dropped)`);
+      return;
+    }
     lastPlayed.set(name, at);
+    if (ui) lastUi = at;
+    // A dialog's sound stands for the whole press that opened or closed it.
+    if ((name === "open" || name === "close") && pendingPress != null) {
+      clearTimeout(pendingPress);
+      pendingPress = null;
+    }
 
     let outcome = result();
     if (outcome === "played" && ctx) {
@@ -190,6 +210,16 @@ export function createSoundPlayer({
       }
     }
     if (isDev) console.debug(`[sound] ${name} (${outcome})`);
+  };
+
+  const playPress = (name: "click" | "toggle") => {
+    if (pendingPress != null) clearTimeout(pendingPress);
+    // A macrotask: React has committed the press (and run a dialog's mount or
+    // unmount effect) by the time it fires.
+    pendingPress = setTimeout(() => {
+      pendingPress = null;
+      play(name);
+    }, 0);
   };
 
   const unlock = async () => {
@@ -211,7 +241,7 @@ export function createSoundPlayer({
     }
   };
 
-  return { play, unlock };
+  return { play, playPress, unlock };
 }
 
 /** Safari 16.4+ lets a page say what kind of audio it plays. */
@@ -241,7 +271,8 @@ const player = createSoundPlayer({
 
 /**
  * Browsers only start audio inside a tap, click or key press, so the first
- * of these on the page unlocks it. A player opening a versus link fresh may
+ * of these on any screen unlocks it (every screen has a Button, so every
+ * screen loads this module). A player opening a versus link fresh may
  * miss their first countdown until they tap or type: there is no way round
  * that before a gesture.
  */
@@ -259,14 +290,17 @@ function disarmUnlock() {
   for (const g of GESTURES) window.removeEventListener(g, onGesture, { capture: true });
 }
 
-/** Listens for the gesture that unlocks audio, until it runs; every screen that can play sound calls this on mount. */
-export function armUnlock() {
+/** Listens for the gesture that unlocks audio, until it runs. */
+function armUnlock() {
   if (armed) return;
   armed = true;
   for (const g of GESTURES) window.addEventListener(g, onGesture, { capture: true });
 }
 
+if (typeof window !== "undefined") armUnlock();
+
 export const playSound = (name: SoundName) => player.play(name);
+export const playPressSound = (name: "click" | "toggle") => player.playPress(name);
 
 /** The sound button: turning sound on unlocks audio inside the click and beeps, so the player hears it works. */
 export function setSoundOn(on: boolean) {

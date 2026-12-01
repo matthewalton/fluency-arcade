@@ -2,12 +2,14 @@
 
 import { Tabs as Radix } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
+import { playPressSound } from "@/lib/sound";
 import u from "./ui.module.css";
 
 /**
  * Tabs with one panel showing at a time. The arrow keys move along the tabs
- * and the tab they land on is shown, wrapping at the ends. Lay out a TabList
- * and the current TabPanel anywhere inside.
+ * and the tab they land on is shown, wrapping at the ends. Switching tab
+ * plays the toggle UI sound. Lay out a TabList and the current TabPanel
+ * anywhere inside.
  */
 export function Tabs<T extends string>({
   tabs,
@@ -28,7 +30,9 @@ export function Tabs<T extends string>({
       value={value}
       onValueChange={(v) => {
         const picked = tabs.find((t) => t === v);
-        if (picked) onValueChange(picked);
+        if (!picked || picked === value) return;
+        playPressSound("toggle");
+        onValueChange(picked);
       }}
       className={className}
     >
