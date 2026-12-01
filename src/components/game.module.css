@@ -1120,3 +1120,10 @@
     opacity: 0;
   }
 }
+
+/* The streak on a daily challenge's game over. */
+.dailyStreak {
+  margin: 0;
+  font-size: calc(26px * var(--s));
+  color: var(--accent);
+}

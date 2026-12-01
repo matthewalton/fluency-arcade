@@ -80,6 +80,25 @@ export const strings = {
     study: "STUDY",
     studyLine: "Your Wordbook",
   },
+  /** The daily challenge: its hub card, its duel and its game over. */
+  daily: {
+    /** The hub card's name, the duel's name and its tag in the HUD. */
+    tag: "DAILY",
+    /** The page title of `/daily`. */
+    title: "Daily challenge",
+    guestLine: "Sign in to play",
+    streakOne: "1 day",
+    streak: "{n} days",
+    play: "PLAY",
+    done: "Done today",
+    /** `{time}` is hours and minutes, like "5h 12m". */
+    next: "New challenge in {time}",
+    hoursMinutes: "{h}h {m}m",
+    minutes: "{m}m",
+    /** Game over: the streak after this run, and what a lost run means. */
+    streakNow: "STREAK {n}",
+    notDone: "Not done: answer all {n} to count. Try again.",
+  },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
   versusArea: {
     /** The page title. */

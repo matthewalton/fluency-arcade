@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { MINIGAMES, minigamesFor } from "@/game/minigames";
 import { strings } from "@/i18n/strings";
+import type { Account } from "@/lib/useAccount";
 import type { LanguagePack } from "@/packs/types";
+import { DailyCard } from "./DailyCard";
 import { MenuScreen } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import { Brand, HEART_PATH } from "./Brand";
@@ -25,17 +27,29 @@ export function HubScreen() {
         <TopBar lead={<Brand />} pack={pack} account={account} onOpenSignIn={openSignIn} />
       )}
     >
-      {({ content }) => <Hub content={content} />}
+      {({ content, pack, account, openSignIn }) => (
+        <Hub content={content} packId={pack.meta.id} account={account} onOpenSignIn={openSignIn} />
+      )}
     </MenuScreen>
   );
 }
 
 /**
- * The hub (boards LayoutCalmHub*): three cards, each one link to its area.
+ * The hub (boards LayoutCalmHub*): the area cards, each one link to its area, and the daily challenge's card.
  * SINGLE PLAYER's line names the minigames the pack has content for, so a
  * new minigame shows up there by itself.
  */
-function Hub({ content }: { content: LanguagePack | null }) {
+function Hub({
+  content,
+  packId,
+  account,
+  onOpenSignIn,
+}: {
+  content: LanguagePack | null;
+  packId: string;
+  account: Account;
+  onOpenSignIn: () => void;
+}) {
   const router = useRouter();
 
   // V opens the Versus area, unless typing or a dialog or a menu is open.
@@ -86,6 +100,7 @@ function Hub({ content }: { content: LanguagePack | null }) {
         line={s.studyLine}
         icon={<BookIcon className={n.cardIcon} />}
       />
+      <DailyCard packId={packId} account={account} onOpenSignIn={onOpenSignIn} />
     </nav>
   );
 }
