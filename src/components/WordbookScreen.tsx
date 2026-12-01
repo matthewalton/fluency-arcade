@@ -24,7 +24,8 @@ import {
   detailCache,
   detailKeyOf,
   listCache,
-  listKeyOf as cachedListKeyOf,
+  listCacheKeyOf,
+  cancelWordbookPrefetches,
   pageCache,
   pageKeyOf,
   scopeOf,
@@ -209,7 +210,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const fetchList = (tab: WordbookTab, order: WordbookOrder) => () =>
     whenSent().then(() => loadWordbookList(packId, tab, order));
   const pageKey = pageKeyOf(scope, query);
-  const listCacheKey = cachedListKeyOf(scope, query.tab, query.order);
+  const listCacheKey = listCacheKeyOf(scope, query.tab, query.order);
   // A page or list seen before shows at once, with no load.
   const cachedBook = pageCache.peek(pageKey);
   const cachedList = listCache.peek(listCacheKey);
@@ -231,7 +232,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     return () => {
       live = false;
     };
-    // `fetchPage` only closes over `packId` and `query`, both named here.
+    // The page is named by `pageKey` (account, pack and query), which `fetchPage` closes over; a new `fetchPage` each render must not refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageKey, attempt]);
 
@@ -252,21 +253,24 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     return () => {
       live = false;
     };
+    // The list is named by `listCacheKey` (account, pack, tab and order), which `fetchList` and `query` close over; a new `fetchList` each render must not refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listCacheKey, attempt, filtering]);
 
   const key = loadKey(query, attempt);
   const listKey = listKeyOf(query.tab, query.order, attempt);
-  const shownNow = cachedBook ? { key, query, book: cachedBook } : shown;
-  const everythingNow = cachedList ? { key: listKey, entries: cachedList } : everything;
+  // A cached page or list goes on screen at once, in this render: `shown` and
+  // `everything` always hold the last one on screen, cached or fetched.
+  if (cachedBook && (shown?.key !== key || shown.book !== cachedBook)) setShown({ key, query, book: cachedBook });
+  if (cachedList && (everything?.key !== listKey || everything.entries !== cachedList)) setEverything({ key: listKey, entries: cachedList });
   // The whole list for these filters, once it has arrived; null while it loads or when not filtering.
   const factsOf = useMemo(() => itemFacts(pack), [pack]);
   const filtered =
-    filtering && everythingNow?.key === listKey ? filterEntries(everythingNow.entries, filters, factsOf) : null;
+    filtering && everything?.key === listKey ? filterEntries(everything.entries, filters, factsOf) : null;
   const matchPage = filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
   const everythingFailed = filtering && everythingFailedKey === listKey;
   const failed = failedKey === key;
-  const busy = !failed && shownNow?.key !== key;
+  const busy = !failed && shown?.key !== key;
   const retry = () => setAttempt((n) => n + 1);
 
   // Fill the cache in the background (never ahead of a click): a page, and the
@@ -274,23 +278,24 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const prefetchView = (tab: WordbookTab, order: WordbookOrder, withList: boolean) => {
     const q = { tab, order, page: 1 };
     pageCache.prefetch(pageKeyOf(scope, q), fetchPage(q));
-    if (withList) listCache.prefetch(cachedListKeyOf(scope, tab, order), fetchList(tab, order));
+    if (withList) listCache.prefetch(listCacheKeyOf(scope, tab, order), fetchList(tab, order));
   };
   const prefetchTab = (tab: WordbookTab) => {
     const memory = readMemory(packId, tab, tiers);
     prefetchView(tab, memory.order, isFiltering(memory.filters));
   };
   const prefetchOrders = () => {
-    for (const o of ORDERS) if (o !== query.order) prefetchView(query.tab, o, filtering);
+    // Pages only: a whole list is a heavy read that a click could end up waiting behind.
+    for (const o of ORDERS) if (o !== query.order) prefetchView(query.tab, o, false);
   };
   const prefetchPageAt = (page: number) => {
-    if (matchPage || !shownNow || page < 1 || page > shownNow.book.pageCount) return;
+    if (matchPage || !shown || page < 1 || page > shown.book.pageCount) return;
     const q = { ...query, page };
     pageCache.prefetch(pageKeyOf(scope, q), fetchPage(q));
   };
 
   // Once a page is on screen and things are quiet, the pages either side of it.
-  const settled = !busy && shownNow ? shownNow : null;
+  const settled = !busy && shown ? shown : null;
   useEffect(() => {
     if (!settled || filtering) return;
     const { page, pageCount } = settled.book;
@@ -299,8 +304,12 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
       const q = { ...settled.query, page: at };
       pageCache.prefetch(pageKeyOf(scope, q), fetchPage(q));
     }
+    // Runs once per page that settles (`settled.book`); `scope` and the query it reads only change together with it, and `fetchPage` is rebuilt every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled?.book, filtering]);
+
+  // Leaving the Wordbook drops prefetches still waiting; what is cached stays.
+  useEffect(() => cancelWordbookPrefetches, []);
 
   const ask = (next: WordbookQuery) => {
     if (next.page === 1) setFilterPage(1);
@@ -340,13 +349,13 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   };
 
   const turn = (page: number) => {
-    if (busy || !shownNow || page < 1) return;
+    if (busy || !shown || page < 1) return;
     if (matchPage) {
       if (page > matchPage.pageCount) return;
       setFilterPage(page);
       setOpenId(null);
     } else {
-      if (page > shownNow.book.pageCount) return;
+      if (page > shown.book.pageCount) return;
       ask({ ...query, page });
     }
     const list = listRef.current;
@@ -367,7 +376,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     );
   };
 
-  if (!shownNow) {
+  if (!shown) {
     if (!failed) return <Loading />;
     return (
       <div className={w.panel}>
@@ -375,9 +384,9 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
       </div>
     );
   }
-  const { book } = shownNow;
+  const { book } = shown;
   // The tab and order the rows on screen were loaded for.
-  const view = shownNow.query;
+  const view = shown.query;
   if (book.seen === 0)
     return (
       <div className={w.panel}>

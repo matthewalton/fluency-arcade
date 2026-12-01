@@ -4,7 +4,7 @@
  * survives a deploy. Pure (no React), so `node --test` can run it.
  */
 
-/** How many entries one cache keeps before it drops the oldest. */
+/** How many entries one cache keeps before it drops the least recently used. */
 const MAX_ENTRIES = 200;
 
 /**
@@ -15,7 +15,7 @@ const MAX_ENTRIES = 200;
 export type PrefetchLane = {
   /** Foreground loads in flight, across every cache on this lane. */
   busy: number;
-  tasks: (() => Promise<unknown>)[];
+  tasks: { owner: object; run: () => Promise<unknown> }[];
   running: boolean;
   idleMs: number;
 };
@@ -23,21 +23,20 @@ export type PrefetchLane = {
 export const createLane = (idleMs: number): PrefetchLane => ({ busy: 0, tasks: [], running: false, idleMs });
 
 function pump(lane: PrefetchLane) {
-  const task = lane.tasks.shift();
-  if (!task || lane.running) {
-    if (task) lane.tasks.unshift(task);
-    return;
-  }
+  if (lane.running || lane.tasks.length === 0) return;
   lane.running = true;
   setTimeout(() => {
     lane.running = false;
     if (lane.busy > 0) {
-      lane.tasks.unshift(task);
       pump(lane);
       return;
     }
+    // Taken only now, so a task cancelled while waiting never runs.
+    const task = lane.tasks.shift();
+    if (!task) return;
     lane.running = true;
-    task()
+    task
+      .run()
       .catch(() => {
         // A failed prefetch is dropped; the click that needs it asks again.
       })
@@ -58,13 +57,18 @@ export type Cache<V> = {
   load: (key: string, fetch: () => Promise<V | null>) => Promise<V | null>;
   /** Fills the key in the background, if it isn't cached or loading. */
   prefetch: (key: string, fetch: () => Promise<V | null>) => void;
-  /** Drops every value and forgets every load in flight, so a late result isn't kept. */
+  /** Drops the prefetches still waiting to start (one already running finishes). */
+  cancelPrefetches: () => void;
+  /** Drops every value, every queued prefetch and every load in flight, so a late result isn't kept. */
   clear: () => void;
 };
 
 export function createCache<V>(lane: PrefetchLane): Cache<V> {
   let values = new Map<string, V>();
   let loading = new Map<string, Promise<V | null>>();
+  // Keys with a prefetch waiting in the lane, so hovering again queues nothing new.
+  const queued = new Set<string>();
+  const owner = {};
 
   const start = (key: string, fetch: () => Promise<V | null>) => {
     const pending: Promise<V | null> = fetch().then(
@@ -87,11 +91,29 @@ export function createCache<V>(lane: PrefetchLane): Cache<V> {
     return pending;
   };
 
+  // A hit becomes the newest entry, so what the player keeps returning to is dropped last.
+  const touch = (key: string, value: V) => {
+    values.delete(key);
+    values.set(key, value);
+  };
+
+  const cancelPrefetches = () => {
+    lane.tasks = lane.tasks.filter((t) => t.owner !== owner);
+    queued.clear();
+  };
+
   return {
-    peek: (key) => values.get(key),
+    peek(key) {
+      const hit = values.get(key);
+      if (hit !== undefined) touch(key, hit);
+      return hit;
+    },
     load(key, fetch) {
       const hit = values.get(key);
-      if (hit !== undefined) return Promise.resolve(hit);
+      if (hit !== undefined) {
+        touch(key, hit);
+        return Promise.resolve(hit);
+      }
       const joined = loading.get(key);
       if (joined) return joined;
       lane.busy += 1;
@@ -103,11 +125,20 @@ export function createCache<V>(lane: PrefetchLane): Cache<V> {
       return pending;
     },
     prefetch(key, fetch) {
-      if (values.has(key) || loading.has(key)) return;
-      lane.tasks.push(() => (values.has(key) || loading.has(key) ? Promise.resolve(null) : start(key, fetch)));
+      if (values.has(key) || loading.has(key) || queued.has(key)) return;
+      queued.add(key);
+      lane.tasks.push({
+        owner,
+        run: () => {
+          queued.delete(key);
+          return values.has(key) || loading.has(key) ? Promise.resolve(null) : start(key, fetch);
+        },
+      });
       pump(lane);
     },
+    cancelPrefetches,
     clear() {
+      cancelPrefetches();
       values = new Map();
       loading = new Map();
     },

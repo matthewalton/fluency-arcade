@@ -100,3 +100,37 @@ describe("prefetch", () => {
     assert.equal(cache.peek("b"), 2);
   });
 });
+
+describe("cache limits and cancelling", () => {
+  it("queues a key once, and cancelPrefetches drops what is waiting", async () => {
+    const cache = createCache<number>(createLane(20));
+    let calls = 0;
+    const fetch = async () => ++calls;
+    cache.prefetch("a", fetch);
+    cache.prefetch("a", fetch);
+    cache.prefetch("b", fetch);
+    cache.cancelPrefetches();
+    await wait(60);
+    assert.equal(calls, 0);
+    cache.prefetch("a", fetch);
+    await wait(60);
+    assert.equal(calls, 1);
+  });
+
+  it("clear drops queued prefetches", async () => {
+    const cache = createCache<number>(createLane(20));
+    cache.prefetch("a", async () => 1);
+    cache.clear();
+    await wait(60);
+    assert.equal(cache.peek("a"), undefined);
+  });
+
+  it("drops the least recently used entry past the limit", async () => {
+    const cache = createCache<number>(createLane(1));
+    for (let i = 0; i < 200; i++) await cache.load(`k${i}`, async () => i);
+    cache.peek("k0");
+    await cache.load("new", async () => -1);
+    assert.equal(cache.peek("k0"), 0);
+    assert.equal(cache.peek("k1"), undefined);
+  });
+});

@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { clearWordbookCache, detailCache, listKeyOf, missedCache, missedKeyOf, pageCache, pageKeyOf, scopeOf } from "./wordbookCache.ts";
+import { clearWordbookCache, detailCache, listCacheKeyOf, missedCache, missedKeyOf, pageCache, pageKeyOf, scopeOf } from "./wordbookCache.ts";
 
 const page = { seen: 1, missedCount: 1, bestCount: 0, page: 1, pageCount: 1, entries: [] };
 
@@ -20,7 +20,7 @@ describe("cache keys", () => {
       pageKeyOf(a, { ...q, tab: "best" }),
       pageKeyOf(a, { ...q, order: "most" }),
       pageKeyOf(a, { ...q, page: 2 }),
-      listKeyOf(a, "missed", "newest"),
+      listCacheKeyOf(a, "missed", "newest"),
       missedKeyOf(a, "gap"),
     ];
     assert.equal(new Set(keys).size, keys.length);

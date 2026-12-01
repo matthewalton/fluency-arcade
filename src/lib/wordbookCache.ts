@@ -15,11 +15,13 @@ export const detailCache = createCache<WordbookDetail>(lane);
 /** The account's missed item ids per prompt kind, for the practice counts. */
 export const missedCache = createCache<string[]>(lane);
 
+const caches = [pageCache, listCache, detailCache, missedCache];
+
 /** What an entry belongs to: one account's one language pack. */
 export const scopeOf = (userId: string, packId: string) => `${userId}\u0000${packId}`;
 
 export const pageKeyOf = (scope: string, q: WordbookQuery) => `${scope}\u0000${q.tab}\u0000${q.order}\u0000${q.page}`;
-export const listKeyOf = (scope: string, tab: string, order: string) => `${scope}\u0000${tab}\u0000${order}`;
+export const listCacheKeyOf = (scope: string, tab: string, order: string) => `${scope}\u0000${tab}\u0000${order}`;
 export const detailKeyOf = (scope: string, itemId: string) => `${scope}\u0000${itemId}`;
 export const missedKeyOf = (scope: string, kind: PromptKind) => `${scope}\u0000${kind}`;
 
@@ -29,5 +31,10 @@ export const missedKeyOf = (scope: string, kind: PromptKind) => `${scope}\u0000$
  * language pack needs no call: its keys differ.
  */
 export function clearWordbookCache() {
-  for (const c of [pageCache, listCache, detailCache, missedCache]) c.clear();
+  for (const c of caches) c.clear();
+}
+
+/** Drop prefetches still waiting, when the Wordbook is left; what is cached stays. */
+export function cancelWordbookPrefetches() {
+  for (const c of caches) c.cancelPrefetches();
 }
