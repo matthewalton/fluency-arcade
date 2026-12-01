@@ -340,7 +340,7 @@ export const strings = {
     homeTitle: "{game} · Vocabulary duels in {languages}",
     homeDescription:
       "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
-    playDescription: "Two minigames against the CPU rival, {wordStrike}: type the translation, and {gapGuard}: pick the missing piece. Three difficulties.",
+    playDescription: "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
     versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
     /** The share card's line under the name. */

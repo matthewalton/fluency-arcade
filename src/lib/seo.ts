@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { VERSUS } from "../config/game.ts";
+import { DIFFICULTIES, VERSUS } from "../config/game.ts";
 import { fill, strings } from "../i18n/strings.ts";
 
 const s = strings.seo;
@@ -31,6 +31,7 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
       "/play": fill(s.playDescription, {
         wordStrike: strings.modes["word-strike"],
         gapGuard: strings.modes["gap-guard"],
+        difficulties: DIFFICULTIES.length,
       }),
       "/versus": fill(s.versusDescription, { n: VERSUS.codeLength }),
       "/study": s.studyDescription,
