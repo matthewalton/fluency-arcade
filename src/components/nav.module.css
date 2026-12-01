@@ -505,7 +505,7 @@
 }
 
 .cardName {
-  font-size: min(calc(26px * var(--s)), 10cqw);
+  font-size: min(calc(26px * var(--s)), 9cqw);
   font-weight: 700;
   letter-spacing: calc(4px * var(--s));
   white-space: nowrap;
@@ -619,20 +619,26 @@
     gap: 22px;
   }
 
+  /* On a phone narrower than the board's 390px the icon, name and line
+     shrink to fit the row: what is left beside the icon, the two 20px gaps
+     and the 15px chevron, over each text's width per px of font size. */
   .card {
+    --icon-w: clamp(32px, 16cqw, 48px);
     padding: 20px;
   }
 
   .cardIcon {
-    width: 48px;
+    width: var(--icon-w);
   }
 
   .cardName {
-    font-size: 21px;
+    font-size: min(21px, calc((100cqw - var(--icon-w) - 55px - 39px) / 7.3));
+    letter-spacing: 3px;
   }
 
   .cardLine {
-    font-size: 15px;
+    font-size: min(15px, calc((100cqw - var(--icon-w) - 55px) / 10.6));
+    white-space: nowrap;
   }
 }
 
