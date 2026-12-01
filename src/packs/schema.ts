@@ -139,6 +139,11 @@ export const packMetaSchema = z.strictObject({
   target: languageInfoSchema,
   /** The language the learner already knows. */
   base: languageInfoSchema,
+  /**
+   * The language step's sample word, kept here so the step needn't fetch the
+   * pack's words. `pnpm check:packs` checks it is the first askable word.
+   */
+  sample: z.strictObject({ target: text, base: text }),
   fonts: z.strictObject({
     /**
      * Every target- and base-language word: prompts, answers, choices and

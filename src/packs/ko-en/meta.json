@@ -13,6 +13,7 @@
     "code": "en",
     "dir": "ltr"
   },
+  "sample": { "target": "물", "base": "water" },
   "fonts": {
     "words": {
       "family": "Jua",
