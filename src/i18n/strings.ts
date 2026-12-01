@@ -154,7 +154,8 @@ export const strings = {
     off: "Sound off",
   },
   languagePicker: {
-    buttonAria: "Language: {language}. Choose another language",
+    /** Starts with the button's visible text, the endonym (WCAG 2.5.3). */
+    buttonAria: "{native} ({language}): choose another language",
     menuLabel: "Language",
   },
   account: {
@@ -336,6 +337,25 @@ export const strings = {
     nextPage: "Next page",
     pageNumber: "{page} / {count}",
     pageAria: "Page {page} of {count}",
+  },
+  /**
+   * What search engines and link previews show: page titles, meta
+   * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
+   * every pack's target language from the registry. Never shown on a screen.
+   */
+  seo: {
+    homeTitle: "{game} · Vocabulary duels in {languages}",
+    homeDescription:
+      "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
+    playDescription: "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
+    versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
+    studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
+    /** The share card's line under the name. */
+    tagline: "Vocabulary duels in {languages}",
+    cardAlt: "{game}: vocabulary duels in {languages}",
+    /** Between the language names, and before the last one. */
+    listComma: ", ",
+    listAnd: " and ",
   },
 } as const;
 

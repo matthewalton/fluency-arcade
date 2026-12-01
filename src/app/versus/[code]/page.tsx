@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { VersusScreen } from "@/components/VersusScreen";
-import { GAME_NAME } from "@/config/game";
 import { cleanCode } from "@/game/versus";
 import { strings } from "@/i18n/strings";
 
 export const metadata: Metadata = {
-  title: `${strings.versus.panelTitle} · ${GAME_NAME}`,
+  title: strings.versusArea.title,
+  // Rooms expire: kept out of search, but crawlable so the noindex is read.
+  robots: { index: false },
 };
 
 /** A versus room: the link a friend opens joins it directly. The room loads in the browser. */

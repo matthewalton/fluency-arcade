@@ -95,6 +95,9 @@ const languageInfoSchema = z.strictObject({
   wordBreak: z.enum(["normal", "keep-all", "break-all"]).optional(),
 });
 
+/** A CSS percentage, e.g. "118.21%". */
+const percent = z.string().regex(/^\d+(\.\d+)?%$/);
+
 const fontSpecSchema = z.strictObject({
   /** CSS font-family name, e.g. "Jua". */
   family: text,
@@ -102,6 +105,21 @@ const fontSpecSchema = z.strictObject({
   google: text.optional(),
   /** Generic fallback, e.g. "sans-serif". */
   fallback: text,
+  /**
+   * A local font resized to this font's metrics (CSS `@font-face`
+   * descriptors), shown while a Google font loads so text doesn't move when
+   * it arrives. Values as `next/font` computes them from both fonts' metrics.
+   */
+  fallbackFace: z
+    .strictObject({
+      /** The local font to resize, e.g. "Arial". */
+      local: text,
+      sizeAdjust: percent,
+      ascentOverride: percent,
+      descentOverride: percent,
+      lineGapOverride: percent,
+    })
+    .optional(),
 });
 
 const creditSchema = z.strictObject({

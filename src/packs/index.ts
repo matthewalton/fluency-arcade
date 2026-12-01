@@ -133,6 +133,19 @@ export function packFontsHref(pack: LanguagePack): string | null {
   return `https://fonts.googleapis.com/css2?${query}&display=swap`;
 }
 
-export function fontStack(spec: { family: string; fallback: string }): string {
-  return `"${spec.family}", ${spec.fallback}`;
+type FontSpec = PackMeta["fonts"]["words"];
+
+const fallbackFamily = (spec: FontSpec) => `${spec.family} Fallback`;
+
+/** The font's CSS stack: the font, its resized local fallback if it has one, then the generic fallback. */
+export function fontStack(spec: FontSpec): string {
+  const face = spec.fallbackFace ? `"${fallbackFamily(spec)}", ` : "";
+  return `"${spec.family}", ${face}${spec.fallback}`;
+}
+
+/** The `@font-face` rule for the font's resized local fallback, or null if it has none. */
+export function fallbackFaceCss(spec: FontSpec): string | null {
+  const face = spec.fallbackFace;
+  if (!face) return null;
+  return `@font-face{font-family:"${fallbackFamily(spec)}";src:local("${face.local}");size-adjust:${face.sizeAdjust};ascent-override:${face.ascentOverride};descent-override:${face.descentOverride};line-gap-override:${face.lineGapOverride}}`;
 }

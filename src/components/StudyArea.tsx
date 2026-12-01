@@ -62,7 +62,8 @@ function StudyArea({ pack, account, openSignIn }: AreaProps) {
         </Panel>
       )}
 
-      <div className={`${ar.studyPanels} ${guest ? ar.locked : ""}`}>
+      {/* Unseen until the session is known, so neither a guest's banner nor its absence moves them. */}
+      <div className={`${ar.studyPanels} ${guest ? ar.locked : ""} ${account.pending ? ar.studyPending : ""}`}>
         <section className={ar.dark} aria-labelledby="study-wordbook">
           <div className={ar.darkHead}>
             <BookIcon className={ar.darkIcon} />
