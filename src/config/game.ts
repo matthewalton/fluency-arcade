@@ -108,7 +108,14 @@ export const MAX_TIER = { easy: 1, normal: 2, hard: 3 } as const;
 export const MATCH = {
   /** Pairs on a full board: 12 tiles. */
   pairsPerBoard: 6,
+  /** A board's one fuse is this share of a round's fuse for each pair on it. */
+  fuseShare: 0.5,
 } as const;
+
+/** The fuse for a whole Matching pairs board, from the stage's round fuse (it shortens by stage like any fuse). */
+export function boardFuseMs(roundFuseMs: number, pairs: number): number {
+  return Math.round(roundFuseMs * pairs * MATCH.fuseShare);
+}
 
 /** Missed items an account needs before it can start a practice duel. */
 export const PRACTICE_MIN_MISSED = 5;

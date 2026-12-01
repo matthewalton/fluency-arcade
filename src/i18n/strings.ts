@@ -37,7 +37,6 @@ export const strings = {
   score: "Score",
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
-  hintMatchPairs: "Match the pairs",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   correct: "CORRECT",
@@ -52,6 +51,8 @@ export const strings = {
   toReview: "TO REVIEW",
   youAnswered: "You answered",
   tooSlowShort: "TOO SLOW",
+  /** Matching pairs: the band when a board's fuse runs out. */
+  timeUp: "TIME UP",
   pointsLabel: "+{points}",
   heartsAria: "{who}: {n} of {max} hearts",
   stageProgressAria: "Stage {stage}: {n} of {max} right answers to the next stage",
@@ -149,10 +150,10 @@ export const strings = {
       description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",
       steps: [
         "Tap a word, or a meaning",
-        "Tap the tile it pairs with before time runs out",
-        "A right pair fills the stage bar. Wrong or too slow breaks a heart",
+        "Tap the tile it pairs with",
+        "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
       ],
-      rules: ["Each pair has its own fuse. Switch the direction to practise both ways."],
+      rules: ["One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways."],
     },
   } as Record<string, { description: string; steps: [string, string, string]; rules: string[] }>,
   sharedRules: [

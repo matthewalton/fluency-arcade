@@ -40,7 +40,7 @@ export function boardRound(pack: LanguagePack, opts: MinigameOptions, board: Mat
   return {
     ...pairFields(lead),
     promptKind: opts.direction === "toTarget" ? "matchToTarget" : "matchToBase",
-    hint: strings.hintMatchPairs,
+    hint: strings.matchBoardLabel,
     answerLang: { code: answer.code, dir: answer.dir },
     board,
   };
@@ -77,9 +77,9 @@ const tilesOf = (pairs: MatchPair[]): MatchBoard["tiles"] =>
   ]);
 
 /** A fresh board: the pairs, their tiles mixed in one grid, nothing locked. */
-function dealBoard(pack: LanguagePack, opts: MinigameOptions, next: () => WordItem, poolSize: number): MatchBoard {
+function dealBoard(pack: LanguagePack, opts: MinigameOptions, next: () => WordItem, poolSize: number, id: string): MatchBoard {
   const pairs = dealPairs(pack, opts, next, poolSize);
-  return { pairs, tiles: shuffle(tilesOf(pairs)), locked: [] };
+  return { id, pairs, tiles: shuffle(tilesOf(pairs)), locked: [] };
 }
 
 /** The words a board of this difficulty draws from. */
@@ -90,25 +90,29 @@ export const matchPool = (pack: LanguagePack, opts: MinigameOptions): WordItem[]
 export function sampleBoard(pack: LanguagePack, opts: MinigameOptions, words: WordItem[]): MatchBoard {
   let i = 0;
   const pairs = dealPairs(pack, opts, () => words[i++ % words.length], words.length);
-  return { pairs, tiles: tilesOf(pairs), locked: [] };
+  return { id: "sample", pairs, tiles: tilesOf(pairs), locked: [] };
 }
 
 /**
  * Deals rounds on boards drawn from `pool`, a shuffled draw order that works
  * a missed word in early (ADR 0010). Right pairs are locked in as rounds
- * settle; a cleared board is replaced by the next. Wrong pairs and slow fuses
- * leave the board as it was.
+ * settle; a cleared board, or one whose fuse ran out, is replaced by the next.
+ * A wrong pair leaves the board as it was.
  */
 export function startMatchDraw(pack: LanguagePack, opts: MinigameOptions, pool: readonly WordItem[]): RoundDraw {
   const draw = drawOrder(pool);
   let board: MatchBoard | null = null;
+  let dealt = 0;
   return {
     next: () => {
-      if (!board || board.locked.length >= board.pairs.length) board = dealBoard(pack, opts, draw.next, pool.length);
+      if (!board || board.locked.length >= board.pairs.length) board = dealBoard(pack, opts, draw.next, pool.length, String(++dealt));
       return boardRound(pack, opts, board);
     },
     settle: (round, reason) => {
-      if (board && reason === "correct") board = { ...board, locked: [...board.locked, round.itemId] };
+      if (!board) return;
+      if (reason === "correct") board = { ...board, locked: [...board.locked, round.itemId] };
+      // The fuse ran out: the board ends, whatever is left on it.
+      if (reason === "timeout") board = null;
     },
     workIn: (missedItemIds) => {
       const ids = new Set(missedItemIds);

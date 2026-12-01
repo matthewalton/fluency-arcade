@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { MATCH, MAX_TIER } from "../../config/game.ts";
+import { boardFuseMs, fuseForStage, MATCH, MAX_TIER } from "../../config/game.ts";
 import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { listPacks, loadPack } from "../../packs/index.ts";
 import type { MinigameOptions, Round } from "../types.ts";
@@ -89,13 +89,25 @@ describe("the draw", () => {
     assert.deepEqual(second.board?.tiles, first.board?.tiles);
   });
 
-  it("a wrong or too slow pair leaves the board as it was", () => {
+  it("a wrong pair leaves the board as it was", () => {
     const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
     const first = draw.next();
     draw.settle?.(first, "wrong");
-    assert.equal(draw.next().board?.locked.length, 0);
-    draw.settle?.(first, "timeout");
-    assert.equal(draw.next().board?.locked.length, 0);
+    const again = draw.next();
+    assert.equal(again.board?.locked.length, 0);
+    assert.equal(again.board?.id, first.board?.id);
+  });
+
+  it("a board whose fuse ran out is replaced, and each board has its own id", () => {
+    const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
+    const first = draw.next();
+    draw.settle?.(first, "correct");
+    const second = draw.next();
+    assert.equal(second.board?.id, first.board?.id);
+    draw.settle?.(second, "timeout");
+    const third = draw.next();
+    assert.notEqual(third.board?.id, first.board?.id);
+    assert.equal(third.board?.locked.length, 0);
   });
 
   it("a cleared board deals a new one", () => {
@@ -146,5 +158,13 @@ describe("isKindOf (the server's check of a duel's rounds)", () => {
   it("rejects another minigame's kind or direction", () => {
     assert.ok(!isKindOf("matching-pairs", "toBase", "toBase"));
     assert.ok(!isKindOf("word-strike", "toBase", "toTarget"));
+  });
+});
+
+describe("a board's fuse", () => {
+  it("is one fuse for the whole board, shorter each stage down to the floor", () => {
+    assert.equal(boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard), 30_000);
+    assert.ok(boardFuseMs(fuseForStage(4), MATCH.pairsPerBoard) < boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard));
+    assert.equal(boardFuseMs(fuseForStage(99), MATCH.pairsPerBoard), 12_000);
   });
 });

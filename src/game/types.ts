@@ -43,7 +43,8 @@ export interface Round {
   options?: string[];
   /**
    * Matching pairs: the board this round is dealt on. The round itself asks
-   * the board's lead pair; the player may pair any of its tiles.
+   * the board's lead pair; the player may pair any of its tiles. A board is
+   * one stage with one fuse for all its pairs.
    */
   board?: MatchBoard;
 }
@@ -58,6 +59,8 @@ export interface MatchPair {
 
 /** A Matching pairs board: its pairs, the grid order of its tiles, and the pairs already locked in. */
 export interface MatchBoard {
+  /** Tells boards apart: the board's one fuse runs from when it is dealt, whatever the pairs on it do. */
+  id: string;
   pairs: MatchPair[];
   tiles: { itemId: string; side: "word" | "meaning" }[];
   /** Item ids of the pairs that have left the board. */

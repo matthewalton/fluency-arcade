@@ -172,7 +172,9 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       const comeback = !versus && action.loser === "rival" && !!state.lastMissed?.includes(round.itemId);
       const lastMissed = comeback ? state.lastMissed!.filter((id) => id !== round.itemId) : state.lastMissed;
 
-      const stageCleared = !versus && hearts.rival === 0;
+      // A Matching pairs board is one stage: cleared when its last pair locks in, not by rival hearts.
+      const boardCleared = round.board != null && action.reason === "correct" && round.board.locked.length + 1 >= round.board.pairs.length;
+      const stageCleared = !versus && (round.board ? boardCleared : hearts.rival === 0);
       if (stageCleared) score += RULES.stageBonus;
       const gameOver = hearts.you === 0 || (versus && hearts.rival === 0);
       const newBest = gameOver && !state.practice && state.best != null && score > state.best;

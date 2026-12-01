@@ -834,17 +834,7 @@
   border: 4px solid var(--ink);
 }
 
-.pvTileWord {
-  color: var(--board);
-  background: var(--ink);
-}
-
 .pvTileOn {
   background: var(--player);
 }
 
-.stepChipWord {
-  padding-inline: calc(4px * var(--s));
-  color: var(--board);
-  background: var(--ink);
-}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import styles from "@/components/game.module.css";
-import { HowToStep, PreviewFuse, StageProgressVisual } from "@/components/HowToParts";
+import { HowToStep, PreviewFuse } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
 import t from "@/components/title.module.css";
 import { Button } from "@/components/ui/Button";
@@ -14,28 +14,28 @@ import { boardRound, matchPool, pickRound, sampleBoard, startMatchDraw } from ".
 import { practiceWords } from "./wordStrikeRounds";
 
 type Side = MatchBoard["tiles"][number]["side"];
-type Mark = "right" | "wrong" | "reveal";
+type Mark = "right" | "wrong" | "dead";
 
 const MARK_CLASS: Record<Mark, string> = {
   right: styles.matchRight,
   wrong: styles.matchWrong,
-  reveal: styles.matchReveal,
+  dead: styles.matchDead,
 };
 
 const tileId = (itemId: string, side: Side) => `${itemId}:${side}`;
 
 /**
- * How the round's outcome colours a tile: the pairing made, and the right pair when it was missed.
- * A pairing is logged for the word tile's item, whichever tile was tapped first; a fuse that runs out
- * is logged for the board's lead pair.
+ * How the round's outcome colours a tile: the pair made, right or wrong, or every tile left when the
+ * board's fuse ran out. A pairing is logged for the word tile's item, whichever tile was tapped first;
+ * a fuse that runs out is logged for the board's lead pair.
  */
 function markOf(round: Round, pair: MatchPair, side: Side, given: string | undefined, outcomeReason: string | undefined): Mark | undefined {
   if (!outcomeReason) return undefined;
+  if (outcomeReason === "timeout") return "dead";
   const asked = round.itemId === pair.itemId;
   if (outcomeReason === "correct") return asked ? "right" : undefined;
-  if (outcomeReason === "timeout") return asked ? "reveal" : undefined;
-  // Wrong: the word started from and the meaning picked are wrong, the right meaning shows.
-  if (asked) return side === "word" ? "wrong" : "reveal";
+  // Wrong: the word started from and the meaning picked shake red.
+  if (asked) return side === "word" ? "wrong" : undefined;
   return side === "meaning" && pair.meaning.text === given ? "wrong" : undefined;
 }
 
@@ -46,7 +46,7 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
   const [picked, setPicked] = useState<{ round: Round; id: string; itemId: string; side: Side } | null>(null);
   const selected = picked?.round === round ? picked : null;
   const live = phase === "playing";
-  // Before the first round the tiles stay blank so they don't give the board away.
+  // The ready screen and countdown show no tiles, so they don't give the board away.
   const waiting = phase === "idle" || phase === "countdown";
   const board = round.board;
 
@@ -63,7 +63,7 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
     grid.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
   }, [phase, round]);
 
-  if (!board) return null;
+  if (!board || waiting) return null;
   const pairOf = (itemId: string) => board.pairs.find((p) => p.itemId === itemId);
 
   const pick = (itemId: string, side: Side) => {
@@ -120,9 +120,7 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
                   if (el) tileRefs.current.set(id, el);
                   else tileRefs.current.delete(id);
                 }}
-                className={`${styles.matchTile} ${side === "word" ? styles.matchWord : styles.matchMeaning} ${
-                  selected?.id === id ? styles.matchSelected : ""
-                } ${mark ? MARK_CLASS[mark] : ""}`}
+                className={`${styles.matchTile} ${selected?.id === id ? styles.matchSelected : ""} ${mark ? MARK_CLASS[mark] : ""}`}
                 lang={text.lang}
                 dir={text.dir}
                 style={wordBreakStyle(text)}
@@ -157,7 +155,7 @@ function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
     <span className={t.preview}>
       <span className={t.pvMatch}>
         {shown.map((p) => (
-          <span key={`${p.itemId}-w`} lang={p.word.lang} dir={p.word.dir} style={wordBreakStyle(p.word)} className={`${t.pvTile} ${t.pvTileWord}`}>
+          <span key={`${p.itemId}-w`} lang={p.word.lang} dir={p.word.dir} style={wordBreakStyle(p.word)} className={t.pvTile}>
             {p.word.text}
           </span>
         ))}
@@ -181,7 +179,7 @@ function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
         n={1}
         text={steps[0]}
         visual={
-          <span lang={a.word.lang} dir={a.word.dir} style={wordBreakStyle(a.word)} className={`${t.stepChip} ${t.stepChipWord}`}>
+          <span lang={a.word.lang} dir={a.word.dir} style={wordBreakStyle(a.word)} className={t.stepChip}>
             {a.word.text}
           </span>
         }
@@ -195,7 +193,7 @@ function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
           </span>
         ))}
       />
-      <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
+      <HowToStep n={3} text={steps[2]} visual={<PreviewFuse lit={9} />} />
     </>
   );
 }

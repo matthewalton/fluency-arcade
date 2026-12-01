@@ -22,6 +22,7 @@ export function PromptBoard({
   gameOverExtra,
   band,
   gameOverPanel,
+  grid,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -32,6 +33,8 @@ export function PromptBoard({
   band?: ReactNode;
   /** Versus: its own game over in place of the solo one. */
   gameOverPanel?: ReactNode;
+  /** Matching pairs: the tiles, shown under the board's fuse in place of the prompt. */
+  grid?: ReactNode;
 }) {
   const { round, outcome, phase, fxKey } = state;
   const waiting = phase === "idle" || phase === "countdown";
@@ -57,7 +60,7 @@ export function PromptBoard({
   );
 
   return (
-    <div className={styles.promptArea}>
+    <div className={`${styles.promptArea} ${round.board ? styles.boardArea : ""}`}>
       {phase === "idle" && <ReadyStart onStart={onStart} />}
 
       <div className={styles.countdownLive} role="status" aria-live="assertive">
@@ -71,8 +74,11 @@ export function PromptBoard({
       {!waiting && (
         <>
           {round.board ? (
-            // Matching pairs: the tiles are the prompt, so only the instruction shows here.
-            <p className={styles.translation}>{round.hint}</p>
+            // Matching pairs: the board's fuse along the top, then the tiles, in place of a prompt.
+            <>
+              <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} edge />
+              {phase !== "gameOver" && <div className={styles.matchArea}>{grid}</div>}
+            </>
           ) : (
             <>
               <p
@@ -102,10 +108,10 @@ export function PromptBoard({
                   <LangSpan t={round.translation} />
                 </p>
               )}
+
+              <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
             </>
           )}
-
-          <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
         </>
       )}
 

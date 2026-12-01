@@ -182,30 +182,40 @@ function Duel({
   });
   const lost = state.outcome != null && state.outcome.reason !== "correct";
   const Controls = minigame.Controls;
+  // Matching pairs' tiles sit on the board under its fuse; the strip below is only for START at game over.
+  const tilesOnBoard = state.round.board != null;
+  const controls = (
+    <Controls
+      pack={pack}
+      round={state.round}
+      phase={state.phase}
+      outcome={state.outcome}
+      onSubmit={submit}
+      onStart={start}
+    />
+  );
 
   return (
     <main className={styles.screen}>
       {lost && <div key={state.fxKey} className={styles.hurtFlash} aria-hidden="true" />}
       <div className={styles.modeBar}>
         <Button className={styles.modeButton} aria-label={strings.menuAria} onClick={onMenu}>
-          &lt; {strings.menu}
+          &lt; {strings.nav.back}
         </Button>
         <span className={styles.duelName}>{(strings.modes[minigame.id] ?? minigame.id).toUpperCase()}</span>
         <SoundButton className={styles.modeSound} />
       </div>
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
         <Hud state={state} />
-        <PromptBoard state={state} pack={pack} fuseLit={fuseLit} onStart={start} gameOverExtra={gameOverExtra} />
-        <div className={styles.controlStrip}>
-          <Controls
-            pack={pack}
-            round={state.round}
-            phase={state.phase}
-            outcome={state.outcome}
-            onSubmit={submit}
-            onStart={start}
-          />
-        </div>
+        <PromptBoard
+          state={state}
+          pack={pack}
+          fuseLit={fuseLit}
+          onStart={start}
+          gameOverExtra={gameOverExtra}
+          grid={tilesOnBoard ? controls : undefined}
+        />
+        {(!tilesOnBoard || state.phase === "gameOver") && <div className={styles.controlStrip}>{controls}</div>}
       </div>
     </main>
   );
