@@ -47,7 +47,7 @@ export function AreaBar({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (e.target instanceof Element && e.target.closest('input, textarea, [role="menu"], [role="dialog"]')) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [role="menu"], [role="dialog"]')) return;
       router.push(back);
     };
     window.addEventListener("keydown", onKey);

@@ -208,6 +208,20 @@ export async function loadMissedForExport(packId: unknown, order: unknown): Prom
   return rows.map((r) => ({ itemId: r.itemId, kinds: kinds.get(r.itemId) ?? [] }));
 }
 
+/**
+ * Every item of one tab for the signed-in account in one pack, in the tab's
+ * order, unpaged, for the Wordbook's search and filters. Null for a guest or
+ * a query the server can't read.
+ */
+export async function loadWordbookList(packId: unknown, tab: unknown, order: unknown): Promise<WordbookEntry[] | null> {
+  const userId = await currentUserId();
+  const parsed = querySchema.pick({ tab: true, order: true }).safeParse({ tab, order });
+  if (!userId || !isPackId(packId) || !parsed.success) return null;
+  const rows = await tabTotals(userId, packId, parsed.data.tab, parsed.data.order);
+  const kinds = await kindsOf(userId, packId, rows.map((r) => r.itemId));
+  return rows.map((r) => ({ ...r, kinds: kinds.get(r.itemId) ?? [] }));
+}
+
 /** How many items the signed-in account has missed in one pack; null for a guest. */
 export async function countMissed(packId: unknown): Promise<number | null> {
   const userId = await currentUserId();

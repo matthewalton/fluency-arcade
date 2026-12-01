@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
+import { pageWindow } from "@/lib/paging";
+import { filterEntries, isFiltering, NO_FILTERS, type GameFilter, type ItemFacts, type WordbookFilters } from "@/lib/wordbookFilter";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
   loadMissedForExport,
   loadWordbook,
+  loadWordbookList,
   loadWordbookItem,
   type Wordbook,
   type WordbookDetail,
@@ -35,6 +38,7 @@ const ORDERS = ["newest", "most"] as const satisfies readonly WordbookOrder[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
+const GAMES = ["all", "toTarget", "toBase", "gap"] as const satisfies readonly GameFilter[];
 
 /** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
 export function WordbookScreen() {
@@ -117,6 +121,20 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
 
 const FIRST_PAGE: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
 
+/** Which load of a tab's whole list the filtered view belongs to. */
+const listKeyOf = (tab: WordbookTab, order: WordbookOrder, attempt: number) => `${tab}:${order}:${attempt}`;
+
+/** What the search and filters read from an item: its tier and every word that names it. */
+function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefined {
+  return (itemId) => {
+    const item = findItem(pack, itemId);
+    if (!item) return undefined;
+    const words =
+      item.kind === "word" ? [item.target, ...(item.targetAlt ?? []), ...item.base] : [item.target, item.base];
+    return { tier: item.tier, words };
+  };
+}
+
 /** Which load a page belongs to; a retry is a new load of the same page. */
 const loadKey = (q: WordbookQuery, attempt: number) => `${q.tab}:${q.order}:${q.page}:${attempt}`;
 
@@ -124,7 +142,10 @@ const loadKey = (q: WordbookQuery, attempt: number) => `${q.tab}:${q.order}:${q.
  * One account's Wordbook in one pack, a page at a time, each page loaded from
  * the server. While the next page loads, the last one stays on screen,
  * dimmed. Each row opens to show its stats; the round log behind them is only
- * read when a row opens, and kept for the visit.
+ * read when a row opens, and kept for the visit. While the search box or a
+ * filter is set, the tab's whole list is loaded once and filtered here, and
+ * the matches are paged in the browser; the Anki export and practice never
+ * read the filtered list.
  */
 function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const packId = pack.meta.id;
@@ -139,6 +160,12 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
   const [exportFailed, setExportFailed] = useState(false);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [filterPage, setFilterPage] = useState(1);
+  // The tab's whole list, with the load it came from, while filtering.
+  const [everything, setEverything] = useState<{ key: string; entries: WordbookEntry[] } | null>(null);
+  const [everythingFailedKey, setEverythingFailedKey] = useState<string | null>(null);
+  const filtering = isFiltering(filters);
 
   useEffect(() => {
     let live = true;
@@ -158,12 +185,39 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     };
   }, [packId, query, attempt]);
 
+  useEffect(() => {
+    if (!filtering) return;
+    let live = true;
+    const key = listKeyOf(query.tab, query.order, attempt);
+    loadWordbookList(packId, query.tab, query.order).then(
+      (entries) => {
+        if (!live) return;
+        if (entries) setEverything({ key, entries });
+        else setEverythingFailedKey(key);
+      },
+      () => {
+        if (live) setEverythingFailedKey(key);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [packId, query.tab, query.order, attempt, filtering]);
+
   const key = loadKey(query, attempt);
+  const listKey = listKeyOf(query.tab, query.order, attempt);
+  // The whole list for these filters, once it has arrived; null while it loads or when not filtering.
+  const factsOf = useMemo(() => itemFacts(pack), [pack]);
+  const filtered =
+    filtering && everything?.key === listKey ? filterEntries(everything.entries, filters, factsOf) : null;
+  const matchPage = filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
+  const everythingFailed = filtering && everythingFailedKey === listKey;
   const failed = failedKey === key;
   const busy = !failed && shown?.key !== key;
   const retry = () => setAttempt((n) => n + 1);
 
   const ask = (next: WordbookQuery) => {
+    if (next.page === 1) setFilterPage(1);
     setQuery(next);
     setOpenId(null);
   };
@@ -171,11 +225,25 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   const pick = (tab: WordbookTab) => {
     ask({ ...query, tab, page: 1 });
     setExportFailed(false);
+    refine(NO_FILTERS);
+  };
+
+  const refine = (next: WordbookFilters) => {
+    setFilters(next);
+    setFilterPage(1);
+    setOpenId(null);
   };
 
   const turn = (page: number) => {
-    if (busy || !shown || page < 1 || page > shown.book.pageCount) return;
-    ask({ ...query, page });
+    if (busy || !shown || page < 1) return;
+    if (matchPage) {
+      if (page > matchPage.pageCount) return;
+      setFilterPage(page);
+      setOpenId(null);
+    } else {
+      if (page > shown.book.pageCount) return;
+      ask({ ...query, page });
+    }
     const list = listRef.current;
     if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
   };
@@ -211,8 +279,21 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
       </div>
     );
 
+  // Matches, a page of them, while filtering; otherwise the page the server sent.
+  const waiting = busy || (filtering && !filtered);
+  const shownEntries = filtered && matchPage ? filtered.slice(matchPage.offset, matchPage.offset + WORDBOOK.pageSize) : book.entries;
+  const pageNumber = matchPage?.page ?? book.page;
+  const pageCount = matchPage?.pageCount ?? book.pageCount;
+
   let contents: ReactNode;
-  if (failed) contents = <LoadFailed onRetry={retry} />;
+  if (everythingFailed)
+    contents = (
+      <>
+        <Filters pack={pack} filters={filters} onChange={refine} />
+        <LoadFailed onRetry={retry} />
+      </>
+    );
+  else if (failed) contents = <LoadFailed onRetry={retry} />;
   else if (view.tab === "missed" && book.missedCount === 0)
     contents = <Message title={s.noMissesTitle} text={s.noMissesBody} />;
   else if (view.tab === "best" && book.bestCount === 0)
@@ -250,8 +331,16 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ) : (
           <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
         )}
-        <ol ref={listRef} className={`${w.list} ${busy ? w.busy : ""}`} aria-busy={busy}>
-          {book.entries.map((e) => (
+        <Filters pack={pack} filters={filters} onChange={refine} />
+        {filtered?.length === 0 ? (
+          <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
+            <Button className={w.plain} onClick={() => refine(NO_FILTERS)}>
+              {s.clearFilters}
+            </Button>
+          </Message>
+        ) : (
+        <ol ref={listRef} className={`${w.list} ${waiting ? w.busy : ""}`} aria-busy={waiting}>
+          {shownEntries.map((e) => (
             <Row
               key={e.itemId}
               id={`${id}-${e.itemId}`}
@@ -265,7 +354,8 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
             />
           ))}
         </ol>
-        {book.pageCount > 1 && <Pager page={book.page} pageCount={book.pageCount} busy={busy} onTurn={turn} />}
+        )}
+        {pageCount > 1 && <Pager page={pageNumber} pageCount={pageCount} busy={waiting} onTurn={turn} />}
       </>
     );
 
@@ -275,7 +365,13 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         {TABS.map((t) => (
           <Tab key={t} value={t} className={w.tab}>
             {t === "missed" ? s.missed : s.best}
-            <span className={w.tabCount}>{t === "missed" ? book.missedCount : book.bestCount}</span>
+            <span className={w.tabCount}>
+              {filtered && t === view.tab
+                ? fill(s.filteredCount, { n: filtered.length, total: t === "missed" ? book.missedCount : book.bestCount })
+                : t === "missed"
+                  ? book.missedCount
+                  : book.bestCount}
+            </span>
           </Tab>
         ))}
       </TabList>
@@ -284,6 +380,71 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         {contents}
       </TabPanel>
     </Tabs>
+  );
+}
+
+/**
+ * The search box and the Game and Tier filters above a tab's list, named by
+ * aria labels only. The Tier filter lists the tiers the pack has.
+ */
+function Filters({
+  pack,
+  filters,
+  onChange,
+}: {
+  pack: LanguagePack;
+  filters: WordbookFilters;
+  onChange: (next: WordbookFilters) => void;
+}) {
+  const tiers = useMemo(
+    () => [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort((a, b) => a - b),
+    [pack],
+  );
+  const { target, base } = pack.meta;
+  const gameName = (g: GameFilter) =>
+    g === "all"
+      ? s.filterAll
+      : (g === "gap"
+          ? strings.modes["gap-guard"]
+          : fill(s.gameTyped, { game: strings.modes["word-strike"], language: (g === "toTarget" ? target : base).name })
+        ).toUpperCase();
+  return (
+    <div className={w.filters}>
+      <input
+        type="search"
+        className={w.search}
+        aria-label={s.search}
+        autoComplete="off"
+        spellCheck={false}
+        value={filters.text}
+        onChange={(e) => onChange({ ...filters, text: e.target.value })}
+      />
+      <select
+        className={w.select}
+        aria-label={s.gameFilter}
+        value={filters.game}
+        onChange={(e) => onChange({ ...filters, game: GAMES.find((g) => g === e.target.value) ?? "all" })}
+      >
+        {GAMES.map((g) => (
+          <option key={g} value={g}>
+            {gameName(g)}
+          </option>
+        ))}
+      </select>
+      <select
+        className={w.select}
+        aria-label={s.tierFilter}
+        value={String(filters.tier)}
+        onChange={(e) => onChange({ ...filters, tier: tiers.find((n) => String(n) === e.target.value) ?? "all" })}
+      >
+        <option value="all">{s.filterAll}</option>
+        {tiers.map((n) => (
+          <option key={n} value={n}>
+            {fill(s.tierOption, { n })}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
