@@ -27,7 +27,7 @@ Word Duel (placeholder name: `GAME_NAME` in `src/config/game.ts`) is a pixel-art
 - `docs/standards.md`: the code standards, and how review findings are graded.
 - `README.md`: code layout, how to add a language pack or a minigame.
 - GitHub issues: planned work (see Agent skills below).
-- `docs/design.md`: the design canvases, the only home of the mock-ups: the current canvas (https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A, private; shipped and agreed boards by screen), the read-only archive (https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW; every other board), how to read a board, and which option was built in each round (the built navigation is round 20). Read the agreed board before building a screen.
+- `docs/design.md`: the design canvases, the only home of the mock-ups: the index of area canvases (https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A, private; shipped and agreed boards, one canvas per area, linked from the index), the read-only archive (https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW; every other board), how to read a board, and which option was built in each round (the built navigation is round 20). Read the agreed board before building a screen.
 
 ### Commits and pull requests
 
@@ -38,7 +38,7 @@ Word Duel (placeholder name: `GAME_NAME` in `src/config/game.ts`) is a pixel-art
 1. Find or open a GitHub issue for it.
 2. Shape it with `/grill-with-docs`, which updates `GLOSSARY.md` and adds ADRs as decisions land.
 3. For bigger work, `/to-spec` then `/to-tickets` to break it into issues.
-4. Visual changes: mock them up in a new canvas file for the round and agree before building (see `docs/design.md`). Once built, add a row for the design round to the "What was built" table in `docs/design.md` and fold the agreed boards into the current canvas.
+4. Visual changes: mock them up in a new canvas file for the round and agree before building (see `docs/design.md`). Once built, add a row for the design round to the "What was built" table in `docs/design.md` and fold the agreed boards into their area canvas.
 
 ## Agent skills
 

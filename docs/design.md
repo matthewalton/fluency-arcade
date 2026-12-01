@@ -2,42 +2,51 @@
 
 Every Word Duel mock-up lives on a design canvas (private artifacts), and only there; the repo keeps no copy. Each round explores two to four options for one screen or feature, as boards; the agreed one is then built in `src/`. New screens follow an agreed board (AGENTS.md, Working on a feature).
 
-There are two long-lived canvases and a small one per open round:
+The canvas is split by area so each file opens quickly (separate canvas files rather than pages inside one file, so each file only carries its own boards). The index canvas, https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A, links them all.
 
-- **Current canvas**, https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A: only the boards that shipped or are agreed, grouped by screen. Read this one first.
-- **Archive canvas** (read-only), https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW: every other board, under its original name: options that were not built, earlier rounds, history. Its board frames are locked. Nothing is deleted from it.
-- **A round canvas** for each design round in progress (see "Design rounds" below).
+| Canvas | Link | Boards |
+| --- | --- | --- |
+| Index | https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A | One page of links to the others |
+| Hub and language step | https://claude.ai/artifact/CzTSkn4XrorSqn7pYsxA8b | 18 |
+| Single player | https://claude.ai/artifact/7dwCcm8AhfPYL9guMviccU | 24 (+ 4 copies) |
+| Versus | https://claude.ai/artifact/3wq2LpeQRw6DNCYJkwS27S | 19 (+ 5 copies) |
+| Study and Wordbook | https://claude.ai/artifact/L1AEebTXnHQg69npHSCxMr | 16 (+ 5 copies) |
+| Duel | https://claude.ai/artifact/4efEZP6Rn9dpCwXoCJxVLu | 31 |
+| Account | https://claude.ai/artifact/DCSL4Hthk6eAySUD9DCryV | 9 |
+| Archive (read-only) | https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW | 191 (+ 12 copies), frames locked |
 
-The old single canvas with all 27 rounds, https://claude.ai/artifact/4aRo9VYK8D2ZWZp2Nifpis, stays as an untouched backup until Matt removes it. Old issues, specs and code comments that link to it still open; the board names in them (`DifficultyRow`, `LayoutSet*`) resolve in the current canvas or the archive.
+The six area canvases hold only the boards that shipped or are agreed. The archive holds every other board, under its original name: options that were not built, earlier rounds, history. All canvases are private. A round in progress has its own canvas too (see "Design rounds" below).
+
+The old single canvas with all 27 rounds, https://claude.ai/artifact/4aRo9VYK8D2ZWZp2Nifpis, stays as an untouched backup until Matt removes it. Old issues, specs and code comments that link to it still open; the board names in them (`DifficultyRow`, `LayoutSet*`) resolve in an area canvas or the archive.
 
 ## Reading a board
 
-- Open one board in a browser at `<canvas link>#artboard-<Board>`, for example `https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A#artboard-DifficultyRow`. A board's name is the same in every canvas that holds it. If it is not in the current canvas, look in the archive.
+- Open one board in a browser at `<canvas link>#artboard-<Board>`, for example `https://claude.ai/artifact/7dwCcm8AhfPYL9guMviccU#artboard-DifficultyRow`. Find the board's area in the table above (or "Where the shipped boards live" below); a board that is in no area canvas is in the archive.
 - Agents with the Artifact tool read a board's source as the canvas file `project/<Board>.dc.html` (`read` with that `path`; a `files` listing shows every board). The markup and inline styles carry the exact colours, sizes, borders, shadows and spacing; the `<style>` block holds the `steps()` keyframes; the `<script type="text/x-dc">` class at the bottom holds the states and sample data (`renderVals()` returns the values the `{{…}}` placeholders take).
 - `<sc-for>` repeats its contents for each item in a list, `<sc-if>` shows them only when a value is true, and `<dc-import name="X" …>` reuses board `X` with the props given (many small boards are just one import of a bigger one).
 - `project/canvas.json` is the canvas layout: where each board sits and the group titles.
 - Specs and issues name the agreed boards and link them; code comments name the board (`DifficultyRow`).
-- A board can only import boards in its own canvas. The archive therefore holds `*Src` copies (`LayoutCalmSrc`, `NavDoorsHubSrc`, `VersusRoomSrc`, …) of the big source boards that the current canvas keeps under the original name, so the archived wrappers still render. Look up the original name in the current canvas, not the copy.
+- A board can only import boards in its own canvas. A canvas that needs a big source board from another one therefore holds a `*Src` copy (`NavDoorsHubSrc`, `LayoutSetSrc`, `VersusRoomSrc`, …) under a "Copies" row, and its wrappers import the copy. The original name is in exactly one canvas: look it up there, not in the copy.
 
 ## Where the shipped boards live
 
-The current canvas groups its boards by screen. A board's group is where to look; the table below says which round each one came from.
+Each area canvas holds the boards of one screen group. The table below says what is in each; the "What was built" table says which round each board came from.
 
-| Group | Boards |
+| Canvas | Boards |
 | --- | --- |
 | Hub and language step | `NavDoorsLanguage`, `LayoutOptsLanguage*`, `LayoutCalmHub*`, `NavSplitHub`, and their phone boards |
-| Single player: title screen and minigame cards | `TitleStrike`, `TitleGap`, `MinSplit`, `StartSplit`, `StartCarousel`, `InactiveDark`, `TypeC`, `ToggleOutline`, `DifficultyRow`, `DifficultyPhone`, `NavDoorsSingle`, `LayoutSet`, `LayoutSetCardDesk`, `LayoutSetSingle*`, `LayoutSetDialog*` |
+| Single player | `TitleStrike`, `TitleGap`, `MinSplit`, `StartSplit`, `StartCarousel`, `InactiveDark`, `TypeC`, `ToggleOutline`, `DifficultyRow`, `DifficultyPhone`, `NavDoorsSingle`, `LayoutSet`, `LayoutSetCardDesk`, `LayoutSetSingle*`, `LayoutSetDialog*` |
 | Versus | `NavDoorsVersus`, `LayoutSetVersus*`, `VersusTitleBar`, `VersusWaitSlots`, the versus duel and game over (`VersusDuel`, `VersusOverPanel`) and their phone boards, and the waiting room of round 27 option A (`VersusRoom*`, #137, agreed, not yet built) |
 | Study and Wordbook | `NavDoorsStudy`, `LayoutSetWordbook*`, `Wordbook*`, `TitleWordbook*`, `EndOverWordbook`, `WordbookRowExpand*` |
 | Duel | `ReadyBare`, `ReadyCount`, `DuelPath`, `DuelCabinet`, `DuelTimerWord`, `DuelFinal*`, `DuelPhone*`, `DuelGap*`, `DuelGapPhone*`, `EndLastMiss`, `EndOver*`, `StageB`, `ComebackSparks` |
 | Account | `SignIn*`, `EndOverGuest`, `AccountLinkList*` |
-| Source boards | The bigger boards the wrappers above import (`LayoutCalm`, `LayoutOpts`, `NavDoorsHub`, `NavKit*`, `AccountLink`, `TypeSplit`); not designs of their own |
+| Source boards | The bigger boards the wrappers import sit in the canvas that uses them: `LayoutCalm`, `LayoutOpts`, `NavDoorsHub`, `NavKit*` in Hub, `TypeSplit` in Single player, `AccountLink` in Account; not designs of their own |
 
 The archive holds the rest: for example `Attract*`, `HowToGap`, `MinExplain`, `MinFocus`, `ReadyRule`, `ReadyPhoneRule`, `Inactive*` except `InactiveDark`, `TypeB`, `TypeSwap`, `Toggle*` except `ToggleOutline`, `DuelTower`, `DuelTimer*` except `DuelTimerWord`, `DuelState*`, `StageA`, `StageC`, `StageCard*`, `ComebackDark`, `ComebackStamp`, `DifficultyCycle`, `DifficultyTabs`, `NavMenu*`, `NavSplit*` except the hub, `NavDoorsHubPhone`, `Layout*` rounds 21 to 24 that were refined later (`LayoutToday*`, `LayoutTiers*`, `LayoutTurn*`, `LayoutFrame*`, `LayoutPair*`, `LayoutSpot*`, `LayoutCalm*` except the hub, `LayoutOpts*` except the language step), `Match*` (round 26, matching pairs, not built) and `VersusRoomB*` and `VersusRoomC*` (round 27 options B and C).
 
 ## What was built
 
-The code in `src/` is the source of truth for what shipped; the boards show the options considered and why the shipped one looks the way it does. Later rounds refine earlier ones, so the newest round on a screen wins. Every board named in the "Built" column is in the current canvas.
+The code in `src/` is the source of truth for what shipped; the boards show the options considered and why the shipped one looks the way it does. Later rounds refine earlier ones, so the newest round on a screen wins. Every board named in the "Built" column is in an area canvas.
 
 | Round | Built | How it carried on |
 | --- | --- | --- |
@@ -75,8 +84,7 @@ Each new design round goes in its own small canvas file, not into the current or
 1. Create a new private canvas for the round, named for it (for example "Word Duel round 28: <topic>"), and put its boards in it under names that do not clash with existing boards. Link it from the issue.
 2. Agree an option with Matt on that canvas. Specs and issues link the agreed boards there.
 3. Build the agreed option in `src/`, then add the round's row to "What was built".
-4. Fold the agreed boards into the current canvas, placed in the group of their screen, and move the round's other options to the archive canvas. Keep every board's name (copy the file; wrappers keep working only if the bigger board they import comes with them). Then the round canvas can go.
-5. If a folded-in board replaces an older one on the same screen, move the older one to the archive in the same step.
+4. Fold the agreed boards into the area canvas of their screen (copy the board files, with any bigger board they import) and add them to the index if a new area appears. Move the round's other options, and any older board the new one replaces, to the archive canvas. Keep every board's name. Then the round canvas can go.
 
-Nothing is deleted when boards move: a name always exists in the current canvas or the archive.
+Nothing is deleted when boards move: a name always exists in an area canvas or the archive.
 
