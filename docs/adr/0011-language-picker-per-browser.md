@@ -16,6 +16,10 @@ The difficulty and direction last picked on the minigame cards are kept in this 
 
 This reverses the rejected option below: with three packs, and Versus and Study beside the solo game, the first choice is the language, and remembering it keeps returning players one screen from playing.
 
+## Update: no REMEMBER MY LANGUAGE on the step (#134)
+
+The language step no longer has the REMEMBER MY LANGUAGE tickbox: CONTINUE always remembers the language, so a reload goes straight to the hub. REMEMBER ON THIS DEVICE in the language picker's menu stays the one switch; turning it off brings the step back on the next visit. The hub no longer has quick PLAY, so the remembered difficulty and direction are read by the Single player area and a new versus room.
+
 ## Considered options
 
 - **Store the choice on the account.** Deferred: it would need a schema change and only helps players on several devices; the browser setting covers everyone, guests included.
