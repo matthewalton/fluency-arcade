@@ -605,6 +605,17 @@
   border: 2px solid var(--ink);
 }
 
+/* Four chips squeezed into the step's visual (Multiple choice). */
+.stepChipsFour {
+  display: flex;
+  gap: calc(2px * var(--s));
+}
+
+.stepChipsFour .stepChip {
+  min-width: calc(14px * var(--s));
+  font-size: calc(10px * var(--s));
+}
+
 .stepChip {
   min-width: calc(20px * var(--s));
   height: calc(20px * var(--s));
@@ -788,6 +799,12 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: calc(10px * var(--s));
+}
+
+/* Four options (Multiple choice) in one row. */
+.pvChipsFour {
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(6px * var(--s));
 }
 
 .pvChip {

@@ -7,20 +7,33 @@ import type { Direction, PromptKind } from "../types.ts";
 export const MINIGAME_PROMPT_KINDS = {
   "word-strike": ["toTarget", "toBase"],
   "gap-guard": ["gap"],
+  "multiple-choice": ["toTarget", "toBase"],
   "matching-pairs": ["matchToTarget", "matchToBase"],
 } as const satisfies Record<string, readonly PromptKind[]>;
 
 export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
 
-/** Every minigame id a versus room can run, Word Strike first as its default. Matching pairs is solo only (#69). */
-export const MINIGAME_IDS = ["word-strike", "gap-guard"] as const satisfies readonly MinigameId[];
+/**
+ * The minigames whose duel asks every round the duel's one direction. Multiple
+ * choice picks a direction per round instead, so its duel has none. Keep in
+ * step with `usesDirection` on each minigame module (components stay out of
+ * this file so the server can load it).
+ */
+export const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = ["word-strike", "matching-pairs"];
 
-export type VersusMinigameId = (typeof MINIGAME_IDS)[number];
+/** What a versus room can run, Word Strike first as its default. Matching pairs and Multiple choice are solo only for now. */
+export const VERSUS_MINIGAME_IDS = ["word-strike", "gap-guard"] as const satisfies readonly MinigameId[];
 
-/** The prompt kind a duel of this minigame asks: its direction, or gaps. */
+export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
+
+/**
+ * The prompt kind a duel of this minigame asks: its direction, or gaps. Multiple
+ * choice asks either direction per round, so it takes the direction given.
+ */
 export function promptKindFor(minigame: MinigameId, direction: Direction): PromptKind {
   switch (minigame) {
     case "word-strike":
+    case "multiple-choice":
       return direction;
     case "gap-guard":
       return "gap";
@@ -33,13 +46,19 @@ export function promptKindFor(minigame: MinigameId, direction: Direction): Promp
   }
 }
 
-/** Whether a duel's prompt kind is one this minigame asks in this direction; a minigame without one (Gap Guard) has `null`. */
+/**
+ * Whether a duel's prompt kind is one this minigame asks with this duel
+ * direction. A minigame with a fixed direction asks that one way; one without
+ * (Gap Guard, Multiple choice) has no direction and may ask any of its kinds.
+ */
 export function isKindOf(minigame: MinigameId, direction: Direction | null, kind: PromptKind): boolean {
-  if ((minigame !== "gap-guard") !== (direction !== null)) return false;
-  return kind === promptKindFor(minigame, direction ?? "toTarget");
+  const fixed = FIXED_DIRECTION_MINIGAMES.includes(minigame);
+  if (fixed !== (direction !== null)) return false;
+  if (direction !== null) return kind === promptKindFor(minigame, direction);
+  return (MINIGAME_PROMPT_KINDS[minigame] as readonly PromptKind[]).includes(kind);
 }
 
-/** The minigame and direction a prompt kind belongs to; the way back from `promptKindFor`. */
+/** The minigame and direction a prompt kind belongs to; the way back from `promptKindFor` (Multiple choice's rounds count under Word Strike's kinds). */
 export function wayOf(kind: PromptKind): { minigame: MinigameId; direction: Direction | null } {
   switch (kind) {
     case "toTarget":
@@ -56,4 +75,9 @@ export function wayOf(kind: PromptKind): { minigame: MinigameId; direction: Dire
       throw new Error(`Unknown prompt kind ${String(unhandled)}`);
     }
   }
+}
+
+/** The minigame and direction a practice way means: a prompt kind, or a minigame's id when it has no direction of its own. */
+export function practiceWayOf(way: PromptKind | MinigameId): { minigame: MinigameId; direction: Direction | null } {
+  return way in MINIGAME_PROMPT_KINDS ? { minigame: way as MinigameId, direction: null } : wayOf(way as PromptKind);
 }

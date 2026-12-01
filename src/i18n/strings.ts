@@ -8,6 +8,7 @@ export const strings = {
   modes: {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
+    "multiple-choice": "Multiple choice",
     "matching-pairs": "Matching Pairs",
   } as Record<string, string>,
   modesLabel: "Minigame",
@@ -37,6 +38,7 @@ export const strings = {
   score: "Score",
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
+  hintPickAnswer: "Pick the right answer",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   correct: "CORRECT",
@@ -166,6 +168,15 @@ export const strings = {
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
       rules: [],
+    },
+    "multiple-choice": {
+      description: "See a word or its meaning and pick the right answer from four choices.",
+      steps: [
+        "A word or its meaning appears",
+        "Pick the right answer, or press 1, 2, 3 or 4",
+        "A right answer fills the stage bar. Wrong or too slow breaks a heart",
+      ],
+      rules: ["Each round asks one way round or the other, picked at random."],
     },
     "matching-pairs": {
       description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",

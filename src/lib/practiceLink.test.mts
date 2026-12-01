@@ -25,7 +25,7 @@ describe("practice way", () => {
 
   it("keeps only the last way pressed", () => {
     startPractice("toTarget");
-    startPractice("gap");
-    assert.equal(takePracticeWay(), "gap");
+    startPractice("gap-guard");
+    assert.equal(takePracticeWay(), "gap-guard");
   });
 });

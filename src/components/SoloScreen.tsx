@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
-import { wayOf } from "@/game/minigames/ids";
+import { practiceWayOf } from "@/game/minigames/ids";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
 import { isDailyDone } from "@/game/duel";
 import { useDuel, type DailyRun } from "@/game/useDuel";
@@ -90,7 +90,7 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) return;
     const way = takePracticeWay();
-    const found = way && wayOf(way);
+    const found = way && practiceWayOf(way);
     const minigame = found && getMinigame(found.minigame);
     if (!found || !minigame?.hasContent(pack)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.

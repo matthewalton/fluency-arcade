@@ -1,0 +1,109 @@
+/**
+ * Unit tests for Multiple choice's options and draw, run against the real packs.
+ *
+ *   pnpm test
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { RULES } from "../../config/game.ts";
+import { isAcceptedAnswer, normalizeAnswer } from "../../lib/matching.ts";
+import { askableWords, listPacks, loadPack } from "../../packs/index.ts";
+import type { LanguagePack, WordItem } from "../../packs/types.ts";
+import type { Direction } from "../types.ts";
+import { buildChoiceRound, distractors, startChoiceDraw, startChoicePracticeDraw } from "./multipleChoiceRounds.ts";
+
+const DIRECTIONS: Direction[] = ["toTarget", "toBase"];
+const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
+
+function checkRound(pack: LanguagePack, word: WordItem, direction: Direction, random: boolean) {
+  const round = buildChoiceRound(pack, word, direction, random);
+  const options = round.options ?? [];
+  const lang = round.answerLang.code;
+  const label = `${pack.meta.id} ${word.id} ${direction}`;
+  assert.equal(options.length, RULES.choiceOptions, label);
+  const keys = options.map((o) => normalizeAnswer(o, pack.matching, lang));
+  assert.equal(new Set(keys).size, options.length, `${label}: duplicate option`);
+  const right = options.filter((o) => isAcceptedAnswer(o, round.accepted, pack.matching, lang));
+  assert.deepEqual(right, [round.reveal.text], `${label}: a second right option`);
+}
+
+describe("buildChoiceRound", () => {
+  for (const pack of packs) {
+    it(`${pack.meta.id}: every word has distinct options with exactly one right answer, both ways`, () => {
+      for (const word of askableWords(pack)) {
+        for (const direction of DIRECTIONS) {
+          for (const random of [false, true, true]) checkRound(pack, word, direction, random);
+        }
+      }
+    });
+  }
+
+  it("asks the shown item in the direction given", () => {
+    const pack = packs[0];
+    const word = askableWords(pack)[0];
+    const toTarget = buildChoiceRound(pack, word, "toTarget", false);
+    assert.equal(toTarget.promptKind, "toTarget");
+    assert.equal(toTarget.prompt.text, word.base[0]);
+    assert.equal(toTarget.reveal.text, word.target);
+    const toBase = buildChoiceRound(pack, word, "toBase", false);
+    assert.equal(toBase.promptKind, "toBase");
+    assert.equal(toBase.prompt.text, word.target);
+    assert.equal(toBase.reveal.text, word.base[0]);
+    assert.equal(toBase.itemId, word.id);
+  });
+
+  it("keeps the pack's order when not shuffling, right option first", () => {
+    const pack = packs[0];
+    const round = buildChoiceRound(pack, askableWords(pack)[0], "toTarget", false);
+    assert.equal(round.options?.[0], round.reveal.text);
+  });
+});
+
+describe("distractors", () => {
+  it("stay in the word's tier where the pack has enough", () => {
+    for (const pack of packs) {
+      const word = askableWords(pack).find((w) => w.tier === 1);
+      assert.ok(word);
+      const sameTier = askableWords(pack).filter((w) => w.tier === 1).length;
+      if (sameTier < 40) continue;
+      assert.ok(distractors(pack, word, 3, true, (w) => w.target, () => false).every((d) => d.tier === 1));
+    }
+  });
+
+  it("go to nearby tiers when the tier is too small", () => {
+    const pack = packs[0];
+    const only = askableWords(pack).filter((w) => w.tier === 1).slice(0, 2);
+    const small = { ...pack, words: pack.words.map((w) => (w.tier === 1 && !only.includes(w) ? { ...w, tier: 2 as const } : w)) };
+    const found = distractors(small, only[0], 3, true, (w) => w.target, () => false);
+    assert.equal(found.length, 3);
+    assert.ok(found.some((d) => d.tier === 2));
+  });
+});
+
+describe("draws", () => {
+  const pack = packs[0];
+
+  it("never deals an item twice before the pool is used up, asking both ways over time", () => {
+    const draw = startChoiceDraw(pack, { direction: "toTarget", difficulty: "easy" });
+    const dealt = Array.from({ length: 40 }, () => draw.next());
+    assert.equal(new Set(dealt.slice(0, 40).map((r) => r.itemId)).size, 40);
+    assert.equal(new Set(dealt.map((r) => r.promptKind)).size, 2);
+    assert.ok(dealt.every((r) => r.tier === 1));
+  });
+
+  it("works missed items in early", () => {
+    const words = askableWords(pack).filter((w) => w.tier === 1);
+    const missed = words.slice(0, 3).map((w) => w.id);
+    const draw = startChoiceDraw(pack, { direction: "toTarget", difficulty: "easy" });
+    draw.workIn(missed);
+    const first = Array.from({ length: 9 }, () => draw.next().itemId);
+    assert.ok(missed.every((id) => first.includes(id)));
+  });
+
+  it("deals only the missed items in a practice duel", () => {
+    const ids = askableWords(pack).slice(0, 5).map((w) => w.id);
+    const draw = startChoicePracticeDraw(pack, ids);
+    const dealt = Array.from({ length: 5 }, () => draw.next().itemId);
+    assert.deepEqual([...dealt].sort(), [...ids].sort());
+  });
+});
