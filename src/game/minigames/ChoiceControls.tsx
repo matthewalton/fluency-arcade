@@ -57,7 +57,7 @@ export function ChoiceControls({ round, phase, outcome, onSubmit, onStart, locke
 
   return (
     <div className={styles.choiceArea}>
-      <div className={styles.choiceRow}>
+      <div className={options.length === 4 ? `${styles.choiceRow} ${styles.choiceRowFour}` : styles.choiceRow}>
         {options.map((option, i) => (
           <ChoiceButton
             key={`${round.promptId}-${option}`}

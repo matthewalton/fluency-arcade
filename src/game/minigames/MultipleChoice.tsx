@@ -21,7 +21,7 @@ function MultipleChoicePreview({ pack }: ShowcaseProps) {
       <span className={t.pvPrompt} lang={prompt.lang} dir={prompt.dir} style={wordBreakStyle(prompt)}>
         {prompt.text}
       </span>
-      <span className={t.pvChips}>
+      <span className={`${t.pvChips} ${t.pvChipsFour}`}>
         {(round.options ?? []).map((o) => (
           <span
             key={o}
@@ -55,16 +55,20 @@ function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
       <HowToStep
         n={2}
         text={steps[1]}
-        visual={(round.options ?? []).map((o) => (
-          <span
-            key={o}
-            lang={round.answerLang.code}
-            dir={round.answerLang.dir}
-            className={`${t.stepChip} ${o === round.reveal.text ? t.stepChipOn : ""}`}
-          >
-            {o}
+        visual={
+          <span className={t.stepChipsFour}>
+            {(round.options ?? []).map((o) => (
+              <span
+                key={o}
+                lang={round.answerLang.code}
+                dir={round.answerLang.dir}
+                className={`${t.stepChip} ${o === round.reveal.text ? t.stepChipOn : ""}`}
+              >
+                {o}
+              </span>
+            ))}
           </span>
-        ))}
+        }
       />
       <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
     </>
