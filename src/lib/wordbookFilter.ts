@@ -9,6 +9,10 @@ const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => 
 
 export const GAME_MINIGAME = { "word-strike": "word-strike", gap: "gap-guard", match: "matching-pairs" } as const;
 
+/** The Wordbook's two tabs. */
+export const WORDBOOK_TABS = ["missed", "best"] as const;
+export type WordbookTab = (typeof WORDBOOK_TABS)[number];
+
 /** The MISSED tab's When filter: every miss, or only items last missed in the past 7 or 30 days. */
 export const WHENS = ["all", "7", "30"] as const;
 export type WhenFilter = (typeof WHENS)[number];
