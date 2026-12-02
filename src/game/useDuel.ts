@@ -3,13 +3,19 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 import { isAcceptedAnswer } from "@/lib/matching";
-import { promptKindOf } from "@/game/minigames";
+import { promptKindsOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
 import { type BoardClock, clockFor, sameBoard } from "./boardClock";
+import { dailyDraw, dailyWords } from "./daily";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
+
+/** The day's set a daily challenge asks (`dailyWords`). */
+export interface DailyRun {
+  day: string;
+}
 
 /**
  * Solo duel controller: wires the pure reducer to timers, the CPU rival, best
@@ -18,13 +24,25 @@ import type { Minigame, MinigameOptions, RoundDraw } from "./types";
  *
  * A practice duel (accounts only) deals only the missed items, any tier, and
  * keeps no best score; its rounds still go into word history.
+ *
+ * A daily challenge (accounts only) asks the day's fixed set in order and ends
+ * after the last item; it keeps no best score either, and its rounds go into
+ * word history.
  */
-export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOptions, practice = false) {
+export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOptions,
+  practice = false,
+  daily: DailyRun | null = null,
+) {
   // Opens on the ready screen; START runs the countdown, then the first round.
   const [state, dispatch] = useReducer(duelReducer, undefined, () =>
-    initialDuel(minigame.sampleRound(pack, opts), { practice }),
+    initialDuel(minigame.sampleRound(pack, opts), {
+      practice,
+      dailyTotal: daily && dailyWords(pack, daily.day).length,
+    }),
   );
   const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
+  // Whether this duel's send to word history has finished (also true for a guest, which sends nothing).
+  const [settled, setSettled] = useState(false);
 
   const roundRef = useRef(state.round);
   useEffect(() => {
@@ -33,8 +51,8 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
 
   // Best score for this pack + minigame; a practice duel has none.
   useEffect(() => {
-    dispatch({ type: "loadBest", best: practice ? null : getBest(pack.meta.id, minigame.id) });
-  }, [pack.meta.id, minigame.id, practice]);
+    dispatch({ type: "loadBest", best: practice || daily ? null : getBest(pack.meta.id, minigame.id) });
+  }, [pack.meta.id, minigame.id, practice, daily]);
 
   // The duel's draw order; each duel, play again included, starts a fresh one.
   const drawRef = useRef<RoundDraw | null>(null);
@@ -45,12 +63,14 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   // (accounts only). Play again carries the list on from the duel's rounds
   // instead of reloading. If it arrives after the first round, the draw
   // works the missed items in from then on.
-  const promptKind = promptKindOf(minigame, opts.direction);
+  const { direction } = opts;
   useEffect(() => {
     let live = true;
-    loadMissed(pack.meta.id, promptKind)
-      .then((itemIds) => {
+    // A minigame that picks its direction per round works in what was missed either way.
+    Promise.all(promptKindsOf(minigame, direction).map((kind) => loadMissed(pack.meta.id, kind)))
+      .then((lists) => {
         if (!live) return;
+        const itemIds = lists.some((list) => list == null) ? null : [...new Set(lists.flatMap((list) => list ?? []))];
         loadedMissedRef.current = itemIds;
         if (itemIds?.length) drawRef.current?.workIn(itemIds);
         dispatch({ type: "loadLastMissed", itemIds });
@@ -61,13 +81,13 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     return () => {
       live = false;
     };
-  }, [pack.meta.id, promptKind]);
+  }, [pack.meta.id, minigame, direction]);
 
   useEffect(() => {
-    if (state.phase === "gameOver" && state.newBest && !practice) {
+    if (state.phase === "gameOver" && state.newBest && !practice && !daily) {
       recordBest(pack.meta.id, minigame.id, state.score);
     }
-  }, [state.phase, state.newBest, state.score, pack.meta.id, minigame.id, practice]);
+  }, [state.phase, state.newBest, state.score, pack.meta.id, minigame.id, practice, daily]);
 
   // Word history: each duel is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set when the first prompt shows and
@@ -81,13 +101,19 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     const id = duelIdRef.current;
     if (!id) return;
     duelIdRef.current = null;
-    sendDuel(
+    // `settled` tells a daily challenge's game over that its streak is in.
+    void sendDuel(
       id,
-      { packId: pack.meta.id, minigameId: minigame.id, direction: minigame.usesDirection ? opts.direction : null },
+      {
+        packId: pack.meta.id,
+        minigameId: minigame.id,
+        direction: minigame.usesDirection ? opts.direction : null,
+        daily: daily ?? undefined,
+      },
       stateRef.current,
       performance.now(),
-    );
-  }, [pack.meta.id, minigame, opts.direction]);
+    ).then(() => setSettled(true));
+  }, [pack.meta.id, minigame, opts.direction, daily]);
   const sendRef = useRef(send);
   useEffect(() => {
     sendRef.current = send;
@@ -109,13 +135,14 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
    * falls back to the usual draw rather than having nothing to ask.
    */
   const startDraw = useCallback(() => {
+    if (daily) return dailyDraw(pack, daily.day);
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
     const practiceItems = practice && missed ? minigame.practiceItems(pack, missed) : [];
     if (practiceItems.length) return minigame.startPracticeDraw(pack, opts, practiceItems);
     const draw = minigame.startDraw(pack, opts);
     if (missed?.length) draw.workIn(missed);
     return draw;
-  }, [minigame, pack, opts, practice]);
+  }, [minigame, pack, opts, practice, daily]);
 
   const advance = useCallback(() => {
     drawRef.current ??= startDraw();
@@ -183,6 +210,7 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
         } else {
           setFuseLit(FUSE_SEGMENTS);
           duelIdRef.current = newDuelId();
+          setSettled(false);
           boardClockRef.current = null;
           drawRef.current = startDraw();
           dispatch({ type: "start", round: drawRef.current.next(), at: performance.now() });
@@ -213,5 +241,5 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     [pack.matching, minigame],
   );
 
-  return { state, fuseLit, start, submit };
+  return { state, fuseLit, settled, start, submit };
 }

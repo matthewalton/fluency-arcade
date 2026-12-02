@@ -46,7 +46,7 @@ _Avoid_: Level, wave
 The number of right answers in a row; it multiplies points up to a cap.
 
 **Difficulty**:
-Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by both minigames, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
+Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by every minigame, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
 _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
@@ -155,6 +155,14 @@ The feedback band shown on a comeback: COMEBACK and the pack's comeback phrase.
 A duel, for an account, that asks only its missed items for one prompt kind, any tier, started from PRACTISE MISSED in the Study area or PRACTISE MISSED WORDS in the Wordbook. Its rounds go into word history, but it never keeps a best score; the HUD and game over show PRACTICE instead. A prompt kind needs at least 5 missed items (ADR 0010).
 _Avoid_: Training, review mode, missed mode
 
+**Daily challenge**:
+A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It counts as done once all 10 have been asked, win or lose; losing all hearts early ends it as not done and it can be tried again. Its rounds go into word history, but it never keeps a best score; the HUD and game over show DAILY. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
+_Avoid_: Daily duel, daily quiz
+
+**Streak**:
+The run of consecutive UTC days an account has completed the daily challenge in one language pack, kept per pack in the `daily_streak` table. Completing the day after the last one adds 1, a missed day starts again at 1, and a second completion the same day changes nothing.
+_Avoid_: Daily count
+
 **Review list**:
 The rounds the player lost in a duel, each with its accepted answer and what they gave (or "too slow"), shown at game over. Kept in memory for the duel only.
 _Avoid_: Missed-words list, mistakes
@@ -188,7 +196,7 @@ The area screen at `/versus`: CREATE A ROOM (its Word Strike / Gap Guard switch,
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:
-The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction and Gap Guard), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
+The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction, Gap Guard and Multiple choice), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
 _Avoid_: Study page, review area
 
 **Top bar**:
@@ -214,6 +222,9 @@ _Avoid_: Options, settings page, menu
 
 **Gap Guard**:
 The minigame in which the player picks the missing piece of a target-language sentence from three options.
+
+**Multiple choice**:
+The minigame in which the player is shown a word (or its meaning) and picks the right answer from four options, by tap or the keys 1 to 4. Which way round it asks is random per round, so it has no direction switch; the wrong options are other words of the pack, nearest tier first, never another accepted answer of the same item or a second option with the same meaning. Rounds count in word history under the existing prompt kinds (to target, to base). Solo and practice only; a versus room does not offer it yet.
 
 **Matching pairs**:
 The minigame in which the player pairs words with their meanings on a **board** of 12 mixed, all white tiles: 6 pack words and their 6 meanings, tapped in either order. The whole board has one **fuse**, running edge to edge along its top from when the board is dealt; it does not refill when a pair locks in. A right pair leaves the board and scores; a wrong pair breaks one of the player's **hearts** and the miss is kept for the word tile of the pair made. A cleared board is one **stage** (STAGE band, next board); when the fuse runs out the board ends as TIME UP, a heart breaks, the miss is kept for the board's first pair still on it, and the next board is dealt. There are no rival hearts and no stage bar. The **direction switch** picks which language the words are in. Solo and practice only (versus follows in #69).

@@ -363,7 +363,7 @@
   flex: 1 1 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: minmax(0, calc(520px * var(--s)));
   align-content: center;
   gap: calc(30px * var(--s));
@@ -417,6 +417,37 @@
 .cardStudy {
   --edge: var(--player);
   --icon: var(--player);
+}
+
+/* DAILY is a dark card edged in the accent; a button for a guest, a plain box once done. */
+.cardDaily {
+  --edge: var(--accent);
+  --icon: var(--accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardDaily:hover {
+  background: #3d3560;
+}
+
+.cardIdle {
+  cursor: default;
+}
+
+.cardIdle:hover {
+  background: #332c4e;
+}
+
+/* The streak, then PLAY or "Done today". */
+.cardAction {
+  color: var(--accent);
+}
+
+.cardWait {
+  display: block;
+  color: var(--line);
 }
 
 .cardIcon {
@@ -486,7 +517,7 @@
 
   .hub {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(3, minmax(0, calc(230px * var(--s))));
+    grid-template-rows: repeat(4, minmax(0, calc(200px * var(--s))));
   }
 
   /* Icon, name and line, chevron on the right. */
@@ -553,8 +584,8 @@
   }
 
   .hub {
-    grid-template-rows: repeat(3, minmax(0, 170px));
-    gap: 22px;
+    grid-template-rows: repeat(4, minmax(0, 140px));
+    gap: 18px;
   }
 
   /* On a phone narrower than the board's 390px the icon, name and line

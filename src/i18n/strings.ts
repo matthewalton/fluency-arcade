@@ -8,6 +8,7 @@ export const strings = {
   modes: {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
+    "multiple-choice": "Multiple choice",
     "matching-pairs": "Matching Pairs",
   } as Record<string, string>,
   modesLabel: "Minigame",
@@ -37,6 +38,7 @@ export const strings = {
   score: "Score",
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
+  hintPickAnswer: "Pick the right answer",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   correct: "CORRECT",
@@ -84,6 +86,27 @@ export const strings = {
     versusLine: "Race a friend",
     study: "STUDY",
     studyLine: "Your Wordbook",
+  },
+  /** The daily challenge: its hub card, its duel and its game over. */
+  daily: {
+    /** The hub card's name, the duel's name and its tag in the HUD. */
+    tag: "DAILY",
+    /** The page title of `/daily`. */
+    title: "Daily challenge",
+    guestLine: "Sign in to play",
+    streakOne: "1 day",
+    streak: "{n} days",
+    play: "PLAY",
+    done: "Done today",
+    /** `{time}` is hours and minutes, like "5h 12m". */
+    next: "New challenge in {time}",
+    hoursMinutes: "{h}h {m}m",
+    minutes: "{m}m",
+    /** Game over: the streak after this run, and what a lost run means. */
+    streakNow: "STREAK {n}",
+    /** A run that asked every item but ended after the day changed. */
+    dayChanged: "The day changed before you finished, so this run didn't count.",
+    notDone: "Not done: answer all {n} to count. Try again.",
   },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
   versusArea: {
@@ -146,6 +169,15 @@ export const strings = {
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
       rules: [],
+    },
+    "multiple-choice": {
+      description: "See a word or its meaning and pick the right answer from four choices.",
+      steps: [
+        "A word or its meaning appears",
+        "Pick the right answer, or press 1, 2, 3 or 4",
+        "A right answer fills the stage bar. Wrong or too slow breaks a heart",
+      ],
+      rules: ["Each round asks one way round or the other, picked at random."],
     },
     "matching-pairs": {
       description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",

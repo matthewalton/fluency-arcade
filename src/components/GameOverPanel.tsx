@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { missesOf, type DuelState } from "@/game/duel";
+import { isDailyDone, missesOf, type DuelState } from "@/game/duel";
 import type { Miss } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
@@ -29,8 +29,8 @@ export function GameOverPanel({
         <span className={styles.bannerTitle}>{strings.gameOver}</span>
         <span className={styles.gameOverScore}>
           <span className={styles.bannerSub}>{fill(strings.finalScore, { score: state.score })}</span>
-          {state.practice ? (
-            <span className={styles.practiceTag}>{strings.practice.tag}</span>
+          {state.practice || state.dailyTotal != null ? (
+            <span className={styles.practiceTag}>{state.practice ? strings.practice.tag : strings.daily.tag}</span>
           ) : (
             state.newBest && <span className={styles.newBest}>{strings.newBest}</span>
           )}
@@ -40,7 +40,7 @@ export function GameOverPanel({
             {pack.feedback.gameOver}
           </span>
         )}
-        <span className={styles.bannerHint}>{strings.playAgain}</span>
+        {!isDailyDone(state) && <span className={styles.bannerHint}>{strings.playAgain}</span>}
       </div>
 
       {(misses.length > 0 || extra) && (

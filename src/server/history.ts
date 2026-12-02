@@ -3,13 +3,14 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { HISTORY_LIMITS } from "@/config/game";
+import { completedDay, isDailyRun, utcDay } from "@/game/daily";
 import { isKindOf, MINIGAME_PROMPT_KINDS, type MinigameId } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
-import { DIRECTIONS, duel, itemStat, OUTCOMES, PROMPT_KINDS, roundResult } from "./schema";
+import { DIRECTIONS, dailyStreak, duel, itemStat, OUTCOMES, PROMPT_KINDS, roundResult } from "./schema";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;
@@ -44,6 +45,8 @@ const duelSchema = z.strictObject({
   /** From the first prompt to game over or leaving. */
   durationMs: ms(MAX_DURATION_MS),
   rounds: z.array(roundSchema).min(1).max(HISTORY_LIMITS.maxRounds),
+  /** Set when the duel is a daily challenge: the UTC day of the set it was dealt. */
+  daily: z.strictObject({ day: z.iso.date() }).nullish(),
 });
 
 /** A duel as the browser sends it to word history (ADR 0008). */
@@ -80,13 +83,21 @@ function isValidRound(d: DuelRecord, pack: LanguagePack, r: RoundRecord): boolea
     : r.promptId === r.itemId && words.has(r.itemId);
 }
 
+/** The parts of a duel the daily checks look at. */
+const runOf = (d: DuelRecord) => ({
+  minigameId: d.minigameId,
+  direction: d.direction,
+  itemIds: d.rounds.map((r) => r.itemId),
+});
+
 async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   const parsed = duelSchema.safeParse(input);
   if (!parsed.success) return null;
   const d = parsed.data;
   if (!listPacks().some((p) => p.id === d.packId)) return null;
   const pack = await loadPack(d.packId);
-  return d.rounds.every((r) => isValidRound(d, pack, r)) ? d : null;
+  if (!d.rounds.every((r) => isValidRound(d, pack, r))) return null;
+  return !d.daily || isDailyRun(runOf(d), pack, d.daily.day) ? d : null;
 }
 
 /** Postgres unique violation, possibly wrapped by drizzle. */
@@ -95,6 +106,24 @@ function isDuplicate(error: unknown): boolean {
     if ((e as { code?: unknown }).code === "23505") return true;
   }
   return false;
+}
+
+/**
+ * The streak write for completing `day`: one more after yesterday, unchanged
+ * on a second completion that day, else back to 1. `streakAfter`
+ * (`src/game/daily.ts`) is the same rule; every expression here reads the
+ * row as it was before the write.
+ */
+function keepStreak(userId: string, packId: string, day: string) {
+  const next = sql`case when ${dailyStreak.lastDay} = excluded.last_day then ${dailyStreak.current}
+    when ${dailyStreak.lastDay} = excluded.last_day - 1 then ${dailyStreak.current} + 1 else 1 end`;
+  return getDb()
+    .insert(dailyStreak)
+    .values({ userId, packId, lastDay: day, current: 1, best: 1 })
+    .onConflictDoUpdate({
+      target: [dailyStreak.userId, dailyStreak.packId],
+      set: { lastDay: day, current: next, best: sql`greatest(${dailyStreak.best}, ${next})` },
+    });
 }
 
 /**
@@ -113,6 +142,10 @@ export async function recordDuel(input: unknown): Promise<void> {
   const startedAt = new Date(endedAt.getTime() - d.durationMs);
   const rounds = d.rounds.map((r) => ({ r, at: new Date(startedAt.getTime() + r.atMs) }));
   const db = getDb();
+  // A daily challenge counts once all of its items were asked, win or lose,
+  // and only on the day it was dealt (a run that crossed midnight is kept as plain history).
+  const today = utcDay(endedAt);
+  const countedDay = d.daily ? completedDay({ ...runOf(d), day: d.daily.day }, await loadPack(d.packId), today) : null;
 
   try {
     // neon-http runs a batch as one transaction. A duel id sent before fails
@@ -161,6 +194,7 @@ export async function recordDuel(input: unknown): Promise<void> {
             lastMissedAt: sql`coalesce(excluded.last_missed_at, ${itemStat.lastMissedAt})`,
           },
         }),
+    ...(countedDay ? [keepStreak(userId, d.packId, countedDay)] : []),
     ]);
   } catch (error) {
     if (isDuplicate(error)) return;

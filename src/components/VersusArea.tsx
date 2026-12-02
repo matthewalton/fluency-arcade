@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { VERSUS } from "@/config/game";
-import { MINIGAME_IDS, type VersusMinigameId } from "@/game/minigames/ids";
+import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "@/game/minigames/ids";
 import { cleanCode } from "@/game/versus";
 import { canDeal } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
@@ -61,7 +61,7 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
         </h2>
         <ToggleGroup
           label={strings.modesLabel}
-          options={MINIGAME_IDS}
+          options={VERSUS_MINIGAME_IDS}
           value={minigame}
           onValueChange={setPicked}
           isDisabled={(m) => !dealable(m)}

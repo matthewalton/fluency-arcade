@@ -156,7 +156,7 @@ export interface RoundDraw {
  */
 export interface Minigame {
   id: MinigameId;
-  /** Whether the base/target direction toggle applies. */
+  /** Whether the base/target direction toggle applies. Keep in step with `FIXED_DIRECTION_MINIGAMES` in `minigames/ids.ts`. */
   usesDirection: boolean;
   /** Whether the difficulty switch applies. */
   usesDifficulty: boolean;

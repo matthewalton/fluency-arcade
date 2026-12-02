@@ -40,6 +40,8 @@ export const RULES = {
   fuseStartMs: 10_000,
   fuseStepMs: 1_000,
   fuseMinMs: 4_000,
+  /** Options in a Multiple choice round: the right one and the wrong ones. */
+  choiceOptions: 4,
   pointsPerHit: 10,
   comboCap: 5,
   stageBonus: 50,
@@ -141,3 +143,6 @@ export const HISTORY_LIMITS = {
   /** Longest answer kept; longer answers are cut before sending. */
   maxGivenLength: 200,
 } as const;
+
+/** Items in each pack's daily challenge: the same list for every player on a UTC day. */
+export const DAILY_ITEMS = 10;
