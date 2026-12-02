@@ -43,7 +43,7 @@ export function matchRowOf(
 }
 
 /** A recorded match as the record reads it, with each seat's account name as it is now. */
-export type StoredMatch = Omit<Required<MatchRow>, "roomId" | "match"> & {
+export type StoredMatch = Omit<Required<MatchRow>, "roomId" | "match" | "p1Name" | "p2Name"> & {
   /** The seat's account's current name; null for a guest or a deleted account. */
   p1Current: string | null;
   p2Current: string | null;
@@ -89,8 +89,8 @@ export function versusRecordOf(matches: StoredMatch[], userId: string): VersusRe
     if (!seat || m.p1UserId === m.p2UserId) continue;
     const mine = seat === "p1";
     const rivalId = mine ? m.p2UserId : m.p1UserId;
-    // A deleted account's user id is gone, but the room showed its name.
-    const rivalName = (mine ? m.p2Current ?? m.p2Name : m.p1Current ?? m.p1Name) ?? null;
+    // A deleted account's seat has no user and no name left, so it reads as a guest.
+    const rivalName = mine ? m.p2Current : m.p1Current;
     const win = m.winner === seat;
     played += 1;
     if (win) won += 1;

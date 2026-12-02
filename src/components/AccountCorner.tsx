@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { fill, strings } from "@/i18n/strings";
 import { authClient } from "@/lib/auth-client";
@@ -9,6 +10,7 @@ import type { Account, LinkResult } from "@/lib/useAccount";
 import { countMissed } from "@/server/wordbook";
 import a from "./account.module.css";
 import { BookIcon } from "./BookIcon";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { PersonIcon } from "./PersonIcon";
 import { ProviderMark } from "./ProviderMark";
 import { TrophyIcon } from "./TrophyIcon";
@@ -20,10 +22,10 @@ const isProvider = (id: string): id is ProviderId => (PROVIDERS as readonly stri
 
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
- * menu to the wordbook and the versus record, to link sign-in methods and
- * sign out. On a phone each is one square button: a person icon, or the
- * account's initial. Shows nothing while the session loads. The menu opens
- * by itself on return from linking a provider.
+ * menu to the wordbook and the versus record, to link sign-in methods, sign
+ * out and delete the account. On a phone each is one square button: a
+ * person icon, or the account's initial. Shows nothing while the session
+ * loads. The menu opens by itself on return from linking a provider.
  */
 export function AccountCorner({
   account,
@@ -36,6 +38,8 @@ export function AccountCorner({
 }) {
   const [menuOpenState, setMenuOpen] = useState(false);
   const [recordOpen, setRecordOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const router = useRouter();
   const chip = useRef<HTMLButtonElement>(null);
   const { user, linkResult, clearLinkResult } = account;
   const menuOpen = menuOpenState || linkResult != null;
@@ -88,9 +92,27 @@ export function AccountCorner({
             setRecordOpen(true);
           }}
           onSignOut={account.signOut}
+          onOpenDelete={() => {
+            chip.current?.focus();
+            setDeleteOpen(true);
+          }}
         />
       </Menu>
       {recordOpen && <VersusRecordDialog onClose={() => setRecordOpen(false)} />}
+      {deleteOpen && (
+        <DeleteAccountDialog
+          onClose={() => setDeleteOpen(false)}
+          onDelete={async () => {
+            const failure = await account.deleteAccount();
+            if (!failure) {
+              // Signed out now, so this corner shows SIGN IN; the player lands on the hub.
+              setDeleteOpen(false);
+              router.push("/");
+            }
+            return failure;
+          }}
+        />
+      )}
     </>
   );
 }
@@ -112,6 +134,7 @@ function AccountMenu({
   onLink,
   onOpenRecord,
   onSignOut,
+  onOpenDelete,
 }: {
   name: string;
   /** The saved note's id: it describes the menu, since a menu reads only its items. */
@@ -121,6 +144,7 @@ function AccountMenu({
   onLink: (provider: ProviderId) => Promise<boolean>;
   onOpenRecord: () => void;
   onSignOut: () => void;
+  onOpenDelete: () => void;
 }) {
   const [linked, setLinked] = useState<ProviderId[] | null>(null);
   const [linking, setLinking] = useState<ProviderId | null>(null);
@@ -266,6 +290,9 @@ function AccountMenu({
         <Button variant="outlined" className={a.signOut}>
           {strings.account.signOut}
         </Button>
+      </MenuItem>
+      <MenuItem asChild onSelect={onOpenDelete}>
+        <Button className={a.deleteItem}>{strings.account.delete.menuItem}</Button>
       </MenuItem>
     </>
   );

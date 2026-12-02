@@ -11,6 +11,7 @@ import { loadPack } from "@/packs";
 import { presentClients, publish } from "./ably";
 import { getDb } from "./db";
 import { versusMatch, versusRoom, versusRound } from "./schema";
+import { seatNameClears } from "./seatNames";
 
 /**
  * The versus referee (ADR 0012): rooms, the draw, checking answers and
@@ -373,4 +374,10 @@ export async function askRematch(room: Room, seat: Seat, now: Date): Promise<boo
     }),
   ]);
   return true;
+}
+
+/** Clear an account's name from its versus seats, just before it is deleted (see `seatNameClears`). */
+export async function clearSeatNames(userId: string) {
+  const db = getDb();
+  await db.batch(seatNameClears(db, userId));
 }
