@@ -8,7 +8,7 @@ Difficulty still applies (ADR 0009): only missed items in the chosen tiers are i
 
 ## Practice duels
 
-An account can also play a **practice duel**, started from PRACTISE MISSED WORDS at the top of the Wordbook's MISSED tab. It opens a chooser of the ways the account has missed words in the current pack, each with its count: each Word Strike direction, and Gap Guard when the pack has gap sentences. A way needs at least 5 missed items; below that it is greyed out, and the button only shows when some way has enough. Choosing a way opens that duel's usual ready screen, set to practise. Nothing about it is on the title screen.
+An account can also play a **practice duel**, started from PRACTISE MISSED WORDS at the top of the Wordbook's MISSED tab. It opens a chooser of the ways the account has missed words in the current pack, each with its count: each Word Strike direction, and Gap Guard when the pack has gap sentences. A way needs at least 5 missed items; below that it is greyed out, and the button only shows when some way has enough. While the Wordbook is filtered, the counts and the duel's draw use only the filtered items, and the button stays, disabled, when no way has enough. Choosing a way opens that duel's usual ready screen, set to practise. Nothing about it is on the title screen.
 
 A practice duel draws only that way's missed items, any tier (difficulty doesn't apply). The list is fixed when the duel starts and dealt in the same shuffled no-repeat order, reshuffling once every item is dealt; play again starts from the list as the last duel left it. In Gap Guard each missed grammar point is asked once per pass, through one of its gap sentences picked at random.
 

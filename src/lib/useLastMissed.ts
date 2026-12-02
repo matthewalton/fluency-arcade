@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import type { PromptKind } from "@/game/types";
 import { loadMissed } from "./history";
+import { MISSED_KINDS } from "./wordbookFilter";
 
 /** The account's missed items (ids) per prompt kind; a kind is missing until it loads. */
 export type MissedLists = Partial<Record<PromptKind, string[]>>;
-
-const KINDS: PromptKind[] = ["toTarget", "toBase", "gap", "matchToTarget", "matchToBase"];
 
 /**
  * The signed-in account's missed items in this pack, for the Wordbook's
@@ -20,7 +19,7 @@ export function useLastMissed(packId: string, userId: string | null): MissedList
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    for (const kind of KINDS) {
+    for (const kind of MISSED_KINDS) {
       loadMissed(packId, kind)
         .then((itemIds) => {
           if (!live || !itemIds) return;

@@ -9,6 +9,7 @@ import type { Direction, Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { startPractice, type PracticeKind } from "@/lib/practiceLink";
 import { useLastMissed, type MissedLists } from "@/lib/useLastMissed";
+import { narrowMissed } from "@/lib/wordbookFilter";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import { Button } from "./ui/Button";
@@ -60,8 +61,9 @@ export const wayName = (way: PracticeWay) =>
     : minigameName(way.minigame);
 
 /** Ways with their counts, or null until every count has loaded. */
-function useWays(pack: LanguagePack, userId: string): (PracticeWay & { count: number })[] | null {
-  const ways = practiceWays(pack, useLastMissed(pack.meta.id, userId));
+function useWays(pack: LanguagePack, userId: string, only: readonly string[] | "loading" | null): (PracticeWay & { count: number })[] | null {
+  const missed = useLastMissed(pack.meta.id, userId);
+  const ways = practiceWays(pack, missed && narrowMissed(missed, only === "loading" ? null : only));
   return ways.every((w): w is PracticeWay & { count: number } => typeof w.count === "number") ? ways : null;
 }
 
@@ -69,26 +71,58 @@ function useWays(pack: LanguagePack, userId: string): (PracticeWay & { count: nu
  * PRACTISE MISSED WORDS, at the top of the Wordbook's MISSED tab: opens a
  * chooser of the ways the account missed words, each with its count. A way
  * with enough missed items opens that duel's ready screen set to practise.
- * Shown only when at least one way has enough.
+ * Shown only when at least one way has enough. While the Wordbook is
+ * filtered, `only` is the filtered MISSED items: counts and the duel's draw use
+ * just those, and the button stays, disabled, when no way has enough. Null
+ * `only` means no filter; "loading" is a filter whose matches haven't arrived,
+ * which keeps the button disabled without fetching the missed lists again.
  */
-export function PracticeMissed({ pack, userId }: { pack: LanguagePack; userId: string }) {
-  const ways = useWays(pack, userId);
+export function PracticeMissed({ pack, userId, only }: { pack: LanguagePack; userId: string; only: readonly string[] | "loading" | null }) {
+  const ways = useWays(pack, userId, only);
   const [open, setOpen] = useState(false);
   // The Wordbook is kept (hidden) while its practice duel plays: come back to
   // it with the chooser closed.
   useLayoutEffect(() => () => setOpen(false), []);
-  if (!ways?.some((way) => way.count >= PRACTICE_MIN_MISSED)) return null;
+  if (!ways) return null;
+  if (only === "loading")
+    return (
+      <div className={w.practice}>
+        <Button className={w.gold} disabled aria-busy>
+          {strings.practice.button}
+        </Button>
+      </div>
+    );
+  if (!ways.some((way) => way.count >= PRACTICE_MIN_MISSED))
+    return only ? (
+      <div className={w.practice}>
+        <Button
+          className={w.gold}
+          disabled
+          aria-label={only.length === 0 ? strings.practice.filteredNone : fill(strings.practice.filteredTooFew, { n: PRACTICE_MIN_MISSED })}
+        >
+          {strings.practice.button}
+        </Button>
+      </div>
+    ) : null;
   return (
     <div className={w.practice}>
       <Button className={w.gold} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {strings.practice.button}
       </Button>
-      {open && <Chooser ways={ways} onClose={() => setOpen(false)} />}
+      {open && <Chooser ways={ways} only={only} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-function Chooser({ ways, onClose }: { ways: (PracticeWay & { count: number })[]; onClose: () => void }) {
+function Chooser({
+  ways,
+  only,
+  onClose,
+}: {
+  ways: (PracticeWay & { count: number })[];
+  only: readonly string[] | null;
+  onClose: () => void;
+}) {
   return (
     <Dialog
       title={strings.practice.chooserTitle}
@@ -118,7 +152,7 @@ function Chooser({ ways, onClose }: { ways: (PracticeWay & { count: number })[];
           return (
             <li key={way.kind}>
               {way.count >= PRACTICE_MIN_MISSED ? (
-                <Link href="/play" onNavigate={() => startPractice(way.kind)} className={w.way} aria-label={aria}>
+                <Link href="/play" onNavigate={() => startPractice(way.kind, only)} className={w.way} aria-label={aria}>
                   {inner}
                 </Link>
               ) : (
