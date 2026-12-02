@@ -103,15 +103,27 @@ export function useAccount(packId: string): Account {
   const linkProvider = useCallback(async (provider: ProviderId) => {
     setLinkResult(null);
     const back = `/?${LINK_PARAM}=${provider}`;
-    const { error } = await authClient.linkSocial({ provider, callbackURL: back, errorCallbackURL: back });
-    if (error) setLinkResult({ provider, error: "failed" });
-    return !error;
+    try {
+      const { error } = await authClient.linkSocial({ provider, callbackURL: back, errorCallbackURL: back });
+      if (error) setLinkResult({ provider, error: "failed" });
+      return !error;
+    } catch {
+      // Network failure: the same line as a refused link.
+      setLinkResult({ provider, error: "failed" });
+      return false;
+    }
   }, []);
 
   const clearLinkResult = useCallback(() => setLinkResult(null), []);
 
   const signOut = useCallback(async () => {
-    await authClient.signOut();
+    try {
+      await authClient.signOut();
+    } catch (error) {
+      // Network failure: still signed in, and there is no sign-out error line to show.
+      console.error(error);
+      return;
+    }
     setLinkResult(null);
   }, []);
 

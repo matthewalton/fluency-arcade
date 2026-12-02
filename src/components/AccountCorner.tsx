@@ -187,8 +187,14 @@ function AccountMenu({
 
   const link = async (provider: ProviderId) => {
     setLinking(provider);
-    // On success the page redirects to the provider; stay busy until then.
-    if (!(await onLink(provider))) setLinking(null);
+    try {
+      // On success the page redirects to the provider; stay busy until then.
+      if (await onLink(provider)) return;
+    } catch (error) {
+      // onLink shows its own failure line; anything else lands here.
+      console.error(error);
+    }
+    setLinking(null);
   };
 
   // The row shows the missed count as a bare number; its label says what it counts.
