@@ -17,14 +17,21 @@ export type WordbookTab = (typeof WORDBOOK_TABS)[number];
 export const WHENS = ["all", "7", "30"] as const;
 export type WhenFilter = (typeof WHENS)[number];
 
+/**
+ * The MISSED tab's RUN filter: every item, or only items on a run of at least
+ * 2 or 3 misses in a row in some prompt kind.
+ */
+export const RUNS = ["any", "2", "3"] as const;
+export type RunFilter = (typeof RUNS)[number];
+
 /** The MISSED tab's ORDER choices; BEST has one order. */
 export const ORDERS = ["newest", "oldest", "most", "slowest", "tooSlow"] as const;
 export type WordbookOrder = (typeof ORDERS)[number];
 
-/** The search box and the Game, Difficulty and When filters; unset unless this browser remembers them for the tab. */
-export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number; when: WhenFilter };
+/** The search box and the Game, Difficulty, When and RUN filters; unset unless this browser remembers them for the tab. */
+export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number; when: WhenFilter; run: RunFilter };
 
-export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all", when: "all" };
+export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all", when: "all", run: "any" };
 
 /** Local midnight at the start of the day `days` ago, so "7 days" is today and the six days before it. */
 export const whenSince = (days: number, now: Date): Date => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
@@ -37,7 +44,15 @@ export type ItemFacts = {
 };
 
 /** Whether the search box or a filter is narrowing the list. */
-export const isFiltering = (f: WordbookFilters): boolean => f.text.trim() !== "" || f.game !== "all" || f.tier !== "all" || f.when !== "all";
+export const isFiltering = (f: WordbookFilters): boolean =>
+  f.text.trim() !== "" || f.game !== "all" || f.tier !== "all" || f.when !== "all" || f.run !== "any";
+
+/**
+ * An item's longest run (misses in a row) in the game: each prompt kind
+ * counts on its own, so two Word Strike directions never add up.
+ */
+export const longestRun = (kinds: readonly { kind: PromptKind; run: number }[], game: GameFilter): number =>
+  Math.max(0, ...kinds.filter((k) => game === "all" || inGame(k.kind, game)).map((k) => k.run));
 
 /** Lower case with accents taken off, so "cafe" finds "café". */
 const fold = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
@@ -45,10 +60,11 @@ const fold = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").to
 /**
  * The entries that match the search and the filters, in their order. An
  * entry stays when its item has history in the chosen game, sits in the
- * chosen difficulty (tier), was last missed within the When window, and any
- * of its words contains the search text.
+ * chosen difficulty (tier), was last missed within the When window, is on a
+ * run at least as long as RUN in the chosen game, and any of its words
+ * contains the search text.
  */
-export function filterEntries<E extends { itemId: string; kinds: { kind: PromptKind }[]; lastMissedAt: Date | null }>(
+export function filterEntries<E extends { itemId: string; kinds: { kind: PromptKind; run: number }[]; lastMissedAt: Date | null }>(
   entries: E[],
   f: WordbookFilters,
   facts: (itemId: string) => ItemFacts | undefined,
@@ -63,6 +79,7 @@ export function filterEntries<E extends { itemId: string; kinds: { kind: PromptK
     if (f.tier !== "all" && item.tier !== f.tier) return false;
     const game = f.game;
     if (game !== "all" && !e.kinds.some((k) => inGame(k.kind, game))) return false;
+    if (f.run !== "any" && longestRun(e.kinds, game) < Number(f.run)) return false;
     return needle === "" || item.words.some((w) => fold(w).includes(needle));
   });
 }

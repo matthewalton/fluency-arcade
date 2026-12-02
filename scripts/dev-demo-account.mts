@@ -6,6 +6,10 @@
  * the dev branch. Running it again replaces the account and its history.
  *
  *   pnpm db:demo-account
+ *
+ * With `--runs`, the history is instead a few items on runs (misses in a row) for the Wordbook's
+ * RUN filter: 5 words missed 3 times in a row, 5 twice and 5 once, each typed in the base
+ * language, and one gap sentence's item missed 3 times in a row in Gap Guard.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -81,7 +85,26 @@ const slow = (i: number, kind: Direction): Round => ({ itemId: words[i].id, prom
 /** Duels a day apart, oldest first, so missed items have different "last missed" days. */
 const DAYS = 4;
 const duels: { day: number; minigameId: MinigameId; direction: Direction | null; rounds: Round[] }[] = [];
-for (let d = 0; d < DAYS; d++) {
+const RUNS_ONLY = process.argv.includes("--runs");
+if (RUNS_ONLY) {
+  // Each day's outcome per run length; a right answer ends the misses before it.
+  const PLAN = { 3: "RMMM", 2: "MRMM", 1: "MMRM" } as const;
+  const gap = gaps.find((g) => !words.slice(0, 15).some((w) => w.id === g.tests));
+  for (let d = 0; d < DAYS; d++) {
+    const rounds = ([3, 2, 1] as const).flatMap((run, n) =>
+      Array.from({ length: 5 }, (_, k): Round => {
+        const i = 5 * n + k;
+        if (PLAN[run][d] === "R") return right(i, "toBase", 2000 + 100 * k);
+        return k === 0 && d === 2 ? slow(i, "toBase") : wrong(i, "toBase", 10 + d);
+      }),
+    );
+    duels.push({ day: d, minigameId: "word-strike", direction: "toBase", rounds });
+    if (gap && d > 0) {
+      const given = gap.options.find((o) => o !== gap.answer) ?? gap.answer;
+      duels.push({ day: d, minigameId: "gap-guard", direction: null, rounds: [{ itemId: gap.tests, promptId: gap.id, promptKind: "gap", outcome: "wrong", given, answerMs: 2600 }] });
+    }
+  }
+} else for (let d = 0; d < DAYS; d++) {
   const toTarget: Round[] = [];
   const toBase: Round[] = [];
   // Words 0–7: right until their last missed day (one of the four), missed then, not asked after;

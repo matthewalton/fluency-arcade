@@ -24,11 +24,14 @@ import {
   filterEntries,
   GAME_MINIGAME,
   isFiltering,
+  longestRun,
   ORDERS,
+  RUNS,
   WHENS,
   WORDBOOK_TABS as TABS,
   type GameFilter,
   type ItemFacts,
+  type RunFilter,
   type WhenFilter,
   type WordbookFilters,
   type WordbookOrder,
@@ -71,6 +74,7 @@ const ORDER_NAMES: Record<WordbookOrder, string> = {
 /** The ORDER the select's value names (it only ever holds one of the options). */
 const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "newest";
 const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
+const RUN_NAMES: Record<RunFilter, string> = { any: s.runAny, "2": s.run2, "3": s.run3 };
 const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
 
 /** Who and which pack the Wordbook page streamed in from the server is for. */
@@ -491,7 +495,7 @@ const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], stri
 /**
  * The search box (named by an aria label) and a FILTER button above a tab's
  * list. The button opens a panel of labelled Game, Difficulty and (MISSED
- * only) When toggles (the Difficulty toggles list the tiers the pack has) and
+ * only) When and Run toggles (the Difficulty toggles list the tiers the pack has) and
  * shows how many are on;
  * each one on also shows as a small chip under the row, with a × to remove it.
  */
@@ -529,6 +533,9 @@ function Filters({
     ...(filters.when === "all"
       ? []
       : [{ key: "when", text: WHEN_NAMES[filters.when], clear: { ...filters, when: "all" as const } }]),
+    ...(filters.run === "any"
+      ? []
+      : [{ key: "run", text: fill(s.chipRun, { n: RUN_NAMES[filters.run] }), clear: { ...filters, run: "any" as const } }]),
   ];
   return (
     <div className={w.filters}>
@@ -579,6 +586,16 @@ function Filters({
                 value={filters.when}
                 onValueChange={(when) => onChange({ ...filters, when })}
                 renderOption={(v) => WHEN_NAMES[v]}
+              />
+              <span className={w.filterLabel} aria-hidden="true">{s.runFilter.toUpperCase()}</span>
+              <ToggleGroup
+                label={s.runFilter}
+                className={w.filterToggles}
+                orientation="vertical"
+                options={RUNS}
+                value={filters.run}
+                onValueChange={(run) => onChange({ ...filters, run })}
+                renderOption={(v) => RUN_NAMES[v]}
               />
             </>
           )}
@@ -826,7 +843,8 @@ function Details({
   const placeholderChips = loading ? Math.min(wrongs, 3) : 0;
 
   const stats: { label: string; value: ReactNode }[] = [
-    { label: s.run, value: ready ? String(ready.run) : pending },
+    { label: s.missedInARow, value: String(longestRun(entry.kinds, "all")) },
+    { label: s.rightInARow, value: ready ? String(ready.rightInARow) : pending },
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
