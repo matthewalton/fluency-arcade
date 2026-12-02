@@ -747,6 +747,15 @@
   color: var(--ink);
 }
 
+/* The Credits dialog's link to the Credits page, small at its foot. */
+.allCredits {
+  align-self: flex-start;
+  font-family: var(--font-words);
+  font-size: calc(13px * var(--s));
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
 /* ---------- Minigame previews (built by minigame modules) ---------- */
 
 .preview {

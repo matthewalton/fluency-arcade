@@ -47,6 +47,7 @@ describe("INDEXED_PATHS", () => {
   it("lists the Privacy Policy and Terms of Service, so the sitemap carries them", () => {
     assert.ok(INDEXED_PATHS.includes("/privacy"));
     assert.ok(INDEXED_PATHS.includes("/terms"));
+    assert.ok(INDEXED_PATHS.includes("/credits"));
   });
 });
 

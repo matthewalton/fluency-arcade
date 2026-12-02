@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
@@ -9,7 +10,8 @@ import { Dialog } from "./ui/Dialog";
 
 /**
  * The Single player area's small Credits link: it opens a dialog with the
- * pack's credit lines (author, name and licence, each linked to its source).
+ * pack's credit lines (author, name and licence, each linked to its source),
+ * and a link to the Credits page for everything else.
  * Nothing shows when the pack has no credits.
  */
 export function CreditsLink({ pack, className }: { pack: PackShell; className?: string }) {
@@ -40,6 +42,9 @@ export function CreditsLink({ pack, className }: { pack: PackShell; className?: 
               </li>
             ))}
           </ul>
+          <Link href="/credits" className={t.allCredits}>
+            {strings.title.allCredits}
+          </Link>
         </Dialog>
       )}
     </>

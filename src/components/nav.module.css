@@ -714,6 +714,13 @@
   color: var(--accent);
 }
 
+.legalText h3 {
+  margin: calc(16px * var(--s)) 0 calc(4px * var(--s));
+  font-family: var(--font-pixel);
+  font-size: calc(17px * var(--s));
+  color: var(--board);
+}
+
 .legalText p,
 .legalText ul {
   margin: 0 0 calc(12px * var(--s));
@@ -734,11 +741,17 @@
   outline-offset: 2px;
 }
 
+/* A credit's usage line, under its source. */
+.creditUsage {
+  display: block;
+  color: var(--line);
+}
+
 .legalUpdated {
   color: var(--line);
 }
 
-/* The quiet Privacy and Terms links under the hub cards and the language step. */
+/* The quiet Privacy, Terms and Credits links under the hub cards and the language step. */
 .legalLinks {
   margin: 0;
   display: flex;
