@@ -80,7 +80,7 @@ Follow every ADR in `docs/adr/`. A change that breaks one needs a new or updated
 
 Every review finding gets one grade:
 
-- **High**: a bug or wrong behaviour, a security or data issue, an accessibility blocker, breaking an ADR, a file or component over a size limit outside the grandfather list, a re-export, or adding a file to the grandfather list (CI fails on the first two anyway). Fixed before the PR is ready.
+- **High**: a bug or wrong behaviour, a security or data issue, an accessibility blocker, breaking an ADR, a file or component over a size limit outside the grandfather list, a re-export, or adding a file to the grandfather list (CI fails on a size limit or a re-export anyway). Fixed before the PR is ready.
 - **Medium**: a real cost to maintainability or performance, missing tests for changed logic or logic whose test wasn't written first, too much state (section 5), hand-rolled code for a solved problem with no why-comment, a type hole, or an outdated React pattern with a real downside. Fixed before the PR is ready, unless the builder explains in the PR why not.
 - **Low**: naming, small simplifications, nits. The builder fixes them or lists them in the PR as possible follow-ups.
 
