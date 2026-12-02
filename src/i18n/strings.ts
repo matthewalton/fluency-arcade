@@ -445,7 +445,6 @@ export const strings = {
     termsLink: "Terms",
     /** The sign-in dialog's consent line; {terms} and {privacy} are links. */
     consent: "By signing in you agree to the {terms} and {privacy}.",
-    consentTerms: "Terms",
     consentPrivacy: "Privacy Policy",
     lastUpdated: "Last updated: {date}",
   },

@@ -58,7 +58,7 @@ export function SignInDialog({
         <Template
           text={strings.legal.consent}
           values={{
-            terms: <Link href="/terms">{strings.legal.consentTerms}</Link>,
+            terms: <Link href="/terms">{strings.legal.termsLink}</Link>,
             privacy: <Link href="/privacy">{strings.legal.consentPrivacy}</Link>,
           }}
         />
