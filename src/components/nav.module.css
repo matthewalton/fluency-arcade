@@ -77,26 +77,19 @@
 
 /* ---------- Brand ---------- */
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: calc(10px * var(--s));
-}
-
-/* The hub's logo as a link (board LangHomeC): no underline or hint, only the
-   accent hover with a hand pointer and the focus ring BACK uses. */
+/* The hub's logo as a link (board LangHomeC): no underline or hint, only a
+   brighter logo on hover with a hand pointer, and the focus ring BACK uses. */
 .brandHeading {
   margin: 0;
 }
 
 .brandLink {
-  color: var(--board);
-  text-decoration: none;
+  display: block;
   cursor: pointer;
 }
 
-.brandLink:hover {
-  color: var(--accent);
+.brandLink:hover .logoBar {
+  filter: brightness(1.15);
 }
 
 .brandLink:focus-visible {
@@ -104,29 +97,56 @@
   outline-offset: 4px;
 }
 
-.brandHeart {
+/* The logo is pixel art drawn at a whole number of screen pixels per art
+   pixel (--u), so its edges stay crisp; its size is fixed, so nothing shifts
+   while the image loads. */
+.logoBar,
+.logoRise {
   display: block;
   flex: none;
-  width: calc(21px * var(--s));
-  height: calc(18px * var(--s));
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
-.brandName {
-  margin: 0;
-  font-size: calc(20px * var(--s));
-  font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
-  white-space: nowrap;
+/* Top bar: the icon and the FLUENCY / ARCADE wordmark, 90×32 art pixels. */
+.logoBar {
+  --u: round(down, calc(2px * var(--s)), 1px);
+  width: calc(90 * var(--u));
+  height: calc(32 * var(--u));
+  background-image: url("/brand/logo-bar.png");
+  background-size: 100% 100%;
 }
 
-/* Over the language step's heading: small and centred. */
-.brandCentred {
-  justify-content: center;
+/* Over the language step's heading: the whole logo with its streak meter,
+   92×34 art pixels, rising once through the 12 frames of logo-rise.png. Its
+   resting place is the last frame, which is all reduced motion shows. */
+.logoRise {
+  --u: round(down, calc(3px * var(--s)), 1px);
+  align-self: center;
+  width: calc(92 * var(--u));
+  height: calc(34 * var(--u));
+  background-image: url("/brand/logo-rise.png");
+  background-size: calc(12 * 92 * var(--u)) 100%;
+  background-position: calc(-11 * 92 * var(--u)) 0;
+  animation: logoRise 1320ms steps(1, end) both;
 }
 
-.brandCentred .brandName {
-  font-size: calc(18px * var(--s));
-  letter-spacing: calc(4px * var(--s));
+/* Frame times from the reference animation: the empty chart holds 400ms, the
+   bars rise and the meter fills at 80ms a frame, the gold bar sparkles at
+   120ms a frame. */
+@keyframes logoRise {
+  0% { background-position-x: 0; }
+  30.303% { background-position-x: calc(-1 * 92 * var(--u)); }
+  36.364% { background-position-x: calc(-2 * 92 * var(--u)); }
+  42.424% { background-position-x: calc(-3 * 92 * var(--u)); }
+  48.485% { background-position-x: calc(-4 * 92 * var(--u)); }
+  54.545% { background-position-x: calc(-5 * 92 * var(--u)); }
+  60.606% { background-position-x: calc(-6 * 92 * var(--u)); }
+  66.667% { background-position-x: calc(-7 * 92 * var(--u)); }
+  72.727% { background-position-x: calc(-8 * 92 * var(--u)); }
+  81.818% { background-position-x: calc(-9 * 92 * var(--u)); }
+  90.909% { background-position-x: calc(-10 * 92 * var(--u)); }
+  100% { background-position-x: calc(-11 * 92 * var(--u)); }
 }
 
 /* ---------- Top bar ---------- */
@@ -539,7 +559,7 @@
 
 /* ---------- Phone ---------- */
 
-/* The top bar on a phone: BACK shrinks to "<", and the brand to fit beside the corner. */
+/* The top bar on a phone: BACK shrinks to "<". */
 @media (width < 600px) {
   .back {
     padding: 0;
@@ -547,11 +567,6 @@
 
   .backLabel {
     display: none;
-  }
-
-  .brandName {
-    font-size: 16px;
-    letter-spacing: 2px;
   }
 
   .languageStep {
@@ -616,6 +631,8 @@
   }
 }
 
-/* Nothing here moves yet; any motion added later stops here. */
 @media (prefers-reduced-motion: reduce) {
+  .logoRise {
+    animation: none;
+  }
 }
