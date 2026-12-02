@@ -12,8 +12,8 @@ import { TopBar } from "./TopBar";
 const s = strings.nav;
 
 export type Area = "single" | "versus" | "study";
-/** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, or a legal page. */
-export type BarScreen = Area | "wordbook" | "privacy" | "terms";
+/** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, or a legal page (Credits among them). */
+export type BarScreen = Area | "wordbook" | "privacy" | "terms" | "credits";
 
 const SCREENS = {
   single: { name: s.single, strip: n.areaSingle, back: "/" },
@@ -22,6 +22,7 @@ const SCREENS = {
   wordbook: { name: strings.wordbook.title, strip: n.areaStudy, back: "/study" },
   privacy: { name: strings.legal.privacyTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
   terms: { name: strings.legal.termsTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
+  credits: { name: strings.legal.creditsTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
 } as const satisfies Record<BarScreen, { name: string; strip: string | undefined; back: string }>;
 
 /**

@@ -5,7 +5,7 @@ import { fill, strings } from "../i18n/strings.ts";
 const s = strings.seo;
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
-export const INDEXED_PATHS = ["/", "/play", "/versus", "/study", "/privacy", "/terms"] as const;
+export const INDEXED_PATHS = ["/", "/play", "/versus", "/study", "/privacy", "/terms", "/credits"] as const;
 export type IndexedPath = (typeof INDEXED_PATHS)[number];
 
 /** "Korean, Spanish and French". */
@@ -37,6 +37,7 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
       "/study": s.studyDescription,
       "/privacy": fill(s.privacyDescription, { game }),
       "/terms": fill(s.termsDescription, { game }),
+      "/credits": fill(s.creditsDescription, { game }),
     } satisfies Record<IndexedPath, string>,
     /** A language's public page (`/learn/korean`), by the target language's English name. */
     learn: (language: string) => ({
