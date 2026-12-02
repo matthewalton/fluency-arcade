@@ -12,6 +12,7 @@ import { DailyCard } from "./DailyCard";
 import { MenuScreen } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
 import { Brand } from "./Brand";
+import { LegalLinks } from "./LegalLinks";
 import { HEART_PATH } from "./pixelHeart";
 import n from "./nav.module.css";
 import { TopBar } from "./TopBar";
@@ -21,7 +22,7 @@ const s = strings.nav;
 /** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox. */
 const PLAY_PATH = "M2 0h1v8h-1zM3 1h1v6h-1zM4 2h1v4h-1zM5 3h1v2h-1z";
 
-/** `/` once a language is chosen: the hub. */
+/** `/` once a language is chosen: the hub, with the Privacy and Terms links under its cards. */
 export function HubScreen() {
   return (
     <MenuScreen
@@ -30,7 +31,10 @@ export function HubScreen() {
       )}
     >
       {({ content, pack, account, openSignIn }) => (
-        <Hub content={content} packId={pack.meta.id} account={account} onOpenSignIn={openSignIn} />
+        <>
+          <Hub content={content} packId={pack.meta.id} account={account} onOpenSignIn={openSignIn} />
+          <LegalLinks />
+        </>
       )}
     </MenuScreen>
   );

@@ -12,14 +12,16 @@ import { TopBar } from "./TopBar";
 const s = strings.nav;
 
 export type Area = "single" | "versus" | "study";
-/** A screen under the shared top bar: an area, or the Wordbook, which sits under the Study area. */
-export type BarScreen = Area | "wordbook";
+/** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, or a legal page. */
+export type BarScreen = Area | "wordbook" | "privacy" | "terms";
 
 const SCREENS = {
   single: { name: s.single, strip: n.areaSingle, back: "/" },
   versus: { name: s.versus, strip: n.areaVersus, back: "/" },
   study: { name: s.study, strip: n.areaStudy, back: "/" },
   wordbook: { name: strings.wordbook.title, strip: n.areaStudy, back: "/study" },
+  privacy: { name: strings.legal.privacyTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
+  terms: { name: strings.legal.termsTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
 } as const satisfies Record<BarScreen, { name: string; strip: string | undefined; back: string }>;
 
 /**

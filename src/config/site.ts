@@ -18,3 +18,6 @@ export const isProductionSite = () => process.env.VERCEL_ENV === "production";
 
 /** The SEO texts for this build: the game's name and every pack's target language. */
 export const siteCopy = () => seoCopy(GAME_NAME, listPacks().map((p) => p.target.name));
+
+/** Who runs the site and how to reach them, as the Privacy Policy and Terms of Service name them. */
+export const OPERATOR = { name: "Matt Alton", email: "mattalton97@gmail.com" } as const;

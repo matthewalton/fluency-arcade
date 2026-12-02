@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { strings } from "@/i18n/strings";
+import n from "./nav.module.css";
+
+const s = strings.legal;
+
+/** The quiet Privacy and Terms links at the foot of the hub and the language step. */
+export function LegalLinks() {
+  return (
+    <nav className={n.legalLinks} aria-label={s.linksLabel}>
+      <Link href="/privacy">{s.privacyLink}</Link>
+      <Link href="/terms">{s.termsLink}</Link>
+    </nav>
+  );
+}

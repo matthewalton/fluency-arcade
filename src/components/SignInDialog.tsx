@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { fill, strings } from "@/i18n/strings";
 import { PROVIDERS, type ProviderId } from "@/lib/providers";
 import a from "./account.module.css";
+import { Template } from "./LangSpan";
 import { ProviderMark } from "./ProviderMark";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 
-/** Sign-in panel: one button per OAuth provider, and a way back to guest play. */
+/** Sign-in panel: one button per OAuth provider, the consent line, and a way back to guest play. */
 export function SignInDialog({
   onClose,
   onSignIn,
@@ -52,6 +54,15 @@ export function SignInDialog({
           {strings.account.signInFailed}
         </p>
       )}
+      <p className={a.consent}>
+        <Template
+          text={strings.legal.consent}
+          values={{
+            terms: <Link href="/terms">{strings.legal.termsLink}</Link>,
+            privacy: <Link href="/privacy">{strings.legal.consentPrivacy}</Link>,
+          }}
+        />
+      </p>
       <Button className={a.guest} onClick={onClose}>
         {strings.account.keepGuest}
       </Button>

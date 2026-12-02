@@ -252,6 +252,26 @@
   height: calc(24px * var(--s));
 }
 
+/* The consent line under the sign-in buttons, quieter than the panel's body. */
+.consent {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(14px * var(--s));
+  line-height: 1.45;
+  text-align: center;
+  color: var(--muted);
+}
+
+.consent a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.consent a:focus-visible {
+  outline: 4px solid var(--player);
+  outline-offset: 2px;
+}
+
 .guest {
   align-self: center;
   min-height: 44px;
