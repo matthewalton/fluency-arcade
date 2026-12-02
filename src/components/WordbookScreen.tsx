@@ -248,16 +248,17 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     if (!filtering || wrongPack) return;
     let live = true;
     const key = listKeyOf(query.tab, query.order, attempt);
-    loadWordbookList(pack.meta.id, query.tab, query.order).then(
-      (entries) => {
+    const load = async () => {
+      try {
+        const entries = await loadWordbookList(pack.meta.id, query.tab, query.order);
         if (!live) return;
         if (entries) setEverything({ key, entries });
         else setEverythingFailedKey(key);
-      },
-      () => {
+      } catch {
         if (live) setEverythingFailedKey(key);
-      },
-    );
+      }
+    };
+    void load();
     return () => {
       live = false;
     };
@@ -350,10 +351,17 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     }
     setOpenId(itemId);
     if (details[itemId] && details[itemId] !== "failed") return;
-    loadWordbookItem(pack.meta.id, itemId).then(
-      (d) => setDetails((all) => ({ ...all, [itemId]: d ?? "failed" })),
-      () => setDetails((all) => ({ ...all, [itemId]: "failed" })),
-    );
+    void loadDetail(itemId);
+  };
+
+  const loadDetail = async (itemId: string) => {
+    let detail: WordbookDetail | "failed";
+    try {
+      detail = (await loadWordbookItem(pack.meta.id, itemId)) ?? "failed";
+    } catch {
+      detail = "failed";
+    }
+    setDetails((all) => ({ ...all, [itemId]: detail }));
   };
 
   if (wrongPack || book === undefined) return <WordbookLoading />;

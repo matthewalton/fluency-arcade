@@ -504,9 +504,13 @@ function OverBar({
     (rivalGone ? backRef.current : buttonRef.current)?.focus();
   }, [rivalGone]);
 
-  const press = () => {
+  const press = async () => {
     setSending(true);
-    void rematch().finally(() => setSending(false));
+    try {
+      await rematch();
+    } finally {
+      setSending(false);
+    }
   };
 
   let note: ReactNode;
@@ -539,7 +543,7 @@ function OverBar({
         ref={buttonRef}
         variant="primary"
         className={`${styles.goldButton} ${v.rematchButton}`}
-        onClick={press}
+        onClick={() => void press()}
         disabled={rivalGone || asked || sending}
         aria-pressed={asked}
       >

@@ -154,11 +154,15 @@ function AccountMenu({
   // How many items the wordbook lists as missed, for its row.
   useEffect(() => {
     let live = true;
-    countMissed(packId)
-      .then((n) => {
+    const load = async () => {
+      try {
+        const n = await countMissed(packId);
         if (live) setMissed(n);
-      })
-      .catch(() => {});
+      } catch {
+        // Offline: the Wordbook row shows no count.
+      }
+    };
+    void load();
     return () => {
       live = false;
     };
@@ -167,12 +171,15 @@ function AccountMenu({
   // Which providers reach this account, for the sign-in methods list.
   useEffect(() => {
     let live = true;
-    authClient
-      .listAccounts()
-      .then(({ data }) => {
+    const load = async () => {
+      try {
+        const { data } = await authClient.listAccounts();
         if (live && data) setLinked(data.map((acc) => acc.providerId).filter(isProvider));
-      })
-      .catch(() => {});
+      } catch {
+        // Offline: the sign-in methods list shows what it knew before.
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

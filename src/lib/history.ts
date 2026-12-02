@@ -67,11 +67,22 @@ export function sendDuel(
       atMs: Math.round(p.atMs),
     })),
   };
-  const sent = recordDuel(record)
-    .catch(() => {
-      // Offline or signed out elsewhere: this duel isn't kept.
-    })
-    .finally(() => sending.delete(sent));
-  sending.add(sent);
+  const sent = deliver(record);
+  void track(sent);
   return sent;
+}
+
+async function deliver(record: DuelRecord): Promise<void> {
+  try {
+    await recordDuel(record);
+  } catch {
+    // Offline or signed out elsewhere: this duel isn't kept.
+  }
+}
+
+/** Holds a send in `sending` until it is in; `deliver` never rejects. */
+async function track(sent: Promise<void>) {
+  sending.add(sent);
+  await sent;
+  sending.delete(sent);
 }

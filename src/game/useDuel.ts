@@ -70,17 +70,19 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   useEffect(() => {
     let live = true;
     // A minigame that picks its direction per round works in what was missed either way.
-    Promise.all(promptKindsOf(minigame, direction).map((kind) => loadMissed(pack.meta.id, kind)))
-      .then((lists) => {
+    const load = async () => {
+      try {
+        const lists = await Promise.all(promptKindsOf(minigame, direction).map((kind) => loadMissed(pack.meta.id, kind)));
         if (!live) return;
         const itemIds = lists.some((list) => list == null) ? null : [...new Set(lists.flatMap((list) => list ?? []))];
         loadedMissedRef.current = itemIds;
         if (itemIds?.length) drawRef.current?.workIn(itemIds);
         dispatch({ type: "loadLastMissed", itemIds });
-      })
-      .catch(() => {
+      } catch {
         // Offline: no comebacks this time.
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };
@@ -104,18 +106,18 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     const id = duelIdRef.current;
     if (!id) return;
     duelIdRef.current = null;
-    // `settled` tells a daily challenge's game over that its streak is in.
-    void sendDuel(
-      id,
-      {
-        packId: pack.meta.id,
-        minigameId: minigame.id,
-        direction: minigame.usesDirection ? opts.direction : null,
-        daily: daily ?? undefined,
-      },
-      stateRef.current,
-      performance.now(),
-    ).then(() => setSettled(true));
+    const meta = {
+      packId: pack.meta.id,
+      minigameId: minigame.id,
+      direction: minigame.usesDirection ? opts.direction : null,
+      daily: daily ?? undefined,
+    };
+    // `settled` tells a daily challenge's game over that its streak is in. sendDuel never rejects.
+    const settle = async () => {
+      await sendDuel(id, meta, stateRef.current, performance.now());
+      setSettled(true);
+    };
+    void settle();
   }, [pack.meta.id, minigame, opts.direction, daily]);
   const sendRef = useRef(send);
   useEffect(() => {

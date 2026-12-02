@@ -279,10 +279,12 @@ const player = createSoundPlayer({
 const GESTURES = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
 let armed = false;
 
+async function unlockOnGesture() {
+  if (await player.unlock()) disarmUnlock();
+}
+
 function onGesture() {
-  void player.unlock().then((running) => {
-    if (running) disarmUnlock();
-  });
+  void unlockOnGesture();
 }
 
 function disarmUnlock() {
@@ -306,8 +308,9 @@ export const playPressSound = (name: "click" | "toggle") => player.playPress(nam
 export function setSoundOn(on: boolean) {
   storeSoundOn(on);
   if (!on) return;
-  void player.unlock().then((running) => {
-    if (running) disarmUnlock();
+  const beep = async () => {
+    if (await player.unlock()) disarmUnlock();
     player.play("count");
-  });
+  };
+  void beep();
 }

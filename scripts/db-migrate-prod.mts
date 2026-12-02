@@ -59,8 +59,13 @@ const host = hostOf(url) ?? fail(`${BAD_URL}; nothing was migrated.`);
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 rl.on("SIGINT", () => process.exit(130));
-// Input closing before an answer counts as no.
-const answer = await rl.question(`Migrate PRODUCTION at ${host}? Type "yes": `).catch(() => "");
+let answer: string;
+try {
+  answer = await rl.question(`Migrate PRODUCTION at ${host}? Type "yes": `);
+} catch {
+  // Input closing before an answer counts as no.
+  answer = "";
+}
 rl.close();
 if (answer.trim() !== "yes") fail("not confirmed; nothing was migrated.");
 

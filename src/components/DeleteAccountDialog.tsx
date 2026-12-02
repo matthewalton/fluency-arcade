@@ -28,7 +28,12 @@ export function DeleteAccountDialog({
   const confirm = async () => {
     setBusy(true);
     setFailure(null);
-    const result = await onDelete().catch((): DeleteFailure => "failed");
+    let result: DeleteFailure | null;
+    try {
+      result = await onDelete();
+    } catch {
+      result = "failed";
+    }
     // On success the account menu, and this dialog with it, unmounts.
     if (result) {
       setBusy(false);

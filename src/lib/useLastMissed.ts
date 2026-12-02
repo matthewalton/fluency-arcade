@@ -19,16 +19,16 @@ export function useLastMissed(packId: string, userId: string | null): MissedList
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    for (const kind of MISSED_KINDS) {
-      loadMissed(packId, kind)
-        .then((itemIds) => {
-          if (!live || !itemIds) return;
-          setLoaded((prev) => ({ key, lists: { ...(prev.key === key ? prev.lists : {}), [kind]: itemIds } }));
-        })
-        .catch(() => {
-          // Offline: the count stays hidden and practice stays off.
-        });
-    }
+    const load = async (kind: (typeof MISSED_KINDS)[number]) => {
+      try {
+        const itemIds = await loadMissed(packId, kind);
+        if (!live || !itemIds) return;
+        setLoaded((prev) => ({ key, lists: { ...(prev.key === key ? prev.lists : {}), [kind]: itemIds } }));
+      } catch {
+        // Offline: the count stays hidden and practice stays off.
+      }
+    };
+    for (const kind of MISSED_KINDS) void load(kind);
     return () => {
       live = false;
     };

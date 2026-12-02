@@ -19,13 +19,15 @@ export function DailyResult({ packId, ready, asked }: { packId: string; ready: b
   useEffect(() => {
     if (!ready) return;
     let live = true;
-    loadDailyStatus(packId)
-      .then((s) => {
+    const load = async () => {
+      try {
+        const s = await loadDailyStatus(packId);
         if (live) setStatus(s);
-      })
-      .catch(() => {
+      } catch {
         // Offline: the streak isn't shown this time.
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

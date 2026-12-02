@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import promise from "eslint-plugin-promise";
 import tseslint from "typescript-eslint";
 
 // The size and structure rules are docs/standards.md section 5, "Size, state and structure" (ADR 0017).
@@ -46,6 +47,12 @@ const eslintConfig = defineConfig([
       // A number in a template string is always readable text.
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
     },
+  },
+  // async/await with try / catch / finally, never .then(), .catch() or .finally() (docs/standards.md section 1).
+  {
+    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    plugins: { promise },
+    rules: { "promise/prefer-await-to-then": ["error", { strict: true }] },
   },
   // Every disable names its rule and says why, and a disable that no longer does anything fails.
   eslintComments.recommended,

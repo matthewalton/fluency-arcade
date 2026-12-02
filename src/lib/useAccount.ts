@@ -80,13 +80,15 @@ export function useAccount(packId: string): Account {
       return;
     }
     let live = true;
-    loadAccountBests(packId)
-      .then((bests) => {
+    const load = async () => {
+      try {
+        const bests = await loadAccountBests(packId);
         if (live && bests) setAccountProgress(packId, bests);
-      })
-      .catch(() => {
+      } catch {
         // Server unreachable: no best scores show until a reload.
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

@@ -148,7 +148,14 @@ export function useVersusDuel({
       if (!r || r.result) return;
       setPending(r.n);
       given.current.set(r.n, answer);
-      void submit(r.n, answer).finally(() => setPending(null));
+      const send = async () => {
+        try {
+          await submit(r.n, answer);
+        } finally {
+          setPending(null);
+        }
+      };
+      void send();
     },
     [submit],
   );

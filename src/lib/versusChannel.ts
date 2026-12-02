@@ -116,7 +116,12 @@ export function listenToRoom(
   };
 
   async function connect() {
-    const token = await getToken().catch(() => null);
+    let token: string | null;
+    try {
+      token = await getToken();
+    } catch {
+      token = null;
+    }
     if (stopped) return;
     if (!token) {
       retry = window.setTimeout(() => void connect(), RETRY_MS);

@@ -180,13 +180,15 @@ function RecordSlot() {
 
   useEffect(() => {
     let live = true;
-    loadVersusRecord()
-      .then((record) => {
+    const load = async () => {
+      try {
+        const record = await loadVersusRecord();
         if (live) setLoad({ status: "ready", record });
-      })
-      .catch(() => {
+      } catch {
         if (live) setLoad({ status: "failed" });
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

@@ -25,14 +25,16 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let live = true;
-    loadVersusRecord()
-      .then((record) => {
+    const load = async () => {
+      try {
+        const record = await loadVersusRecord();
         // Null is a guest, who can't open this menu; show it as no matches.
         if (live) setLoad({ status: "ready", record: record ?? emptyRecord });
-      })
-      .catch(() => {
+      } catch {
         if (live) setLoad({ status: "failed" });
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

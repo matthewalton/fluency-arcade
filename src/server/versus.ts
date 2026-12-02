@@ -55,9 +55,13 @@ const settings = z.strictObject({
  * cut to fit, or nulls for a guest (and if the session can't be read).
  */
 async function seatPlayer(): Promise<{ userId: string | null; name: string | null }> {
-  const session = await getAuth()
-    .api.getSession({ headers: await headers() })
-    .catch(() => null);
+  let session: Awaited<ReturnType<ReturnType<typeof getAuth>["api"]["getSession"]>>;
+  try {
+    session = await getAuth().api.getSession({ headers: await headers() });
+  } catch {
+    // The session can't be read: seat a guest.
+    session = null;
+  }
   const name = session?.user.name.trim();
   return { userId: session?.user.id ?? null, name: name ? name.slice(0, VERSUS.maxNameLength) : null };
 }

@@ -99,14 +99,18 @@ export function loadPack(id: string): Promise<LanguagePack> {
   if (!pending) {
     const entry = packEntry(id);
     const { shell } = entry;
-    pending = entry.loadContent().then((content) => {
-      const pack: LanguagePack = { ...shell, ...content };
-      loaded.set(id, pack);
-      for (const l of loadedListeners) l();
-      return pack;
-    });
-    // A failed fetch (offline) is dropped so the next ask tries again.
-    pending.catch(() => loading.delete(id));
+    pending = (async () => {
+      try {
+        const pack: LanguagePack = { ...shell, ...(await entry.loadContent()) };
+        loaded.set(id, pack);
+        for (const l of loadedListeners) l();
+        return pack;
+      } catch (error) {
+        // A failed fetch (offline) is dropped so the next ask tries again.
+        loading.delete(id);
+        throw error;
+      }
+    })();
     loading.set(id, pending);
   }
   return pending;

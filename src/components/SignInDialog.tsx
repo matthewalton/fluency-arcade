@@ -25,7 +25,12 @@ export function SignInDialog({
     setBusy(provider);
     setFailed(false);
     // On success the browser leaves for the provider, so only failure returns here.
-    const ok = await onSignIn(provider).catch(() => false);
+    let ok: boolean;
+    try {
+      ok = await onSignIn(provider);
+    } catch {
+      ok = false;
+    }
     if (!ok) {
       setBusy(null);
       setFailed(true);

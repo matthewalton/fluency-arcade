@@ -76,22 +76,26 @@ export function useVersusRoom(code: string) {
   // Take or retake the seat, then load the room.
   useEffect(() => {
     let current = true;
-    seatToken(code)
-      .then((seat) => {
-        if (!current) return null;
+    // Two steps, so each checks `current` after its own wait.
+    const show = async (token: string) => {
+      const view = await roomState(code, token);
+      if (current) apply(view);
+    };
+    const enter = async () => {
+      try {
+        const seat = await seatToken(code);
+        if (!current) return;
         if ("error" in seat) {
           setState({ status: "error", error: seat.error });
-          return null;
+          return;
         }
         tokenRef.current = seat.token;
-        return roomState(code, seat.token);
-      })
-      .then((view) => {
-        if (current && view) apply(view);
-      })
-      .catch(() => {
+        await show(seat.token);
+      } catch {
         if (current) setState({ status: "error", error: "failed" });
-      });
+      }
+    };
+    void enter();
     return () => {
       current = false;
     };
@@ -160,7 +164,15 @@ export function useVersusRoom(code: string) {
   /** Leaves the room for good (MENU): before the match is won, that loses it. */
   const leave = useCallback(() => {
     const token = tokenRef.current;
-    if (token) leaveRoom(code, token).catch(() => {});
+    if (!token) return;
+    const send = async () => {
+      try {
+        await leaveRoom(code, token);
+      } catch {
+        // Offline: the rival's presence check finds this seat gone instead.
+      }
+    };
+    void send();
   }, [code]);
 
   const now = useCallback(() => Date.now() + offsetRef.current, []);
