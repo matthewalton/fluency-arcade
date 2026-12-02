@@ -187,8 +187,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* A room code is read by eye, so it's in the read font, whose one weight is regular. */
+  font-family: var(--font-words);
   font-size: calc(48px * var(--s));
-  font-weight: 700;
   color: var(--ink);
   background: var(--accent);
   border: var(--border);
@@ -443,6 +444,10 @@
   font-size: calc(14px * var(--s));
   letter-spacing: 2px;
   color: var(--line);
+}
+
+.roomTagCode {
+  font-family: var(--font-words);
 }
 
 /* In the race the room tag takes the bar's free space, so the sound button sits right after it. */

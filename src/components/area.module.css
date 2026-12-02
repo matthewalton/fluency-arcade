@@ -124,9 +124,10 @@
   min-height: calc(56px * var(--s));
   box-sizing: border-box;
   padding: 0 calc(14px * var(--s));
-  font-family: inherit;
+  /* A room code is read by eye, so it's in the read font, whose one weight is regular. */
+  font-family: var(--font-words);
   font-size: calc(24px * var(--s));
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: calc(8px * var(--s));
   text-transform: uppercase;
   color: var(--ink);

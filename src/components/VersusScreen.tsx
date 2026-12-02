@@ -19,7 +19,7 @@ import { usePackContent } from "@/lib/usePackContent";
 import type { LanguagePack, PackShell } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import styles from "./game.module.css";
-import { LangSpan } from "./LangSpan";
+import { LangSpan, Template } from "./LangSpan";
 import n from "./nav.module.css";
 import { PackFonts, packVars } from "./PackFonts";
 import { PromptBoard } from "./PromptBoard";
@@ -318,7 +318,9 @@ function VersusDuel({
       <div className={styles.modeBar}>
         <MenuLink onLeave={leave} />
         <span className={styles.duelName}>{fill(strings.versus.titleMinigame, { minigame: minigameName(snapshot.minigame) })}</span>
-        <span className={v.roomTag}>{fill(strings.versus.roomCode, { code: snapshot.code })}</span>
+        <span className={v.roomTag}>
+          <Template text={strings.versus.roomCode} values={{ code: <span className={v.roomTagCode}>{snapshot.code}</span> }} />
+        </span>
         <SoundButton className={`${styles.modeSound} ${v.roomSound}`} />
       </div>
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
