@@ -2,9 +2,82 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// The size and structure rules are docs/standards.md section 5, "Size, state and structure" (ADR 0017).
+const reExportRule =
+  "No re-exports (docs/standards.md section 5): import from the file that defines the thing, and rename it there if it needs another name.";
+
+// `export { a as b }` renames at the export. ESLint selectors can't compare two names, so this one check is code.
+const noRenamedExport = {
+  meta: { type: "problem", schema: [] },
+  create: (context) => ({
+    ExportSpecifier(node) {
+      if (node.local.name !== node.exported.name) context.report({ node, message: reExportRule });
+    },
+  }),
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["src/**/*.ts"],
+    rules: {
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ["src/components/**/*.tsx", "src/app/**/*.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 200, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    rules: {
+      "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true, IIFEs: true }],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    plugins: { standards: { rules: { "no-renamed-export": noRenamedExport } } },
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "ExportAllDeclaration", message: reExportRule },
+        { selector: "ExportNamedDeclaration[source]", message: reExportRule },
+      ],
+      "standards/no-renamed-export": "error",
+      // React Compiler rules (eslint-plugin-react-hooks 7), kept as errors whatever eslint-config-next defaults to.
+      "react-hooks/set-state-in-effect": "error",
+      "react-hooks/set-state-in-render": "error",
+      "react-hooks/refs": "error",
+      "react-hooks/purity": "error",
+      "react-hooks/immutability": "error",
+      "react-hooks/static-components": "error",
+    },
+  },
+  {
+    // Data files: long by nature, exempt from the size limit (docs/standards.md section 5).
+    files: ["src/i18n/strings.ts", "src/server/schema.ts", "src/packs/schema.ts"],
+    rules: { "max-lines": "off" },
+  },
+  {
+    // Over the size limit before the rule existed. Shrink only; remove a file once it fits. Never add one.
+    files: [
+      "src/app/privacy/page.tsx",
+      "src/components/AccountCorner.tsx",
+      "src/components/FeedbackBand.tsx",
+      "src/components/LearnScreen.tsx",
+      "src/components/MinigameCards.tsx",
+      "src/components/MinigameSettings.tsx",
+      "src/components/PromptBoard.tsx",
+      "src/components/VersusArea.tsx",
+      "src/components/VersusScreen.tsx",
+      "src/components/WordbookScreen.tsx",
+      "src/game/minigames/MatchingPairs.tsx",
+    ],
+    rules: { "max-lines": "off", "max-lines-per-function": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
