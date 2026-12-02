@@ -142,15 +142,10 @@
   min-height: 40px;
 }
 
-.filterPanel {
-  width: calc(360px * var(--s));
-  /* Three groups can be taller than a short window: scroll inside the panel. */
-  max-height: var(--radix-popover-content-available-height);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
+/* The FILTERS dialog: narrow, since each option sits on its own row. */
+.filterDialog {
+  width: min(calc(420px * var(--s)), calc(100% - 32px));
   gap: 12px;
-  padding: 12px;
 }
 
 .filterLabel {
