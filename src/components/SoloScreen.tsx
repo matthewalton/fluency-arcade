@@ -11,7 +11,7 @@ import { useDuel, type DailyRun } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
 import { useAccount, type Account } from "@/lib/useAccount";
 import { useChosenPack } from "@/lib/packChoice";
-import { takePracticeWay } from "@/lib/practiceLink";
+import { takePractice } from "@/lib/practiceLink";
 import { useSoloSettings, type SoloSettings } from "@/lib/soloSettings";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
@@ -47,10 +47,10 @@ export interface SoloMenuProps {
 
 /**
  * A practice duel (from the Wordbook) asks only the account's missed items
- * and keeps no best; it is asked in the way the Wordbook picked, without
- * changing the saved direction.
+ * (the filtered ones, when the Wordbook was filtered) and keeps no best; it is
+ * asked in the way the Wordbook picked, without changing the saved direction.
  */
-type View = { name: "menu" } | { name: "duel"; run: number; practice?: { direction: Direction } };
+type View = { name: "menu" } | { name: "duel"; run: number; practice?: { direction: Direction; itemIds: readonly string[] | null } };
 
 /**
  * The screen that starts solo duels: loads the chosen pack and the session,
@@ -89,8 +89,8 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
   useLayoutEffect(() => {
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) return;
-    const way = takePracticeWay();
-    const found = way && practiceWayOf(way);
+    const taken = takePractice();
+    const found = taken && practiceWayOf(taken.kind);
     const minigame = found && getMinigame(found.minigame);
     if (!found || !minigame?.hasContent(pack)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
@@ -98,7 +98,7 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
     setView((v) => ({
       name: "duel",
       run: (v.name === "duel" ? v.run : 0) + 1,
-      practice: { direction: found.direction ?? direction },
+      practice: { direction: found.direction ?? direction, itemIds: taken.itemIds },
     }));
   }, [pack, direction]);
 
@@ -126,6 +126,7 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
           direction={view.practice?.direction ?? settings.direction}
           difficulty={settings.difficulty}
           practice={view.practice != null}
+          practiceOnly={view.practice?.itemIds ?? null}
           onMenu={() => setView({ name: "menu" })}
           gameOverExtra={
             account.pending ? null : account.user ? (
@@ -159,6 +160,7 @@ export function Duel({
   direction,
   difficulty,
   practice,
+  practiceOnly = null,
   daily = null,
   onMenu,
   gameOverExtra,
@@ -168,6 +170,8 @@ export function Duel({
   direction: Direction;
   difficulty: Difficulty;
   practice: boolean;
+  /** A practice duel's filtered items: only these are drawn; null draws every missed item. */
+  practiceOnly?: readonly string[] | null;
   /** Set for the daily challenge: the day whose set is asked. Keep it stable between renders. */
   daily?: DailyRun | null;
   onMenu: () => void;
@@ -175,7 +179,7 @@ export function Duel({
   gameOverExtra?: ReactNode;
 }) {
   const opts: MinigameOptions = useMemo(() => ({ direction, difficulty }), [direction, difficulty]);
-  const { state, fuseLit, settled, start, submit } = useDuel(pack, minigame, opts, practice, daily);
+  const { state, fuseLit, settled, start, submit } = useDuel(pack, minigame, opts, practice, daily, practiceOnly);
   useDuelSounds({
     versus: false,
     phase: state.phase,

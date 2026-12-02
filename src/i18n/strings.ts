@@ -25,6 +25,8 @@ export const strings = {
     chooserBody: "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
     waysLabel: "Which words to practise",
     tooFew: "Miss {n} to practise",
+    /** The disabled button's name while a Wordbook filter leaves too few items in every way. */
+    filteredTooFew: "PRACTISE MISSED WORDS: the filtered words are fewer than {n} in every way",
     wayAria: "{way}: {n} missed",
     directionWay: "{from} to {to}",
     tag: "PRACTICE",
@@ -364,6 +366,8 @@ export const strings = {
     ankiExport: "EXPORT TO ANKI",
     /** The export button while the deck is being made. */
     ankiExporting: "EXPORTING…",
+    /** The disabled export button's name while the filters match no missed items. */
+    ankiExportNone: "EXPORT TO ANKI: no words match the filters",
     ankiExportError: "Couldn't make the Anki deck. Check your connection and try again.",
     /** Inside the exported deck: the cloze note type's name, and the deck's description in Anki. */
     ankiClozeType: "{game} Cloze",

@@ -62,3 +62,25 @@ export function filterEntries<E extends { itemId: string; kinds: { kind: PromptK
     return needle === "" || item.words.some((w) => fold(w).includes(needle));
   });
 }
+
+/** Every prompt kind an item can be missed in. */
+export const MISSED_KINDS = ["toTarget", "toBase", "gap", "matchToTarget", "matchToBase"] as const satisfies readonly PromptKind[];
+
+/**
+ * Missed lists (item ids per prompt kind) cut to the items in `only`, so a
+ * filtered Wordbook counts and draws only what it shows. Null `only` keeps
+ * every list as it is.
+ */
+export function narrowMissed(
+  missed: Partial<Record<PromptKind, string[]>>,
+  only: readonly string[] | null,
+): Partial<Record<PromptKind, string[]>> {
+  if (!only) return missed;
+  const keep = new Set(only);
+  const narrowed: Partial<Record<PromptKind, string[]>> = {};
+  for (const kind of MISSED_KINDS) {
+    const ids = missed[kind];
+    if (ids) narrowed[kind] = ids.filter((id) => keep.has(id));
+  }
+  return narrowed;
+}
