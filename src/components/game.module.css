@@ -41,9 +41,11 @@
   max-height: calc(820px * var(--s));
   margin-inline: auto;
   padding: calc(24px * var(--s)) calc(20px * var(--s));
+  /* The gap between the mode bar and the board, which Stik reaches across. */
+  --screen-gap: calc(14px * var(--s));
   display: flex;
   flex-direction: column;
-  gap: calc(14px * var(--s));
+  gap: var(--screen-gap);
   color: var(--board);
 }
 
@@ -100,6 +102,40 @@
   margin-inline-start: auto;
 }
 
+/* Stik's slot in a solo duel's mode bar, before the sound button (design
+   round 31, option C): it keeps the room Stik stands in, so the minigame
+   name never runs under Stik and Stik never covers the sound button. One art
+   pixel is a third of a heart pixel, rounded down to whole pixels: 1px on a
+   phone, 2px on a desktop, 3px at --s 2. */
+.stikSlot {
+  --stik-px: round(down, var(--px) / 3, 1px);
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: calc(40 * var(--stik-px));
+  margin-inline-end: calc(8px * var(--s));
+}
+
+/* The bar stays on one line, so Stik always stands beside the sound button:
+   the name takes the room left over, wrapping onto a second line only on a
+   phone too narrow for it. */
+.modeBar:has(.stikSlot) {
+  flex-wrap: nowrap;
+}
+
+.modeBar:has(.stikSlot) .duelName {
+  flex: 1 1 0;
+}
+
+/* Stik stands on the board's top edge, like a character on a platform: down
+   across the gap under the bar, its feet (two art pixels above the bottom of
+   its cell) on the inner edge of the board's 4px border. */
+.ledgeStik {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(-1 * (var(--screen-gap) + 4px + 2 * var(--stik-px)));
+}
+
 .duelName {
   font-size: calc(18px * var(--s));
   font-weight: 700;
@@ -123,21 +159,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: calc(4px * var(--s)) calc(10px * var(--s));
-}
-
-/* Stik sits in the HUD row between your hearts and the score… */
-.hudStik {
-  --stik-px: 1px;
-}
-
-/* …and beside the board, level with the HUD, where the page has room for it. */
-@media (width >= 1360px), (width >= 1200px) and (height < 880px) {
-  .hudStik {
-    --stik-px: 2px;
-    position: absolute;
-    top: 0;
-    right: calc(100% + 16px * var(--s));
-  }
 }
 
 .hudLabel {
@@ -243,7 +264,6 @@
 /* One board holds the header, the prompt and the controls. */
 .board {
   --heart-empty: var(--line);
-  position: relative;
   flex: 1;
   min-height: calc(380px * var(--s));
   display: flex;
@@ -751,11 +771,16 @@
 @media (max-width: 520px) {
   .screen {
     padding: 10px;
-    gap: 10px;
+    --screen-gap: 10px;
   }
 
   .modeBar {
     gap: 6px;
+  }
+
+  /* Just the bar's gap before the sound button, so SENTENCE BUILDING fits on one line at 390px. */
+  .stikSlot {
+    margin-inline-end: 0;
   }
 
   .modeButton {
@@ -851,6 +876,11 @@
 
   .duelName {
     font-size: calc(14px * var(--s));
+  }
+
+  /* The bar is shorter here, so Stik takes its smallest scale and stays below the top of the page. */
+  .stikSlot {
+    --stik-px: 1px;
   }
 
   .board {

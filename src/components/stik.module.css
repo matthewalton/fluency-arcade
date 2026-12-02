@@ -1,10 +1,11 @@
 /*
  * Stik's sprite sheet (public/brand/stik/stik.png): 40x44 art-pixel cells,
  * 8 columns, one row per pose: idle (6 frames), right (8), miss (8).
- * --stik-px is one art pixel; whole pixels keep the art sharp.
+ * --stik-px is one art pixel. Each placement sets it from --px, rounded down
+ * to whole pixels so the art stays sharp; no default here, since one set on
+ * this element would override the placement's.
  */
 .stik {
-  --stik-px: 2px;
   display: block;
   flex: none;
   width: calc(40 * var(--stik-px));

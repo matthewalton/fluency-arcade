@@ -7,6 +7,7 @@ import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { practiceWayOf } from "@/game/minigames/ids";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
 import { isDailyDone } from "@/game/duel";
+import { stikPose } from "@/game/stik";
 import { useDuel, type DailyRun } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
 import { useAccount, type Account } from "@/lib/useAccount";
@@ -28,6 +29,7 @@ import { Hud } from "./Hud";
 import { PackFonts, packVars } from "./PackFonts";
 import { SignInDialog } from "./SignInDialog";
 import { SoundButton } from "./SoundButton";
+import { Stik } from "./Stik";
 import { Button } from "./ui/Button";
 import { PortalRoot } from "./ui/PortalRoot";
 
@@ -201,6 +203,10 @@ export function Duel({
           &lt; {strings.nav.back}
         </Button>
         <span className={styles.duelName}>{daily ? strings.daily.tag : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}</span>
+        {/* Stik stands on the board's top edge, in a slot that keeps its room in the bar. */}
+        <span className={styles.stikSlot}>
+          <Stik key={state.fxKey} pose={stikPose(state.outcome)} className={styles.ledgeStik} />
+        </span>
         <SoundButton className={styles.modeSound} />
       </div>
       {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}

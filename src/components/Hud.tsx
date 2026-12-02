@@ -1,12 +1,11 @@
 import { RULES } from "@/config/game";
 import type { DuelState } from "@/game/duel";
-import { stikPose } from "@/game/stik";
 import { fill, padScore, strings } from "@/i18n/strings";
 import styles from "./game.module.css";
-import { Stik } from "./Stik";
 import { HeartRow } from "./ui/PixelHeart";
 
-/** Top of the board: your hearts, Stik, the score, and stage progress underneath. */
+
+/** Top of the board: your hearts, the score, and stage progress underneath. */
 export function Hud({ state }: { state: DuelState }) {
   const { hearts, maxHearts, outcome, animating, hurtKey, fxKey, phase, stage } = state;
   // The heart that just broke is the first empty slot of your row.
@@ -34,7 +33,6 @@ export function Hud({ state }: { state: DuelState }) {
             label={fill(strings.heartsAria, { who: strings.you, n: hearts.you, max: maxHearts })}
           />
         </div>
-        <Stik key={fxKey} pose={stikPose(outcome)} className={styles.hudStik} />
         <div className={styles.scoreBox} aria-live="polite">
           {state.practice || state.dailyTotal != null ? (
             <span className={styles.best}>{state.practice ? strings.practice.tag : strings.daily.tag}</span>
