@@ -1,14 +1,15 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
-import { HEART_PATH } from "@/components/Brand";
-import { GAME_NAME, RULES } from "@/config/game";
 import { siteCopy } from "@/config/site";
 import { SHARE_CARD } from "@/lib/seo";
 
 /**
  * The share card for every page (link previews, Open Graph and Twitter/X):
- * the game's name over a row of pixel hearts and the tagline, on the dark
- * grid. Built from GAME_NAME at build time, so a rename redraws it.
+ * the hi-score bars logo (icon, wordmark and streak meter) over the tagline,
+ * on the dark grid. The logo is public/brand/logo-card.png, the 92×34 art
+ * scaled ×10 with nearest neighbour, as the card can't scale pixel art.
  */
 const copy = siteCopy();
 
@@ -16,11 +17,11 @@ export const alt = copy.cardAlt;
 export const size = { width: SHARE_CARD.width, height: SHARE_CARD.height };
 export const contentType = SHARE_CARD.type;
 
-/** The page's colours (`--screen`, `--board`, `--player`, `--rival`, `--line` in globals.css); the card can't read CSS variables. */
-const COLOURS = { screen: "#2a2440", board: "#fbf7fc", player: "#3dd6c0", rival: "#ff4d6d", line: "#d6c9dd" };
+/** The page's colours (`--screen`, `--line` in globals.css); the card can't read CSS variables. */
+const COLOURS = { screen: "#2a2440", line: "#d6c9dd" };
 /** The grid line, as on the page body (16px squares there, 32px at card scale). */
 const GRID = "rgba(255, 255, 255, 0.05)";
-const NAME = GAME_NAME.toUpperCase();
+const LOGO = { width: 920, height: 340 };
 
 /**
  * Pixelify Sans, the game's pixel font, from Google Fonts (ADR 0003), cut to
@@ -46,18 +47,9 @@ async function download(url: string): Promise<Response> {
   return r;
 }
 
-function Heart({ colour }: { colour: string }) {
-  return (
-    <svg width={84} height={72} viewBox="0 0 7 6" shapeRendering="crispEdges">
-      <path fill={colour} d={HEART_PATH} />
-      <rect x={1} y={1} width={1} height={1} fill="#fff" />
-    </svg>
-  );
-}
-
 export default async function Image() {
-  const font = await pixelFont(NAME + copy.tagline);
-  const hearts = Array.from({ length: RULES.startHearts });
+  const font = await pixelFont(copy.tagline);
+  const logo = await readFile(join(process.cwd(), "public/brand/logo-card.png"));
   return new ImageResponse(
     <div
       style={{
@@ -72,19 +64,9 @@ export default async function Image() {
         backgroundImage: `linear-gradient(${GRID} 2px, transparent 2px), linear-gradient(90deg, ${GRID} 2px, transparent 2px)`,
         backgroundSize: "32px 32px",
         fontFamily: "Pixelify Sans",
-        color: COLOURS.board,
       }}
     >
-      <div style={{ fontSize: 136, letterSpacing: 10, textShadow: "10px 10px 0 #1a1530" }}>{NAME}</div>
-      <div style={{ display: "flex", gap: 24 }}>
-        {hearts.map((_, i) => (
-          <Heart key={`p${i}`} colour={COLOURS.player} />
-        ))}
-        <div style={{ width: 72 }} />
-        {hearts.map((_, i) => (
-          <Heart key={`r${i}`} colour={COLOURS.rival} />
-        ))}
-      </div>
+      <img src={`data:image/png;base64,${logo.toString("base64")}`} alt="" {...LOGO} />
       <div style={{ display: "flex", maxWidth: 1080, fontSize: 40, color: COLOURS.line, textAlign: "center" }}>
         {copy.tagline}
       </div>
