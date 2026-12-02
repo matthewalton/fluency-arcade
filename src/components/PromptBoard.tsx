@@ -22,6 +22,7 @@ export function PromptBoard({
   gameOverExtra,
   band,
   gameOverPanel,
+  grid,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -32,6 +33,8 @@ export function PromptBoard({
   band?: ReactNode;
   /** Versus: its own game over in place of the solo one. */
   gameOverPanel?: ReactNode;
+  /** Matching pairs: the tiles, shown under the board's fuse in place of the prompt. */
+  grid?: ReactNode;
 }) {
   const { round, outcome, phase, fxKey } = state;
   const waiting = phase === "idle" || phase === "countdown";
@@ -57,7 +60,7 @@ export function PromptBoard({
   );
 
   return (
-    <div className={styles.promptArea}>
+    <div className={`${styles.promptArea} ${round.board ? styles.boardArea : ""}`}>
       {phase === "idle" && <ReadyStart onStart={onStart} />}
 
       <div className={styles.countdownLive} role="status" aria-live="assertive">
@@ -68,37 +71,50 @@ export function PromptBoard({
         )}
       </div>
 
+      {/* Matching pairs: the board's fuse is there from the ready screen on, full and unlit. */}
+      {waiting && round.board && <FuseBar lit={20} active={false} edge />}
+
       {!waiting && (
         <>
-          <p
-            ref={promptRef}
-            key={`${round.promptId}-${fxKey}`}
-            className={`${styles.prompt} ${round.gap ? styles.promptSentence : ""} ${fxClass} ${comeback ? styles.promptComeback : ""}`}
-            lang={round.prompt.lang}
-            dir={round.prompt.dir}
-            style={wordBreakStyle(round.prompt)}
-          >
-            {round.gap ? (
-              <>
-                {round.gap.before}
-                <span className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}>
-                  {filled ? round.reveal.text : " "}
-                </span>
-                {round.gap.after}
-              </>
-            ) : (
-              round.prompt.text
-            )}
-            {comeback && <ComebackSparks />}
-          </p>
+          {round.board ? (
+            // Matching pairs: the board's fuse along the top, then the tiles, in place of a prompt.
+            <>
+              <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} edge />
+              {phase !== "gameOver" && <div className={styles.matchArea}>{grid}</div>}
+            </>
+          ) : (
+            <>
+              <p
+                ref={promptRef}
+                key={`${round.promptId}-${fxKey}`}
+                className={`${styles.prompt} ${round.gap ? styles.promptSentence : ""} ${fxClass} ${comeback ? styles.promptComeback : ""}`}
+                lang={round.prompt.lang}
+                dir={round.prompt.dir}
+                style={wordBreakStyle(round.prompt)}
+              >
+                {round.gap ? (
+                  <>
+                    {round.gap.before}
+                    <span className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}>
+                      {filled ? round.reveal.text : " "}
+                    </span>
+                    {round.gap.after}
+                  </>
+                ) : (
+                  round.prompt.text
+                )}
+                {comeback && <ComebackSparks />}
+              </p>
 
-          {round.translation && (
-            <p className={styles.translation} style={wordBreakStyle(round.translation)}>
-              <LangSpan t={round.translation} />
-            </p>
+              {round.translation && (
+                <p className={styles.translation} style={wordBreakStyle(round.translation)}>
+                  <LangSpan t={round.translation} />
+                </p>
+              )}
+
+              <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
+            </>
           )}
-
-          <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
         </>
       )}
 

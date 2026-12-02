@@ -21,6 +21,7 @@ import { dateText, daysSince } from "@/lib/dates";
 import { pageWindow } from "@/lib/paging";
 import {
   filterEntries,
+  GAME_MINIGAME,
   isFiltering,
   ORDERS,
   WHENS,
@@ -70,7 +71,7 @@ const ORDER_NAMES: Record<WordbookOrder, string> = {
 /** The ORDER the select's value names (it only ever holds one of the options). */
 const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "newest";
 const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
-const GAMES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
+const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
 
 /** Who and which pack the Wordbook page streamed in from the server is for. */
 const BookContext = createContext<{ pack: LanguagePack; userId: string } | null>(null);
@@ -460,7 +461,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
 }
 
 /** The chip text for a Game filter other than ALL. */
-const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap } as const;
+const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap, match: s.chipMatch } as const;
 
 /** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
 const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
@@ -483,7 +484,7 @@ function Filters({
   filters: WordbookFilters;
   onChange: (next: WordbookFilters) => void;
 }) {
-  const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[g === "gap" ? "gap-guard" : g].toUpperCase());
+  const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase());
   const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
   const chipList = useRef<HTMLUListElement>(null);
@@ -771,7 +772,7 @@ function Details({
   detail: WordbookDetail | "failed" | undefined;
 }) {
   const { target, base } = pack.meta;
-  const languageOf = (kind: PromptKind) => (kind === "toBase" ? base : target);
+  const languageOf = (kind: PromptKind) => (kind === "toBase" || kind === "matchToBase" ? base : target);
   const ready = detail && detail !== "failed" ? detail : null;
   const loading = detail === undefined;
   // Placeholder for a value the round log hasn't returned yet: the same height

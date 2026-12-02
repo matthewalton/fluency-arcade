@@ -4,7 +4,7 @@ import { and, eq, isNull, lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { DIFFICULTIES, HISTORY_LIMITS, VERSUS } from "@/config/game";
-import { MINIGAME_IDS } from "@/game/minigames/ids";
+import { VERSUS_MINIGAME_IDS } from "@/game/minigames/ids";
 import { isRoomCode, roomChannel, seatClientId, type RoomView, type Seat } from "@/game/versus";
 import { canDeal, dealDraw } from "@/game/versusRounds";
 import { listPacks, loadPack } from "@/packs";
@@ -45,7 +45,7 @@ const token = z.string().min(16).max(100);
 
 const settings = z.strictObject({
   packId: z.string().refine((id) => listPacks().some((p) => p.id === id)),
-  minigame: z.enum(MINIGAME_IDS),
+  minigame: z.enum(VERSUS_MINIGAME_IDS),
   direction: z.enum(DIRECTIONS),
   difficulty: z.enum(DIFFICULTIES),
 });

@@ -51,3 +51,51 @@ describe("resolve in versus", () => {
     assert.deepEqual(nobody.hearts, playing().hearts);
   });
 });
+
+describe("resolve in solo with a chosen pair (Matching pairs)", () => {
+  const soloPlaying = (): DuelState => {
+    const countdown = duelReducer({ ...initialDuel(dealt), lastMissed: ["other"] }, { type: "countdown" });
+    return duelReducer(countdown, { type: "start", round: dealt, at: 0 });
+  };
+  const chosen: Round = { ...dealt, itemId: "other", tier: 3 };
+
+  it("scores and logs the pair the player chose, not the board's lead pair", () => {
+    const after = duelReducer(soloPlaying(), { type: "resolve", loser: "rival", reason: "correct", round: chosen, at: 1 });
+    assert.equal(after.outcome?.points, 10 * 3);
+    assert.equal(after.rounds.at(-1)?.round.itemId, "other");
+  });
+
+  it("counts a comeback for the chosen item", () => {
+    const after = duelReducer(soloPlaying(), { type: "resolve", loser: "rival", reason: "correct", round: chosen, at: 1 });
+    assert.equal(after.outcome?.comeback, true);
+    assert.deepEqual(after.lastMissed, []);
+  });
+});
+
+describe("a Matching pairs board is one stage", () => {
+  const pair = (itemId: string) => ({ itemId, tier: 1, word: { ...lang, text: itemId }, meaning: { ...lang, text: itemId } });
+  const board = (locked: string[]) => ({ id: "1", pairs: [pair("a"), pair("b"), pair("c")], tiles: [], locked });
+  const playingOn = (locked: string[]): DuelState => {
+    const round: Round = { ...dealt, itemId: "c", board: board(locked) };
+    const countdown = duelReducer(initialDuel(round), { type: "countdown" });
+    return duelReducer(countdown, { type: "start", round, at: 0 });
+  };
+
+  it("clears when the last pair locks in, whatever the rival's hearts", () => {
+    const last = duelReducer(playingOn(["a", "b"]), { type: "resolve", loser: "rival", reason: "correct", at: 1 });
+    assert.equal(last.outcome?.stageCleared, true);
+    assert.equal(duelReducer(last, { type: "next", round: dealt, at: 2 }).stage, 2);
+  });
+
+  it("does not clear on an earlier pair, even the third right one", () => {
+    const state = { ...playingOn(["a"]), hearts: { you: 3, rival: 1 } };
+    const after = duelReducer(state, { type: "resolve", loser: "rival", reason: "correct", at: 1 });
+    assert.equal(after.outcome?.stageCleared, false);
+  });
+
+  it("a fuse that runs out breaks a heart and does not clear", () => {
+    const after = duelReducer(playingOn(["a"]), { type: "resolve", loser: "you", reason: "timeout", at: 1 });
+    assert.equal(after.hearts.you, 2);
+    assert.equal(after.outcome?.stageCleared, false);
+  });
+});

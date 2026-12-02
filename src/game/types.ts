@@ -41,12 +41,39 @@ export interface Round {
   answerLang: { code: string; dir: TextDirection };
   /** For choice minigames. */
   options?: string[];
+  /**
+   * Matching pairs: the board this round is dealt on. The round itself asks
+   * the board's lead pair; the player may pair any of its tiles. A board is
+   * one stage with one fuse for all its pairs.
+   */
+  board?: MatchBoard;
+}
+
+/** One pair on a Matching pairs board: a word tile (dark) and its meaning tile (light). */
+export interface MatchPair {
+  itemId: string;
+  tier: number;
+  word: LangText;
+  meaning: LangText;
+}
+
+/** A Matching pairs board: its pairs, the grid order of its tiles, and the pairs already locked in. */
+export interface MatchBoard {
+  /** Tells boards apart: the board's one fuse runs from when it is dealt, whatever the pairs on it do. */
+  id: string;
+  pairs: MatchPair[];
+  tiles: { itemId: string; side: "word" | "meaning" }[];
+  /** Item ids of the pairs that have left the board. */
+  locked: string[];
 }
 
 export type Direction = "toTarget" | "toBase";
 
-/** How a prompt asks about its item: translate either way, or fill a gap. */
-export type PromptKind = Direction | "gap";
+/** Matching pairs' prompt kinds, one per direction, so the Wordbook can tell it from Word Strike. */
+export type MatchKind = "matchToTarget" | "matchToBase";
+
+/** How a prompt asks about its item: translate either way, fill a gap, or pair it on a board. */
+export type PromptKind = Direction | "gap" | MatchKind;
 
 /** Which tiers a duel draws from: Easy tier 1, Normal tiers 1–2, Hard every tier (ADR 0009). */
 export type Difficulty = "easy" | "normal" | "hard";
@@ -106,7 +133,8 @@ export interface ControlsProps {
   round: Round;
   phase: Phase;
   outcome: Outcome | null;
-  onSubmit: (answer: string) => void;
+  /** `itemId` is the item the answer is for, when the player chose it (Matching pairs). */
+  onSubmit: (answer: string, itemId?: string) => void;
   onStart: () => void;
   /** Versus: this player answered wrong and is out of the round. */
   locked?: boolean;
@@ -118,6 +146,8 @@ export interface RoundDraw {
   next: () => Round;
   /** Works these missed items (ids) in early from now on; see `drawOrder`. */
   workIn: (missedItemIds: readonly string[]) => void;
+  /** Told how a round resolved before the next one is dealt (Matching pairs locks right pairs in). */
+  settle?: (round: Round, reason: Reason) => void;
 }
 
 /**
@@ -126,7 +156,7 @@ export interface RoundDraw {
  */
 export interface Minigame {
   id: MinigameId;
-  /** Whether the base/target direction toggle applies. */
+  /** Whether the base/target direction toggle applies. Keep in step with `FIXED_DIRECTION_MINIGAMES` in `minigames/ids.ts`. */
   usesDirection: boolean;
   /** Whether the difficulty switch applies. */
   usesDifficulty: boolean;
@@ -146,6 +176,8 @@ export interface Minigame {
    * `practiceItems`), any tier, shuffled with no repeat until all are dealt.
    */
   startPracticeDraw: (pack: LanguagePack, opts: MinigameOptions, itemIds: readonly string[]) => RoundDraw;
+  /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
+  pickRound?: (round: Round, itemId: string) => Round;
   Controls: ComponentType<ControlsProps>;
   /** Static picture of a round, shown on its minigame card and the hub. */
   Preview: ComponentType<ShowcaseProps>;

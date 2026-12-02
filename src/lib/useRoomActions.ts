@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { MinigameId } from "@/game/minigames/ids";
+import type { VersusMinigameId } from "@/game/minigames/ids";
 import type { Difficulty, Direction } from "@/game/types";
 import { isRoomCode } from "@/game/versus";
 import { strings } from "@/i18n/strings";
@@ -28,7 +28,7 @@ export function useRoomActions({
   difficulty,
 }: {
   pack: PackShell;
-  minigame: MinigameId;
+  minigame: VersusMinigameId;
   direction: Direction;
   difficulty: Difficulty;
 }) {

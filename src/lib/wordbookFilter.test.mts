@@ -9,7 +9,7 @@ import { filterEntries, isFiltering, NO_FILTERS, type ItemFacts } from "./wordbo
 
 const NOW = new Date(2026, 11, 10, 15, 30);
 const daysAgo = (n: number, hour = 12) => new Date(2026, 11, 10 - n, hour);
-const entry = (itemId: string, lastMissedAt: Date | null, ...kinds: ("toTarget" | "toBase" | "gap")[]) => ({
+const entry = (itemId: string, lastMissedAt: Date | null, ...kinds: ("toTarget" | "toBase" | "gap" | "matchToBase")[]) => ({
   itemId,
   lastMissedAt,
   kinds: kinds.map((kind) => ({ kind })),
@@ -17,7 +17,7 @@ const entry = (itemId: string, lastMissedAt: Date | null, ...kinds: ("toTarget" 
 const entries = [
   entry("cafe", daysAgo(1), "toBase"),
   entry("gato", daysAgo(7), "toTarget", "gap"),
-  entry("casa", daysAgo(30), "toTarget"),
+  entry("casa", daysAgo(30), "toTarget", "matchToBase"),
   entry("gone", daysAgo(0)),
 ];
 const facts: Record<string, ItemFacts> = {
@@ -41,6 +41,8 @@ describe("filterEntries", () => {
   it("filters by the game an item has history in", () => {
     assert.deepEqual(ids({ ...NO_FILTERS, game: "word-strike" }), ["cafe", "gato", "casa"]);
     assert.deepEqual(ids({ ...NO_FILTERS, game: "gap" }), ["gato"]);
+    assert.deepEqual(ids({ ...NO_FILTERS, game: "match" }), ["casa"]);
+    assert.deepEqual(ids({ ...NO_FILTERS, game: "match" }), ["casa"]);
   });
 
   it("filters by tier, and combines with the rest", () => {

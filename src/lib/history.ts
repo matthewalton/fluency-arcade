@@ -4,6 +4,8 @@ import { HISTORY_LIMITS } from "@/config/game";
 import type { DuelState } from "@/game/duel";
 import type { Direction, PromptKind } from "@/game/types";
 import type { MinigameId } from "@/game/minigames/ids";
+import type { DailyStatus } from "@/game/daily";
+import { loadDaily } from "@/server/daily";
 import { loadLastMissed, recordDuel, type DuelRecord } from "@/server/history";
 import { hasAccount } from "./progress";
 
@@ -29,20 +31,28 @@ export async function loadMissed(packId: string, promptKind: PromptKind): Promis
   return loadLastMissed(packId, promptKind);
 }
 
+/** The account's daily challenge status (null for a guest), once any duel still being sent is in, so a run just finished counts. */
+export async function loadDailyStatus(packId: string): Promise<DailyStatus | null> {
+  await Promise.all(sending);
+  return loadDaily(packId);
+}
+
 /**
  * Send a finished or abandoned duel to the account's word history (ADR 0008).
  * A guest sends nothing, and a duel with no rounds isn't kept.
  */
 export function sendDuel(
   id: string,
-  meta: { packId: string; minigameId: MinigameId; direction: Direction | null },
+  meta: { packId: string; minigameId: MinigameId; direction: Direction | null; daily?: { day: string } },
   state: DuelState,
   endedAt: number,
-) {
-  if (!hasAccount() || state.rounds.length === 0) return;
+): Promise<void> {
+  if (!hasAccount() || state.rounds.length === 0) return Promise.resolve();
+  const { daily, ...rest } = meta;
   const record: DuelRecord = {
     id,
-    ...meta,
+    ...rest,
+    daily,
     score: state.score,
     stageReached: state.stage,
     durationMs: Math.round(Math.max(0, endedAt - state.startedAt)),
@@ -63,4 +73,5 @@ export function sendDuel(
     })
     .finally(() => sending.delete(sent));
   sending.add(sent);
+  return sent;
 }

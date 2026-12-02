@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { VERSUS } from "@/config/game";
-import { MINIGAME_IDS, type MinigameId } from "@/game/minigames/ids";
+import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "@/game/minigames/ids";
 import { cleanCode } from "@/game/versus";
 import { canDeal } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
@@ -40,11 +40,11 @@ export function VersusAreaScreen() {
  */
 function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
   const { direction, difficulty } = useSoloSettings();
-  const [picked, setPicked] = useState<MinigameId>("word-strike");
+  const [picked, setPicked] = useState<VersusMinigameId>("word-strike");
   const [code, setCode] = useState("");
 
   // Until the pack's words and gaps have loaded, every minigame is taken to be dealable.
-  const dealable = (m: MinigameId) => !content || canDeal(content, { minigame: m, direction, difficulty });
+  const dealable = (m: VersusMinigameId) => !content || canDeal(content, { minigame: m, direction, difficulty });
   const minigame = dealable(picked) ? picked : "word-strike";
   // Word Strike always has words at every difficulty; a pack may lack gap sentences.
   const noGaps = !dealable("gap-guard");
@@ -61,7 +61,7 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
         </h2>
         <ToggleGroup
           label={strings.modesLabel}
-          options={MINIGAME_IDS}
+          options={VERSUS_MINIGAME_IDS}
           value={minigame}
           onValueChange={setPicked}
           isDisabled={(m) => !dealable(m)}
