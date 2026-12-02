@@ -81,6 +81,8 @@ describe("learnContent", () => {
     assert.ok(pack.gaps.some((g) => g.sentence.replace("___", g.answer) === sentence));
     const choice = content.games.find((g) => g.id === "multiple-choice");
     assert.ok(choice?.id === "multiple-choice");
+    const first = pack.words.find((w) => !w.retired);
+    assert.equal(choice.options[0].text, first?.base[0]);
     assert.equal(choice.options.length, 4);
     assert.equal(new Set(choice.options.map((o) => o.text)).size, 4);
   });
@@ -117,8 +119,8 @@ describe("learnContent", () => {
     assert.equal(hard.count, content.counts.words);
     const tier2 = pack.words.filter((w) => !w.retired && w.tier === 2).slice(0, 4);
     assert.deepEqual(
-      normal.samples.map((s) => s.word.text),
-      tier2.map((w) => w.target),
+      normal.samples.map((s) => [s.id, s.word.text]),
+      tier2.map((w) => [w.id, w.target]),
     );
     for (const d of content.difficulties) assert.equal(d.samples.length, 4);
   });

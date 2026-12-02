@@ -112,7 +112,7 @@ export function LearnScreen({ packId, pack, content }: { packId: string; pack: P
                   </div>
                   <ul className={l.tierWords}>
                     {samples.map((w) => (
-                      <li key={w.word.text} className={l.tierWord}>
+                      <li key={w.id} className={l.tierWord}>
                         <LangSpan t={w.word} className={l.tierTarget} />
                         <LangSpan t={w.meaning} className={l.tierMeaning} />
                       </li>

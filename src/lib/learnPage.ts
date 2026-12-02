@@ -33,13 +33,15 @@ export function packIdForSlug(slug: string): string | null {
 
 /** A word and its meaning, each tagged with its language. */
 export interface WordSample {
+  /** The word's item id: two words can share a spelling. */
+  id: string;
   word: LangText;
   meaning: LangText;
 }
 
 /** One real item per minigame card, shaped as the card draws it. */
 export type GameSample =
-  | ({ id: "word-strike" } & WordSample)
+  | ({ id: "word-strike" } & Omit<WordSample, "id">)
   | { id: "gap-guard"; before: LangText; answer: LangText; after: LangText }
   /** The meanings on offer for one word, the right one first. */
   | { id: "multiple-choice"; options: LangText[] }
@@ -63,7 +65,7 @@ const SAMPLE_WORDS = 4;
 const SAMPLE_GRAMMAR = 5;
 
 function wordSample(pack: LanguagePack, w: WordItem): WordSample {
-  return { word: langText(pack.meta.target, w.target), meaning: langText(pack.meta.base, w.base[0]) };
+  return { id: w.id, word: langText(pack.meta.target, w.target), meaning: langText(pack.meta.base, w.base[0]) };
 }
 
 function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
@@ -71,7 +73,7 @@ function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
   const words = askableWords(pack);
   switch (id) {
     case "word-strike":
-      return { id, ...wordSample(pack, words[0]) };
+      return { ...wordSample(pack, words[0]), id };
     case "gap-guard": {
       const gap = askableGaps(pack)[0];
       const [before, after = ""] = gap.sentence.split(GAP_MARKER);
