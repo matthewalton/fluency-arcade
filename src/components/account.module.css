@@ -267,6 +267,11 @@
   text-underline-offset: 3px;
 }
 
+.consent a:focus-visible {
+  outline: 4px solid var(--player);
+  outline-offset: 2px;
+}
+
 .guest {
   align-self: center;
   min-height: 44px;
