@@ -6,6 +6,7 @@ import { z } from "zod";
 import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import { pageWindow } from "@/lib/paging";
+import { rightRun } from "@/lib/wordbookRun";
 import { ORDERS, WORDBOOK_TABS, type WordbookOrder, type WordbookTab } from "@/lib/wordbookFilter";
 import { listPacks, loadPack } from "@/packs";
 import { currentUserId } from "./auth";
@@ -106,21 +107,24 @@ const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemS
 const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(itemStat.firstSeenAt);
 const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(itemStat.lastMissedAt);
 const miss = alias(roundResult, "miss");
-const later = alias(roundResult, "later");
+const lastRight = alias(roundResult, "last_right");
 /** The round log of the item stat row's item and prompt kind, for a round-log alias. */
-const sameItem = (r: typeof miss | typeof later) => sql`${r.userId} = ${itemStat.userId} and ${r.packId} = ${itemStat.packId}
+const sameItem = (r: typeof miss | typeof lastRight) => sql`${r.userId} = ${itemStat.userId} and ${r.packId} = ${itemStat.packId}
   and ${r.itemId} = ${itemStat.itemId} and ${r.promptKind} = ${itemStat.promptKind}`;
 /**
- * The item stat row's run, from the round log: its misses with no right
- * answer after them (newest first by time, then id, as the log is read). A
- * last outcome that was right needs no lookup.
+ * The item stat row's run, `missRun` in SQL: the misses after its latest
+ * right answer (newest first by time, then id, as the log is read), or all of
+ * them if it was never right. A last outcome that was right needs no lookup.
  */
 const run = sql<number>`case when ${itemStat.lastOutcome} = 'correct' then 0 else (
   select count(*)::int from ${roundResult} ${miss}
-  where ${sameItem(miss)} and ${miss.outcome} <> 'correct' and not exists (
-    select 1 from ${roundResult} ${later}
-    where ${sameItem(later)} and ${later.outcome} = 'correct' and (${later.at}, ${later.id}) > (${miss.at}, ${miss.id})
-  )
+  left join lateral (
+    select ${lastRight.at}, ${lastRight.id} from ${roundResult} ${lastRight}
+    where ${sameItem(lastRight)} and ${lastRight.outcome} = 'correct'
+    order by ${lastRight.at} desc, ${lastRight.id} desc limit 1
+  ) ${sql.identifier("last")} on true
+  where ${sameItem(miss)} and ${miss.outcome} <> 'correct'
+    and ("last"."id" is null or (${miss.at}, ${miss.id}) > ("last"."at", "last"."id"))
 ) end`;
 /** The item's per-prompt-kind totals and runs, as one JSON array, so a page needs no second query. */
 const kinds = sql<WordbookKind[]>`json_agg(json_build_object(
@@ -274,8 +278,7 @@ export async function loadWordbookItem(packId: unknown, itemId: unknown): Promis
       .limit(1),
   ]);
 
-  const firstMiss = rounds.findIndex((r) => r.outcome !== "correct");
-  const rightInARow = firstMiss === -1 ? rounds.length : firstMiss;
+  const rightInARow = rightRun(rounds.map((r) => r.outcome));
 
   const averageMs = stat?.averageMs ?? null;
 
