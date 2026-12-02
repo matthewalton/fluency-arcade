@@ -442,12 +442,6 @@ export const strings = {
     pageNumber: "{page} / {count}",
     pageAria: "Page {page} of {count}",
   },
-  /**
-   * What search engines and link previews show: page titles, meta
-   * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
-   * every pack's target language from the registry. Never shown on a screen.
-   */
-  /** The Privacy Policy and Terms of Service: their titles and the links to them. Their prose sits in their pages. */
   /** The public language page (`/learn/korean`). Counts and samples come from the pack. */
   learn: {
     /** The logo link to `/`; starts with the visible name (WCAG 2.5.3). */
@@ -478,6 +472,7 @@ export const strings = {
     grammarHeading: "{n} GRAMMAR POINTS, SUCH AS",
     otherLanguages: "Other languages",
   },
+  /** The Privacy Policy and Terms of Service: their titles and the links to them. Their prose sits in their pages. */
   legal: {
     privacyTitle: "Privacy Policy",
     termsTitle: "Terms of Service",
@@ -490,6 +485,11 @@ export const strings = {
     consentPrivacy: "Privacy Policy",
     lastUpdated: "Last updated: {date}",
   },
+  /**
+   * What search engines and link previews show: page titles, meta
+   * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
+   * every pack's target language from the registry. Never shown on a screen.
+   */
   seo: {
     homeTitle: "{game} · Vocabulary duels in {languages}",
     homeDescription:
