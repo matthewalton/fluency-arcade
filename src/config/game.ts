@@ -1,5 +1,5 @@
 /** Display name of the game. Rename here. */
-export const GAME_NAME = "Word Duel";
+export const GAME_NAME = "Fluency Arcade";
 
 /** Language pack on a first visit, and whenever the remembered choice is missing or unknown (ADR 0011). */
 export const DEFAULT_PACK_ID = "ko-en";

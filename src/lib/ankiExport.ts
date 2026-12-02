@@ -23,7 +23,7 @@ export type GapCard = {
   tags: string[];
 };
 
-/** The game's name as it appears in a file name or tag: "Word Duel" → "word-duel". */
+/** The game's name as it appears in a file name or tag: "Fluency Arcade" → "fluency-arcade". */
 export const gameSlug = GAME_NAME.toLowerCase()
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-|-$/g, "");
@@ -90,6 +90,6 @@ export function ankiCards(
 /** The deck the export lands in: one subdeck per pack under the game's name. */
 export const ankiDeckName = (pack: LanguagePack) => `${GAME_NAME}::${pack.meta.target.name}`;
 
-/** `word-duel-<pack id>-<tab>-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
+/** `fluency-arcade-<pack id>-<tab>-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
 export const ankiFileName = (pack: LanguagePack, tab: WordbookTab, now: Date) =>
   `${gameSlug}-${pack.meta.id}-${tab}-${localDate(now)}.apkg`;

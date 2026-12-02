@@ -86,25 +86,25 @@ describe("buildApkg", () => {
         guid: "wd:ko-en:grammar.subject",
         mid: ITEM_NOTE_TYPE_ID,
         flds: "이/가\x1fsubject particle",
-        tags: " word-duel::ko-en word-duel::tier-2 ",
+        tags: " fluency-arcade::ko-en fluency-arcade::tier-2 ",
       },
       {
         guid: "wd:ko-en:불.fire",
         mid: ITEM_NOTE_TYPE_ID,
         flds: "불\x1ffire; light",
-        tags: " word-duel::ko-en word-duel::tier-1 ",
+        tags: " fluency-arcade::ko-en fluency-arcade::tier-1 ",
       },
       {
         guid: "wd:ko-en:odd",
         mid: ITEM_NOTE_TYPE_ID,
         flds: "&lt;b&gt; 가&amp;나\x1fsay &quot;hi&quot;",
-        tags: " word-duel::ko-en word-duel::tier-3 ",
+        tags: " fluency-arcade::ko-en fluency-arcade::tier-3 ",
       },
       {
         guid: "wd:ko-en:gap.cat",
         mid: GAP_NOTE_TYPE_ID,
         flds: "고양이{{c1::가}} 자요.\x1fThe cat is sleeping.\x1f이/가 — subject particle",
-        tags: " word-duel::ko-en word-duel::tier-2 word-duel::gap ",
+        tags: " fluency-arcade::ko-en fluency-arcade::tier-2 fluency-arcade::gap ",
       },
     ]);
     db.close();
@@ -149,8 +149,8 @@ describe("buildApkg", () => {
     assert.deepEqual(Object.keys(models).sort(), [String(ITEM_NOTE_TYPE_ID), String(GAP_NOTE_TYPE_ID)].sort());
     const item = models[ITEM_NOTE_TYPE_ID];
     const gap = models[GAP_NOTE_TYPE_ID];
-    assert.deepEqual([item.id, item.name, item.type], [ITEM_NOTE_TYPE_ID, "Word Duel", 0]);
-    assert.deepEqual([gap.id, gap.name, gap.type], [GAP_NOTE_TYPE_ID, "Word Duel Cloze", 1]);
+    assert.deepEqual([item.id, item.name, item.type], [ITEM_NOTE_TYPE_ID, "Fluency Arcade", 0]);
+    assert.deepEqual([gap.id, gap.name, gap.type], [GAP_NOTE_TYPE_ID, "Fluency Arcade Cloze", 1]);
     assert.deepEqual(
       item.flds.map((f: { name: string }) => f.name),
       ["Front", "Back"],
@@ -165,8 +165,8 @@ describe("buildApkg", () => {
     assert.ok(deckId >= 2 ** 30 && deckId < 2 ** 31);
     assert.deepEqual(Object.keys(decks).sort(), ["1", String(deckId)].sort());
     assert.equal(decks[deckId].id, deckId);
-    assert.equal(decks[deckId].name, "Word Duel::Korean");
-    assert.equal(decks[deckId].desc, "Missed words from Word Duel, exported 2026-11-28.");
+    assert.equal(decks[deckId].name, "Fluency Arcade::Korean");
+    assert.equal(decks[deckId].desc, "Missed words from Fluency Arcade, exported 2026-11-28.");
     db.close();
   });
 
@@ -187,7 +187,7 @@ describe("buildApkg", () => {
   it("exports BEST into the same deck, described as best words", async () => {
     const { db } = await open(await buildApkg(pack, entries, "best", now, SQL));
     const deck = col(db).decks[ankiDeckId(pack)];
-    assert.deepEqual([deck.name, deck.desc], ["Word Duel::Korean", "Best words from Word Duel, exported 2026-11-28."]);
+    assert.deepEqual([deck.name, deck.desc], ["Fluency Arcade::Korean", "Best words from Fluency Arcade, exported 2026-11-28."]);
     db.close();
   });
 
