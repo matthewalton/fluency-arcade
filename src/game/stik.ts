@@ -1,5 +1,5 @@
 /**
- * Which pose Stik, the mascot beside the board, takes for a duel's outcome.
+ * Which pose Stik, the joystick character on the board's top edge, takes for a duel's outcome.
  * Pure, so Stik follows the reducer's outcomes and adds no game state.
  */
 import type { Outcome } from "./types.ts";
