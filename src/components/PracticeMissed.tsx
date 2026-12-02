@@ -61,9 +61,9 @@ export const wayName = (way: PracticeWay) =>
     : minigameName(way.minigame);
 
 /** Ways with their counts, or null until every count has loaded. */
-function useWays(pack: LanguagePack, userId: string, only: readonly string[] | null): (PracticeWay & { count: number })[] | null {
+function useWays(pack: LanguagePack, userId: string, only: readonly string[] | "loading" | null): (PracticeWay & { count: number })[] | null {
   const missed = useLastMissed(pack.meta.id, userId);
-  const ways = practiceWays(pack, missed && narrowMissed(missed, only));
+  const ways = practiceWays(pack, missed && narrowMissed(missed, only === "loading" ? null : only));
   return ways.every((w): w is PracticeWay & { count: number } => typeof w.count === "number") ? ways : null;
 }
 
@@ -74,19 +74,32 @@ function useWays(pack: LanguagePack, userId: string, only: readonly string[] | n
  * Shown only when at least one way has enough. While the Wordbook is
  * filtered, `only` is the filtered MISSED items: counts and the duel's draw use
  * just those, and the button stays, disabled, when no way has enough. Null
- * `only` means no filter.
+ * `only` means no filter; "loading" is a filter whose matches haven't arrived,
+ * which keeps the button disabled without fetching the missed lists again.
  */
-export function PracticeMissed({ pack, userId, only }: { pack: LanguagePack; userId: string; only: readonly string[] | null }) {
+export function PracticeMissed({ pack, userId, only }: { pack: LanguagePack; userId: string; only: readonly string[] | "loading" | null }) {
   const ways = useWays(pack, userId, only);
   const [open, setOpen] = useState(false);
   // The Wordbook is kept (hidden) while its practice duel plays: come back to
   // it with the chooser closed.
   useLayoutEffect(() => () => setOpen(false), []);
   if (!ways) return null;
+  if (only === "loading")
+    return (
+      <div className={w.practice}>
+        <Button className={w.gold} disabled aria-busy>
+          {strings.practice.button}
+        </Button>
+      </div>
+    );
   if (!ways.some((way) => way.count >= PRACTICE_MIN_MISSED))
     return only ? (
       <div className={w.practice}>
-        <Button className={w.gold} disabled aria-label={fill(strings.practice.filteredTooFew, { n: PRACTICE_MIN_MISSED })}>
+        <Button
+          className={w.gold}
+          disabled
+          aria-label={only.length === 0 ? strings.practice.filteredNone : fill(strings.practice.filteredTooFew, { n: PRACTICE_MIN_MISSED })}
+        >
           {strings.practice.button}
         </Button>
       </div>

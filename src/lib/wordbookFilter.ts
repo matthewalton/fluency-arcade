@@ -63,6 +63,12 @@ export function filterEntries<E extends { itemId: string; kinds: { kind: PromptK
   });
 }
 
+/** The ids that are also in `only`, in their order. */
+export const keepOnly = (ids: readonly string[], only: readonly string[]): string[] => {
+  const keep = new Set(only);
+  return ids.filter((id) => keep.has(id));
+};
+
 /** Every prompt kind an item can be missed in. */
 export const MISSED_KINDS = ["toTarget", "toBase", "gap", "matchToTarget", "matchToBase"] as const satisfies readonly PromptKind[];
 
@@ -76,11 +82,10 @@ export function narrowMissed(
   only: readonly string[] | null,
 ): Partial<Record<PromptKind, string[]>> {
   if (!only) return missed;
-  const keep = new Set(only);
   const narrowed: Partial<Record<PromptKind, string[]>> = {};
   for (const kind of MISSED_KINDS) {
     const ids = missed[kind];
-    if (ids) narrowed[kind] = ids.filter((id) => keep.has(id));
+    if (ids) narrowed[kind] = keepOnly(ids, only);
   }
   return narrowed;
 }

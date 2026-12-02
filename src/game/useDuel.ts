@@ -4,6 +4,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 import { isAcceptedAnswer } from "@/lib/matching";
 import { promptKindsOf } from "@/game/minigames";
+import { keepOnly } from "@/lib/wordbookFilter";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
@@ -139,8 +140,8 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const startDraw = useCallback(() => {
     if (daily) return dailyDraw(pack, daily.day);
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
-    const only = practiceOnly && new Set(practiceOnly);
-    const practiceItems = practice && missed ? minigame.practiceItems(pack, only ? missed.filter((id) => only.has(id)) : missed) : [];
+    const practiceItems =
+      practice && missed ? minigame.practiceItems(pack, practiceOnly ? keepOnly(missed, practiceOnly) : missed) : [];
     if (practiceItems.length) return minigame.startPracticeDraw(pack, opts, practiceItems);
     const draw = minigame.startDraw(pack, opts);
     if (missed?.length) draw.workIn(missed);

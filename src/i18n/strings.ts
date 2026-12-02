@@ -26,6 +26,8 @@ export const strings = {
     waysLabel: "Which words to practise",
     tooFew: "Miss {n} to practise",
     /** The disabled button's name while a Wordbook filter leaves too few items in every way. */
+    /** The disabled button's name while the filters match no missed items. */
+    filteredNone: "PRACTISE MISSED WORDS: no words match the filters",
     filteredTooFew: "PRACTISE MISSED WORDS: the filtered words are fewer than {n} in every way",
     wayAria: "{way}: {n} missed",
     directionWay: "{from} to {to}",

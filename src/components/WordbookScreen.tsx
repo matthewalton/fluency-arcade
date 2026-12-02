@@ -346,7 +346,9 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
   else
     contents = (
       <>
-        {view.tab === "missed" && (!filtering || filtered) && <PracticeMissed pack={pack} userId={userId} only={filtered && filtered.map((e) => e.itemId)} />}
+        {view.tab === "missed" && (
+          <PracticeMissed pack={pack} userId={userId} only={filtering ? (filtered ? filtered.map((e) => e.itemId) : "loading") : null} />
+        )}
         {view.tab === "missed" ? (
           <>
             <div className={w.tools}>
