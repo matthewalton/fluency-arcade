@@ -4,7 +4,6 @@ import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
-import type { ExportEntry } from "@/lib/ankiExport";
 import { pageWindow } from "@/lib/paging";
 import { ORDERS, WORDBOOK_TABS, type WordbookOrder, type WordbookTab } from "@/lib/wordbookFilter";
 import { listPacks, loadPack } from "@/packs";
@@ -66,7 +65,6 @@ const querySchema = z.strictObject({
   order: z.enum(ORDERS),
   page: z.int().min(1),
 });
-const orderSchema = querySchema.shape.order;
 
 const itemIds = new Map<string, Set<string>>();
 
@@ -197,21 +195,8 @@ export async function loadWordbook(packId: unknown, query: unknown): Promise<Wor
 }
 
 /**
- * Every item the signed-in account has missed in one pack, in the MISSED
- * tab's order, unpaged, for the Anki export. Null for a guest.
- */
-export async function loadMissedForExport(packId: unknown, order: unknown): Promise<ExportEntry[] | null> {
-  const userId = await currentUserId();
-  const parsed = orderSchema.safeParse(order);
-  if (!userId || !isPackId(packId) || !parsed.success) return null;
-  const ids = await loadItemIds(packId);
-  const rows = await tabTotals(userId, packId, ids, "missed", parsed.data);
-  return rows.map((r) => ({ itemId: r.itemId, kinds: inKindOrder(r.kinds) }));
-}
-
-/**
  * Every item of one tab for the signed-in account in one pack, in the tab's
- * order, unpaged, for the Wordbook's search and filters. Null for a guest or
+ * order, unpaged, for the Wordbook's search, filters and Anki export. Null for a guest or
  * a query the server can't read.
  */
 export async function loadWordbookList(packId: unknown, tab: unknown, order: unknown): Promise<WordbookEntry[] | null> {

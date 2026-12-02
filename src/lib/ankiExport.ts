@@ -2,8 +2,9 @@ import { GAME_NAME } from "../config/game.ts";
 import { findItem } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import type { WordbookEntry } from "../server/wordbook.ts";
+import type { WordbookTab } from "./wordbookFilter.ts";
 
-/** What the export needs from a Wordbook entry: the item, and how it was missed per prompt kind. */
+/** What the export needs from a Wordbook entry: the item, and its totals per prompt kind. */
 export type ExportEntry = Pick<WordbookEntry, "itemId" | "kinds">;
 
 /** An item card: the item's target on the front, its accepted answers or grammar description on the back. */
@@ -33,7 +34,13 @@ export function localDate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-const missedInGap = (e: ExportEntry) => e.kinds.some((k) => k.kind === "gap" && k.wrong + k.timeouts > 0);
+/**
+ * Whether an entry gets gap cards: on MISSED, an item missed in Gap Guard; on
+ * BEST, any item with Gap Guard history (an entry lists only the prompt kinds
+ * it was asked in).
+ */
+const getsGapCards = (e: ExportEntry, tab: WordbookTab) =>
+  e.kinds.some((k) => k.kind === "gap" && (tab === "best" || k.wrong + k.timeouts > 0));
 
 /**
  * An answer Anki can't cloze: `::` or `{{` would end the cloze marker early,
@@ -42,15 +49,16 @@ const missedInGap = (e: ExportEntry) => e.kinds.some((k) => k.kind === "gap" && 
 const unclozable = (answer: string) => /::|\{\{|\}\}|\}$/.test(answer);
 
 /**
- * The Anki export's cards, as plain text: one item card per missed item the
- * pack knows, in the given order, then a gap card for each non-retired gap
- * sentence testing an item missed in the gap prompt kind. Each guid is built
- * from the item or prompt id, which never changes (ADR 0007), so importing a
- * later export updates the same notes.
+ * The Anki export's cards, as plain text: one item card per entry of a
+ * Wordbook tab the pack knows, in the given order, then a gap card for each
+ * non-retired gap sentence testing an item that gets them (`getsGapCards`).
+ * Each guid is built from the item or prompt id, which never changes (ADR
+ * 0007), so importing a later export, from either tab, updates the same notes.
  */
 export function ankiCards(
   pack: LanguagePack,
   entries: readonly ExportEntry[],
+  tab: WordbookTab,
 ): { items: ItemCard[]; gaps: GapCard[] } {
   const packId = pack.meta.id;
   const guid = (id: string) => `wd:${packId}:${id}`;
@@ -63,7 +71,7 @@ export function ankiCards(
     if (!item) continue;
     const back = item.kind === "word" ? item.base.join("; ") : item.base;
     items.push({ guid: guid(item.id), front: item.target, back, tags: tagsFor(item.tier) });
-    if (!missedInGap(entry)) continue;
+    if (!getsGapCards(entry, tab)) continue;
     for (const gap of pack.gaps) {
       if (gap.retired || gap.tests !== item.id || unclozable(gap.answer)) continue;
       gaps.push({
@@ -82,6 +90,6 @@ export function ankiCards(
 /** The deck the export lands in: one subdeck per pack under the game's name. */
 export const ankiDeckName = (pack: LanguagePack) => `${GAME_NAME}::${pack.meta.target.name}`;
 
-/** `word-duel-<pack id>-missed-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
-export const ankiFileName = (pack: LanguagePack, now: Date) =>
-  `${gameSlug}-${pack.meta.id}-missed-${localDate(now)}.apkg`;
+/** `word-duel-<pack id>-<tab>-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
+export const ankiFileName = (pack: LanguagePack, tab: WordbookTab, now: Date) =>
+  `${gameSlug}-${pack.meta.id}-${tab}-${localDate(now)}.apkg`;

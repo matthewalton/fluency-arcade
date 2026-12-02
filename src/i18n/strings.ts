@@ -372,16 +372,19 @@ export const strings = {
     noMatchesTitle: "NO MATCHES",
     noMatchesBody: "No word fits these filters.",
     clearFilters: "CLEAR FILTERS",
-    /** Downloads the MISSED tab as an Anki deck (.apkg). */
+    /** Downloads a Wordbook tab as an Anki deck (.apkg). */
     ankiExport: "EXPORT TO ANKI",
     /** The export button while the deck is being made. */
     ankiExporting: "EXPORTING…",
-    /** The disabled export button's name while the filters match no missed items. */
+    /** The disabled export button's name while the filters match no items on the tab. */
     ankiExportNone: "EXPORT TO ANKI: no words match the filters",
     ankiExportError: "Couldn't make the Anki deck. Check your connection and try again.",
     /** Inside the exported deck: the cloze note type's name, and the deck's description in Anki. */
     ankiClozeType: "{game} Cloze",
-    ankiDeckDesc: "Missed words from {game}, exported {date}.",
+    ankiDeckDesc: {
+      missed: "Missed words from {game}, exported {date}.",
+      best: "Best words from {game}, exported {date}.",
+    },
     bestIntro: "Your most accurate words, once you have answered them {n} times or more.",
     misses: "{n} MISSES",
     oneMiss: "1 MISS",
