@@ -87,8 +87,7 @@ export const strings = {
     single: "SINGLE PLAYER",
     /** The Single player area's page title. */
     singleTitle: "Single player",
-    /** Between the minigames' names on the hub's SINGLE PLAYER card. */
-    listSeparator: " · ",
+    singleLine: "Play solo",
     versus: "VERSUS",
     versusLine: "Race a friend",
     study: "STUDY",
