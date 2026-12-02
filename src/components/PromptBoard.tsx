@@ -5,7 +5,7 @@ import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
 import type { PackShell } from "@/packs/types";
 import { FeedbackBand } from "./FeedbackBand";
 import { FuseBar } from "./FuseBar";
-import { GameOverPanel } from "./GameOverPanel";
+import { ComebackSparks } from "./ComebackSparks";
 import styles from "./game.module.css";
 import { LangSpan, wordBreakStyle } from "./LangSpan";
 import { Button } from "./ui/Button";
@@ -19,7 +19,6 @@ export function PromptBoard({
   pack,
   fuseLit,
   onStart,
-  gameOverExtra,
   band,
   gameOverPanel,
   grid,
@@ -28,10 +27,9 @@ export function PromptBoard({
   pack: PackShell;
   fuseLit: number;
   onStart: () => void;
-  gameOverExtra?: ReactNode;
   /** Versus: its own feedback band in place of the solo one. */
   band?: ReactNode;
-  /** Versus: its own game over in place of the solo one. */
+  /** Versus: its game over, over the board. Solo's takes the board's place instead. */
   gameOverPanel?: ReactNode;
   /** Matching pairs: the tiles, shown under the board's fuse in place of the prompt. */
   grid?: ReactNode;
@@ -80,7 +78,7 @@ export function PromptBoard({
             // Matching pairs: the board's fuse along the top, then the tiles, in place of a prompt.
             <>
               <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} edge />
-              {phase !== "gameOver" && <div className={styles.matchArea}>{grid}</div>}
+              <div className={styles.matchArea}>{grid}</div>
             </>
           ) : (
             <>
@@ -120,21 +118,8 @@ export function PromptBoard({
 
       {band !== undefined ? band : <FeedbackBand state={state} pack={pack} />}
 
-      {phase === "gameOver" && (gameOverPanel ?? <GameOverPanel state={state} pack={pack} extra={gameOverExtra} />)}
+      {phase === "gameOver" && gameOverPanel}
     </div>
-  );
-}
-
-const SPARKS = 8;
-
-/** Pixel sparks that burst off the prompt on a comeback; placed by the stylesheet. */
-function ComebackSparks() {
-  return (
-    <span className={styles.sparks} aria-hidden="true">
-      {Array.from({ length: SPARKS }, (_, i) => (
-        <span key={i} className={styles.spark} />
-      ))}
-    </span>
   );
 }
 

@@ -22,9 +22,10 @@ import { BookIcon } from "./BookIcon";
 import styles from "./game.module.css";
 import n from "./nav.module.css";
 import { DailyResult } from "./DailyResult";
+import { DuelBoard } from "./DuelBoard";
+import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { PackFonts, packVars } from "./PackFonts";
-import { PromptBoard } from "./PromptBoard";
 import { SignInDialog } from "./SignInDialog";
 import { SoundButton } from "./SoundButton";
 import { Button } from "./ui/Button";
@@ -192,26 +193,6 @@ export function Duel({
     result: state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
   });
   const lost = state.outcome != null && state.outcome.reason !== "correct";
-  const Controls = minigame.Controls;
-  // Matching pairs' tiles sit on the board under its fuse; the strip below is only for START at game over.
-  const tilesOnBoard = state.round.board != null;
-  // A finished daily challenge has nothing to play again: BACK to the hub replaces START.
-  const controls =
-    state.phase === "gameOver" && isDailyDone(state) ? (
-      <Button variant="primary" className={styles.goldButton} autoFocus onClick={onMenu}>
-        {strings.nav.back}
-      </Button>
-    ) : (
-      <Controls
-        pack={pack}
-        round={state.round}
-        phase={state.phase}
-        outcome={state.outcome}
-        onSubmit={submit}
-        onStart={start}
-      />
-    );
-
   return (
     <main className={styles.screen}>
       {lost && <div key={state.fxKey} className={styles.hurtFlash} aria-hidden="true" />}
@@ -224,15 +205,18 @@ export function Duel({
       </div>
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
         <Hud state={state} />
-        <PromptBoard
-          state={state}
-          pack={pack}
-          fuseLit={fuseLit}
-          onStart={start}
-          gameOverExtra={daily ? <DailyResult packId={pack.meta.id} ready={settled} asked={isDailyDone(state)} /> : gameOverExtra}
-          grid={tilesOnBoard ? controls : undefined}
-        />
-        {(!tilesOnBoard || state.phase === "gameOver") && <div className={styles.controlStrip}>{controls}</div>}
+        {state.phase === "gameOver" ? (
+          <GameOverPanel
+            state={state}
+            pack={pack}
+            onStart={start}
+            onBack={onMenu}
+            daily={daily && <DailyResult packId={pack.meta.id} ready={settled} asked={isDailyDone(state)} />}
+            extra={daily ? null : gameOverExtra}
+          />
+        ) : (
+          <DuelBoard state={state} pack={pack} minigame={minigame} fuseLit={fuseLit} onStart={start} onSubmit={submit} />
+        )}
       </div>
     </main>
   );

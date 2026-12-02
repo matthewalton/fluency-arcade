@@ -4,10 +4,11 @@ import { MINIGAME_PROMPT_KINDS, promptKindFor } from "./ids";
 import { gapGuard } from "./GapGuard";
 import { matchingPairs } from "./MatchingPairs";
 import { multipleChoice } from "./MultipleChoice";
+import { sentenceBuilding } from "./SentenceBuilding";
 import { wordStrike } from "./WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
-export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice, matchingPairs];
+export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice, sentenceBuilding, matchingPairs];
 
 export function getMinigame(id: string): Minigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];

@@ -5,11 +5,10 @@ import type { DailyStatus } from "@/game/daily";
 import { DAILY_ITEMS } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
 import { loadDailyStatus } from "@/lib/history";
-import a from "./account.module.css";
-import styles from "./game.module.css";
+import styles from "./gameOver.module.css";
 
 /**
- * A daily challenge's game over, beside the review list: the streak once the
+ * A daily challenge's game over, under its score: the streak once the
  * run is in, or that it didn't count because the player ran out of hearts early.
  * `ready` is true once the duel has been sent to word history; `asked`, that
  * every item was asked (so a run that still didn't count crossed midnight).
@@ -34,13 +33,13 @@ export function DailyResult({ packId, ready, asked }: { packId: string; ready: b
 
   if (!status) return null;
   return (
-    <div className={a.nudge}>
-      <p className={styles.dailyStreak}>{fill(strings.daily.streakNow, { n: status.streak })}</p>
+    <>
+      <span className={styles.phrase}>{fill(strings.daily.streakNow, { n: status.streak })}</span>
       {!status.doneToday && (
-        <p className={a.nudgeText}>
+        <span className={styles.note}>
           {asked ? strings.daily.dayChanged : fill(strings.daily.notDone, { n: DAILY_ITEMS })}
-        </p>
+        </span>
       )}
-    </div>
+    </>
   );
 }

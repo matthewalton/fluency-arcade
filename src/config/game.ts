@@ -42,6 +42,8 @@ export const RULES = {
   fuseMinMs: 4_000,
   /** Options in a Multiple choice round: the right one and the wrong ones. */
   choiceOptions: 4,
+  /** Sentence building uses gap sentences of this many words, so rounds stay quick and tiles fit on a phone. */
+  sentenceWords: { min: 3, max: 8 },
   pointsPerHit: 10,
   comboCap: 5,
   stageBonus: 50,

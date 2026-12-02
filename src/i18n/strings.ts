@@ -9,6 +9,7 @@ export const strings = {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
     "multiple-choice": "Multiple choice",
+    "sentence-building": "Sentence building",
     "matching-pairs": "Matching Pairs",
   } as Record<string, string>,
   modesLabel: "Minigame",
@@ -34,6 +35,8 @@ export const strings = {
     tag: "PRACTICE",
   },
   start: "START",
+  /** Sentence building: submits the built sentence; the answer row and tile row name the two places a word can be. */
+  sentence: { check: "CHECK", answerRow: "Your sentence", tileRow: "Words to place" },
   pressEnter: "OR PRESS ENTER",
   countdownGo: "GO!",
   go: "GO",
@@ -43,6 +46,7 @@ export const strings = {
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
   hintPickAnswer: "Pick the right answer",
+  hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   correct: "CORRECT",
@@ -53,7 +57,6 @@ export const strings = {
   gameOver: "GAME OVER",
   finalScore: "SCORE {score}",
   newBest: "NEW BEST!",
-  playAgain: "Press START to play again",
   toReview: "TO REVIEW",
   youAnswered: "You answered",
   tooSlowShort: "TOO SLOW",
@@ -182,6 +185,15 @@ export const strings = {
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
       rules: ["Each round asks one way round or the other, picked at random."],
+    },
+    "sentence-building": {
+      description: "See a sentence in your language and put the words of its {language} translation in order.",
+      steps: [
+        "A sentence appears, with its words shuffled below",
+        "Tap the words in order, or press Enter on one. Backspace takes the last back",
+        "Press CHECK. A right order fills the stage bar. Wrong or too slow breaks a heart",
+      ],
+      rules: ["Sentences have 3 to 8 words."],
     },
     "matching-pairs": {
       description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",

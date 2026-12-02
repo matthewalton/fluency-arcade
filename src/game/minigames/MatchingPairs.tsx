@@ -39,8 +39,7 @@ function markOf(round: Round, pair: MatchPair, side: Side, given: string | undef
   return side === "meaning" && pair.meaning.text === given ? "wrong" : undefined;
 }
 
-function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: ControlsProps) {
-  const startRef = useRef<HTMLButtonElement>(null);
+function MatchingPairsControls({ round, phase, outcome, onSubmit }: ControlsProps) {
   const tileRefs = useRef(new Map<string, HTMLButtonElement>());
   // The tile picked first, kept only while its round is on: a new round is a new object.
   const [picked, setPicked] = useState<{ round: Round; id: string; itemId: string; side: Side } | null>(null);
@@ -49,10 +48,6 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
   // The ready screen and countdown show no tiles, so they don't give the board away.
   const waiting = phase === "idle" || phase === "countdown";
   const board = round.board;
-
-  useEffect(() => {
-    if (phase === "gameOver") startRef.current?.focus();
-  }, [phase]);
 
   // Tiles stay focusable (aria-disabled) between rounds, so focus isn't dropped to the page; picks are guarded instead.
   // A new round while playing: if focus has left the grid, it goes back to the first tile on the board.
@@ -99,48 +94,36 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit, onStart }: Con
   };
 
   return (
-    <div className={styles.choiceArea}>
-      {/* At game over the grid gives way to START, so the review list has the room. */}
-      {phase !== "gameOver" && (
-        <div ref={gridRef} className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
-          {board.tiles.map(({ itemId, side }) => {
-            const id = tileId(itemId, side);
-            if (board.locked.includes(itemId)) {
-              return <span key={id} className={styles.matchGap} aria-hidden="true" />;
-            }
-            const pair = pairOf(itemId);
-            if (!pair) return null;
-            const text = side === "word" ? pair.word : pair.meaning;
-            const mark = markOf(round, pair, side, outcome?.given, outcome?.reason);
-            return (
-              <Button
-                key={id}
-                silent
-                ref={(el) => {
-                  if (el) tileRefs.current.set(id, el);
-                  else tileRefs.current.delete(id);
-                }}
-                className={`${styles.matchTile} ${selected?.id === id ? styles.matchSelected : ""} ${mark ? MARK_CLASS[mark] : ""}`}
-                lang={text.lang}
-                dir={text.dir}
-                style={wordBreakStyle(text)}
-                aria-pressed={live ? selected?.id === id : undefined}
-                aria-disabled={!live || undefined}
-                onClick={() => pick(itemId, side)}
-              >
-                {waiting ? " " : text.text}
-              </Button>
-            );
-          })}
-        </div>
-      )}
-      {phase === "gameOver" && (
-        <div className={styles.matchOver}>
-          <Button ref={startRef} variant="primary" className={styles.goldButton} onClick={onStart}>
-            {strings.start}
+    <div ref={gridRef} className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
+      {board.tiles.map(({ itemId, side }) => {
+        const id = tileId(itemId, side);
+        if (board.locked.includes(itemId)) {
+          return <span key={id} className={styles.matchGap} aria-hidden="true" />;
+        }
+        const pair = pairOf(itemId);
+        if (!pair) return null;
+        const text = side === "word" ? pair.word : pair.meaning;
+        const mark = markOf(round, pair, side, outcome?.given, outcome?.reason);
+        return (
+          <Button
+            key={id}
+            silent
+            ref={(el) => {
+              if (el) tileRefs.current.set(id, el);
+              else tileRefs.current.delete(id);
+            }}
+            className={`${styles.matchTile} ${selected?.id === id ? styles.matchSelected : ""} ${mark ? MARK_CLASS[mark] : ""}`}
+            lang={text.lang}
+            dir={text.dir}
+            style={wordBreakStyle(text)}
+            aria-pressed={live ? selected?.id === id : undefined}
+            aria-disabled={!live || undefined}
+            onClick={() => pick(itemId, side)}
+          >
+            {waiting ? " " : text.text}
           </Button>
-        </div>
-      )}
+        );
+      })}
     </div>
   );
 }

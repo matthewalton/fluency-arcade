@@ -22,6 +22,13 @@
   min-height: 0;
 }
 
+/* A definite height, not just the minimum: the duel screen is a size container,
+   and Chrome measures it as nothing tall without one, which would put the
+   short-screen layout on every screen. */
+.page:has(.screen) {
+  height: var(--vvh, 100dvh);
+}
+
 /* A size container, so a short screen (a phone with its keyboard open) gets
    the compact layout at the end of this file. */
 .screen {
@@ -211,6 +218,13 @@
 
 /* ---------- Prompt board ---------- */
 
+/* Tablet portrait: the duel sits in the middle of the tall page. */
+@media (600px <= width < 1200px) and (orientation: portrait) {
+  .screen {
+    margin-block: auto;
+  }
+}
+
 /* One board holds the header, the prompt and the controls. */
 .board {
   --heart-empty: var(--line);
@@ -266,6 +280,11 @@
   overflow: hidden;
 }
 
+/* With no strip under it (Sentence building before its first round), START sits in the middle of the board. */
+.board > .promptArea:last-child:not(.boardArea) {
+  padding-block-end: calc(16px * var(--s));
+}
+
 /* ---------- Ready screen and countdown ---------- */
 
 .ready {
@@ -275,7 +294,7 @@
   gap: calc(18px * var(--s));
 }
 
-.startButton {
+.ready .startButton {
   min-width: calc(260px * var(--s));
   padding: calc(16px * var(--s)) calc(36px * var(--s));
   font-size: calc(44px * var(--s));
@@ -530,6 +549,28 @@
   animation: bandIn 160ms steps(2, end);
 }
 
+/* Sentence building: the band takes the whole strip, label over sentence. */
+.bandCover {
+  inset: 0;
+  /* The slot is always there for screen readers; empty, it must not take the strip's taps. */
+  pointer-events: none;
+}
+
+.bandCover .band {
+  pointer-events: auto;
+  height: 100%;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: calc(8px * var(--s));
+  border: 0;
+  text-align: center;
+}
+
+.bandCover .bandWord {
+  font-size: calc(30px * var(--s));
+  line-height: 1.25;
+}
+
 .bandRight {
   background: var(--player);
 }
@@ -566,46 +607,14 @@
 
 /* ---------- Banners ---------- */
 
-.bannerTitle {
-  font-size: clamp(calc(36px * var(--s)), 9vw, calc(60px * var(--s)));
-  font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
-}
-
-.bannerSub {
-  font-size: calc(20px * var(--s));
-}
-
 .bannerPhrase {
   font-family: var(--font-words);
   font-size: calc(26px * var(--s));
 }
 
-.bannerHint {
-  font-size: calc(13px * var(--s));
-  letter-spacing: calc(1px * var(--s));
-  color: var(--line);
-}
+/* ---------- Versus game over ---------- */
 
-.newBest {
-  padding: calc(2px * var(--s)) calc(10px * var(--s));
-  font-size: calc(20px * var(--s));
-  color: var(--ink);
-  background: var(--accent);
-  animation: blink 900ms steps(1, end) infinite;
-}
-
-/* Where a new best would show, a practice duel says it keeps no best. */
-.practiceTag {
-  padding: calc(2px * var(--s)) calc(10px * var(--s));
-  font-size: calc(20px * var(--s));
-  color: var(--ink);
-  background: var(--board);
-}
-
-/* ---------- Game over and review ---------- */
-
-/* Covers the prompt area: the score on one side, the misses on the other. */
+/* Covers the prompt area: who won on one side, rounds won on the other. */
 .gameOver {
   position: absolute;
   inset: 0;
@@ -619,140 +628,6 @@
   color: var(--board);
   background: var(--ink);
   animation: bannerIn 240ms steps(3, end);
-}
-
-.gameOverSummary {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(12px * var(--s));
-}
-
-.gameOverScore {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(12px * var(--s));
-}
-
-.gameOverSummary .bannerHint {
-  margin-block-start: calc(12px * var(--s));
-}
-
-.gameOverSummary .bannerTitle {
-  font-size: clamp(calc(32px * var(--s)), 5vw, calc(60px * var(--s)));
-  white-space: nowrap;
-}
-
-.gameOverSide {
-  display: flex;
-  flex-direction: column;
-  gap: calc(16px * var(--s));
-}
-
-.review {
-  display: flex;
-  flex-direction: column;
-  gap: calc(12px * var(--s));
-}
-
-.reviewHeading {
-  margin: 0;
-  font-size: calc(16px * var(--s));
-  font-weight: 700;
-  letter-spacing: calc(2px * var(--s));
-  color: var(--line);
-}
-
-.reviewList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: calc(12px * var(--s));
-}
-
-.reviewRow {
-  display: flex;
-  align-items: center;
-  gap: calc(16px * var(--s));
-  min-height: calc(60px * var(--s));
-  padding: calc(10px * var(--s)) calc(18px * var(--s));
-  color: var(--ink);
-  background: var(--board);
-  box-shadow: 4px 4px 0 #000;
-}
-
-.reviewPair {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(6px * var(--s)) calc(14px * var(--s));
-  min-width: 0;
-}
-
-.reviewPrompt,
-.reviewSentence,
-.reviewGuess del {
-  font-family: var(--font-words);
-}
-
-.reviewPrompt {
-  font-size: calc(26px * var(--s));
-  line-height: 1.1;
-}
-
-.reviewArrow {
-  font-size: calc(18px * var(--s));
-  color: var(--muted);
-}
-
-/* The accepted answer, in the right-answer colour. */
-.reviewAnswer {
-  padding: 0 calc(8px * var(--s));
-  font-family: var(--font-words);
-  background: var(--player);
-}
-
-.reviewPair .reviewAnswer {
-  padding-block: calc(3px * var(--s));
-  font-size: calc(28px * var(--s));
-  line-height: 1.1;
-}
-
-.reviewSentence {
-  display: flex;
-  flex-direction: column;
-  gap: calc(4px * var(--s));
-  min-width: 0;
-  font-size: calc(26px * var(--s));
-  line-height: 1.3;
-}
-
-.reviewTranslation {
-  font-size: calc(16px * var(--s));
-  line-height: 1.3;
-  color: var(--muted);
-}
-
-.reviewGuess {
-  margin-inline-start: auto;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-.reviewGuess del {
-  font-size: calc(20px * var(--s));
-  color: #b8203f;
-  text-decoration-thickness: 3px;
-}
-
-.reviewSlow {
-  font-size: calc(13px * var(--s));
-  letter-spacing: calc(1px * var(--s));
-  color: var(--muted);
 }
 
 .srOnly {
@@ -770,17 +645,6 @@
   }
   100% {
     clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes blink {
-  0%,
-  60% {
-    opacity: 1;
-  }
-  61%,
-  100% {
-    opacity: 0.25;
   }
 }
 
@@ -812,13 +676,6 @@
   padding: calc(10px * var(--s)) calc(18px * var(--s));
   font-size: calc(22px * var(--s));
   letter-spacing: calc(2px * var(--s));
-}
-
-.choiceArea {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: calc(10px * var(--s));
 }
 
 .choiceRow {
@@ -871,6 +728,13 @@
     gap: 4px;
   }
 
+  /* Solo has one side beside the score, so its hearts stay on YOU's line. */
+  .hudSide:has(+ .scoreBox) {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
   .controlStrip {
     padding: 12px;
   }
@@ -881,6 +745,10 @@
 
   .bandWord {
     font-size: calc(24px * var(--fit, 1));
+  }
+
+  .bandCover .bandWord {
+    font-size: 22px;
   }
 
   .hudLabel {
@@ -900,7 +768,7 @@
     padding-inline: 14px;
   }
 
-  .startButton {
+  .ready .startButton {
     min-width: 200px;
     min-height: 64px;
     font-size: 32px;
@@ -917,39 +785,6 @@
     align-content: center;
     gap: 20px;
     padding: 16px 12px;
-  }
-
-  .gameOverSummary {
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-  }
-
-  .gameOverSummary .bannerHint {
-    margin-block-start: 0;
-  }
-
-  .reviewRow {
-    gap: 10px;
-    min-height: 52px;
-    padding: 8px 12px;
-  }
-
-  .reviewPrompt,
-  .reviewSentence {
-    font-size: 21px;
-  }
-
-  .reviewPair .reviewAnswer {
-    font-size: 23px;
-  }
-
-  .reviewTranslation {
-    font-size: 14px;
-  }
-
-  .reviewGuess del {
-    font-size: 17px;
   }
 }
 
@@ -1049,7 +884,7 @@
     font-size: calc(56px * var(--s));
   }
 
-  .startButton {
+  .ready .startButton {
     min-width: calc(180px * var(--s));
     min-height: 0;
     padding: calc(8px * var(--s)) calc(24px * var(--s));
@@ -1057,7 +892,7 @@
   }
 
   /* Taller than the board here, so it starts at the top and scrolls: centred,
-     the summary would overflow upwards out of reach. */
+     the top of it would overflow upwards out of reach. */
   .gameOver {
     align-content: start;
     gap: calc(12px * var(--s));
@@ -1109,7 +944,6 @@
 
   .band,
   .pointsTag,
-  .newBest,
   .countNumber,
   .countGo {
     animation: none;
@@ -1130,13 +964,6 @@
   100% {
     opacity: 0;
   }
-}
-
-/* The streak on a daily challenge's game over. */
-.dailyStreak {
-  margin: 0;
-  font-size: calc(26px * var(--s));
-  color: var(--accent);
 }
 
 /* ---------- Matching pairs ---------- */
@@ -1163,12 +990,6 @@
 
 .boardArea .ready > * {
   pointer-events: auto;
-}
-
-/* START at game over is as wide as its label, in the middle of the strip. */
-.matchOver {
-  display: flex;
-  justify-content: center;
 }
 
 .fuseEdge {

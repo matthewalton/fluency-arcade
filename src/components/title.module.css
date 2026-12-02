@@ -239,6 +239,11 @@
 
 /* Phone: a narrower card with no preview. */
 @media (width < 600px) {
+  /* A two-word name such as SENTENCE BUILDING takes two lines rather than being cut off. */
+  .cardName {
+    white-space: normal;
+  }
+
   .single {
     --card-w: calc(280px * var(--s));
     gap: 16px;
@@ -616,6 +621,19 @@
   font-size: calc(10px * var(--s));
 }
 
+/* Sentence building's tiles squeezed into the step's visual. */
+.stepTiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(2px * var(--s));
+}
+
+.stepTiles .stepChip {
+  padding-inline: calc(3px * var(--s));
+  font-size: calc(9px * var(--s));
+}
+
 .stepChip {
   min-width: calc(20px * var(--s));
   height: calc(20px * var(--s));
@@ -814,6 +832,20 @@
   font-size: min(calc(26px * var(--s)), 12cqh);
   background: var(--board);
   border: 4px solid var(--ink);
+}
+
+/* Sentence building's tiles, wrapping as many as the sentence has. */
+.pvTiles {
+  width: 90%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(6px * var(--s));
+}
+
+.pvTiles .pvChip {
+  padding-inline: calc(10px * var(--s));
+  font-size: min(calc(24px * var(--s)), 10cqh);
 }
 
 .pvChipOn {

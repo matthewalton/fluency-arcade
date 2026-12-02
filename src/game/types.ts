@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
+import type { DuelState } from "./duel";
 import type { MinigameId } from "./minigames/ids";
 
 /** A piece of text plus the language attributes it must be rendered with. */
@@ -135,10 +136,25 @@ export interface ControlsProps {
   outcome: Outcome | null;
   /** `itemId` is the item the answer is for, when the player chose it (Matching pairs). */
   onSubmit: (answer: string, itemId?: string) => void;
-  onStart: () => void;
   /** Versus: this player answered wrong and is out of the round. */
   locked?: boolean;
 }
+
+/** Props for a minigame that draws the whole board under the header while a round is on. */
+export interface PlayAreaProps {
+  state: DuelState;
+  pack: LanguagePack;
+  fuseLit: number;
+  onSubmit: (answer: string) => void;
+}
+
+/**
+ * How a minigame takes answers: controls in the strip under the shared prompt,
+ * or its own play area in place of both. Neither shows at game over.
+ */
+type MinigameView =
+  | { Controls: ComponentType<ControlsProps>; PlayArea?: never }
+  | { PlayArea: ComponentType<PlayAreaProps>; Controls?: never };
 
 /** A duel's draw order of rounds. */
 export interface RoundDraw {
@@ -151,10 +167,13 @@ export interface RoundDraw {
 }
 
 /**
- * A minigame module. It only produces rounds and renders its own controls;
- * hearts, scoring, fuse and effects are shared and live in the duel engine.
+ * A minigame module. It only produces rounds and renders where they are
+ * answered; hearts, scoring, fuse and effects are shared and live in the duel
+ * engine.
  */
-export interface Minigame {
+export type Minigame = MinigameRules & MinigameView;
+
+interface MinigameRules {
   id: MinigameId;
   /** Whether the base/target direction toggle applies. Keep in step with `FIXED_DIRECTION_MINIGAMES` in `minigames/ids.ts`. */
   usesDirection: boolean;
@@ -178,7 +197,6 @@ export interface Minigame {
   startPracticeDraw: (pack: LanguagePack, opts: MinigameOptions, itemIds: readonly string[]) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
   pickRound?: (round: Round, itemId: string) => Round;
-  Controls: ComponentType<ControlsProps>;
   /** Static picture of a round, shown on its minigame card and the hub. */
   Preview: ComponentType<ShowcaseProps>;
   /** The three illustrated steps in the how-to panel. */

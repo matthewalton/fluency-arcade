@@ -1,0 +1,298 @@
+/*
+ * Sentence building's board (design canvas, design C): every box has a fixed
+ * height per size, so nothing moves while a round is built; the words step down
+ * (--fit) instead.
+ */
+
+.play {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: calc(16px * var(--s));
+  padding: calc(14px * var(--s)) calc(32px * var(--s));
+  overflow: hidden;
+}
+
+.prompt {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-words);
+  font-size: calc(22px * var(--s));
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* Two lines of the sentence. */
+.built {
+  flex-shrink: 0;
+  width: 100%;
+  height: calc(123px * var(--s));
+  display: flex;
+  flex-wrap: wrap;
+  align-content: safe center;
+  justify-content: center;
+  align-items: center;
+  gap: calc(8px * var(--s)) calc(14px * var(--s));
+  overflow: hidden;
+}
+
+.word,
+.cursor {
+  font-family: var(--font-words);
+  font-size: calc(43px * var(--s) * var(--fit, 1));
+}
+
+.word {
+  padding: 0 2px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-block-end: 4px dotted var(--line);
+}
+
+.word[aria-disabled="true"] {
+  cursor: default;
+}
+
+.right .word {
+  color: var(--player-ink);
+  border-color: transparent;
+}
+
+.wrong .word {
+  color: var(--rival-ink);
+  border-color: transparent;
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+/* Where the next word lands. */
+.cursor {
+  width: 0.35em;
+  height: 1.05em;
+  background: var(--accent);
+}
+
+/* The strip: two rows of words, with CHECK beside them. */
+.strip {
+  position: relative;
+  flex-shrink: 0;
+  height: calc(148px * var(--s));
+  display: flex;
+  align-items: center;
+  gap: calc(20px * var(--s));
+  padding: calc(14px * var(--s)) calc(20px * var(--s)) calc(16px * var(--s));
+  overflow: hidden;
+  background: var(--strip);
+  border-block-start: var(--border);
+}
+
+.bank {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: safe center;
+  justify-content: center;
+  gap: calc(10px * var(--s));
+  overflow: hidden;
+  /* Room for the focus ring and the tiles' shadow inside the clipped box. */
+  padding: 4px 6px;
+  margin: -4px -6px;
+}
+
+.chip {
+  padding: calc(8px * var(--s)) calc(12px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(24px * var(--s) * var(--fit, 1));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  border: 4px solid var(--ink);
+}
+
+.tile {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.tile:hover:not([aria-disabled="true"]) {
+  background: var(--board);
+}
+
+.tile[aria-disabled="true"] {
+  cursor: default;
+}
+
+.space {
+  color: transparent;
+  border: 4px dashed var(--line);
+  user-select: none;
+}
+
+.strip .check {
+  flex-shrink: 0;
+  min-width: calc(140px * var(--s));
+  min-height: calc(52px * var(--s));
+}
+
+/* Stays focusable between rounds (aria-disabled), so it dims and stops pressing in by hand. */
+.strip .check[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Tablet portrait and phones: CHECK centred under the words. */
+@media (orientation: portrait), (width < 600px) {
+  .built {
+    height: calc(116px * var(--s));
+  }
+
+  .word,
+  .cursor {
+    font-size: calc(40px * var(--s) * var(--fit, 1));
+  }
+
+  .strip {
+    flex-direction: column;
+    height: calc(210px * var(--s));
+    gap: calc(12px * var(--s));
+    padding-block: calc(14px * var(--s));
+  }
+
+  .bank {
+    align-self: auto;
+    flex: 1;
+    width: calc(100% + 12px);
+  }
+}
+
+/* Phones: three lines of the sentence and three rows of words. */
+@media (width < 600px) {
+  .play {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .play [role="meter"] {
+    width: 220px;
+  }
+
+  .prompt {
+    font-size: 18px;
+  }
+
+  .built {
+    height: 120px;
+    gap: 6px 8px;
+  }
+
+  .word,
+  .cursor {
+    font-size: calc(26px * var(--fit, 1));
+  }
+
+  .strip {
+    height: 250px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .bank {
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 6px 10px;
+    font-size: calc(22px * var(--fit, 1));
+  }
+
+  .strip .check {
+    min-width: 150px;
+    min-height: 52px;
+    font-size: 20px;
+  }
+}
+
+@media (width < 600px) and (height <= 700px) {
+  .prompt {
+    font-size: 17px;
+  }
+
+  .built {
+    height: 114px;
+  }
+
+  .word,
+  .cursor {
+    font-size: calc(24px * var(--fit, 1));
+  }
+
+  .strip {
+    height: 232px;
+  }
+
+  .chip {
+    padding: 5px 9px;
+    font-size: calc(20px * var(--fit, 1));
+  }
+}
+
+/* A phone with the browser's bars showing. */
+@media (width < 600px) and (height <= 580px) {
+  .built {
+    height: 96px;
+  }
+}
+
+/* A short screen (a phone on its side): the duel screen's compact layout (game.module.css). */
+@container duel (max-height: 472px) {
+  .play {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  .prompt {
+    font-size: calc(14px * var(--s));
+  }
+
+  .built {
+    height: calc(64px * var(--s));
+    gap: 2px 8px;
+  }
+
+  .word,
+  .cursor {
+    font-size: calc(22px * var(--s) * var(--fit, 1));
+  }
+
+  .strip {
+    flex-direction: row;
+    height: calc(108px * var(--s));
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .bank {
+    align-self: stretch;
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 3px 8px;
+    font-size: calc(18px * var(--s) * var(--fit, 1));
+  }
+
+  .strip .check {
+    min-width: 96px;
+    min-height: 44px;
+  }
+}
