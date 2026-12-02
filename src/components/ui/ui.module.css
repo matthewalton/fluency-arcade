@@ -173,7 +173,11 @@
 
   /* ---------- Dialog ---------- */
 
-  /* The overlay holds the dialog, so a tall one scrolls with the page. */
+  /*
+   * The overlay holds the dialog, so a tall one scrolls with the page. It dims
+   * and softly blurs the page behind, so the crisp dialog stands apart while
+   * the grid stays recognisable (#183); -webkit- is for iPhone Safari.
+   */
   .overlay {
     position: fixed;
     inset: 0;
@@ -182,6 +186,16 @@
     place-items: center;
     overflow-y: auto;
     background: rgba(20, 16, 34, 0.6);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  /* Keep the dimming, drop the blur. */
+  @media (prefers-reduced-transparency: reduce) {
+    .overlay {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   .dialog {
