@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { dailyWords, utcDay } from "@/game/daily";
-import { MINIGAMES, minigamesFor } from "@/game/minigames";
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
 import type { LanguagePack } from "@/packs/types";
@@ -19,8 +18,8 @@ import { TopBar } from "./TopBar";
 
 const s = strings.nav;
 
-/** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox. */
-const PLAY_PATH = "M2 0h1v8h-1zM3 1h1v6h-1zM4 2h1v4h-1zM5 3h1v2h-1z";
+/** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
+const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /** `/` once a language is chosen: the hub, with the Privacy and Terms links under its cards. */
 export function HubScreen() {
@@ -42,8 +41,6 @@ export function HubScreen() {
 
 /**
  * The hub (boards LayoutCalmHub*): the area cards, each one link to its area, and the daily challenge's card.
- * SINGLE PLAYER's line names the minigames the pack has content for, so a
- * new minigame shows up there by itself.
  */
 function Hub({
   content,
@@ -70,18 +67,13 @@ function Hub({
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  // Until the pack's content has loaded, every minigame is taken to have content.
-  const minigames = (content ? minigamesFor(content) : MINIGAMES)
-    .map((m) => strings.modes[m.id] ?? m.id)
-    .join(s.listSeparator);
-
   return (
     <nav className={n.hub} aria-label={s.areasLabel}>
       <HubCard
         href="/play"
         className={n.cardSingle}
         name={s.single}
-        line={minigames}
+        line={s.singleLine}
         icon={
           <svg viewBox="0 0 8 8" className={n.cardIcon} shapeRendering="crispEdges" aria-hidden="true">
             <path fill="currentColor" d={PLAY_PATH} />

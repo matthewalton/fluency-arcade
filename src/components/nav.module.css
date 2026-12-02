@@ -390,37 +390,43 @@
 
 /* ---------- Hub ---------- */
 
-/* Tablet landscape and desktop: three cards side by side, icon on top,
+/* Tablet landscape and desktop: four cards side by side, icon on top,
    name and line at the bottom, chevron bottom right. */
 .hub {
   /* A zero basis, so the cards take the height the frame has left rather
-     than pushing it past the screen. */
+     than pushing it past the screen; at most 520px tall (plus the shadow
+     room), centred in that height. */
   flex: 1 1 0;
   min-height: 0;
+  max-height: calc(520px * var(--s) + 10px);
+  margin-block: auto;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: minmax(0, calc(520px * var(--s)));
-  align-content: center;
-  gap: calc(30px * var(--s));
+  /* Every card lays itself out on these rows (subgrid), so icons, names,
+     lines and chevrons sit level across the cards whatever a line's length:
+     icon, space, name, line, the daily card's second line, chevron. */
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+  column-gap: calc(30px * var(--s));
   /* Room for the cards' shadows. */
   padding: 0 10px 10px 0;
+  /* The cards' names shrink to fit their width (a card can't be the
+     container here: containment would stop it using the hub's rows). */
+  container-type: inline-size;
 }
 
 .card {
+  grid-row: span 6;
   min-width: 0;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: calc(24px * var(--s));
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: start;
   padding: calc(30px * var(--s));
   color: var(--board);
   text-decoration: none;
   background: #332c4e;
   border: 4px solid var(--edge);
   box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--edge);
-  /* The area's name shrinks to fit a narrow card. */
-  container-type: inline-size;
 }
 
 .card:hover {
@@ -475,42 +481,38 @@
   background: #332c4e;
 }
 
-/* The streak, then PLAY or "Done today". */
-.cardAction {
-  color: var(--accent);
-}
-
 .cardWait {
   display: block;
   color: var(--line);
 }
 
 .cardIcon {
+  grid-row: 1;
   display: block;
-  flex: none;
   width: calc(72px * var(--s));
   height: auto;
-  align-self: flex-start;
+  margin-bottom: calc(24px * var(--s));
   color: var(--icon);
 }
 
+/* Its name and lines are placed on the card's own rows. */
 .cardText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
+  display: contents;
 }
 
 .cardName {
-  font-size: min(calc(26px * var(--s)), 9cqw);
+  grid-row: 3;
+  /* 9% of a card's content width: a quarter of the hub less the gaps, less
+     the card's padding and border. */
+  font-size: min(calc(26px * var(--s)), calc(((100cqw - 90px * var(--s)) / 4 - 60px * var(--s) - 8px) * 0.09));
   font-weight: 700;
   letter-spacing: calc(4px * var(--s));
   white-space: nowrap;
 }
 
 .cardLine {
+  grid-row: 4;
+  margin-top: 8px;
   font-family: var(--font-words);
   font-size: calc(18px * var(--s));
   color: var(--line);
@@ -520,12 +522,19 @@
   color: #4a4060;
 }
 
+/* The daily card's streak, then PLAY or "Done today". */
+.cardAction {
+  grid-row: 5;
+  color: var(--accent);
+}
+
 .cardChevron {
+  grid-row: 6;
   display: block;
-  flex: none;
   width: calc(15px * var(--s));
   height: auto;
-  align-self: flex-end;
+  margin-top: calc(24px * var(--s));
+  justify-self: end;
 }
 
 /* ---------- Tablet portrait and phone: one column of rows ---------- */
@@ -551,20 +560,56 @@
   }
 
   .hub {
+    max-height: none;
+    margin-block: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(4, minmax(0, calc(200px * var(--s))));
+    align-content: center;
+    row-gap: calc(30px * var(--s));
   }
 
-  /* Icon, name and line, chevron on the right. */
+  /* Icon, name and line, chevron on the right. The name and line are
+     centred in the row and the daily card's second line hangs below them,
+     so every card's name and line sit at the same height. */
   .card {
-    flex-direction: row;
-    align-items: center;
-    gap: calc(20px * var(--s));
+    grid-row: auto;
+    /* The name and line shrink to fit the row (phone, below). */
+    container-type: inline-size;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    column-gap: calc(20px * var(--s));
   }
 
   .cardIcon,
   .cardChevron {
+    grid-row: 1 / -1;
     align-self: center;
+    margin: 0;
+  }
+
+  .cardIcon {
+    grid-column: 1;
+  }
+
+  .cardName,
+  .cardLine {
+    grid-column: 2;
+  }
+
+  .cardName {
+    grid-row: 2;
+  }
+
+  .cardLine {
+    grid-row: 3;
+  }
+
+  .cardAction {
+    grid-row: 4;
+  }
+
+  .cardChevron {
+    grid-column: 3;
   }
 
   .cardName {
@@ -638,11 +683,6 @@
   .cardLine {
     font-size: min(15px, calc((100cqw - var(--icon-w) - 55px) / 10.6));
     white-space: nowrap;
-  }
-
-  /* The minigames' names are a list that grows: it wraps instead. */
-  .cardSingle .cardLine {
-    white-space: normal;
   }
 }
 
