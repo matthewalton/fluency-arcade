@@ -451,6 +451,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
               entry={e}
               tab={query.tab}
               order={query.order}
+              game={filters.game}
               open={openId === e.itemId}
               detail={details[e.itemId]}
               onToggle={() => toggle(e.itemId)}
@@ -743,6 +744,7 @@ function Row({
   entry,
   tab,
   order,
+  game,
   open,
   detail,
   onToggle,
@@ -752,6 +754,8 @@ function Row({
   entry: WordbookEntry;
   tab: WordbookTab;
   order: WordbookOrder;
+  /** The Game filter, so the opened row's run is the one RUN filtered by. */
+  game: GameFilter;
   open: boolean;
   detail: WordbookDetail | "failed" | undefined;
   onToggle: () => void;
@@ -806,7 +810,7 @@ function Row({
           </svg>
         </span>
       </Button>
-      {open && <Details id={`${id}-details`} pack={pack} entry={entry} detail={detail} />}
+      {open && <Details id={`${id}-details`} pack={pack} entry={entry} game={game} detail={detail} />}
     </li>
   );
 }
@@ -815,11 +819,13 @@ function Details({
   id,
   pack,
   entry,
+  game,
   detail,
 }: {
   id: string;
   pack: LanguagePack;
   entry: WordbookEntry;
+  game: GameFilter;
   detail: WordbookDetail | "failed" | undefined;
 }) {
   const { target, base } = pack.meta;
@@ -843,7 +849,7 @@ function Details({
   const placeholderChips = loading ? Math.min(wrongs, 3) : 0;
 
   const stats: { label: string; value: ReactNode }[] = [
-    { label: s.missedInARow, value: String(longestRun(entry.kinds, "all")) },
+    { label: s.missedInARow, value: String(longestRun(entry.kinds, game)) },
     { label: s.rightInARow, value: ready ? String(ready.rightInARow) : pending },
     { label: s.tooSlow, value: String(entry.timeouts) },
     {

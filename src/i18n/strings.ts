@@ -422,7 +422,7 @@ export const strings = {
     } as Record<string, string>,
     meterAria: "{n}% right",
     rightInARow: "RIGHT IN A ROW",
-    /** An opened row's run: its longest misses in a row in one prompt kind. */
+    /** An opened row's run: its longest misses in a row in one prompt kind of the chosen game. */
     missedInARow: "MISSED IN A ROW",
     tooSlow: "TOO SLOW",
     averageAnswer: "AVERAGE ANSWER",
