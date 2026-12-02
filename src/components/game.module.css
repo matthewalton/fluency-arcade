@@ -125,6 +125,21 @@
   gap: calc(4px * var(--s)) calc(10px * var(--s));
 }
 
+/* Stik sits in the HUD row between your hearts and the score… */
+.hudStik {
+  --stik-px: 1px;
+}
+
+/* …and beside the board, level with the HUD, where the page has room for it. */
+@media (width >= 1360px), (width >= 1200px) and (height < 880px) {
+  .hudStik {
+    --stik-px: 2px;
+    position: absolute;
+    top: 0;
+    right: calc(100% + 16px * var(--s));
+  }
+}
+
 .hudLabel {
   font-size: calc(18px * var(--s));
   font-weight: 700;
@@ -228,6 +243,7 @@
 /* One board holds the header, the prompt and the controls. */
 .board {
   --heart-empty: var(--line);
+  position: relative;
   flex: 1;
   min-height: calc(380px * var(--s));
   display: flex;
