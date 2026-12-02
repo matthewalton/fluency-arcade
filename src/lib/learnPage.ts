@@ -23,6 +23,9 @@ export function learnSlug(languageName: string): string {
 
 export const learnPath = (languageName: string) => `/learn/${learnSlug(languageName)}`;
 
+/** Every pack's page, in registry order. */
+export const learnPaths = () => listPacks().map((p) => learnPath(p.target.name));
+
 /** The pack whose page this slug names, or null for none. */
 export function packIdForSlug(slug: string): string | null {
   return listPacks().find((p) => learnSlug(p.target.name) === slug)?.id ?? null;

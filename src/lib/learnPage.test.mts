@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadPack } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
-import { learnContent, learnSlug, packIdForSlug } from "./learnPage.ts";
+import { learnContent, learnPaths, learnSlug, packIdForSlug } from "./learnPage.ts";
 
 const pack = await loadPack("ko-en");
 
@@ -41,6 +41,12 @@ describe("packIdForSlug", () => {
   it("is null for an unknown slug", () => {
     assert.equal(packIdForSlug("klingon"), null);
     assert.equal(packIdForSlug("ko-en"), null);
+  });
+});
+
+describe("learnPaths", () => {
+  it("lists one page per pack, for the sitemap", () => {
+    assert.deepEqual(learnPaths(), ["/learn/korean", "/learn/spanish", "/learn/french"]);
   });
 });
 

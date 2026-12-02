@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { INDEXED_PATHS, indexedMetadata, languageList, seoCopy } from "./seo.ts";
+import { INDEXED_PATHS, indexedMetadata, languageList, learnMetadata, seoCopy } from "./seo.ts";
 
 const languages = ["Korean", "Spanish", "French"];
 
@@ -65,5 +65,26 @@ describe("indexedMetadata", () => {
     const meta = indexedMetadata(copy, "/", copy.homeTitle);
     assert.deepEqual(meta.title, { absolute: copy.homeTitle });
     assert.equal(meta.openGraph?.title, copy.homeTitle);
+  });
+});
+
+describe("learnMetadata", () => {
+  const copy = seoCopy("Pixel Quiz", languages);
+
+  it("gives each language page its own title, description and canonical path", () => {
+    const korean = learnMetadata(copy, "Korean", "/learn/korean");
+    const spanish = learnMetadata(copy, "Spanish", "/learn/spanish");
+    assert.equal(korean.title, "Learn Korean vocabulary with arcade word games");
+    assert.deepEqual(korean.alternates, { canonical: "/learn/korean" });
+    assert.equal(korean.openGraph?.title, "Learn Korean vocabulary with arcade word games · Pixel Quiz");
+    assert.equal(korean.openGraph?.url, "/learn/korean");
+    assert.match(String(korean.description), /Korean/);
+    assert.notEqual(korean.description, spanish.description);
+  });
+
+  it("keeps the description to 150 characters or less", () => {
+    for (const language of languages) {
+      assert.ok(String(learnMetadata(copy, language, "/learn/x").description).length <= 150, language);
+    }
   });
 });

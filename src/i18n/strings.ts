@@ -468,6 +468,9 @@ export const strings = {
     versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
     privacyDescription: "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
+    learnTitle: "Learn {language} vocabulary with arcade word games",
+    learnDescription:
+      "Practise {language} vocabulary free in {game}: duel a pixel rival in arcade word games at {difficulties} difficulty levels. No sign-up needed.",
     termsDescription: "The rules for playing {game}: accounts, fair play in Versus, and what the free service promises.",
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",
