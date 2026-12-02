@@ -66,8 +66,8 @@ const guids = (entries: ExportEntry[], p = pack) => {
 describe("ankiCards", () => {
   it("puts every accepted answer of a word on the back, without the other target spellings", () => {
     assert.deepEqual(ankiCards(pack, [missed("불.fire"), missed("물.water")], "missed").items, [
-      { guid: "wd:ko-en:불.fire", front: "불", back: "fire; light", tags: ["word-duel::ko-en", "word-duel::tier-1"] },
-      { guid: "wd:ko-en:물.water", front: "물", back: "water", tags: ["word-duel::ko-en", "word-duel::tier-2"] },
+      { guid: "wd:ko-en:불.fire", front: "불", back: "fire; light", tags: ["fluency-arcade::ko-en", "fluency-arcade::tier-1"] },
+      { guid: "wd:ko-en:물.water", front: "물", back: "water", tags: ["fluency-arcade::ko-en", "fluency-arcade::tier-2"] },
     ]);
   });
 
@@ -78,7 +78,7 @@ describe("ankiCards", () => {
           guid: "wd:ko-en:grammar.subject",
           front: "이/가",
           back: "subject particle",
-          tags: ["word-duel::ko-en", "word-duel::tier-2"],
+          tags: ["fluency-arcade::ko-en", "fluency-arcade::tier-2"],
         },
       ],
       gaps: [],
@@ -107,7 +107,7 @@ describe("ankiCards", () => {
         answer: "가",
         translation: "The cat is sleeping.",
         backExtra: "이/가 — subject particle",
-        tags: ["word-duel::ko-en", "word-duel::tier-2", "word-duel::gap"],
+        tags: ["fluency-arcade::ko-en", "fluency-arcade::tier-2", "fluency-arcade::gap"],
       },
       {
         guid: "wd:ko-en:gap.sky",
@@ -115,7 +115,7 @@ describe("ankiCards", () => {
         answer: "이",
         translation: "The sky is blue.",
         backExtra: "이/가 — subject particle",
-        tags: ["word-duel::ko-en", "word-duel::tier-2", "word-duel::gap"],
+        tags: ["fluency-arcade::ko-en", "fluency-arcade::tier-2", "fluency-arcade::gap"],
       },
     ]);
   });
@@ -127,7 +127,7 @@ describe("ankiCards", () => {
     };
     const [gap] = ankiCards(withWordGap, [gapMiss("불.fire")], "missed").gaps;
     assert.equal(gap.backExtra, "불 — fire; light");
-    assert.deepEqual(gap.tags, ["word-duel::ko-en", "word-duel::tier-1", "word-duel::gap"]);
+    assert.deepEqual(gap.tags, ["fluency-arcade::ko-en", "fluency-arcade::tier-1", "fluency-arcade::gap"]);
   });
 
   it("adds no gap cards when the gap prompt kind has only right answers", () => {
@@ -170,7 +170,7 @@ describe("ankiCards", () => {
 
   it("keeps tags free of spaces", () => {
     const { items, gaps } = ankiCards(pack, [gapMiss("grammar.subject"), missed("불.fire")], "missed");
-    for (const tag of [...items, ...gaps].flatMap((c) => c.tags)) assert.match(tag, /^word-duel::\S+$/);
+    for (const tag of [...items, ...gaps].flatMap((c) => c.tags)) assert.match(tag, /^fluency-arcade::\S+$/);
   });
 
   it("is empty for no entries", () => {
@@ -180,15 +180,15 @@ describe("ankiCards", () => {
 
 describe("ankiFileName and ankiDeckName", () => {
   it("names the file after the pack and the local date", () => {
-    assert.equal(ankiFileName(pack, "missed", new Date(2026, 10, 28, 23, 30)), "word-duel-ko-en-missed-2026-11-28.apkg");
-    assert.equal(ankiFileName(pack, "missed", new Date(2027, 0, 5, 0, 1)), "word-duel-ko-en-missed-2027-01-05.apkg");
+    assert.equal(ankiFileName(pack, "missed", new Date(2026, 10, 28, 23, 30)), "fluency-arcade-ko-en-missed-2026-11-28.apkg");
+    assert.equal(ankiFileName(pack, "missed", new Date(2027, 0, 5, 0, 1)), "fluency-arcade-ko-en-missed-2027-01-05.apkg");
   });
 
   it("names the BEST tab's file for it", () => {
-    assert.equal(ankiFileName(pack, "best", new Date(2026, 10, 28)), "word-duel-ko-en-best-2026-11-28.apkg");
+    assert.equal(ankiFileName(pack, "best", new Date(2026, 10, 28)), "fluency-arcade-ko-en-best-2026-11-28.apkg");
   });
 
   it("puts each pack in a subdeck under the game's name", () => {
-    assert.equal(ankiDeckName(pack), "Word Duel::Korean");
+    assert.equal(ankiDeckName(pack), "Fluency Arcade::Korean");
   });
 });

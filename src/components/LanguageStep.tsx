@@ -52,7 +52,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
             &lt;<span className={n.backLabel}> {s.back}</span>
           </Link>
         )}
-        <Brand centred />
+        <Brand place="languageStep" />
         <h1 className={n.languageTitle}>{s.languageHeading}</h1>
         <ToggleGroup
           label={s.languagesLabel}

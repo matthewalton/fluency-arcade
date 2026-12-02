@@ -1,6 +1,6 @@
-# Word Duel
+# Fluency Arcade
 
-A pixel-art vocabulary game in which the player fights a rival by answering prompts in a language they are learning.
+Fluency Arcade (`GAME_NAME` in `src/config/game.ts`; the repo and code keep the old name, Word Duel) is a pixel-art vocabulary game in which the player fights a rival by answering prompts in a language they are learning.
 
 ## The duel
 

@@ -1,6 +1,6 @@
-# Word Duel (placeholder name)
+# Fluency Arcade
 
-A small pixel-art word duel for vocabulary practice. Everything works as a guest; signing in (OAuth) keeps best scores in an account. See ADR 0006.
+Fluency Arcade (the repo is still called word-duel) is a small pixel-art word duel for vocabulary practice. Everything works as a guest; signing in (OAuth) keeps best scores in an account. See ADR 0006.
 
 ```bash
 pnpm install  # also enables the repo's git hooks (.githooks/)

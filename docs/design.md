@@ -1,6 +1,6 @@
 # Design canvas
 
-Every Word Duel mock-up lives on a design canvas (private artifacts), and only there; the repo keeps no copy. Each round explores two to four options for one screen or feature, as boards; the agreed one is then built in `src/`. New screens follow an agreed board (AGENTS.md, Working on a feature).
+Every Fluency Arcade mock-up lives on a design canvas (private artifacts), and only there; the repo keeps no copy. Each round explores two to four options for one screen or feature, as boards; the agreed one is then built in `src/`. New screens follow an agreed board (AGENTS.md, Working on a feature).
 
 There are two long-lived canvases and a small one per open round:
 
@@ -80,7 +80,7 @@ When a design round is agreed and built, add its row here.
 
 Each new design round goes in its own small canvas file, not into the current or the archive canvas. That keeps every canvas quick to open and a round's options together while they are compared.
 
-1. Create a new private canvas for the round, named for it (for example "Word Duel round 28: <topic>"), and put its boards in it under names that do not clash with existing boards. Link it from the issue.
+1. Create a new private canvas for the round, named for it (for example "Fluency Arcade round 28: <topic>"), and put its boards in it under names that do not clash with existing boards. Link it from the issue.
 2. Agree an option with Matt on that canvas. Specs and issues link the agreed boards there.
 3. Build the agreed option in `src/`, then add the round's row to "What was built".
 4. Fold the agreed boards into the current canvas, on the page of their screen (copy the board files, with any bigger board they import; add a page if a new area appears). Move the round's other options, and any older board the new one replaces, to the archive canvas. Keep every board's name. Then the round canvas can go.
