@@ -19,6 +19,7 @@ import {
   type ShowcaseProps,
 } from "../types";
 import { buildRound, practiceWords, startDraw, startPracticeDraw } from "./wordStrikeRounds";
+import { HAS_CONTENT } from "./content";
 
 function WordStrikeControls({ round, phase, onSubmit, locked = false }: ControlsProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -124,7 +125,7 @@ export const wordStrike: StripMinigame = {
   id: "word-strike",
   usesDirection: true,
   usesDifficulty: true,
-  hasContent: (pack) => askableWords(pack).length > 0,
+  hasContent: HAS_CONTENT["word-strike"],
   sampleRound: (pack, opts) => buildRound(pack, opts, askableWords(pack)[0]),
   startDraw,
   practiceItems: (pack, missedItemIds) => practiceWords(pack, missedItemIds).map((w) => w.id),

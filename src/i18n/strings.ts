@@ -443,11 +443,36 @@ export const strings = {
     pageNumber: "{page} / {count}",
     pageAria: "Page {page} of {count}",
   },
-  /**
-   * What search engines and link previews show: page titles, meta
-   * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
-   * every pack's target language from the registry. Never shown on a screen.
-   */
+  /** The public language page (`/learn/korean`). Counts and samples come from the pack. */
+  learn: {
+    /** The logo link to `/`; starts with the visible name (WCAG 2.5.3). */
+    logoAria: "{game} home",
+    free: "FREE · NO SIGN-UP",
+    /** Above the language's own name; {language} and {base} are English names. */
+    eyebrow: "LEARN {language} · FROM {base}",
+    /** {counts} is a list of the parts below that the pack has. */
+    lead: "Duel a pixel rival with {counts}. Every right answer breaks one of its hearts.",
+    words: "{n} {language} words",
+    sentences: "{n} sentences",
+    grammar: "{n} grammar points",
+    play: "PLAY",
+    games: "{n} GAMES",
+    /** One line per minigame card, under its name. */
+    gameLines: {
+      "word-strike": "Type the translation",
+      "gap-guard": "Pick the missing piece",
+      "multiple-choice": "One of four is right",
+      "matching-pairs": "Pair words and meanings",
+      "sentence-building": "Put the words in order",
+    },
+    /** The Matching Pairs sample's tiles, as a screen reader hears them. */
+    pairsLabel: "Word and meaning tiles",
+    wordsHeading: "WORDS BY DIFFICULTY",
+    /** A difficulty's count, as a screen reader hears it. */
+    wordsCount: "{n} words",
+    grammarHeading: "{n} GRAMMAR POINTS, SUCH AS",
+    otherLanguages: "Other languages",
+  },
   /** The Privacy Policy and Terms of Service: their titles and the links to them. Their prose sits in their pages. */
   legal: {
     privacyTitle: "Privacy Policy",
@@ -461,6 +486,11 @@ export const strings = {
     consentPrivacy: "Privacy Policy",
     lastUpdated: "Last updated: {date}",
   },
+  /**
+   * What search engines and link previews show: page titles, meta
+   * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
+   * every pack's target language from the registry. Never shown on a screen.
+   */
   seo: {
     homeTitle: "{game} · Vocabulary duels in {languages}",
     homeDescription:
@@ -469,6 +499,9 @@ export const strings = {
     versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
     privacyDescription: "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
+    learnTitle: "Learn {language} vocabulary with arcade word games",
+    learnDescription:
+      "Practise {language} vocabulary free in {game}: duel a pixel rival in arcade word games at {difficulties} difficulty levels. No sign-up needed.",
     termsDescription: "The rules for playing {game}: accounts, fair play in Versus, and what the free service promises.",
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",

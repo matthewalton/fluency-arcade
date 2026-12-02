@@ -10,7 +10,8 @@ import { useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import styles from "./game.module.css";
-import { PackFonts, packVars } from "./PackFonts";
+import { PackFonts } from "./PackFonts";
+import { packVars } from "./packVars";
 import { Duel } from "./SoloScreen";
 import { PortalRoot } from "./ui/PortalRoot";
 

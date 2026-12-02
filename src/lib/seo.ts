@@ -4,7 +4,7 @@ import { fill, strings } from "../i18n/strings.ts";
 
 const s = strings.seo;
 
-/** The pages search engines index, as canonical paths; everything else is noindex or blocked. */
+/** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
 export const INDEXED_PATHS = ["/", "/play", "/versus", "/study", "/privacy", "/terms"] as const;
 export type IndexedPath = (typeof INDEXED_PATHS)[number];
 
@@ -38,6 +38,11 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
       "/privacy": fill(s.privacyDescription, { game }),
       "/terms": fill(s.termsDescription, { game }),
     } satisfies Record<IndexedPath, string>,
+    /** A language's public page (`/learn/korean`), by the target language's English name. */
+    learn: (language: string) => ({
+      title: fill(s.learnTitle, { language }),
+      description: fill(s.learnDescription, { game, language, difficulties: DIFFICULTIES.length }),
+    }),
   };
 }
 
@@ -54,12 +59,21 @@ export const SHARE_CARD = { url: "/opengraph-image", width: 1200, height: 630, t
  * replaces the layout's.
  */
 export function indexedMetadata(copy: SeoCopy, path: IndexedPath, title: string): Metadata {
+  return pageMetadata(copy, path, path === "/" ? { absolute: title } : title, copy.descriptions[path]);
+}
+
+/** A language's public page's metadata (`/learn/korean`), titled like an area page. */
+export function learnMetadata(copy: SeoCopy, language: string, path: string): Metadata {
+  const { title, description } = copy.learn(language);
+  return pageMetadata(copy, path, title, description);
+}
+
+function pageMetadata(copy: SeoCopy, path: string, title: string | { absolute: string }, description: string): Metadata {
   const { game } = copy;
-  const description = copy.descriptions[path];
-  const fullTitle = path === "/" ? title : `${title} · ${game}`;
+  const fullTitle = typeof title === "string" ? `${title} · ${game}` : title.absolute;
   const images = [{ ...SHARE_CARD, alt: copy.cardAlt }];
   return {
-    title: path === "/" ? { absolute: title } : title,
+    title,
     description,
     alternates: { canonical: path },
     openGraph: { type: "website", siteName: game, title: fullTitle, description, url: path, images },

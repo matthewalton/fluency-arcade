@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { entryFor, selectedPack } from "./entry.ts";
+import { entryFor, linkedPack, selectedPack } from "./entry.ts";
 import { pickSetting } from "./storedSetting.ts";
 
 describe("entryFor", () => {
@@ -15,6 +15,20 @@ describe("entryFor", () => {
 
   it("shows the language step on a first visit", () => {
     assert.equal(entryFor(false), "language");
+  });
+});
+
+describe("linkedPack", () => {
+  const ids = ["ko-en", "es-en"];
+
+  it("reads the pack a language page's PLAY links to", () => {
+    assert.equal(linkedPack("?pack=es-en", ids), "es-en");
+  });
+
+  it("ignores a missing or unknown pack", () => {
+    assert.equal(linkedPack("", ids), null);
+    assert.equal(linkedPack("?pack=xx-yy", ids), null);
+    assert.equal(linkedPack("?other=ko-en", ids), null);
   });
 });
 

@@ -4,7 +4,7 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 import { DEFAULT_PACK_ID, PACK_PENDING_ATTR, PACK_STORAGE_KEY } from "@/config/game";
 import { getPackShell, listPacks, loadPack } from "@/packs";
 import type { PackShell } from "@/packs/types";
-import { entryFor, type Entry } from "./entry";
+import { entryFor, linkedPack, type Entry } from "./entry";
 
 /**
  * The language pack the player picked, remembered in this browser only, not
@@ -31,10 +31,6 @@ function currentPackId(): string {
   const id = chosen ?? readStored();
   return isPackId(id) ? id : DEFAULT_PACK_ID;
 }
-
-// Start fetching the stored language's words and gaps as this script runs, a
-// beat before hydration would ask for them, so a screen that needs them waits less.
-if (typeof window !== "undefined") loadPack(currentPackId()).catch(() => {});
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
@@ -95,4 +91,15 @@ export function useChosenPack(): PackShell {
     if (id === currentPackId()) document.documentElement.removeAttribute(PACK_PENDING_ATTR);
   }, [id]);
   return getPackShell(id);
+}
+
+if (typeof window !== "undefined") {
+  // A language page's PLAY links to `/?pack=<id>`: choose that pack and open
+  // the hub, so it works when PLAY was clicked before that page hydrated, or
+  // opened in a new tab.
+  const linked = window.location.pathname === "/" ? linkedPack(window.location.search, listPacks().map((p) => p.id)) : null;
+  if (linked) enterHub(linked);
+  // Start fetching the chosen language's words and gaps as this script runs, a
+  // beat before hydration would ask for them, so a screen that needs them waits less.
+  loadPack(currentPackId()).catch(() => {});
 }

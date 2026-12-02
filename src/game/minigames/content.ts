@@ -1,0 +1,20 @@
+import { MATCH, RULES } from "../../config/game.ts";
+import { askableGaps, askableWords } from "../../packs/index.ts";
+import type { LanguagePack } from "../../packs/types.ts";
+import type { MinigameId } from "./ids.ts";
+import { buildableGaps } from "./sentenceBuildingRounds.ts";
+
+/**
+ * Whether the pack has anything for each minigame to ask; its card hides
+ * otherwise. Plain functions, so a server page can tell which minigames a
+ * pack supports without loading their components.
+ */
+export const HAS_CONTENT = {
+  "word-strike": (pack) => askableWords(pack).length > 0,
+  "gap-guard": (pack) => askableGaps(pack).length > 0,
+  // Enough words for the right option and the wrong ones.
+  "multiple-choice": (pack) => askableWords(pack).length >= RULES.choiceOptions,
+  "matching-pairs": (pack) => askableWords(pack).length >= MATCH.pairsPerBoard,
+  // Only gap sentences of 3 to 8 words are used.
+  "sentence-building": (pack) => buildableGaps(pack).length > 0,
+} as const satisfies Record<MinigameId, (pack: LanguagePack) => boolean>;

@@ -7,12 +7,11 @@ import { wordBreakStyle } from "@/components/LangSpan";
 import t from "@/components/title.module.css";
 import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
-import { askableWords } from "@/packs";
-import { MATCH } from "@/config/game";
 import { pickRound, tileState, type TileSide, type TileState } from "../matchBoard";
 import type { ControlsProps, MatchBoard, Minigame, RoundDraw, ShowcaseProps } from "../types";
 import { boardRound, matchPool, sampleBoard, startMatchDraw } from "./matchingPairsRounds";
 import { practiceWords } from "./wordStrikeRounds";
+import { HAS_CONTENT } from "./content";
 
 const MARK_CLASS: Partial<Record<TileState, string>> = {
   right: styles.matchRight,
@@ -176,7 +175,7 @@ export const matchingPairs: Minigame = {
   id: "matching-pairs",
   usesDirection: true,
   usesDifficulty: true,
-  hasContent: (pack) => askableWords(pack).length >= MATCH.pairsPerBoard,
+  hasContent: HAS_CONTENT["matching-pairs"],
   sampleRound: (pack, opts) => boardRound(pack, opts, sampleOf(pack, opts)),
   startDraw: (pack, opts): RoundDraw => startMatchDraw(pack, opts, matchPool(pack, opts)),
   practiceItems: (pack, missedItemIds) => practiceWords(pack, missedItemIds).map((w) => w.id),

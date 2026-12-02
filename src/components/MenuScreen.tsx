@@ -7,7 +7,8 @@ import { usePackContent } from "@/lib/usePackContent";
 import type { LanguagePack, PackShell } from "@/packs/types";
 import styles from "./game.module.css";
 import n from "./nav.module.css";
-import { PackFonts, packVars } from "./PackFonts";
+import { PackFonts } from "./PackFonts";
+import { packVars } from "./packVars";
 import { SignInDialog } from "./SignInDialog";
 import { PortalRoot } from "./ui/PortalRoot";
 
