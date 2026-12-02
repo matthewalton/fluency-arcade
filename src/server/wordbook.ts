@@ -29,7 +29,6 @@ export type WordbookEntry = {
   averageMs: number | null;
 };
 
-export type { WordbookTab };
 /** Which page of the Wordbook to load. */
 export type WordbookQuery = { tab: WordbookTab; order: WordbookOrder; page: number };
 
