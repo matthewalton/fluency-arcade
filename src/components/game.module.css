@@ -552,9 +552,12 @@
 /* Sentence building: the band takes the whole strip, label over sentence. */
 .bandCover {
   inset: 0;
+  /* The slot is always there for screen readers; empty, it must not take the strip's taps. */
+  pointer-events: none;
 }
 
 .bandCover .band {
+  pointer-events: auto;
   height: 100%;
   flex-direction: column;
   flex-wrap: nowrap;
