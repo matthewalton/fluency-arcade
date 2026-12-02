@@ -8,9 +8,11 @@ import { describe, it } from "node:test";
 import { boardFuseMs, fuseForStage, MATCH, MAX_TIER } from "../../config/game.ts";
 import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { listPacks, loadPack } from "../../packs/index.ts";
-import type { MinigameOptions, Round } from "../types.ts";
+import type { LanguagePack, WordItem } from "../../packs/types.ts";
+import type { MatchBoard, MinigameOptions, Round, RoundDraw } from "../types.ts";
 import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
-import { matchPool, pickRound, startMatchDraw } from "./matchingPairsRounds.ts";
+import { matchPool, pickRound, sampleBoard, startMatchDraw } from "./matchingPairsRounds.ts";
+import { sameAnswer } from "./sameAnswer.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
 const optsOf = (direction: MinigameOptions["direction"], difficulty: MinigameOptions["difficulty"] = "normal"): MinigameOptions => ({
@@ -51,6 +53,83 @@ describe("a Matching pairs board", () => {
       }
     });
   }
+});
+
+/** No two words of the board are the same answer, in meaning or in target form. */
+function assertNoClash(pack: LanguagePack, board: MatchBoard) {
+  const words = board.pairs.map((p) => pack.words.find((w) => w.id === p.itemId) as WordItem);
+  words.forEach((a, i) => {
+    for (const b of words.slice(i + 1)) assert.ok(!sameAnswer(pack, a, b), `${a.target} and ${b.target} on one board`);
+  });
+}
+
+/** Clears the board the draw is on and returns it. */
+function clearBoard(draw: RoundDraw): MatchBoard {
+  const board = draw.next().board as MatchBoard;
+  for (let i = 0; i < board.pairs.length; i++) draw.settle?.(draw.next(), "correct");
+  return board;
+}
+
+describe("words that are the same answer", () => {
+  for (const pack of packs) {
+    it(`${pack.meta.id}: never share a dealt board, which still holds 6 pairs`, () => {
+      for (const direction of ["toTarget", "toBase"] as const) {
+        const opts = optsOf(direction, "hard");
+        const pool = matchPool(pack, opts);
+        const draw = startMatchDraw(pack, opts, pool);
+        draw.workIn(pool.filter((_, i) => i % 4 === 0).map((w) => w.id));
+        // Enough boards to go through the pool more than once.
+        for (let i = 0; i < (2 * pool.length) / MATCH.pairsPerBoard; i++) {
+          const board = clearBoard(draw);
+          assert.equal(board.pairs.length, MATCH.pairsPerBoard);
+          assertNoClash(pack, board);
+        }
+        const sample = sampleBoard(pack, opts, pool);
+        assert.equal(sample.pairs.length, MATCH.pairsPerBoard);
+        assertNoClash(pack, sample);
+      }
+    });
+  }
+
+  const es = packs.find((p) => p.meta.id === "es-en") as LanguagePack;
+  const word = (target: string) => es.words.find((w) => w.target === target) as WordItem;
+  const camino = word("el camino");
+  const forma = word("la forma");
+  /** `count` words that clash neither with each other nor with el camino or la forma. */
+  const others = (count: number) =>
+    es.words.reduce<WordItem[]>(
+      (picked, w) => (picked.length < count && ![camino, forma, ...picked].some((o) => sameAnswer(es, o, w)) ? [...picked, w] : picked),
+      [],
+    );
+  const opts = optsOf("toBase", "hard");
+  const has = (board: MatchBoard, w: WordItem) => board.pairs.some((p) => p.itemId === w.id);
+
+  it("el camino also means way, so the ready-screen board never holds it with la forma", () => {
+    assert.ok(sameAnswer(es, camino, forma));
+    const sample = sampleBoard(es, opts, [camino, forma, ...others(6)]);
+    assert.ok(has(sample, camino) && !has(sample, forma));
+    assert.equal(sample.pairs.length, MATCH.pairsPerBoard);
+  });
+
+  it("a missed word skipped for a clash comes up on the next board", () => {
+    for (let run = 0; run < 50; run++) {
+      const draw = startMatchDraw(es, opts, [camino, forma, ...others(22)]);
+      // Both missed: the first two blocks of the draw each deal one of them.
+      draw.workIn([camino.id, forma.id]);
+      const [a, b] = [clearBoard(draw), clearBoard(draw)];
+      assert.equal(a.pairs.length, MATCH.pairsPerBoard);
+      assert.notEqual(has(a, camino), has(a, forma));
+      assert.ok(has(b, has(a, camino) ? forma : camino));
+    }
+  });
+
+  it("a small pool with a clash deals a smaller board, and the word left off leads the next", () => {
+    const draw = startMatchDraw(es, opts, [camino, forma, ...others(3)]);
+    const a = clearBoard(draw);
+    const b = draw.next().board as MatchBoard;
+    assert.equal(a.pairs.length, 4);
+    assert.equal(b.pairs[0].itemId, has(a, camino) ? forma.id : camino.id);
+  });
 });
 
 describe("judging a pairing", () => {
