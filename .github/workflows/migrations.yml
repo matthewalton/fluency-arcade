@@ -55,7 +55,7 @@ jobs:
           # Breaking changes in a new migration: a warning, not a failure.
           for file in $(echo "$changes" | awk '$1 ~ /^A/ && $2 ~ /^drizzle\/.*\.sql$/ { print $2 }'); do
             if grep -inE '\bDROP\b|\bRENAME\b|ALTER COLUMN .* (SET DATA )?TYPE\b' "$file"; then
-              echo "::warning file=$file::This migration drops, renames or changes the type of something. Migrations must work with the code that is live now (docs/standards.md section 6): make a destructive change in two PRs."
+              echo "::warning file=$file::This migration drops, renames or changes the type of something. Migrations must work with the code that is live now (docs/standards.md section 7): make a destructive change in two PRs."
             fi
           done
           echo "test=true" >> "$GITHUB_OUTPUT"

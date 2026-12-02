@@ -10,7 +10,7 @@ In CI, `pnpm db:migrate` only runs against the host the workflow gives as this r
 
 **One at a time.** Every migration run (deploy, `pnpm db:migrate`, `pnpm db:migrate:prod`) holds one Postgres advisory lock, so two overlapping production builds migrate one after the other and the second finds nothing pending. Two PRs with migrations both change `drizzle/meta/_journal.json`, so the second conflicts once the first merges, and after its rebase its Migration test runs again with the first one included.
 
-**Migrations work with the live code.** A migration runs before the new code is live, and stays applied if `next build` fails after it. So migrations are additive only: new tables, and new columns that are nullable or have a default. Dropping, renaming or changing the type of something the live code uses takes two PRs: the first stops using it, the second drops it once the first is deployed (`docs/standards.md` §6).
+**Migrations work with the live code.** A migration runs before the new code is live, and stays applied if `next build` fails after it. So migrations are additive only: new tables, and new columns that are nullable or have a default. Dropping, renaming or changing the type of something the live code uses takes two PRs: the first stops using it, the second drops it once the first is deployed (`docs/standards.md` §7).
 
 **The escape hatch.** `pnpm db:migrate:prod` stays for Matt to apply migrations by hand. Prod's database variables in Vercel are sensitive, so `vercel env pull` returns them empty; it asks for prod's direct connection string from the Neon console instead (hidden input, never written to disk), shows the host and migrates once Matt types yes.
 
