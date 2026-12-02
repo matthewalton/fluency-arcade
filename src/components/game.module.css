@@ -844,6 +844,61 @@
   font-size: calc((26px * var(--s)) * var(--fit, 1));
 }
 
+/* Sentence building: the row the sentence is built in, and the tiles still to place. */
+.buildArea {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(10px * var(--s));
+}
+
+.builtRow,
+.tileRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(8px * var(--s));
+}
+
+/* Tall enough for one row of tiles when empty, so placing the first tile doesn't move the board. */
+.builtRow {
+  min-height: calc(60px * var(--s));
+  padding: calc(6px * var(--s));
+  align-content: flex-start;
+  background: var(--board);
+  border: 4px solid var(--ink);
+}
+
+.builtRight {
+  background: var(--player);
+}
+
+.builtWrong {
+  background: var(--rival);
+}
+
+.tile {
+  padding: calc(8px * var(--s)) calc(12px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(24px * var(--s));
+  color: var(--ink);
+  background: #fff;
+  border: 4px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.tile:hover:not(:disabled) {
+  background: var(--board);
+}
+
+/* Where a placed tile was: the same size as a tile, empty. */
+.tileGap {
+  min-width: calc(48px * var(--s));
+  height: calc(52px * var(--s));
+  border: 4px dashed var(--muted);
+}
+
 /* ---------- Phone width ---------- */
 
 @media (max-width: 520px) {

@@ -200,7 +200,7 @@ The area screen at `/versus`: CREATE A ROOM (its Word Strike / Gap Guard switch,
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:
-The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction, Gap Guard and Multiple choice), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
+The area screen at `/study`: the Wordbook, with the latest missed items, and PRACTISE MISSED for each way to practise (each Word Strike direction, Gap Guard, Multiple choice and Sentence building), off until it has 5 missed items, side by side as the Versus area lays out its panels. A guest sees both dimmed under a SIGN IN banner.
 _Avoid_: Study page, review area
 
 **Top bar**:
@@ -229,6 +229,9 @@ The minigame in which the player picks the missing piece of a target-language se
 
 **Multiple choice**:
 The minigame in which the player is shown a word (or its meaning) and picks the right answer from four options, by tap or the keys 1 to 4. Which way round it asks is random per round, so it has no direction switch; the wrong options are other words of the pack, nearest tier first, never another accepted answer of the same item or a second option with the same meaning. Rounds count in word history under the existing prompt kinds (to target, to base). Solo and practice only; a versus room does not offer it yet.
+
+**Sentence building**:
+The minigame in which the player is shown a sentence in their own language and taps the shuffled words of its translation (**tiles**) into order in the answer row, then presses CHECK (Enter too). It reuses each pack's gap sentences of 3 to 8 words: the gap filled with its answer, split on spaces, punctuation staying on its word. Any order that spells the sentence is right, so identical words are interchangeable; a wrong order is a miss that shows the correct sentence. Tapping a placed tile returns it; by keyboard, Enter or Space places a tile and Backspace takes the last back. No direction switch (the base language is always the prompt); difficulty picks the tiers of the item each sentence tests. Rounds count in word history as gap prompts, under the item the sentence tests, so a missed sentence also feeds Gap Guard's practice. Solo and practice only.
 
 **Matching pairs**:
 The minigame in which the player pairs words with their meanings on a **board** of 12 mixed, all white tiles: 6 pack words and their 6 meanings, tapped in either order. The whole board has one **fuse**, running edge to edge along its top from when the board is dealt; it does not refill when a pair locks in. A right pair leaves the board and scores; a wrong pair breaks one of the player's **hearts** and the miss is kept for the word tile of the pair made. A cleared board is one **stage** (STAGE band, next board); when the fuse runs out the board ends as TIME UP, a heart breaks, the miss is kept for the board's first pair still on it, and the next board is dealt. There are no rival hearts and no stage bar. The **direction switch** picks which language the words are in. Solo and practice only (versus follows in #69).

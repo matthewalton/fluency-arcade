@@ -9,6 +9,8 @@ export const MINIGAME_PROMPT_KINDS = {
   "gap-guard": ["gap"],
   "multiple-choice": ["toTarget", "toBase"],
   "matching-pairs": ["matchToTarget", "matchToBase"],
+  // Rounds count under the gap sentence they build, so Gap Guard and Sentence building share missed items.
+  "sentence-building": ["gap"],
 } as const satisfies Record<string, readonly PromptKind[]>;
 
 export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
@@ -21,7 +23,7 @@ export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
  */
 export const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = ["word-strike", "matching-pairs"];
 
-/** What a versus room can run, Word Strike first as its default. Matching pairs and Multiple choice are solo only for now. */
+/** What a versus room can run, Word Strike first as its default. Matching pairs, Multiple choice and Sentence building are solo only for now. */
 export const VERSUS_MINIGAME_IDS = ["word-strike", "gap-guard"] as const satisfies readonly MinigameId[];
 
 export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
@@ -36,6 +38,7 @@ export function promptKindFor(minigame: MinigameId, direction: Direction): Promp
     case "multiple-choice":
       return direction;
     case "gap-guard":
+    case "sentence-building":
       return "gap";
     case "matching-pairs":
       return direction === "toTarget" ? "matchToTarget" : "matchToBase";
@@ -49,7 +52,7 @@ export function promptKindFor(minigame: MinigameId, direction: Direction): Promp
 /**
  * Whether a duel's prompt kind is one this minigame asks with this duel
  * direction. A minigame with a fixed direction asks that one way; one without
- * (Gap Guard, Multiple choice) has no direction and may ask any of its kinds.
+ * (Gap Guard, Multiple choice, Sentence building) has no direction and may ask any of its kinds.
  */
 export function isKindOf(minigame: MinigameId, direction: Direction | null, kind: PromptKind): boolean {
   const fixed = FIXED_DIRECTION_MINIGAMES.includes(minigame);
