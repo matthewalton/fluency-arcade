@@ -1,0 +1,727 @@
+/* The public language page (board round 28, option A Hero). Sizes are the
+   desktop board's, drawn at 1440×900 where --s is 1.4, so --k scales them
+   with the size step; the phone board's sizes take over under 700px. */
+.page {
+  --k: calc(var(--s) / 1.4);
+  --card-text: #4a4060;
+  --panel: #332c4e;
+  --rule: #3f3760;
+  --quiet: #b9adc6;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: calc(32px * var(--k)) calc(80px * var(--k)) calc(48px * var(--k));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--board);
+}
+
+.tonePlayer {
+  --tone: var(--player);
+}
+
+.toneAccent {
+  --tone: var(--accent);
+}
+
+.toneRival {
+  --tone: var(--rival);
+}
+
+.bar {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.free {
+  font-size: calc(14px * var(--k));
+  letter-spacing: 2px;
+  color: var(--line);
+}
+
+.main {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Hero: the language's own name, what the pack holds, PLAY. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(18px * var(--k));
+  margin-top: calc(44px * var(--k));
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: calc(18px * var(--k));
+  letter-spacing: 4px;
+  color: var(--player);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-words);
+  font-weight: 400;
+  font-size: calc(152px * var(--k));
+  line-height: 1;
+  text-shadow: calc(8px * var(--k)) calc(8px * var(--k)) 0 #000;
+}
+
+.lead {
+  margin: 4px 0 0;
+  max-width: calc(760px * var(--k));
+  font-family: var(--font-words);
+  font-size: calc(22px * var(--k));
+  line-height: 1.45;
+  color: var(--line);
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--accent);
+  border: 4px solid var(--ink);
+}
+
+.play:hover {
+  filter: brightness(1.08);
+}
+
+.play:active {
+  transform: translate(4px, 4px);
+}
+
+.play:focus-visible {
+  outline: 4px solid var(--player);
+  outline-offset: 4px;
+}
+
+.playHero {
+  margin-top: calc(18px * var(--k));
+  gap: calc(18px * var(--k));
+  height: calc(84px * var(--k));
+  padding: 0 calc(72px * var(--k));
+  font-size: calc(36px * var(--k));
+  letter-spacing: 6px;
+  box-shadow: calc(8px * var(--k)) calc(8px * var(--k)) 0 #000;
+}
+
+.playClosing {
+  gap: calc(16px * var(--k));
+  height: calc(68px * var(--k));
+  padding: 0 calc(56px * var(--k));
+  font-size: calc(28px * var(--k));
+  letter-spacing: 5px;
+  box-shadow: calc(6px * var(--k)) calc(6px * var(--k)) 0 #000;
+}
+
+.playIcon {
+  width: 0.67em;
+  height: 0.78em;
+}
+
+/* Sections under the hero. */
+.section {
+  align-self: stretch;
+  margin-top: calc(56px * var(--k));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(18px * var(--k));
+}
+
+.gamesSection {
+  margin-top: calc(64px * var(--k));
+}
+
+.wordsSection {
+  margin-top: calc(96px * var(--k));
+}
+
+.heading {
+  margin: 0;
+  text-align: center;
+  font-size: calc(16px * var(--k));
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--line);
+}
+
+/* Minigame cards, one real item each. */
+.games {
+  align-self: stretch;
+  margin: 0;
+  padding: 0 8px 8px 0;
+  list-style: none;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: calc(24px * var(--k));
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--k));
+  padding: calc(18px * var(--k));
+  color: var(--ink);
+  background: var(--board);
+  border: 4px solid var(--tone);
+  box-shadow: calc(8px * var(--k)) calc(8px * var(--k)) 0 var(--tone);
+}
+
+.gameText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--k));
+}
+
+.gameName {
+  font-size: calc(19px * var(--k));
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.gameLine {
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--k));
+  color: var(--card-text);
+}
+
+.sample,
+.sampleChoices,
+.sampleTiles,
+.sampleSentence {
+  margin-top: auto;
+  font-family: var(--font-words);
+}
+
+.sample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: calc(64px * var(--k));
+  padding: 4px 8px;
+  box-sizing: border-box;
+  background: var(--strip);
+  text-align: center;
+}
+
+.sampleStrike {
+  gap: calc(10px * var(--k));
+}
+
+.sampleWord {
+  font-size: calc(28px * var(--k));
+}
+
+.sampleArrow {
+  font-family: var(--font-pixel), sans-serif;
+  color: var(--muted);
+}
+
+.sampleAnswer {
+  font-size: calc(22px * var(--k));
+  color: var(--player-ink);
+}
+
+.sampleGap {
+  font-size: calc(22px * var(--k));
+}
+
+.sampleBlank {
+  display: inline-block;
+  min-width: 1.2em;
+  margin: 0 2px;
+  border-bottom: 4px solid var(--ink);
+  color: var(--player-ink);
+  text-align: center;
+}
+
+.sampleChoices,
+.sampleTiles {
+  display: grid;
+  gap: 6px;
+  font-size: calc(15px * var(--k));
+  text-align: center;
+}
+
+.sampleChoices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choice,
+.choiceRight {
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+  background: var(--strip);
+}
+
+.choiceRight {
+  background: var(--player);
+}
+
+.sampleTiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tile,
+.tilePicked {
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+  border: 3px solid var(--line);
+}
+
+.tilePicked {
+  border-color: var(--ink);
+}
+
+.sampleSentence {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: calc(17px * var(--k));
+}
+
+.wordPlaced,
+.wordToPlace {
+  padding: 5px 8px;
+}
+
+.wordPlaced {
+  background: var(--ink);
+  color: var(--board);
+}
+
+.wordToPlace {
+  padding: 2px 5px;
+  border: 3px dashed var(--line);
+  color: var(--muted);
+}
+
+/* Words by difficulty: each count, and four words new at that difficulty. */
+.tiers {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(24px * var(--k));
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16px * var(--k));
+  padding: calc(24px * var(--k));
+  background: var(--panel);
+  border: 4px solid var(--line);
+}
+
+.tierHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.tierName {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(12px * var(--k));
+  font-size: calc(22px * var(--k));
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.bars {
+  width: calc(27px * var(--k));
+  height: calc(24px * var(--k));
+}
+
+.barLit {
+  fill: var(--tone);
+}
+
+.barOff {
+  fill: var(--muted);
+}
+
+.tierCount {
+  font-size: calc(40px * var(--k));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tone);
+}
+
+/* The rival's red is too dark for a big number on the panel. */
+.toneRival .tierCount {
+  color: #ff8fa3;
+}
+
+.tierWords {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-family: var(--font-words);
+}
+
+.tierWord {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: calc(8px * var(--k)) calc(12px * var(--k));
+  background: var(--screen);
+}
+
+.tierTarget {
+  font-size: calc(20px * var(--k));
+}
+
+.tierMeaning {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: end;
+  font-size: calc(16px * var(--k));
+  color: var(--line);
+}
+
+/* Grammar points. */
+.grammar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-words);
+}
+
+.grammarPoint {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: calc(10px * var(--k)) calc(16px * var(--k));
+  border: 4px solid var(--muted);
+}
+
+.grammarForm {
+  font-size: calc(22px * var(--k));
+  color: var(--player);
+}
+
+.grammarMeaning {
+  font-size: calc(16px * var(--k));
+  color: var(--line);
+}
+
+.closing {
+  margin: calc(72px * var(--k)) 0 calc(48px * var(--k));
+  display: flex;
+  justify-content: center;
+}
+
+/* Footer: the pack's sources, then the other languages' pages. */
+.footer {
+  margin-top: auto;
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  padding-top: 20px;
+  border-top: 4px solid var(--rule);
+  font-size: calc(14px * var(--k));
+  color: var(--quiet);
+}
+
+.footer a {
+  color: var(--player);
+}
+
+.footer a:hover {
+  color: var(--accent);
+}
+
+.credits {
+  margin: 0;
+  font-family: var(--font-words);
+  line-height: 1.4;
+}
+
+.languages {
+  display: flex;
+  flex: none;
+  gap: 18px;
+  letter-spacing: 1px;
+}
+
+/* Phone board: cards become rows, the item beside the name, and the lists stack. */
+@media (max-width: 700px) {
+  .page {
+    padding: 16px 16px 32px;
+  }
+
+  .free {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .hero {
+    align-self: stretch;
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .eyebrow {
+    font-size: 14px;
+    letter-spacing: 3px;
+  }
+
+  .name {
+    font-size: 96px;
+    text-shadow: 6px 6px 0 #000;
+  }
+
+  .lead {
+    font-size: 17px;
+  }
+
+  .playHero {
+    align-self: stretch;
+    margin: 14px 6px 0 0;
+    height: 68px;
+    padding: 0;
+    gap: 14px;
+    font-size: 30px;
+    letter-spacing: 5px;
+    box-shadow: 6px 6px 0 #000;
+  }
+
+  .playClosing {
+    align-self: stretch;
+    margin-right: 6px;
+    height: 60px;
+    padding: 0;
+    gap: 14px;
+    font-size: 26px;
+    box-shadow: 6px 6px 0 #000;
+  }
+
+  .closing {
+    align-self: stretch;
+    flex-direction: column;
+    margin: 44px 0 32px;
+  }
+
+  .section,
+  .gamesSection {
+    margin-top: 40px;
+    gap: 12px;
+  }
+
+  .wordsSection {
+    margin-top: 44px;
+  }
+
+  .heading {
+    font-size: 14px;
+    letter-spacing: 3px;
+  }
+
+  .games {
+    padding: 0 6px 6px 0;
+    grid-auto-flow: row;
+    gap: 12px;
+  }
+
+  .game {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    box-shadow: 6px 6px 0 var(--tone);
+  }
+
+  .gameText {
+    flex-grow: 1;
+    gap: 4px;
+  }
+
+  .gameName {
+    font-size: 17px;
+  }
+
+  .gameLine {
+    font-size: 14px;
+  }
+
+  .sample,
+  .sampleChoices,
+  .sampleTiles,
+  .sampleSentence {
+    margin-top: 0;
+    flex: none;
+    max-width: 50%;
+  }
+
+  .sample {
+    min-height: 0;
+    padding: 6px 10px;
+  }
+
+  .sampleStrike {
+    gap: 6px;
+  }
+
+  .sampleWord {
+    font-size: 20px;
+  }
+
+  .sampleArrow {
+    font-size: 12px;
+  }
+
+  .sampleAnswer,
+  .sampleGap {
+    font-size: 16px;
+  }
+
+  .sampleBlank {
+    min-width: 1em;
+    border-bottom-width: 3px;
+  }
+
+  /* Multiple choice as four small squares, the right one lit; the words stay for screen readers. */
+  .sampleChoices {
+    grid-template-columns: repeat(2, 14px);
+    gap: 4px;
+  }
+
+  .choice,
+  .choiceRight {
+    height: 14px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  /* Matching Pairs as its picked pair; Sentence building as its first word and a tile to place. */
+  .sampleTiles,
+  .sampleSentence {
+    display: flex;
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .tile,
+  .wordPlaced:not(:first-child) {
+    display: none;
+  }
+
+  .tilePicked,
+  .wordPlaced {
+    padding: 4px 6px;
+  }
+
+  .wordToPlace {
+    padding: 2px 6px;
+    font-size: 0;
+  }
+
+  .wordToPlace::after {
+    content: "…";
+    font-size: 14px;
+  }
+
+  .tiers {
+    grid-template-columns: none;
+    gap: 14px;
+  }
+
+  .tier {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .tierName {
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .bars {
+    width: 18px;
+    height: 16px;
+  }
+
+  .tierCount {
+    font-size: 30px;
+  }
+
+  .tierWords {
+    gap: 6px;
+  }
+
+  .tierWord {
+    padding: 6px 10px;
+  }
+
+  .tierTarget {
+    font-size: 18px;
+  }
+
+  .tierMeaning {
+    font-size: 14px;
+  }
+
+  .grammar {
+    gap: 8px;
+  }
+
+  .grammarPoint {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .grammarForm {
+    font-size: 18px;
+  }
+
+  .grammarMeaning {
+    font-size: 14px;
+  }
+
+  .footer {
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 16px;
+    font-size: 13px;
+  }
+
+  .languages {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play:active {
+    transform: none;
+  }
+}

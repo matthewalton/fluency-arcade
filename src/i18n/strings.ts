@@ -448,6 +448,36 @@ export const strings = {
    * every pack's target language from the registry. Never shown on a screen.
    */
   /** The Privacy Policy and Terms of Service: their titles and the links to them. Their prose sits in their pages. */
+  /** The public language page (`/learn/korean`). Counts and samples come from the pack. */
+  learn: {
+    /** The logo link to `/`; starts with the visible name (WCAG 2.5.3). */
+    logoAria: "{game} home",
+    free: "FREE · NO SIGN-UP",
+    /** Above the language's own name; {language} and {base} are English names. */
+    eyebrow: "LEARN {language} · FROM {base}",
+    /** {counts} is a list of the parts below that the pack has. */
+    lead: "Duel a pixel rival with {counts}. Every right answer breaks one of its hearts.",
+    words: "{n} {language} words",
+    sentences: "{n} sentences",
+    grammar: "{n} grammar points",
+    play: "PLAY",
+    games: "{n} GAMES",
+    /** One line per minigame card, under its name. */
+    gameLines: {
+      "word-strike": "Type the translation",
+      "gap-guard": "Pick the missing piece",
+      "multiple-choice": "One of four is right",
+      "matching-pairs": "Pair words and meanings",
+      "sentence-building": "Put the words in order",
+    },
+    /** The Matching Pairs sample's tiles, as a screen reader hears them. */
+    pairsLabel: "Word and meaning tiles",
+    wordsHeading: "WORDS BY DIFFICULTY",
+    /** A difficulty's count, as a screen reader hears it. */
+    wordsCount: "{n} words",
+    grammarHeading: "{n} GRAMMAR POINTS, SUCH AS",
+    otherLanguages: "Other languages",
+  },
   legal: {
     privacyTitle: "Privacy Policy",
     termsTitle: "Terms of Service",
