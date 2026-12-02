@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { loadAccountBests } from "@/server/progress";
 import { authClient } from "./auth-client";
+import { deleteFailureOf, type DeleteFailure } from "./deleteAccount";
 import { setAccountProgress, setGuestProgress } from "./progress";
 import { PROVIDERS, type ProviderId } from "./providers";
 
@@ -54,6 +55,8 @@ export type Account = {
   /** Link another provider to the signed-in account (redirects away on success). */
   linkProvider: (provider: ProviderId) => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Delete the signed-in account and all it keeps, which signs it out: null once gone, else why not. */
+  deleteAccount: () => Promise<DeleteFailure | null>;
 };
 
 /**
@@ -110,6 +113,11 @@ export function useAccount(packId: string): Account {
     setLinkResult(null);
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    const { error } = await authClient.deleteUser();
+    return error ? deleteFailureOf(error.code) : null;
+  }, []);
+
   return {
     user: data?.user ? { id: data.user.id, name: data.user.name } : null,
     pending: isPending,
@@ -118,5 +126,6 @@ export function useAccount(packId: string): Account {
     signIn,
     linkProvider,
     signOut,
+    deleteAccount,
   };
 }

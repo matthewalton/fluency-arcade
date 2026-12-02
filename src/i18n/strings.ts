@@ -235,6 +235,18 @@ export const strings = {
     linkFailed: "Linking {provider} didn't work. Try again.",
     savedNote: "Your best scores and wordbook are saved to your account.",
     signOut: "SIGN OUT",
+    /** The account menu's last item, and the dialog it opens. */
+    delete: {
+      menuItem: "DELETE ACCOUNT",
+      title: "DELETE YOUR ACCOUNT?",
+      body: "This removes your scores, streak, Wordbook stats and Versus history for good.",
+      cancel: "CANCEL",
+      confirm: "DELETE ACCOUNT",
+      deleting: "DELETING…",
+      failed: "Your account wasn't deleted. Try again.",
+      /** Better Auth's fresh-session check refused: the session is over a day old. */
+      signInAgain: "For safety, sign out and sign in again, then delete your account.",
+    },
     gameOverNudge: "Sign in to track history.",
   },
   /** Dates as the wordbook and the versus record show them. */

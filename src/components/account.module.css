@@ -187,6 +187,51 @@
   align-self: flex-start;
 }
 
+/* Quiet on purpose: small red text under SIGN OUT, not a big red button. */
+.deleteItem {
+  align-self: flex-start;
+  min-height: 36px;
+  font-size: calc(14px * var(--s));
+  letter-spacing: 1px;
+  color: #a31f3a;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Delete account dialog ---------- */
+
+.deleteDialog {
+  width: min(calc(480px * var(--s)), calc(100% - 32px));
+  gap: calc(18px * var(--s));
+}
+
+.deleteActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.deleteCancel {
+  --btn-ink: var(--ink);
+  --btn-edge: var(--ink);
+  --btn-hover-bg: var(--track);
+  --btn-hover-edge: var(--ink);
+}
+
+.deleteConfirm {
+  font-weight: 700;
+  --btn-ink: #fff;
+  --btn-edge: #a31f3a;
+  --btn-hover-bg: #8a1830;
+  --btn-hover-edge: #8a1830;
+  background: #a31f3a;
+}
+
+.deleteConfirm:disabled {
+  opacity: 0.6;
+}
+
 /* ---------- Sign-in panel ---------- */
 
 .dialog {
