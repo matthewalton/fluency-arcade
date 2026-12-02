@@ -53,7 +53,7 @@ import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
 import { PracticeMissed } from "./PracticeMissed";
 import { Button } from "./ui/Button";
-import { Popover } from "./ui/Popover";
+import { Dialog } from "./ui/Dialog";
 import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
@@ -509,6 +509,7 @@ function Filters({
   const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase());
   const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const chipList = useRef<HTMLUListElement>(null);
   // The × that removes a chip is gone afterwards, so focus moves on first: to
   // the other chip's ×, or to FILTER when it was the last one.
@@ -541,15 +542,12 @@ function Filters({
           value={filters.text}
           onChange={(e) => onChange({ ...filters, text: e.target.value })}
         />
-        <Popover
-          label={s.filterButton}
-          className={w.filterPanel}
-          trigger={
-            <Button ref={filterButton} className={w.plain}>
-              {chips.length > 0 ? fill(s.filterCount, { n: chips.length }) : s.filterButton}
-            </Button>
-          }
-        >
+        <Button ref={filterButton} className={w.plain} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          {chips.length > 0 ? fill(s.filterCount, { n: chips.length }) : s.filterButton}
+        </Button>
+      </div>
+      {open && (
+        <Dialog title={s.filtersTitle} closeLabel={strings.title.close} onClose={() => setOpen(false)} className={w.filterDialog}>
           <span className={w.filterLabel} aria-hidden="true">{s.gameFilter.toUpperCase()}</span>
           <ToggleGroup
             label={s.gameFilter}
@@ -584,8 +582,8 @@ function Filters({
               />
             </>
           )}
-        </Popover>
-      </div>
+        </Dialog>
+      )}
       {chips.length > 0 && (
         <ul ref={chipList} className={w.chips}>
           {chips.map((c) => (

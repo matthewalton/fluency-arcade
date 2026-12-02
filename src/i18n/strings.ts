@@ -369,9 +369,10 @@ export const strings = {
     /** The When filter's choices after ALL, and the chip text; they also name the window for screen readers. */
     when7: "7 DAYS",
     when30: "30 DAYS",
-    /** The button that opens the filter panel; the count of filters on follows it. */
+    /** The button that opens the filters dialog; the count of filters on follows it. */
     filterButton: "FILTER",
     filterCount: "FILTER {n}",
+    filtersTitle: "FILTERS",
     /** A Game filter's chip, short. */
     chipWordStrike: "STRIKE",
     chipGap: "GAP",

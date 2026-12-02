@@ -253,18 +253,6 @@
     cursor: default;
   }
 
-  /* ---------- Popover ---------- */
-
-  .popover {
-    z-index: 10;
-    max-width: calc(100vw - 32px);
-    box-shadow: 8px 8px 0 #000;
-  }
-
-  .popover:focus {
-    outline: none;
-  }
-
   /* ---------- Toggle group ---------- */
 
   /* Joined boxes: borders overlap so the seams stay 4px. */
