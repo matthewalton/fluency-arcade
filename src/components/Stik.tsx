@@ -1,0 +1,23 @@
+import type { CSSProperties } from "react";
+import { RULES } from "@/config/game";
+import type { StikPose } from "@/game/stik";
+import styles from "./stik.module.css";
+
+/** A reaction never outlasts the shortest feedback band, the pause after a right answer. */
+const reactionVars = { "--stik-react": `${RULES.hitPauseMs}ms` } as CSSProperties;
+
+/**
+ * Stik, the joystick mascot: idles, or plays a reaction once and goes back to
+ * idling. Decorative, so the meaning stays in the text around it. Key it by
+ * the event (an outcome's `fxKey`) so the same reaction twice plays twice.
+ * The placement sizes it by setting `--stik-px`, the size of one art pixel.
+ */
+export function Stik({ pose, className }: { pose: StikPose; className?: string }) {
+  return (
+    <span
+      className={className ? `${styles.stik} ${styles[pose]} ${className}` : `${styles.stik} ${styles[pose]}`}
+      style={reactionVars}
+      aria-hidden="true"
+    />
+  );
+}
