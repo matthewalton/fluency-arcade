@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 
 /** Multiplier steps tried largest to smallest; the last is the legibility floor. */
 export type FitSteps = readonly number[];
@@ -18,12 +18,6 @@ export const FIT_STEPS_CHOICE: FitSteps = [1, 0.85, 0.72, 0.6, 0.5];
  * it independently. Falls back to the smallest step, where normal wrapping
  * takes over as a last resort.
  *
- * Re-measures on mount, on window resize, once the pack's runtime word font
- * finishes loading (a measurement against the fallback font can pick the
- * wrong step), and whenever `deps` changes.
- *
- * Runs in a layout effect and mutates the DOM directly to measure, reverting
- * before paint, so there is no visible flicker.
  */
 export function useFitText(
   getElements: () => HTMLElement[],
@@ -31,34 +25,56 @@ export function useFitText(
   deps: readonly unknown[],
   steps: FitSteps = FIT_STEPS_PROMPT,
 ): void {
+  useFit(() => {
+    const els = getElements();
+    if (els.length === 0) return;
+    // Measured before any element is mutated below, so the trial below
+    // can't corrupt its own yardstick.
+    const target = availableWidth();
+    if (!Number.isFinite(target) || target <= 0) return;
+
+    for (const el of els) el.style.whiteSpace = "nowrap";
+
+    let chosen = steps[steps.length - 1];
+    for (const step of steps) {
+      for (const el of els) el.style.setProperty("--fit", String(step));
+      if (els.every((el) => el.scrollWidth <= target)) {
+        chosen = step;
+        break;
+      }
+    }
+
+    for (const el of els) {
+      el.style.setProperty("--fit", String(chosen));
+      el.style.whiteSpace = "";
+    }
+  }, deps);
+}
+
+/**
+ * Steps a box of fixed height down until its wrapped content fits it, by the
+ * same `--fit` property, which the content inherits.
+ */
+export function useFitHeight(ref: RefObject<HTMLElement | null>, deps: readonly unknown[], steps: FitSteps = FIT_STEPS_PROMPT): void {
+  useFit(() => {
+    const el = ref.current;
+    if (!el) return;
+    for (const step of steps) {
+      el.style.setProperty("--fit", String(step));
+      if (el.scrollHeight <= el.clientHeight) break;
+    }
+  }, deps);
+}
+
+/**
+ * Measures on mount, on window resize, once the pack's runtime word font
+ * finishes loading (a measurement against the fallback font can pick the
+ * wrong step), and whenever `deps` changes. A layout effect that mutates the
+ * DOM directly, so there is no visible flicker.
+ */
+function useFit(fit: () => void, deps: readonly unknown[]): void {
   useLayoutEffect(() => {
     let cancelled = false;
-
-    const fit = () => {
-      const els = getElements();
-      if (els.length === 0) return;
-      // Measured before any element is mutated below, so the trial below
-      // can't corrupt its own yardstick.
-      const target = availableWidth();
-      if (!Number.isFinite(target) || target <= 0) return;
-
-      for (const el of els) el.style.whiteSpace = "nowrap";
-
-      let chosen = steps[steps.length - 1];
-      for (const step of steps) {
-        for (const el of els) el.style.setProperty("--fit", String(step));
-        if (els.every((el) => el.scrollWidth <= target)) {
-          chosen = step;
-          break;
-        }
-      }
-
-      for (const el of els) {
-        el.style.setProperty("--fit", String(chosen));
-        el.style.whiteSpace = "";
-      }
-    };
-
     fit();
     window.addEventListener("resize", fit);
     if (document.fonts.status !== "loaded") {
@@ -71,6 +87,6 @@ export function useFitText(
       cancelled = true;
       window.removeEventListener("resize", fit);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when to measure again.
   }, deps);
 }

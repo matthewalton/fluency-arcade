@@ -72,6 +72,14 @@ export function buildSentenceRound(pack: LanguagePack, gap: GapPrompt, random: b
   };
 }
 
+/** The pack's shortest buildable sentence in its own order, so the preview and how-to tiles fit their small boxes. */
+export const sampleSentenceRound = (pack: LanguagePack): Round =>
+  buildSentenceRound(
+    pack,
+    buildableGaps(pack).reduce((a, b) => (b.sentence.length < a.sentence.length ? b : a)),
+    false,
+  );
+
 /** The buildable sentences in the difficulty's tiers, in a shuffled draw order; missed items are worked in early. */
 export function startSentenceDraw(pack: LanguagePack, opts: MinigameOptions): RoundDraw {
   const draw = drawOrder(sentencePool(pack, opts.difficulty));

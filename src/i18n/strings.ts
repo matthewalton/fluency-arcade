@@ -53,7 +53,6 @@ export const strings = {
   gameOver: "GAME OVER",
   finalScore: "SCORE {score}",
   newBest: "NEW BEST!",
-  playAgain: "Press START to play again",
   toReview: "TO REVIEW",
   youAnswered: "You answered",
   tooSlowShort: "TOO SLOW",

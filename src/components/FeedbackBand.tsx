@@ -4,7 +4,7 @@ import { fill, strings } from "@/i18n/strings";
 import { FIT_STEPS_BAND_WORD, useFitText } from "@/lib/useFitText";
 import type { PackShell } from "@/packs/types";
 import styles from "./game.module.css";
-import { LangSpan } from "./LangSpan";
+import { LangSpan, wordBreakStyle } from "./LangSpan";
 
 /**
  * The band over the bottom of the prompt after an outcome: one pixel label
@@ -12,7 +12,16 @@ import { LangSpan } from "./LangSpan";
  * The right answer that clears a stage shows the STAGE band instead of CORRECT,
  * and a comeback (an item last missed, now right) shows the COMEBACK band.
  */
-export function FeedbackBand({ state, pack }: { state: DuelState; pack: PackShell }) {
+export function FeedbackBand({
+  state,
+  pack,
+  cover = false,
+}: {
+  state: DuelState;
+  pack: PackShell;
+  /** Sentence building: the band covers the whole strip, and a whole sentence wraps in it. */
+  cover?: boolean;
+}) {
   const { outcome, phase, round, fxKey, stage } = state;
   const target = pack.meta.target;
 
@@ -20,7 +29,7 @@ export function FeedbackBand({ state, pack }: { state: DuelState; pack: PackShel
   const labelRef = useRef<HTMLSpanElement | null>(null);
   const wordRef = useRef<HTMLSpanElement | null>(null);
   useFitText(
-    () => (wordRef.current ? [wordRef.current] : []),
+    () => (wordRef.current && !cover ? [wordRef.current] : []),
     () => {
       const bandEl = bandRef.current;
       const labelEl = labelRef.current;
@@ -83,7 +92,12 @@ export function FeedbackBand({ state, pack }: { state: DuelState; pack: PackShel
   }
 
   return (
-    <div className={styles.bandSlot} role="status" aria-live="polite">
+    <div
+      className={`${styles.bandSlot} ${cover ? styles.bandCover : ""}`}
+      style={cover ? wordBreakStyle(round.reveal) : undefined}
+      role="status"
+      aria-live="polite"
+    >
       {band && (
         <div ref={bandRef} key={`${phase}-${fxKey}`} className={`${styles.band} ${band.tone}`}>
           <span ref={labelRef} className={styles.bandLabel}>{band.label}</span>

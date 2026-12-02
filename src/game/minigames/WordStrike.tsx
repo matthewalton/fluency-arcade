@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import styles from "@/components/game.module.css";
 import { HowToStep, PreviewFuse, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
@@ -20,9 +20,8 @@ import {
 } from "../types";
 import { buildRound, practiceWords, startDraw, startPracticeDraw } from "./wordStrikeRounds";
 
-function WordStrikeControls({ round, phase, onSubmit, onStart, locked = false }: ControlsProps) {
+function WordStrikeControls({ round, phase, onSubmit, locked = false }: ControlsProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const inGame = phase === "countdown" || phase === "playing" || phase === "resolving";
   // Typing is allowed during the countdown so the input can hold focus, but
@@ -31,13 +30,6 @@ function WordStrikeControls({ round, phase, onSubmit, onStart, locked = false }:
 
   // An empty, focused input on START (the countdown) and for every new prompt.
   const freshKey = phase === "countdown" ? "countdown" : phase === "playing" ? `prompt-${round.promptId}` : null;
-
-  useEffect(() => {
-    if (phase !== "gameOver") return;
-    // The last answer typed doesn't stay in the field under the review list.
-    if (inputRef.current) inputRef.current.value = "";
-    buttonRef.current?.focus();
-  }, [phase]);
 
   const submitNow = () => {
     const value = inputRef.current?.value ?? "";
@@ -62,16 +54,9 @@ function WordStrikeControls({ round, phase, onSubmit, onStart, locked = false }:
         readOnly={!editable}
         aria-disabled={locked || undefined}
       />
-      <Button
-        ref={buttonRef}
-        variant="primary"
-        className={styles.goldButton}
-        onClick={phase === "gameOver" ? onStart : submitNow}
-        // GO is an answer control: the answer's duel sound plays, not a click.
-        silent={phase !== "gameOver"}
-        disabled={phase !== "gameOver" && (phase !== "playing" || locked)}
-      >
-        {phase === "gameOver" ? strings.start : strings.go}
+      {/* GO is an answer control: the answer's duel sound plays, not a click. */}
+      <Button variant="primary" className={styles.goldButton} onClick={submitNow} silent disabled={phase !== "playing" || locked}>
+        {strings.go}
       </Button>
     </div>
   );

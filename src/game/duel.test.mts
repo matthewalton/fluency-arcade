@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { controlsOutcome, duelReducer, initialDuel, type DuelState } from "./duel.ts";
+import { duelReducer, initialDuel, type DuelState } from "./duel.ts";
 import type { Round } from "./types.ts";
 
 const lang = { lang: "xx", dir: "ltr" as const };
@@ -97,21 +97,5 @@ describe("a Matching pairs board is one stage", () => {
     const after = duelReducer(playingOn(["a"]), { type: "resolve", loser: "you", reason: "timeout", at: 1 });
     assert.equal(after.hearts.you, 2);
     assert.equal(after.outcome?.stageCleared, false);
-  });
-});
-
-describe("controlsOutcome", () => {
-  it("shows the last miss while it is held, and not at game over", () => {
-    let state = duelReducer(initialDuel(decided), { type: "countdown" });
-    state = duelReducer(state, { type: "start", round: decided, at: 0 });
-    for (let i = 1; i < state.maxHearts; i++) {
-      state = duelReducer(state, { type: "resolve", loser: "you", reason: "wrong", given: "d", at: i });
-      state = duelReducer(state, { type: "next", round: decided, at: i });
-    }
-    state = duelReducer(state, { type: "resolve", loser: "you", reason: "wrong", given: "d", at: 9 });
-    assert.equal(controlsOutcome(state)?.given, "d");
-    state = duelReducer(state, { type: "gameOver" });
-    assert.equal(state.phase, "gameOver");
-    assert.equal(controlsOutcome(state), null);
   });
 });

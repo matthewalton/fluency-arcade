@@ -335,15 +335,9 @@ function VersusDuel({
           {state.phase === "gameOver" ? (
             <OverBar snapshot={snapshot} seat={seat} rematch={rematch} leave={leave} />
           ) : (
-            <Controls
-              pack={pack}
-              round={state.round}
-              phase={state.phase}
-              outcome={state.outcome}
-              onSubmit={onSubmit}
-              onStart={() => {}}
-              locked={locked}
-            />
+            Controls && (
+              <Controls pack={pack} round={state.round} phase={state.phase} outcome={state.outcome} onSubmit={onSubmit} locked={locked} />
+            )
           )}
         </div>
       </div>
