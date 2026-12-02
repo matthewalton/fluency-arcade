@@ -108,6 +108,20 @@ describe("drawOrder", () => {
     assert.equal(firsts.size, 8);
   });
 
+  it("deals items put back next, without a second copy from a reshuffle", () => {
+    for (let t = 0; t < TRIES; t++) {
+      const draw = drawOrder(range(4));
+      const first = deal(draw.next, 4);
+      const x = draw.next();
+      // Two of the last pass that the reshuffle has queued again.
+      const back = first.filter((n) => n !== x).slice(0, 2);
+      draw.putBack(back);
+      const rest = deal(draw.next, 3);
+      assert.deepEqual(rest.slice(0, 2), back);
+      assert.deepEqual([x, ...rest].sort((a, b) => a - b), range(4));
+    }
+  });
+
   it("deals a one-item pool forever", () => {
     const draw = drawOrder(["only"], () => true);
     assert.deepEqual(deal(draw.next, 3), ["only", "only", "only"]);

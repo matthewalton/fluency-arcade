@@ -37,6 +37,8 @@ export interface Draw<T> {
    * dealt this pass don't come back.
    */
   workIn: (isMissed: (item: T) => boolean) => void;
+  /** Returns dealt items that went unused, so they are the next ones dealt. */
+  putBack: (items: readonly T[]) => void;
 }
 
 const noneMissed = () => false;
@@ -72,6 +74,11 @@ export function drawOrder<T>(pool: readonly T[], isMissed: (item: T) => boolean 
     workIn: (isMissedNow) => {
       missed = isMissedNow;
       order = weave(order, missed);
+    },
+    putBack: (items) => {
+      // A reshuffle since they were dealt may have queued them again: one copy each.
+      const back = new Set(items);
+      order = [...back, ...order.filter((item) => !back.has(item))];
     },
   };
 }
