@@ -122,6 +122,16 @@ describe("drawOrder", () => {
     }
   });
 
+  it("still deals items put back next when missed items are worked in afterwards", () => {
+    for (let t = 0; t < TRIES; t++) {
+      const draw = drawOrder(range(12));
+      const back = deal(draw.next, 2);
+      draw.putBack(back);
+      draw.workIn((n) => n > 8);
+      assert.deepEqual(deal(draw.next, 2), back);
+    }
+  });
+
   it("deals a one-item pool forever", () => {
     const draw = drawOrder(["only"], () => true);
     assert.deepEqual(deal(draw.next, 3), ["only", "only", "only"]);
