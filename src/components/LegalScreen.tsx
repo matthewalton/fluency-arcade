@@ -14,12 +14,14 @@ export function LegalScreen({
   screen,
   updated,
   children,
-}: {
-  screen: "privacy" | "terms" | "credits";
-  /** When the text last changed, as it reads ("2 December 2026"); the Credits have none, being generated. */
-  updated?: string;
-  children: ReactNode;
-}) {
+}: (
+  | {
+      screen: "privacy" | "terms";
+      /** When the text last changed, as it reads ("2 December 2026"). */
+      updated: string;
+    }
+  | { screen: "credits"; /** None: the Credits are generated. */ updated?: never }
+) & { children: ReactNode }) {
   return (
     <AreaScreen screen={screen}>
       {() => (
