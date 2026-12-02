@@ -87,10 +87,15 @@ export function startSentenceDraw(pack: LanguagePack, opts: MinigameOptions): Ro
 /** A practice duel deals the missed items in a shuffled draw order, each as one of its sentences. */
 export function startSentencePracticeDraw(pack: LanguagePack, itemIds: readonly string[]): RoundDraw {
   const byItem = sentencesByItem(pack);
-  const draw = drawOrder(itemIds.filter((id) => byItem.has(id)));
+  const draw = drawOrder(
+    itemIds.flatMap((id) => {
+      const gaps = byItem.get(id);
+      return gaps ? [gaps] : [];
+    }),
+  );
   return {
     next: () => {
-      const gaps = byItem.get(draw.next()) as GapPrompt[];
+      const gaps = draw.next();
       return buildSentenceRound(pack, gaps[Math.floor(Math.random() * gaps.length)], true);
     },
     workIn: () => {},

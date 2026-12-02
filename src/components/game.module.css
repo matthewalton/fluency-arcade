@@ -888,7 +888,17 @@
   overflow-wrap: anywhere;
 }
 
-.tile:hover:not(:disabled) {
+/* CHECK and the tiles stay focusable between rounds (aria-disabled), so they dim and stop pressing in by hand. */
+.buildArea [aria-disabled="true"] {
+  cursor: default;
+}
+
+.buildArea .goldButton[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tile:hover:not([aria-disabled="true"]) {
   background: var(--board);
 }
 

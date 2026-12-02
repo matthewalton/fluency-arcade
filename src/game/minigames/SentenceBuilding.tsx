@@ -35,6 +35,7 @@ const sampleOf = (pack: ShowcaseProps["pack"]) =>
 function SentenceControls({ round, phase, outcome, onSubmit, onStart }: ControlsProps) {
   const startRef = useRef<HTMLButtonElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const focusAfter = useRef<number | null>(null);
   const tiles = round.options ?? NO_TILES;
@@ -71,6 +72,14 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
     (target >= 0 ? tileRefs.current[target] : checkRef.current)?.focus();
   }, [built]);
 
+  // Tiles stay focusable (aria-disabled) between rounds, so focus isn't dropped to the page; clicks are guarded instead.
+  // A new round while playing: if focus has left the tiles (or is on CHECK, which waits for a full row), it goes to the first tile.
+  useEffect(() => {
+    const area = areaRef.current;
+    if (phase !== "playing" || !area || (area.contains(document.activeElement) && document.activeElement !== checkRef.current)) return;
+    tileRefs.current.find((el) => el?.isConnected)?.focus({ preventScroll: true });
+  }, [phase, round]);
+
   useEffect(() => {
     if (phase === "gameOver") startRef.current?.focus();
   }, [phase]);
@@ -81,6 +90,7 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Backspace" && !e.repeat && built.placed.length > 0) {
         e.preventDefault();
+        focusAfter.current = built.placed[built.placed.length - 1];
         setBuilt({ round, placed: built.placed.slice(0, -1) });
       } else if (e.key === "Enter" && !e.repeat && !(e.target instanceof HTMLElement && e.target.closest("button"))) {
         e.preventDefault();
@@ -93,7 +103,7 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
 
   const { code, dir } = round.answerLang;
   return (
-    <div className={styles.buildArea}>
+    <div ref={areaRef} className={styles.buildArea}>
       <div
         className={`${styles.builtRow} ${mark}`}
         role="group"
@@ -103,7 +113,7 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
         style={wordBreakStyle(round.reveal)}
       >
         {placed.map((i) => (
-          <Button key={i} silent className={styles.tile} disabled={!live} onClick={() => takeBack(i)}>
+          <Button key={i} silent className={styles.tile} aria-disabled={!live} onClick={() => takeBack(i)}>
             {tiles[i]}
           </Button>
         ))}
@@ -120,7 +130,7 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
               }}
               silent
               className={styles.tile}
-              disabled={!live}
+              aria-disabled={!live}
               onClick={() => place(i)}
             >
               {waiting ? " " : tile}
@@ -133,7 +143,7 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
           {strings.start}
         </Button>
       ) : (
-        <Button ref={checkRef} variant="primary" className={styles.goldButton} disabled={!live || !complete} onClick={check}>
+        <Button ref={checkRef} variant="primary" className={styles.goldButton} aria-disabled={!live || !complete} onClick={check}>
           {strings.sentence.check}
         </Button>
       )}
