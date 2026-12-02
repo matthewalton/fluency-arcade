@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { loadAccountBests } from "@/server/progress";
 import { authClient } from "./auth-client";
 import { setAccountProgress, setGuestProgress } from "./progress";
-import { clearWordbookCache } from "./wordbookCache";
 import { PROVIDERS, type ProviderId } from "./providers";
 
 export type AccountUser = { id: string; name: string };
@@ -108,7 +107,6 @@ export function useAccount(packId: string): Account {
 
   const signOut = useCallback(async () => {
     await authClient.signOut();
-    clearWordbookCache();
     setLinkResult(null);
   }, []);
 

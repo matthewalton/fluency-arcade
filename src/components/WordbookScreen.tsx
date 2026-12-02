@@ -1,12 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { DIFFICULTIES, MAX_TIER, WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText, daysSince } from "@/lib/dates";
-import { whenSent } from "@/lib/history";
 import { pageWindow } from "@/lib/paging";
 import {
   filterEntries,
@@ -20,21 +31,11 @@ import {
   type WordbookOrder,
 } from "@/lib/wordbookFilter";
 import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
-import {
-  detailCache,
-  detailKeyOf,
-  listCache,
-  listCacheKeyOf,
-  cancelWordbookPrefetches,
-  pageCache,
-  pageKeyOf,
-  scopeOf,
-} from "@/lib/wordbookCache";
+import { wordbookHref } from "@/lib/wordbookUrl";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
   loadMissedForExport,
-  loadWordbook,
   loadWordbookList,
   loadWordbookItem,
   type Wordbook,
@@ -71,9 +72,19 @@ const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "
 const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
 const GAMES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
 
-/** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
-export function WordbookScreen() {
-  return <AreaScreen screen="wordbook">{({ content, ...props }) => content && <WordbookContents {...props} pack={content} />}</AreaScreen>;
+/** Who and which pack the Wordbook page streamed in from the server is for. */
+const BookContext = createContext<{ pack: LanguagePack; userId: string } | null>(null);
+
+/**
+ * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study
+ * area. `children` is the page the URL names, a `Book` from the server.
+ */
+export function WordbookScreen({ children }: { children: ReactNode }) {
+  return (
+    <AreaScreen screen="wordbook">
+      {({ content, ...props }) => content && <WordbookContents {...props} pack={content}>{children}</WordbookContents>}
+    </AreaScreen>
+  );
 }
 
 /**
@@ -81,14 +92,22 @@ export function WordbookScreen() {
  * item at a time, in MISSED and BEST tabs over one panel. A guest is asked to
  * sign in. A new account or language pack starts again on MISSED, page 1.
  */
-function WordbookContents({ pack, account, openSignIn }: ContentAreaProps) {
+function WordbookContents({ pack, account, openSignIn, children }: ContentAreaProps & { children: ReactNode }) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
   if (account.pending) body = <Loading />;
   else if (!userId) body = <div className={w.panel}><GuestPrompt onSignIn={openSignIn} /></div>;
-  else body = <Book key={`${userId}:${pack.meta.id}`} pack={pack} userId={userId} />;
+  else
+    body = (
+      <BookContext key={`${userId}:${pack.meta.id}`} value={{ pack, userId }}>
+        {children}
+      </BookContext>
+    );
   return <main className={w.body}>{body}</main>;
 }
+
+/** The loading line, while the page the URL names streams in. */
+export const WordbookLoading = () => <Loading />;
 
 function Loading() {
   return (
@@ -168,79 +187,51 @@ function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefine
   };
 }
 
-/** Which load a page belongs to; a retry is a new load of the same page. */
-const loadKey = (q: WordbookQuery, attempt: number) => `${q.tab}:${q.order}:${q.page}:${attempt}`;
-
 /**
- * One account's Wordbook in one pack, a page at a time, each page loaded from
- * the server. While the next page loads, the last one stays on screen,
- * dimmed. Each row opens to show its stats; the round log behind them is only
- * read when a row opens, and kept for the visit. While the search box or a
- * filter is set, the tab's whole list is loaded once and filtered here, and
- * the matches are paged in the browser; the Anki export and practice never
- * read the filtered list.
+ * One account's Wordbook in one pack, the page the URL names (`wordbookHref`),
+ * rendered on the server. Turning a page, a tab or the ORDER is a navigation,
+ * so the router keeps pages already seen and prefetches the ones either side;
+ * while a page loads, the last one stays on screen, dimmed. Each row opens to
+ * show its stats; the round log behind them is only read when a row opens,
+ * and kept for the visit. While the search box or a filter is set, the tab's
+ * whole list is loaded once and filtered here, and the matches are paged in
+ * the browser; the Anki export and practice never read the filtered list.
  */
-function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
-  const packId = pack.meta.id;
+export function Book({ packId, query, book }: { packId: string | null; query: WordbookQuery; book: Wordbook | null | undefined }) {
+  const { pack, userId } = useContext(BookContext)!;
+  const router = useRouter();
   const id = useId();
   const listRef = useRef<HTMLOListElement>(null);
   const tiers = useMemo(() => tiersOf(pack), [pack]);
-  // The Book opens on MISSED with what this browser remembers for it.
-  const [remembered] = useState(() => readMemory(packId, "missed", tiers));
-  const [query, setQuery] = useState<WordbookQuery>({ tab: "missed", order: remembered.order, page: 1 });
-  const [attempt, setAttempt] = useState(0);
-  // The last page that arrived, with the query that asked for it; a page past
-  // the end comes back as the last page, so its `page` can differ.
-  const [shown, setShown] = useState<{ key: string; query: WordbookQuery; book: Wordbook } | null>(null);
-  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [loading, startLoading] = useTransition();
+  // The tab and ORDER asked for show at once; `query` is what the rows were loaded for.
+  const [asked, setAsked] = useOptimistic(query);
   const [openId, setOpenId] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
   const [exportFailed, setExportFailed] = useState(false);
-  const [filters, setFilters] = useState(remembered.filters);
+  const [filters, setFilters] = useState(() => readMemory(pack.meta.id, query.tab, tiers).filters);
   const [filterPage, setFilterPage] = useState(1);
+  const [attempt, setAttempt] = useState(0);
   // The tab's whole list, with the load it came from, while filtering.
   const [everything, setEverything] = useState<{ key: string; entries: WordbookEntry[] } | null>(null);
   const [everythingFailedKey, setEverythingFailedKey] = useState<string | null>(null);
   const filtering = isFiltering(filters);
+  const hrefOf = (q: WordbookQuery) => wordbookHref(pack.meta.id, q);
 
-  // Cached pages and lists are keyed by account and pack too, and a duel sent
-  // clears them; each read waits for a duel still on its way.
-  const scope = scopeOf(userId, packId);
-  const fetchPage = (q: WordbookQuery) => () => whenSent().then(() => loadWordbook(packId, q));
-  const fetchList = (tab: WordbookTab, order: WordbookOrder) => () =>
-    whenSent().then(() => loadWordbookList(packId, tab, order));
-  const pageKey = pageKeyOf(scope, query);
-  const listCacheKey = listCacheKeyOf(scope, query.tab, query.order);
-  // A page or list seen before shows at once, with no load.
-  const cachedBook = pageCache.peek(pageKey);
-  const cachedList = listCache.peek(listCacheKey);
-
+  // A URL without this pack (first visit, or the language changed) opens on
+  // MISSED, page 1, in the ORDER this browser remembers.
+  const wrongPack = packId !== pack.meta.id;
   useEffect(() => {
-    if (pageCache.peek(pageKey)) return;
-    let live = true;
-    const key = loadKey(query, attempt);
-    pageCache.load(pageKey, fetchPage(query)).then(
-      (book) => {
-        if (!live) return;
-        if (book) setShown({ key, query, book });
-        else setFailedKey(key);
-      },
-      () => {
-        if (live) setFailedKey(key);
-      },
-    );
-    return () => {
-      live = false;
-    };
-    // The page is named by `pageKey` (account, pack and query), which `fetchPage` closes over; a new `fetchPage` each render must not refetch.
+    if (wrongPack) router.replace(hrefOf({ tab: "missed", order: readMemory(pack.meta.id, "missed", tiers).order, page: 1 }));
+    // Runs when the URL's pack and the chosen one differ; `hrefOf` is rebuilt each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageKey, attempt]);
+  }, [wrongPack, pack.meta.id, router, tiers]);
 
   useEffect(() => {
-    if (!filtering || listCache.peek(listCacheKey)) return;
+    if (!filtering || wrongPack) return;
     let live = true;
     const key = listKeyOf(query.tab, query.order, attempt);
-    listCache.load(listCacheKey, fetchList(query.tab, query.order)).then(
+    loadWordbookList(pack.meta.id, query.tab, query.order).then(
       (entries) => {
         if (!live) return;
         if (entries) setEverything({ key, entries });
@@ -253,73 +244,47 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     return () => {
       live = false;
     };
-    // The list is named by `listCacheKey` (account, pack, tab and order), which `fetchList` and `query` close over; a new `fetchList` each render must not refetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listCacheKey, attempt, filtering]);
+  }, [pack.meta.id, wrongPack, query.tab, query.order, attempt, filtering]);
 
-  const key = loadKey(query, attempt);
+  // Once a page is on screen, the router fetches the pages either side of it.
+  const pageCount = book?.pageCount ?? 0;
+  const page = book?.page ?? 0;
+  useEffect(() => {
+    for (const at of [page + 1, page - 1]) if (at >= 1 && at <= pageCount) router.prefetch(hrefOf({ ...query, page: at }));
+    // `query` names the page with `page`; `hrefOf` is rebuilt each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, page, pageCount, query.tab, query.order]);
+
   const listKey = listKeyOf(query.tab, query.order, attempt);
-  // A cached page or list goes on screen at once, in this render: `shown` and
-  // `everything` always hold the last one on screen, cached or fetched.
-  if (cachedBook && (shown?.key !== key || shown.book !== cachedBook)) setShown({ key, query, book: cachedBook });
-  if (cachedList && (everything?.key !== listKey || everything.entries !== cachedList)) setEverything({ key: listKey, entries: cachedList });
   // The whole list for these filters, once it has arrived; null while it loads or when not filtering.
   const factsOf = useMemo(() => itemFacts(pack), [pack]);
   const filtered =
     filtering && everything?.key === listKey ? filterEntries(everything.entries, filters, factsOf) : null;
   const matchPage = filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
   const everythingFailed = filtering && everythingFailedKey === listKey;
-  const failed = failedKey === key;
-  const busy = !failed && shown?.key !== key;
-  const retry = () => setAttempt((n) => n + 1);
-
-  // Fill the cache in the background (never ahead of a click): a page, and the
-  // tab's whole list when its remembered filters need it.
-  const prefetchView = (tab: WordbookTab, order: WordbookOrder, withList: boolean) => {
-    const q = { tab, order, page: 1 };
-    pageCache.prefetch(pageKeyOf(scope, q), fetchPage(q));
-    if (withList) listCache.prefetch(listCacheKeyOf(scope, tab, order), fetchList(tab, order));
+  const retry = () => {
+    setAttempt((n) => n + 1);
+    router.refresh();
   };
-  const prefetchTab = (tab: WordbookTab) => {
-    const memory = readMemory(packId, tab, tiers);
-    prefetchView(tab, memory.order, isFiltering(memory.filters));
-  };
-  const prefetchOrders = () => {
-    // Pages only: a whole list is a heavy read that a click could end up waiting behind.
-    for (const o of ORDERS) if (o !== query.order) prefetchView(query.tab, o, false);
-  };
-  const prefetchPageAt = (page: number) => {
-    if (matchPage || !shown || page < 1 || page > shown.book.pageCount) return;
-    const q = { ...query, page };
-    pageCache.prefetch(pageKeyOf(scope, q), fetchPage(q));
-  };
-
-  // Once a page is on screen and things are quiet, the pages either side of it.
-  const settled = !busy && shown ? shown : null;
-  useEffect(() => {
-    if (!settled || filtering) return;
-    const { page, pageCount } = settled.book;
-    for (const at of [page + 1, page - 1]) {
-      if (at < 1 || at > pageCount) continue;
-      const q = { ...settled.query, page: at };
-      pageCache.prefetch(pageKeyOf(scope, q), fetchPage(q));
-    }
-    // Runs once per page that settles (`settled.book`); `scope` and the query it reads only change together with it, and `fetchPage` is rebuilt every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settled?.book, filtering]);
-
-  // Leaving the Wordbook drops prefetches still waiting; what is cached stays.
-  useEffect(() => cancelWordbookPrefetches, []);
 
   const ask = (next: WordbookQuery) => {
     if (next.page === 1) setFilterPage(1);
-    setQuery(next);
     setOpenId(null);
+    startLoading(() => {
+      setAsked(next);
+      router.push(hrefOf(next), { scroll: false });
+    });
+  };
+
+  // Hovering or focusing a tab or the ORDER select fetches what it leads to.
+  const prefetchTab = (tab: WordbookTab) => router.prefetch(hrefOf({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 }));
+  const prefetchOrders = () => {
+    for (const order of ORDERS) if (order !== query.order) router.prefetch(hrefOf({ ...query, order, page: 1 }));
   };
 
   // Each tab keeps its own search, filters and ORDER in this browser.
   const pick = (tab: WordbookTab) => {
-    const memory = readMemory(packId, tab, tiers);
+    const memory = readMemory(pack.meta.id, tab, tiers);
     ask({ tab, order: memory.order, page: 1 });
     setExportFailed(false);
     refine(memory.filters);
@@ -333,30 +298,30 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
 
   const remember = (next: WordbookFilters, order: WordbookOrder) => {
     refine(next);
-    writeMemory(packId, query.tab, { filters: next, order });
+    writeMemory(pack.meta.id, asked.tab, { filters: next, order });
   };
 
   const reorder = (order: WordbookOrder) => {
-    ask({ ...query, order, page: 1 });
-    writeMemory(packId, query.tab, { filters, order });
+    ask({ ...asked, order, page: 1 });
+    writeMemory(pack.meta.id, asked.tab, { filters, order });
   };
 
   // CLEAR FILTERS forgets the tab's search, filters and ORDER, back to the plain list.
   const clear = () => {
-    ask({ ...query, order: NO_MEMORY.order, page: 1 });
+    ask({ ...asked, order: NO_MEMORY.order, page: 1 });
     refine(NO_MEMORY.filters);
-    writeMemory(packId, query.tab, null);
+    writeMemory(pack.meta.id, asked.tab, null);
   };
 
-  const turn = (page: number) => {
-    if (busy || !shown || page < 1) return;
+  const turn = (to: number) => {
+    if (loading || !book || to < 1) return;
     if (matchPage) {
-      if (page > matchPage.pageCount) return;
-      setFilterPage(page);
+      if (to > matchPage.pageCount) return;
+      setFilterPage(to);
       setOpenId(null);
     } else {
-      if (page > shown.book.pageCount) return;
-      ask({ ...query, page });
+      if (to > book.pageCount) return;
+      ask({ ...query, page: to });
     }
     const list = listRef.current;
     if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
@@ -368,25 +333,20 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
       return;
     }
     setOpenId(itemId);
-    const detailKey = detailKeyOf(scope, itemId);
-    if (detailCache.peek(detailKey)) return;
-    detailCache.load(detailKey, () => whenSent().then(() => loadWordbookItem(packId, itemId))).then(
+    if (details[itemId] && details[itemId] !== "failed") return;
+    loadWordbookItem(pack.meta.id, itemId).then(
       (d) => setDetails((all) => ({ ...all, [itemId]: d ?? "failed" })),
       () => setDetails((all) => ({ ...all, [itemId]: "failed" })),
     );
   };
 
-  if (!shown) {
-    if (!failed) return <Loading />;
+  if (wrongPack || book === undefined) return <Loading />;
+  if (!book)
     return (
       <div className={w.panel}>
         <LoadFailed onRetry={retry} />
       </div>
     );
-  }
-  const { book } = shown;
-  // The tab and order the rows on screen were loaded for.
-  const view = shown.query;
   if (book.seen === 0)
     return (
       <div className={w.panel}>
@@ -395,29 +355,28 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     );
 
   // Matches, a page of them, while filtering; otherwise the page the server sent.
-  const waiting = busy || (filtering && !filtered);
+  const waiting = loading || (filtering && !filtered);
   const shownEntries = filtered && matchPage ? filtered.slice(matchPage.offset, matchPage.offset + WORDBOOK.pageSize) : book.entries;
   const pageNumber = matchPage?.page ?? book.page;
-  const pageCount = matchPage?.pageCount ?? book.pageCount;
+  const pagerCount = matchPage?.pageCount ?? book.pageCount;
 
   let contents: ReactNode;
   if (everythingFailed)
     contents = (
       <>
-        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
+        <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
         <LoadFailed onRetry={retry} />
       </>
     );
-  else if (failed) contents = <LoadFailed onRetry={retry} />;
-  else if (view.tab === "missed" && book.missedCount === 0)
+    else if (query.tab === "missed" && book.missedCount === 0)
     contents = <Message title={s.noMissesTitle} text={s.noMissesBody} />;
-  else if (view.tab === "best" && book.bestCount === 0)
+  else if (query.tab === "best" && book.bestCount === 0)
     contents = <Message title={s.noBestTitle} text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })} />;
   else
     contents = (
       <>
-        {view.tab === "missed" && <PracticeMissed pack={pack} userId={userId} />}
-        {view.tab === "missed" ? (
+        {query.tab === "missed" && <PracticeMissed pack={pack} userId={userId} />}
+        {query.tab === "missed" ? (
           <>
             <div className={w.tools}>
               {book.missedCount > 1 && (
@@ -425,7 +384,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
                   <span className={w.orderLabel}>{s.order}</span>
                   <select
                     className={w.orderSelect}
-                    value={query.order}
+                    value={asked.order}
                     onPointerEnter={prefetchOrders}
                     onFocus={prefetchOrders}
                     onChange={(e) => reorder(pickOrder(e.target.value))}>
@@ -437,7 +396,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
                   </select>
                 </label>
               )}
-              <AnkiExportButton pack={pack} order={query.order} onFail={setExportFailed} />
+              <AnkiExportButton pack={pack} order={asked.order} onFail={setExportFailed} />
             </div>
             {exportFailed && (
               <p className={`${w.intro} ${w.exportError}`} role="alert">
@@ -448,7 +407,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ) : (
           <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
         )}
-        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
+        <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
         {filtered?.length === 0 ? (
           <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
             <Button className={w.plain} onClick={clear}>
@@ -463,27 +422,27 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
               id={`${id}-${e.itemId}`}
               pack={pack}
               entry={e}
-              tab={view.tab}
-              order={view.order}
+              tab={query.tab}
+              order={query.order}
               open={openId === e.itemId}
-              detail={detailCache.peek(detailKeyOf(scope, e.itemId)) ?? details[e.itemId]}
+              detail={details[e.itemId]}
               onToggle={() => toggle(e.itemId)}
             />
           ))}
         </ol>
         )}
-        {pageCount > 1 && <Pager page={pageNumber} pageCount={pageCount} busy={waiting} onTurn={turn} onPrefetch={prefetchPageAt} />}
+        {pagerCount > 1 && <Pager page={pageNumber} pageCount={pagerCount} busy={waiting} onTurn={turn} />}
       </>
     );
 
   return (
-    <Tabs tabs={TABS} value={query.tab} onValueChange={pick} className={w.book}>
+    <Tabs tabs={TABS} value={asked.tab} onValueChange={pick} className={w.book}>
       <TabList label={s.tabsLabel} className={w.tabs}>
         {TABS.map((t) => (
           <Tab key={t} value={t} className={w.tab} onPointerEnter={() => prefetchTab(t)} onFocus={() => prefetchTab(t)}>
             {t === "missed" ? s.missed : s.best}
             <span className={w.tabCount}>
-              {filtered && t === view.tab
+              {filtered && t === query.tab
                 ? fill(s.filteredCount, { n: filtered.length, total: t === "missed" ? book.missedCount : book.bestCount })
                 : t === "missed"
                   ? book.missedCount
@@ -493,7 +452,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ))}
       </TabList>
 
-      <TabPanel value={query.tab} className={w.panel}>
+      <TabPanel value={asked.tab} className={w.panel}>
         {contents}
       </TabPanel>
     </Tabs>
@@ -635,14 +594,11 @@ function Pager({
   pageCount,
   busy,
   onTurn,
-  onPrefetch,
 }: {
   page: number;
   pageCount: number;
   busy: boolean;
   onTurn: (page: number) => void;
-  /** Hovering or focusing an arrow asks for the page it would turn to. */
-  onPrefetch: (page: number) => void;
 }) {
   return (
     <div className={`${w.pager} ${busy ? w.pagerBusy : ""}`}>
@@ -651,8 +607,6 @@ function Pager({
         aria-label={s.previousPage}
         aria-disabled={page === 1}
         onClick={() => onTurn(page - 1)}
-        onPointerEnter={() => onPrefetch(page - 1)}
-        onFocus={() => onPrefetch(page - 1)}
       >
         {s.previous}
       </Button>
@@ -666,8 +620,6 @@ function Pager({
         aria-label={s.nextPage}
         aria-disabled={page === pageCount}
         onClick={() => onTurn(page + 1)}
-        onPointerEnter={() => onPrefetch(page + 1)}
-        onFocus={() => onPrefetch(page + 1)}
       >
         {s.next}
       </Button>
