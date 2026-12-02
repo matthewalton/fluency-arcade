@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, ne, sql } from "drizzle-orm";
+import { updateTag } from "next/cache";
 import { z } from "zod";
 import { HISTORY_LIMITS } from "@/config/game";
 import { completedDay, isDailyRun, utcDay } from "@/game/daily";
@@ -11,6 +12,7 @@ import type { LanguagePack } from "@/packs/types";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { DIRECTIONS, dailyStreak, duel, itemStat, OUTCOMES, PROMPT_KINDS, roundResult } from "./schema";
+import { WORDBOOK_TAG } from "./wordbookPage";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;
@@ -200,6 +202,8 @@ export async function recordDuel(input: unknown): Promise<void> {
     if (isDuplicate(error)) return;
     throw error;
   }
+  // New answers change the Wordbook; this also clears the browser's cached pages.
+  updateTag(WORDBOOK_TAG);
 }
 
 /**

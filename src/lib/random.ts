@@ -37,6 +37,8 @@ export interface Draw<T> {
    * dealt this pass don't come back.
    */
   workIn: (isMissed: (item: T) => boolean) => void;
+  /** Returns dealt items that went unused, so they are the next ones dealt, even if items are worked in first. */
+  putBack: (items: readonly T[]) => void;
 }
 
 const noneMissed = () => false;
@@ -51,10 +53,12 @@ export function drawOrder<T>(pool: readonly T[], isMissed: (item: T) => boolean 
   if (pool.length === 0) throw new Error("drawOrder needs a non-empty pool");
   let missed = isMissed;
   let order: T[] = [];
+  // Put back and not yet dealt again: held apart from the order, so a re-weave leaves them in front.
+  let back: T[] = [];
   let last: T | undefined;
   return {
     next: () => {
-      if (order.length === 0) {
+      if (back.length === 0 && order.length === 0) {
         order = weave(pool, missed);
         // No back-to-back repeat across a reshuffle. Swap with one of the
         // same kind (missed or not) where possible, to keep the weave.
@@ -66,12 +70,17 @@ export function drawOrder<T>(pool: readonly T[], isMissed: (item: T) => boolean 
           [order[0], order[swap]] = [order[swap], order[0]];
         }
       }
-      last = order.shift() as T;
+      last = (back.length > 0 ? back : order).shift() as T;
       return last;
     },
     workIn: (isMissedNow) => {
       missed = isMissedNow;
       order = weave(order, missed);
+    },
+    putBack: (items) => {
+      // A reshuffle since they were dealt may have queued them again: one copy each.
+      back = [...new Set([...items, ...back])];
+      order = order.filter((item) => !back.includes(item));
     },
   };
 }

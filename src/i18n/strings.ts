@@ -25,9 +25,9 @@ export const strings = {
     chooserBody: "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
     waysLabel: "Which words to practise",
     tooFew: "Miss {n} to practise",
-    /** The disabled button's name while a Wordbook filter leaves too few items in every way. */
     /** The disabled button's name while the filters match no missed items. */
     filteredNone: "PRACTISE MISSED WORDS: no words match the filters",
+    /** The disabled button's name while a Wordbook filter leaves too few items in every way. */
     filteredTooFew: "PRACTISE MISSED WORDS: the filtered words are fewer than {n} in every way",
     wayAria: "{way}: {n} missed",
     directionWay: "{from} to {to}",
@@ -72,9 +72,10 @@ export const strings = {
     /** A pack's sample word on its language step tile. */
     sample: "{target} = {base}",
     continue: "CONTINUE",
-    /** The language chip's menu. */
-    learning: "LEARNING",
-    rememberDevice: "REMEMBER ON THIS DEVICE",
+    /** The `/language` page's title. */
+    languagePageTitle: "Choose a language",
+    /** The hub's logo link; starts with the visible name (WCAG 2.5.3). */
+    logoAria: "{game}: choose another language",
     /** The top bar's back button, after a "<"; on a phone the "<" alone. */
     back: "BACK",
     backAria: "Back",
@@ -201,11 +202,6 @@ export const strings = {
     buttonAria: "Sound effects",
     on: "Sound on",
     off: "Sound off",
-  },
-  languagePicker: {
-    /** Starts with the button's visible text, the endonym (WCAG 2.5.3). */
-    buttonAria: "{native} ({language}): choose another language",
-    menuLabel: "Language",
   },
   account: {
     signIn: "SIGN IN",

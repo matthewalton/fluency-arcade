@@ -25,7 +25,7 @@ export function HubScreen() {
   return (
     <MenuScreen
       bar={({ pack, account, openSignIn }) => (
-        <TopBar lead={<Brand />} pack={pack} account={account} onOpenSignIn={openSignIn} />
+        <TopBar lead={<Brand linked />} pack={pack} account={account} onOpenSignIn={openSignIn} />
       )}
     >
       {({ content, pack, account, openSignIn }) => (

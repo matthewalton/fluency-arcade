@@ -4,23 +4,13 @@
  */
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
-import { isAcceptedAnswer, normalizeAnswer } from "../../lib/matching.ts";
+import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { drawOrder, shuffle } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import { langText, type Direction, type MinigameOptions, type Round, type RoundDraw } from "../types.ts";
+import { sameAnswer } from "./sameAnswer.ts";
 import { acceptedBases, acceptedTargets, practiceWords } from "./wordStrikeRounds.ts";
-
-/** Every way the word is written in the target language. */
-const forms = (word: WordItem) => [word.target, ...(word.targetAlt ?? [])];
-
-/** Whether two words are the same answer to a player: a shared target form, or a meaning the matching treats as equal. */
-function sameAnswer(pack: LanguagePack, a: WordItem, b: WordItem): boolean {
-  if (forms(a).some((form) => forms(b).includes(form))) return true;
-  const lang = pack.meta.base.code;
-  const meanings = new Set(a.base.map((text) => normalizeAnswer(text, pack.matching, lang)));
-  return b.base.some((text) => meanings.has(normalizeAnswer(text, pack.matching, lang)));
-}
 
 /**
  * The wrong options for a word: other words of the pack whose shown text is

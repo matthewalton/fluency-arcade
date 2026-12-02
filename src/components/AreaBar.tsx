@@ -24,8 +24,8 @@ const SCREENS = {
 
 /**
  * An area screen's top bar (board LayoutSet): BACK (`<` alone on a phone),
- * the screen's title strip in its colour beside it, the sound button, the
- * language chip and the account. BACK goes to the hub, or to the Study area
+ * the screen's title strip in its colour beside it, the sound button and
+ * the account. BACK goes to the hub, or to the Study area
  * from the Wordbook however it was opened. Escape goes back too, unless a
  * menu or dialog is open (it closes that instead) or the player is typing
  * (a room code, say).

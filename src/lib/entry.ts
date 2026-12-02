@@ -2,9 +2,17 @@
 export type Entry = "language" | "hub";
 
 /**
- * Which screen `/` opens on a fresh page load: the hub only when the player
- * has picked a language before and asked to remember it on this device.
+ * Which screen `/` opens on a fresh page load: the hub once the player has
+ * picked a language before (choosing one always remembers it).
  */
-export function entryFor(rememberPack: boolean, packStored: boolean): Entry {
-  return rememberPack && packStored ? "hub" : "language";
+export function entryFor(packStored: boolean): Entry {
+  return packStored ? "hub" : "language";
+}
+
+/**
+ * The tile selected on the language step: the player's own pick, else the
+ * chosen pack, which is only the stored language once the browser has hydrated.
+ */
+export function selectedPack(picked: string | null, chosen: string): string {
+  return picked ?? chosen;
 }

@@ -1,7 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { DIFFICULTIES, MAX_TIER, WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
@@ -13,25 +26,26 @@ import {
   isFiltering,
   ORDERS,
   WHENS,
+  WORDBOOK_TABS as TABS,
   type GameFilter,
   type ItemFacts,
   type WhenFilter,
   type WordbookFilters,
   type WordbookOrder,
+  type WordbookTab,
 } from "@/lib/wordbookFilter";
 import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
+import { neighbourPages, wordbookHref } from "@/lib/wordbookUrl";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
   loadMissedForExport,
-  loadWordbook,
   loadWordbookList,
   loadWordbookItem,
   type Wordbook,
   type WordbookDetail,
   type WordbookEntry,
   type WordbookQuery,
-  type WordbookTab,
 } from "@/server/wordbook";
 import { AreaScreen } from "./AreaScreen";
 import type { ContentAreaProps } from "./MenuScreen";
@@ -45,7 +59,6 @@ import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
 
-const TABS = ["missed", "best"] as const satisfies readonly WordbookTab[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
@@ -61,9 +74,25 @@ const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "
 const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
 const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
 
-/** `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study area. */
-export function WordbookScreen() {
-  return <AreaScreen screen="wordbook">{({ content, ...props }) => content && <WordbookContents {...props} pack={content} />}</AreaScreen>;
+/** Who and which pack the Wordbook page streamed in from the server is for. */
+const BookContext = createContext<{ pack: LanguagePack; userId: string } | null>(null);
+
+function useBook() {
+  const book = useContext(BookContext);
+  if (!book) throw new Error("A Wordbook page renders inside WordbookScreen, which gives it the pack and account.");
+  return book;
+}
+
+/**
+ * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study
+ * area. `children` is the page the URL names, a `Book` from the server.
+ */
+export function WordbookScreen({ children }: { children: ReactNode }) {
+  return (
+    <AreaScreen screen="wordbook">
+      {({ content, ...props }) => content && <WordbookContents {...props} pack={content}>{children}</WordbookContents>}
+    </AreaScreen>
+  );
 }
 
 /**
@@ -71,14 +100,22 @@ export function WordbookScreen() {
  * item at a time, in MISSED and BEST tabs over one panel. A guest is asked to
  * sign in. A new account or language pack starts again on MISSED, page 1.
  */
-function WordbookContents({ pack, account, openSignIn }: ContentAreaProps) {
+function WordbookContents({ pack, account, openSignIn, children }: ContentAreaProps & { children: ReactNode }) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
   if (account.pending) body = <Loading />;
   else if (!userId) body = <div className={w.panel}><GuestPrompt onSignIn={openSignIn} /></div>;
-  else body = <Book key={`${userId}:${pack.meta.id}`} pack={pack} userId={userId} />;
+  else
+    body = (
+      <BookContext key={`${userId}:${pack.meta.id}`} value={{ pack, userId }}>
+        {children}
+      </BookContext>
+    );
   return <main className={w.body}>{body}</main>;
 }
+
+/** The loading line; also the fallback while the page the URL names streams in. */
+export { Loading as WordbookLoading };
 
 function Loading() {
   return (
@@ -158,64 +195,62 @@ function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefine
   };
 }
 
-/** Which load a page belongs to; a retry is a new load of the same page. */
-const loadKey = (q: WordbookQuery, attempt: number) => `${q.tab}:${q.order}:${q.page}:${attempt}`;
-
 /**
- * One account's Wordbook in one pack, a page at a time, each page loaded from
- * the server. While the next page loads, the last one stays on screen,
- * dimmed. Each row opens to show its stats; the round log behind them is only
- * read when a row opens, and kept for the visit. While the search box or a
- * filter is set, the tab's whole list is loaded once and filtered here, and
- * the matches are paged in the browser; the Anki export and practice use
- * those matches too.
+ * One account's Wordbook in one pack, the page the URL names (`wordbookHref`),
+ * rendered on the server. Turning a page, a tab or the ORDER is a navigation,
+ * so the router keeps pages already seen and prefetches the ones either side;
+ * while a page loads, the last one stays on screen, dimmed. Each row opens to
+ * show its stats; the round log behind them is only read when a row opens,
+ * and kept for the visit. While the search box or a filter is set, the tab's
+ * whole list is loaded once and filtered here, and the matches are paged in
+ * the browser; the Anki export and practice use those matches too.
  */
-function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
-  const packId = pack.meta.id;
+export function Book({ packId, query, book }: { packId: string | null; query: WordbookQuery; book: Wordbook | null | undefined }) {
+  const { pack, userId } = useBook();
+  const router = useRouter();
   const id = useId();
   const listRef = useRef<HTMLOListElement>(null);
   const tiers = useMemo(() => tiersOf(pack), [pack]);
-  // The Book opens on MISSED with what this browser remembers for it.
-  const [remembered] = useState(() => readMemory(packId, "missed", tiers));
-  const [query, setQuery] = useState<WordbookQuery>({ tab: "missed", order: remembered.order, page: 1 });
-  const [attempt, setAttempt] = useState(0);
-  // The last page that arrived, with the query that asked for it; a page past
-  // the end comes back as the last page, so its `page` can differ.
-  const [shown, setShown] = useState<{ key: string; query: WordbookQuery; book: Wordbook } | null>(null);
-  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [loading, startLoading] = useTransition();
+  // The tab and ORDER asked for show at once; `query` is what the rows were loaded for.
+  const [asked, setAsked] = useOptimistic(query);
   const [openId, setOpenId] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
   const [exportFailed, setExportFailed] = useState(false);
-  const [filters, setFilters] = useState(remembered.filters);
+  const [filters, setFilters] = useState(() => readMemory(pack.meta.id, query.tab, tiers).filters);
   const [filterPage, setFilterPage] = useState(1);
+  const [attempt, setAttempt] = useState(0);
   // The tab's whole list, with the load it came from, while filtering.
   const [everything, setEverything] = useState<{ key: string; entries: WordbookEntry[] } | null>(null);
   const [everythingFailedKey, setEverythingFailedKey] = useState<string | null>(null);
+  // Each tab keeps its own search and filters in this browser. They follow
+  // the tab on screen however it changed: a tab, Back or Forward, a new pack.
+  const [filtersTab, setFiltersTab] = useState(asked.tab);
+  if (filtersTab !== asked.tab) {
+    setFiltersTab(asked.tab);
+    setFilters(readMemory(pack.meta.id, asked.tab, tiers).filters);
+    setFilterPage(1);
+    setOpenId(null);
+    setExportFailed(false);
+  }
   const filtering = isFiltering(filters);
+  const hrefOf = (q: WordbookQuery) => wordbookHref(pack.meta.id, q);
+
+  // A URL without this pack (first visit, or the language changed) opens on
+  // MISSED, page 1, in the ORDER this browser remembers.
+  const wrongPack = packId !== pack.meta.id;
+  const openMissed = useEffectEvent(() =>
+    router.replace(hrefOf({ tab: "missed", order: readMemory(pack.meta.id, "missed", tiers).order, page: 1 })),
+  );
+  useEffect(() => {
+    if (wrongPack) openMissed();
+  }, [wrongPack, pack.meta.id]);
 
   useEffect(() => {
-    let live = true;
-    const key = loadKey(query, attempt);
-    loadWordbook(packId, query).then(
-      (book) => {
-        if (!live) return;
-        if (book) setShown({ key, query, book });
-        else setFailedKey(key);
-      },
-      () => {
-        if (live) setFailedKey(key);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [packId, query, attempt]);
-
-  useEffect(() => {
-    if (!filtering) return;
+    if (!filtering || wrongPack) return;
     let live = true;
     const key = listKeyOf(query.tab, query.order, attempt);
-    loadWordbookList(packId, query.tab, query.order).then(
+    loadWordbookList(pack.meta.id, query.tab, query.order).then(
       (entries) => {
         if (!live) return;
         if (entries) setEverything({ key, entries });
@@ -228,9 +263,16 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     return () => {
       live = false;
     };
-  }, [packId, query.tab, query.order, attempt, filtering]);
+  }, [pack.meta.id, wrongPack, query.tab, query.order, attempt, filtering]);
 
-  const key = loadKey(query, attempt);
+  // Once a page is on screen, the router fetches the pages either side of it.
+  const pageCount = book?.pageCount ?? 0;
+  const page = book?.page ?? 0;
+  const prefetchPage = useEffectEvent((at: number) => router.prefetch(hrefOf({ ...query, page: at })));
+  useEffect(() => {
+    for (const at of neighbourPages(page, pageCount)) prefetchPage(at);
+  }, [page, pageCount, query.tab, query.order]);
+
   const listKey = listKeyOf(query.tab, query.order, attempt);
   // The whole list for these filters, once it has arrived; null while it loads or when not filtering.
   const factsOf = useMemo(() => itemFacts(pack), [pack]);
@@ -238,23 +280,33 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     filtering && everything?.key === listKey ? filterEntries(everything.entries, filters, factsOf) : null;
   const matchPage = filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
   const everythingFailed = filtering && everythingFailedKey === listKey;
-  const failed = failedKey === key;
-  const busy = !failed && shown?.key !== key;
-  const retry = () => setAttempt((n) => n + 1);
+  // What the export and practice are cut to: null when not filtering, "loading"
+  // until the matches arrive. The filters follow the tab and ORDER asked for,
+  // the rows the ones loaded, so nothing is matched while those differ.
+  const turning = asked.tab !== query.tab || (filtering && asked.order !== query.order);
+  const matches = turning ? "loading" : filtering ? (filtered ?? "loading") : null;
+  const retry = () => {
+    setAttempt((n) => n + 1);
+    router.refresh();
+  };
 
   const ask = (next: WordbookQuery) => {
     if (next.page === 1) setFilterPage(1);
-    setQuery(next);
     setOpenId(null);
+    startLoading(() => {
+      setAsked(next);
+      router.push(hrefOf(next), { scroll: false });
+    });
   };
 
-  // Each tab keeps its own search, filters and ORDER in this browser.
-  const pick = (tab: WordbookTab) => {
-    const memory = readMemory(packId, tab, tiers);
-    ask({ tab, order: memory.order, page: 1 });
-    setExportFailed(false);
-    refine(memory.filters);
+  // Hovering or focusing a tab or the ORDER select fetches what it leads to.
+  const prefetchTab = (tab: WordbookTab) => router.prefetch(hrefOf({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 }));
+  const prefetchOrders = () => {
+    for (const order of ORDERS) if (order !== query.order) router.prefetch(hrefOf({ ...query, order, page: 1 }));
   };
+
+  // Each tab opens in the ORDER this browser remembers for it; its filters follow (above).
+  const pick = (tab: WordbookTab) => ask({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 });
 
   const refine = (next: WordbookFilters) => {
     setFilters(next);
@@ -264,30 +316,30 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
 
   const remember = (next: WordbookFilters, order: WordbookOrder) => {
     refine(next);
-    writeMemory(packId, query.tab, { filters: next, order });
+    writeMemory(pack.meta.id, asked.tab, { filters: next, order });
   };
 
   const reorder = (order: WordbookOrder) => {
-    ask({ ...query, order, page: 1 });
-    writeMemory(packId, query.tab, { filters, order });
+    ask({ ...asked, order, page: 1 });
+    writeMemory(pack.meta.id, asked.tab, { filters, order });
   };
 
   // CLEAR FILTERS forgets the tab's search, filters and ORDER, back to the plain list.
   const clear = () => {
-    ask({ ...query, order: NO_MEMORY.order, page: 1 });
+    ask({ ...asked, order: NO_MEMORY.order, page: 1 });
     refine(NO_MEMORY.filters);
-    writeMemory(packId, query.tab, null);
+    writeMemory(pack.meta.id, asked.tab, null);
   };
 
-  const turn = (page: number) => {
-    if (busy || !shown || page < 1) return;
+  const turn = (to: number) => {
+    if (loading || !book || to < 1) return;
     if (matchPage) {
-      if (page > matchPage.pageCount) return;
-      setFilterPage(page);
+      if (to > matchPage.pageCount) return;
+      setFilterPage(to);
       setOpenId(null);
     } else {
-      if (page > shown.book.pageCount) return;
-      ask({ ...query, page });
+      if (to > book.pageCount) return;
+      ask({ ...query, page: to });
     }
     const list = listRef.current;
     if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
@@ -300,23 +352,19 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     }
     setOpenId(itemId);
     if (details[itemId] && details[itemId] !== "failed") return;
-    loadWordbookItem(packId, itemId).then(
+    loadWordbookItem(pack.meta.id, itemId).then(
       (d) => setDetails((all) => ({ ...all, [itemId]: d ?? "failed" })),
       () => setDetails((all) => ({ ...all, [itemId]: "failed" })),
     );
   };
 
-  if (!shown) {
-    if (!failed) return <Loading />;
+  if (wrongPack || book === undefined) return <Loading />;
+  if (!book)
     return (
       <div className={w.panel}>
         <LoadFailed onRetry={retry} />
       </div>
     );
-  }
-  const { book } = shown;
-  // The tab and order the rows on screen were loaded for.
-  const view = shown.query;
   if (book.seen === 0)
     return (
       <div className={w.panel}>
@@ -325,37 +373,41 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
     );
 
   // Matches, a page of them, while filtering; otherwise the page the server sent.
-  const waiting = busy || (filtering && !filtered);
+  const waiting = loading || (filtering && !filtered);
   const shownEntries = filtered && matchPage ? filtered.slice(matchPage.offset, matchPage.offset + WORDBOOK.pageSize) : book.entries;
   const pageNumber = matchPage?.page ?? book.page;
-  const pageCount = matchPage?.pageCount ?? book.pageCount;
+  const pagerCount = matchPage?.pageCount ?? book.pageCount;
 
   let contents: ReactNode;
   if (everythingFailed)
     contents = (
       <>
-        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
+        <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
         <LoadFailed onRetry={retry} />
       </>
     );
-  else if (failed) contents = <LoadFailed onRetry={retry} />;
-  else if (view.tab === "missed" && book.missedCount === 0)
+    else if (query.tab === "missed" && book.missedCount === 0)
     contents = <Message title={s.noMissesTitle} text={s.noMissesBody} />;
-  else if (view.tab === "best" && book.bestCount === 0)
+  else if (query.tab === "best" && book.bestCount === 0)
     contents = <Message title={s.noBestTitle} text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })} />;
   else
     contents = (
       <>
-        {view.tab === "missed" && (
-          <PracticeMissed pack={pack} userId={userId} only={filtering ? (filtered ? filtered.map((e) => e.itemId) : "loading") : null} />
+        {query.tab === "missed" && (
+          <PracticeMissed pack={pack} userId={userId} only={matches === "loading" || !matches ? matches : matches.map((e) => e.itemId)} />
         )}
-        {view.tab === "missed" ? (
+        {query.tab === "missed" ? (
           <>
             <div className={w.tools}>
               {book.missedCount > 1 && (
                 <label className={w.order}>
                   <span className={w.orderLabel}>{s.order}</span>
-                  <select className={w.orderSelect} value={query.order} onChange={(e) => reorder(pickOrder(e.target.value))}>
+                  <select
+                    className={w.orderSelect}
+                    value={asked.order}
+                    onPointerEnter={prefetchOrders}
+                    onFocus={prefetchOrders}
+                    onChange={(e) => reorder(pickOrder(e.target.value))}>
                     {ORDERS.map((o) => (
                       <option key={o} value={o}>
                         {ORDER_NAMES[o]}
@@ -364,7 +416,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
                   </select>
                 </label>
               )}
-              <AnkiExportButton pack={pack} order={query.order} filtered={filtering ? (filtered ?? "loading") : null} onFail={setExportFailed} />
+              <AnkiExportButton pack={pack} order={asked.order} filtered={matches} onFail={setExportFailed} />
             </div>
             {exportFailed && (
               <p className={`${w.intro} ${w.exportError}`} role="alert">
@@ -375,7 +427,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ) : (
           <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
         )}
-        <Filters tiers={tiers} tab={query.tab} filters={filters} onChange={(f) => remember(f, query.order)} />
+        <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
         {filtered?.length === 0 ? (
           <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
             <Button className={w.plain} onClick={clear}>
@@ -390,8 +442,8 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
               id={`${id}-${e.itemId}`}
               pack={pack}
               entry={e}
-              tab={view.tab}
-              order={view.order}
+              tab={query.tab}
+              order={query.order}
               open={openId === e.itemId}
               detail={details[e.itemId]}
               onToggle={() => toggle(e.itemId)}
@@ -399,18 +451,18 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
           ))}
         </ol>
         )}
-        {pageCount > 1 && <Pager page={pageNumber} pageCount={pageCount} busy={waiting} onTurn={turn} />}
+        {pagerCount > 1 && <Pager page={pageNumber} pageCount={pagerCount} busy={waiting} onTurn={turn} />}
       </>
     );
 
   return (
-    <Tabs tabs={TABS} value={query.tab} onValueChange={pick} className={w.book}>
+    <Tabs tabs={TABS} value={asked.tab} onValueChange={pick} className={w.book}>
       <TabList label={s.tabsLabel} className={w.tabs}>
         {TABS.map((t) => (
-          <Tab key={t} value={t} className={w.tab}>
+          <Tab key={t} value={t} className={w.tab} onPointerEnter={() => prefetchTab(t)} onFocus={() => prefetchTab(t)}>
             {t === "missed" ? s.missed : s.best}
             <span className={w.tabCount}>
-              {filtered && t === view.tab
+              {filtered && t === query.tab
                 ? fill(s.filteredCount, { n: filtered.length, total: t === "missed" ? book.missedCount : book.bestCount })
                 : t === "missed"
                   ? book.missedCount
@@ -420,7 +472,7 @@ function Book({ pack, userId }: { pack: LanguagePack; userId: string }) {
         ))}
       </TabList>
 
-      <TabPanel value={query.tab} className={w.panel}>
+      <TabPanel value={asked.tab} className={w.panel}>
         {contents}
       </TabPanel>
     </Tabs>
