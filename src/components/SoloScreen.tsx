@@ -192,10 +192,10 @@ export function Duel({
     // A guest or practice duel never has a new best, so it always ends on lose.
     result: state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
   });
-  const lost = state.outcome != null && state.outcome.reason !== "correct";
+  const lost = state.hurtKey > 0;
   return (
     <main className={styles.screen}>
-      {lost && <div key={state.fxKey} className={styles.hurtFlash} aria-hidden="true" />}
+      {lost && <div key={state.hurtKey} className={styles.hurtFlash} aria-hidden="true" />}
       <div className={styles.modeBar}>
         <Button className={styles.modeButton} aria-label={strings.menuAria} onClick={onMenu}>
           &lt; {strings.nav.back}
@@ -203,7 +203,8 @@ export function Duel({
         <span className={styles.duelName}>{daily ? strings.daily.tag : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}</span>
         <SoundButton className={styles.modeSound} />
       </div>
-      <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
+      {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
+      <div className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}>
         <Hud state={state} />
         {state.phase === "gameOver" ? (
           <GameOverPanel

@@ -7,11 +7,17 @@ import { HeartRow } from "./ui/PixelHeart";
 
 /** Top of the board: your hearts, the score, and stage progress underneath. */
 export function Hud({ state }: { state: DuelState }) {
-  const { hearts, maxHearts, outcome, fxKey, phase, stage } = state;
+  const { hearts, maxHearts, outcome, animating, hurtKey, fxKey, phase, stage } = state;
   // The heart that just broke is the first empty slot of your row.
-  const breaking = outcome?.loser === "you" ? hearts.you : null;
-  const scored = outcome?.reason === "correct" && phase === "resolving";
-  const gained = scored ? outcome.points + (outcome.stageCleared ? RULES.stageBonus : 0) : 0;
+  const breaking = hurtKey ? hearts.you : null;
+  // The points just scored: this outcome's, or on a Matching pairs board the latest right pair still animating.
+  const pair = animating.findLast((a) => a.reason === "correct");
+  const scored =
+    phase === "resolving" && outcome?.reason === "correct"
+      ? { key: fxKey, points: outcome.points + (outcome.stageCleared ? RULES.stageBonus : 0) }
+      : phase === "playing"
+        ? pair
+        : undefined;
 
   return (
     <>
@@ -23,7 +29,7 @@ export function Hud({ state }: { state: DuelState }) {
             max={maxHearts}
             color="var(--player)"
             breakingIndex={breaking}
-            fxKey={fxKey}
+            fxKey={hurtKey}
             label={fill(strings.heartsAria, { who: strings.you, n: hearts.you, max: maxHearts })}
           />
         </div>
@@ -35,8 +41,8 @@ export function Hud({ state }: { state: DuelState }) {
           )}
           <span className={styles.scoreRow}>
             {scored && (
-              <span key={`pts-${fxKey}`} className={styles.pointsTag}>
-                {fill(strings.pointsLabel, { points: gained })}
+              <span key={`pts-${scored.key}`} className={styles.pointsTag}>
+                {fill(strings.pointsLabel, { points: scored.points })}
               </span>
             )}
             <span className={styles.score} aria-label={`${strings.score} ${state.score}`}>

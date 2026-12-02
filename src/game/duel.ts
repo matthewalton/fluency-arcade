@@ -7,6 +7,7 @@
  * (ADR 0002, 0012).
  */
 import { RULES, fuseForStage } from "../config/game.ts";
+import { afterPairing, tileState, type AnimatingPair } from "./matchBoard.ts";
 import type { Miss, Outcome, Phase, PlayedRound, Reason, Round, Side } from "./types.ts";
 
 export interface DuelState {
@@ -32,7 +33,12 @@ export interface DuelState {
   maxHearts: number;
   fuseMs: number;
   round: Round;
+  /** The latest outcome. On a Matching pairs board that goes on, it stays while playing until its pair stops animating. */
   outcome: Outcome | null;
+  /** Matching pairs: the pairs still animating, oldest first. Their tiles can't be picked. */
+  animating: AnimatingPair[];
+  /** `fxKey` of the heart of yours whose break is still showing; 0 for none. A later right pair doesn't cut it short. */
+  hurtKey: number;
   /** Increments on every outcome; components key effects on it. */
   fxKey: number;
   /** Beats left in the countdown; 0 shows GO. */
@@ -59,10 +65,12 @@ export type DuelAction =
   /**
    * `loser` is null when no heart breaks (versus: nobody answered right).
    * `round` is versus's decided round, now carrying the answers it was dealt without,
-   * or Matching pairs' round for the pair the player chose.
+   * or Matching pairs' round for the pair the player chose. A pairing leaves a board that goes on playing.
    */
   | { type: "resolve"; loser: Side | null; reason: Reason; given?: string; at: number; round?: Round }
   /** `forfeit`: versus, the other player left mid-match, so the duel ends wherever it is. */
+  /** Matching pairs: this animating pair is over. */
+  | { type: "pairDone"; key: number }
   | { type: "gameOver"; forfeit?: boolean }
   | { type: "next"; round: Round; at: number; fuseMs?: number };
 
@@ -114,6 +122,8 @@ export function initialDuel(sample: Round, { practice = false, versus = false, d
     fuseMs: fuseForStage(1),
     round: sample,
     outcome: null,
+    animating: [],
+    hurtKey: 0,
     fxKey: 0,
     count: RULES.countdownFrom,
     rounds: [],
@@ -161,7 +171,16 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
     case "resolve": {
       if (state.phase !== "playing") return state;
       const { versus } = state;
-      const round = action.round ?? state.round;
+      const { board } = state.round;
+      // The board as it stands, whatever the round the pick was made from carried.
+      const round = board ? { ...(action.round ?? state.round), board } : (action.round ?? state.round);
+      const pairing = board && action.reason !== "timeout" ? action.reason : null;
+      // A tile still animating, or gone, is never counted twice.
+      if (pairing) {
+        const free = (itemId: string, side: "word" | "meaning") => tileState(board!, state.animating, false, itemId, side) === "free";
+        const meaning = board!.pairs.find((p) => p.meaning.text === action.given);
+        if (!free(round.itemId, "word") || (meaning && !free(meaning.itemId, "meaning"))) return state;
+      }
       const hearts = { ...state.hearts };
       if (action.loser) hearts[action.loser] = Math.max(0, hearts[action.loser] - 1);
 
@@ -197,8 +216,16 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         stage: state.stage,
       };
 
+      const fxKey = state.fxKey + 1;
+      const animating: AnimatingPair[] = pairing
+        ? [...state.animating, { key: fxKey, itemId: round.itemId, reason: pairing, given: action.given, points, doneAt: action.at + RULES.hitPauseMs }]
+        : state.animating;
+      // A board that goes on never stops taking picks: the pair is scored and logged now, and animates on its own.
+      const boardGoesOn = pairing != null && !stageCleared && !gameOver;
+      const hurtKey = action.loser === "you" ? fxKey : boardGoesOn ? state.hurtKey : 0;
+
       // Even the last miss is held on screen first, so the player sees the answer.
-      return {
+      const resolved: DuelState = {
         ...state,
         phase: "resolving",
         round,
@@ -218,8 +245,20 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
           gameOver,
           given: action.given,
         },
-        fxKey: state.fxKey + 1,
+        animating,
+        hurtKey,
+        fxKey,
       };
+      if (!boardGoesOn) return resolved;
+      return { ...resolved, phase: "playing", round: afterPairing(round, board!, pairing), roundShownAt: action.at };
+    }
+
+    case "pairDone": {
+      const latest = action.key === state.fxKey;
+      // The pair that ended its board, or the duel, is held with the outcome.
+      if (latest && state.phase !== "playing") return state;
+      if (!state.animating.some((a) => a.key === action.key)) return state;
+      return { ...state, animating: state.animating.filter((a) => a.key !== action.key), outcome: latest ? null : state.outcome };
     }
 
     case "gameOver":
@@ -237,6 +276,8 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
           phase: "playing",
           round: action.round,
           outcome: null,
+          animating: [],
+          hurtKey: 0,
           roundShownAt: action.at,
           fuseMs: action.fuseMs ?? state.fuseMs,
         };
@@ -247,6 +288,8 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         phase: "playing",
         round: action.round,
         outcome: null,
+        animating: [],
+        hurtKey: 0,
         roundShownAt: action.at,
         stage,
         fuseMs: fuseForStage(stage),

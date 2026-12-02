@@ -13,7 +13,3 @@ export interface BoardClock {
 export function clockFor(clock: BoardClock | null, boardId: string, now: number, totalMs: number): BoardClock {
   return clock?.boardId === boardId ? clock : { boardId, deadline: now + totalMs };
 }
-
-/** Whether the next round is on the board the last one was, so its fuse carries on instead of refilling. */
-export const sameBoard = (current: { board?: { id: string } }, next: { board?: { id: string } }): boolean =>
-  current.board != null && current.board.id === next.board?.id;
