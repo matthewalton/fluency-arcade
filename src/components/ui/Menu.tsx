@@ -87,21 +87,3 @@ export function MenuGroup(props: ComponentProps<typeof Radix.Group>) {
 export function MenuLabel(props: ComponentProps<typeof Radix.Label>) {
   return <Radix.Label {...props} />;
 }
-
-/** A set of items of which one is the current choice (the language picker). */
-export function MenuRadioGroup(props: ComponentProps<typeof Radix.RadioGroup>) {
-  return <Radix.RadioGroup {...props} />;
-}
-
-export function MenuRadioItem({ className, onSelect, ...props }: ComponentProps<typeof Radix.RadioItem>) {
-  return (
-    <Radix.RadioItem className={`${u.menuItem} ${className ?? ""}`} onSelect={clickOnSelect(onSelect)} {...props} />
-  );
-}
-
-/** An item that switches a setting on or off (REMEMBER ON THIS DEVICE); data-state is checked or unchecked. */
-export function MenuCheckboxItem({ className, onSelect, ...props }: ComponentProps<typeof Radix.CheckboxItem>) {
-  return (
-    <Radix.CheckboxItem className={`${u.menuItem} ${className ?? ""}`} onSelect={clickOnSelect(onSelect)} {...props} />
-  );
-}

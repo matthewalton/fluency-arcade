@@ -20,6 +20,10 @@ This reverses the rejected option below: with three packs, and Versus and Study 
 
 The language step no longer has the REMEMBER MY LANGUAGE tickbox: CONTINUE always remembers the language, so a reload goes straight to the hub. REMEMBER ON THIS DEVICE in the language picker's menu stays the one switch; turning it off brings the step back on the next visit. The hub no longer has quick PLAY, so the remembered difficulty and direction are read by the Single player area and a new versus room.
 
+## Update: the logo opens the language step, no REMEMBER switch (#184)
+
+The language chip is gone from the top bar. The language step is the one place to choose a language: the hub's logo links to it (`/language`, design round 29 option C) and it shows `< BACK` to the hub there. Choosing a language always remembers it, so REMEMBER ON THIS DEVICE is dropped and `/` goes to the hub whenever a pack is stored; the old `word-duel:remember-pack` value in a browser is ignored.
+
 ## Considered options
 
 - **Store the choice on the account.** Deferred: it would need a schema change and only helps players on several devices; the browser setting covers everyone, guests included.

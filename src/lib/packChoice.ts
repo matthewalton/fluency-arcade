@@ -1,11 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
-import { DEFAULT_PACK_ID, PACK_PENDING_ATTR, PACK_STORAGE_KEY, SETTING_KEYS } from "@/config/game";
+import { DEFAULT_PACK_ID, PACK_PENDING_ATTR, PACK_STORAGE_KEY } from "@/config/game";
 import { getPackShell, listPacks, loadPack } from "@/packs";
 import type { PackShell } from "@/packs/types";
 import { entryFor, type Entry } from "./entry";
-import { storedSetting } from "./storedSetting";
 
 /**
  * The language pack the player picked, remembered in this browser only, not
@@ -63,20 +62,14 @@ export function choosePack(id: string) {
   for (const l of listeners) l();
 }
 
-/** Remember the language (REMEMBER ON THIS DEVICE): on unless the player turned it off in the language picker. */
-const rememberSetting = storedSetting(SETTING_KEYS.rememberPack, ["on", "off"] as const, "on");
-
-export const useRememberPack = () => rememberSetting.use() === "on";
-export const setRememberPack = (on: boolean) => rememberSetting.set(on ? "on" : "off");
-
 /**
- * Which screen `/` shows, decided once per page load: turning REMEMBER off
- * while on the hub only brings the language step back on the next visit.
+ * Which screen `/` shows, decided once per page load: a language chosen while
+ * on the hub never brings the language step back mid-visit.
  */
 let entry: Entry | null = null;
 
 function currentEntry(): Entry {
-  entry ??= entryFor(rememberSetting.read() === "on", isPackId(readStored()));
+  entry ??= entryFor(isPackId(readStored()));
   return entry;
 }
 

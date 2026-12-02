@@ -15,4 +15,4 @@ Sound is **on by default**. Browsers stay silent until the page's first tap, cli
 - **A separate switch for UI sounds.** Rejected: one sound button is simpler, and a second stored value is what the volume slider was rejected for.
 - **A volume slider.** Rejected: it needs a popover or a settings screen and a second stored value; the device volume does the job and the master level is low.
 - **Off by default.** Rejected: most players would never find the feature, and the browser's gesture rule, the iPhone silent switch and the button on every screen already keep it from surprising anyone.
-- **Keeping the setting on the account.** Deferred, as for the language picker: a schema change that only helps players on several devices.
+- **Keeping the setting on the account.** Deferred, as for the chosen language: a schema change that only helps players on several devices.

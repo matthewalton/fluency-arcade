@@ -4,16 +4,15 @@ export const GAME_NAME = "Word Duel";
 /** Language pack on a first visit, and whenever the remembered choice is missing or unknown (ADR 0011). */
 export const DEFAULT_PACK_ID = "ko-en";
 
-/** Browser storage key for the language picker's choice. */
+/** Browser storage key for the chosen language. */
 export const PACK_STORAGE_KEY = "word-duel:pack";
 
 /**
- * Browser storage keys for the other settings (ADR 0011): whether `/` skips
- * the language step, the difficulty and direction the Single player area
- * and a new versus room use, and whether sound effects play.
+ * Browser storage keys for the other settings (ADR 0011): the difficulty and
+ * direction the Single player area and a new versus room use, and whether
+ * sound effects play.
  */
 export const SETTING_KEYS = {
-  rememberPack: "word-duel:remember-pack",
   difficulty: "word-duel:difficulty",
   direction: "word-duel:direction",
   /** Sound effects on or off (ADR 0016). */
@@ -29,7 +28,7 @@ export const PACK_PENDING_ATTR = "data-pack-pending";
 
 /**
  * Set on <html> before the first paint when `/` will open on the hub (a
- * remembered language, see `entryFor`). The static page renders the language
+ * stored language, see `entryFor`). The static page renders the language
  * step, for a first visit and for crawlers; this hides it until the hub
  * replaces it, so a remembered visitor never sees it flash.
  */

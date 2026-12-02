@@ -98,13 +98,9 @@ _Avoid_: Room ID, PIN, invite code
 A self-contained set of data for one target language learned from one base language: words, gap sentences, fonts, feedback phrases and matching settings.
 _Avoid_: Language, course, deck
 
-**Language picker**:
-The language chip in the top bar: it names the current language pack's target language in its own words and opens a menu of every pack, with REMEMBER ON THIS DEVICE. The choice is remembered in this browser, not on the account; it shows only when there are two or more packs.
-_Avoid_: Language switcher, language menu, settings
-
 **Language step**:
-The first screen at `/`: WHAT ARE YOU LEARNING?, one tile per language pack and CONTINUE, which remembers the language on this device and opens the hub. Skipped when a language is remembered on this device; turning off REMEMBER ON THIS DEVICE in the language picker brings it back on the next visit.
-_Avoid_: Onboarding, language screen
+The screen for choosing a language: WHAT ARE YOU LEARNING?, one tile per language pack and CONTINUE, which remembers the language on this device and opens the hub. It is the first screen at `/` until a language is chosen, and the only place to choose another one: the hub's logo links to it (`/language`, with `< BACK` to the hub). There is no language chip in the top bar.
+_Avoid_: Onboarding, language picker, language chip, language switcher
 
 **Target language**:
 The language being learned.
@@ -204,7 +200,7 @@ The area screen at `/study`: the Wordbook, with the latest missed items, and PRA
 _Avoid_: Study page, review area
 
 **Top bar**:
-The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button, the language picker and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
+The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
 
 **Active card**:
 The minigame card in the Single player area that Enter or PLAY will start: its preview, name, description and PLAY, nothing else. On a desktop it is the one chosen in the side column and fills the rest of the screen; on a phone or tablet it is the middle card of a carousel, with the other minigames peeking dark at its sides, their names written down the edge. ← →, the number keys, a swipe or a tap on a peeking card choose another.
@@ -234,7 +230,7 @@ The minigame in which the player is shown a word (or its meaning) and picks the 
 The minigame in which the player is shown a sentence in their own language and taps the shuffled words of its translation (**tiles**) into order in the answer row, then presses CHECK (Enter too). It reuses each pack's gap sentences of 3 to 8 words: the gap filled with its answer, split on spaces, punctuation staying on its word. Any order that spells the sentence is right, so identical words are interchangeable; a wrong order is a miss that shows the correct sentence. Tapping a placed tile returns it; by keyboard, Enter or Space places a tile and Backspace takes the last back. No direction switch (the base language is always the prompt); difficulty picks the tiers of the item each sentence tests. Rounds count in word history as gap prompts, under the item the sentence tests, so a missed sentence also feeds Gap Guard's practice. Solo and practice only.
 
 **Matching pairs**:
-The minigame in which the player pairs words with their meanings on a **board** of 12 mixed, all white tiles: 6 pack words and their 6 meanings, tapped in either order. The whole board has one **fuse**, running edge to edge along its top from when the board is dealt; it does not refill when a pair locks in. A right pair leaves the board and scores; a wrong pair breaks one of the player's **hearts** and the miss is kept for the word tile of the pair made. A cleared board is one **stage** (STAGE band, next board); when the fuse runs out the board ends as TIME UP, a heart breaks, the miss is kept for the board's first pair still on it, and the next board is dealt. There are no rival hearts and no stage bar. The **direction switch** picks which language the words are in. Solo and practice only (versus follows in #69).
+The minigame in which the player pairs words with their meanings on a **board** of 12 mixed, all white tiles: 6 pack words and their 6 meanings, tapped in either order. No two words on a board are the same answer (answer matching accepts a meaning or target form of one for the other), so every tile has exactly one partner; a word left off for that leads the next board. The whole board has one **fuse**, running edge to edge along its top from when the board is dealt; it does not refill when a pair locks in. A right pair leaves the board and scores; a wrong pair breaks one of the player's **hearts** and the miss is kept for the word tile of the pair made. A cleared board is one **stage** (STAGE band, next board); when the fuse runs out the board ends as TIME UP, a heart breaks, the miss is kept for the board's first pair still on it, and the next board is dealt. There are no rival hearts and no stage bar. The **direction switch** picks which language the words are in. Solo and practice only (versus follows in #69).
 
 ## Accounts
 

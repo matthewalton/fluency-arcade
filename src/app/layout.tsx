@@ -6,7 +6,6 @@ import {
   HOME_HUB_ATTR,
   PACK_PENDING_ATTR,
   PACK_STORAGE_KEY,
-  SETTING_KEYS,
 } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { SHARE_CARD } from "@/lib/seo";
@@ -51,10 +50,10 @@ const packIds = listPacks().map((p) => p.id);
 /**
  * Runs before the first paint: hides the page while a non-default pack is
  * stored (see PACK_PENDING_ATTR), and hides `/`'s language step when the hub
- * will replace it (see HOME_HUB_ATTR; the same rule as `entryFor`: a known
- * pack stored and REMEMBER not turned off).
+ * will replace it (see HOME_HUB_ATTR; the same rule as `entryFor`: on `/`,
+ * a known pack stored).
  */
-const prePaintScript = `(function(){try{var d=document.documentElement,s=localStorage,p=s.getItem(${JSON.stringify(PACK_STORAGE_KEY)});if(p&&p!==${JSON.stringify(DEFAULT_PACK_ID)})d.setAttribute(${JSON.stringify(PACK_PENDING_ATTR)},"");if(${JSON.stringify(packIds)}.indexOf(p)>=0&&s.getItem(${JSON.stringify(SETTING_KEYS.rememberPack)})!=="off")d.setAttribute(${JSON.stringify(HOME_HUB_ATTR)},"")}catch(e){}})()`;
+const prePaintScript = `(function(){try{var d=document.documentElement,s=localStorage,p=s.getItem(${JSON.stringify(PACK_STORAGE_KEY)});if(p&&p!==${JSON.stringify(DEFAULT_PACK_ID)})d.setAttribute(${JSON.stringify(PACK_PENDING_ATTR)},"");if(location.pathname==="/"&&${JSON.stringify(packIds)}.indexOf(p)>=0)d.setAttribute(${JSON.stringify(HOME_HUB_ATTR)},"")}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

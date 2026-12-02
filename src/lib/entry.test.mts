@@ -5,21 +5,26 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { entryFor } from "./entry.ts";
+import { entryFor, selectedPack } from "./entry.ts";
 import { pickSetting } from "./storedSetting.ts";
 
 describe("entryFor", () => {
-  it("goes straight to the hub when a remembered language is stored", () => {
-    assert.equal(entryFor(true, true), "hub");
+  it("goes straight to the hub when a language is stored", () => {
+    assert.equal(entryFor(true), "hub");
   });
 
-  it("shows the language step on a first visit, even with REMEMBER on", () => {
-    assert.equal(entryFor(true, false), "language");
+  it("shows the language step on a first visit", () => {
+    assert.equal(entryFor(false), "language");
+  });
+});
+
+describe("selectedPack", () => {
+  it("follows the chosen pack until the player picks a tile", () => {
+    assert.equal(selectedPack(null, "es-en"), "es-en");
   });
 
-  it("shows the language step when REMEMBER is off, even with a stored language", () => {
-    assert.equal(entryFor(false, true), "language");
-    assert.equal(entryFor(false, false), "language");
+  it("keeps the player's own pick", () => {
+    assert.equal(selectedPack("fr-en", "es-en"), "fr-en");
   });
 });
 
