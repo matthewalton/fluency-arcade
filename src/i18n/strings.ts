@@ -489,6 +489,10 @@ export const strings = {
     creditsPacks: "LANGUAGE PACKS",
     creditsLibraries: "LIBRARIES",
     creditsFonts: "FONTS",
+    /** A pack source on the Credits page; {name} links to it. */
+    creditSource: "{author}, {name} ({licence})",
+    /** A library or font on the Credits page; {name} links to it. */
+    creditItem: "{name} ({licence})",
     /** The sign-in dialog's consent line; {terms} and {privacy} are links. */
     consent: "By signing in you agree to the {terms} and {privacy}.",
     consentPrivacy: "Privacy Policy",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Template } from "@/components/LangSpan";
 import { LegalScreen } from "@/components/LegalScreen";
 import n from "@/components/nav.module.css";
 import { FONT_CREDITS } from "@/config/credits";
@@ -30,7 +31,10 @@ export default function CreditsPage() {
           <ul>
             {(pack.credits ?? []).map((c) => (
               <li key={c.url}>
-                {c.author}, <a href={c.url}>{c.name}</a> ({c.licence})
+                <Template
+                  text={s.creditSource}
+                  values={{ author: c.author, name: <a href={c.url}>{c.name}</a>, licence: c.licence }}
+                />
                 <span className={n.creditUsage}>{c.usage}</span>
               </li>
             ))}
@@ -42,7 +46,10 @@ export default function CreditsPage() {
       <ul>
         {libraryCredits(process.cwd()).map((lib) => (
           <li key={lib.name}>
-            {lib.url ? <a href={lib.url}>{lib.name}</a> : lib.name} ({lib.licence})
+            <Template
+              text={s.creditItem}
+              values={{ name: lib.url ? <a href={lib.url}>{lib.name}</a> : lib.name, licence: lib.licence }}
+            />
           </li>
         ))}
       </ul>
@@ -51,7 +58,7 @@ export default function CreditsPage() {
       <ul>
         {FONT_CREDITS.map((font) => (
           <li key={font.family}>
-            <a href={font.url}>{font.family}</a> ({font.licence})
+            <Template text={s.creditItem} values={{ name: <a href={font.url}>{font.family}</a>, licence: font.licence }} />
           </li>
         ))}
       </ul>
