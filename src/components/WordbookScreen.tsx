@@ -203,7 +203,7 @@ function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefine
  * show its stats; the round log behind them is only read when a row opens,
  * and kept for the visit. While the search box or a filter is set, the tab's
  * whole list is loaded once and filtered here, and the matches are paged in
- * the browser; the Anki export and practice never read the filtered list.
+ * the browser; the Anki export and practice use those matches too.
  */
 export function Book({ packId, query, book }: { packId: string | null; query: WordbookQuery; book: Wordbook | null | undefined }) {
   const { pack, userId } = useBook();
@@ -280,6 +280,11 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     filtering && everything?.key === listKey ? filterEntries(everything.entries, filters, factsOf) : null;
   const matchPage = filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
   const everythingFailed = filtering && everythingFailedKey === listKey;
+  // What the export and practice are cut to: null when not filtering, "loading"
+  // until the matches arrive. The filters follow the tab and ORDER asked for,
+  // the rows the ones loaded, so nothing is matched while those differ.
+  const turning = asked.tab !== query.tab || (filtering && asked.order !== query.order);
+  const matches = turning ? "loading" : filtering ? (filtered ?? "loading") : null;
   const retry = () => {
     setAttempt((n) => n + 1);
     router.refresh();
@@ -388,7 +393,9 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   else
     contents = (
       <>
-        {query.tab === "missed" && <PracticeMissed pack={pack} userId={userId} />}
+        {query.tab === "missed" && (
+          <PracticeMissed pack={pack} userId={userId} only={matches === "loading" || !matches ? matches : matches.map((e) => e.itemId)} />
+        )}
         {query.tab === "missed" ? (
           <>
             <div className={w.tools}>
@@ -409,7 +416,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
                   </select>
                 </label>
               )}
-              <AnkiExportButton pack={pack} order={asked.order} onFail={setExportFailed} />
+              <AnkiExportButton pack={pack} order={asked.order} filtered={matches} onFail={setExportFailed} />
             </div>
             {exportFailed && (
               <p className={`${w.intro} ${w.exportError}`} role="alert">
@@ -641,9 +648,11 @@ function Pager({
 }
 
 /**
- * EXPORT TO ANKI: builds the `.apkg` of every missed item, in the MISSED
- * tab's current order, in the browser. The missed list and the deck writer
- * load only on tap; while they load and the deck is built the button reads
+ * EXPORT TO ANKI: builds the `.apkg` of the MISSED tab's items, in its
+ * current order, in the browser: every missed item, or just the matches while
+ * the Wordbook is filtered (`filtered`: null when it isn't, "loading" until
+ * the matches arrive). No matches disables it. The missed list (when not
+ * filtered) and the deck writer load only on tap; while they load and the deck is built the button reads
  * EXPORTING… and ignores taps, holding the idle label's width so the row
  * doesn't jump. It is aria-disabled rather than disabled so keyboard focus
  * stays on it.
@@ -651,21 +660,23 @@ function Pager({
 function AnkiExportButton({
   pack,
   order,
+  filtered,
   onFail,
 }: {
   pack: LanguagePack;
   order: WordbookOrder;
+  filtered: WordbookEntry[] | "loading" | null;
   onFail: (failed: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
 
   const exportDeck = async () => {
-    if (busy) return;
+    if (busy || filtered === "loading") return;
     setBusy(true);
     onFail(false);
     try {
       const [entries, { exportAnkiDeck }] = await Promise.all([
-        loadMissedForExport(pack.meta.id, order),
+        filtered ?? loadMissedForExport(pack.meta.id, order),
         import("@/lib/ankiDownload"),
       ]);
       if (!entries) throw new Error("The missed list didn't load for the Anki export.");
@@ -679,8 +690,16 @@ function AnkiExportButton({
     }
   };
 
+  const none = Array.isArray(filtered) && filtered.length === 0;
   return (
-    <Button className={`${w.plain} ${w.export}`} onClick={exportDeck} aria-disabled={busy} aria-busy={busy}>
+    <Button
+      className={`${w.plain} ${w.export}`}
+      onClick={exportDeck}
+      aria-disabled={busy || filtered === "loading"}
+      disabled={none}
+      aria-label={none ? s.ankiExportNone : undefined}
+      aria-busy={busy}
+    >
       {/* Both labels share one grid cell, so the button keeps the wider one's width. */}
       <span className={busy ? w.exportHidden : undefined}>{s.ankiExport}</span>
       <span className={busy ? undefined : w.exportHidden}>{s.ankiExporting}</span>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 import { isAcceptedAnswer } from "@/lib/matching";
 import { promptKindsOf } from "@/game/minigames";
+import { keepOnly } from "@/lib/wordbookFilter";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
@@ -23,7 +24,8 @@ export interface DailyRun {
  * with server messages while reusing `duelReducer` and the same screen.
  *
  * A practice duel (accounts only) deals only the missed items, any tier, and
- * keeps no best score; its rounds still go into word history.
+ * keeps no best score; its rounds still go into word history. A filtered
+ * Wordbook hands it `practiceOnly`, and it deals only missed items in that list.
  *
  * A daily challenge (accounts only) asks the day's fixed set in order and ends
  * after the last item; it keeps no best score either, and its rounds go into
@@ -32,6 +34,7 @@ export interface DailyRun {
 export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOptions,
   practice = false,
   daily: DailyRun | null = null,
+  practiceOnly: readonly string[] | null = null,
 ) {
   // Opens on the ready screen; START runs the countdown, then the first round.
   const [state, dispatch] = useReducer(duelReducer, undefined, () =>
@@ -137,12 +140,13 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const startDraw = useCallback(() => {
     if (daily) return dailyDraw(pack, daily.day);
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
-    const practiceItems = practice && missed ? minigame.practiceItems(pack, missed) : [];
+    const practiceItems =
+      practice && missed ? minigame.practiceItems(pack, practiceOnly ? keepOnly(missed, practiceOnly) : missed) : [];
     if (practiceItems.length) return minigame.startPracticeDraw(pack, opts, practiceItems);
     const draw = minigame.startDraw(pack, opts);
     if (missed?.length) draw.workIn(missed);
     return draw;
-  }, [minigame, pack, opts, practice, daily]);
+  }, [minigame, pack, opts, practice, daily, practiceOnly]);
 
   const advance = useCallback(() => {
     drawRef.current ??= startDraw();

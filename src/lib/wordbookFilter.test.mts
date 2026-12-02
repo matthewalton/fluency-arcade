@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { filterEntries, isFiltering, NO_FILTERS, type ItemFacts } from "./wordbookFilter.ts";
+import { filterEntries, isFiltering, narrowMissed, NO_FILTERS, type ItemFacts } from "./wordbookFilter.ts";
 
 const NOW = new Date(2026, 11, 10, 15, 30);
 const daysAgo = (n: number, hour = 12) => new Date(2026, 11, 10 - n, hour);
@@ -72,5 +72,21 @@ describe("isFiltering", () => {
     assert.equal(isFiltering({ ...NO_FILTERS, text: "  " }), false);
     assert.equal(isFiltering({ ...NO_FILTERS, tier: 2 }), true);
     assert.equal(isFiltering({ ...NO_FILTERS, when: "30" }), true);
+  });
+});
+
+describe("narrowMissed", () => {
+  const missed = { toTarget: ["a", "b", "c"], gap: ["b", "d"] };
+
+  it("keeps only the filtered items in each kind, and leaves unloaded kinds unloaded", () => {
+    assert.deepEqual(narrowMissed(missed, ["b", "c", "z"]), { toTarget: ["b", "c"], gap: ["b"] });
+  });
+
+  it("gives every list back when nothing is filtered", () => {
+    assert.equal(narrowMissed(missed, null), missed);
+  });
+
+  it("empties every list when the filter matches nothing", () => {
+    assert.deepEqual(narrowMissed(missed, []), { toTarget: [], gap: [] });
   });
 });
