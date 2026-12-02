@@ -59,7 +59,8 @@ export function duelSounds(prev: SoundView | null, next: SoundView): SoundName[]
     sounds.push(next.count > 0 ? "count" : "go");
   }
 
-  if (next.phase === "resolving" && next.outcome && next.fxKey !== prev.fxKey) {
+  // A Matching pairs pair has its outcome while the board plays on.
+  if (next.outcome && next.fxKey !== prev.fxKey) {
     const sound = outcomeSound(next.versus, next.outcome);
     if (sound) sounds.push(sound);
   }

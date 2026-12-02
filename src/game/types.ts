@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
 import type { DuelState } from "./duel";
+import type { AnimatingPair } from "./matchBoard";
 import type { MinigameId } from "./minigames/ids";
 
 /** A piece of text plus the language attributes it must be rendered with. */
@@ -132,6 +133,8 @@ export interface ShowcaseProps {
 export interface ControlsProps {
   pack: LanguagePack;
   round: Round;
+  /** Matching pairs: the pairs still animating. */
+  animating?: readonly AnimatingPair[];
   phase: Phase;
   outcome: Outcome | null;
   /** `itemId` is the item the answer is for, when the player chose it (Matching pairs). */

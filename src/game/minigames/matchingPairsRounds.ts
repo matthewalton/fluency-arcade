@@ -9,6 +9,7 @@ import { strings } from "../../i18n/strings.ts";
 import { drawOrder, shuffle, type Draw } from "../../lib/random.ts";
 import { wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
+import { leadPair, lockPair, pairFields } from "../matchBoard.ts";
 import { langText, type MatchBoard, type MatchPair, type MinigameOptions, type Round, type RoundDraw } from "../types.ts";
 import { sameAnswer } from "./sameAnswer.ts";
 
@@ -22,19 +23,9 @@ function pairOf(pack: LanguagePack, opts: MinigameOptions, word: WordItem): Matc
   return { itemId: word.id, tier: word.tier, word: word_, meaning };
 }
 
-/** The round's fields that belong to one pair of its board. */
-const pairFields = (pair: MatchPair): Pick<Round, "itemId" | "promptId" | "tier" | "prompt" | "accepted" | "reveal"> => ({
-  itemId: pair.itemId,
-  promptId: pair.itemId,
-  tier: pair.tier,
-  prompt: pair.word,
-  accepted: [pair.meaning.text],
-  reveal: pair.meaning,
-});
-
 /** The round asking the board's first pair that has not been locked in. */
 export function boardRound(pack: LanguagePack, opts: MinigameOptions, board: MatchBoard): Round {
-  const lead = board.pairs.find((p) => !board.locked.includes(p.itemId)) ?? board.pairs[0];
+  const lead = leadPair(board);
   const { target, base } = pack.meta;
   const answer = opts.direction === "toTarget" ? target : base;
   return {
@@ -44,12 +35,6 @@ export function boardRound(pack: LanguagePack, opts: MinigameOptions, board: Mat
     answerLang: { code: answer.code, dir: answer.dir },
     board,
   };
-}
-
-/** The same round asking the pair the player chose; a wrong pairing is a miss for the word they started from. */
-export function pickRound(round: Round, itemId: string): Round {
-  const pair = round.board?.pairs.find((p) => p.itemId === itemId);
-  return pair ? { ...round, ...pairFields(pair) } : round;
 }
 
 /**
@@ -97,9 +82,9 @@ export function sampleBoard(pack: LanguagePack, opts: MinigameOptions, words: Wo
 
 /**
  * Deals rounds on boards drawn from `pool`, a shuffled draw order that works
- * a missed word in early (ADR 0010). Right pairs are locked in as rounds
- * settle; a cleared board, or one whose fuse ran out, is replaced by the next.
- * A wrong pair leaves the board as it was.
+ * a missed word in early (ADR 0010). A cleared board, or one whose fuse ran
+ * out, is replaced by the next. While a board goes on the reducer locks its
+ * pairs in, so a settled round brings the board as it stood.
  */
 export function startMatchDraw(pack: LanguagePack, opts: MinigameOptions, pool: readonly WordItem[]): RoundDraw {
   const draw = drawOrder(pool);
@@ -111,8 +96,7 @@ export function startMatchDraw(pack: LanguagePack, opts: MinigameOptions, pool: 
       return boardRound(pack, opts, board);
     },
     settle: (round, reason) => {
-      if (!board) return;
-      if (reason === "correct") board = { ...board, locked: [...board.locked, round.itemId] };
+      if (reason === "correct" && round.board) board = lockPair(round.board, round.itemId);
       // The fuse ran out: the board ends, whatever is left on it.
       if (reason === "timeout") board = null;
     },

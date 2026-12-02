@@ -11,7 +11,8 @@ import { listPacks, loadPack } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import type { MatchBoard, MinigameOptions, Round, RoundDraw } from "../types.ts";
 import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
-import { matchPool, pickRound, sampleBoard, startMatchDraw } from "./matchingPairsRounds.ts";
+import { pickRound } from "../matchBoard.ts";
+import { matchPool, sampleBoard, startMatchDraw } from "./matchingPairsRounds.ts";
 import { sameAnswer } from "./sameAnswer.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));

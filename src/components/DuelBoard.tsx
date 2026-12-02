@@ -30,7 +30,14 @@ export function DuelBoard({
   }
 
   const controls = minigame.Controls && (
-    <minigame.Controls pack={pack} round={state.round} phase={state.phase} outcome={state.outcome} onSubmit={onSubmit} />
+    <minigame.Controls
+      pack={pack}
+      round={state.round}
+      animating={state.animating}
+      phase={state.phase}
+      outcome={state.outcome}
+      onSubmit={onSubmit}
+    />
   );
   // Matching pairs' tiles sit on the board under its fuse, with no strip.
   const onBoard = state.round.board != null;

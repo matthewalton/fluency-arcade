@@ -8,7 +8,7 @@ import { keepOnly } from "@/lib/wordbookFilter";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { getBest, recordBest } from "@/lib/progress";
 import type { LanguagePack } from "@/packs/types";
-import { type BoardClock, clockFor, sameBoard } from "./boardClock";
+import { type BoardClock, clockFor } from "./boardClock";
 import { dailyDraw, dailyWords } from "./daily";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
@@ -153,23 +153,18 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     const last = stateRef.current.rounds.at(-1);
     if (last) drawRef.current.settle?.(last.round, last.reason);
     const round = drawRef.current.next();
-    // The next pair on a board burns on with the board's fuse; only a new round or board refills it.
-    if (!sameBoard(stateRef.current.round, round)) setFuseLit(FUSE_SEGMENTS);
+    setFuseLit(FUSE_SEGMENTS);
     dispatch({ type: "next", round, at: performance.now() });
   }, [startDraw]);
 
-  // A Matching pairs board has one fuse, started when the board is dealt. It keeps
-  // burning through each pair's pause, so its deadline outlives the round.
+  // A Matching pairs board has one fuse, started when the board is dealt. Each pair
+  // made moves on to a new round, so the deadline outlives the round.
   const boardClockRef = useRef<BoardClock | null>(null);
 
-  // Fuse timer while a prompt is live; a board's fuse also burns while a pair's result shows.
+  // Fuse timer while a prompt is live.
   const { board } = state.round;
-  // It stops when the board ends: cleared, or out of time.
-  const boardBurning =
-    board != null && state.phase === "resolving" && state.outcome != null && state.outcome.reason !== "timeout" && !state.outcome.stageCleared;
   useEffect(() => {
-    const burning = state.phase === "playing" || boardBurning;
-    if (!burning) return;
+    if (state.phase !== "playing") return;
     const total = board ? boardFuseMs(state.fuseMs, board.pairs.length) : state.fuseMs;
     let deadline = performance.now() + total;
     if (board) {
@@ -181,19 +176,28 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
       if (left <= 0) {
         window.clearInterval(id);
         setFuseLit(0);
-        if (state.phase === "playing") dispatch({ type: "resolve", loser: "you", reason: "timeout", at: performance.now() });
+        dispatch({ type: "resolve", loser: "you", reason: "timeout", at: performance.now() });
       } else {
         setFuseLit(Math.ceil(left * FUSE_SEGMENTS));
       }
     }, 50);
     return () => window.clearInterval(id);
-  }, [state.phase, state.round, state.fuseMs, board, boardBurning]);
+  }, [state.phase, state.round, state.fuseMs, board]);
+
+  // Matching pairs: each pair's animation ends on its own time, however many are running.
+  const { animating } = state;
+  useEffect(() => {
+    const timers = animating.map((a) =>
+      window.setTimeout(() => dispatch({ type: "pairDone", key: a.key }), Math.max(0, a.doneAt - performance.now())),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [animating]);
 
   // After an outcome: hold it on screen, then the next prompt or game over.
   const { phase, outcome, fxKey } = state;
   useEffect(() => {
     if (phase !== "resolving" || !outcome) return;
-    // A wrong Matching pairs pair has no answer to reveal: its tiles just shake, and the fuse burns on.
+    // A wrong Matching pairs pair has no answer to reveal: its tiles just shake.
     const reveal = outcome.reason === "timeout" || (outcome.reason === "wrong" && !state.round.board);
     const delay = reveal ? RULES.revealMs : outcome.stageCleared ? RULES.stageClearMs : RULES.hitPauseMs;
     const t = window.setTimeout(() => {

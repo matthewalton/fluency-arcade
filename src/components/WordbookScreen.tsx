@@ -39,7 +39,6 @@ import { neighbourPages, wordbookHref } from "@/lib/wordbookUrl";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
-  loadMissedForExport,
   loadWordbookList,
   loadWordbookItem,
   type Wordbook,
@@ -216,7 +215,8 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   const [asked, setAsked] = useOptimistic(query);
   const [openId, setOpenId] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
-  const [exportFailed, setExportFailed] = useState(false);
+  // The tab whose export failed, so a late failure never shows on the other one.
+  const [exportFailedTab, setExportFailedTab] = useState<WordbookTab | null>(null);
   const [filters, setFilters] = useState(() => readMemory(pack.meta.id, query.tab, tiers).filters);
   const [filterPage, setFilterPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -231,7 +231,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     setFilters(readMemory(pack.meta.id, asked.tab, tiers).filters);
     setFilterPage(1);
     setOpenId(null);
-    setExportFailed(false);
+    setExportFailedTab(null);
   }
   const filtering = isFiltering(filters);
   const hrefOf = (q: WordbookQuery) => wordbookHref(pack.meta.id, q);
@@ -396,36 +396,39 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
         {query.tab === "missed" && (
           <PracticeMissed pack={pack} userId={userId} only={matches === "loading" || !matches ? matches : matches.map((e) => e.itemId)} />
         )}
-        {query.tab === "missed" ? (
-          <>
-            <div className={w.tools}>
-              {book.missedCount > 1 && (
-                <label className={w.order}>
-                  <span className={w.orderLabel}>{s.order}</span>
-                  <select
-                    className={w.orderSelect}
-                    value={asked.order}
-                    onPointerEnter={prefetchOrders}
-                    onFocus={prefetchOrders}
-                    onChange={(e) => reorder(pickOrder(e.target.value))}>
-                    {ORDERS.map((o) => (
-                      <option key={o} value={o}>
-                        {ORDER_NAMES[o]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <AnkiExportButton pack={pack} order={asked.order} filtered={matches} onFail={setExportFailed} />
-            </div>
-            {exportFailed && (
-              <p className={`${w.intro} ${w.exportError}`} role="alert">
-                {s.ankiExportError}
-              </p>
-            )}
-          </>
-        ) : (
-          <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>
+        {query.tab === "best" && <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>}
+        <div className={w.tools}>
+          {query.tab === "missed" && book.missedCount > 1 && (
+            <label className={w.order}>
+              <span className={w.orderLabel}>{s.order}</span>
+              <select
+                className={w.orderSelect}
+                value={asked.order}
+                onPointerEnter={prefetchOrders}
+                onFocus={prefetchOrders}
+                onChange={(e) => reorder(pickOrder(e.target.value))}>
+                {ORDERS.map((o) => (
+                  <option key={o} value={o}>
+                    {ORDER_NAMES[o]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {/* Keyed by tab, so one tab's export in progress doesn't busy the other's button. */}
+          <AnkiExportButton
+            key={query.tab}
+            pack={pack}
+            tab={query.tab}
+            order={asked.order}
+            filtered={matches}
+            onFail={(failed) => setExportFailedTab(failed ? query.tab : null)}
+          />
+        </div>
+        {exportFailedTab === query.tab && (
+          <p className={`${w.intro} ${w.exportError}`} role="alert">
+            {s.ankiExportError}
+          </p>
         )}
         <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
         {filtered?.length === 0 ? (
@@ -648,22 +651,24 @@ function Pager({
 }
 
 /**
- * EXPORT TO ANKI: builds the `.apkg` of the MISSED tab's items, in its
- * current order, in the browser: every missed item, or just the matches while
- * the Wordbook is filtered (`filtered`: null when it isn't, "loading" until
- * the matches arrive). No matches disables it. The missed list (when not
- * filtered) and the deck writer load only on tap; while they load and the deck is built the button reads
- * EXPORTING… and ignores taps, holding the idle label's width so the row
- * doesn't jump. It is aria-disabled rather than disabled so keyboard focus
- * stays on it.
+ * EXPORT TO ANKI: builds the `.apkg` of a tab's items, in its current order,
+ * in the browser: the whole list, or just the matches while the Wordbook is
+ * filtered (`filtered`: null when it isn't, "loading" until the matches
+ * arrive). No matches disables it. The whole list (when not filtered) and the
+ * deck writer load only on tap; while they load and the deck is built the
+ * button reads EXPORTING… and ignores taps, holding the idle label's width so
+ * the row doesn't jump. It is aria-disabled rather than disabled so keyboard
+ * focus stays on it.
  */
 function AnkiExportButton({
   pack,
+  tab,
   order,
   filtered,
   onFail,
 }: {
   pack: LanguagePack;
+  tab: WordbookTab;
   order: WordbookOrder;
   filtered: WordbookEntry[] | "loading" | null;
   onFail: (failed: boolean) => void;
@@ -676,11 +681,11 @@ function AnkiExportButton({
     onFail(false);
     try {
       const [entries, { exportAnkiDeck }] = await Promise.all([
-        filtered ?? loadMissedForExport(pack.meta.id, order),
+        filtered ?? loadWordbookList(pack.meta.id, tab, order),
         import("@/lib/ankiDownload"),
       ]);
-      if (!entries) throw new Error("The missed list didn't load for the Anki export.");
-      await exportAnkiDeck(pack, entries, new Date());
+      if (!entries) throw new Error("The Wordbook list didn't load for the Anki export.");
+      await exportAnkiDeck(pack, entries, tab, new Date());
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
       console.warn(error);

@@ -1,6 +1,7 @@
 import type { SqlJsStatic } from "sql.js";
 import type { LanguagePack } from "../packs/types.ts";
 import { ankiFileName, type ExportEntry } from "./ankiExport.ts";
+import type { WordbookTab } from "./wordbookFilter.ts";
 
 /**
  * SQLite's wasm for sql.js, a committed copy of the installed package's
@@ -36,12 +37,17 @@ async function fetchWasm(): Promise<ArrayBuffer> {
  * writer and sql.js are loaded only here, on the first export of a visit, so
  * no page's first load carries them. Throws if loading or building fails.
  */
-export async function exportAnkiDeck(pack: LanguagePack, entries: readonly ExportEntry[], now: Date) {
+export async function exportAnkiDeck(
+  pack: LanguagePack,
+  entries: readonly ExportEntry[],
+  tab: WordbookTab,
+  now: Date,
+) {
   const [{ buildApkg }, SQL] = await Promise.all([import("./ankiPackage.ts"), loadSql()]);
-  const bytes = await buildApkg(pack, entries, now, SQL);
+  const bytes = await buildApkg(pack, entries, tab, now, SQL);
   // Copied into a plain ArrayBuffer, which is what a Blob takes.
   const blob = new Blob([new Uint8Array(bytes)], { type: "application/octet-stream" });
-  download({ fileName: ankiFileName(pack, now), blob });
+  download({ fileName: ankiFileName(pack, tab, now), blob });
 }
 
 /** Saves a file through the browser's own download. */
