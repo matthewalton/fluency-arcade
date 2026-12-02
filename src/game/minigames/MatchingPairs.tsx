@@ -9,63 +9,52 @@ import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
 import { askableWords } from "@/packs";
 import { MATCH } from "@/config/game";
-import type { ControlsProps, MatchBoard, MatchPair, Minigame, Round, RoundDraw, ShowcaseProps } from "../types";
-import { boardRound, matchPool, pickRound, sampleBoard, startMatchDraw } from "./matchingPairsRounds";
+import { pickRound, tileState, type TileSide, type TileState } from "../matchBoard";
+import type { ControlsProps, MatchBoard, Minigame, RoundDraw, ShowcaseProps } from "../types";
+import { boardRound, matchPool, sampleBoard, startMatchDraw } from "./matchingPairsRounds";
 import { practiceWords } from "./wordStrikeRounds";
 
-type Side = MatchBoard["tiles"][number]["side"];
-type Mark = "right" | "wrong" | "dead";
-
-const MARK_CLASS: Record<Mark, string> = {
+const MARK_CLASS: Partial<Record<TileState, string>> = {
   right: styles.matchRight,
   wrong: styles.matchWrong,
   dead: styles.matchDead,
 };
 
-const tileId = (itemId: string, side: Side) => `${itemId}:${side}`;
+const tileId = (itemId: string, side: TileSide) => `${itemId}:${side}`;
 
-/**
- * How the round's outcome colours a tile: the pair made, right or wrong, or every tile left when the
- * board's fuse ran out. A pairing is logged for the word tile's item, whichever tile was tapped first;
- * a fuse that runs out is logged for the board's lead pair.
- */
-function markOf(round: Round, pair: MatchPair, side: Side, given: string | undefined, outcomeReason: string | undefined): Mark | undefined {
-  if (!outcomeReason) return undefined;
-  if (outcomeReason === "timeout") return "dead";
-  const asked = round.itemId === pair.itemId;
-  if (outcomeReason === "correct") return asked ? "right" : undefined;
-  // Wrong: the word started from and the meaning picked shake red.
-  if (asked) return side === "word" ? "wrong" : undefined;
-  return side === "meaning" && pair.meaning.text === given ? "wrong" : undefined;
-}
-
-function MatchingPairsControls({ round, phase, outcome, onSubmit }: ControlsProps) {
+function MatchingPairsControls({ round, animating = [], phase, outcome, onSubmit }: ControlsProps) {
   const tileRefs = useRef(new Map<string, HTMLButtonElement>());
-  // The tile picked first, kept only while its round is on: a new round is a new object.
-  const [picked, setPicked] = useState<{ round: Round; id: string; itemId: string; side: Side } | null>(null);
-  const selected = picked?.round === round ? picked : null;
+  const board = round.board;
+  // The tile picked first, kept while its board is on: a new board has new tiles.
+  const [picked, setPicked] = useState<{ tiles: MatchBoard["tiles"]; id: string; itemId: string; side: TileSide } | null>(null);
+  const selected = picked && picked.tiles === board?.tiles ? picked : null;
   const live = phase === "playing";
   // The ready screen and countdown show no tiles, so they don't give the board away.
   const waiting = phase === "idle" || phase === "countdown";
-  const board = round.board;
 
   // Tiles stay focusable (aria-disabled) between rounds, so focus isn't dropped to the page; picks are guarded instead.
-  // A new round while playing: if focus has left the grid, it goes back to the first tile on the board.
+  // A new board while playing: if focus has left the grid, it goes back to the first tile on the board.
   const gridRef = useRef<HTMLDivElement>(null);
+  const focusFirst = () => gridRef.current?.querySelector<HTMLButtonElement>("button:not([aria-disabled])")?.focus({ preventScroll: true });
+  const tiles = board?.tiles;
   useEffect(() => {
-    const grid = gridRef.current;
-    if (phase !== "playing" || !grid || grid.contains(document.activeElement)) return;
-    grid.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
-  }, [phase, round]);
+    if (phase === "playing" && !gridRef.current?.contains(document.activeElement)) focusFirst();
+  }, [phase, tiles]);
+  // A right pair leaving can take the focused tile with it; focus elsewhere is left alone.
+  useEffect(() => {
+    if (phase === "playing" && document.activeElement === document.body) focusFirst();
+  }, [phase, animating]);
 
   if (!board || waiting) return null;
   const pairOf = (itemId: string) => board.pairs.find((p) => p.itemId === itemId);
 
-  const pick = (itemId: string, side: Side) => {
-    if (!live) return;
+  const stateOf = (itemId: string, side: TileSide) => tileState(board, animating, outcome?.reason === "timeout", itemId, side);
+
+  const pick = (itemId: string, side: TileSide) => {
+    if (!live || stateOf(itemId, side) !== "free") return;
     const id = tileId(itemId, side);
     if (!selected || selected.side === side) {
-      setPicked(selected?.id === id ? null : { round, id, itemId, side });
+      setPicked(selected?.id === id ? null : { tiles: board.tiles, id, itemId, side });
       return;
     }
     const [wordItem, meaningItem] = side === "word" ? [itemId, selected.itemId] : [selected.itemId, itemId];
@@ -78,8 +67,7 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit }: ControlsProp
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
     if (!keys.includes(e.key)) return;
-    const tiles = board.tiles.filter((x) => !board.locked.includes(x.itemId));
-    const buttons = tiles.flatMap((x) => tileRefs.current.get(tileId(x.itemId, x.side)) ?? []);
+    const buttons = board.tiles.flatMap((x) => tileRefs.current.get(tileId(x.itemId, x.side)) ?? []);
     const here = buttons.find((b) => b === document.activeElement);
     if (!here) return;
     e.preventDefault();
@@ -97,13 +85,14 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit }: ControlsProp
     <div ref={gridRef} className={styles.matchGrid} role="group" aria-label={strings.matchBoardLabel} onKeyDown={onKeyDown}>
       {board.tiles.map(({ itemId, side }) => {
         const id = tileId(itemId, side);
-        if (board.locked.includes(itemId)) {
+        const state = stateOf(itemId, side);
+        if (state === "gone") {
           return <span key={id} className={styles.matchGap} aria-hidden="true" />;
         }
         const pair = pairOf(itemId);
         if (!pair) return null;
         const text = side === "word" ? pair.word : pair.meaning;
-        const mark = markOf(round, pair, side, outcome?.given, outcome?.reason);
+        const pickable = live && state === "free";
         return (
           <Button
             key={id}
@@ -112,12 +101,12 @@ function MatchingPairsControls({ round, phase, outcome, onSubmit }: ControlsProp
               if (el) tileRefs.current.set(id, el);
               else tileRefs.current.delete(id);
             }}
-            className={`${styles.matchTile} ${selected?.id === id ? styles.matchSelected : ""} ${mark ? MARK_CLASS[mark] : ""}`}
+            className={`${styles.matchTile} ${selected?.id === id ? styles.matchSelected : ""} ${MARK_CLASS[state] ?? ""}`}
             lang={text.lang}
             dir={text.dir}
             style={wordBreakStyle(text)}
-            aria-pressed={live ? selected?.id === id : undefined}
-            aria-disabled={!live || undefined}
+            aria-pressed={pickable ? selected?.id === id : undefined}
+            aria-disabled={!pickable || undefined}
             onClick={() => pick(itemId, side)}
           >
             {waiting ? " " : text.text}
