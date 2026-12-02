@@ -193,7 +193,7 @@
   min-height: 36px;
   font-size: calc(14px * var(--s));
   letter-spacing: 1px;
-  color: #a31f3a;
+  color: var(--danger);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -222,10 +222,10 @@
 .deleteConfirm {
   font-weight: 700;
   --btn-ink: #fff;
-  --btn-edge: #a31f3a;
-  --btn-hover-bg: #8a1830;
-  --btn-hover-edge: #8a1830;
-  background: #a31f3a;
+  --btn-edge: var(--danger);
+  --btn-hover-bg: var(--danger-hover);
+  --btn-hover-edge: var(--danger-hover);
+  background: var(--danger);
 }
 
 .deleteConfirm:disabled {

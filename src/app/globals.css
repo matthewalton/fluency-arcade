@@ -13,6 +13,9 @@
   --rival-ink: #e0284a;
   /* A wrong answer shown back on the light board. */
   --wrong-ink: #b8203f;
+  /* A destructive action, such as deleting the account, and its hover. */
+  --danger: #a31f3a;
+  --danger-hover: #8a1830;
   --muted: #6b5f7d;
   --track: #efe6f2;
   --strip: #efe6f2;
