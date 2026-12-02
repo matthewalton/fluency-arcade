@@ -11,7 +11,8 @@ import type { LanguagePack } from "@/packs/types";
 import { DailyCard } from "./DailyCard";
 import { MenuScreen } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
-import { Brand, HEART_PATH } from "./Brand";
+import { Brand } from "./Brand";
+import { HEART_PATH } from "./pixelHeart";
 import n from "./nav.module.css";
 import { TopBar } from "./TopBar";
 

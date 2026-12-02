@@ -14,7 +14,7 @@ import ar from "./area.module.css";
 import { AreaScreen } from "./AreaScreen";
 import type { ContentAreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
-import { HEART_PATH } from "./Brand";
+import { HEART_PATH } from "./pixelHeart";
 import { DirectionLabel } from "./DirectionLabel";
 import { LangSpan } from "./LangSpan";
 import { minigameName, practiceWays, wayName, type PracticeWay } from "./PracticeMissed";
