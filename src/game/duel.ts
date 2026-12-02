@@ -71,6 +71,15 @@ export function missesOf(rounds: PlayedRound[]): Miss[] {
   return rounds.filter((r): r is Miss => r.reason !== "correct");
 }
 
+/**
+ * The outcome a solo duel's controls show: only while it is held on screen. At
+ * game over the review list tells what was missed, so the controls drop the
+ * last round's marks.
+ */
+export function controlsOutcome(state: DuelState): Outcome | null {
+  return state.phase === "resolving" ? state.outcome : null;
+}
+
 /** Whether a daily challenge has asked all of its items, win or lose: it counts as done. */
 export function isDailyDone(state: DuelState): boolean {
   return state.dailyTotal != null && state.rounds.length >= state.dailyTotal;

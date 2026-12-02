@@ -33,7 +33,10 @@ function WordStrikeControls({ round, phase, onSubmit, onStart, locked = false }:
   const freshKey = phase === "countdown" ? "countdown" : phase === "playing" ? `prompt-${round.promptId}` : null;
 
   useEffect(() => {
-    if (phase === "gameOver") buttonRef.current?.focus();
+    if (phase !== "gameOver") return;
+    // The last answer typed doesn't stay in the field under the review list.
+    if (inputRef.current) inputRef.current.value = "";
+    buttonRef.current?.focus();
   }, [phase]);
 
   const submitNow = () => {

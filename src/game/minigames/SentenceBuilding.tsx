@@ -39,14 +39,15 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const focusAfter = useRef<number | null>(null);
   const tiles = round.options ?? NO_TILES;
-  // Tile indices in the order the player placed them; a new round starts empty.
-  const [built, setBuilt] = useState<{ round: Round; placed: number[] }>({ round, placed: [] });
-  if (built.round !== round) setBuilt({ round, placed: [] });
-  const { placed } = built;
   const live = phase === "playing";
-  const complete = placed.length === tiles.length;
   // Before the first round the tiles stay blank so they don't give the sample away.
   const waiting = phase === "idle" || phase === "countdown";
+  // Tile indices in the order the player placed them. A new round starts empty, and so does
+  // the countdown of a new duel, which still holds the last duel's final round.
+  const [built, setBuilt] = useState<{ round: Round; placed: number[] }>({ round, placed: [] });
+  if (built.round !== round || (waiting && built.placed.length > 0)) setBuilt({ round, placed: [] });
+  const { placed } = built;
+  const complete = placed.length === tiles.length;
   const mark = outcome ? (outcome.reason === "correct" ? styles.builtRight : styles.builtWrong) : "";
 
   const place = (i: number) => {
@@ -101,6 +102,17 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
     return () => window.removeEventListener("keydown", onKey);
   }, [live, round, built, tiles, onSubmit]);
 
+  // Game over: only START (play again). The last sentence built would sit under the review list.
+  if (phase === "gameOver") {
+    return (
+      <div className={styles.buildArea}>
+        <Button ref={startRef} variant="primary" className={styles.goldButton} onClick={onStart}>
+          {strings.start}
+        </Button>
+      </div>
+    );
+  }
+
   const { code, dir } = round.answerLang;
   return (
     <div ref={areaRef} className={styles.buildArea}>
@@ -138,15 +150,9 @@ function SentenceControls({ round, phase, outcome, onSubmit, onStart }: Controls
           ),
         )}
       </div>
-      {phase === "gameOver" ? (
-        <Button ref={startRef} variant="primary" className={styles.goldButton} onClick={onStart}>
-          {strings.start}
-        </Button>
-      ) : (
-        <Button ref={checkRef} variant="primary" className={styles.goldButton} aria-disabled={!live || !complete} onClick={check}>
-          {strings.sentence.check}
-        </Button>
-      )}
+      <Button ref={checkRef} variant="primary" className={styles.goldButton} aria-disabled={!live || !complete} onClick={check}>
+        {strings.sentence.check}
+      </Button>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { practiceWayOf } from "@/game/minigames/ids";
 import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
-import { isDailyDone } from "@/game/duel";
+import { controlsOutcome, isDailyDone } from "@/game/duel";
 import { useDuel, type DailyRun } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
 import { useAccount, type Account } from "@/lib/useAccount";
@@ -202,7 +202,7 @@ export function Duel({
         pack={pack}
         round={state.round}
         phase={state.phase}
-        outcome={state.outcome}
+        outcome={controlsOutcome(state)}
         onSubmit={submit}
         onStart={start}
       />
