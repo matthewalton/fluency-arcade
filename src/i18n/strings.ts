@@ -68,9 +68,10 @@ export const strings = {
     /** A pack's sample word on its language step tile. */
     sample: "{target} = {base}",
     continue: "CONTINUE",
-    /** The language chip's menu. */
-    learning: "LEARNING",
-    rememberDevice: "REMEMBER ON THIS DEVICE",
+    /** The `/language` page's title. */
+    languagePageTitle: "Choose a language",
+    /** The hub's logo link; starts with the visible name (WCAG 2.5.3). */
+    logoAria: "{game}: choose another language",
     /** The top bar's back button, after a "<"; on a phone the "<" alone. */
     back: "BACK",
     backAria: "Back",
@@ -197,11 +198,6 @@ export const strings = {
     buttonAria: "Sound effects",
     on: "Sound on",
     off: "Sound off",
-  },
-  languagePicker: {
-    /** Starts with the button's visible text, the endonym (WCAG 2.5.3). */
-    buttonAria: "{native} ({language}): choose another language",
-    menuLabel: "Language",
   },
   account: {
     signIn: "SIGN IN",
