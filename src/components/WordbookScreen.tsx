@@ -102,7 +102,7 @@ export function WordbookScreen({ children }: { children: ReactNode }) {
 function WordbookContents({ pack, account, openSignIn, children }: ContentAreaProps & { children: ReactNode }) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
-  if (account.pending) body = <Loading />;
+  if (account.pending) body = <WordbookLoading />;
   else if (!userId) body = <div className={w.panel}><GuestPrompt onSignIn={openSignIn} /></div>;
   else
     body = (
@@ -114,9 +114,7 @@ function WordbookContents({ pack, account, openSignIn, children }: ContentAreaPr
 }
 
 /** The loading line; also the fallback while the page the URL names streams in. */
-export { Loading as WordbookLoading };
-
-function Loading() {
+export function WordbookLoading() {
   return (
     <div className={w.panel}>
       <p className={w.loading}>{s.loading}</p>
@@ -358,7 +356,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     );
   };
 
-  if (wrongPack || book === undefined) return <Loading />;
+  if (wrongPack || book === undefined) return <WordbookLoading />;
   if (!book)
     return (
       <div className={w.panel}>
