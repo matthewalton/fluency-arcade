@@ -19,6 +19,10 @@ The 3, 2, 1, GO! after START and before the first round. It runs once per duel, 
 The opponent whose hearts the player breaks. In solo play the rival is the CPU, and its hearts are drawn as stage progress rather than as hearts; in versus it is the other player, whose hearts are drawn as hearts.
 _Avoid_: Enemy, opponent, mascot
 
+**Stik**:
+The joystick character (a red ball head with a visor face on a teal base) who plays alongside the player, standing on the board's top edge beside the sound button: idling during a round, cheering when the rival's heart breaks and wincing when the player's does. Decorative; never the rival and never says game copy.
+_Avoid_: Mascot, avatar
+
 **Heart**:
 One unit of life in a heart row. A right answer breaks one of the rival's hearts; a wrong answer or timeout breaks one of the player's.
 _Avoid_: Life, HP
