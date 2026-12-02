@@ -39,6 +39,8 @@ function create() {
     // with it by cascade (versus seats keep the match with no user), and its
     // name is cleared from those seats first. Better Auth's fresh-session
     // check stays on: a session over a day old signs in again before deleting.
+    // The names are cleared in their own batch, as the ids are gone after the
+    // delete; if the delete itself then fails, the seats stay nameless.
     user: {
       deleteUser: { enabled: true, beforeDelete: (user) => clearSeatNames(user.id) },
     },

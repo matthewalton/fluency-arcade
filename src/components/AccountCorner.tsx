@@ -22,10 +22,10 @@ const isProvider = (id: string): id is ProviderId => (PROVIDERS as readonly stri
 
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
- * menu to the wordbook and the versus record, to link sign-in methods,
- * sign out and delete the account. On a phone each is one square button: a person icon, or the
- * account's initial. Shows nothing while the session loads. The menu opens
- * by itself on return from linking a provider.
+ * menu to the wordbook and the versus record, to link sign-in methods, sign
+ * out and delete the account. On a phone each is one square button: a
+ * person icon, or the account's initial. Shows nothing while the session
+ * loads. The menu opens by itself on return from linking a provider.
  */
 export function AccountCorner({
   account,
