@@ -576,7 +576,7 @@ a.way:focus-visible {
 }
 
 .meterOff {
-  background: #b8203f;
+  background: var(--wrong-ink);
 }
 
 .kindCount {
@@ -660,7 +660,7 @@ a.way:focus-visible {
 }
 
 .given del {
-  color: #b8203f;
+  color: var(--wrong-ink);
   text-decoration-thickness: 3px;
 }
 

@@ -155,9 +155,15 @@ export interface PlayAreaProps {
  * How a minigame takes answers: controls in the strip under the shared prompt,
  * or its own play area in place of both. Neither shows at game over.
  */
-type MinigameView =
-  | { Controls: ComponentType<ControlsProps>; PlayArea?: never }
-  | { PlayArea: ComponentType<PlayAreaProps>; Controls?: never };
+interface StripView {
+  Controls: ComponentType<ControlsProps>;
+  PlayArea?: never;
+}
+
+interface PlayAreaView {
+  PlayArea: ComponentType<PlayAreaProps>;
+  Controls?: never;
+}
 
 /** A duel's draw order of rounds. */
 export interface RoundDraw {
@@ -174,7 +180,10 @@ export interface RoundDraw {
  * answered; hearts, scoring, fuse and effects are shared and live in the duel
  * engine.
  */
-export type Minigame = MinigameRules & MinigameView;
+export type Minigame = StripMinigame | (MinigameRules & PlayAreaView);
+
+/** A minigame answered in the strip under the shared prompt; the only kind versus runs. */
+export type StripMinigame = MinigameRules & StripView;
 
 interface MinigameRules {
   id: MinigameId;

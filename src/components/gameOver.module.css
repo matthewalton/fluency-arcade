@@ -182,7 +182,7 @@
 .given {
   font-family: var(--font-words);
   font-size: calc(21px * var(--s));
-  color: #b8203f;
+  color: var(--wrong-ink);
 }
 
 .given del {

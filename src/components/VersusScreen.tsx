@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { COUNTDOWN_MS, DEFAULT_PACK_ID, GAME_NAME, PACK_PENDING_ATTR, RULES } from "@/config/game";
 import { PHONE_QUERY } from "@/config/layout";
 import type { DuelState } from "@/game/duel";
-import { getMinigame } from "@/game/minigames";
+import { getVersusMinigame } from "@/game/minigames";
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import { useVersusDuel } from "@/game/useVersusDuel";
 import { useVersusRoom } from "@/game/useVersusRoom";
@@ -310,7 +310,7 @@ function VersusDuel({
   });
   const rivalName = nameOf(snapshot, otherSeat(seat));
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
-  const Controls = getMinigame(snapshot.minigame).Controls;
+  const { Controls } = getVersusMinigame(snapshot.minigame);
 
   return (
     <main className={styles.screen}>
@@ -337,9 +337,7 @@ function VersusDuel({
           {state.phase === "gameOver" ? (
             <OverBar snapshot={snapshot} seat={seat} rematch={rematch} leave={leave} />
           ) : (
-            Controls && (
-              <Controls pack={pack} round={state.round} phase={state.phase} outcome={state.outcome} onSubmit={onSubmit} locked={locked} />
-            )
+            <Controls pack={pack} round={state.round} phase={state.phase} outcome={state.outcome} onSubmit={onSubmit} locked={locked} />
           )}
         </div>
       </div>

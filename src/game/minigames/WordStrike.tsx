@@ -14,7 +14,7 @@ import {
   langText,
   type ControlsProps,
   type LangText,
-  type Minigame,
+  type StripMinigame,
   type MinigameOptions,
   type ShowcaseProps,
 } from "../types";
@@ -120,7 +120,7 @@ function WordStrikeHowTo({ pack, opts }: ShowcaseProps) {
   );
 }
 
-export const wordStrike: Minigame = {
+export const wordStrike: StripMinigame = {
   id: "word-strike",
   usesDirection: true,
   usesDifficulty: true,

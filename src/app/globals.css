@@ -11,6 +11,8 @@
      grey, the empty track of the fuse and stage bar, and the controls strip. */
   --player-ink: #1e9c8a;
   --rival-ink: #e0284a;
+  /* A wrong answer shown back on the light board. */
+  --wrong-ink: #b8203f;
   --muted: #6b5f7d;
   --track: #efe6f2;
   --strip: #efe6f2;

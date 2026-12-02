@@ -4,10 +4,11 @@
  */
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
-import { drawOrder, shuffle } from "../../lib/random.ts";
+import { shuffle } from "../../lib/random.ts";
 import { askableGaps, gapsUpToTier, itemTier } from "../../packs/index.ts";
 import { GAP_MARKER, type GapPrompt, type LanguagePack } from "../../packs/types.ts";
 import { langText, type Difficulty, type MinigameOptions, type Round, type RoundDraw } from "../types.ts";
+import { gapsByItem, startGapDraw, startGapPracticeDraw } from "./gapGuardRounds.ts";
 
 /** The words of a sentence, split on spaces; punctuation stays on its word. */
 export const sentenceWords = (sentence: string): string[] => sentence.split(" ").filter(Boolean);
@@ -30,11 +31,7 @@ export const sentencePool = (pack: LanguagePack, difficulty: Difficulty): GapPro
   gapsUpToTier(pack, MAX_TIER[difficulty]).filter(isBuildable);
 
 /** The buildable sentences for each item they test. */
-export function sentencesByItem(pack: LanguagePack): Map<string, GapPrompt[]> {
-  const byItem = new Map<string, GapPrompt[]>();
-  for (const gap of buildableGaps(pack)) byItem.set(gap.tests, [...(byItem.get(gap.tests) ?? []), gap]);
-  return byItem;
-}
+export const sentencesByItem = (pack: LanguagePack): Map<string, GapPrompt[]> => gapsByItem(buildableGaps(pack));
 
 /** The sentence the placed tiles spell: the tiles at these indices, in this order, joined by spaces. */
 export const builtSentence = (tiles: readonly string[], placed: readonly number[]): string =>
@@ -76,36 +73,14 @@ export function buildSentenceRound(pack: LanguagePack, gap: GapPrompt, random: b
 export const sampleSentenceRound = (pack: LanguagePack): Round =>
   buildSentenceRound(
     pack,
-    buildableGaps(pack).reduce((a, b) => (b.sentence.length < a.sentence.length ? b : a)),
+    buildableGaps(pack).reduce((a, b) => (fullSentence(b).length < fullSentence(a).length ? b : a)),
     false,
   );
 
 /** The buildable sentences in the difficulty's tiers, in a shuffled draw order; missed items are worked in early. */
-export function startSentenceDraw(pack: LanguagePack, opts: MinigameOptions): RoundDraw {
-  const draw = drawOrder(sentencePool(pack, opts.difficulty));
-  return {
-    next: () => buildSentenceRound(pack, draw.next(), true),
-    workIn: (missedItemIds) => {
-      const missed = new Set(missedItemIds);
-      draw.workIn((gap) => missed.has(gap.tests));
-    },
-  };
-}
+export const startSentenceDraw = (pack: LanguagePack, opts: MinigameOptions): RoundDraw =>
+  startGapDraw(sentencePool(pack, opts.difficulty), (gap) => buildSentenceRound(pack, gap, true));
 
-/** A practice duel deals the missed items in a shuffled draw order, each as one of its sentences. */
-export function startSentencePracticeDraw(pack: LanguagePack, itemIds: readonly string[]): RoundDraw {
-  const byItem = sentencesByItem(pack);
-  const draw = drawOrder(
-    itemIds.flatMap((id) => {
-      const gaps = byItem.get(id);
-      return gaps ? [gaps] : [];
-    }),
-  );
-  return {
-    next: () => {
-      const gaps = draw.next();
-      return buildSentenceRound(pack, gaps[Math.floor(Math.random() * gaps.length)], true);
-    },
-    workIn: () => {},
-  };
-}
+/** A practice duel deals the missed items, each as one of its sentences. */
+export const startSentencePracticeDraw = (pack: LanguagePack, itemIds: readonly string[]): RoundDraw =>
+  startGapPracticeDraw(sentencesByItem(pack), itemIds, (gap) => buildSentenceRound(pack, gap, true));
