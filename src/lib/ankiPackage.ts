@@ -35,6 +35,7 @@ import { GAME_NAME } from "../config/game.ts";
 import { fill, strings } from "../i18n/strings.ts";
 import { GAP_MARKER, type LanguagePack } from "../packs/types.ts";
 import { ankiCards, ankiDeckName, gameSlug, localDate, type ExportEntry } from "./ankiExport.ts";
+import type { WordbookTab } from "./wordbookFilter.ts";
 
 /**
  * The two note types' ids, shared by every pack so a re-import reuses them
@@ -207,7 +208,7 @@ function clozeOrds(text: string): number[] {
 }
 
 /**
- * The `.apkg` bytes for the MISSED tab's entries: item cards on the
+ * The `.apkg` bytes for a Wordbook tab's entries: item cards on the
  * `<game name>` note type and gap cards on `<game name> Cloze`, in the deck
  * `<game name>::<target language>`. `SQL` is an initialised sql.js, brought
  * by the caller so the browser and the tests each load their own.
@@ -215,10 +216,11 @@ function clozeOrds(text: string): number[] {
 export async function buildApkg(
   pack: LanguagePack,
   entries: readonly ExportEntry[],
+  tab: WordbookTab,
   now: Date,
   SQL: SqlJsStatic,
 ): Promise<Uint8Array> {
-  const { items, gaps } = ankiCards(pack, entries);
+  const { items, gaps } = ankiCards(pack, entries, tab);
   const ms = now.getTime();
   const secs = Math.floor(ms / 1000);
   const deckId = ankiDeckId(pack);
@@ -257,7 +259,7 @@ export async function buildApkg(
     [deckId]: {
       id: deckId,
       name: ankiDeckName(pack),
-      desc: fill(strings.wordbook.ankiDeckDesc, { game: GAME_NAME, date: localDate(now) }),
+      desc: fill(strings.wordbook.ankiDeckDesc[tab], { game: GAME_NAME, date: localDate(now) }),
       mod: secs,
       usn: -1,
       dyn: 0,

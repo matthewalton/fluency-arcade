@@ -59,20 +59,20 @@ const gapMiss = (itemId: string) =>
     { kind: "gap", right: 0, wrong: 0, timeouts: 1 },
   ]);
 const guids = (entries: ExportEntry[], p = pack) => {
-  const { items, gaps } = ankiCards(p, entries);
+  const { items, gaps } = ankiCards(p, entries, "missed");
   return [...items, ...gaps].map((c) => c.guid);
 };
 
 describe("ankiCards", () => {
   it("puts every accepted answer of a word on the back, without the other target spellings", () => {
-    assert.deepEqual(ankiCards(pack, [missed("불.fire"), missed("물.water")]).items, [
+    assert.deepEqual(ankiCards(pack, [missed("불.fire"), missed("물.water")], "missed").items, [
       { guid: "wd:ko-en:불.fire", front: "불", back: "fire; light", tags: ["word-duel::ko-en", "word-duel::tier-1"] },
       { guid: "wd:ko-en:물.water", front: "물", back: "water", tags: ["word-duel::ko-en", "word-duel::tier-2"] },
     ]);
   });
 
   it("puts a grammar item's description on the back", () => {
-    assert.deepEqual(ankiCards(pack, [missed("grammar.subject")]), {
+    assert.deepEqual(ankiCards(pack, [missed("grammar.subject")], "missed"), {
       items: [
         {
           guid: "wd:ko-en:grammar.subject",
@@ -95,7 +95,7 @@ describe("ankiCards", () => {
   });
 
   it("adds gap cards after the item cards, only for items missed in the gap prompt kind, skipping retired sentences", () => {
-    const { items, gaps } = ankiCards(pack, [gapMiss("grammar.subject"), missed("불.fire")]);
+    const { items, gaps } = ankiCards(pack, [gapMiss("grammar.subject"), missed("불.fire")], "missed");
     assert.deepEqual(
       items.map((c) => c.guid),
       ["wd:ko-en:grammar.subject", "wd:ko-en:불.fire"],
@@ -125,7 +125,7 @@ describe("ankiCards", () => {
       ...pack,
       gaps: [{ id: "gap.fire", kind: "gap", tests: "불.fire", sentence: "___이 났어요.", translation: "There's a fire.", answer: "불", options: ["불", "물", "옛"] }],
     };
-    const [gap] = ankiCards(withWordGap, [gapMiss("불.fire")]).gaps;
+    const [gap] = ankiCards(withWordGap, [gapMiss("불.fire")], "missed").gaps;
     assert.equal(gap.backExtra, "불 — fire; light");
     assert.deepEqual(gap.tags, ["word-duel::ko-en", "word-duel::tier-1", "word-duel::gap"]);
   });
@@ -135,7 +135,26 @@ describe("ankiCards", () => {
       { kind: "toTarget", right: 0, wrong: 1, timeouts: 0 },
       { kind: "gap", right: 3, wrong: 0, timeouts: 0 },
     ]);
-    assert.deepEqual(ankiCards(pack, [rightInGap]).gaps, []);
+    assert.deepEqual(ankiCards(pack, [rightInGap], "missed").gaps, []);
+  });
+
+  it("adds gap cards on BEST for any item with Gap Guard history, misses or not, in the given order", () => {
+    const answeredRight = missed("grammar.subject", [{ kind: "gap", right: 3, wrong: 0, timeouts: 0 }]);
+    const neverInGap = missed("불.fire", [{ kind: "toTarget", right: 3, wrong: 0, timeouts: 0 }]);
+    const { items, gaps } = ankiCards(pack, [neverInGap, answeredRight], "best");
+    assert.deepEqual(
+      items.map((c) => c.guid),
+      ["wd:ko-en:불.fire", "wd:ko-en:grammar.subject"],
+    );
+    assert.deepEqual(
+      gaps.map((c) => c.guid),
+      ["wd:ko-en:gap.cat", "wd:ko-en:gap.sky"],
+    );
+  });
+
+  it("gives an item the same notes from either tab", () => {
+    const entries = [gapMiss("grammar.subject")];
+    assert.deepEqual(ankiCards(pack, entries, "best"), ankiCards(pack, entries, "missed"));
   });
 
   it("skips a gap sentence whose answer would break the cloze marker", () => {
@@ -144,25 +163,29 @@ describe("ankiCards", () => {
       gaps: [{ ...pack.gaps[0], answer, options: [answer, "이", "를"] }],
     });
     for (const answer of ["a::b", "{{a", "a}}", "a}"]) {
-      assert.deepEqual(ankiCards(unsafe(answer), [gapMiss("grammar.subject")]).gaps, [], answer);
+      assert.deepEqual(ankiCards(unsafe(answer), [gapMiss("grammar.subject")], "missed").gaps, [], answer);
     }
-    assert.equal(ankiCards(unsafe("a:b {c"), [gapMiss("grammar.subject")]).gaps.length, 1);
+    assert.equal(ankiCards(unsafe("a:b {c"), [gapMiss("grammar.subject")], "missed").gaps.length, 1);
   });
 
   it("keeps tags free of spaces", () => {
-    const { items, gaps } = ankiCards(pack, [gapMiss("grammar.subject"), missed("불.fire")]);
+    const { items, gaps } = ankiCards(pack, [gapMiss("grammar.subject"), missed("불.fire")], "missed");
     for (const tag of [...items, ...gaps].flatMap((c) => c.tags)) assert.match(tag, /^word-duel::\S+$/);
   });
 
   it("is empty for no entries", () => {
-    assert.deepEqual(ankiCards(pack, []), { items: [], gaps: [] });
+    assert.deepEqual(ankiCards(pack, [], "missed"), { items: [], gaps: [] });
   });
 });
 
 describe("ankiFileName and ankiDeckName", () => {
   it("names the file after the pack and the local date", () => {
-    assert.equal(ankiFileName(pack, new Date(2026, 10, 28, 23, 30)), "word-duel-ko-en-missed-2026-11-28.apkg");
-    assert.equal(ankiFileName(pack, new Date(2027, 0, 5, 0, 1)), "word-duel-ko-en-missed-2027-01-05.apkg");
+    assert.equal(ankiFileName(pack, "missed", new Date(2026, 10, 28, 23, 30)), "word-duel-ko-en-missed-2026-11-28.apkg");
+    assert.equal(ankiFileName(pack, "missed", new Date(2027, 0, 5, 0, 1)), "word-duel-ko-en-missed-2027-01-05.apkg");
+  });
+
+  it("names the BEST tab's file for it", () => {
+    assert.equal(ankiFileName(pack, "best", new Date(2026, 10, 28)), "word-duel-ko-en-best-2026-11-28.apkg");
   });
 
   it("puts each pack in a subdeck under the game's name", () => {

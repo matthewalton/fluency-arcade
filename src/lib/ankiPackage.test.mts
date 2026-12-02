@@ -71,7 +71,7 @@ function col(db: Database) {
 
 describe("buildApkg", () => {
   it("zips collection.anki2 and an empty media list", async () => {
-    const { zip, db } = await open(await buildApkg(pack, entries, now, SQL));
+    const { zip, db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
     assert.deepEqual(Object.keys(zip.files).sort(), ["collection.anki2", "media"]);
     assert.equal(await zip.file("media")?.async("string"), "{}");
     assert.equal(col(db).ver, 11);
@@ -79,7 +79,7 @@ describe("buildApkg", () => {
   });
 
   it("writes item notes in order, then the gap note, with escaped HTML fields and padded tags", async () => {
-    const { db } = await open(await buildApkg(pack, entries, now, SQL));
+    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
     const notes = rows(db, "SELECT guid, mid, flds, tags FROM notes ORDER BY id");
     assert.deepEqual(notes, [
       {
@@ -111,7 +111,7 @@ describe("buildApkg", () => {
   });
 
   it("sets each note's sort field and checksum from its first field, tags stripped", async () => {
-    const { db } = await open(await buildApkg(pack, entries, now, SQL));
+    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
     const expected = ["이/가", "불", "<b> 가&나", "고양이{{c1::가}} 자요."];
     const notes = rows(db, "SELECT sfld, csum FROM notes ORDER BY id");
     assert.deepEqual(
@@ -126,7 +126,7 @@ describe("buildApkg", () => {
   });
 
   it("makes one new card per note, in the pack's deck, due in order", async () => {
-    const { db } = await open(await buildApkg(pack, entries, now, SQL));
+    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
     const cards = rows(
       db,
       "SELECT c.ord, c.did, c.type, c.queue, c.due FROM cards c JOIN notes n ON n.id = c.nid ORDER BY n.id",
@@ -144,7 +144,7 @@ describe("buildApkg", () => {
   });
 
   it("carries the two note types and the pack's deck", async () => {
-    const { db } = await open(await buildApkg(pack, entries, now, SQL));
+    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
     const { models, decks } = col(db);
     assert.deepEqual(Object.keys(models).sort(), [String(ITEM_NOTE_TYPE_ID), String(GAP_NOTE_TYPE_ID)].sort());
     const item = models[ITEM_NOTE_TYPE_ID];
@@ -175,7 +175,7 @@ describe("buildApkg", () => {
       ...pack,
       gaps: [{ ...pack.gaps[0], sentence: "{{c2::고양이}}___ 자요." }],
     };
-    const { db } = await open(await buildApkg(twoClozes, entries.slice(0, 1), now, SQL));
+    const { db } = await open(await buildApkg(twoClozes, entries.slice(0, 1), "missed", now, SQL));
     const ords = rows(db, `SELECT c.ord FROM cards c JOIN notes n ON n.id = c.nid WHERE n.mid = ${GAP_NOTE_TYPE_ID}`);
     assert.deepEqual(
       ords.map((r) => r.ord),
@@ -184,9 +184,16 @@ describe("buildApkg", () => {
     db.close();
   });
 
+  it("exports BEST into the same deck, described as best words", async () => {
+    const { db } = await open(await buildApkg(pack, entries, "best", now, SQL));
+    const deck = col(db).decks[ankiDeckId(pack)];
+    assert.deepEqual([deck.name, deck.desc], ["Word Duel::Korean", "Best words from Word Duel, exported 2026-11-28."]);
+    db.close();
+  });
+
   it("keeps guids, note type ids and the deck id across exports on different dates", async () => {
     const ids = async (date: Date) => {
-      const { db } = await open(await buildApkg(pack, entries, date, SQL));
+      const { db } = await open(await buildApkg(pack, entries, "missed", date, SQL));
       const { models, decks } = col(db);
       const result = {
         guids: rows(db, "SELECT guid, mid FROM notes ORDER BY id"),
