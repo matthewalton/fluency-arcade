@@ -18,8 +18,8 @@ import { TopBar } from "./TopBar";
 
 const s = strings.nav;
 
-/** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox */
-const PLAY_PATH = "M2 0h1v8h-1zM3 1h1v6h-1zM4 2h1v4h-1zM5 3h1v2h-1z";
+/** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
+const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /** `/` once a language is chosen: the hub, with the Privacy and Terms links under its cards. */
 export function HubScreen() {
