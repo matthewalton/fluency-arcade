@@ -72,7 +72,7 @@ export interface MatchBoard {
 export type Direction = "toTarget" | "toBase";
 
 /** Matching pairs' prompt kinds, one per direction, so the Wordbook can tell it from Word Strike. */
-export type MatchKind = "matchToTarget" | "matchToBase";
+type MatchKind = "matchToTarget" | "matchToBase";
 
 /** How a prompt asks about its item: translate either way, fill a gap, or pair it on a board. */
 export type PromptKind = Direction | "gap" | MatchKind;

@@ -10,6 +10,7 @@
     "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db-migrate-deploy.mts && next build",
     "start": "next start",
     "lint": "eslint",
+    "knip": "knip",
     "check:packs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-packs.mts",
     "packs:ids": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/add-pack-ids.mts",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.mts\" \"scripts/**/*.test.mts\"",
@@ -43,6 +44,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "knip": "^6.50.0",
     "typescript": "^5",
     "typescript-eslint": "8.73.0"
   },

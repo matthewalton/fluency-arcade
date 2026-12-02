@@ -7,7 +7,7 @@ import { deleteFailureOf, type DeleteFailure } from "./deleteAccount";
 import { setAccountProgress, setGuestProgress } from "./progress";
 import { PROVIDERS, type ProviderId } from "./providers";
 
-export type AccountUser = { id: string; name: string };
+type AccountUser = { id: string; name: string };
 
 /** How a provider link went, read from the URL the link redirect returns to. */
 export type LinkResult = { provider: ProviderId; error: "taken" | "failed" | null };

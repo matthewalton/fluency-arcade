@@ -12,7 +12,7 @@ const FRAME_MS = 50;
 const LATE_MS = 1_000;
 
 /** A versus round as the duel reducer takes it; the answers stay empty until the round is decided. */
-export function toRound(r: VersusRound): Round {
+function toRound(r: VersusRound): Round {
   return { ...r.round, accepted: r.result?.accepted ?? [], reveal: r.result?.reveal ?? r.round.prompt };
 }
 

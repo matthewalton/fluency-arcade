@@ -17,7 +17,7 @@ function HeartSvg({ fill, highlight }: { fill: string; highlight?: boolean }) {
 }
 
 /** One 7×6 pixel heart. `breaking` plays the flash-and-jolt break effect. */
-export function PixelHeart({ full, color, breaking }: { full: boolean; color: string; breaking?: boolean }) {
+function PixelHeart({ full, color, breaking }: { full: boolean; color: string; breaking?: boolean }) {
   return (
     <span className={`${u.heart} ${breaking ? u.heartBreaking : ""}`}>
       <HeartSvg fill={full ? color : "var(--heart-empty)"} highlight={full} />

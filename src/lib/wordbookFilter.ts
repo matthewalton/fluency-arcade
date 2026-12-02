@@ -27,7 +27,7 @@ export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | nu
 export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all", when: "all" };
 
 /** Local midnight at the start of the day `days` ago, so "7 days" is today and the six days before it. */
-export const whenSince = (days: number, now: Date): Date => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+const whenSince = (days: number, now: Date): Date => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
 
 /** What a row is searched and filtered by, read from the pack. */
 export type ItemFacts = {

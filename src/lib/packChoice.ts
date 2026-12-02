@@ -47,7 +47,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function choosePack(id: string) {
+function choosePack(id: string) {
   if (!isPackId(id)) return;
   chosen = id;
   try {

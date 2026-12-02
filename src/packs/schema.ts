@@ -154,7 +154,7 @@ export const packMetaSchema = z.strictObject({
   }),
 });
 
-export const feedbackPhrasesSchema = z.strictObject({
+const feedbackPhrasesSchema = z.strictObject({
   /** Shown on a right answer, e.g. "맞아요!". */
   correct: text,
   /** Shown on the comeback band, when an item last missed is answered right. */

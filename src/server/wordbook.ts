@@ -12,7 +12,7 @@ import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS, roundResult } from "./schema";
 
 /** One item's totals for one prompt kind. */
-export type WordbookKind = { kind: PromptKind; right: number; wrong: number; timeouts: number };
+type WordbookKind = { kind: PromptKind; right: number; wrong: number; timeouts: number };
 
 /** One item in the wordbook, from its item stats across prompt kinds. */
 export type WordbookEntry = {

@@ -5,7 +5,7 @@
  * comment pointing here (`src/app/globals.css`, `nav.module.css`,
  * `account.module.css`).
  */
-export const BREAKPOINTS = {
+const BREAKPOINTS = {
   /** Narrowest tablet layout, in CSS px. */
   tablet: 600,
   /** Narrowest desktop layout, in CSS px. */
