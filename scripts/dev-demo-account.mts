@@ -23,6 +23,7 @@ import type { MinigameId } from "../src/game/minigames/ids.ts";
 import type { Direction, PromptKind, Reason } from "../src/game/types.ts";
 import { totalsByItem } from "../src/lib/itemTotals.ts";
 import { isAcceptedAnswer } from "../src/lib/matching.ts";
+import { missRun } from "../src/lib/wordbookRun.ts";
 import { gapPromptSchema, matchingSettingsSchema, packMetaSchema, wordItemSchema } from "../src/packs/schema.ts";
 import { duel, itemStat, roundResult, session, user } from "../src/server/schema.ts";
 import { hostOf } from "./migrate.mts";
@@ -195,7 +196,19 @@ const missed = new Set(stats.filter((t) => t.wrong + t.timeouts > 0).map((t) => 
 const answers = new Map<string, number>();
 for (const t of stats) answers.set(t.itemId, (answers.get(t.itemId) ?? 0) + t.right + t.wrong + t.timeouts);
 const best = [...answers.values()].filter((n) => n >= WORDBOOK.bestMinAnswers).length;
-console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed and ${best} BEST items in ${DEFAULT_PACK_ID}.
+// Each item's longest run, so the Wordbook's RUN filter and counts can be checked against it.
+const logs = new Map<string, Reason[]>();
+for (const { r } of [...played].reverse()) {
+  const key = `${r.itemId}\u0000${r.promptKind}`;
+  logs.set(key, [...(logs.get(key) ?? []), r.outcome]);
+}
+const longest = new Map<string, number>();
+for (const [key, log] of logs) {
+  const itemId = key.split("\u0000")[0];
+  longest.set(itemId, Math.max(longest.get(itemId) ?? 0, missRun(log)));
+}
+const onRun = (n: number) => [...longest.values()].filter((run) => run >= n).length;
+console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed and ${best} BEST items in ${DEFAULT_PACK_ID}; ${onRun(2)} on a run of 2+, ${onRun(3)} of 3+.
 
 Set this cookie for localhost in the demo browser (it lasts ${SESSION_DAYS} days):
   ${COOKIE}=${value}`);
