@@ -49,14 +49,14 @@ const pack: LanguagePack = {
   ],
 };
 
-const missed = (itemId: string, kinds: ExportEntry["kinds"] = [{ kind: "toTarget", right: 0, wrong: 1, timeouts: 0 }]) => ({
+const missed = (itemId: string, kinds: ExportEntry["kinds"] = [{ kind: "toTarget", right: 0, wrong: 1, timeouts: 0, run: 0 }]) => ({
   itemId,
   kinds,
 });
 const gapMiss = (itemId: string) =>
   missed(itemId, [
-    { kind: "toTarget", right: 0, wrong: 2, timeouts: 0 },
-    { kind: "gap", right: 0, wrong: 0, timeouts: 1 },
+    { kind: "toTarget", right: 0, wrong: 2, timeouts: 0, run: 0 },
+    { kind: "gap", right: 0, wrong: 0, timeouts: 1, run: 0 },
   ]);
 const guids = (entries: ExportEntry[], p = pack) => {
   const { items, gaps } = ankiCards(p, entries, "missed");
@@ -132,15 +132,15 @@ describe("ankiCards", () => {
 
   it("adds no gap cards when the gap prompt kind has only right answers", () => {
     const rightInGap = missed("grammar.subject", [
-      { kind: "toTarget", right: 0, wrong: 1, timeouts: 0 },
-      { kind: "gap", right: 3, wrong: 0, timeouts: 0 },
+      { kind: "toTarget", right: 0, wrong: 1, timeouts: 0, run: 0 },
+      { kind: "gap", right: 3, wrong: 0, timeouts: 0, run: 0 },
     ]);
     assert.deepEqual(ankiCards(pack, [rightInGap], "missed").gaps, []);
   });
 
   it("adds gap cards on BEST for any item with Gap Guard history, misses or not, in the given order", () => {
-    const answeredRight = missed("grammar.subject", [{ kind: "gap", right: 3, wrong: 0, timeouts: 0 }]);
-    const neverInGap = missed("불.fire", [{ kind: "toTarget", right: 3, wrong: 0, timeouts: 0 }]);
+    const answeredRight = missed("grammar.subject", [{ kind: "gap", right: 3, wrong: 0, timeouts: 0, run: 0 }]);
+    const neverInGap = missed("불.fire", [{ kind: "toTarget", right: 3, wrong: 0, timeouts: 0, run: 0 }]);
     const { items, gaps } = ankiCards(pack, [neverInGap, answeredRight], "best");
     assert.deepEqual(
       items.map((c) => c.guid),

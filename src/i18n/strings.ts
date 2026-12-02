@@ -360,11 +360,18 @@ export const strings = {
     tooSlowCount: "{n} TOO SLOW",
     /** Under a SLOWEST row's average answer time. */
     averageShort: "AVERAGE",
-    /** The search box and the Game, Difficulty and When filters; each group has a visible label. */
+    /** The search box and the Game, Difficulty, When and Run filters; each group has a visible label. */
     search: "Search words",
     gameFilter: "Game",
     difficultyFilter: "Difficulty",
     whenFilter: "When",
+    runFilter: "Run",
+    /** The Run filter's choices: any item, or at least 2 or 3 misses in a row. */
+    runAny: "ANY",
+    run2: "2+",
+    run3: "3+",
+    /** The Run filter's chip. */
+    chipRun: "RUN {n}",
     /** The When filter's choices after ALL, and the chip text; they also name the window for screen readers. */
     when7: "7 DAYS",
     when30: "30 DAYS",
@@ -412,7 +419,9 @@ export const strings = {
       matchToBase: "Pair with {language}",
     } as Record<string, string>,
     meterAria: "{n}% right",
-    run: "RIGHT IN A ROW",
+    rightInARow: "RIGHT IN A ROW",
+    /** An opened row's run: its longest misses in a row in one prompt kind. */
+    missedInARow: "MISSED IN A ROW",
     tooSlow: "TOO SLOW",
     averageAnswer: "AVERAGE ANSWER",
     firstSeen: "FIRST SEEN",

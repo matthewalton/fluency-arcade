@@ -5,14 +5,14 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { filterEntries, isFiltering, narrowMissed, NO_FILTERS, type ItemFacts } from "./wordbookFilter.ts";
+import { filterEntries, isFiltering, longestRun, narrowMissed, NO_FILTERS, type ItemFacts } from "./wordbookFilter.ts";
 
 const NOW = new Date(2026, 11, 10, 15, 30);
 const daysAgo = (n: number, hour = 12) => new Date(2026, 11, 10 - n, hour);
 const entry = (itemId: string, lastMissedAt: Date | null, ...kinds: ("toTarget" | "toBase" | "gap" | "matchToBase")[]) => ({
   itemId,
   lastMissedAt,
-  kinds: kinds.map((kind) => ({ kind })),
+  kinds: kinds.map((kind) => ({ kind, run: 1 })),
 });
 const entries = [
   entry("cafe", daysAgo(1), "toBase"),
@@ -67,11 +67,60 @@ describe("When filter", () => {
   });
 });
 
+describe("RUN filter", () => {
+  type Kind = "toTarget" | "toBase" | "gap";
+  const runs = (itemId: string, ...kinds: [Kind, number][]) => ({
+    itemId,
+    lastMissedAt: daysAgo(1),
+    kinds: kinds.map(([kind, run]) => ({ kind, run })),
+  });
+  const onRuns = [
+    runs("cafe", ["toBase", 3]),
+    runs("gato", ["toTarget", 1], ["gap", 2]),
+    runs("casa", ["toTarget", 0], ["toBase", 1]),
+  ];
+  const f = (filters: Parameters<typeof filterEntries>[1]) => filterEntries(onRuns, filters, (id) => facts[id], NOW).map((e) => e.itemId);
+
+  it("keeps every item on ANY, even one whose run a right answer reset", () => {
+    assert.deepEqual(f({ ...NO_FILTERS, run: "any" }), ["cafe", "gato", "casa"]);
+  });
+
+  it("keeps items missed at least 2 or 3 times in a row in some prompt kind", () => {
+    assert.deepEqual(f({ ...NO_FILTERS, run: "2" }), ["cafe", "gato"]);
+    assert.deepEqual(f({ ...NO_FILTERS, run: "3" }), ["cafe"]);
+  });
+
+  it("counts only the chosen game's prompt kinds, each direction on its own", () => {
+    assert.deepEqual(f({ ...NO_FILTERS, run: "2", game: "word-strike" }), ["cafe"]);
+    assert.deepEqual(f({ ...NO_FILTERS, run: "2", game: "gap" }), ["gato"]);
+    assert.deepEqual(f({ ...NO_FILTERS, run: "2", tier: 1 }), ["cafe"]);
+  });
+});
+
+describe("longestRun", () => {
+  const kinds = [
+    { kind: "toTarget" as const, run: 1 },
+    { kind: "toBase" as const, run: 0 },
+    { kind: "gap" as const, run: 4 },
+  ];
+
+  it("is the item's longest run across its prompt kinds, not their sum", () => {
+    assert.equal(longestRun(kinds, "all"), 4);
+    assert.equal(longestRun(kinds, "word-strike"), 1);
+  });
+
+  it("is 0 when a right answer ended every run, or the game has no history", () => {
+    assert.equal(longestRun([{ kind: "toBase", run: 0 }], "all"), 0);
+    assert.equal(longestRun(kinds, "match"), 0);
+  });
+});
+
 describe("isFiltering", () => {
   it("is off for blank text and All", () => {
     assert.equal(isFiltering({ ...NO_FILTERS, text: "  " }), false);
     assert.equal(isFiltering({ ...NO_FILTERS, tier: 2 }), true);
     assert.equal(isFiltering({ ...NO_FILTERS, when: "30" }), true);
+    assert.equal(isFiltering({ ...NO_FILTERS, run: "2" }), true);
   });
 });
 

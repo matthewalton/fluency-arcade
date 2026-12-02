@@ -35,9 +35,9 @@ const pack: LanguagePack = {
 };
 
 const entries: ExportEntry[] = [
-  { itemId: "grammar.subject", kinds: [{ kind: "gap", right: 0, wrong: 1, timeouts: 0 }] },
-  { itemId: "불.fire", kinds: [{ kind: "toTarget", right: 0, wrong: 0, timeouts: 2 }] },
-  { itemId: "odd", kinds: [{ kind: "toBase", right: 1, wrong: 1, timeouts: 0 }] },
+  { itemId: "grammar.subject", kinds: [{ kind: "gap", right: 0, wrong: 1, timeouts: 0, run: 0 }] },
+  { itemId: "불.fire", kinds: [{ kind: "toTarget", right: 0, wrong: 0, timeouts: 2, run: 0 }] },
+  { itemId: "odd", kinds: [{ kind: "toBase", right: 1, wrong: 1, timeouts: 0, run: 0 }] },
 ];
 
 const now = new Date(2026, 10, 28, 12, 0);

@@ -1,4 +1,4 @@
-import { isFiltering, NO_FILTERS, ORDERS, WHENS, type GameFilter, type WordbookFilters, type WordbookOrder } from "./wordbookFilter.ts";
+import { isFiltering, NO_FILTERS, ORDERS, RUNS, WHENS, type GameFilter, type WordbookFilters, type WordbookOrder } from "./wordbookFilter.ts";
 
 const GAME_VALUES = ["all", "word-strike", "gap"] as const satisfies readonly GameFilter[];
 
@@ -13,7 +13,7 @@ const pick = <T extends string>(v: unknown, values: readonly T[], fallback: T): 
 
 /**
  * What a stored string says, with anything unreadable or out of range
- * (a tier the pack no longer has, a When on BEST) falling back to unset.
+ * (a tier the pack no longer has, a When or RUN on BEST) falling back to unset.
  */
 export function parseMemory(raw: string | null, tab: "missed" | "best", tiers: readonly number[]): WordbookMemory {
   let v: unknown;
@@ -31,6 +31,7 @@ export function parseMemory(raw: string | null, tab: "missed" | "best", tiers: r
       game: pick(r.game, GAME_VALUES, "all"),
       tier: typeof r.tier === "number" && tiers.includes(r.tier) ? r.tier : "all",
       when: missed ? pick(r.when, WHENS, "all") : "all",
+      run: missed ? pick(r.run, RUNS, "any") : "any",
     },
     order: missed ? pick(r.order, ORDERS, "newest") : "newest",
   };

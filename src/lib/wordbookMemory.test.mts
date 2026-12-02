@@ -8,18 +8,18 @@ import { describe, it } from "node:test";
 import { NO_FILTERS } from "./wordbookFilter.ts";
 import { NO_MEMORY, parseMemory } from "./wordbookMemory.ts";
 
-const stored = { text: "ca", game: "gap", tier: 2, when: "7", order: "slowest" };
+const stored = { text: "ca", game: "gap", tier: 2, when: "7", run: "3", order: "slowest" };
 const raw = JSON.stringify(stored);
 
 describe("parseMemory", () => {
   it("restores what MISSED stored", () => {
     assert.deepEqual(parseMemory(raw, "missed", [1, 2]), {
-      filters: { text: "ca", game: "gap", tier: 2, when: "7" },
+      filters: { text: "ca", game: "gap", tier: 2, when: "7", run: "3" },
       order: "slowest",
     });
   });
 
-  it("ignores When and ORDER on BEST", () => {
+  it("ignores When, RUN and ORDER on BEST", () => {
     assert.deepEqual(parseMemory(raw, "best", [1, 2]), { filters: { ...NO_FILTERS, text: "ca", game: "gap", tier: 2 }, order: "newest" });
   });
 
@@ -27,7 +27,7 @@ describe("parseMemory", () => {
     assert.deepEqual(parseMemory(null, "missed", [1]), NO_MEMORY);
     assert.deepEqual(parseMemory("{nope", "missed", [1]), NO_MEMORY);
     assert.deepEqual(parseMemory("7", "missed", [1]), NO_MEMORY);
-    const odd = parseMemory(JSON.stringify({ text: 5, game: "x", tier: 9, when: "90", order: "random" }), "missed", [1, 2]);
+    const odd = parseMemory(JSON.stringify({ text: 5, game: "x", tier: 9, when: "90", run: "4", order: "random" }), "missed", [1, 2]);
     assert.deepEqual(odd, NO_MEMORY);
   });
 });
