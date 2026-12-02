@@ -5,7 +5,7 @@ import { fill, strings } from "../i18n/strings.ts";
 const s = strings.seo;
 
 /** The pages search engines index, as canonical paths; everything else is noindex or blocked. */
-export const INDEXED_PATHS = ["/", "/play", "/versus", "/study"] as const;
+export const INDEXED_PATHS = ["/", "/play", "/versus", "/study", "/privacy", "/terms"] as const;
 export type IndexedPath = (typeof INDEXED_PATHS)[number];
 
 /** "Korean, Spanish and French". */
@@ -35,6 +35,8 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
       }),
       "/versus": fill(s.versusDescription, { n: VERSUS.codeLength }),
       "/study": s.studyDescription,
+      "/privacy": fill(s.privacyDescription, { game }),
+      "/terms": fill(s.termsDescription, { game }),
     } satisfies Record<IndexedPath, string>,
   };
 }

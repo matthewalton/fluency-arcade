@@ -260,6 +260,10 @@
   background: var(--player);
 }
 
+.areaLegal {
+  background: var(--line);
+}
+
 /* The sound button: a pixel speaker one font size tall; the bar it sits in sets its size. */
 .soundButton {
   border-width: 4px;
@@ -646,4 +650,72 @@
   .logoRise {
     animation: none;
   }
+}
+
+/* ---------- Legal pages and links ---------- */
+
+/* The Privacy Policy and Terms of Service: plain prose in the words font, a
+   readable column centred under the bar. */
+.legalText {
+  width: 100%;
+  max-width: calc(720px * var(--s));
+  margin-inline: auto;
+  font-family: var(--font-words);
+  font-size: calc(17px * var(--s));
+  line-height: 1.6;
+  color: var(--board);
+}
+
+.legalText h2 {
+  margin: calc(32px * var(--s)) 0 calc(8px * var(--s));
+  font-family: var(--font-pixel);
+  font-size: calc(20px * var(--s));
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+
+.legalText p,
+.legalText ul {
+  margin: 0 0 calc(12px * var(--s));
+}
+
+.legalText ul {
+  padding-inline-start: calc(24px * var(--s));
+}
+
+.legalText a {
+  color: var(--player);
+  text-underline-offset: 3px;
+}
+
+.legalText a:focus-visible,
+.legalLinks a:focus-visible {
+  outline: 4px solid var(--player);
+  outline-offset: 2px;
+}
+
+.legalUpdated {
+  color: var(--line);
+}
+
+/* The quiet Privacy and Terms links under the hub cards and the language step. */
+.legalLinks {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: calc(20px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(14px * var(--s));
+}
+
+.legalLinks a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.legalLinks a:hover {
+  color: var(--board);
 }

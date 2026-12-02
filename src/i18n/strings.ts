@@ -435,6 +435,20 @@ export const strings = {
    * descriptions and the share card. `{game}` is GAME_NAME, `{languages}`
    * every pack's target language from the registry. Never shown on a screen.
    */
+  /** The Privacy Policy and Terms of Service: their titles and the links to them. Their prose sits in their pages. */
+  legal: {
+    privacyTitle: "Privacy Policy",
+    termsTitle: "Terms of Service",
+    /** The quiet links under the hub cards and the language step. */
+    linksLabel: "Legal",
+    privacyLink: "Privacy",
+    termsLink: "Terms",
+    /** The sign-in dialog's consent line; {terms} and {privacy} are links. */
+    consent: "By signing in you agree to the {terms} and {privacy}.",
+    consentTerms: "Terms",
+    consentPrivacy: "Privacy Policy",
+    lastUpdated: "Last updated: {date}",
+  },
   seo: {
     homeTitle: "{game} · Vocabulary duels in {languages}",
     homeDescription:
@@ -442,6 +456,8 @@ export const strings = {
     playDescription: "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
     versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
+    privacyDescription: "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
+    termsDescription: "The rules for playing {game}: accounts, fair play in Versus, and what the free service promises.",
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",
     cardAlt: "{game}: vocabulary duels in {languages}",
