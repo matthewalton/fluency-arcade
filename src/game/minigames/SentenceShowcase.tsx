@@ -2,26 +2,31 @@ import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
 import t from "@/components/title.module.css";
 import { strings } from "@/i18n/strings";
-import type { ShowcaseProps } from "../types";
+import type { Round, ShowcaseProps } from "../types";
 import { sampleSentenceRound } from "./sentenceBuildingRounds";
+
+/** The sample's words as tiles, the first lit as the one to place. */
+function SampleTiles({ round, row, tile, lit }: { round: Round; row: string; tile: string; lit: string }) {
+  return (
+    <span className={row} lang={round.answerLang.code} dir={round.answerLang.dir}>
+      {round.options?.map((word, i) => (
+        <span key={i} className={`${tile} ${i === 0 ? lit : ""}`}>
+          {word}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function SentenceBuildingPreview({ pack }: ShowcaseProps) {
   const round = sampleSentenceRound(pack);
   const { prompt } = round;
-  const tiles = round.options ?? [];
-  const { code, dir } = round.answerLang;
   return (
     <span className={t.preview}>
       <span className={`${t.pvPrompt} ${t.pvSentence}`} lang={prompt.lang} dir={prompt.dir} style={wordBreakStyle(prompt)}>
         {prompt.text}
       </span>
-      <span className={t.pvTiles} lang={code} dir={dir}>
-        {tiles.map((tile, i) => (
-          <span key={i} className={`${t.pvChip} ${i === 0 ? t.pvChipOn : ""}`}>
-            {tile}
-          </span>
-        ))}
-      </span>
+      <SampleTiles round={round} row={t.pvTiles} tile={t.pvChip} lit={t.pvChipOn} />
     </span>
   );
 }
@@ -29,8 +34,6 @@ export function SentenceBuildingPreview({ pack }: ShowcaseProps) {
 export function SentenceBuildingHowTo({ pack }: ShowcaseProps) {
   const round = sampleSentenceRound(pack);
   const { prompt } = round;
-  const tiles = round.options ?? [];
-  const { code, dir } = round.answerLang;
   const steps = strings.minigameInfo["sentence-building"].steps;
   return (
     <>
@@ -43,19 +46,7 @@ export function SentenceBuildingHowTo({ pack }: ShowcaseProps) {
           </span>
         }
       />
-      <HowToStep
-        n={2}
-        text={steps[1]}
-        visual={
-          <span className={t.stepTiles} lang={code} dir={dir}>
-            {tiles.map((tile, i) => (
-              <span key={i} className={`${t.stepChip} ${i === 0 ? t.stepChipOn : ""}`}>
-                {tile}
-              </span>
-            ))}
-          </span>
-        }
-      />
+      <HowToStep n={2} text={steps[1]} visual={<SampleTiles round={round} row={t.stepTiles} tile={t.stepChip} lit={t.stepChipOn} />} />
       <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
     </>
   );

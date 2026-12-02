@@ -1,6 +1,6 @@
 import type { LanguagePack } from "@/packs/types";
-import type { Direction, Minigame, PromptKind } from "../types";
-import { MINIGAME_PROMPT_KINDS, promptKindFor } from "./ids";
+import type { Direction, Minigame, PromptKind, StripMinigame } from "../types";
+import { MINIGAME_PROMPT_KINDS, promptKindFor, type VersusMinigameId } from "./ids";
 import { gapGuard } from "./GapGuard";
 import { matchingPairs } from "./MatchingPairs";
 import { multipleChoice } from "./MultipleChoice";
@@ -13,6 +13,10 @@ export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice, sent
 export function getMinigame(id: string): Minigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
 }
+
+const VERSUS_MINIGAMES: Record<VersusMinigameId, StripMinigame> = { "word-strike": wordStrike, "gap-guard": gapGuard };
+
+export const getVersusMinigame = (id: VersusMinigameId): StripMinigame => VERSUS_MINIGAMES[id];
 
 /** The minigames the pack has content for, in registry order. */
 export function minigamesFor(pack: LanguagePack): Minigame[] {

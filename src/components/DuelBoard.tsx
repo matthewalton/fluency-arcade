@@ -23,25 +23,21 @@ export function DuelBoard({
   onStart: () => void;
   onSubmit: (answer: string, itemId?: string) => void;
 }) {
-  const prompt = <PromptBoard state={state} pack={pack} fuseLit={fuseLit} onStart={onStart} />;
-
-  if (minigame.PlayArea) {
-    // No strip until the first round: the board holds START and the countdown alone.
-    const waiting = state.phase === "idle" || state.phase === "countdown";
-    return waiting ? prompt : <minigame.PlayArea state={state} pack={pack} fuseLit={fuseLit} onSubmit={onSubmit} />;
+  // No strip until a play area's first round: the board holds START and the countdown alone.
+  const waiting = state.phase === "idle" || state.phase === "countdown";
+  if (minigame.PlayArea && !waiting) {
+    return <minigame.PlayArea state={state} pack={pack} fuseLit={fuseLit} onSubmit={onSubmit} />;
   }
 
-  const controls = (
+  const controls = minigame.Controls && (
     <minigame.Controls pack={pack} round={state.round} phase={state.phase} outcome={state.outcome} onSubmit={onSubmit} />
   );
   // Matching pairs' tiles sit on the board under its fuse, with no strip.
-  if (state.round.board) {
-    return <PromptBoard state={state} pack={pack} fuseLit={fuseLit} onStart={onStart} grid={controls} />;
-  }
+  const onBoard = state.round.board != null;
   return (
     <>
-      {prompt}
-      <div className={styles.controlStrip}>{controls}</div>
+      <PromptBoard state={state} pack={pack} fuseLit={fuseLit} onStart={onStart} grid={onBoard ? controls : undefined} />
+      {!onBoard && controls && <div className={styles.controlStrip}>{controls}</div>}
     </>
   );
 }

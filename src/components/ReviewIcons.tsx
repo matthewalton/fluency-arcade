@@ -13,7 +13,7 @@ export function TickIcon() {
 export function CrossIcon() {
   return (
     <svg viewBox="0 0 7 7" className={styles.icon} shapeRendering="crispEdges" aria-hidden="true">
-      <path fill="#b8203f" d="M0 0h2v1h-2zM5 0h2v1h-2zM1 1h2v1h-2zM4 1h2v1h-2zM2 2h3v1h-3zM3 3h1v1h-1zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2z" />
+      <path fill="var(--wrong-ink)" d="M0 0h2v1h-2zM5 0h2v1h-2zM1 1h2v1h-2zM4 1h2v1h-2zM2 2h3v1h-3zM3 3h1v1h-1zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2z" />
     </svg>
   );
 }
