@@ -26,8 +26,8 @@ const s = strings.nav;
  * until a language is chosen, and the only place to choose another one
  * (`/language`, from the hub's logo, with `< BACK` to the hub; board
  * LangHomeC). One tile per pack; CONTINUE switches to the picked pack,
- * remembers it on this device, and opens the hub. The Privacy and Terms
- * links sit under CONTINUE: this is what the static `/` renders, so a
+ * remembers it on this device, and opens the hub. The Privacy, Terms and
+ * Credits links sit under CONTINUE: this is what the static `/` renders, so a
  * signed-out visitor and Google's OAuth check find them in its HTML.
  */
 export function LanguageStep({ withBack = false }: { withBack?: boolean }) {

@@ -6,7 +6,7 @@ import { AreaScreen } from "./AreaScreen";
 import n from "./nav.module.css";
 
 /**
- * The Privacy Policy or the Terms of Service under the shared top bar (BACK
+ * The Privacy Policy, the Terms of Service or the Credits under the shared top bar (BACK
  * to the hub, the page's title strip). The prose comes from the page, a
  * server component, so it is in the static HTML.
  */
@@ -15,16 +15,16 @@ export function LegalScreen({
   updated,
   children,
 }: {
-  screen: "privacy" | "terms";
-  /** When the text last changed, as it reads ("2 December 2026"). */
-  updated: string;
+  screen: "privacy" | "terms" | "credits";
+  /** When the text last changed, as it reads ("2 December 2026"); the Credits have none, being generated. */
+  updated?: string;
   children: ReactNode;
 }) {
   return (
     <AreaScreen screen={screen}>
       {() => (
         <article className={n.legalText}>
-          <p className={n.legalUpdated}>{fill(strings.legal.lastUpdated, { date: updated })}</p>
+          {updated && <p className={n.legalUpdated}>{fill(strings.legal.lastUpdated, { date: updated })}</p>}
           {children}
         </article>
       )}

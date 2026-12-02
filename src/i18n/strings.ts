@@ -480,6 +480,13 @@ export const strings = {
     linksLabel: "Legal",
     privacyLink: "Privacy",
     termsLink: "Terms",
+    creditsLink: "Credits",
+    creditsTitle: "Credits",
+    /** The one line at the top of the Credits page; {game} is GAME_NAME. */
+    creditsThanks: "{game} is built on the work of the people and projects below. Thank you.",
+    creditsPacks: "LANGUAGE PACKS",
+    creditsLibraries: "LIBRARIES",
+    creditsFonts: "FONTS",
     /** The sign-in dialog's consent line; {terms} and {privacy} are links. */
     consent: "By signing in you agree to the {terms} and {privacy}.",
     consentPrivacy: "Privacy Policy",
@@ -501,6 +508,7 @@ export const strings = {
     learnTitle: "Learn {language} vocabulary with arcade word games",
     learnDescription:
       "Practise {language} vocabulary free in {game}: duel a pixel rival in arcade word games at {difficulties} difficulty levels. No sign-up needed.",
+    creditsDescription: "Thanks and licences for the word lists, libraries and fonts {game} is built from.",
     termsDescription: "The rules for playing {game}: accounts, fair play in Versus, and what the free service promises.",
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",
