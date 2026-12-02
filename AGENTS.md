@@ -18,7 +18,7 @@ Fluency Arcade (`GAME_NAME` in `src/config/game.ts`; the repo and code identifie
 
 - Use pnpm, not npm: `pnpm install`, then `pnpm dev` → http://localhost:3000
 - The local database is the `dev` branch of the Neon database, never prod (README: Accounts). Agents may run `pnpm db:migrate` and write test data there, accounts included. Agents never touch prod: a migration reaches prod only through a merged PR's production build, after the Migration test tried it on a throwaway branch of prod (ADR 0014). `pnpm db:migrate:prod` (paste the Neon prod connection string) is Matt's escape hatch; nothing else writes to prod.
-- Before committing: `pnpm check:packs && pnpm exec eslint src scripts && pnpm exec tsc --noEmit && pnpm test`. Check UI changes in the browser at desktop and phone width.
+- Before committing: `pnpm check:packs && pnpm exec eslint src scripts && pnpm knip && pnpm exec tsc --noEmit && pnpm test`. Check UI changes in the browser at desktop and phone width.
 
 ### Read first
 

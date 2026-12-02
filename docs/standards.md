@@ -14,6 +14,8 @@ Every agent follows these when building, and the reviewer checks every PR agains
 ## 2. TypeScript
 
 - **`strict` stays on; no `any`, no `@ts-ignore`, no unchecked `as`.** The one deliberate exception is the pack JSON casts in `src/packs/index.ts`, which `pnpm check:packs` validates instead (so zod stays out of the browser). Narrow `unknown` with zod or a type guard (`isBestEntry` in `src/server/progress.ts`). Why: a cast is a type hole the compiler can't see.
+- **Strict lint, type-aware.** ESLint runs typescript-eslint's `strictTypeChecked` rules with type information, as errors: no `any` flowing into typed code, no `!` non-null assertions, no promise left floating (mark one that is meant to run on its own with `void`), no condition the types say is always true or false. Where an array or record lookup can come back empty, say so in the type (`.at(0)`, `Partial<Record<…>>`) instead of guarding a value the type calls certain. Why: these are the type holes and lost errors the compiler alone lets through.
+- **Every disable says why.** An `eslint-disable` comment names its rule and gives a reason after ` -- `; a blanket `eslint-disable` with no rule, and `@ts-ignore`, are errors; `@ts-expect-error` needs a description; a disable that no longer silences anything fails. Why: a silenced check with no reason can't be judged, and a stale one hides the next real hit.
 - **Derive types from the schema that already exists**: `z.infer` for packs (`src/packs/types.ts`) and server input (`DuelRecord`), `$inferSelect` for tables (`Room` in `src/server/versusRoom.ts`), `as const satisfies` for shared lists (`DIRECTIONS`, `PROMPT_KINDS`). Why: one source of truth, no drift.
 - **Unions over flags, and every case handled.** Model state as discriminated unions (`DuelAction`, `Phase`, `Reason`); a `switch` on one covers every member, ending in a `never` check when it has a `default`. Why: adding a member then fails to compile where it isn't handled.
 - **`null` means "doesn't apply", not "not loaded"** where both exist: `best: null` is a guest, a missing key in `MissedLists` is still loading. Write which one in the doc comment. Why: guest vs account is decided by these values.
@@ -34,7 +36,7 @@ React 19 and Next.js 16 App Router. Read `node_modules/next/dist/docs/` before u
 
 - **The smallest change that does the job.** No options, props or config nobody asked for; no abstraction for one caller. Why: every knob is code to read and test.
 - **Reuse before adding**: `isAcceptedAnswer` for any answer check, `LangSpan`/`Template` for tagged text, the registry helpers for pack content, `RULES`/`VERSUS` in `src/config/game.ts` for numbers, `strings.ts` for copy, the shared controls in `src/components/ui/` (ADR 0013), the existing CSS modules and `--s`/`--px` for sizing. Why: two copies drift.
-- **No dead code**: remove what the change made unused, and no commented-out code. Why: it misleads the next reader.
+- **No dead code**: remove what the change made unused, and no commented-out code. `pnpm knip` fails CI on an unused file, export or dependency; an export only its own file uses isn't exported. A real false positive goes in `knip.json` with a comment saying why. Why: it misleads the next reader.
 - **Comments say why or what a value means, in glossary terms**, not what the next line does. Name things with **glossary** words (`round`, `fuse`, `missed item`, never `question`, `timer`, `weak word`). Why: one vocabulary in code, issues and the game.
 
 ## 5. Size, state and structure
@@ -74,13 +76,13 @@ Follow every ADR in `docs/adr/`. A change that breaks one needs a new or updated
 
 - **Logic changes come with `node --test` tests** in a `*.test.mts` next to the module (`src/lib/random.test.mts`): game rules and the reducer, draw order, matching, scoring, and server checks. Pure functions first; that is why rules live in the reducer and `src/lib/`. Why: these are the rules players notice when they break.
 - **Test first: red, green, refactor.** Game logic, the reducer, server checks and pure helpers in `src/lib/` are built test-first: write the failing `*.test.mts` test, make it pass with the least code, then tidy up. Builders use the `/tdd` skill (`mattpocock-skills:tdd`), and the PR description says which tests were written first. UI layout and CSS are exempt; they are checked in the browser. Why: a test written after the code tends to check what the code does, not what the rule says.
-- **Checks green before review**: `pnpm check:packs`, `eslint src scripts`, `tsc --noEmit`, `pnpm test` and `pnpm build` (`.github/workflows/checks.yml`). UI changes are also checked in the browser at desktop and phone width.
+- **Checks green before review**: `pnpm check:packs`, `eslint src scripts`, `pnpm knip`, `tsc --noEmit`, `pnpm test` and `pnpm build` (`.github/workflows/checks.yml`). UI changes are also checked in the browser at desktop and phone width.
 
 ## Severity
 
 Every review finding gets one grade:
 
-- **High**: a bug or wrong behaviour, a security or data issue, an accessibility blocker, breaking an ADR, a file or component over a size limit outside the grandfather list, a re-export, or adding a file to the grandfather list (CI fails on a size limit or a re-export anyway). Fixed before the PR is ready.
+- **High**: a bug or wrong behaviour, a security or data issue, an accessibility blocker, breaking an ADR, a file or component over a size limit outside the grandfather list, a re-export, adding a file to the grandfather list, a strict TypeScript lint error, an unexplained or unused disable, or dead code knip reports (CI fails on all but the grandfather list anyway). Fixed before the PR is ready.
 - **Medium**: a real cost to maintainability or performance, missing tests for changed logic or logic whose test wasn't written first, too much state (section 5), hand-rolled code for a solved problem with no why-comment, a type hole, or an outdated React pattern with a real downside. Fixed before the PR is ready, unless the builder explains in the PR why not.
 - **Low**: naming, small simplifications, nits. The builder fixes them or lists them in the PR as possible follow-ups.
 
