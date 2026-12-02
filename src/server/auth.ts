@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { PROVIDERS, type ProviderId } from "@/lib/providers";
 import { getDb } from "./db";
 import * as schema from "./schema";
+import { clearSeatNames } from "./versusRoom";
 
 const ENV_PREFIX: Record<ProviderId, string> = {
   google: "GOOGLE",
@@ -33,6 +34,13 @@ function create() {
     // menu; one that already has its own user is refused (ADR 0006).
     account: {
       accountLinking: { enabled: true, trustedProviders: [...PROVIDERS], allowDifferentEmails: true },
+    },
+    // A player deletes their own account from the account menu. Its rows go
+    // with it by cascade (versus seats keep the match with no user), and its
+    // name is cleared from those seats first. Better Auth's fresh-session
+    // check stays on: a session over a day old signs in again before deleting.
+    user: {
+      deleteUser: { enabled: true, beforeDelete: (user) => clearSeatNames(user.id) },
     },
   });
 }

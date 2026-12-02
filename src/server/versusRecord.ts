@@ -22,10 +22,8 @@ export async function loadVersusRecord(): Promise<VersusRecord | null> {
     .select({
       minigame: m.minigame,
       p1UserId: m.p1UserId,
-      p1Name: m.p1Name,
       p1Current: p1.name,
       p2UserId: m.p2UserId,
-      p2Name: m.p2Name,
       p2Current: p2.name,
       winner: m.winner,
       reason: m.reason,

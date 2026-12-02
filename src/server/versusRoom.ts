@@ -374,3 +374,18 @@ export async function askRematch(room: Room, seat: Seat, now: Date): Promise<boo
   ]);
   return true;
 }
+
+/**
+ * Clear an account's name from every room and match seat it held, just
+ * before the account is deleted: deleting it nulls the seats' user ids, and
+ * the name goes with it, so other players' records show the seat as a guest.
+ */
+export async function clearSeatNames(userId: string) {
+  const db = getDb();
+  await db.batch([
+    db.update(versusRoom).set({ p1Name: null }).where(eq(versusRoom.p1UserId, userId)),
+    db.update(versusRoom).set({ p2Name: null }).where(eq(versusRoom.p2UserId, userId)),
+    db.update(versusMatch).set({ p1Name: null }).where(eq(versusMatch.p1UserId, userId)),
+    db.update(versusMatch).set({ p2Name: null }).where(eq(versusMatch.p2UserId, userId)),
+  ]);
+}

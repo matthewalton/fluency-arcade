@@ -64,10 +64,8 @@ let day = 30;
 const match = (rival: string | null, win: boolean, over: Partial<StoredMatch> = {}): StoredMatch => ({
   minigame: "word-strike",
   p1UserId: "me",
-  p1Name: "Me",
   p1Current: "Me",
   p2UserId: rival,
-  p2Name: rival ? `${rival} then` : null,
   p2Current: rival ? `${rival} now` : null,
   winner: win ? "p1" : "p2",
   reason: "hearts",
@@ -130,11 +128,11 @@ describe("versusRecordOf", () => {
     assert.equal(versusRecordOf([1, 2, 3, 4, 5].map((n) => match(null, n < 5)), "me").winRate, 80);
   });
 
-  it("keeps a deleted rival's match in the totals under the name the room showed, with no head-to-head row", () => {
-    const record = versusRecordOf([match(null, true, { p2Name: "Gone" })], "me");
+  it("keeps a deleted rival's match in the totals as a guest, with no head-to-head row", () => {
+    const record = versusRecordOf([match(null, true)], "me");
     assert.equal(record.played, 1);
     assert.deepEqual(record.headToHead, []);
-    assert.equal(record.recent[0].rival, "Gone");
+    assert.equal(record.recent[0].rival, null);
   });
 
   it("leaves out a match the account played against itself", () => {
