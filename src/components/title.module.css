@@ -605,6 +605,17 @@
   border: 2px solid var(--ink);
 }
 
+/* Four chips squeezed into the step's visual (Multiple choice). */
+.stepChipsFour {
+  display: flex;
+  gap: calc(2px * var(--s));
+}
+
+.stepChipsFour .stepChip {
+  min-width: calc(14px * var(--s));
+  font-size: calc(10px * var(--s));
+}
+
 .stepChip {
   min-width: calc(20px * var(--s));
   height: calc(20px * var(--s));
@@ -790,6 +801,12 @@
   gap: calc(10px * var(--s));
 }
 
+/* Four options (Multiple choice) in one row. */
+.pvChipsFour {
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(6px * var(--s));
+}
+
 .pvChip {
   padding-block: calc(8px * var(--s));
   text-align: center;
@@ -816,3 +833,25 @@
     transform: translateX(calc(var(--index) * (var(--card-w) + var(--gap)) * -1));
   }
 }
+
+/* Matching pairs: a mini board on the card, and a chip in the how-to steps. */
+.pvMatch {
+  width: 82%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(10px * var(--s));
+}
+
+.pvTile {
+  padding-block: calc(8px * var(--s));
+  text-align: center;
+  font-family: var(--font-words);
+  font-size: min(calc(26px * var(--s)), 12cqh);
+  background: var(--board);
+  border: 4px solid var(--ink);
+}
+
+.pvTileOn {
+  background: var(--player);
+}
+

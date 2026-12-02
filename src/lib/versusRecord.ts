@@ -4,7 +4,7 @@
  * rows. Pure, so the server and the tests share it.
  */
 import { VERSUS } from "../config/game.ts";
-import type { MinigameId } from "../game/minigames/ids";
+import type { VersusMinigameId } from "../game/minigames/ids";
 import type { RoomSnapshot, Seat } from "../game/versus";
 import type { versusMatch, versusRoom } from "../server/schema";
 
@@ -54,7 +54,7 @@ export type HeadToHead = { name: string; won: number; lost: number };
 export type RecentMatch = {
   /** The rival's name; null for a guest. */
   rival: string | null;
-  minigame: MinigameId;
+  minigame: VersusMinigameId;
   won: boolean;
   reason: MatchEnd;
   hearts: number;
