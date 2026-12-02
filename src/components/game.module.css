@@ -728,6 +728,13 @@
     gap: 4px;
   }
 
+  /* Solo has one side beside the score, so its hearts stay on YOU's line. */
+  .hudSide:has(+ .scoreBox) {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
   .controlStrip {
     padding: 12px;
   }

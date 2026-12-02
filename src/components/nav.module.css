@@ -609,6 +609,11 @@
     font-size: min(15px, calc((100cqw - var(--icon-w) - 55px) / 10.6));
     white-space: nowrap;
   }
+
+  /* The minigames' names are a list that grows: it wraps instead. */
+  .cardSingle .cardLine {
+    white-space: normal;
+  }
 }
 
 /* Nothing here moves yet; any motion added later stops here. */

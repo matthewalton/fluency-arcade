@@ -239,6 +239,11 @@
 
 /* Phone: a narrower card with no preview. */
 @media (width < 600px) {
+  /* A two-word name such as SENTENCE BUILDING takes two lines rather than being cut off. */
+  .cardName {
+    white-space: normal;
+  }
+
   .single {
     --card-w: calc(280px * var(--s));
     gap: 16px;
