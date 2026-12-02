@@ -1,3 +1,5 @@
+import "server-only";
+import { operatorFrom } from "@/lib/operator";
 import { seoCopy } from "@/lib/seo";
 import { listPacks } from "@/packs";
 import { GAME_NAME } from "./game";
@@ -20,4 +22,4 @@ export const isProductionSite = () => process.env.VERCEL_ENV === "production";
 export const siteCopy = () => seoCopy(GAME_NAME, listPacks().map((p) => p.target.name));
 
 /** Who runs the site and how to reach them, as the Privacy Policy and Terms of Service name them. */
-export const OPERATOR = { name: "Matt Alton", email: "mattalton97@gmail.com" } as const;
+export const OPERATOR = operatorFrom(process.env);
