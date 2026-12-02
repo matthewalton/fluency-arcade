@@ -8,7 +8,8 @@ const KEY = (code: string) => `word-duel:versus:${code}`;
 const held = new Map<string, string>();
 
 export function readSeat(code: string): string | null {
-  if (held.has(code)) return held.get(code)!;
+  const kept = held.get(code);
+  if (kept !== undefined) return kept;
   try {
     return window.sessionStorage.getItem(KEY(code));
   } catch {

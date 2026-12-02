@@ -89,8 +89,9 @@ class FakeContext implements SoundContext {
     this.bufferSources.push(s);
     return s;
   }
-  async resume() {
+  resume() {
     this.state = "running";
+    return Promise.resolve();
   }
 }
 
@@ -121,7 +122,7 @@ describe("createSoundPlayer", () => {
     assert.equal(low.frequency.calls[0][1], 659.25);
     assert.equal(high.frequency.calls[0][1], 987.77);
     assert.equal(low.startedAt, 2.01);
-    assert.ok(Math.abs((high.startedAt ?? 0) - (low.startedAt ?? 0) - 0.06) < 1e-9);
+    assert.ok(Math.abs((high.startedAt ?? 0) - low.startedAt - 0.06) < 1e-9);
 
     const [master, ...voiceGains] = ctx.gains;
     assert.equal(master.gain.value, 0.2);

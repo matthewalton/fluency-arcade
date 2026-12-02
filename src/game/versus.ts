@@ -80,7 +80,7 @@ export const seatClientId = (code: string, seat: Seat) => `${roomChannel(code)}:
 
 /** Upper-cases a typed code and drops anything that can't be in one. */
 export function cleanCode(raw: string): string {
-  return [...raw.toUpperCase()]
+  return Array.from(raw.toUpperCase())
     .filter((c) => VERSUS.codeLetters.includes(c))
     .join("")
     .slice(0, VERSUS.codeLength);

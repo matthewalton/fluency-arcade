@@ -77,15 +77,17 @@ export function useVersusRoom(code: string) {
   useEffect(() => {
     let current = true;
     seatToken(code)
-      .then(async (seat) => {
-        if (!current) return;
+      .then((seat) => {
+        if (!current) return null;
         if ("error" in seat) {
           setState({ status: "error", error: seat.error });
-          return;
+          return null;
         }
         tokenRef.current = seat.token;
-        const view = await roomState(code, seat.token);
-        if (current) apply(view);
+        return roomState(code, seat.token);
+      })
+      .then((view) => {
+        if (current && view) apply(view);
       })
       .catch(() => {
         if (current) setState({ status: "error", error: "failed" });
@@ -101,7 +103,7 @@ export function useVersusRoom(code: string) {
     const t = Date.now();
     if (t - lastNudge.current < NUDGE_MS) return;
     lastNudge.current = t;
-    refresh();
+    void refresh();
   }, [refresh]);
 
   // Listen, and be present, once seated.
@@ -128,7 +130,7 @@ export function useVersusRoom(code: string) {
   // Without the live connection, ask the server instead.
   useEffect(() => {
     if (!seated || live) return;
-    const id = window.setInterval(refresh, POLL_MS);
+    const id = window.setInterval(() => void refresh(), POLL_MS);
     return () => window.clearInterval(id);
   }, [seated, live, refresh]);
 
@@ -139,7 +141,7 @@ export function useVersusRoom(code: string) {
       try {
         apply(await answerRound(code, token, n, given));
       } catch {
-        refresh();
+        void refresh();
       }
     },
     [code, apply, refresh],
@@ -151,7 +153,7 @@ export function useVersusRoom(code: string) {
     try {
       apply(await requestRematch(code, token));
     } catch {
-      refresh();
+      void refresh();
     }
   }, [code, apply, refresh]);
 

@@ -1,5 +1,4 @@
 import type {
-  FeedbackPhrases,
   GapPrompt,
   GrammarItem,
   Item,
@@ -41,7 +40,7 @@ const PACKS: Record<string, PackEntry> = {
     shell: {
       meta: koEnMeta as PackMeta,
       grammar: koEnGrammar as GrammarItem[],
-      feedback: koEnFeedback as FeedbackPhrases,
+      feedback: koEnFeedback,
       matching: koEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
@@ -53,7 +52,7 @@ const PACKS: Record<string, PackEntry> = {
     shell: {
       meta: esEnMeta as PackMeta,
       grammar: esEnGrammar as GrammarItem[],
-      feedback: esEnFeedback as FeedbackPhrases,
+      feedback: esEnFeedback,
       matching: esEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
@@ -65,7 +64,7 @@ const PACKS: Record<string, PackEntry> = {
     shell: {
       meta: frEnMeta as PackMeta,
       grammar: frEnGrammar as GrammarItem[],
-      feedback: frEnFeedback as FeedbackPhrases,
+      feedback: frEnFeedback,
       matching: frEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
@@ -79,11 +78,15 @@ export function listPacks(): PackMeta[] {
   return Object.values(PACKS).map((p) => p.shell.meta);
 }
 
+function packEntry(id: string): PackEntry {
+  const entry = Object.hasOwn(PACKS, id) ? PACKS[id] : undefined;
+  if (!entry) throw new Error(`Unknown language pack: ${id}`);
+  return entry;
+}
+
 /** The pack's shell, there at once. Throws for an unknown id. */
 export function getPackShell(id: string): PackShell {
-  const entry = PACKS[id];
-  if (!entry) throw new Error(`Unknown language pack: ${id}`);
-  return entry.shell;
+  return packEntry(id).shell;
 }
 
 const loading = new Map<string, Promise<LanguagePack>>();
@@ -94,8 +97,9 @@ const loadedListeners = new Set<() => void>();
 export function loadPack(id: string): Promise<LanguagePack> {
   let pending = loading.get(id);
   if (!pending) {
-    const shell = getPackShell(id);
-    pending = PACKS[id].loadContent().then((content) => {
+    const entry = packEntry(id);
+    const { shell } = entry;
+    pending = entry.loadContent().then((content) => {
       const pack: LanguagePack = { ...shell, ...content };
       loaded.set(id, pack);
       for (const l of loadedListeners) l();

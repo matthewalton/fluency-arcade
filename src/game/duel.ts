@@ -176,9 +176,9 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       const round = board ? { ...(action.round ?? state.round), board } : (action.round ?? state.round);
       const pairing = board && action.reason !== "timeout" ? action.reason : null;
       // A tile still animating, or gone, is never counted twice.
-      if (pairing) {
-        const free = (itemId: string, side: "word" | "meaning") => tileState(board!, state.animating, false, itemId, side) === "free";
-        const meaning = board!.pairs.find((p) => p.meaning.text === action.given);
+      if (board && pairing) {
+        const free = (itemId: string, side: "word" | "meaning") => tileState(board, state.animating, false, itemId, side) === "free";
+        const meaning = board.pairs.find((p) => p.meaning.text === action.given);
         if (!free(round.itemId, "word") || (meaning && !free(meaning.itemId, "meaning"))) return state;
       }
       const hearts = { ...state.hearts };
@@ -198,7 +198,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
 
       // One comeback per item per duel.
       const comeback = !versus && action.loser === "rival" && !!state.lastMissed?.includes(round.itemId);
-      const lastMissed = comeback ? state.lastMissed!.filter((id) => id !== round.itemId) : state.lastMissed;
+      const lastMissed = comeback && state.lastMissed ? state.lastMissed.filter((id) => id !== round.itemId) : state.lastMissed;
 
       // A Matching pairs board is one stage: cleared when its last pair locks in, not by rival hearts.
       const boardCleared = round.board != null && action.reason === "correct" && round.board.locked.length + 1 >= round.board.pairs.length;
@@ -249,8 +249,8 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         hurtKey,
         fxKey,
       };
-      if (!boardGoesOn) return resolved;
-      return { ...resolved, phase: "playing", round: afterPairing(round, board!, pairing), roundShownAt: action.at };
+      if (!boardGoesOn || !board) return resolved;
+      return { ...resolved, phase: "playing", round: afterPairing(round, board, pairing), roundShownAt: action.at };
     }
 
     case "pairDone": {

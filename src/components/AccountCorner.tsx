@@ -91,7 +91,7 @@ export function AccountCorner({
             chip.current?.focus();
             setRecordOpen(true);
           }}
-          onSignOut={account.signOut}
+          onSignOut={() => void account.signOut()}
           onOpenDelete={() => {
             chip.current?.focus();
             setDeleteOpen(true);
@@ -262,7 +262,7 @@ function AccountMenu({
                     // Stay open while the browser leaves for the provider.
                     onSelect={(e) => {
                       e.preventDefault();
-                      link(p);
+                      void link(p);
                     }}
                   >
                     <Button

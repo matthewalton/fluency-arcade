@@ -44,12 +44,12 @@ const settingsOf = (room: Room): RoomSettings => ({
 
 /** The live room with this code, if any. */
 export async function findRoom(code: string, now: Date): Promise<Room | null> {
-  const [room] = await getDb()
+  const room = (await getDb()
     .select()
     .from(versusRoom)
     .where(and(eq(versusRoom.code, code), gt(versusRoom.expiresAt, now)))
     .orderBy(desc(versusRoom.createdAt))
-    .limit(1);
+    .limit(1)).at(0);
   return room ?? null;
 }
 
@@ -138,8 +138,8 @@ export async function advance(room: Room, now: Date): Promise<void> {
       .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, last.n), isNull(versusRound.outcome)));
     rounds = await loadRounds(room.id);
   }
-  const latest = rounds.at(-1)!;
-  if (!latest.outcome || leftOf(room).length > 0 || heartsWinner(heartsOf(rounds))) return;
+  const latest = rounds.at(-1);
+  if (!latest?.outcome || leftOf(room).length > 0 || heartsWinner(heartsOf(rounds))) return;
   const resolvedAt = latest.resolvedAt ?? now;
   // If the next prompt is late being dealt, it still gets its full pause from now.
   const startsAt = Math.max(resolvedAt.getTime(), now.getTime() - VERSUS.roundPauseMs / 2) + VERSUS.roundPauseMs;
@@ -151,10 +151,10 @@ export async function advance(room: Room, now: Date): Promise<void> {
 export async function answer(room: Room, seat: Seat, n: number, given: string, now: Date): Promise<boolean> {
   if (leftOf(room).length > 0) return false;
   const db = getDb();
-  const [row] = await db
+  const row = (await db
     .select()
     .from(versusRound)
-    .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)));
+    .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)))).at(0);
   if (!row || row.outcome) return false;
   const pack = await loadPack(room.packId);
   const right = isRightAnswer(pack, roundFor(pack, room, row), given);
@@ -260,7 +260,7 @@ export async function recordMatch(room: Room, snapshot: RoomSnapshot, now: Date)
 
 /** The room as stored now, after a change made by this request. */
 export async function reload(room: Room): Promise<Room> {
-  const [fresh] = await getDb().select().from(versusRoom).where(eq(versusRoom.id, room.id));
+  const fresh = (await getDb().select().from(versusRoom).where(eq(versusRoom.id, room.id))).at(0);
   return fresh ?? room;
 }
 
@@ -280,11 +280,11 @@ export async function closeLater(room: Room, now: Date): Promise<void> {
 export async function leave(room: Room, seat: Seat, now: Date): Promise<boolean> {
   const db = getDb();
   const mine = seat === "p1" ? versusRoom.p1Left : versusRoom.p2Left;
-  const [after] = await db
+  const after = (await db
     .update(versusRoom)
     .set(seat === "p1" ? { p1Left: true } : { p2Left: true })
     .where(and(eq(versusRoom.id, room.id), eq(mine, false)))
-    .returning();
+    .returning()).at(0);
   if (!after) return false;
   const empty = !after.p2Token || (after.p1Left && after.p2Left);
   const midMatch = after.p2Token && !heartsWinner(heartsOf(await loadRounds(room.id)));
@@ -304,7 +304,7 @@ export async function leave(room: Room, seat: Seat, now: Date): Promise<boolean>
  */
 export async function checkPresence(room: Room, now: Date): Promise<boolean> {
   if (!room.p2Token || room.p1Left || room.p2Left) return false;
-  const [first] = await loadRounds(room.id);
+  const first = (await loadRounds(room.id)).at(0);
   if (!first || first.startsAt > now) return false;
   let present: Set<string>;
   try {
@@ -332,7 +332,7 @@ export async function askRematch(room: Room, seat: Seat, now: Date): Promise<boo
   if (!heartsWinner(heartsOf(rounds))) return false;
   const db = getDb();
   const mine = seat === "p1" ? versusRoom.p1Rematch : versusRoom.p2Rematch;
-  const [asked] = await db
+  const asked = (await db
     .update(versusRoom)
     .set(seat === "p1" ? { p1Rematch: true } : { p2Rematch: true })
     .where(
@@ -344,7 +344,7 @@ export async function askRematch(room: Room, seat: Seat, now: Date): Promise<boo
         eq(versusRoom.p2Left, false),
       ),
     )
-    .returning();
+    .returning()).at(0);
   if (!asked) return false;
   // Row locks make exactly one press see both: the second one, which starts the match.
   if (!asked.p1Rematch || !asked.p2Rematch) return true;

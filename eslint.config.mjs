@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import tseslint from "typescript-eslint";
 
 // The size and structure rules are docs/standards.md section 5, "Size, state and structure" (ADR 0017).
 const reExportRule =
@@ -24,6 +25,27 @@ const noReExport = {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Strict, type-aware TypeScript rules (docs/standards.md section 2, ADR 0017).
+  ...tseslint.configs.strictTypeChecked.map((config) => ({
+    ...config,
+    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+  })),
+  {
+    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      "@typescript-eslint/ban-ts-comment": ["error", { "ts-expect-error": "allow-with-description" }],
+      // node:test runs and awaits its own test() and describe() calls; nothing is left floating.
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        { allowForKnownSafeCalls: [{ from: "package", package: "node:test", name: ["test", "describe", "it", "suite"] }] },
+      ],
+      // `onClick={() => setOpen(true)}` returns nothing anyone reads.
+      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+      // A number in a template string is always readable text.
+      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+    },
+  },
   {
     files: ["src/**/*.ts"],
     rules: {

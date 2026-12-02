@@ -47,8 +47,8 @@ describe("matchRowOf", () => {
   it("records a rival leaving as a win for the one who stayed", () => {
     const row = matchRowOf(room, snapshot({ winner: "p2", forfeit: "p1", hearts: { p1: 3, p2: 1 } }), at);
     assert.equal(row?.winner, "p2");
-    assert.equal(row?.reason, "left");
-    assert.deepEqual([row?.p1Hearts, row?.p2Hearts], [3, 1]);
+    assert.equal(row.reason, "left");
+    assert.deepEqual([row.p1Hearts, row.p2Hearts], [3, 1]);
   });
 
   it("gives the same row key (room and match) on a repeat call", () => {

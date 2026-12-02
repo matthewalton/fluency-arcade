@@ -78,7 +78,7 @@ function useFit(fit: () => void, deps: readonly unknown[]): void {
     fit();
     window.addEventListener("resize", fit);
     if (document.fonts.status !== "loaded") {
-      document.fonts.ready.then(() => {
+      void document.fonts.ready.then(() => {
         if (!cancelled) fit();
       });
     }

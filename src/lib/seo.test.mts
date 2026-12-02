@@ -59,7 +59,7 @@ describe("indexedMetadata", () => {
     assert.equal(meta.title, "Single player");
     assert.deepEqual(meta.alternates, { canonical: "/play" });
     assert.equal(meta.openGraph?.title, "Single player · Pixel Quiz");
-    assert.equal(meta.openGraph?.url, "/play");
+    assert.equal(meta.openGraph.url, "/play");
   });
 
   it("gives / its whole title, untouched by the template", () => {
@@ -78,7 +78,7 @@ describe("learnMetadata", () => {
     assert.equal(korean.title, "Learn Korean vocabulary with arcade word games");
     assert.deepEqual(korean.alternates, { canonical: "/learn/korean" });
     assert.equal(korean.openGraph?.title, "Learn Korean vocabulary with arcade word games · Pixel Quiz");
-    assert.equal(korean.openGraph?.url, "/learn/korean");
+    assert.equal(korean.openGraph.url, "/learn/korean");
     assert.match(String(korean.description), /Korean/);
     assert.notEqual(korean.description, spanish.description);
   });

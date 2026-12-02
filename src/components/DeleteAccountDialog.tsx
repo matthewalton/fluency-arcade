@@ -48,7 +48,7 @@ export function DeleteAccountDialog({
         <Button variant="outlined" className={a.deleteCancel} disabled={busy} onClick={onClose}>
           {s.cancel}
         </Button>
-        <Button variant="outlined" className={a.deleteConfirm} disabled={busy} aria-busy={busy || undefined} onClick={confirm}>
+        <Button variant="outlined" className={a.deleteConfirm} disabled={busy} aria-busy={busy || undefined} onClick={() => void confirm()}>
           {busy ? s.deleting : s.confirm}
         </Button>
       </div>

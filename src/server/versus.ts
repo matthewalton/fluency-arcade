@@ -127,7 +127,7 @@ export async function joinRoom(rawCode: unknown): Promise<{ ok: true; token: str
   if (!room) return { ok: false, error: "missing" };
   const secret = newToken();
   const player = await seatPlayer();
-  const [joined] = await getDb()
+  const joined = (await getDb()
     .update(versusRoom)
     .set({
       p2Name: player.name,
@@ -137,7 +137,7 @@ export async function joinRoom(rawCode: unknown): Promise<{ ok: true; token: str
       expiresAt: new Date(now.getTime() + VERSUS.matchMs),
     })
     .where(and(eq(versusRoom.id, room.id), isNull(versusRoom.p2Token)))
-    .returning();
+    .returning()).at(0);
   if (!joined) return { ok: false, error: "full" };
   await dealFirstRound(joined, now);
   await broadcast(await snapshotOf(joined, now));

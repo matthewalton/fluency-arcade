@@ -70,7 +70,7 @@ export function listenToRoom(
 
   const reconnect = () => {
     drop();
-    if (!stopped) retry = window.setTimeout(connect, RETRY_MS);
+    if (!stopped) retry = window.setTimeout(() => void connect(), RETRY_MS);
   };
 
   /** Any message proves the line is alive; silence past the idle interval means it isn't. */
@@ -119,7 +119,7 @@ export function listenToRoom(
     const token = await getToken().catch(() => null);
     if (stopped) return;
     if (!token) {
-      retry = window.setTimeout(connect, RETRY_MS);
+      retry = window.setTimeout(() => void connect(), RETRY_MS);
       return;
     }
     const url = `${REALTIME}?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(token)}`;
@@ -142,7 +142,7 @@ export function listenToRoom(
     alive();
   }
 
-  connect();
+  void connect();
   return () => {
     stopped = true;
     window.clearTimeout(retry);

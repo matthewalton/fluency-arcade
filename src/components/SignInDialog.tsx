@@ -42,7 +42,7 @@ export function SignInDialog({
             className={a.provider}
             disabled={busy != null}
             aria-busy={busy === p || undefined}
-            onClick={() => choose(p)}
+            onClick={() => void choose(p)}
           >
             <ProviderMark provider={p} className={a.mark} />
             <span>{fill(strings.account.continueWith, { provider: strings.account.providers[p] }).toUpperCase()}</span>

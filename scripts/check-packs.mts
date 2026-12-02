@@ -23,9 +23,10 @@ import { PACKS_DIR, readJson } from "./pack-json.mts";
 
 const FILES = ["meta", "words", "grammar", "gaps", "feedback", "matching"] as const;
 
-let failed = false;
+// A count, not a flag: TypeScript would read a flag set inside `fail` as never changing.
+let failures = 0;
 const fail = (pack: string, message: string) => {
-  failed = true;
+  failures += 1;
   console.error(`✗ ${pack}: ${message}`);
 };
 
@@ -41,7 +42,8 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => 
   const parsed = languagePackSchema.safeParse(raw);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
-      const [file, index, ...rest] = issue.path;
+      // A short path leaves `index` undefined.
+      const [file, index, ...rest]: (PropertyKey | undefined)[] = issue.path;
       const entry = typeof index === "number" ? (raw[file as string] as { id?: string }[])[index] : undefined;
       const where = [`${String(file)}.json`, typeof index === "number" ? `[${index}]${entry?.id ? ` ${entry.id}` : ""}` : index, ...rest]
         .filter((p) => p !== undefined)
@@ -91,9 +93,9 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => 
     fail(name, `meta.json sample must be the first askable word: "${first.target}" / "${first.base[0]}"`);
   }
 
-  if (!failed) {
+  if (failures === 0) {
     console.log(`✓ ${name}: ${pack.words.length} words, ${pack.grammar.length} grammar items, ${pack.gaps.length} gaps`);
   }
 }
 
-if (failed) process.exit(1);
+if (failures > 0) process.exit(1);

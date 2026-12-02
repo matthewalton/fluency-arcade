@@ -212,7 +212,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // The tab and ORDER asked for show at once; `query` is what the rows were loaded for.
   const [asked, setAsked] = useOptimistic(query);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
+  const [details, setDetails] = useState<Partial<Record<string, WordbookDetail | "failed">>>({});
   // The tab whose export failed, so a late failure never shows on the other one.
   const [exportFailedTab, setExportFailedTab] = useState<WordbookTab | null>(null);
   const [filters, setFilters] = useState(() => readMemory(pack.meta.id, query.tab, tiers).filters);
@@ -484,7 +484,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
 const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap, match: s.chipMatch } as const;
 
 /** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
-const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
+const TIER_NAMES: Partial<Record<number, string>> = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
 
 /**
  * The search box (named by an aria label) and a FILTER button above a tab's
@@ -695,7 +695,7 @@ function AnkiExportButton({
   return (
     <Button
       className={`${w.plain} ${w.export}`}
-      onClick={exportDeck}
+      onClick={() => void exportDeck()}
       aria-disabled={busy || filtered === "loading"}
       disabled={none}
       aria-label={none ? s.ankiExportNone : undefined}

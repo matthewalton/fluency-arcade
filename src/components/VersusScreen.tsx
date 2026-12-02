@@ -264,14 +264,14 @@ function CodeRow({ code }: { code: string }) {
   return (
     <div className={v.codeRow}>
       <span className={v.codeHeading}>{strings.versus.codeHeading}</span>
-      <span className={v.codeTiles} role="img" aria-label={fill(strings.versus.codeAria, { letters: [...code].join(" ") })}>
-        {[...code].map((c, i) => (
+      <span className={v.codeTiles} role="img" aria-label={fill(strings.versus.codeAria, { letters: Array.from(code).join(" ") })}>
+        {Array.from(code).map((c, i) => (
           <span key={i} className={v.codeTile} aria-hidden="true">
             {c}
           </span>
         ))}
       </span>
-      <Button variant="primary" className={`${v.linkButton} ${copied ? v.linkButtonDone : ""}`} onClick={send} aria-live="polite">
+      <Button variant="primary" className={`${v.linkButton} ${copied ? v.linkButtonDone : ""}`} onClick={() => void send()} aria-live="polite">
         {copied ? strings.versus.copied : share ? strings.versus.shareLink : strings.versus.copyLink}
       </Button>
     </div>
@@ -506,7 +506,7 @@ function OverBar({
 
   const press = () => {
     setSending(true);
-    rematch().finally(() => setSending(false));
+    void rematch().finally(() => setSending(false));
   };
 
   let note: ReactNode;

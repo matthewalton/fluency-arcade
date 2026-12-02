@@ -173,7 +173,7 @@ export function MinigameCards({
                   {content && <Preview pack={content} opts={opts} />}
                 </div>
                 <h2 className={t.cardName}>{name.toUpperCase()}</h2>
-                {info && <p className={t.description}>{fill(info.description, { language: pack.meta.target.name })}</p>}
+                <p className={t.description}>{fill(info.description, { language: pack.meta.target.name })}</p>
                 <Button
                   ref={playButton}
                   variant="primary"

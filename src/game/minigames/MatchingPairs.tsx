@@ -76,7 +76,8 @@ function MatchingPairsControls({ round, animating = [], phase, outcome, onSubmit
       .filter((b) => b !== here)
       .map((b) => ({ b, dx: b.offsetLeft - here.offsetLeft, dy: b.offsetTop - here.offsetTop }))
       .filter(({ dx, dy }) => (step[0] !== 0 ? Math.sign(dx) === step[0] && Math.abs(dy) < Math.abs(dx) : Math.sign(dy) === step[1]))
-      .sort((a, c) => Math.hypot(a.dx, a.dy) - Math.hypot(c.dx, c.dy))[0];
+      .sort((a, c) => Math.hypot(a.dx, a.dy) - Math.hypot(c.dx, c.dy))
+      .at(0);
     best?.b.focus();
   };
 
@@ -108,7 +109,7 @@ function MatchingPairsControls({ round, animating = [], phase, outcome, onSubmit
             aria-disabled={!pickable || undefined}
             onClick={() => pick(itemId, side)}
           >
-            {waiting ? " " : text.text}
+            {text.text}
           </Button>
         );
       })}

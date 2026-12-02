@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { before, describe, it } from "node:test";
 import JSZip from "jszip";
 import initSqlJs, { type Database, type SqlJsStatic, type SqlValue } from "sql.js";
+import { z } from "zod";
 import { getPackShell } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import type { ExportEntry } from "./ankiExport.ts";
@@ -55,17 +56,30 @@ async function open(bytes: Uint8Array) {
 }
 
 function rows(db: Database, sql: string): Record<string, SqlValue>[] {
-  const [result] = db.exec(sql);
+  const result = db.exec(sql).at(0);
   if (!result) return [];
   return result.values.map((v) => Object.fromEntries(result.columns.map((c, i) => [c, v[i]])));
 }
+
+/** The parts of Anki's note types and decks these tests read. */
+const modelsSchema = z.record(
+  z.string(),
+  z.object({
+    id: z.number(),
+    name: z.string(),
+    type: z.number(),
+    flds: z.array(z.object({ name: z.string() })),
+    tmpls: z.array(z.object({ qfmt: z.string() })),
+  }),
+);
+const decksSchema = z.record(z.string(), z.object({ id: z.number(), name: z.string(), desc: z.string() }));
 
 function col(db: Database) {
   const [row] = rows(db, "SELECT * FROM col");
   return {
     ver: row.ver,
-    models: JSON.parse(String(row.models)),
-    decks: JSON.parse(String(row.decks)),
+    models: modelsSchema.parse(JSON.parse(String(row.models))),
+    decks: decksSchema.parse(JSON.parse(String(row.decks))),
   };
 }
 
@@ -152,11 +166,11 @@ describe("buildApkg", () => {
     assert.deepEqual([item.id, item.name, item.type], [ITEM_NOTE_TYPE_ID, "Fluency Arcade", 0]);
     assert.deepEqual([gap.id, gap.name, gap.type], [GAP_NOTE_TYPE_ID, "Fluency Arcade Cloze", 1]);
     assert.deepEqual(
-      item.flds.map((f: { name: string }) => f.name),
+      item.flds.map((f) => f.name),
       ["Front", "Back"],
     );
     assert.deepEqual(
-      gap.flds.map((f: { name: string }) => f.name),
+      gap.flds.map((f) => f.name),
       ["Text", "Translation", "Back Extra"],
     );
     assert.match(gap.tmpls[0].qfmt, /\{\{cloze:Text\}\}/);
