@@ -156,6 +156,8 @@ export const strings = {
     howTo: "HOW TO PLAY",
     credits: "Credits",
     creditsTitle: "CREDITS",
+    /** At the foot of the Credits dialog, to the Credits page. */
+    allCredits: "All credits",
   },
   minigameInfo: {
     "word-strike": {
