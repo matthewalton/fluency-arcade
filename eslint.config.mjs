@@ -6,12 +6,17 @@ import nextTs from "eslint-config-next/typescript";
 const reExportRule =
   "No re-exports (docs/standards.md section 5): import from the file that defines the thing, and rename it there if it needs another name.";
 
-// `export { a as b }` renames at the export. ESLint selectors can't compare two names, so this one check is code.
-const noRenamedExport = {
+// `export { a as b }` renames at the export, and `import { a } …; export { a };` passes an import on.
+// ESLint selectors can't compare two names or see where a name comes from, so this one check is code.
+const noReExport = {
   meta: { type: "problem", schema: [] },
   create: (context) => ({
     ExportSpecifier(node) {
-      if (node.local.name !== node.exported.name) context.report({ node, message: reExportRule });
+      if (node.parent.source) return; // `export { a } from` is caught by no-restricted-syntax.
+      const renamed = node.local.name !== node.exported.name;
+      const variable = context.sourceCode.getScope(node).set.get(node.local.name);
+      const imported = variable?.defs[0]?.type === "ImportBinding";
+      if (renamed || imported) context.report({ node, message: reExportRule });
     },
   }),
 };
@@ -39,14 +44,14 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
-    plugins: { standards: { rules: { "no-renamed-export": noRenamedExport } } },
+    plugins: { standards: { rules: { "no-re-export": noReExport } } },
     rules: {
       "no-restricted-syntax": [
         "error",
         { selector: "ExportAllDeclaration", message: reExportRule },
         { selector: "ExportNamedDeclaration[source]", message: reExportRule },
       ],
-      "standards/no-renamed-export": "error",
+      "standards/no-re-export": "error",
       // React Compiler rules (eslint-plugin-react-hooks 7), kept as errors whatever eslint-config-next defaults to.
       "react-hooks/set-state-in-effect": "error",
       "react-hooks/set-state-in-render": "error",
@@ -61,8 +66,20 @@ const eslintConfig = defineConfig([
     files: ["src/i18n/strings.ts", "src/server/schema.ts", "src/packs/schema.ts"],
     rules: { "max-lines": "off" },
   },
+  // Grandfather list: over a size limit before the rule existed. Shrink only; remove a file once it fits. Never add one.
   {
-    // Over the size limit before the rule existed. Shrink only; remove a file once it fits. Never add one.
+    // Files over the file limit.
+    files: [
+      "src/components/AccountCorner.tsx",
+      "src/components/LearnScreen.tsx",
+      "src/components/VersusArea.tsx",
+      "src/components/VersusScreen.tsx",
+      "src/components/WordbookScreen.tsx",
+    ],
+    rules: { "max-lines": "off" },
+  },
+  {
+    // Files with a component function over the function limit.
     files: [
       "src/app/privacy/page.tsx",
       "src/components/AccountCorner.tsx",
@@ -76,7 +93,7 @@ const eslintConfig = defineConfig([
       "src/components/WordbookScreen.tsx",
       "src/game/minigames/MatchingPairs.tsx",
     ],
-    rules: { "max-lines": "off", "max-lines-per-function": "off" },
+    rules: { "max-lines-per-function": "off" },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
