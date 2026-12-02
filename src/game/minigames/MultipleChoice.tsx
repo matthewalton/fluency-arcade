@@ -1,6 +1,5 @@
 "use client";
 
-import { RULES } from "@/config/game";
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
 import t from "@/components/title.module.css";
@@ -10,6 +9,7 @@ import type { Minigame, ShowcaseProps } from "../types";
 import { ChoiceControls } from "./ChoiceControls";
 import { buildChoiceRound, startChoiceDraw, startChoicePracticeDraw } from "./multipleChoiceRounds";
 import { practiceWords } from "./wordStrikeRounds";
+import { HAS_CONTENT } from "./content";
 
 /** The pack's first word, asked to the target language, with its options in the pack's order. */
 const sampleOf = (pack: ShowcaseProps["pack"]) => buildChoiceRound(pack, askableWords(pack)[0], "toTarget", false);
@@ -81,8 +81,7 @@ export const multipleChoice: Minigame = {
   // Each round picks its own direction, so there is no switch.
   usesDirection: false,
   usesDifficulty: true,
-  // Enough words for the right option and the wrong ones.
-  hasContent: (pack) => askableWords(pack).length >= RULES.choiceOptions,
+  hasContent: HAS_CONTENT["multiple-choice"],
   sampleRound: (pack) => sampleOf(pack),
   startDraw: startChoiceDraw,
   practiceItems: (pack, missedItemIds) => practiceWords(pack, missedItemIds).map((w) => w.id),

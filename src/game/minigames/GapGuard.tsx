@@ -9,6 +9,7 @@ import { strings } from "@/i18n/strings";
 import type { Round, ShowcaseProps, StripMinigame } from "../types";
 import { ChoiceControls } from "./ChoiceControls";
 import { buildGapRound, gapPool, gapsByItem, startGapDraw, startGapPracticeDraw } from "./gapGuardRounds";
+import { HAS_CONTENT } from "./content";
 
 /** A solo round shuffles its options; the preview and how-to keep the pack's order. */
 const buildRound = (pack: LanguagePack, gap: GapPrompt, shuffleOptions: boolean): Round =>
@@ -70,7 +71,7 @@ export const gapGuard: StripMinigame = {
   id: "gap-guard",
   usesDirection: false,
   usesDifficulty: true,
-  hasContent: (pack) => askableGaps(pack).length > 0,
+  hasContent: HAS_CONTENT["gap-guard"],
   sampleRound: (pack) => buildRound(pack, askableGaps(pack)[0], false),
   /** Deals the gaps whose tested item is within the difficulty. */
   startDraw: (pack, opts) => startGapDraw(gapPool(pack, opts.difficulty), (gap) => buildRound(pack, gap, true)),
