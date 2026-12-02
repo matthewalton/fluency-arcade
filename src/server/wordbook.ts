@@ -6,7 +6,7 @@ import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import type { ExportEntry } from "@/lib/ankiExport";
 import { pageWindow } from "@/lib/paging";
-import { ORDERS, type WordbookOrder } from "@/lib/wordbookFilter";
+import { ORDERS, WORDBOOK_TABS, type WordbookOrder, type WordbookTab } from "@/lib/wordbookFilter";
 import { listPacks, loadPack } from "@/packs";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
@@ -30,8 +30,7 @@ export type WordbookEntry = {
   averageMs: number | null;
 };
 
-/** The Wordbook's two tabs. */
-export type WordbookTab = "missed" | "best";
+export type { WordbookTab };
 /** Which page of the Wordbook to load. */
 export type WordbookQuery = { tab: WordbookTab; order: WordbookOrder; page: number };
 
@@ -63,7 +62,7 @@ export type WordbookDetail = {
 const isPackId = (id: unknown): id is string => typeof id === "string" && listPacks().some((p) => p.id === id);
 
 const querySchema = z.strictObject({
-  tab: z.enum(["missed", "best"]),
+  tab: z.enum(WORDBOOK_TABS),
   order: z.enum(ORDERS),
   page: z.int().min(1),
 });

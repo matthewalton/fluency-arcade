@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
+import { neighbourPages, readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
 
 const paramsOf = (href: string) => Object.fromEntries(new URL(href, "http://x").searchParams);
 
@@ -31,5 +31,17 @@ describe("readWordbookUrl", () => {
 
   it("takes the first of a repeated param", () => {
     assert.equal(readWordbookUrl({ pack: ["fr", "ko"] }).packId, "fr");
+  });
+});
+
+describe("neighbourPages", () => {
+  it("prefetches the next and previous page", () => {
+    assert.deepEqual(neighbourPages(2, 4), [3, 1]);
+  });
+
+  it("stops at either end and on a single page", () => {
+    assert.deepEqual(neighbourPages(1, 4), [2]);
+    assert.deepEqual(neighbourPages(4, 4), [3]);
+    assert.deepEqual(neighbourPages(1, 1), []);
   });
 });

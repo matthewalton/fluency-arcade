@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useOptimistic,
@@ -25,14 +26,16 @@ import {
   isFiltering,
   ORDERS,
   WHENS,
+  WORDBOOK_TABS as TABS,
   type GameFilter,
   type ItemFacts,
   type WhenFilter,
   type WordbookFilters,
   type WordbookOrder,
+  type WordbookTab,
 } from "@/lib/wordbookFilter";
 import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
-import { wordbookHref } from "@/lib/wordbookUrl";
+import { neighbourPages, wordbookHref } from "@/lib/wordbookUrl";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
@@ -43,7 +46,6 @@ import {
   type WordbookDetail,
   type WordbookEntry,
   type WordbookQuery,
-  type WordbookTab,
 } from "@/server/wordbook";
 import { AreaScreen } from "./AreaScreen";
 import type { ContentAreaProps } from "./MenuScreen";
@@ -57,7 +59,6 @@ import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import w from "./wordbook.module.css";
 
-const TABS = ["missed", "best"] as const satisfies readonly WordbookTab[];
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
@@ -75,6 +76,12 @@ const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly
 
 /** Who and which pack the Wordbook page streamed in from the server is for. */
 const BookContext = createContext<{ pack: LanguagePack; userId: string } | null>(null);
+
+function useBook() {
+  const book = useContext(BookContext);
+  if (!book) throw new Error("A Wordbook page renders inside WordbookScreen, which gives it the pack and account.");
+  return book;
+}
 
 /**
  * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study
@@ -107,8 +114,8 @@ function WordbookContents({ pack, account, openSignIn, children }: ContentAreaPr
   return <main className={w.body}>{body}</main>;
 }
 
-/** The loading line, while the page the URL names streams in. */
-export const WordbookLoading = () => <Loading />;
+/** The loading line; also the fallback while the page the URL names streams in. */
+export { Loading as WordbookLoading };
 
 function Loading() {
   return (
@@ -199,7 +206,7 @@ function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefine
  * the browser; the Anki export and practice never read the filtered list.
  */
 export function Book({ packId, query, book }: { packId: string | null; query: WordbookQuery; book: Wordbook | null | undefined }) {
-  const { pack, userId } = useContext(BookContext)!;
+  const { pack, userId } = useBook();
   const router = useRouter();
   const id = useId();
   const listRef = useRef<HTMLOListElement>(null);
@@ -216,17 +223,28 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // The tab's whole list, with the load it came from, while filtering.
   const [everything, setEverything] = useState<{ key: string; entries: WordbookEntry[] } | null>(null);
   const [everythingFailedKey, setEverythingFailedKey] = useState<string | null>(null);
+  // Each tab keeps its own search and filters in this browser. They follow
+  // the tab on screen however it changed: a tab, Back or Forward, a new pack.
+  const [filtersTab, setFiltersTab] = useState(asked.tab);
+  if (filtersTab !== asked.tab) {
+    setFiltersTab(asked.tab);
+    setFilters(readMemory(pack.meta.id, asked.tab, tiers).filters);
+    setFilterPage(1);
+    setOpenId(null);
+    setExportFailed(false);
+  }
   const filtering = isFiltering(filters);
   const hrefOf = (q: WordbookQuery) => wordbookHref(pack.meta.id, q);
 
   // A URL without this pack (first visit, or the language changed) opens on
   // MISSED, page 1, in the ORDER this browser remembers.
   const wrongPack = packId !== pack.meta.id;
+  const openMissed = useEffectEvent(() =>
+    router.replace(hrefOf({ tab: "missed", order: readMemory(pack.meta.id, "missed", tiers).order, page: 1 })),
+  );
   useEffect(() => {
-    if (wrongPack) router.replace(hrefOf({ tab: "missed", order: readMemory(pack.meta.id, "missed", tiers).order, page: 1 }));
-    // Runs when the URL's pack and the chosen one differ; `hrefOf` is rebuilt each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wrongPack, pack.meta.id, router, tiers]);
+    if (wrongPack) openMissed();
+  }, [wrongPack, pack.meta.id]);
 
   useEffect(() => {
     if (!filtering || wrongPack) return;
@@ -250,11 +268,10 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // Once a page is on screen, the router fetches the pages either side of it.
   const pageCount = book?.pageCount ?? 0;
   const page = book?.page ?? 0;
+  const prefetchPage = useEffectEvent((at: number) => router.prefetch(hrefOf({ ...query, page: at })));
   useEffect(() => {
-    for (const at of [page + 1, page - 1]) if (at >= 1 && at <= pageCount) router.prefetch(hrefOf({ ...query, page: at }));
-    // `query` names the page with `page`; `hrefOf` is rebuilt each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router, page, pageCount, query.tab, query.order]);
+    for (const at of neighbourPages(page, pageCount)) prefetchPage(at);
+  }, [page, pageCount, query.tab, query.order]);
 
   const listKey = listKeyOf(query.tab, query.order, attempt);
   // The whole list for these filters, once it has arrived; null while it loads or when not filtering.
@@ -283,13 +300,8 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     for (const order of ORDERS) if (order !== query.order) router.prefetch(hrefOf({ ...query, order, page: 1 }));
   };
 
-  // Each tab keeps its own search, filters and ORDER in this browser.
-  const pick = (tab: WordbookTab) => {
-    const memory = readMemory(pack.meta.id, tab, tiers);
-    ask({ tab, order: memory.order, page: 1 });
-    setExportFailed(false);
-    refine(memory.filters);
-  };
+  // Each tab opens in the ORDER this browser remembers for it; its filters follow (above).
+  const pick = (tab: WordbookTab) => ask({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 });
 
   const refine = (next: WordbookFilters) => {
     setFilters(next);
