@@ -34,7 +34,7 @@ import type { SqlJsStatic } from "sql.js";
 import { GAME_NAME } from "../config/game.ts";
 import { fill, strings } from "../i18n/strings.ts";
 import { GAP_MARKER, type LanguagePack } from "../packs/types.ts";
-import { ankiCards, ankiDeckName, gameSlug, localDate, type ExportEntry } from "./ankiExport.ts";
+import { ankiCards, ankiDeckName, localDate, type ExportEntry } from "./ankiExport.ts";
 import type { WordbookTab } from "./wordbookFilter.ts";
 
 /**
@@ -45,11 +45,15 @@ import type { WordbookTab } from "./wordbookFilter.ts";
 export const ITEM_NOTE_TYPE_ID = 1734062917;
 export const GAP_NOTE_TYPE_ID = 1734062918;
 
-/** A pack's deck id, from its pack id so renaming the language keeps the deck. */
+/**
+ * A pack's deck id, from its pack id so renaming the language keeps the deck.
+ * The seed is the game's first name and never follows GAME_NAME, so decks
+ * exported before a rename keep their id and Anki renames them on import.
+ */
 export function ankiDeckId(pack: LanguagePack): number {
   // FNV-1a, 32-bit, over the UTF-8 bytes.
   let hash = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(`${gameSlug}:deck:${pack.meta.id}`)) {
+  for (const byte of new TextEncoder().encode(`word-duel:deck:${pack.meta.id}`)) {
     hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
   }
   return 2 ** 30 + (hash % 2 ** 30);

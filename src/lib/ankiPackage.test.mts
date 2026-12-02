@@ -191,6 +191,10 @@ describe("buildApkg", () => {
     db.close();
   });
 
+  it("keeps the deck id from before the game was renamed, so a re-import fills the same deck", () => {
+    assert.equal(ankiDeckId(pack), 1195766681);
+  });
+
   it("keeps guids, note type ids and the deck id across exports on different dates", async () => {
     const ids = async (date: Date) => {
       const { db } = await open(await buildApkg(pack, entries, "missed", date, SQL));
