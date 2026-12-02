@@ -131,6 +131,17 @@
   animation: logoRise 1320ms steps(1, end) both;
 }
 
+/* Browsers without CSS round() draw the logo at the phone-width scale. */
+@supports not (width: round(down, 1px, 1px)) {
+  .logoBar {
+    --u: 2px;
+  }
+
+  .logoRise {
+    --u: 3px;
+  }
+}
+
 /* Frame times from the reference animation: the empty chart holds 400ms, the
    bars rise and the meter fills at 80ms a frame, the gold bar sparkles at
    120ms a frame. */
