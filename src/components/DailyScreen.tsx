@@ -21,8 +21,8 @@ import styles from "./game.module.css";
 /**
  * `/daily`: the daily challenge, a solo Word Strike duel over the day's set.
  * `day` is the server's UTC day, read on arrival: the server sent away a
- * guest or a finished account, and finishing the challenge here doesn't
- * send the player away from its game over.
+ * guest or a finished account, and lets a run that finishes here stay on its
+ * game over.
  */
 export function DailyScreen({ day }: { day: string }) {
   const router = useRouter();
