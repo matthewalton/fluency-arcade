@@ -83,7 +83,7 @@ export function settingsChange(pack: LanguagePack, settings: RoomSettings) {
   };
 }
 
-/** The game and direction a round was dealt with; null for a round dealt before rounds kept their own. */
+/** The game and direction a round was dealt with; null for a round dealt by the code live before rounds kept their own. */
 export interface DealtWith {
   minigame: VersusMinigameId | null;
   direction: Direction | null;
