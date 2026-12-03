@@ -14,8 +14,13 @@
   height: calc(92px * var(--s));
 }
 
-/* Game over's row (round 33, option A) is a little shorter than the hub's strip. */
+/* Game over's row (round 33, option A) fits its longest tip, the guest's, with a word note. */
 .over {
+  height: calc(140px * var(--s));
+}
+
+/* A good game's tip has no word and no button, so its row is shorter. */
+.overQuiet {
   height: calc(84px * var(--s));
 }
 
@@ -215,16 +220,49 @@
   }
 }
 
+/*
+ * Between phone and wide desktop the tip and a word note would be squeezed
+ * beside the button, so the button goes under the text, as on a phone.
+ */
+@media (600px <= width < 1000px) {
+  .coach:not(.week) {
+    height: calc(176px * var(--s));
+  }
+
+  .coach.over {
+    height: calc(224px * var(--s));
+  }
+
+  .coach.overQuiet {
+    height: calc(84px * var(--s));
+  }
+
+  .coach:not(.week) .content {
+    flex-direction: column;
+    gap: calc(12px * var(--s));
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .coach:not(.week) .text {
+    flex: none;
+  }
+
+  .coach:not(.week) .action {
+    align-self: flex-end;
+  }
+}
+
 /* Phone. */
 @media (width < 600px) {
   .coach {
     gap: 18px;
     align-items: flex-start;
-    height: 150px;
+    height: 192px;
   }
 
   .over {
-    height: 146px;
+    height: 240px;
   }
 
   .week {
