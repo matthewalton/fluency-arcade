@@ -47,6 +47,8 @@ export interface RoomSnapshot {
   /** Word Strike only. */
   direction: Direction;
   difficulty: Difficulty;
+  /** A RANDOM room's ticked games, which a new game is drawn from for each match; null for one fixed game. */
+  random: readonly VersusMinigameId[] | null;
   /** The game and direction the rounds shown were dealt with; the room's before the first round. */
   played: { minigame: VersusMinigameId; direction: Direction };
   /** An account's name, or null for a guest. PLAYER 2 is absent until someone joins. */
@@ -76,16 +78,17 @@ export interface RoomSnapshot {
  * What PLAYER 1 changed since the match shown was played, if anything. The
  * game and direction are told from the rounds' own, so they survive a reload;
  * a difficulty change only from `seenChanges`, the room's change count when
- * this browser first saw the match.
+ * this browser first saw the match. A RANDOM room's next game is drawn, not
+ * changed, so there only a counted change shows.
  */
 export function sincePlayed(
   snapshot: Pick<
     RoomSnapshot,
-    "minigame" | "direction" | "played" | "settingsChanges"
+    "minigame" | "direction" | "played" | "random" | "settingsChanges"
   >,
   seenChanges: number,
 ): "game" | "settings" | null {
-  if (snapshot.minigame !== snapshot.played.minigame) {
+  if (!snapshot.random && snapshot.minigame !== snapshot.played.minigame) {
     return "game";
   }
 

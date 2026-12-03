@@ -138,7 +138,11 @@ describe("snapshotSeq", () => {
 
 describe("sincePlayed: what PLAYER 1 changed since the match shown was played", () => {
   const played = { minigame: "word-strike", direction: "toTarget" } as const;
-  const room = { ...played, played, settingsChanges: 2 };
+  const room = { ...played, played, random: null, settingsChanges: 2 };
+  const randomRoom = {
+    ...room,
+    random: ["word-strike", "gap-guard"] as const,
+  };
 
   it("is nothing while the room still plays what was played", () => {
     assert.equal(sincePlayed(room, 2), null);
@@ -158,5 +162,22 @@ describe("sincePlayed: what PLAYER 1 changed since the match shown was played", 
 
   it("is the settings once another change lands since the browser saw the match", () => {
     assert.equal(sincePlayed({ ...room, settingsChanges: 3 }, 2), "settings");
+  });
+
+  it("is nothing when a RANDOM room drew its next game at game over", () => {
+    assert.equal(
+      sincePlayed({ ...randomRoom, minigame: "gap-guard" }, 2),
+      null,
+    );
+  });
+
+  it("is the settings when PLAYER 1 changes a RANDOM room's ticks", () => {
+    assert.equal(
+      sincePlayed(
+        { ...randomRoom, minigame: "gap-guard", settingsChanges: 3 },
+        2,
+      ),
+      "settings",
+    );
   });
 });

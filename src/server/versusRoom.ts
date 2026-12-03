@@ -75,7 +75,7 @@ export function randomCode(): string {
 const utc = (d: Date) =>
   sql`(${d.toISOString()}::timestamptz at time zone 'UTC')`;
 
-const settingsOf = (room: Room): RoomSettings => ({
+export const settingsOf = (room: Room): RoomSettings => ({
   minigame: room.minigame,
   direction: room.direction,
   difficulty: room.difficulty,
@@ -381,6 +381,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     minigame: room.minigame,
     direction: room.direction,
     difficulty: room.difficulty,
+    random: room.randomGames,
     played: playedOf(room, rows.at(0)),
     players: {
       p1: { name: room.p1Name },

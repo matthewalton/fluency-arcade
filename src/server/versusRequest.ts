@@ -23,9 +23,10 @@ import "server-only";
 export const roomCode = z.string().refine(isRoomCode);
 const token = z.string().min(16).max(100);
 
-/** A room's game, difficulty and direction. */
+/** A room's game, difficulty and direction, and RANDOM's ticked games (`settleChoice` checks them against the pack). */
 export const roomSettings = z.strictObject({
   minigame: z.enum(VERSUS_MINIGAME_IDS),
+  random: z.array(z.enum(VERSUS_MINIGAME_IDS)).nullish(),
   direction: z.enum(DIRECTIONS),
   difficulty: z.enum(DIFFICULTIES),
 });

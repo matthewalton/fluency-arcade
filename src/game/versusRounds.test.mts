@@ -28,6 +28,7 @@ import {
   roomRound,
   type RoomSettings,
   settingsChange,
+  settleChoice,
 } from "./versusRounds.ts";
 
 const packs = new Map(
@@ -242,7 +243,7 @@ describe("settingsChange: what PLAYER 1's change writes to the room", () => {
   const hardGaps = { ...gapRoom, difficulty: "hard" } as const;
 
   it("takes the new settings", () => {
-    const change = settingsChange(pack, hardGaps, null);
+    const change = settingsChange(pack, { ...hardGaps, randomGames: null });
 
     assert.equal(change.minigame, "gap-guard");
     assert.equal(change.difficulty, "hard");
@@ -251,7 +252,7 @@ describe("settingsChange: what PLAYER 1's change writes to the room", () => {
 
   it("deals the draw again for the new game and difficulty", () => {
     const askable = new Set(askableGaps(pack).map((g) => g.id));
-    const { draw } = settingsChange(pack, hardGaps, null);
+    const { draw } = settingsChange(pack, { ...hardGaps, randomGames: null });
 
     assert.equal(draw.length, VERSUS.maxRounds);
     assert.ok(
@@ -261,7 +262,7 @@ describe("settingsChange: what PLAYER 1's change writes to the room", () => {
   });
 
   it("cancels both REMATCH presses", () => {
-    const change = settingsChange(pack, wordRoom, null);
+    const change = settingsChange(pack, { ...wordRoom, randomGames: null });
 
     assert.equal(change.p1Rematch, false);
     assert.equal(change.p2Rematch, false);
@@ -508,7 +509,10 @@ describe("settingsChange for a RANDOM room", () => {
   const ticked = ["word-strike", "gap-guard"] as const;
 
   it("keeps the ticked games and cancels both REMATCH presses", () => {
-    const change = settingsChange(pack, gapRoom, ticked);
+    const change = settingsChange(pack, {
+      ...gapRoom,
+      randomGames: [...ticked],
+    });
 
     assert.deepEqual(change.randomGames, ticked);
     assert.equal(change.p1Rematch, false);
@@ -516,6 +520,57 @@ describe("settingsChange for a RANDOM room", () => {
   });
 
   it("clears the ticked games for a room with one fixed game", () => {
-    assert.equal(settingsChange(pack, gapRoom, null).randomGames, null);
+    assert.equal(
+      settingsChange(pack, { ...gapRoom, randomGames: null }).randomGames,
+      null,
+    );
+  });
+});
+
+describe("settleChoice: the room a maker's choice makes", () => {
+  const pack = getPack("ko-en");
+
+  it("keeps one fixed game as picked", () => {
+    assert.deepEqual(settleChoice(pack, { ...gapRoom, random: null }, null), {
+      ...gapRoom,
+      randomGames: null,
+    });
+  });
+
+  it("refuses a fixed game with nothing to deal", () => {
+    assert.equal(
+      settleChoice(withoutGaps(pack), { ...gapRoom, random: null }, null),
+      null,
+    );
+  });
+
+  it("draws a RANDOM room's game from its ticked games", () => {
+    const ticked = ["gap-guard", "multiple-choice"] as const;
+
+    for (let i = 0; i < 20; i++) {
+      const settled = settleChoice(
+        pack,
+        { ...wordRoom, random: ticked },
+        "multiple-choice",
+      );
+
+      assert.equal(settled?.minigame, "gap-guard");
+      assert.deepEqual(settled.randomGames, ticked);
+    }
+  });
+
+  it("refuses RANDOM with fewer than two dealable games", () => {
+    assert.equal(
+      settleChoice(pack, { ...wordRoom, random: ["gap-guard"] }, null),
+      null,
+    );
+    assert.equal(
+      settleChoice(
+        withoutGaps(pack),
+        { ...wordRoom, random: ["word-strike", "gap-guard"] },
+        null,
+      ),
+      null,
+    );
   });
 });

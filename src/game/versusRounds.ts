@@ -88,6 +88,38 @@ export function drawGame(
   return pool.at(Math.floor(random() * pool.length)) ?? null;
 }
 
+/** What the room maker picks: the settings, and RANDOM's ticked games (null or absent for one fixed game). */
+export interface RoomChoice extends RoomSettings {
+  random?: readonly VersusMinigameId[] | null;
+}
+
+/** A room's settings with RANDOM's ticked games, null for one fixed game. */
+export interface SettledRoom extends RoomSettings {
+  randomGames: VersusMinigameId[] | null;
+}
+
+/**
+ * The room a choice makes: the picked game, or for RANDOM a game drawn from
+ * the ticked ones (never `previous`, the game just played, while another can
+ * deal; `minigame` is then ignored), with the ticked games kept. Null when
+ * the choice can't deal.
+ */
+export function settleChoice(
+  pack: LanguagePack,
+  { random, ...settings }: RoomChoice,
+  previous: VersusMinigameId | null,
+): SettledRoom | null {
+  if (!random) {
+    return canDeal(pack, settings) ? { ...settings, randomGames: null } : null;
+  }
+
+  const minigame = canDealRandom(pack, settings, random)
+    ? drawGame(pack, settings, random, previous)
+    : null;
+
+  return minigame && { ...settings, minigame, randomGames: [...random] };
+}
+
 /** Multiple choice's words within the room's difficulty, as solo draws them. */
 const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
   wordsUpToTier(pack, MAX_TIER[settings.difficulty]);
@@ -141,12 +173,11 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
  */
 export function settingsChange(
   pack: LanguagePack,
-  settings: RoomSettings,
-  randomGames: readonly VersusMinigameId[] | null,
+  { randomGames, ...settings }: SettledRoom,
 ) {
   return {
     ...settings,
-    randomGames: randomGames && [...randomGames],
+    randomGames,
     draw: dealDraw(pack, settings),
     p1Rematch: false,
     p2Rematch: false,
