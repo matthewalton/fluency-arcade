@@ -36,12 +36,24 @@ function bandOf(outcome: Outcome, stage: number) {
 }
 
 /** The panel's colour for each versus band. */
-export const VERSUS_TONES: Record<VersusBandView["tone"], string> = {
+const VERSUS_TONES: Record<VersusBandView["tone"], string> = {
   right: styles.right,
   wrong: styles.wrong,
   none: styles.stage,
   out: styles.out,
 };
+
+/** Versus: the band alone in the panel, in place of REPLAY while this player is out of the round. */
+export function ListeningBandPanel({ band }: { band: VersusBandView }) {
+  return (
+    <div
+      role="status"
+      className={`${styles.feedback} ${VERSUS_TONES[band.tone]}`}
+    >
+      <span className={styles.feedbackLabel}>{band.label}</span>
+    </div>
+  );
+}
 
 /**
  * Listening's outcome, in place of REPLAY and the fuse: the written word, so

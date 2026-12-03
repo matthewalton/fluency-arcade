@@ -12,7 +12,7 @@ import { useFitHeight } from "@/lib/useFitText";
 import type { LangText, PlayAreaProps, Round } from "../types";
 import { choiceMark, useChoiceKeys } from "./ChoiceControls";
 import { ListenIcon } from "./ListenIcon";
-import { ListeningFeedback, VERSUS_TONES } from "./ListeningFeedback";
+import { ListeningBandPanel, ListeningFeedback } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";
 
 import styles from "./listening.module.css";
@@ -64,12 +64,7 @@ function ListeningRound({
         ) : (
           <>
             {band ? (
-              <div
-                role="status"
-                className={`${styles.feedback} ${VERSUS_TONES[band.tone]}`}
-              >
-                <span className={styles.feedbackLabel}>{band.label}</span>
-              </div>
+              <ListeningBandPanel band={band} />
             ) : (
               <ReplayButton
                 word={round.prompt}
@@ -133,7 +128,7 @@ function useSpaceReplay(live: boolean, say: () => void) {
   }, [live, say]);
 }
 
-/** REPLAY: says the word again. With no voice for the language, the word is written where the speaker was, so the round can still be played. */
+/** REPLAY: says the word again. With no voice for the language, the column only shows the word, written where the speaker was, so the round can still be played. */
 function ReplayButton({
   word,
   speaking,
@@ -152,8 +147,8 @@ function ReplayButton({
       silent
       className={`${styles.replay} ${speaking ? styles.saying : ""}`}
       aria-label={voiceless ? undefined : strings.listening.replayAria}
-      aria-disabled={!live}
-      onClick={live ? say : undefined}
+      aria-disabled={!live || voiceless}
+      onClick={live && !voiceless ? say : undefined}
     >
       {voiceless ? (
         <span
@@ -167,7 +162,7 @@ function ReplayButton({
       ) : (
         <ListenIcon saying={speaking} className={styles.speaker} />
       )}
-      <span>{strings.listening.replay}</span>
+      {!voiceless && <span>{strings.listening.replay}</span>}
     </Button>
   );
 }
