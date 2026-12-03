@@ -11,7 +11,6 @@ import { GAME_NAME } from "../config/game.ts";
 import { fill, strings } from "../i18n/strings.ts";
 import { GAP_MARKER, type LanguagePack } from "../packs/types.ts";
 import {
-  CLOZE_FRONT,
   COLLECTION_CONF,
   DECK_OPTIONS,
   DEFAULT_DECK,
@@ -61,6 +60,10 @@ export function ankiDeckId(pack: LanguagePack): number {
 
   return 2 ** 30 + (hash % 2 ** 30);
 }
+
+/** The front of a gap card, on the gap note type. */
+const CLOZE_FRONT =
+  "<div class=text>{{cloze:Text}}</div><div class=translation>{{Translation}}</div>";
 
 /**
  * The `.apkg` bytes for a Wordbook tab's entries: item cards on the

@@ -132,9 +132,6 @@ const CSS = `.card { font-family: system-ui, -apple-system, "Segoe UI", Roboto, 
 .cloze { font-weight: bold; color: blue; }
 .nightMode .cloze { color: lightblue; }`;
 
-export const CLOZE_FRONT =
-  "<div class=text>{{cloze:Text}}</div><div class=translation>{{Translation}}</div>";
-
 type Template = { name: string; qfmt: string; afmt: string };
 
 /** One note type as the collection's `models` JSON holds it. */
