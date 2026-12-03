@@ -1,5 +1,0 @@
-# Commits that only reformat code; git blame skips them.
-# Use: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub reads this file by itself).
-
-# One-off Prettier, ESLint --fix and Stylelint --fix run (#253).
-86a3e8bb721c3b57b47bbda3cfaaa2763332ccc7
