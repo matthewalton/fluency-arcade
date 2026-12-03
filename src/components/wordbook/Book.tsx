@@ -16,7 +16,7 @@ import type { Wordbook, WordbookDetail } from "@/server/wordbook";
 
 import { TabList, TabPanel, Tabs } from "../ui/Tabs";
 import { itemFacts } from "./itemFacts";
-import { Empty, LoadFailed, WordbookLoading } from "./Messages";
+import { Empty, LoadFailed } from "./Messages";
 import { TabLink } from "./TabLink";
 import { TabPage } from "./TabPage";
 import { useBook } from "./useBook";
@@ -81,8 +81,8 @@ export function Book({
 }: {
   /** The URL the server loaded `book` and `detail` for. */
   loaded: WordbookPlace;
-  /** Null for a failed read; undefined while the URL names no pack yet. */
-  book: Wordbook | null | undefined;
+  /** Null for a failed read. */
+  book: Wordbook | null;
   /** The open row's details, streaming in; null when no row is open. */
   detail: Promise<WordbookDetail | null> | null;
 }) {
@@ -91,10 +91,6 @@ export function Book({
   const listRef = useRef<HTMLOListElement>(null);
   const nav = useWordbookNav({ loaded, book, listRef });
   const facts = useMemo(() => itemFacts(pack), [pack]);
-
-  if (book === undefined) {
-    return <WordbookLoading />;
-  }
 
   if (!book) {
     return (

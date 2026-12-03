@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, use } from "react";
 
-import { DEFAULT_PACK_ID } from "@/config/game";
+import { shownPackId } from "@/lib/packCookie";
 import { getPackShell } from "@/packs";
 import type { PackShell } from "@/packs/types";
 
@@ -24,7 +24,7 @@ export function ChosenPackProvider({
   children: ReactNode;
 }) {
   return (
-    <ChosenPackContext value={packId ?? DEFAULT_PACK_ID}>
+    <ChosenPackContext value={shownPackId(packId)}>
       {children}
       {packId == null && <PackMigration />}
     </ChosenPackContext>

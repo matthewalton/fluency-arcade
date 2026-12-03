@@ -7,6 +7,7 @@ import { Book } from "@/components/wordbook/Book";
 import { WordbookLoading } from "@/components/wordbook/Messages";
 import { WordbookScreen } from "@/components/wordbook/WordbookScreen";
 import { strings } from "@/i18n/strings";
+import { shownPackId } from "@/lib/packCookie";
 import { isFiltering } from "@/lib/wordbookFilter";
 import { readWordbookUrl } from "@/lib/wordbookUrl";
 import { readChosenPack } from "@/server/chosenPack";
@@ -42,16 +43,19 @@ async function Page({
 }: Pick<PageProps<"/wordbook">, "searchParams">) {
   const loaded = readWordbookUrl(await searchParams);
   const { query, open } = loaded;
-  const packId = await readChosenPack();
+  // Before a language is chosen the Wordbook, like the top bar, shows the default pack.
+  const packId = shownPackId(await readChosenPack());
   // While the search or a filter is on, the browser filters the tab's whole
   // list (by its own clock, for When) and pages the matches itself.
   const whole = isFiltering(loaded.filters);
-  // Null for a failed read (a guest never sees the Book); undefined until a language is chosen.
-  const book = packId
-    ? await readBook(packId, whole ? { ...query, page: 1 } : query, whole)
-    : undefined;
+  // Null for a failed read (a guest never sees the Book).
+  const book = await readBook(
+    packId,
+    whole ? { ...query, page: 1 } : query,
+    whole,
+  );
   // Not awaited: the open row's details stream in after the list.
-  const detail = packId && open ? readDetail(packId, open) : null;
+  const detail = open ? readDetail(packId, open) : null;
 
   return <Book loaded={loaded} book={book} detail={detail} />;
 }

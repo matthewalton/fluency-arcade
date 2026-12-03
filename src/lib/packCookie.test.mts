@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { knownPackId } from "./packCookie.ts";
+import { DEFAULT_PACK_ID } from "../config/game.ts";
+import { knownPackId, shownPackId } from "./packCookie.ts";
 
 describe("knownPackId", () => {
   const ids = ["ko-en", "es-en"];
@@ -22,5 +23,15 @@ describe("knownPackId", () => {
     assert.equal(knownPackId("", ids), null);
     assert.equal(knownPackId("xx-yy", ids), null);
     assert.equal(knownPackId("ES-EN", ids), null);
+  });
+});
+
+describe("shownPackId", () => {
+  it("shows the chosen pack", () => {
+    assert.equal(shownPackId("es-en"), "es-en");
+  });
+
+  it("shows the default pack when none is chosen yet", () => {
+    assert.equal(shownPackId(null), DEFAULT_PACK_ID);
   });
 });

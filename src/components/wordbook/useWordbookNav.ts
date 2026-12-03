@@ -57,7 +57,7 @@ export function useWordbookNav({
   listRef,
 }: {
   loaded: WordbookPlace;
-  book: Wordbook | null | undefined;
+  book: Wordbook | null;
   listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
