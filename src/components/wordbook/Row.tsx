@@ -6,7 +6,8 @@ import type {
 } from "@/lib/wordbookFilter";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
-import type { WordbookDetail, WordbookEntry } from "@/server/wordbook";
+import type { WordbookDetail } from "@/server/data/wordbookDetail";
+import type { WordbookEntry } from "@/server/data/wordbookTotals";
 
 import { LangSpan } from "../LangSpan";
 import { OpenDetails } from "./OpenDetails";

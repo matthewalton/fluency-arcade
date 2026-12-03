@@ -6,11 +6,9 @@ import { useArrowFocus } from "@/lib/useArrowFocus";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { wordbookRows } from "@/lib/wordbookRows";
 import { wordbookHref, type WordbookPlace } from "@/lib/wordbookUrl";
-import type {
-  Wordbook,
-  WordbookDetail,
-  WordbookEntry,
-} from "@/server/wordbook";
+import type { WordbookDetail } from "@/server/data/wordbookDetail";
+import type { WordbookEntry } from "@/server/data/wordbookTotals";
+import type { Wordbook } from "@/server/wordbook";
 
 import { Filters } from "./Filters";
 import { Message } from "./Messages";

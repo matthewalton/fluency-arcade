@@ -1,6 +1,6 @@
 import { type ComponentProps, Suspense, use } from "react";
 
-import type { WordbookDetail } from "@/server/wordbook";
+import type { WordbookDetail } from "@/server/data/wordbookDetail";
 
 import { Details } from "./Details";
 

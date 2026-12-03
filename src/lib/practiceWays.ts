@@ -1,0 +1,68 @@
+import { minigamesFor, practiceCount } from "@/game/minigames";
+import { promptKindFor } from "@/game/minigames/ids";
+import type { Direction, Minigame } from "@/game/types";
+import { fill, strings } from "@/i18n/strings";
+import type { MissedLists } from "@/lib/missedLists";
+import type { PracticeKind } from "@/lib/practiceLink";
+import type { LanguageInfo, LanguagePack } from "@/packs/types";
+
+/** One way to practise: a directional minigame's prompt kind or another minigame, with how many missed items it would ask. */
+export type PracticeWay = {
+  kind: PracticeKind;
+  minigame: Minigame;
+  /** Word Strike's direction, as from and to languages; absent for a minigame without one. */
+  languages?: readonly [LanguageInfo, LanguageInfo];
+  /** "loading" until the account's missed list for this kind loads; null for a guest, who keeps none. */
+  count: number | "loading" | null;
+};
+
+/**
+ * Every way to practise in this pack, in registry order: Word Strike both
+ * ways, Gap Guard when the pack has gap sentences, and Multiple choice. Counts come from the
+ * account's missed lists (null for a guest).
+ */
+export function practiceWays(
+  pack: LanguagePack,
+  missed: MissedLists | null,
+): PracticeWay[] {
+  const { base, target } = pack.meta;
+  const countOf = (minigame: Minigame, direction: Direction) =>
+    missed == null
+      ? null
+      : (practiceCount(minigame, pack, missed, direction) ?? "loading");
+
+  return minigamesFor(pack).flatMap((minigame): PracticeWay[] => {
+    if (!minigame.practiceItems) {
+      return [];
+    }
+
+    if (!minigame.usesDirection) {
+      return [
+        { kind: minigame.id, minigame, count: countOf(minigame, "toTarget") },
+      ];
+    }
+
+    return (
+      [
+        ["toTarget", base, target],
+        ["toBase", target, base],
+      ] as const
+    ).map(([direction, from, to]) => ({
+      kind: promptKindFor(minigame.id, direction),
+      minigame,
+      languages: [from, to] as const,
+      count: countOf(minigame, direction),
+    }));
+  });
+}
+
+export const minigameName = (m: Minigame) => strings.modes[m.id] ?? m.id;
+
+/** A way's name, read out: "English to Korean", or the minigame's name. */
+export const wayName = (way: PracticeWay) =>
+  way.languages
+    ? fill(strings.practice.directionWay, {
+        from: way.languages[0].name,
+        to: way.languages[1].name,
+      })
+    : minigameName(way.minigame);
