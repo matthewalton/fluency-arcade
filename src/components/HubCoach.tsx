@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
@@ -88,6 +88,10 @@ export function HubCoach({
 }) {
   const tip = useHubTip(account, packId);
   const [practising, setPractising] = useState(false);
+
+  // The hub is kept (hidden) while the practice duel it opened plays: come
+  // back to it with the chooser closed.
+  useLayoutEffect(() => () => setPractising(false), []);
   const line = tip && lineFor(tip, content);
   const link = (href: string, label: string) => (
     <Link href={href} className={buttonClass(undefined, "primary")}>
