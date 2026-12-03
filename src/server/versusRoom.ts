@@ -14,10 +14,9 @@ import { heartsOf, heartsWinner, type Room } from "./versusRules";
 import "server-only";
 
 /**
- * The versus referee (ADR 0012): rooms, the draw, checking answers and
- * deciding rounds. Every decision is one conditional UPDATE, so whichever
- * request the database runs first wins and the other changes nothing. This
- * file holds the room itself: finding it, leaving it, presence, settings.
+ * A versus room itself (ADR 0012): finding it, leaving it, presence,
+ * settings. Every decision is one conditional UPDATE, so whichever request
+ * the database runs first wins and the other changes nothing.
  */
 
 /** The live room with this code, if any. */

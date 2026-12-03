@@ -7,7 +7,7 @@ import { isRoomCode, type RoomView, type Seat } from "@/game/versus";
 import { DIRECTIONS } from "./schema";
 import { ownPairsOf } from "./versusAnswer";
 import { findRoom } from "./versusRoom";
-import { type Room } from "./versusRules";
+import type { Room } from "./versusRules";
 import { broadcast, snapshotOf } from "./versusSnapshot";
 import { seatOf } from "./versusTokens";
 
