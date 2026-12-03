@@ -54,3 +54,7 @@ export function uncoveredCharacters(
 
   return [...missing];
 }
+
+/** Coverage ranges as a CSS `unicode-range` value, the fill face's in `src/fonts/fill.ts`. */
+export const cssUnicodeRange = (ranges: readonly string[]): string =>
+  ranges.map((range) => `U+${range}`).join(", ");

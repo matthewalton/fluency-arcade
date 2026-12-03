@@ -12,11 +12,13 @@
  *   with different senses, both name their sense;
  * - `meta.json` has a flag, every rectangle on its 24 × 16 grid;
  * - every character the pack shows is drawn by its words font or the fill
- *   font (`src/fonts/coverage.json`), so none falls back to a system font.
+ *   font (`src/fonts/coverage.json`), so none falls back to a system font;
+ * - the fill face's `unicode-range` in `src/fonts/fill.ts` is the fill's
+ *   coverage, so it draws every letter it has and none Jua has.
  *
  *   pnpm check:packs
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { orderProblems } from "../src/game/minigames/sentenceBuildingRounds.ts";
@@ -26,6 +28,7 @@ import { languagePackSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
 import {
   coverageSchema,
+  cssUnicodeRange,
   textsIn,
   uncoveredCharacters,
 } from "./fontCoverage.mts";
@@ -50,6 +53,22 @@ const fail = (pack: string, message: string) => {
   failures += 1;
   console.error(`✗ ${pack}: ${message}`);
 };
+
+// `next/font` needs a literal, so fill.ts can't import the range: compare its source instead.
+const fillSource = readFileSync(
+  join(import.meta.dirname, "..", "src", "fonts", "fill.ts"),
+  "utf8",
+);
+const fillRange = /prop: "unicode-range",\s*value:\s*"([^"]*)"/.exec(
+  fillSource,
+)?.[1];
+
+if (fillRange !== cssUnicodeRange(coverage.fill)) {
+  fail(
+    "src/fonts/fill.ts",
+    "the fill's unicode-range differs from coverage.json (run scripts/fontCoverage.py)",
+  );
+}
 
 for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
   d.isDirectory(),

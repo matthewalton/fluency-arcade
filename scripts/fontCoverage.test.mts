@@ -6,7 +6,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { textsIn, uncoveredCharacters } from "./fontCoverage.mts";
+import {
+  cssUnicodeRange,
+  textsIn,
+  uncoveredCharacters,
+} from "./fontCoverage.mts";
 
 describe("uncoveredCharacters", () => {
   const jua = ["0020-005F", "0061-007E", "AC00"];
@@ -39,5 +43,11 @@ describe("textsIn", () => {
       textsIn([{ id: "w1", target: ["żółw"], tier: 1, note: { en: "a" } }]),
       ["w1", "żółw", "a"],
     );
+  });
+});
+
+describe("cssUnicodeRange", () => {
+  it("writes coverage ranges as a CSS unicode-range", () => {
+    assert.equal(cssUnicodeRange(["0060", "00A1-0132"]), "U+0060, U+00A1-0132");
   });
 });
