@@ -4,13 +4,19 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { RULES } from "@/config/game";
-import { otherSeat, type RoomSnapshot, type Seat } from "@/game/versus";
+import {
+  mayChangeSettings,
+  otherSeat,
+  type RoomSnapshot,
+  type Seat,
+} from "@/game/versus";
+import type { RoomSettings } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import { playSound } from "@/lib/sound";
-import type { PackShell } from "@/packs/types";
+import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { DirectionLabel } from "./DirectionLabel";
 import { RoomCodeRow } from "./RoomCodeRow";
+import { RoomSettingsLine } from "./RoomSettings";
 import { seatName } from "./seatName";
 import { SoundButton } from "./SoundButton";
 import { HeartRow } from "./ui/PixelHeart";
@@ -39,23 +45,24 @@ function Hearts({
   );
 }
 
-/** The waiting room: two player cards face off; the code and its link wait under them until the friend joins. */
+/** The waiting room: two player cards face off; the code and its link wait under them until the friend joins, over the room's settings, which PLAYER 1 may CHANGE until then. */
 export function VersusWaiting({
   snapshot,
   seat,
   pack,
+  content,
+  onChange,
   onLeave,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
   pack: PackShell;
+  content: LanguagePack | null;
+  onChange: (settings: RoomSettings) => Promise<void>;
   onLeave: () => void;
 }) {
   const rival = otherSeat(seat);
   const joined = snapshot.players[rival] != null;
-  const { base, target } = pack.meta;
-  const [from, to] =
-    snapshot.direction === "toTarget" ? [base, target] : [target, base];
 
   // The doorbell when the empty card fills; arriving to a room the rival is already in is silent.
   const wasJoined = useRef(joined);
@@ -100,15 +107,16 @@ export function VersusWaiting({
           <RoomCodeRow code={snapshot.code} />
         )}
 
-        <span className={v.settings}>
-          {strings.modes[snapshot.minigame]} ·{" "}
-          {snapshot.minigame === "word-strike" && (
-            <>
-              <DirectionLabel from={from} to={to} /> ·{" "}
-            </>
-          )}
-          {strings.difficulty.names[snapshot.difficulty]}
-        </span>
+        <RoomSettingsLine
+          settings={snapshot}
+          pack={pack}
+          content={content}
+          onChange={
+            mayChangeSettings({ seat, joined, won: false, left: snapshot.left })
+              ? onChange
+              : undefined
+          }
+        />
       </main>
     </div>
   );

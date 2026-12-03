@@ -15,17 +15,21 @@ import v from "./versus.module.css";
 /**
  * The answer bar at game over: REMATCH, which needs both players. Once the
  * rival asks, their ask shows beside it; once you have, it waits for them. If
- * the rival leaves, only the way back to the hub remains.
+ * the rival leaves, only the way back to the hub remains. PLAYER 2 is told
+ * when PLAYER 1 changed the settings, which cancels any REMATCH press.
  */
 export function VersusOverBar({
   snapshot,
   seat,
   rematch,
+  changed,
   leave,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
   rematch: () => Promise<void>;
+  /** What PLAYER 1 changed since game over, if anything: PLAYER 2 is told, as the change cancelled their REMATCH. */
+  changed: "game" | "settings" | null;
   leave: () => void;
 }) {
   const rival = otherSeat(seat);
@@ -51,6 +55,11 @@ export function VersusOverBar({
     }
   };
 
+  const ask = askLine({
+    asked,
+    rivalAsked,
+    changed: seat === "p2" ? changed : null,
+  });
   let note: ReactNode;
 
   if (rivalGone) {
@@ -64,16 +73,10 @@ export function VersusOverBar({
         {strings.versus.backToMenu}
       </Link>
     );
-  } else if (asked) {
+  } else if (ask) {
     note = (
       <span className={v.overAsk} role="status">
-        {fill(strings.versus.waitingForRival, { rival: rivalName })}
-      </span>
-    );
-  } else if (rivalAsked) {
-    note = (
-      <span className={v.overAsk} role="status">
-        {fill(strings.versus.rivalWantsRematch, { rival: rivalName })}
+        {fill(ask, { rival: rivalName })}
       </span>
     );
   } else {
@@ -95,4 +98,27 @@ export function VersusOverBar({
       </Button>
     </div>
   );
+}
+
+/** The line beside REMATCH, if any: whose press it waits for, or that PLAYER 1 changed the settings. */
+function askLine({
+  asked,
+  rivalAsked,
+  changed,
+}: {
+  asked: boolean;
+  rivalAsked: boolean;
+  changed: "game" | "settings" | null;
+}): string | null {
+  if (asked) {
+    return strings.versus.waitingForRival;
+  }
+
+  if (changed) {
+    return changed === "game"
+      ? strings.versus.changedGame
+      : strings.versus.changedSettings;
+  }
+
+  return rivalAsked ? strings.versus.rivalWantsRematch : null;
 }

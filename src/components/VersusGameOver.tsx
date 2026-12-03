@@ -1,28 +1,37 @@
 "use client";
 
 import {
+  mayChangeSettings,
   otherSeat,
   type RoomSnapshot,
   roundsWon,
   type Seat,
 } from "@/game/versus";
+import type { RoomSettings } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
-import type { PackShell } from "@/packs/types";
+import type { LanguagePack } from "@/packs/types";
 
+import { RoomSettingsLine } from "./RoomSettings";
 import { seatName } from "./seatName";
 
 import styles from "./game.module.css";
 import v from "./versus.module.css";
 
-/** Versus game over, in the duel frame: who won, with the hearts left, and rounds won by each player. */
+/**
+ * Versus game over, in the duel frame: who won, with the hearts left, rounds
+ * won by each player, and the NEXT line with the settings the rematch plays
+ * (PLAYER 1 may CHANGE them while both players are in).
+ */
 export function VersusOver({
   snapshot,
   seat,
   pack,
+  onChange,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
-  pack: PackShell;
+  pack: LanguagePack;
+  onChange: (settings: RoomSettings) => Promise<void>;
 }) {
   const rival = otherSeat(seat);
   const won = snapshot.winner === seat;
@@ -71,6 +80,22 @@ export function VersusOver({
           <span className={v.roundsCount}>{rounds[rival]}</span>
         </span>
       </div>
+      <RoomSettingsLine
+        settings={snapshot}
+        pack={pack}
+        content={pack}
+        label={strings.versus.next}
+        onChange={
+          mayChangeSettings({
+            seat,
+            joined: true,
+            won: snapshot.winner != null,
+            left: snapshot.left,
+          })
+            ? onChange
+            : undefined
+        }
+      />
     </div>
   );
 }

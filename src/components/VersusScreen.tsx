@@ -20,6 +20,7 @@ import {
   type Seat,
   type VersusRound,
 } from "@/game/versus";
+import type { RoomSettings } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
@@ -122,6 +123,8 @@ export function VersusScreen({ code }: { code: string }) {
         snapshot={state.snapshot}
         seat={state.seat}
         pack={pack}
+        content={content}
+        onChange={room.changeSettings}
         onLeave={room.leave}
       />
     );
@@ -140,6 +143,7 @@ export function VersusScreen({ code }: { code: string }) {
         submit={room.submit}
         nudge={room.nudge}
         rematch={room.rematch}
+        changeSettings={room.changeSettings}
         leave={room.leave}
       />
     );
@@ -221,6 +225,7 @@ function VersusDuel({
   submit,
   nudge,
   rematch,
+  changeSettings,
   leave,
 }: {
   snapshot: RoomSnapshot;
@@ -230,6 +235,7 @@ function VersusDuel({
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
   rematch: () => Promise<void>;
+  changeSettings: (settings: RoomSettings) => Promise<void>;
   leave: () => void;
 }) {
   const { state, fuseLit, current, locked, onSubmit } = useVersusDuel({
@@ -257,7 +263,18 @@ function VersusDuel({
   });
   const rivalName = seatName(snapshot, otherSeat(seat));
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
-  const { Controls } = getVersusMinigame(snapshot.minigame);
+  // The match's own game and settings count: PLAYER 1 may change the room's for the rematch at game over.
+  const [played] = useState(() => ({
+    minigame: snapshot.minigame,
+    settingsChanges: snapshot.settingsChanges,
+  }));
+  const changed =
+    snapshot.settingsChanges === played.settingsChanges
+      ? null
+      : snapshot.minigame === played.minigame
+        ? "settings"
+        : "game";
+  const { Controls } = getVersusMinigame(played.minigame);
 
   return (
     <main className={styles.screen}>
@@ -272,7 +289,7 @@ function VersusDuel({
         <MenuLink onLeave={leave} />
         <span className={styles.duelName}>
           {fill(strings.versus.titleMinigame, {
-            minigame: minigameName(snapshot.minigame),
+            minigame: minigameName(played.minigame),
           })}
         </span>
         <span className={v.roomTag}>
@@ -302,7 +319,12 @@ function VersusDuel({
             />
           }
           gameOverPanel={
-            <VersusOver snapshot={snapshot} seat={seat} pack={pack} />
+            <VersusOver
+              snapshot={snapshot}
+              seat={seat}
+              pack={pack}
+              onChange={changeSettings}
+            />
           }
         />
         <div className={styles.controlStrip}>
@@ -311,6 +333,7 @@ function VersusDuel({
               snapshot={snapshot}
               seat={seat}
               rematch={rematch}
+              changed={changed}
               leave={leave}
             />
           ) : (
