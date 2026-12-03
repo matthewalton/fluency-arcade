@@ -39,13 +39,14 @@ function lineFor(tip: CoachTip, pack: LanguagePack | null): CoachLine | null {
         { n: tip.count },
       ).split("{word}");
 
-      return {
-        tip,
-        pose: "shrug",
-        text: item
-          ? [before, langText(pack.meta.target, item.target), after]
-          : [s.nudge],
-      };
+      // Item ids never go away (ADR 0007); if one did, Stik nudges instead.
+      return item
+        ? {
+            tip,
+            pose: "shrug",
+            text: [before, langText(pack.meta.target, item.target), after],
+          }
+        : lineFor({ kind: "nudge" }, pack);
     }
 
     case "streak":
