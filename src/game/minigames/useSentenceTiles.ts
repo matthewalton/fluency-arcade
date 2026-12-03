@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import type { Round } from "../types";
 import { builtSentence } from "./sentenceBuildingRounds";
 
 /**
@@ -10,10 +11,11 @@ import { builtSentence } from "./sentenceBuildingRounds";
  * last word back; on a button, Enter and Space are its own.
  */
 export function useSentenceTiles(
-  tiles: readonly string[],
+  round: Round,
   live: boolean,
   onSubmit: (answer: string) => void,
 ) {
+  const tiles = round.options ?? [];
   /** Tile indices in the order the player placed them. */
   const [placed, setPlaced] = useState<number[]>([]);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -45,7 +47,7 @@ export function useSentenceTiles(
   };
   const check = () => {
     if (live && complete) {
-      onSubmit(builtSentence(tiles, placed));
+      onSubmit(builtSentence(round, placed));
     }
   };
 

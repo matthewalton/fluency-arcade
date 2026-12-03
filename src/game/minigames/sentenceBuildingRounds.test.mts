@@ -17,21 +17,25 @@ import {
   builtSentence,
   fullSentence,
   isBuildable,
-  orderProblems,
   sentencePool,
+  sentenceProblems,
   sentencesByItem,
   sentenceWords,
   shuffleTiles,
   startSentenceDraw,
   startSentencePracticeDraw,
-  writtenOrder,
 } from "./sentenceBuildingRounds.ts";
 
 /** Packs with gap sentences: Sentence building isn't offered for one without (`Minigame.hasContent`). */
 const packs = (
   await Promise.all(listPacks().map((m) => loadPack(m.id)))
 ).filter((p) => p.gaps.length > 0);
-const gap = (sentence: string, answer: string, orders?: string[]): GapPrompt =>
+const gap = (
+  sentence: string,
+  answer: string,
+  orders?: string[],
+  keepCapital?: true,
+): GapPrompt =>
   ({
     id: "g",
     tests: packs[0].words[0].id,
@@ -40,7 +44,65 @@ const gap = (sentence: string, answer: string, orders?: string[]): GapPrompt =>
     translation: "t",
     options: [answer],
     orders,
+    keepCapital,
   }) as GapPrompt;
+
+describe("tiles", () => {
+  const tiles = (g: GapPrompt) =>
+    buildSentenceRound(packs[0], g, false).options;
+
+  it("show bare words: no opening or final punctuation, and the first word lower-case", () => {
+    assert.deepEqual(tiles(gap("¿Hay un hotel en la ___?", "ciudad")), [
+      "hay",
+      "un",
+      "hotel",
+      "en",
+      "la",
+      "ciudad",
+    ]);
+    assert.deepEqual(tiles(gap("Rano śpiewają ___!", "ptaki")), [
+      "rano",
+      "śpiewają",
+      "ptaki",
+    ]);
+  });
+
+  it("keep punctuation inside the sentence on its word", () => {
+    assert.deepEqual(tiles(gap("Tak, on ___ l'œuf…", "mange")), [
+      "tak,",
+      "on",
+      "mange",
+      "l'œuf",
+    ]);
+  });
+
+  it("keep the first word's capital when the sentence starts with a name", () => {
+    assert.deepEqual(tiles(gap("Ana come ___.", "pan", undefined, true)), [
+      "Ana",
+      "come",
+      "pan",
+    ]);
+  });
+});
+
+describe("the board's sentence", () => {
+  const board = (g: GapPrompt, placed: number[]) =>
+    builtSentence(buildSentenceRound(packs[0], g, false), placed);
+
+  it("adds the opening and final punctuation and capitalises whichever word is placed first", () => {
+    const g = gap("¿Hay un hotel en la ___?", "ciudad");
+
+    assert.equal(board(g, [0, 1, 2, 3, 4, 5]), "¿Hay un hotel en la ciudad?");
+    assert.equal(board(g, [3, 4, 5, 0, 1, 2]), "¿En la ciudad hay un hotel?");
+  });
+
+  it("keeps a name's capital wherever it is placed", () => {
+    assert.equal(
+      board(gap("Ana come ___.", "pan", undefined, true), [2, 1, 0]),
+      "Pan come Ana.",
+    );
+  });
+});
 
 describe("splitting a sentence", () => {
   it("fills the blank with the answer and splits on spaces, punctuation staying on its word", () => {
@@ -109,7 +171,7 @@ describe("the order check", () => {
 
         assert.ok(
           isAcceptedAnswer(
-            builtSentence(tiles, inOrder),
+            builtSentence(round, inOrder),
             round.accepted,
             matching,
             meta.target.code,
@@ -122,7 +184,7 @@ describe("the order check", () => {
         if (tiles[0].toLowerCase() !== tiles[1].toLowerCase()) {
           assert.ok(
             !isAcceptedAnswer(
-              builtSentence(tiles, swapped),
+              builtSentence(round, swapped),
               round.accepted,
               matching,
               meta.target.code,
@@ -141,13 +203,12 @@ describe("the order check", () => {
       gap("la casa y la ___ azul", "luz"),
       false,
     );
-    const tiles = round.options as string[];
 
-    assert.deepEqual(tiles, ["la", "casa", "y", "la", "luz", "azul"]);
+    assert.deepEqual(round.options, ["la", "casa", "y", "la", "luz", "azul"]);
     // The second "la" placed before the first reads the same sentence.
-    const given = builtSentence(tiles, [3, 1, 2, 0, 4, 5]);
+    const given = builtSentence(round, [3, 1, 2, 0, 4, 5]);
 
-    assert.equal(given, "la casa y la luz azul");
+    assert.equal(given, "La casa y la luz azul");
     assert.ok(
       isAcceptedAnswer(
         given,
@@ -165,11 +226,10 @@ describe("the order check", () => {
       gap("El perro ___ negro.", "es"),
       false,
     );
-    const tiles = round.options as string[];
 
     assert.ok(
       !isAcceptedAnswer(
-        builtSentence(tiles, [0, 1, 2]),
+        builtSentence(round, [0, 1, 2]),
         round.accepted,
         pack.matching,
         pack.meta.target.code,
@@ -177,7 +237,7 @@ describe("the order check", () => {
     );
     assert.ok(
       !isAcceptedAnswer(
-        builtSentence(tiles, [1, 0, 2, 3]),
+        builtSentence(round, [1, 0, 2, 3]),
         round.accepted,
         pack.matching,
         pack.meta.target.code,
@@ -197,18 +257,18 @@ describe("a round", () => {
       for (let i = 0; i < 20; i++) {
         const round = draw.next();
         const tiles = round.options as string[];
+        const g = pack.gaps.find((x) => x.id === round.promptId) as GapPrompt;
+        const inOrder = buildSentenceRound(pack, g, false).options as string[];
 
         assert.equal(round.prompt.lang, pack.meta.base.code);
         assert.equal(round.reveal.lang, pack.meta.target.code);
+        assert.equal(round.reveal.text, fullSentence(g));
         assert.equal(round.promptKind, "gap");
-        assert.equal(
-          tiles.join(" ").split(" ").sort().join(" "),
-          round.reveal.text.split(" ").sort().join(" "),
-        );
+        assert.deepEqual([...tiles].sort(), [...inOrder].sort());
         const sorted = new Set(tiles).size > 1;
 
         assert.ok(
-          !sorted || tiles.join(" ") !== round.reveal.text,
+          !sorted || tiles.join(" ") !== inOrder.join(" "),
           "tiles start out of order",
         );
       }
@@ -268,22 +328,24 @@ describe("other word orders", () => {
   const pack = packs[0];
   const { matching, meta } = pack;
   const birds = gap("Rano śpiewają ___.", "ptaki", ["Ptaki śpiewają rano."]);
-  const isRight = (g: GapPrompt, built: string) =>
-    isAcceptedAnswer(
-      built,
-      buildSentenceRound(pack, g, false).accepted,
+  const isRight = (g: GapPrompt, placed: number[]) => {
+    const round = buildSentenceRound(pack, g, false);
+
+    return isAcceptedAnswer(
+      builtSentence(round, placed),
+      round.accepted,
       matching,
       meta.target.code,
     );
+  };
 
-  it("accepts a listed order as the tiles spell it, punctuation staying on its tile", () => {
-    assert.ok(isRight(birds, "Rano śpiewają ptaki."));
-    assert.ok(isRight(birds, "ptaki. śpiewają Rano"));
+  it("accepts a listed order as the board spells it", () => {
+    assert.ok(isRight(birds, [0, 1, 2]));
+    assert.ok(isRight(birds, [2, 1, 0]));
   });
 
   it("rejects an order that isn't listed", () => {
-    assert.ok(!isRight(birds, "śpiewają Rano ptaki."));
-    assert.ok(!isRight(birds, "śpiewają ptaki. Rano"));
+    assert.ok(!isRight(birds, [1, 0, 2]));
   });
 
   it("deals the same tiles as without orders", () => {
@@ -294,38 +356,58 @@ describe("other word orders", () => {
     );
   });
 
-  it("writes a listed order the way its entry does, and nothing for the main order", () => {
-    assert.equal(
-      writtenOrder(birds, "ptaki. śpiewają Rano"),
-      "Ptaki śpiewają rano.",
-    );
-    assert.equal(writtenOrder(birds, "Rano śpiewają ptaki."), undefined);
-    assert.equal(writtenOrder(birds, "śpiewają Rano ptaki."), undefined);
-  });
-
-  it("keeps opening punctuation on its tile, as the final one", () => {
+  it("accepts an order inside the opening and final punctuation", () => {
     const g = gap("¿Hay un hotel en la ___?", "ciudad", [
       "¿En la ciudad hay un hotel?",
     ]);
 
-    assert.ok(isRight(g, "en la ciudad? ¿Hay un hotel"));
-    assert.equal(
-      writtenOrder(g, "en la ciudad? ¿Hay un hotel"),
-      "¿En la ciudad hay un hotel?",
-    );
+    assert.ok(isRight(g, [3, 4, 5, 0, 1, 2]));
   });
 
   it("keeps a word's inner punctuation on it", () => {
     const g = gap("Tak, on ___ dziś.", "pracuje", ["Tak, dziś on pracuje."]);
 
-    assert.ok(!isRight(g, "Tak, dziś on pracuje."));
-    assert.ok(isRight(g, "Tak, dziś. on pracuje"));
+    assert.ok(isRight(g, [0, 3, 1, 2]));
+    assert.ok(!isRight(g, [3, 0, 1, 2]));
+  });
+
+  it("accepts an order that moves a name away from the start", () => {
+    const g = gap("Ana come ___.", "pan", ["Pan come Ana."], true);
+
+    assert.ok(isRight(g, [2, 1, 0]));
+  });
+});
+
+describe("checking a sentence's keepCapital", () => {
+  it("passes keepCapital on a sentence whose first word has a capital", () => {
+    assert.deepEqual(
+      sentenceProblems(gap("¿Ana come ___?", "pan", undefined, true)),
+      [],
+    );
+  });
+
+  it("flags keepCapital on a sentence whose first word has no capital", () => {
+    assert.equal(
+      sentenceProblems(gap("밥을 ___.", "먹어요", undefined, true)).length,
+      1,
+    );
+    assert.equal(
+      sentenceProblems(gap("ana come ___.", "pan", undefined, true)).length,
+      1,
+    );
+  });
+
+  it("flags an order that moves a name from the start without keepCapital", () => {
+    assert.equal(
+      sentenceProblems(gap("Ana come ___.", "pan", ["Pan come Ana."])).length,
+      1,
+    );
   });
 });
 
 describe("checking a sentence's orders", () => {
   const check = (orders: string[]) =>
-    orderProblems(gap("Rano śpiewają ___.", "ptaki", orders));
+    sentenceProblems(gap("Rano śpiewają ___.", "ptaki", orders));
 
   it("passes orders of the same words, capitals and final punctuation following the main sentence", () => {
     assert.deepEqual(check([]), []);
@@ -352,7 +434,7 @@ describe("checking a sentence's orders", () => {
 
   it("flags an order with other opening punctuation", () => {
     const g = (orders: string[]) =>
-      orderProblems(gap("¿Hay un hotel en la ___?", "ciudad", orders));
+      sentenceProblems(gap("¿Hay un hotel en la ___?", "ciudad", orders));
 
     assert.deepEqual(g(["¿En la ciudad hay un hotel?"]), []);
     assert.equal(g(["En la ciudad hay un hotel?"]).length, 1);
@@ -367,7 +449,7 @@ describe("checking a sentence's orders", () => {
   for (const p of packs) {
     it(`${p.meta.id}: every listed order passes`, () => {
       for (const g of p.gaps) {
-        assert.deepEqual(orderProblems(g), [], g.id);
+        assert.deepEqual(sentenceProblems(g), [], g.id);
       }
     });
   }
