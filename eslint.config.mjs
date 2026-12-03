@@ -259,7 +259,6 @@ const eslintConfig = defineConfig([
   {
     // Files over the file limit.
     files: [
-      "src/components/SoloScreen.tsx",
       "src/components/StudyArea.tsx",
       "src/game/duel.ts",
       "src/server/versusRoom.ts",
@@ -273,7 +272,6 @@ const eslintConfig = defineConfig([
       "src/app/terms/page.tsx",
       "src/components/DailyCard.tsx",
       "src/components/Hub.tsx",
-      "src/components/SoloScreen.tsx",
       "src/components/StudyArea.tsx",
       "src/components/VersusRecordDialog.tsx",
     ],

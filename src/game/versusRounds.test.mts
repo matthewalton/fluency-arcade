@@ -16,9 +16,14 @@ import {
   listPacks,
   loadPack,
 } from "../packs/index.ts";
-import type { LanguagePack } from "../packs/types.ts";
+import type { GapPrompt, LanguagePack } from "../packs/types.ts";
 import type { VersusMinigameId } from "./minigames/ids.ts";
 import { sameAnswer } from "./minigames/sameAnswer.ts";
+import {
+  buildSentenceRound,
+  builtSentence,
+  sentencePool,
+} from "./minigames/sentenceBuildingRounds.ts";
 import {
   canDeal,
   canDealRandom,
@@ -69,6 +74,11 @@ const choiceRoom: RoomSettings = {
 };
 const listeningRoom: RoomSettings = {
   minigame: "listening",
+  direction: "toTarget",
+  difficulty: "easy",
+};
+const sentenceRoom: RoomSettings = {
+  minigame: "sentence-building",
   direction: "toTarget",
   difficulty: "easy",
 };
@@ -515,6 +525,145 @@ describe("a Listening room", () => {
     for (const o of wrong) {
       assert.equal(isRightAnswer(pack, round, o), false);
     }
+  });
+});
+
+describe("a Sentence building room", () => {
+  const pack = getPack("es-en");
+
+  it("can deal with buildable sentences in the difficulty, and not without", () => {
+    assert.equal(canDeal(pack, sentenceRoom), true);
+    assert.equal(canDeal(withoutGaps(pack), sentenceRoom), false);
+  });
+
+  it("deals buildable gap sentences within the difficulty, one per round", () => {
+    for (const difficulty of ["easy", "normal", "hard"] as const) {
+      const pool = new Set(sentencePool(pack, difficulty).map((g) => g.id));
+      const draw = dealDraw(pack, { ...sentenceRoom, difficulty });
+
+      assert.equal(draw.length, VERSUS.maxRounds);
+
+      for (const id of draw) {
+        assert.ok(pool.has(id), `${id} is buildable in ${difficulty}`);
+      }
+    }
+  });
+});
+
+describe("roomRound for a Sentence building room", () => {
+  const pack = getPack("es-en");
+  const gaps = sentencePool(pack, "hard");
+  const gap = gaps[0];
+  /** The gap's tiles in sentence order, as solo's preview deals them. */
+  const inOrder = (g: GapPrompt) =>
+    buildSentenceRound(pack, g, false).options ?? [];
+
+  it("asks the line in the base language and deals the sentence's tiles", () => {
+    const round = roomRound(pack, sentenceRoom, gap.id, byOption);
+
+    assert.equal(round.promptId, gap.id);
+    assert.equal(round.itemId, gap.tests);
+    assert.equal(round.promptKind, "gap");
+    assert.equal(round.prompt.text, gap.translation);
+    assert.deepEqual(
+      round.options?.slice().sort(),
+      inOrder(gap).slice().sort(),
+    );
+  });
+
+  it("sorts the tiles by the round's rank, the same for the same room, match and round", () => {
+    const round = roomRound(pack, sentenceRoom, gap.id, reversed);
+    const sorted = inOrder(gap)
+      .slice()
+      .sort((a, b) => (reversed(a) < reversed(b) ? -1 : 1));
+
+    assert.notDeepEqual(
+      sorted,
+      inOrder(gap),
+      "this rank doesn't sort the gap into order",
+    );
+    assert.deepEqual(round.options, sorted);
+
+    assert.deepEqual(
+      roomRound(pack, sentenceRoom, gap.id, reversed),
+      round,
+      "same rank, same round",
+    );
+  });
+
+  it("moves the tiles one place round when the rank sorts them into the sentence's order", () => {
+    const tiles = inOrder(gap);
+    const keepOrder = (word: string) =>
+      String(tiles.indexOf(word)).padStart(2, "0");
+
+    assert.deepEqual(roomRound(pack, sentenceRoom, gap.id, keepOrder).options, [
+      ...tiles.slice(1),
+      tiles[0],
+    ]);
+  });
+
+  it("never deals the tiles in the sentence's order unless every order is", () => {
+    for (const g of gaps) {
+      const tiles = inOrder(g);
+
+      for (const rank of [byOption, reversed]) {
+        const options = roomRound(pack, sentenceRoom, g.id, rank).options;
+
+        if (new Set(tiles).size > 1) {
+          assert.notDeepEqual(options, tiles, g.id);
+        }
+      }
+    }
+  });
+
+  it("still resolves a retired gap sentence", () => {
+    assert.equal(
+      roomRound(withoutGaps(pack), sentenceRoom, gap.id, byOption).promptId,
+      gap.id,
+    );
+  });
+});
+
+describe("isRightAnswer on a built sentence", () => {
+  const pack = getPack("es-en");
+  const round = roomRound(pack, sentenceRoom, "gap.cat-in-garden", byOption);
+  const tiles = round.options ?? [];
+  /** Builds the words in this order from the round's tiles, the first "el" tile placed first when `elFirst`, else the second. */
+  const build = (words: string[], elFirst: boolean) => {
+    const els = tiles.flatMap((t, i) => (t === "el" ? [i] : []));
+    const order = elFirst ? els : els.slice().reverse();
+    let el = 0;
+
+    return builtSentence(
+      round,
+      words.map((w) => (w === "el" ? order[el++] : tiles.indexOf(w))),
+    );
+  };
+  const sentence = ["el", "gato", "está", "en", "el", "jardín"];
+
+  it("judges the sentence right whichever of the identical words goes where", () => {
+    assert.equal(isRightAnswer(pack, round, build(sentence, true)), true);
+    assert.equal(isRightAnswer(pack, round, build(sentence, false)), true);
+  });
+
+  it("builds the sentence from the round as the browser sees it before the result, opening and final punctuation included", () => {
+    const question = roomRound(pack, sentenceRoom, "gap.where-key", byOption);
+    // The server holds these back until the round is decided (`snapshotOf`).
+    const seen = { ...question, accepted: undefined, reveal: undefined };
+    const words = ["dónde", "está", "la", "llave"];
+    const given = builtSentence(
+      seen,
+      words.map((w) => (seen.options ?? []).indexOf(w)),
+    );
+
+    assert.equal(given, "¿Dónde está la llave?");
+    assert.equal(isRightAnswer(pack, question, given), true);
+  });
+
+  it("judges a wrong order wrong", () => {
+    const wrong = ["el", "jardín", "está", "en", "el", "gato"];
+
+    assert.equal(isRightAnswer(pack, round, build(wrong, true)), false);
   });
 });
 
