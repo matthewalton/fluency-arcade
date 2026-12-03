@@ -9,7 +9,12 @@ import { describe, it } from "node:test";
 import { RULES } from "../../config/game.ts";
 import { isAcceptedAnswer, normalizeAnswer } from "../../lib/matching.ts";
 import { askableWords, listPacks, loadPack } from "../../packs/index.ts";
-import { buildListeningRound, startListeningDraw } from "./listeningRounds.ts";
+import {
+  buildListeningRound,
+  PREVIEW_MAX_CHARS,
+  sampleListeningRound,
+  startListeningDraw,
+} from "./listeningRounds.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
 
@@ -75,4 +80,24 @@ describe("startListeningDraw", () => {
 
     assert.ok(missed.every((id) => first.includes(id)));
   });
+});
+
+describe("sampleListeningRound", () => {
+  for (const pack of packs) {
+    it(`${pack.meta.id}: shows four short meanings, so each fits its card chip on one line`, () => {
+      const round = sampleListeningRound(pack);
+      const options = round.options ?? [];
+
+      assert.equal(options.length, RULES.choiceOptions);
+      assert.ok(
+        options.every((o) => o.length <= PREVIEW_MAX_CHARS),
+        options.join(" | "),
+      );
+      assert.deepEqual(
+        sampleListeningRound(pack),
+        round,
+        "not the same each time",
+      );
+    });
+  }
 });

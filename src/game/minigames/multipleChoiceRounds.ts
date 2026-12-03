@@ -69,6 +69,8 @@ export function buildChoiceRound(
   word: WordItem,
   direction: Direction,
   random: boolean,
+  /** A sample on a card: only wrong options whose text fits its chips. */
+  fits: (text: string) => boolean = () => true,
 ): Round {
   const { target, base } = pack.meta;
   const toTarget = direction === "toTarget";
@@ -85,7 +87,7 @@ export function buildChoiceRound(
     RULES.choiceOptions - 1,
     random,
     shown,
-    isRight,
+    (text) => isRight(text) || !fits(text),
   );
   const options = [word, ...wrong].map(shown);
 

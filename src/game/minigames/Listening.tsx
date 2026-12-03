@@ -2,21 +2,16 @@
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { strings } from "@/i18n/strings";
-import { askableWords } from "@/packs";
 
 import type { Minigame, ShowcaseProps } from "../types";
 import { HAS_CONTENT } from "./content";
 import { ListenIcon } from "./ListenIcon";
 import { ListeningPlayArea } from "./ListeningPlayArea";
-import { buildListeningRound, startListeningDraw } from "./listeningRounds";
+import { sampleListeningRound, startListeningDraw } from "./listeningRounds";
 
 import t from "@/components/title.module.css";
 
 import styles from "./listening.module.css";
-
-/** The pack's first word, with its meanings in the pack's order. */
-const sampleOf = (pack: ShowcaseProps["pack"]) =>
-  buildListeningRound(pack, askableWords(pack)[0], false);
 
 function Meanings({
   pack,
@@ -24,7 +19,7 @@ function Meanings({
   chip,
   chipOn,
 }: ShowcaseProps & { chips: string; chip: string; chipOn: string }) {
-  const round = sampleOf(pack);
+  const round = sampleListeningRound(pack);
 
   return (
     <span className={chips}>
@@ -91,7 +86,7 @@ export const listening: Minigame = {
   usesDirection: false,
   usesDifficulty: true,
   hasContent: HAS_CONTENT.listening,
-  sampleRound: (pack) => sampleOf(pack),
+  sampleRound: (pack) => sampleListeningRound(pack),
   startDraw: startListeningDraw,
   PlayArea: ListeningPlayArea,
   Preview: ListeningPreview,
