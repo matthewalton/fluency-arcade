@@ -840,6 +840,9 @@ a.way:hover {
     flex-direction: row;
     gap: 8px;
     padding: calc(16px * var(--s)) calc(16px * var(--s)) 0;
+
+    /* One short row here: no scroll box to clip its focus corners. */
+    overflow: visible;
     background: none;
     border: 0;
   }
