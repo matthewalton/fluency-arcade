@@ -76,6 +76,7 @@
 .start {
   min-width: calc(150px * var(--s));
   min-height: calc(52px * var(--s));
+  white-space: nowrap;
 }
 
 .back {
