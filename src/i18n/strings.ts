@@ -122,6 +122,23 @@ export const strings = {
       "The day changed before you finished, so this run didn't count.",
     notDone: "Not done: answer all {n} to count. Try again.",
   },
+  /**
+   * Stik the stats coach: the hub tip and its button. {word} is a pack word,
+   * {n} a count, {game} a minigame's name.
+   */
+  coach: {
+    guest: "Sign in and I'll keep your stats.",
+    signIn: "SIGN IN",
+    welcome: "Play a duel and I'll start your stats.",
+    play: "PLAY",
+    missed: "You've missed {word} {n} times this week.",
+    missedOnce: "You've missed {word} once this week.",
+    streak: "Keep your {n}-day streak: play today's daily.",
+    streakOne: "Keep your streak going: play today's daily.",
+    playDaily: "PLAY DAILY",
+    best: "Your best in {game} is {n}. Can you beat it?",
+    nudge: "Play a few rounds and I'll find you something to work on.",
+  },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
   versusArea: {
     /** The page title. */

@@ -53,15 +53,15 @@ export function hubTip(stats: HubStats | null, today: string): CoachTip {
 type TipStorage = Pick<Storage, "getItem" | "setItem">;
 
 /** One key per tip and its numbers, so a new number plays the tip again. */
-const seenKey = (tip: CoachTip) => `coach:${JSON.stringify(tip)}`;
+export const tipKey = (tip: CoachTip) => `coach:${JSON.stringify(tip)}`;
 
 /**
- * Whether this tab already showed this tip with these numbers. Blocked or
+ * Whether this tab already showed the tip with this `tipKey`. Blocked or
  * missing storage counts as not shown, so the tip plays.
  */
-export function wasShown(storage: TipStorage | null, tip: CoachTip): boolean {
+export function wasShown(storage: TipStorage | null, key: string): boolean {
   try {
-    return storage?.getItem(seenKey(tip)) === "1";
+    return storage?.getItem(key) === "1";
   } catch {
     // Storage blocked (private mode, a sandbox): the tip plays every time.
     return false;
@@ -69,9 +69,9 @@ export function wasShown(storage: TipStorage | null, tip: CoachTip): boolean {
 }
 
 /** Remember for the rest of this tab's session that the tip was shown. */
-export function markShown(storage: TipStorage | null, tip: CoachTip) {
+export function markShown(storage: TipStorage | null, key: string) {
   try {
-    storage?.setItem(seenKey(tip), "1");
+    storage?.setItem(key, "1");
   } catch {
     // Storage blocked or full: the tip plays again next time.
   }

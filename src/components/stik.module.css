@@ -63,11 +63,238 @@
   }
 }
 
-/* A still frame: the first idle frame, whatever the pose. */
+/*
+ * The coach's poses (design round 33), made from the sheet's frames: each
+ * frame is held, so the motion stays in steps.
+ */
+.wait {
+  animation:
+    stikIdle 1140ms steps(6) infinite,
+    stikLook 3600ms steps(1, end) infinite;
+}
+
+.wave {
+  animation: stikWave 1300ms steps(1, end) infinite;
+}
+
+.shrug {
+  animation: stikShrug 1900ms steps(1, end) infinite;
+}
+
+.cheer {
+  animation:
+    stikCheer 560ms steps(1, end) infinite,
+    stikHop 1120ms steps(1, end) infinite;
+}
+
+.dizzy {
+  position: relative;
+  transform-origin: 50% 100%;
+  animation:
+    stikDizzy 700ms steps(1, end) infinite,
+    stikWobble 1400ms steps(1, end) infinite;
+}
+
+/* Two stars circling Dizzy's head. */
+.dizzy::before,
+.dizzy::after {
+  position: absolute;
+  top: calc(-1 * var(--stik-px));
+  left: 50%;
+  width: calc(3 * var(--stik-px));
+  height: calc(3 * var(--stik-px));
+  content: "";
+  background: var(--accent, #ffd23f);
+  box-shadow: 0 0 0 var(--stik-px) #2a2440;
+  animation: stikOrbit 900ms steps(4, end) infinite;
+}
+
+.dizzy::after {
+  animation-delay: -450ms;
+}
+
+@keyframes stikLook {
+  0%,
+  45% {
+    transform: scaleX(1);
+  }
+
+  50%,
+  95% {
+    transform: scaleX(-1);
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes stikHop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+
+  30% {
+    transform: translateY(calc(-6 * var(--stik-px)));
+  }
+}
+
+@keyframes stikWobble {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes stikOrbit {
+  0%,
+  100% {
+    transform: translate(calc(-13 * var(--stik-px)), 0);
+  }
+
+  25% {
+    transform: translate(0, calc(2 * var(--stik-px)));
+  }
+
+  50% {
+    transform: translate(calc(11 * var(--stik-px)), 0);
+  }
+
+  75% {
+    transform: translate(0, calc(-3 * var(--stik-px)));
+  }
+}
+
+@keyframes stikWave {
+  0% {
+    background-position: calc(-200 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  12.5% {
+    background-position: calc(-240 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  25% {
+    background-position: calc(-280 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  37.5% {
+    background-position: calc(-240 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  50% {
+    background-position: calc(-280 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  62.5% {
+    background-position: calc(-240 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  75% {
+    background-position: calc(-200 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  87.5% {
+    background-position: calc(-200 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  100% {
+    background-position: calc(-200 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+}
+
+@keyframes stikShrug {
+  0% {
+    background-position: 0 0;
+  }
+
+  12.5% {
+    background-position: calc(-40 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  25% {
+    background-position: calc(-40 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  37.5% {
+    background-position: calc(-40 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  50% {
+    background-position: calc(-40 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  62.5% {
+    background-position: 0 0;
+  }
+
+  75% {
+    background-position: 0 0;
+  }
+
+  87.5% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes stikCheer {
+  0% {
+    background-position: calc(-40 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  25% {
+    background-position: calc(-80 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  50% {
+    background-position: calc(-120 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  75% {
+    background-position: calc(-160 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+
+  100% {
+    background-position: calc(-160 * var(--stik-px)) calc(-44 * var(--stik-px));
+  }
+}
+
+@keyframes stikDizzy {
+  0% {
+    background-position: calc(-40 * var(--stik-px)) calc(-88 * var(--stik-px));
+  }
+
+  50% {
+    background-position: calc(-120 * var(--stik-px)) calc(-88 * var(--stik-px));
+  }
+
+  100% {
+    background-position: calc(-120 * var(--stik-px)) calc(-88 * var(--stik-px));
+  }
+}
+
+/* A still frame: the first idle frame, whatever the pose (Dizzy keeps its stars, still). */
 @media (prefers-reduced-motion: reduce) {
   .idle,
   .right,
-  .miss {
+  .miss,
+  .wait,
+  .wave,
+  .shrug,
+  .cheer,
+  .dizzy,
+  .dizzy::before,
+  .dizzy::after {
     animation: none;
   }
 }

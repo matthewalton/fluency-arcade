@@ -12,6 +12,7 @@ import type { LanguagePack } from "@/packs/types";
 import { BookIcon } from "./BookIcon";
 import { Brand } from "./Brand";
 import { DailyCard } from "./DailyCard";
+import { HubCoach } from "./HubCoach";
 import { LegalLinks } from "./LegalLinks";
 import { MenuScreen } from "./MenuScreen";
 import { HEART_PATH } from "./pixelHeart";
@@ -24,7 +25,7 @@ const s = strings.nav;
 /** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
 const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
-/** `/` once a language is chosen: the hub, with the Privacy, Terms and Credits links under its cards. */
+/** `/` once a language is chosen: the hub, Stik's coach strip over its cards, and the Privacy, Terms and Credits links under them. */
 export function HubScreen() {
   return (
     <MenuScreen
@@ -39,6 +40,12 @@ export function HubScreen() {
     >
       {({ content, pack, account, openSignIn }) => (
         <>
+          <HubCoach
+            content={content}
+            packId={pack.meta.id}
+            account={account}
+            onOpenSignIn={openSignIn}
+          />
           <Hub
             content={content}
             packId={pack.meta.id}

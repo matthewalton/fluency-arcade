@@ -6,7 +6,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type HubStats, hubTip, markShown, wasShown } from "./coachTip.ts";
+import {
+  type HubStats,
+  hubTip,
+  markShown,
+  tipKey,
+  wasShown,
+} from "./coachTip.ts";
 
 const TODAY = "2026-12-03";
 
@@ -93,7 +99,7 @@ function memoryStorage() {
 }
 
 describe("the already-seen rule", () => {
-  const tip = { kind: "missed", itemId: "이기다.to-win", count: 4 } as const;
+  const tip = tipKey({ kind: "missed", itemId: "이기다.to-win", count: 4 });
 
   it("plays a tip the first time", () => {
     assert.equal(wasShown(memoryStorage(), tip), false);
@@ -110,8 +116,14 @@ describe("the already-seen rule", () => {
     const storage = memoryStorage();
 
     markShown(storage, tip);
-    assert.equal(wasShown(storage, { ...tip, count: 5 }), false);
-    assert.equal(wasShown(storage, { kind: "nudge" }), false);
+    assert.equal(
+      wasShown(
+        storage,
+        tipKey({ kind: "missed", itemId: "이기다.to-win", count: 5 }),
+      ),
+      false,
+    );
+    assert.equal(wasShown(storage, tipKey({ kind: "nudge" })), false);
   });
 
   it("plays every time where storage is missing or blocked", () => {
