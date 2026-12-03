@@ -1,15 +1,13 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
 import type { DuelState } from "@/game/duel";
 import { strings } from "@/i18n/strings";
-import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
 import type { PackShell } from "@/packs/types";
 
-import { ComebackSparks } from "./ComebackSparks";
 import { FeedbackBand } from "./FeedbackBand";
 import { FuseBar } from "./FuseBar";
-import { LangSpan, wordBreakStyle } from "./LangSpan";
-import { Button } from "./ui/Button";
+import { ReadyStart } from "./ReadyStart";
+import { RoundPrompt } from "./RoundPrompt";
 
 import styles from "./game.module.css";
 
@@ -37,29 +35,9 @@ export function PromptBoard({
   /** Matching pairs: the tiles, shown under the board's fuse in place of the prompt. */
   grid?: ReactNode;
 }) {
-  const { round, outcome, phase, fxKey } = state;
+  const { round, phase } = state;
   const waiting = phase === "idle" || phase === "countdown";
-  // Whose heart broke colours the prompt; in versus nobody's may have.
-  const hit = outcome?.loser === "rival";
-  const lost = outcome?.loser === "you";
-  // A gap fills with the answer when the player gets it; in versus, once anyone
-  // has, or nobody did, since the answer is shown to both then.
-  const filled = hit || (state.versus && outcome != null);
-  const fxClass = hit ? styles.promptHit : lost ? styles.promptMiss : "";
-  const comeback = phase === "resolving" && outcome?.comeback;
   const fuseActive = phase === "playing" || phase === "resolving";
-
-  const promptRef = useRef<HTMLParagraphElement | null>(null);
-
-  useFitText(
-    () => (promptRef.current ? [promptRef.current] : []),
-    () => promptRef.current?.clientWidth ?? 0,
-    // The <p> below remounts (fresh node, needing a fresh measurement) on
-    // every fxKey change too, not just a new prompt: resolving a gap fills
-    // the blank with the real answer, which can be wider than the gap was.
-    [round.promptId, fxKey],
-    FIT_STEPS_PROMPT,
-  );
 
   return (
     <div
@@ -94,42 +72,11 @@ export function PromptBoard({
               <div className={styles.matchArea}>{grid}</div>
             </>
           ) : (
-            <>
-              <p
-                ref={promptRef}
-                key={`${round.promptId}-${fxKey}`}
-                className={`${styles.prompt} ${round.gap ? styles.promptSentence : ""} ${fxClass} ${comeback ? styles.promptComeback : ""}`}
-                lang={round.prompt.lang}
-                dir={round.prompt.dir}
-                style={wordBreakStyle(round.prompt)}
-              >
-                {round.gap ? (
-                  <>
-                    {round.gap.before}
-                    <span
-                      className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}
-                    >
-                      {filled ? round.reveal.text : " "}
-                    </span>
-                    {round.gap.after}
-                  </>
-                ) : (
-                  round.prompt.text
-                )}
-                {comeback && <ComebackSparks />}
-              </p>
-
-              {round.translation && (
-                <p
-                  className={styles.translation}
-                  style={wordBreakStyle(round.translation)}
-                >
-                  <LangSpan t={round.translation} />
-                </p>
-              )}
-
-              <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
-            </>
+            <RoundPrompt
+              state={state}
+              fuseLit={fuseLit}
+              fuseActive={fuseActive}
+            />
           )}
         </>
       )}
@@ -137,50 +84,6 @@ export function PromptBoard({
       {band !== undefined ? band : <FeedbackBand state={state} pack={pack} />}
 
       {phase === "gameOver" && gameOverPanel}
-    </div>
-  );
-}
-
-/** The ready screen: one START button, pressed by click, Enter or Space. */
-function ReadyStart({ onStart }: { onStart: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-
-    // Enter also works when focus has wandered off the button.
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat) {
-        return;
-      }
-
-      if (
-        e.target instanceof HTMLElement &&
-        e.target.closest("button, input, a, textarea, select")
-      ) {
-        return;
-      }
-
-      e.preventDefault();
-      onStart();
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onStart]);
-
-  return (
-    <div className={styles.ready}>
-      <Button
-        ref={ref}
-        variant="primary"
-        className={`${styles.goldButton} ${styles.startButton}`}
-        onClick={onStart}
-      >
-        {strings.start}
-      </Button>
-      <span className={styles.readyHint}>{strings.pressEnter}</span>
     </div>
   );
 }
