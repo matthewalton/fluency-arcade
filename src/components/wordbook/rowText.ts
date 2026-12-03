@@ -1,24 +1,12 @@
 import { fill, strings } from "@/i18n/strings";
-import { daysSince } from "@/lib/dates";
+import { dayText } from "@/lib/dates";
 import type { WordbookOrder, WordbookTab } from "@/lib/wordbookFilter";
 import type { WordbookEntry } from "@/server/data/wordbookTotals";
 
 const s = strings.wordbook;
 
-/** A day as TODAY, YESTERDAY or "n days ago"; a dash when there is none. */
-function whenText(d: Date | null): string {
-  if (!d) {
-    return s.none;
-  }
-
-  const n = daysSince(d);
-
-  return n === 0
-    ? strings.dates.today
-    : n === 1
-      ? strings.dates.yesterday
-      : fill(strings.dates.daysAgo, { n });
-}
+/** A day as `dayText` gives it; a dash when there is none. */
+const whenText = (d: Date | null): string => (d ? dayText(d) : s.none);
 
 export const secondsText = (ms: number | null) =>
   ms == null ? s.none : fill(s.seconds, { n: (ms / 1000).toFixed(1) });

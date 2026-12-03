@@ -1,10 +1,36 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { timeLeftText } from "./dates.ts";
+import { dateText, dayText, timeLeftText } from "./dates.ts";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
+
+/** Noon `days` local calendar days before today, clear of midnight. */
+const daysBack = (days: number) => {
+  const d = new Date();
+
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - days, 12);
+};
+
+describe("dayText", () => {
+  it("says TODAY and YESTERDAY for the last two days", () => {
+    assert.equal(dayText(daysBack(0)), "TODAY");
+    assert.equal(dayText(daysBack(1)), "YESTERDAY");
+  });
+
+  it("counts the days before that", () => {
+    assert.equal(dayText(daysBack(2)), "2 DAYS AGO");
+    assert.equal(dayText(daysBack(30)), "30 DAYS AGO");
+  });
+});
+
+describe("dateText", () => {
+  it("says TODAY for today, else the day and short month", () => {
+    assert.equal(dateText(daysBack(0)), "TODAY");
+    assert.equal(dateText(new Date(2024, 10, 26, 12)), "NOV 26");
+  });
+});
 
 describe("timeLeftText", () => {
   it("gives whole hours, rounded down, from an hour up", () => {
