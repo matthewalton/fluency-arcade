@@ -45,6 +45,10 @@ export function practiceWays(
       : (practiceCount(minigame, pack, missed, direction) ?? "loading");
 
   return minigamesFor(pack).flatMap((minigame): PracticeWay[] => {
+    if (!minigame.practiceItems) {
+      return [];
+    }
+
     if (!minigame.usesDirection) {
       return [
         { kind: minigame.id, minigame, count: countOf(minigame, "toTarget") },

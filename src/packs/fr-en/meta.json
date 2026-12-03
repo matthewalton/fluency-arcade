@@ -5,7 +5,45 @@
     "nativeName": "Français",
     "code": "fr",
     "dir": "ltr",
-    "wordBreak": "normal"
+    "wordBreak": "normal",
+    "voices": [
+      {
+        "name": "Thomas",
+        "gender": "male"
+      },
+      {
+        "name": "Amélie",
+        "gender": "female"
+      },
+      {
+        "name": "Audrey",
+        "gender": "female"
+      },
+      {
+        "name": "Jacques",
+        "gender": "male"
+      },
+      {
+        "name": "Denise",
+        "gender": "female"
+      },
+      {
+        "name": "Henri",
+        "gender": "male"
+      },
+      {
+        "name": "Hortense",
+        "gender": "female"
+      },
+      {
+        "name": "Paul",
+        "gender": "male"
+      },
+      {
+        "name": "Google français",
+        "gender": "female"
+      }
+    ]
   },
   "base": {
     "name": "English",
@@ -13,7 +51,10 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": { "target": "être", "base": "to be" },
+  "sample": {
+    "target": "être",
+    "base": "to be"
+  },
   "fonts": {
     "words": {
       "family": "Fredoka",

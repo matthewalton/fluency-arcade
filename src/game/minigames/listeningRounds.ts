@@ -1,0 +1,62 @@
+/**
+ * Listening's rounds: plain functions with no React, so they can be tested
+ * with `node --test`. Relative imports keep it loadable there.
+ */
+import { MAX_TIER, RULES } from "../../config/game.ts";
+import { strings } from "../../i18n/strings.ts";
+import { askableWords, wordsUpToTier } from "../../packs/index.ts";
+import type { LanguagePack, WordItem } from "../../packs/types.ts";
+import type { MinigameOptions, Round, RoundDraw } from "../types.ts";
+import { buildChoiceRound, choiceDraw } from "./multipleChoiceRounds.ts";
+
+/**
+ * A word as Listening asks it: the target word spoken, its meaning picked
+ * from four options dealt as Multiple choice deals them (target → base).
+ */
+export function buildListeningRound(
+  pack: LanguagePack,
+  word: WordItem,
+  random: boolean,
+  fits?: (text: string) => boolean,
+): Round {
+  return {
+    ...buildChoiceRound(pack, word, "toBase", random, fits),
+    hint: strings.listening.hint,
+    spoken: true,
+  };
+}
+
+/** The longest meaning the card's preview shows, so each of its four chips stays on one line. */
+export const PREVIEW_MAX_CHARS = 7;
+
+/**
+ * The card's and how-to's sample: the pack's first word with a short meaning,
+ * dealt only short wrong options, in the pack's order; the first word if the
+ * pack has too few short ones.
+ */
+export function sampleListeningRound(pack: LanguagePack): Round {
+  const fits = (text: string) => text.length <= PREVIEW_MAX_CHARS;
+  const words = askableWords(pack);
+
+  for (const word of words) {
+    if (fits(word.base[0])) {
+      const round = buildListeningRound(pack, word, false, fits);
+
+      if (round.options?.length === RULES.choiceOptions) {
+        return round;
+      }
+    }
+  }
+
+  return buildListeningRound(pack, words[0], false);
+}
+
+/** The words in the difficulty's tiers, in a shuffled draw order. */
+export function startListeningDraw(
+  pack: LanguagePack,
+  opts: MinigameOptions,
+): RoundDraw {
+  return choiceDraw(wordsUpToTier(pack, MAX_TIER[opts.difficulty]), (word) =>
+    buildListeningRound(pack, word, true),
+  );
+}

@@ -5,6 +5,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { DIFFICULTIES } from "@/config/game";
 import type { Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
+import { activeCardIndex } from "@/lib/singlePlayerCards";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
@@ -67,10 +68,7 @@ export function MinigameCards({
   onPlay: (id: string) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(() =>
-    Math.max(
-      0,
-      minigames.findIndex((m) => m.id === initialId),
-    ),
+    activeCardIndex(minigames, initialId),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { difficulty, setDifficulty } = settings;

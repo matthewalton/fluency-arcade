@@ -5,7 +5,33 @@
     "nativeName": "한국어",
     "code": "ko",
     "dir": "ltr",
-    "wordBreak": "keep-all"
+    "wordBreak": "keep-all",
+    "voices": [
+      {
+        "name": "Yuna",
+        "gender": "female"
+      },
+      {
+        "name": "SunHi",
+        "gender": "female"
+      },
+      {
+        "name": "InJoon",
+        "gender": "male"
+      },
+      {
+        "name": "Hyunsu",
+        "gender": "male"
+      },
+      {
+        "name": "Heami",
+        "gender": "female"
+      },
+      {
+        "name": "Google 한국의",
+        "gender": "female"
+      }
+    ]
   },
   "base": {
     "name": "English",
@@ -13,7 +39,10 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": { "target": "물", "base": "water" },
+  "sample": {
+    "target": "물",
+    "base": "water"
+  },
   "fonts": {
     "words": {
       "family": "Jua",

@@ -45,6 +45,8 @@ export interface Round {
   answerLang: { code: string; dir: TextDirection };
   /** For choice minigames. */
   options?: string[];
+  /** Listening: the prompt is spoken, never written, until the round is over, and the fuse waits until it has been said once. */
+  spoken?: boolean;
   /**
    * Matching pairs: the board this round is dealt on. The round itself asks
    * the board's lead pair; the player may pair any of its tiles. A board is
@@ -151,6 +153,8 @@ export interface PlayAreaProps {
   pack: LanguagePack;
   fuseLit: number;
   onSubmit: (answer: string) => void;
+  /** Listening: the round's word has been said once, so its fuse starts. */
+  onSpoken: () => void;
 }
 
 /**
@@ -182,10 +186,35 @@ export interface RoundDraw {
  * answered; hearts, scoring, fuse and effects are shared and live in the duel
  * engine.
  */
-export type Minigame = StripMinigame | (MinigameRules & PlayAreaView);
+export type Minigame =
+  StripMinigame | (MinigameRules & PracticeRules & PlayAreaView);
 
 /** A minigame answered in the strip under the shared prompt; the only kind versus runs. */
-export type StripMinigame = MinigameRules & StripView;
+export type StripMinigame = MinigameRules & Practised & StripView;
+
+/**
+ * How a minigame deals a practice duel of an account's missed items, or
+ * neither for one the Study area doesn't offer (Listening, for now).
+ */
+type PracticeRules =
+  Practised | { practiceItems?: never; startPracticeDraw?: never };
+
+interface Practised {
+  /** The missed items (ids) this minigame can ask, any tier: a practice duel's pool. */
+  practiceItems: (
+    pack: LanguagePack,
+    missedItemIds: readonly string[],
+  ) => string[];
+  /**
+   * Starts a practice duel's draw order: only these items (from
+   * `practiceItems`), any tier, shuffled with no repeat until all are dealt.
+   */
+  startPracticeDraw: (
+    pack: LanguagePack,
+    opts: MinigameOptions,
+    itemIds: readonly string[],
+  ) => RoundDraw;
+}
 
 interface MinigameRules {
   id: MinigameId;
@@ -202,20 +231,6 @@ interface MinigameRules {
    * been dealt; an account's missed items are worked in early (ADR 0010).
    */
   startDraw: (pack: LanguagePack, opts: MinigameOptions) => RoundDraw;
-  /** The missed items (ids) this minigame can ask, any tier: a practice duel's pool. */
-  practiceItems: (
-    pack: LanguagePack,
-    missedItemIds: readonly string[],
-  ) => string[];
-  /**
-   * Starts a practice duel's draw order: only these items (from
-   * `practiceItems`), any tier, shuffled with no repeat until all are dealt.
-   */
-  startPracticeDraw: (
-    pack: LanguagePack,
-    opts: MinigameOptions,
-    itemIds: readonly string[],
-  ) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
   pickRound?: (round: Round, itemId: string) => Round;
   /** Static picture of a round, shown on its minigame card and the hub. */

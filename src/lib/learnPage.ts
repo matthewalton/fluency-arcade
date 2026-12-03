@@ -72,8 +72,14 @@ export interface DifficultySample {
   samples: WordSample[];
 }
 
+/**
+ * The minigames the page shows. Not Listening: it needs a voice on the
+ * player's device, which a page built on the server can't know.
+ */
+type CardId = Exclude<MinigameId, "listening">;
+
 /** The minigame cards' order, as on the agreed board: the word games, then the sentence ones. */
-const CARD_ORDER: readonly MinigameId[] = [
+const CARD_ORDER: readonly CardId[] = [
   "word-strike",
   "gap-guard",
   "multiple-choice",
@@ -92,7 +98,7 @@ function wordSample(pack: LanguagePack, w: WordItem): WordSample {
   };
 }
 
-function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
+function gameSample(pack: LanguagePack, id: CardId): GameSample {
   const { target, base } = pack.meta;
   const words = askableWords(pack);
 

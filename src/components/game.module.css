@@ -663,6 +663,13 @@
   opacity: 0.45;
 }
 
+/* Listening: the fuse waits, outlined, until the word has been said once. */
+.fuseWaiting > span,
+.fuseWaiting > .fuseOn {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+
 /* ---------- Feedback band ---------- */
 
 .bandSlot {

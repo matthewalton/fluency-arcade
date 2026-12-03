@@ -17,4 +17,6 @@ export const HAS_CONTENT = {
   "matching-pairs": (pack) => askableWords(pack).length >= MATCH.pairsPerBoard,
   // Only gap sentences of 3 to 8 words are used.
   "sentence-building": (pack) => buildableGaps(pack).length > 0,
+  // Multiple choice's options; whether a voice speaks the language is known only in the browser.
+  listening: (pack) => askableWords(pack).length >= RULES.choiceOptions,
 } as const satisfies Record<MinigameId, (pack: LanguagePack) => boolean>;

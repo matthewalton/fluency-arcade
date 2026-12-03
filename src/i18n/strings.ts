@@ -11,6 +11,7 @@ export const strings = {
     "multiple-choice": "Multiple choice",
     "sentence-building": "Sentence building",
     "matching-pairs": "Matching Pairs",
+    listening: "Listening",
   } as Record<string, string>,
   modesLabel: "Minigame",
   /** The direction switch's name; on means target → base. */
@@ -52,6 +53,13 @@ export const strings = {
   hintTypeIn: "Type it in {language}",
   hintFillGap: "Fill the gap",
   hintPickAnswer: "Pick the right answer",
+  /** Listening's duel: the word is spoken, never written, until the round is over. */
+  listening: {
+    hint: "Pick what the word means",
+    replay: "REPLAY",
+    replayAria: "Replay the word",
+    meaningsLabel: "Meanings",
+  },
   hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
@@ -242,6 +250,18 @@ export const strings = {
       ],
       rules: [
         "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
+      ],
+    },
+    listening: {
+      description:
+        "Hear a word in {language} and pick what it means from four choices. Needs sound.",
+      steps: [
+        "A word is spoken",
+        "Pick its meaning, or press 1, 2, 3 or 4",
+        "A right answer fills the stage bar. Wrong or too slow breaks a heart",
+      ],
+      rules: [
+        "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
       ],
     },
   } as Record<

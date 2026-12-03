@@ -191,3 +191,45 @@ describe("a Matching pairs board is one stage", () => {
     assert.equal(after.outcome?.stageCleared, false);
   });
 });
+
+describe("a spoken round's fuse", () => {
+  const spoken: Round = { ...decided, spoken: true };
+
+  function startWith(round: Round): DuelState {
+    const countdown = duelReducer(initialDuel(round), { type: "countdown" });
+
+    return duelReducer(countdown, { type: "start", round, at: 0 });
+  }
+
+  it("waits until the word has been spoken once", () => {
+    const state = startWith(spoken);
+
+    assert.equal(state.promptSpoken, false);
+    assert.equal(duelReducer(state, { type: "spoken" }).promptSpoken, true);
+  });
+
+  it("burns from the start on every other round", () => {
+    assert.equal(startWith(decided).promptSpoken, true);
+  });
+
+  it("waits again on the next spoken round", () => {
+    const resolved = duelReducer(
+      duelReducer(startWith(spoken), { type: "spoken" }),
+      { type: "resolve", loser: "rival", reason: "correct", at: 1 },
+    );
+    const next = duelReducer(resolved, { type: "next", round: spoken, at: 2 });
+
+    assert.equal(next.promptSpoken, false);
+  });
+
+  it("ignores a late report once the round is over", () => {
+    const resolved = duelReducer(startWith(spoken), {
+      type: "resolve",
+      loser: "you",
+      reason: "wrong",
+      at: 1,
+    });
+
+    assert.equal(duelReducer(resolved, { type: "spoken" }), resolved);
+  });
+});

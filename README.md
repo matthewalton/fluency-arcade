@@ -57,7 +57,7 @@ A Word Strike round asks a word item directly; a gap tests the one item named by
 
 1. Copy `src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
 2. Pick one smooth, rounded Google font that covers both scripts, for every word in either language (`meta.json` → `fonts.words`). Interface text stays in the pixel font. Give it a `fallbackFace`: Arial resized to the font's metrics (copy the numbers from a pack using the same font, or compute them from the font's entry in `next/dist/server/capsize-font-metrics.json` as `next/font` does), so text doesn't shift when the font arrives.
-3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`.
+3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Register it in `src/packs/index.ts`. The language step lists it by itself, and a minigame's card shows only if the pack has content for it.
 5. Run `pnpm check:packs`.
 

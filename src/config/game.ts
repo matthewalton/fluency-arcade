@@ -119,6 +119,14 @@ export const MATCH = {
   fuseShare: 0.5,
 } as const;
 
+/** Listening's speech (the browser's own voices). */
+export const LISTENING = {
+  /** With no voice reported by then, the browser has none and the Listening card stays away. */
+  voicesWaitMs: 1000,
+  /** The fuse starts by then if the browser never reports the first saying finished. */
+  firstSayingMaxMs: 2000,
+} as const;
+
 /** The fuse for a whole Matching pairs board, from the stage's round fuse (it shortens by stage like any fuse). */
 export function boardFuseMs(roundFuseMs: number, pairs: number): number {
   return Math.round(roundFuseMs * pairs * MATCH.fuseShare);

@@ -95,6 +95,18 @@ const languageInfoSchema = z.strictObject({
    * (wrap at spaces); Japanese/Chinese want "normal". Defaults to "normal".
    */
   wordBreak: z.enum(["normal", "keep-all", "break-all"]).optional(),
+  /**
+   * Listening: device voices that speak this language well, best first:
+   * Apple's ("Yuna"; its Premium and Enhanced versions count as it), Windows'
+   * ("SunHi", inside "Microsoft SunHi Online (Natural) - Korean") and Google's.
+   * A voice matches when its name contains `name`. Each word is said by the
+   * best female or the best male one, at random. The game takes another voice
+   * of the language when none is installed.
+   */
+  voices: z
+    .array(z.strictObject({ name: text, gender: z.enum(["female", "male"]) }))
+    .min(1)
+    .optional(),
 });
 
 /** A CSS percentage, e.g. "118.21%". */

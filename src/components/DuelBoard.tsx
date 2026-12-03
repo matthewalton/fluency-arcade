@@ -17,6 +17,7 @@ export function DuelBoard({
   fuseLit,
   onStart,
   onSubmit,
+  onSpoken,
 }: {
   state: DuelState;
   pack: LanguagePack;
@@ -24,6 +25,7 @@ export function DuelBoard({
   fuseLit: number;
   onStart: () => void;
   onSubmit: (answer: string, itemId?: string) => void;
+  onSpoken: () => void;
 }) {
   // No strip until a play area's first round: the board holds START and the countdown alone.
   const waiting = state.phase === "idle" || state.phase === "countdown";
@@ -35,6 +37,7 @@ export function DuelBoard({
         pack={pack}
         fuseLit={fuseLit}
         onSubmit={onSubmit}
+        onSpoken={onSpoken}
       />
     );
   }
