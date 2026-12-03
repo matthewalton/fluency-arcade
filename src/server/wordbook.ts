@@ -10,7 +10,7 @@ import {
   type WordbookOrder,
   type WordbookTab,
 } from "@/lib/wordbookFilter";
-import { listPacks } from "@/packs";
+import { isPackId } from "@/packs";
 
 import { currentUserId } from "./auth";
 import { loadItemIds } from "./data/wordbookItems";
@@ -47,9 +47,6 @@ export type Wordbook = {
    */
   list: WordbookEntry[] | null;
 };
-
-const isPackId = (id: unknown): id is string =>
-  typeof id === "string" && listPacks().some((p) => p.id === id);
 
 const querySchema = z.strictObject({
   tab: z.enum(WORDBOOK_TABS),

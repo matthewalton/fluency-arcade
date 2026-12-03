@@ -16,7 +16,7 @@ import { HISTORY_LIMITS } from "@/config/game";
 import type { DailyStatus } from "@/game/daily";
 import { type MissedLists, missedListsOf } from "@/lib/missedLists";
 import type { VersusRecord } from "@/lib/versusRecord";
-import { listPacks } from "@/packs";
+import { isPackId } from "@/packs";
 
 import { currentUserId } from "./auth";
 import { readDailyStatus } from "./data/daily";
@@ -24,9 +24,6 @@ import { readMissedLists } from "./data/missed";
 import { readVersusRecord } from "./data/versusRecord";
 import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS } from "./schema";
-
-const isPackId = (id: unknown): id is string =>
-  typeof id === "string" && listPacks().some((p) => p.id === id);
 
 /**
  * Where the signed-in account stands today in this pack's daily challenge,
