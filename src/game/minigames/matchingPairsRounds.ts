@@ -24,7 +24,7 @@ import { sameAnswer } from "./sameAnswer.ts";
  * A word as a pair: the base word is the dark tile and its target form the
  * meaning. Matching pairs has no direction, since both languages are on show.
  */
-function pairOf(pack: LanguagePack, word: WordItem): MatchPair {
+export function pairOf(pack: LanguagePack, word: WordItem): MatchPair {
   const { target, base } = pack.meta;
 
   return {
@@ -77,10 +77,27 @@ function dealPairs(pack: LanguagePack, next: () => WordItem, poolSize: number) {
     }
   }
 
-  return { pairs: words.map((word) => pairOf(pack, word)), skipped };
+  return { words, skipped };
 }
 
-const tilesOf = (pairs: MatchPair[]): MatchBoard["tiles"] =>
+/**
+ * The next board's words from the draw. Words left off as the same answer as
+ * one on the board aren't lost from the draw: they lead the next board, so a
+ * missed word still comes up early.
+ */
+export function nextBoardWords(
+  pack: LanguagePack,
+  draw: Draw<WordItem>,
+  poolSize: number,
+): WordItem[] {
+  const { words, skipped } = dealPairs(pack, draw.next, poolSize);
+
+  draw.putBack(skipped);
+
+  return words;
+}
+
+export const tilesOf = (pairs: MatchPair[]): MatchBoard["tiles"] =>
   pairs.flatMap((p) => [
     { itemId: p.itemId, side: "word" as const },
     { itemId: p.itemId, side: "meaning" as const },
@@ -93,10 +110,9 @@ function dealBoard(
   poolSize: number,
   id: string,
 ): MatchBoard {
-  const { pairs, skipped } = dealPairs(pack, draw.next, poolSize);
-
-  // Not lost from the draw: they lead the next board, so a missed word still comes up early.
-  draw.putBack(skipped);
+  const pairs = nextBoardWords(pack, draw, poolSize).map((word) =>
+    pairOf(pack, word),
+  );
 
   return { id, pairs, tiles: shuffle(tilesOf(pairs)), locked: [] };
 }
@@ -110,11 +126,11 @@ export const matchPool = (
 /** The board on the ready screen: the pack's first words, in order. */
 export function sampleBoard(pack: LanguagePack, words: WordItem[]): MatchBoard {
   let i = 0;
-  const { pairs } = dealPairs(
+  const pairs = dealPairs(
     pack,
     () => words[i++ % words.length],
     words.length,
-  );
+  ).words.map((word) => pairOf(pack, word));
 
   return { id: "sample", pairs, tiles: tilesOf(pairs), locked: [] };
 }

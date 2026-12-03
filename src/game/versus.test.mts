@@ -10,6 +10,7 @@ import {
   hasForfeitedMatch,
   isRoomView,
   mayChangeSettings,
+  newerOwn,
   roomChannel,
   seatClientId,
   sincePlayed,
@@ -201,5 +202,39 @@ describe("isRoomView", () => {
       false,
     );
     assert.equal(isRoomView({ ok: true, seat: "p1", snapshot: {} }), false);
+  });
+});
+
+describe("newerOwn: a seat's locked pairs as its browser keeps them", () => {
+  const own = (match: number, n: number, keys: string[]) => ({
+    match,
+    n,
+    keys,
+  });
+
+  it("keeps what it has when a reply doesn't say", () => {
+    assert.deepEqual(newerOwn(own(1, 2, ["a"]), undefined), own(1, 2, ["a"]));
+  });
+
+  it("takes more pairs on the same board, never fewer from a reply that arrives late", () => {
+    assert.deepEqual(
+      newerOwn(own(1, 2, ["a"]), own(1, 2, ["a", "b"])),
+      own(1, 2, ["a", "b"]),
+    );
+    assert.deepEqual(
+      newerOwn(own(1, 2, ["a", "b"]), own(1, 2, ["a"])),
+      own(1, 2, ["a", "b"]),
+    );
+  });
+
+  it("moves on to a later board or match, never back", () => {
+    assert.deepEqual(newerOwn(own(1, 2, ["a"]), own(1, 3, [])), own(1, 3, []));
+    assert.deepEqual(newerOwn(own(1, 3, []), own(1, 2, ["a"])), own(1, 3, []));
+    assert.deepEqual(newerOwn(own(1, 5, ["a"]), own(2, 1, [])), own(2, 1, []));
+  });
+
+  it("takes the first it hears, and null when the newest round isn't a board", () => {
+    assert.deepEqual(newerOwn(null, own(1, 1, [])), own(1, 1, []));
+    assert.equal(newerOwn(own(1, 1, []), null), null);
   });
 });

@@ -33,6 +33,7 @@ const VERSUS_MINIGAMES: Record<VersusMinigameId, Minigame> = {
   "gap-guard": gapGuard,
   "multiple-choice": multipleChoice,
   "sentence-building": sentenceBuilding,
+  "matching-pairs": matchingPairs,
   listening,
 };
 

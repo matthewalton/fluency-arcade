@@ -29,6 +29,8 @@ export interface VersusRound {
   deadline: number;
   /** Seats that have answered (wrong, while the round is open). */
   answered: Seat[];
+  /** Matching pairs: how many pairs each seat has locked in on the board; never which. */
+  pairs: Record<Seat, number>;
   result: null | {
     /** Whose right answer arrived first; null when nobody's did. */
     winner: Seat | null;
@@ -36,7 +38,17 @@ export interface VersusRound {
     reason: Reason;
     accepted: string[];
     reveal: LangText;
+    /** Matching pairs: the board's pairs, as each word tile's key then its meaning tile's. */
+    pairs?: [string, string][];
   };
+}
+
+/** A seat's own pairs locked in on a Matching pairs board: its tiles' keys. Only that seat's browser gets them. */
+export interface OwnPairs {
+  match: number;
+  /** The round (board) they were locked in on. */
+  n: number;
+  keys: string[];
 }
 
 export interface RoomSnapshot {
@@ -103,7 +115,13 @@ export type RoomError = "missing" | "full" | "left";
 
 /** A seat's view of a room. */
 export type RoomView =
-  | { ok: true; seat: Seat; snapshot: RoomSnapshot }
+  | {
+      ok: true;
+      seat: Seat;
+      snapshot: RoomSnapshot;
+      /** Matching pairs: this seat's locked pairs on the newest board; null when it isn't a board, absent when not told. */
+      own?: OwnPairs | null;
+    }
   | { ok: false; error: RoomError };
 
 /**
@@ -235,4 +253,30 @@ export function snapshotSeq(room: {
     );
 
   return room.match * 1_000_000 + room.settingsChanges * 1_000 + counts;
+}
+
+/**
+ * A seat's locked pairs once a reply says them: absent keeps what it has, a
+ * later board or match replaces it, and on the same board more pairs win,
+ * since replies to two pairs sent together can arrive either way round.
+ */
+export function newerOwn(
+  prev: OwnPairs | null,
+  next: OwnPairs | null | undefined,
+): OwnPairs | null {
+  if (next === undefined) {
+    return prev;
+  }
+
+  if (!prev || !next) {
+    return next;
+  }
+
+  const order = next.match - prev.match || next.n - prev.n;
+
+  if (order !== 0) {
+    return order > 0 ? next : prev;
+  }
+
+  return next.keys.length >= prev.keys.length ? next : prev;
 }

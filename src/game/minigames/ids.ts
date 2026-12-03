@@ -26,12 +26,13 @@ export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
  */
 const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = ["word-strike"];
 
-/** What a versus room can run, Word Strike first as its default. Matching pairs is solo only for now. */
+/** What a versus room can run, Word Strike first as its default. */
 export const VERSUS_MINIGAME_IDS = [
   "word-strike",
   "gap-guard",
   "multiple-choice",
   "sentence-building",
+  "matching-pairs",
   "listening",
 ] as const satisfies readonly MinigameId[];
 
