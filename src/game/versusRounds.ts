@@ -70,6 +70,24 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 }
 
 /**
+ * The settings a dealt prompt was dealt with. PLAYER 1 may change the room's
+ * game at game over, while the finished match's rounds are still shown; such a
+ * round is rebuilt in the game whose prompt it is (word and gap ids never
+ * clash). Its direction is the room's current one.
+ */
+export function dealtSettings(
+  pack: LanguagePack,
+  settings: RoomSettings,
+  promptId: string,
+): RoomSettings {
+  const minigame: VersusMinigameId = pack.gaps.some((g) => g.id === promptId)
+    ? "gap-guard"
+    : "word-strike";
+
+  return { ...settings, minigame };
+}
+
+/**
  * A dealt prompt as a round. Retired prompts still resolve (ADR 0007). A gap's
  * options are sorted by `rank`, which the server fixes per round, so both
  * players see them in the same order.

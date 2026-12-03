@@ -5,7 +5,17 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { and, asc, desc, eq, gt, isNull, lte, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  lte,
+  sql,
+} from "drizzle-orm";
 
 import { COUNTDOWN_MS, RULES, VERSUS, versusFuse } from "@/config/game";
 import type { Round } from "@/game/types";
@@ -15,10 +25,12 @@ import {
   type RoomSnapshot,
   type Seat,
   seatClientId,
+  snapshotSeq,
   type VersusRound,
 } from "@/game/versus";
 import {
   dealDraw,
+  dealtSettings,
   isRightAnswer,
   roomRound,
   type RoomSettings,
@@ -109,7 +121,12 @@ function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
   const rank = (option: string) =>
     sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
 
-  return roomRound(pack, settingsOf(room), row.promptId, rank);
+  return roomRound(
+    pack,
+    dealtSettings(pack, settingsOf(room), row.promptId),
+    row.promptId,
+    rank,
+  );
 }
 
 const loadRounds = (roomId: string) =>
@@ -134,7 +151,7 @@ function heartsOf(rounds: RoundRow[]): Record<Seat, number> {
 const heartsWinner = (hearts: Record<Seat, number>): Seat | null =>
   hearts.p1 <= 0 ? "p2" : hearts.p2 <= 0 ? "p1" : null;
 
-const leftOf = (room: Room): Seat[] => [
+export const leftOf = (room: Room): Seat[] => [
   ...(room.p1Left ? ["p1" as const] : []),
   ...(room.p2Left ? ["p2" as const] : []),
 ];
@@ -326,16 +343,17 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     s === "p1" ? room.p1Rematch : room.p2Rematch,
   );
   const left = leftOf(room);
-  // Each match starts a fresh count, far above anything the last one could reach.
-  const seq =
-    room.match * 1_000_000 +
-    (room.p2Token ? 1 : 0) +
-    rematch.length +
-    left.length +
-    rounds.reduce(
-      (sum, r) => sum + 1 + r.answered.length + (r.result ? 1 : 0),
-      0,
-    );
+  const seq = snapshotSeq({
+    match: room.match,
+    settingsChanges: room.settingsChanges,
+    joined: room.p2Token != null,
+    rematch: rematch.length,
+    left: left.length,
+    rounds: rounds.map((r) => ({
+      answered: r.answered.length,
+      decided: r.result != null,
+    })),
+  });
 
   return {
     code: room.code,
@@ -352,6 +370,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     winner: winnerOf(room, hearts),
     forfeit: forfeitOf(room, hearts),
     match: room.match,
+    settingsChanges: room.settingsChanges,
     rematch,
     left,
     seq,
@@ -564,6 +583,49 @@ export async function askRematch(
   ]);
 
   return true;
+}
+
+/** Whether the room's current match is won: a player is out of hearts, or left. */
+export async function isWon(room: Room): Promise<boolean> {
+  return winnerOf(room, heartsOf(await loadRounds(room.id))) != null;
+}
+
+/**
+ * PLAYER 1 changes the room's settings, which re-deals its draw and cancels
+ * any REMATCH presses. The caller has checked `mayChangeSettings` and that the
+ * settings can deal; the UPDATE only lands if the room is still as checked:
+ * nobody joined (or, at game over, the same match with both players in) and
+ * no other change landed meanwhile. Returns false if it didn't land.
+ */
+export async function changeSettings(
+  room: Room,
+  settings: RoomSettings,
+  draw: string[],
+): Promise<boolean> {
+  const changed = await getDb()
+    .update(versusRoom)
+    .set({
+      ...settings,
+      draw,
+      p1Rematch: false,
+      p2Rematch: false,
+      settingsChanges: room.settingsChanges + 1,
+    })
+    .where(
+      and(
+        eq(versusRoom.id, room.id),
+        eq(versusRoom.match, room.match),
+        eq(versusRoom.settingsChanges, room.settingsChanges),
+        eq(versusRoom.p1Left, false),
+        eq(versusRoom.p2Left, false),
+        room.p2Token
+          ? isNotNull(versusRoom.p2Token)
+          : isNull(versusRoom.p2Token),
+      ),
+    )
+    .returning({ id: versusRoom.id });
+
+  return changed.length > 0;
 }
 
 /** Clear an account's name from its versus seats, just before it is deleted (see `seatNameClears`). */
