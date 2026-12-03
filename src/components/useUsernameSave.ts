@@ -1,32 +1,33 @@
-import { useState, useTransition } from "react";
+import { useActionState } from "react";
 
 import { changeUsername, type UsernameFailure } from "@/server/username";
 
-/**
- * Saving a username from its dialog: why the last try wasn't saved, if it
- * wasn't, and whether a save is under way. A saved one calls `onSaved`.
- */
-export function useUsernameSave(onSaved: () => void) {
-  const [failure, setFailure] = useState<UsernameFailure | null>(null);
-  const [saving, startSaving] = useTransition();
+/** The dialog's form after a save: why it wasn't saved, and the name that was tried. */
+type SaveState = { failure: UsernameFailure | null; tried: string };
 
-  const save = (username: string) => {
-    startSaving(async () => {
-      let result: UsernameFailure | null;
+/**
+ * The username dialog's form action. A saved name calls `onSaved`; a refused
+ * one comes back with the reason, and `tried` refills the field (React resets
+ * a form's fields to their default after its action), so the player can fix it.
+ */
+export function useUsernameSave(username: string, onSaved: () => void) {
+  return useActionState(
+    async (_prev: SaveState, form: FormData): Promise<SaveState> => {
+      const typed = form.get("username");
+      let failure: UsernameFailure | null;
 
       try {
-        result = await changeUsername(username);
+        failure = await changeUsername(typed);
       } catch {
-        result = "failed";
+        failure = "failed";
       }
 
-      if (result) {
-        setFailure(result);
-      } else {
+      if (!failure) {
         onSaved();
       }
-    });
-  };
 
-  return { failure, saving, save, clearFailure: () => setFailure(null) };
+      return { failure, tried: typeof typed === "string" ? typed : "" };
+    },
+    { failure: null, tried: username },
+  );
 }

@@ -16,7 +16,7 @@ const s = strings.account.username;
 /**
  * Changes the account's username, opened from the account menu's USERNAME
  * row. The server checks every rule; a name it refuses stays in the field
- * with the reason under it, and a saved one closes the dialog, the menu row
+ * with the reason under it until the next SAVE, and a saved one closes the dialog, the menu row
  * showing it at once.
  */
 export function UsernameDialog({
@@ -28,7 +28,7 @@ export function UsernameDialog({
 }) {
   const field = useRef<HTMLInputElement>(null);
   const problemId = useId();
-  const { failure, saving, save, clearFailure } = useUsernameSave(onClose);
+  const [{ failure, tried }, save, saving] = useUsernameSave(username, onClose);
 
   return (
     <Dialog
@@ -38,21 +38,16 @@ export function UsernameDialog({
       className={a.usernameDialog}
       initialFocus={field}
     >
-      <form
-        className={a.usernameForm}
-        onSubmit={(e) => {
-          e.preventDefault();
-          save(field.current?.value ?? "");
-        }}
-      >
+      <form className={a.usernameForm} action={save}>
         <span data-focus-field>
           <input
             ref={field}
+            name="username"
             className={a.usernameInput}
             aria-label={s.label}
             aria-invalid={failure ? true : undefined}
             aria-describedby={failure ? problemId : undefined}
-            defaultValue={username}
+            defaultValue={tried}
             maxLength={USERNAME.max}
             autoComplete="off"
             autoCorrect="off"
@@ -60,7 +55,6 @@ export function UsernameDialog({
             spellCheck={false}
             enterKeyHint="done"
             onFocus={(e) => e.currentTarget.select()}
-            onChange={clearFailure}
           />
         </span>
         {failure && (
