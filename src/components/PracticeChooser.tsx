@@ -31,10 +31,12 @@ export function PracticeChooser({
 }) {
   const ways = usePracticeWays(pack, userId, null);
 
-  return ways && <Chooser ways={ways} only={null} onClose={onClose} />;
+  return (
+    ways && <PracticeChooserDialog ways={ways} only={null} onClose={onClose} />
+  );
 }
 
-export function Chooser({
+export function PracticeChooserDialog({
   ways,
   only,
   onClose,

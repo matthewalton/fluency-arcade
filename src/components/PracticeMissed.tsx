@@ -6,7 +6,7 @@ import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
-import { Chooser } from "./PracticeChooser";
+import { PracticeChooserDialog } from "./PracticeChooser";
 import { Button } from "./ui/Button";
 import { usePracticeWays } from "./usePracticeWays";
 
@@ -76,7 +76,11 @@ export function PracticeMissed({
         {strings.practice.button}
       </Button>
       {open && (
-        <Chooser ways={ways} only={only} onClose={() => setOpen(false)} />
+        <PracticeChooserDialog
+          ways={ways}
+          only={only}
+          onClose={() => setOpen(false)}
+        />
       )}
     </>
   );
