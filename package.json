@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbMigrateDeploy.mts && next build",
     "start": "next start",
-    "lint": "eslint src scripts",
+    "lint": "eslint .",
     "lint:css": "stylelint \"src/**/*.css\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
