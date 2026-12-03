@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "./db";
 import { isDuplicate } from "./dbErrors";
@@ -7,26 +7,11 @@ import { generateUsername } from "./usernames";
 
 import "server-only";
 
-/** Whether no account has this username, ignoring case (the unique index's rule). */
-async function isUsernameFree(username: string): Promise<boolean> {
-  const rows = await getDb()
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(sql`lower(${user.username})`, username.toLowerCase()))
-    .limit(1);
-
-  return rows.length === 0;
-}
-
-/** A free username for a new account, made from its name (Better Auth's user-create hook). */
-export function newUsername(name: string): Promise<string> {
-  return generateUsername(name, isUsernameFree);
-}
-
 /**
- * Gives an account made before usernames its first one, on its first read
- * that finds none: one conditional update per try, so two reads at the same
- * time keep whichever name landed first, and both return that one.
+ * Gives an account its first username: a new one at sign-up, one made
+ * before usernames on its first read that finds none. One conditional
+ * update per try, so two at the same time keep whichever name landed
+ * first, and both return that one.
  */
 export async function giveUsername(
   userId: string,

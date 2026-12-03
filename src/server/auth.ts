@@ -6,7 +6,7 @@ import { type ProviderId, PROVIDERS } from "@/lib/providers";
 
 import { getDb } from "./db";
 import * as schema from "./schema";
-import { newUsername } from "./usernameStore";
+import { giveUsername } from "./usernameStore";
 import { clearSeatNames } from "./versusRoom";
 
 import "server-only";
@@ -61,7 +61,7 @@ function create() {
     // The names are cleared in their own batch, as the ids are gone after the
     // delete; if the delete itself then fails, the seats stay nameless.
     user: {
-      // The username: set at sign-up by the hook below and changed through
+      // The username: given at sign-up by the hook below and changed through
       // our own server action (its rules), never by Better Auth's endpoints.
       additionalFields: {
         username: { type: "string", required: false, input: false },
@@ -71,13 +71,20 @@ function create() {
         beforeDelete: (user) => clearSeatNames(user.id),
       },
     },
-    // Every new account starts with a username made from its name (#364).
+    // Every new account is given a username made from its name (#364),
+    // just after its row is made: the conditional update retries on a clash,
+    // so two sign-ups drawing the same name can't fail.
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => ({
-            data: { ...user, username: await newUsername(user.name) },
-          }),
+          after: async (user) => {
+            try {
+              await giveUsername(user.id, user.name);
+            } catch (error) {
+              // Sign-up still succeeds; the account's first read gives it one instead.
+              console.error("No username at sign-up", error);
+            }
+          },
         },
       },
     },
