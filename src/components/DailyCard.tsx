@@ -14,7 +14,7 @@ import n from "./nav.module.css";
 
 const s = strings.daily;
 
-/** The hub's fourth card: the daily challenge, its streak, and PLAY or the wait for the next one. */
+/** The hub's fourth card: the daily challenge, and its streak, or the wait for the next one once today's is done. */
 export function DailyCard({
   packId,
   account,
@@ -43,64 +43,45 @@ export function DailyCard({
     </svg>
   );
 
-  // Until the session is known the card is empty, so an account never sees the guest card first.
-  if (account.pending) {
-    return (
-      <div className={`${n.card} ${n.cardDaily} ${n.cardIdle}`}>
-        {icon}
-        <span className={n.cardText}>
-          <span className={n.cardName}>{s.tag}</span>
-        </span>
-      </div>
-    );
-  }
+  /** The card's name and its one line; a non-breaking space holds the line's height until it loads. */
+  const text = (line: string) => (
+    <span className={n.cardText}>
+      <span className={n.cardName}>{s.tag}</span>
+      <span className={n.cardLine}>{line || "\u00a0"}</span>
+    </span>
+  );
 
   // A guest sees the card with a sign-in prompt (ADR 0008).
-  if (!userId) {
+  if (!account.pending && !userId) {
     return (
       <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
         {icon}
-        <span className={n.cardText}>
-          <span className={n.cardName}>{s.tag}</span>
-          <span className={n.cardLine}>{s.guestLine}</span>
-        </span>
+        {text(s.guestLine)}
         {chevron}
       </Button>
     );
   }
 
-  const streak = status
-    ? status.streak === 1
-      ? s.streakOne
-      : fill(s.streak, { n: status.streak })
-    : "";
-  const text = (
-    <span className={n.cardText}>
-      <span className={n.cardName}>{s.tag}</span>
-      <span className={n.cardLine}>{streak}</span>
-      <span className={`${n.cardLine} ${n.cardAction}`}>
-        {status?.doneToday ? (
-          <>
-            {s.done}
-            <span className={n.cardWait}>
-              {fill(s.next, { time: timeLeftText(msLeft) })}
-            </span>
-          </>
-        ) : status ? (
-          s.play
-        ) : (
-          ""
-        )}
-      </span>
-    </span>
-  );
-
-  // Once done, the card has nothing to open until tomorrow's challenge.
-  if (!status || status.doneToday) {
+  // Until the session and the daily status are known the card is a plain box,
+  // so an account never sees the guest card first.
+  if (!status) {
     return (
       <div className={`${n.card} ${n.cardDaily} ${n.cardIdle}`}>
         {icon}
-        {text}
+        {text("")}
+      </div>
+    );
+  }
+
+  const streak =
+    status.streak === 1 ? s.streakOne : fill(s.streak, { n: status.streak });
+
+  // Once done, the card is muted and has nothing to open until tomorrow's challenge.
+  if (status.doneToday) {
+    return (
+      <div className={`${n.card} ${n.cardDaily} ${n.cardIdle} ${n.cardDone}`}>
+        {icon}
+        {text(fill(s.next, { streak, time: timeLeftText(msLeft) }))}
       </div>
     );
   }
@@ -108,7 +89,7 @@ export function DailyCard({
   return (
     <Link href="/daily" className={`${n.card} ${n.cardDaily}`}>
       {icon}
-      {text}
+      {text(streak)}
       {chevron}
     </Link>
   );
