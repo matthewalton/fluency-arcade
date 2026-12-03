@@ -11,6 +11,8 @@ export const MINIGAME_PROMPT_KINDS = {
   "matching-pairs": ["matchToTarget", "matchToBase"],
   // Rounds count under the gap sentence they build, so Gap Guard and Sentence building share missed items.
   "sentence-building": ["gap"],
+  // Always hear the target word and pick its meaning: Word Strike's target → base kind, as Multiple choice counts.
+  listening: ["toBase"],
 } as const satisfies Record<string, readonly PromptKind[]>;
 
 export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
@@ -46,6 +48,8 @@ export function promptKindFor(
     case "word-strike":
     case "multiple-choice":
       return direction;
+    case "listening":
+      return "toBase";
     case "gap-guard":
     case "sentence-building":
       return "gap";
@@ -63,7 +67,7 @@ export function promptKindFor(
 /**
  * Whether a duel's prompt kind is one this minigame asks with this duel
  * direction. A minigame with a fixed direction asks that one way; one without
- * (Gap Guard, Multiple choice, Sentence building) has no direction and may ask any of its kinds.
+ * (Gap Guard, Multiple choice, Sentence building, Listening) has no direction and may ask any of its kinds.
  */
 export function isKindOf(
   minigame: MinigameId,

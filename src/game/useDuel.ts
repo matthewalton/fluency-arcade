@@ -192,13 +192,13 @@ export function useDuel(
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
     const practiceItems =
       practice && missed
-        ? minigame.practiceItems(
+        ? (minigame.practiceItems?.(
             pack,
             practiceOnly ? keepOnly(missed, practiceOnly) : missed,
-          )
+          ) ?? [])
         : [];
 
-    if (practiceItems.length) {
+    if (practiceItems.length && minigame.startPracticeDraw) {
       return minigame.startPracticeDraw(pack, opts, practiceItems);
     }
 
@@ -229,11 +229,11 @@ export function useDuel(
   // made moves on to a new round, so the deadline outlives the round.
   const boardClockRef = useRef<BoardClock | null>(null);
 
-  // Fuse timer while a prompt is live.
+  // Fuse timer while a prompt is live; Listening's waits until its word has been said once.
   const { board } = state.round;
 
   useEffect(() => {
-    if (state.phase !== "playing") {
+    if (state.phase !== "playing" || !state.promptSpoken) {
       return;
     }
 
@@ -270,7 +270,7 @@ export function useDuel(
     }, 50);
 
     return () => window.clearInterval(id);
-  }, [state.phase, state.round, state.fuseMs, board]);
+  }, [state.phase, state.round, state.fuseMs, board, state.promptSpoken]);
 
   // Matching pairs: each pair's animation ends on its own time, however many are running.
   const { animating } = state;
@@ -374,5 +374,8 @@ export function useDuel(
     [pack.matching, minigame],
   );
 
-  return { state, fuseLit, settled, start, submit };
+  /** Listening: the round's word has been said once. */
+  const spoken = useCallback(() => dispatch({ type: "spoken" }), []);
+
+  return { state, fuseLit, settled, start, submit, spoken };
 }

@@ -56,6 +56,8 @@ export interface DuelState {
   /** Controller clock (ms) when the first prompt showed, and when the current one did. */
   startedAt: number;
   roundShownAt: number;
+  /** Listening: whether the round's word has been spoken once; its fuse waits until then. True for every other round. */
+  promptSpoken: boolean;
 }
 
 /**
@@ -87,6 +89,8 @@ export type DuelAction =
   /** Matching pairs: this animating pair is over. */
   | { type: "pairDone"; key: number }
   | { type: "gameOver"; forfeit?: boolean }
+  /** Listening: the round's word has been spoken for the first time, so its fuse starts. */
+  | { type: "spoken" }
   | { type: "next"; round: Round; at: number; fuseMs?: number };
 
 /** The rounds the player lost, for the review list at game over. */
@@ -152,6 +156,7 @@ export function initialDuel(
     rounds: [],
     startedAt: 0,
     roundShownAt: 0,
+    promptSpoken: true,
   };
 }
 
@@ -199,6 +204,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         fuseMs: action.fuseMs ?? fuseForStage(1),
         startedAt: action.at,
         roundShownAt: action.at,
+        promptSpoken: !action.round.spoken,
       };
 
     case "resolve": {
@@ -371,6 +377,13 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       };
     }
 
+    case "spoken":
+      if (state.phase !== "playing" || state.promptSpoken) {
+        return state;
+      }
+
+      return { ...state, promptSpoken: true };
+
     case "gameOver":
       if (action.forfeit && state.versus && state.phase !== "gameOver") {
         return { ...state, phase: "gameOver" };
@@ -398,6 +411,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
           animating: [],
           hurtKey: 0,
           roundShownAt: action.at,
+          promptSpoken: !action.round.spoken,
           fuseMs: action.fuseMs ?? state.fuseMs,
         };
       }
@@ -412,6 +426,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         animating: [],
         hurtKey: 0,
         roundShownAt: action.at,
+        promptSpoken: !action.round.spoken,
         stage,
         fuseMs: fuseForStage(stage),
         hearts: { ...state.hearts, rival: state.maxHearts },

@@ -109,21 +109,34 @@ export function buildChoiceRound(
 const randomDirection = (): Direction =>
   Math.random() < 0.5 ? "toTarget" : "toBase";
 
-/** The words in the difficulty's tiers, in a shuffled draw order, each asked a random way round. */
-export function startChoiceDraw(
-  pack: LanguagePack,
-  opts: MinigameOptions,
+/**
+ * A draw order over these words, each dealt as `build` makes its round; an
+ * account's missed items are worked in early.
+ */
+export function choiceDraw(
+  words: readonly WordItem[],
+  build: (word: WordItem) => Round,
 ): RoundDraw {
-  const draw = drawOrder(wordsUpToTier(pack, MAX_TIER[opts.difficulty]));
+  const draw = drawOrder(words);
 
   return {
-    next: () => buildChoiceRound(pack, draw.next(), randomDirection(), true),
+    next: () => build(draw.next()),
     workIn: (missedItemIds) => {
       const missed = new Set(missedItemIds);
 
       draw.workIn((word) => missed.has(word.id));
     },
   };
+}
+
+/** The words in the difficulty's tiers, in a shuffled draw order, each asked a random way round. */
+export function startChoiceDraw(
+  pack: LanguagePack,
+  opts: MinigameOptions,
+): RoundDraw {
+  return choiceDraw(wordsUpToTier(pack, MAX_TIER[opts.difficulty]), (word) =>
+    buildChoiceRound(pack, word, randomDirection(), true),
+  );
 }
 
 /** A practice duel deals the missed words themselves, each its own round. */
