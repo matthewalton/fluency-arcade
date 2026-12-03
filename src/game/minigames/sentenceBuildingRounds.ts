@@ -4,7 +4,7 @@
  */
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
-import { shuffle } from "../../lib/random.ts";
+import { rankOrder, shuffle } from "../../lib/random.ts";
 import { askableGaps, gapsUpToTier, itemTier } from "../../packs/index.ts";
 import {
   GAP_MARKER,
@@ -33,7 +33,7 @@ export const fullSentence = (gap: GapPrompt): string =>
   gap.sentence.replace(GAP_MARKER, gap.answer);
 
 /** The punctuation that opens and ends a sentence, e.g. "¿" and "?"; empty where there is none. */
-export function edgePunctuation(sentence: string): {
+function edgePunctuation(sentence: string): {
   start: string;
   end: string;
 } {
@@ -169,6 +169,9 @@ export const sentencesByItem = (pack: LanguagePack): Map<string, GapPrompt[]> =>
 const capitalised = (word: string): string =>
   word.replace(/^./u, (c) => c.toUpperCase());
 
+/** A round with no edge punctuation around its words. */
+export const NO_EDGES = { start: "", end: "" };
+
 /** The placed words as the board shows them: the tiles at these indices, in this order, the first capitalised. */
 export const boardWords = (
   round: Pick<Round, "options">,
@@ -184,10 +187,10 @@ export const boardWords = (
  * inside the sentence's opening and final punctuation.
  */
 export function builtSentence(
-  round: Pick<Round, "options" | "reveal">,
+  round: Pick<Round, "options" | "edges">,
   placed: readonly number[],
 ): string {
-  const { start, end } = edgePunctuation(round.reveal.text);
+  const { start, end } = round.edges ?? NO_EDGES;
 
   return start + boardWords(round, placed).join(" ") + end;
 }
@@ -236,8 +239,33 @@ export function buildSentenceRound(
       ...(gap.orders ?? []).filter((o) => usesTheTiles(gap, o)),
     ],
     reveal: langText(target, sentence),
-    answerLang: { code: target.code, dir: target.dir },
+    answerLang: {
+      code: target.code,
+      dir: target.dir,
+      wordBreak: target.wordBreak,
+    },
     options: random ? shuffleTiles(words) : words,
+    edges: edgePunctuation(sentence),
+  };
+}
+
+/**
+ * A gap sentence as a versus round: the tiles sorted by the round's rank, so
+ * both players get them in the same place, and moved one place round if that
+ * reads as the sentence (unless every order does: all words alike).
+ */
+export function rankedSentenceRound(
+  pack: LanguagePack,
+  gap: GapPrompt,
+  rank: (word: string) => string,
+): Round {
+  const words = sentenceTiles(gap);
+  const tiles = rankOrder(words, rank);
+  const inOrder = tiles.every((word, i) => word === words[i]);
+
+  return {
+    ...buildSentenceRound(pack, gap, false),
+    options: inOrder ? [...tiles.slice(1), ...tiles.slice(0, 1)] : tiles,
   };
 }
 

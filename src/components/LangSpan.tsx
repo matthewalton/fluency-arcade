@@ -17,7 +17,7 @@ export function LangSpan({
   );
 }
 
-export function wordBreakStyle(t: LangText): CSSProperties {
+export function wordBreakStyle(t: Pick<LangText, "wordBreak">): CSSProperties {
   return { wordBreak: t.wordBreak ?? "normal" };
 }
 

@@ -7,7 +7,7 @@ import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../types";
-import { boardWords, edgePunctuation } from "./sentenceBuildingRounds";
+import { boardWords, NO_EDGES } from "./sentenceBuildingRounds";
 
 import game from "@/components/game.module.css";
 
@@ -35,7 +35,7 @@ export function BuiltSentence({
 
   useFitHeight(ref, [placed.length]);
   const tiles = round.options ?? [];
-  const { start, end } = edgePunctuation(round.reveal.text);
+  const { start, end } = round.edges ?? NO_EDGES;
   const complete = placed.length === tiles.length;
   const mark = outcome
     ? outcome.reason === "correct"
@@ -51,7 +51,7 @@ export function BuiltSentence({
       aria-label={strings.sentence.answerRow}
       lang={round.answerLang.code}
       dir={round.answerLang.dir}
-      style={wordBreakStyle(round.reveal)}
+      style={wordBreakStyle(round.answerLang)}
     >
       {start && (
         <span className={`${styles.edge} ${styles.opening}`}>{start}</span>

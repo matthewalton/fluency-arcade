@@ -40,7 +40,7 @@ export function WordBank({
       aria-label={strings.sentence.tileRow}
       lang={round.answerLang.code}
       dir={round.answerLang.dir}
-      style={wordBreakStyle(round.reveal)}
+      style={wordBreakStyle(round.answerLang)}
     >
       {round.options?.map((word, i) =>
         placed.includes(i) ? (
