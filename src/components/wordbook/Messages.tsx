@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { strings } from "@/i18n/strings";
 
 import { BookIcon } from "../BookIcon";
+import { ErrorStik } from "../Stik";
 import { Button } from "../ui/Button";
 
 import w from "../wordbook.module.css";
@@ -76,6 +77,7 @@ export function LoadFailed({ onRetry }: { onRetry: () => void }) {
 
   return (
     <div className={w.message} role="alert">
+      <ErrorStik />
       <p className={w.messageText}>{s.loadFailed}</p>
       <div className={w.messageActions}>
         <Button ref={retryRef} className={w.plain} onClick={onRetry}>

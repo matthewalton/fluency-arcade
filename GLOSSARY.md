@@ -20,8 +20,12 @@ The opponent whose hearts the player breaks. In solo play the rival is the CPU, 
 _Avoid_: Enemy, opponent, mascot
 
 **Stik**:
-The joystick character (a red ball head with a visor face on a teal base) who plays alongside the player, standing on the board's top edge beside the sound button: idling during a round, cheering when the rival's heart breaks and wincing when the player's does. Decorative; never the rival and never says game copy.
+The joystick character (a red ball head with a visor face on a teal base). In solo games Stik stands on the board's top edge beside the sound button: idling during a round, cheering when the rival's heart breaks and wincing when the player's does. Elsewhere Stik is the stats coach, and appears only where it coaches (see Coach) and above the message on error pages. Never the rival.
 _Avoid_: Mascot, avatar
+
+**Coach**:
+Stik's speech bubble holding one tip worked out from the player's stats (on the hub, for example "You've missed 이기다 4 times this week.") and at most one button into what the tip suggests. It loads like a chat message: dots, the bubble opens, the tip types in, then the button.
+_Avoid_: Hint, advice, mascot message
 
 **Heart**:
 One unit of life in a heart row. A right answer breaks one of the rival's hearts; a wrong answer or timeout breaks one of the player's.
