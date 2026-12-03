@@ -943,7 +943,7 @@
   { "id": "tatuaż.tattoo", "kind": "word", "target": "tatuaż", "base": ["tattoo"], "tier": 3 },
   { "id": "ptak.bird", "kind": "word", "target": "ptak", "base": ["bird"], "tier": 3 },
   { "id": "młodszy.younger", "kind": "word", "target": "młodszy", "targetAlt": ["młodsza"], "base": ["younger"], "tier": 3 },
-  { "id": "palić.to-smoke", "kind": "word", "target": "palić", "base": ["to smoke", "to burn"], "tier": 3 },
+  { "id": "palić.to-smoke", "kind": "word", "target": "palić", "targetAlt": ["zapalić", "spalić"], "base": ["to smoke", "to burn"], "tier": 3 },
   { "id": "cień.shadow", "kind": "word", "target": "cień", "base": ["shadow", "shade"], "tier": 3 },
   { "id": "pizza.pizza", "kind": "word", "target": "pizza", "base": ["pizza"], "tier": 3 },
   { "id": "naszyjnik.necklace", "kind": "word", "target": "naszyjnik", "base": ["necklace"], "tier": 3 },
