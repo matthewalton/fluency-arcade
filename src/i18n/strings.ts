@@ -87,8 +87,6 @@ export const strings = {
   nav: {
     languageHeading: "WHAT ARE YOU LEARNING?",
     languagesLabel: "Language",
-    /** A pack's sample word on its language step tile. */
-    sample: "{target} = {base}",
     continue: "CONTINUE",
     /** The `/language` page's title. */
     languagePageTitle: "Choose a language",

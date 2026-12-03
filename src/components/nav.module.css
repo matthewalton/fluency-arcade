@@ -1,7 +1,7 @@
 /*
  * Navigation: the page frame and the top bar of the menu screens (design
  * canvas round 25, LayoutSet and its boards), the language step
- * (LayoutOptsLanguage*, LangHomeC*) and the hub (LayoutCalmHub*).
+ * (LangPickC*, round 34; LangHomeC* for BACK) and the hub (LayoutCalmHub*).
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
  * Layout breakpoints (600 and 1200px) come from src/config/layout.ts.
  */
@@ -325,7 +325,7 @@
 
 .languageStep {
   position: relative;
-  gap: calc(32px * var(--s));
+  gap: calc(26px * var(--s));
   justify-content: center;
 }
 
@@ -344,20 +344,56 @@
   letter-spacing: calc(3px * var(--s));
 }
 
-/* Tablet landscape and desktop: three tiles side by side. */
+/* The flag tiles (boards LangPickC*). Sizes are the boards' at 1280×800,
+   divided by that screen's step (1.25); the columns stay this wide and
+   centred, and only narrow when the frame can't fit them. More than four
+   packs get smaller tiles (.tilesMany, boards LangPickC8*). */
 .tiles {
+  --cols: 4;
+  --tile-w: 218px;
+  --tile-gap: 22px;
+  --plate-h: 77px;
+  --plate-gap: 8px;
+  --native: 29px;
+  --name: 13.6px;
+  --name-ls: 2.4px;
+  --lift: 8px;
+
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(24px * var(--s));
+  grid-template-columns: repeat(
+    var(--cols),
+    minmax(0, calc(var(--tile-w) * var(--s)))
+  );
+  gap: calc(var(--tile-gap) * var(--s));
+  justify-content: center;
 
   /* Room for the picked tile's shadow. */
   padding: 0 10px 10px 0;
 }
 
+.tilesMany {
+  --tile-w: 160px;
+  --tile-gap: 17.6px;
+  --plate-h: 49.6px;
+  --plate-gap: 4.8px;
+  --native: 19.2px;
+  --name: 10.4px;
+  --name-ls: 1.6px;
+}
+
+.languageStep:has(.tilesMany) {
+  gap: calc(16px * var(--s));
+}
+
+/* The flag on top, the plate under it; the tile's height follows its width
+   from the first frame, so nothing moves as fonts or the pick load. */
 .tile {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   min-width: 0;
-  min-height: calc(300px * var(--s));
-  padding: calc(18px * var(--s)) calc(22px * var(--s));
+  min-height: 0;
+  padding: 0;
 
   /* The language's own name shrinks to fit a narrow tile. */
   container-type: inline-size;
@@ -381,45 +417,69 @@
   color: var(--ink);
   background: var(--board);
   border-color: var(--accent);
-  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--accent);
+  box-shadow: calc(var(--lift) * var(--s)) calc(var(--lift) * var(--s)) 0
+    var(--accent);
 }
 
-.tileBody {
+.tileFlag {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  border-bottom: 4px solid;
+  border-bottom-color: inherit;
+}
+
+.tileFlag svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The flags not picked are dimmed; hover lifts most of the dim. */
+.tileFlag::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.tile:hover .tileFlag::after {
+  opacity: 0.1;
+}
+
+.tile[data-state="on"] .tileFlag::after {
+  opacity: 0;
+}
+
+.tilePlate {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: calc(14px * var(--s));
+  gap: calc(var(--plate-gap) * var(--s));
   align-items: center;
   justify-content: center;
-  width: 100%;
+  height: calc(var(--plate-h) * var(--s));
+  padding: 0 6px;
 }
 
 .tileNative {
   font-family: var(--font-words);
-  font-size: min(calc(48px * var(--s)), 22cqw);
+  font-size: min(calc(var(--native) * var(--s)), 17cqw);
   line-height: 1;
   white-space: nowrap;
 }
 
-.tileText {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-}
-
 .tileName {
-  font-size: calc(17px * var(--s));
+  font-size: calc(var(--name) * var(--s));
   font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
-}
-
-.tileSample {
-  font-family: var(--font-words);
-  font-size: calc(15px * var(--s));
+  line-height: 1;
   color: var(--line);
+  letter-spacing: calc(var(--name-ls) * var(--s));
+  white-space: nowrap;
 }
 
-.tile[data-state="on"] .tileSample {
+.tile[data-state="on"] .tileName {
   color: #4a4060;
 }
 
@@ -595,21 +655,11 @@
 /* Breakpoints from src/config/layout.ts (600 and 1200px). */
 @media (600px <= width < 1200px) and (orientation: portrait), (width < 600px) {
   .tiles {
-    grid-template-columns: minmax(0, 1fr);
+    --cols: 2;
   }
 
-  .tile {
-    min-height: calc(130px * var(--s));
-  }
-
-  /* Native name on the left, name and sample on the right. */
-  .tileBody {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-
-  .tileText {
-    align-items: flex-end;
+  .tilesMany {
+    --cols: 3;
   }
 
   .hub {
@@ -694,19 +744,27 @@
   }
 
   .tiles {
-    gap: 16px;
+    --tile-w: 152px;
+    --tile-gap: 16px;
+    --plate-h: 70px;
+    --plate-gap: 8px;
+    --native: 24px;
+    --name: 13px;
+    --name-ls: 2px;
   }
 
-  .tile {
-    min-height: 96px;
+  .tilesMany {
+    --tile-w: 104px;
+    --tile-gap: 10px;
+    --plate-h: 48px;
+    --plate-gap: 4px;
+    --native: 16px;
+    --name: 10px;
+    --name-ls: 1px;
   }
 
-  .tileNative {
-    font-size: 34px;
-  }
-
-  .continue {
-    align-self: stretch;
+  .languageStep:has(.tilesMany) {
+    gap: 14px;
   }
 
   /* Full height under Stik's coach strip: the cards move down and the

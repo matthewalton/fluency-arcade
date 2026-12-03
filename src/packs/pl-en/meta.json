@@ -39,10 +39,20 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": {
-    "target": "być",
-    "base": "to be"
-  },
+  "flag": [
+    {
+      "fill": "#FBF7FC",
+      "rects": [
+        [0, 0, 24, 8]
+      ]
+    },
+    {
+      "fill": "#E0284A",
+      "rects": [
+        [0, 8, 24, 8]
+      ]
+    }
+  ],
   "fonts": {
     "words": {
       "family": "Fredoka",

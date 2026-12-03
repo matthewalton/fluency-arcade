@@ -9,9 +9,9 @@ import { strings } from "@/i18n/strings";
 import { selectedPack } from "@/lib/entry";
 import { enterHub, useChosenPack } from "@/lib/packChoice";
 import { getPackShell, listPacks } from "@/packs";
+import { FLAG_GRID, flagPath } from "@/packs/flag";
 
 import { Brand } from "./Brand";
-import { Template } from "./LangSpan";
 import { LegalLinks } from "./LegalLinks";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
@@ -24,11 +24,14 @@ import n from "./nav.module.css";
 
 const s = strings.nav;
 
+/** Up to this many packs the tiles show at full size; more get smaller tiles (boards LangPickC8*). */
+const TILES_FULL_SIZE = 4;
+
 /**
- * The language step (boards LayoutOptsLanguage*): the first screen at `/`
+ * The language step (boards LangPickC*, round 34): the first screen at `/`
  * until a language is chosen, and the only place to choose another one
  * (`/language`, from the hub's logo, with `< BACK` to the hub; board
- * LangHomeC). One tile per pack; CONTINUE switches to the picked pack,
+ * LangPickCBack*). One flag tile per pack; CONTINUE switches to the picked pack,
  * remembers it on this device, and opens the hub. The Privacy, Terms and
  * Credits links sit under CONTINUE: this is what the static `/` renders, so a
  * signed-out visitor and Google's OAuth check find them in its HTML.
@@ -40,6 +43,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   // is the default during hydration and the stored language right after.
   const [picked, setPicked] = useState<string | null>(null);
   const value = selectedPack(picked, pack.meta.id);
+  const packs = listPacks().map((p) => p.id);
 
   // Reached from the hub, which hid `/`'s language step (HOME_HUB_ATTR): this one must show.
   useLayoutEffect(() => {
@@ -75,10 +79,10 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
         <h1 className={n.languageTitle}>{s.languageHeading}</h1>
         <ToggleGroup
           label={s.languagesLabel}
-          options={listPacks().map((p) => p.id)}
+          options={packs}
           value={value}
           onValueChange={setPicked}
-          className={n.tiles}
+          className={`${n.tiles} ${packs.length > TILES_FULL_SIZE ? n.tilesMany : ""}`}
           optionClassName={() => n.tile}
           renderOption={(id) => <PackTile id={id} />}
         />
@@ -91,38 +95,37 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   );
 }
 
-/** One pack's tile: its target language in its own words and font, its name, and a sample word. */
+/**
+ * One pack's tile (boards LangPickC*): its flag fills the top at 3:2, crisp on
+ * the flag's grid, dimmed unless picked; under it a plate with the target
+ * language's own name, in its own words and font, and its name in English.
+ */
 function PackTile({ id }: { id: string }) {
   const pack = getPackShell(id);
-  const { target, base } = pack.meta;
-  const word = pack.meta.sample;
+  const { target, flag } = pack.meta;
 
   return (
-    <span className={n.tileBody} style={packVars(pack)}>
-      <PackFonts pack={pack} />
-      <span lang={target.code} dir={target.dir} className={n.tileNative}>
-        {target.nativeName}
+    <>
+      <span className={n.tileFlag}>
+        <svg
+          viewBox={`0 0 ${FLAG_GRID.width} ${FLAG_GRID.height}`}
+          preserveAspectRatio="none"
+          shapeRendering="crispEdges"
+          aria-hidden="true"
+        >
+          {flag.map(({ fill, rects }, i) => (
+            // Index key: the list is fixed while shown, drawn in order (a later colour paints over an earlier one).
+            <path key={i} fill={fill} d={flagPath(rects)} />
+          ))}
+        </svg>
       </span>
-      <span className={n.tileText}>
-        <span className={n.tileName}>{target.name.toUpperCase()}</span>
-        <span className={n.tileSample}>
-          <Template
-            text={s.sample}
-            values={{
-              target: (
-                <span lang={target.code} dir={target.dir}>
-                  {word.target}
-                </span>
-              ),
-              base: (
-                <span lang={base.code} dir={base.dir}>
-                  {word.base}
-                </span>
-              ),
-            }}
-          />
+      <span className={n.tilePlate} style={packVars(pack)}>
+        <PackFonts pack={pack} />
+        <span lang={target.code} dir={target.dir} className={n.tileNative}>
+          {target.nativeName}
         </span>
+        <span className={n.tileName}>{target.name.toUpperCase()}</span>
       </span>
-    </span>
+    </>
   );
 }

@@ -47,10 +47,34 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": {
-    "target": "el agua",
-    "base": "water"
-  },
+  "flag": [
+    {
+      "fill": "#E0284A",
+      "rects": [
+        [0, 0, 24, 4],
+        [0, 12, 24, 4]
+      ]
+    },
+    {
+      "fill": "#FFD23F",
+      "rects": [
+        [0, 4, 24, 8]
+      ]
+    },
+    {
+      "fill": "#B8203F",
+      "rects": [
+        [5, 6, 4, 4]
+      ]
+    },
+    {
+      "fill": "#E0A800",
+      "rects": [
+        [5, 5, 4, 1],
+        [6, 10, 2, 1]
+      ]
+    }
+  ],
   "fonts": {
     "words": {
       "family": "Fredoka",
