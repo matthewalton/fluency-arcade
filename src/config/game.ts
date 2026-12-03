@@ -154,4 +154,4 @@ export const HISTORY_LIMITS = {
 } as const;
 
 /** Items in each pack's daily challenge: the same list for every player on a UTC day. */
-export const DAILY_ITEMS = 10;
+export const   DAILY_ITEMS =  10
