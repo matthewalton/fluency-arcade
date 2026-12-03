@@ -64,6 +64,9 @@ async function hubStats(userId: string, packId: string): Promise<HubStats> {
  * Stik's tip on the hub: the guest tip for a guest (ADR 0008), or the one
  * picked from the account's stats in this pack. Private, and updated with
  * any of the tags of the stats it reads (a duel, a daily run or a best).
+ * Its client stale time (5 minutes) is the coach bubble's cache window: a hub
+ * restored from the browser's cache within it shows the tip at once, a hub
+ * loaded after it plays the arrival again.
  */
 export async function loadHubTip(
   userId: string | null,

@@ -49,30 +49,5 @@ export function hubTip(stats: HubStats | null, today: string): CoachTip {
   return { kind: "nudge" };
 }
 
-/** The part of sessionStorage the already-seen rule uses; null where there is none (the server). */
-type TipStorage = Pick<Storage, "getItem" | "setItem">;
-
-/** One key per tip and its numbers, so a new number plays the tip again. */
+/** One key per tip and its numbers, so a new tip or number plays the arrival again. */
 export const tipKey = (tip: object) => `coach:${JSON.stringify(tip)}`;
-
-/**
- * Whether this tab already showed the tip with this `tipKey`. Blocked or
- * missing storage counts as not shown, so the tip plays.
- */
-export function wasShown(storage: TipStorage | null, key: string): boolean {
-  try {
-    return storage?.getItem(key) === "1";
-  } catch {
-    // Storage blocked (private mode, a sandbox): the tip plays every time.
-    return false;
-  }
-}
-
-/** Remember for the rest of this tab's session that the tip was shown. */
-export function markShown(storage: TipStorage | null, key: string) {
-  try {
-    storage?.setItem(key, "1");
-  } catch {
-    // Storage blocked or full: the tip plays again next time.
-  }
-}
