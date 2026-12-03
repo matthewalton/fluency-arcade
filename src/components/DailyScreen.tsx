@@ -106,6 +106,7 @@ export function DailyScreen() {
           practice={false}
           daily={run}
           onMenu={() => router.push("/")}
+          account={account}
         />
       )}
     </PortalRoot>

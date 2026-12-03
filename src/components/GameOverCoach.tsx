@@ -1,0 +1,162 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { type DuelState, isDailyDone } from "@/game/duel";
+import { langText } from "@/game/types";
+import { fill, strings } from "@/i18n/strings";
+import { type GameOverTip, gameOverTip } from "@/lib/gameOverTip";
+import type { DailyLoad } from "@/lib/useDailyStatus";
+import { useMissTotals } from "@/lib/useMissTotals";
+import { findItem } from "@/packs";
+import type { LanguagePack } from "@/packs/types";
+
+import { BookIcon } from "./BookIcon";
+import { CoachBubble, type CoachLine, withWord } from "./CoachBubble";
+import { Button } from "./ui/Button";
+
+import a from "./account.module.css";
+import c from "./coach.module.css";
+
+const s = strings.coach;
+
+/** What Stik says for a game over tip; `game` makes each game's tip play in. */
+function lineFor(
+  tip: GameOverTip,
+  pack: LanguagePack,
+  game: number,
+): CoachLine<GameOverTip & { game: number }> {
+  const said = (pose: CoachLine["pose"], text: CoachLine["text"]) => ({
+    tip: { ...tip, game },
+    pose,
+    text,
+  });
+
+  switch (tip.kind) {
+    case "best":
+      return said("cheer", [
+        tip.run > 1 ? fill(s.overBest, { n: tip.run }) : s.overBestShort,
+      ]);
+    case "daily":
+      return said("cheer", [
+        fill(s.overDaily, {
+          right: tip.right,
+          total: tip.total,
+          n: tip.streak,
+        }),
+      ]);
+    case "missedAgain":
+    case "missed":
+
+    case "guestMissed": {
+      const item = findItem(pack, tip.itemId);
+      const copy = {
+        missedAgain: s.overMissedAgain,
+        missed: s.overMissed,
+        guestMissed: s.overGuestMissed,
+      }[tip.kind];
+
+      // Item ids never go away (ADR 0007); if one did, Stik says the general tip.
+      if (!item) {
+        return lineFor(
+          { kind: tip.kind === "guestMissed" ? "guest" : "general" },
+          pack,
+          game,
+        );
+      }
+
+      return said(
+        "shrug",
+        withWord(copy, langText(pack.meta.target, item.target)),
+      );
+    }
+
+    case "general":
+      return said("idle", [s.overGeneral]);
+    case "guest":
+      return said("wave", [s.guest]);
+  }
+}
+
+/**
+ * Stik's coach row at game over (round 33, option A): one tip about the game
+ * just played, under the result. A tip about a word opens the Wordbook, a
+ * guest's asks to sign in, and a good game's has no button.
+ */
+export function GameOverCoach({
+  state,
+  pack,
+  settled,
+  signedIn,
+  daily,
+  onOpenSignIn,
+}: {
+  state: DuelState;
+  pack: LanguagePack;
+  /** The game is in word history, so the account's totals include it. */
+  settled: boolean;
+  /** Null while the session loads. */
+  signedIn: boolean | null;
+  /** A daily challenge's status, null while it loads; undefined for any other duel. */
+  daily?: DailyLoad | null;
+  /** Opens the sign-in dialog; absent where guests never play (the daily challenge). */
+  onOpenSignIn?: () => void;
+}) {
+  const game = state.startedAt;
+  const rounds = state.rounds.map((r) => ({
+    itemId: r.round.itemId,
+    right: r.reason === "correct",
+  }));
+  const totals = useMissTotals(
+    pack.meta.id,
+    rounds.filter((r) => !r.right).map((r) => r.itemId),
+    game,
+    signedIn,
+    settled,
+  );
+  const counted =
+    daily?.status?.doneToday && isDailyDone(state)
+      ? { total: state.dailyTotal ?? 0, streak: daily.status.streak }
+      : null;
+  const tip =
+    totals === undefined || daily === null
+      ? null
+      : gameOverTip({ rounds, newBest: state.newBest, daily: counted }, totals);
+  const line = tip && lineFor(tip, pack, game);
+
+  return (
+    <CoachBubble
+      line={line}
+      action={line && actionFor(line.tip, onOpenSignIn)}
+      className={c.over}
+    />
+  );
+}
+
+/** The tip's one button: OPEN WORDBOOK for an account, SIGN IN for a guest, none after a good game. */
+function actionFor(tip: GameOverTip, onOpenSignIn?: () => void): ReactNode {
+  switch (tip.kind) {
+    case "missedAgain":
+    case "missed":
+    case "general":
+      return (
+        <Link href="/wordbook" className={a.wordbookButton}>
+          <BookIcon className={a.wordbookIcon} />
+          {strings.wordbook.gameOverLink}
+        </Link>
+      );
+    case "guestMissed":
+    case "guest":
+      return (
+        onOpenSignIn && (
+          <Button variant="primary" onClick={onOpenSignIn}>
+            {s.signIn}
+          </Button>
+        )
+      );
+    case "best":
+    case "daily":
+      return null;
+  }
+}

@@ -131,8 +131,8 @@ export const strings = {
     notDone: "Not done: answer all {n} to count. Try again.",
   },
   /**
-   * Stik the stats coach: the hub tip and its button. {word} is a pack word,
-   * {n} a count, {game} a minigame's name.
+   * Stik the stats coach: the hub and game over tips and their buttons.
+   * {word} is a pack word, {n} a count, {game} a minigame's name.
    */
   coach: {
     guest: "Sign in and I'll keep your stats.",
@@ -146,6 +146,16 @@ export const strings = {
     playDaily: "PLAY DAILY",
     best: "Your best in {game} is {n}. Can you beat it?",
     nudge: "Play a few rounds and I'll find you something to work on.",
+    /** Game over: {n} is the most right answers in a row this game. */
+    overBest: "Your best game yet, with {n} right in a row.",
+    overBestShort: "Your best game yet!",
+    /** A daily challenge that counted: {right} of {total} right, day {n} of the streak. */
+    overDaily: "{right} out of {total}. That's day {n} of your streak.",
+    overMissedAgain: "{word} tripped you up again. It's in your practice list.",
+    overMissed: "{word} got away this time. It's in your practice list now.",
+    overGeneral: "Every round you play is saved in your Wordbook.",
+    overGuestMissed:
+      "{word} got away this time. Sign in and I'll keep it in your practice list.",
   },
   /** The 404 page, for a URL that isn't one of the game's pages. */
   notFound: {
@@ -313,7 +323,6 @@ export const strings = {
       signInAgain:
         "For safety, sign out and sign in again, then delete your account.",
     },
-    gameOverNudge: "Sign in to track history.",
   },
   /** Dates as the wordbook and the versus record show them. */
   dates: {
@@ -423,7 +432,6 @@ export const strings = {
     missedRowAria: "Wordbook: {n} missed words",
     missedRowAriaOne: "Wordbook: 1 missed word",
     gameOverLink: "OPEN WORDBOOK",
-    gameOverNote: "This duel is saved there.",
     tabsLabel: "Wordbook",
     missed: "MISSED",
     best: "BEST",

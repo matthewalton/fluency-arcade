@@ -332,42 +332,7 @@
 
 /* ---------- Game-over nudge (guests only) ---------- */
 
-.nudge {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  padding: 12px 16px;
-  margin-top: 6px;
-  border: 4px dashed var(--muted);
-}
-
-.nudgeText {
-  flex: 1;
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(17px * var(--s));
-  line-height: 1.35;
-  color: var(--muted);
-}
-
-.nudgeButton {
-  flex: none;
-
-  --btn-ink: var(--ink);
-  --btn-edge: var(--ink);
-  --btn-hover-bg: var(--track);
-  --btn-hover-edge: var(--ink);
-}
-
-/* Game over with an account: a quiet link to the wordbook. */
-.wordbookNudge {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-  margin-top: 6px;
-}
-
+/* Game over coach: OPEN WORDBOOK, a quiet link to the wordbook. */
 .wordbookButton {
   display: inline-flex;
   gap: 10px;
@@ -478,10 +443,6 @@
     border-width: 4px 0 0;
     border-top-color: var(--accent);
     box-shadow: none;
-  }
-
-  .nudge {
-    flex-wrap: wrap;
   }
 }
 

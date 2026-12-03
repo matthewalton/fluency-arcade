@@ -14,6 +14,11 @@
   height: calc(92px * var(--s));
 }
 
+/* Game over's row (round 33, option A) is a little shorter than the hub's strip. */
+.over {
+  height: calc(84px * var(--s));
+}
+
 .stik {
   --stik-px: max(1px, round(down, calc(2px * var(--s)), 1px));
 
@@ -203,6 +208,15 @@
     gap: 18px;
     align-items: flex-start;
     height: 150px;
+  }
+
+  .over {
+    height: 146px;
+  }
+
+  /* A good game's tip has no button, so its row is shorter. */
+  .over:not(:has(.action)) {
+    height: 104px;
   }
 
   .stik {

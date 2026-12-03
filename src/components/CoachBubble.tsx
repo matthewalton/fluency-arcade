@@ -22,11 +22,18 @@ const TAIL_FILL = "M2 3h2v1h-2zM3 2h1v1h-1z";
 export type CoachPart = string | LangText;
 
 /** What Stik says: the tip (for the already-seen rule), its pose and its text. */
-export type CoachLine = {
-  tip: CoachTip;
+export type CoachLine<Tip extends object = CoachTip> = {
+  tip: Tip;
   pose: StikPose;
   text: readonly CoachPart[];
 };
+
+/** A tip's copy with its `{word}` replaced by the pack word. */
+export function withWord(copy: string, word: LangText): CoachPart[] {
+  const [before = "", after = ""] = copy.split("{word}");
+
+  return [before, word, after];
+}
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
@@ -78,9 +85,12 @@ const charCount = (text: readonly CoachPart[]) =>
 export function CoachBubble({
   line,
   action,
+  className,
 }: {
-  line: CoachLine | null;
+  line: CoachLine<object> | null;
   action?: ReactNode;
+  /** Sizes the reserved box for its screen, such as game over's shorter row. */
+  className?: string;
 }) {
   const chars = line ? charCount(line.text) : 0;
   const { phase, skip } = useCoachPhase(line && tipKey(line.tip), chars);
@@ -93,7 +103,7 @@ export function CoachBubble({
   } as CSSProperties;
 
   return (
-    <div className={c.coach} style={vars}>
+    <div className={`${c.coach} ${className ?? ""}`} style={vars}>
       <Stik pose={line && talking ? line.pose : "wait"} className={c.stik} />
       {/* A tap skips to the whole message; keyboard and screen-reader users
           lose nothing, as the live region has the whole tip from the start. */}
