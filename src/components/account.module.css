@@ -1,6 +1,6 @@
 /*
  * Sign-in: the top bar's corner (SIGN IN or the account chip and menu),
- * the sign-in panel and the game-over nudge. Same pixel rules as the rest:
+ * the sign-in panel and the game over coach's OPEN WORDBOOK link. Same pixel rules as the rest:
  * 4px borders, square corners, unblurred offset shadows.
  */
 
@@ -330,9 +330,9 @@
   text-underline-offset: 4px;
 }
 
-/* ---------- Game-over nudge (guests only) ---------- */
+/* ---------- Game over coach: OPEN WORDBOOK ---------- */
 
-/* Game over coach: OPEN WORDBOOK, a quiet link to the wordbook. */
+/* A quiet link to the wordbook. */
 .wordbookButton {
   display: inline-flex;
   gap: 10px;
