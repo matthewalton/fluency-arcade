@@ -48,7 +48,7 @@ export function useSpokenWord(
   const voice =
     voices && voiceForWord(voices, word.lang, preferred ?? [], () => coin);
 
-  /** Starts a saying; a replay cuts off any still going first. */
+  /** Starts a saying. */
   const speak = useCallback(() => {
     if (typeof speechSynthesis === "undefined") {
       firstSaid.current();
@@ -75,6 +75,7 @@ export function useSpokenWord(
     speechSynthesis.speak(utterance);
   }, [word.text, word.lang, voice]);
 
+  /** A replay: cuts off any saying still going, then says the word again. */
   const say = useCallback(() => {
     setSpeaking(true);
 
