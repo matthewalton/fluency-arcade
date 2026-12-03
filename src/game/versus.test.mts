@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 
 import {
   hasForfeitedMatch,
+  isRoomView,
   mayChangeSettings,
   roomChannel,
   seatClientId,
@@ -179,5 +180,26 @@ describe("sincePlayed: what PLAYER 1 changed since the match shown was played", 
       ),
       "settings",
     );
+  });
+});
+
+describe("isRoomView", () => {
+  it("accepts a refusal and a seat's view", () => {
+    assert.equal(isRoomView({ ok: false, error: "missing" }), true);
+    assert.equal(
+      isRoomView({ ok: true, seat: "p2", snapshot: { seq: 3 } }),
+      true,
+    );
+  });
+
+  it("rejects anything else the room's URL might answer", () => {
+    assert.equal(isRoomView(null), false);
+    assert.equal(isRoomView("<html>"), false);
+    assert.equal(isRoomView({ ok: false }), false);
+    assert.equal(
+      isRoomView({ ok: true, seat: "p3", snapshot: { seq: 1 } }),
+      false,
+    );
+    assert.equal(isRoomView({ ok: true, seat: "p1", snapshot: {} }), false);
   });
 });

@@ -14,6 +14,7 @@ import {
 import { changeRoomSettings } from "@/server/versusSettings";
 
 import {
+  isRoomView,
   type RoomError,
   type RoomSnapshot,
   type RoomView,
@@ -79,8 +80,13 @@ async function roomState(code: string, token: string): Promise<RoomView> {
     throw new Error(`Room request failed: ${String(res.status)}`);
   }
 
-  // Our own route's reply, typed on the server.
-  return (await res.json()) as RoomView;
+  const view: unknown = await res.json();
+
+  if (!isRoomView(view)) {
+    throw new Error("Room request answered something else");
+  }
+
+  return view;
 }
 
 /**
