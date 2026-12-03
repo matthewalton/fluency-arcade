@@ -23,12 +23,15 @@ export function BuiltSentence({
   round,
   placed,
   outcome,
+  live,
   onTakeBack,
 }: {
   round: Round;
   placed: readonly number[];
   /** Set once the round has resolved: the words show right if this player won it, wrong otherwise. */
   outcome: Outcome | null;
+  /** Whether a placed word can be taken back: false once the round has resolved, and in versus once this player is out of it. */
+  live: boolean;
   onTakeBack: (tile: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -61,7 +64,7 @@ export function BuiltSentence({
           key={placed[k]}
           silent
           className={styles.word}
-          aria-disabled={outcome != null}
+          aria-disabled={!live}
           onClick={() => onTakeBack(placed[k])}
         >
           {word}

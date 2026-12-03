@@ -60,6 +60,7 @@ function SentenceRound({
           round={round}
           placed={placed}
           outcome={outcome}
+          live={live}
           onTakeBack={takeBack}
         />
         <FuseBar lit={fuseLit} active />
