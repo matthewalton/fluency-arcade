@@ -19,9 +19,11 @@ import type { LanguagePack } from "../packs/types.ts";
 import {
   canDeal,
   dealDraw,
+  dealtSettings,
   isRightAnswer,
   roomRound,
   type RoomSettings,
+  settingsChange,
 } from "./versusRounds.ts";
 
 const packs = new Map(
@@ -38,6 +40,8 @@ const getPack = (id: string): LanguagePack => {
 
   return pack;
 };
+/** Packs with gap sentences: Gap Guard isn't offered for one without (`Minigame.hasContent`). */
+const gapPacks = listPacks().filter((m) => getPack(m.id).gaps.length > 0);
 
 const gapRoom: RoomSettings = {
   minigame: "gap-guard",
@@ -59,7 +63,7 @@ const withoutGaps = (pack: LanguagePack): LanguagePack => ({
 });
 
 describe("dealDraw for a Gap Guard room", () => {
-  for (const meta of listPacks()) {
+  for (const meta of gapPacks) {
     const pack = getPack(meta.id);
 
     it(`${meta.id}: deals askable gap sentences within the difficulty, one per round`, () => {
@@ -169,7 +173,7 @@ describe("roomRound for a Gap Guard room", () => {
 });
 
 describe("isRightAnswer on a Gap Guard pick", () => {
-  for (const meta of listPacks()) {
+  for (const meta of gapPacks) {
     const pack = getPack(meta.id);
 
     it(`${meta.id}: only the gap's answer is right`, () => {
@@ -186,4 +190,60 @@ describe("isRightAnswer on a Gap Guard pick", () => {
       }
     });
   }
+});
+
+describe("dealtSettings: a finished match's rounds after the game is changed", () => {
+  const pack = getPack("es-en");
+  const gapId = askableGaps(pack)[0].id;
+  const wordId = askableWords(pack)[0].id;
+
+  it("keeps the room's settings for a round its own game dealt", () => {
+    assert.deepEqual(dealtSettings(pack, wordRoom, wordId), wordRoom);
+    assert.deepEqual(dealtSettings(pack, gapRoom, gapId), gapRoom);
+  });
+
+  it("rebuilds a Gap Guard round in a room changed to Word Strike", () => {
+    const settings = dealtSettings(pack, wordRoom, gapId);
+
+    assert.equal(settings.minigame, "gap-guard");
+    assert.equal(roomRound(pack, settings, gapId, byOption).promptKind, "gap");
+  });
+
+  it("rebuilds a Word Strike round in a room changed to Gap Guard", () => {
+    const settings = dealtSettings(pack, gapRoom, wordId);
+
+    assert.equal(settings.minigame, "word-strike");
+    assert.doesNotThrow(() => roomRound(pack, settings, wordId, byOption));
+  });
+});
+
+describe("settingsChange: what PLAYER 1's change writes to the room", () => {
+  const pack = getPack("ko-en");
+  const hardGaps = { ...gapRoom, difficulty: "hard" } as const;
+
+  it("takes the new settings", () => {
+    const change = settingsChange(pack, hardGaps);
+
+    assert.equal(change.minigame, "gap-guard");
+    assert.equal(change.difficulty, "hard");
+    assert.equal(change.direction, "toTarget");
+  });
+
+  it("deals the draw again for the new game and difficulty", () => {
+    const askable = new Set(askableGaps(pack).map((g) => g.id));
+    const { draw } = settingsChange(pack, hardGaps);
+
+    assert.equal(draw.length, VERSUS.maxRounds);
+    assert.ok(
+      draw.every((id) => askable.has(id)),
+      "every prompt is a gap sentence",
+    );
+  });
+
+  it("cancels both REMATCH presses", () => {
+    const change = settingsChange(pack, wordRoom);
+
+    assert.equal(change.p1Rematch, false);
+    assert.equal(change.p2Rematch, false);
+  });
 });

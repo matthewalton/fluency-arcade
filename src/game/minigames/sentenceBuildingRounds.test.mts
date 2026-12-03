@@ -25,7 +25,10 @@ import {
   startSentencePracticeDraw,
 } from "./sentenceBuildingRounds.ts";
 
-const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
+/** Packs with gap sentences: Sentence building isn't offered for one without (`Minigame.hasContent`). */
+const packs = (
+  await Promise.all(listPacks().map((m) => loadPack(m.id)))
+).filter((p) => p.gaps.length > 0);
 const gap = (sentence: string, answer: string): GapPrompt =>
   ({
     id: "g",

@@ -639,7 +639,8 @@
   font-size: calc(10px * var(--s));
 }
 
-/* Sentence building's tiles squeezed into the step's visual. */
+/* Sentence building's tiles squeezed into the step's visual: low enough
+   that two rows fit inside its fixed height and borders at every --s. */
 .stepTiles {
   display: flex;
   flex-wrap: wrap;
@@ -648,6 +649,7 @@
 }
 
 .stepTiles .stepChip {
+  height: calc(15px * var(--s));
   padding-inline: calc(3px * var(--s));
   font-size: calc(9px * var(--s));
 }

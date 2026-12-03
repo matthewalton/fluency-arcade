@@ -155,7 +155,7 @@ function ByPrompt({
   );
 }
 
-/** The wrong answers given, most often first, struck through. */
+/** The wrong answers given, most often first. */
 function WrongAnswers({
   detail,
   languageOf,
@@ -169,12 +169,10 @@ function WrongAnswers({
       <ul className={w.givens}>
         {detail.wrongAnswers.map((g) => (
           <li key={`${g.kind}:${g.given}`} className={w.given}>
-            <del>
-              <LangSpan
-                t={langText(languageOf(g.kind), g.given)}
-                className={w.givenText}
-              />
-            </del>
+            <LangSpan
+              t={langText(languageOf(g.kind), g.given)}
+              className={w.givenText}
+            />
             {g.count > 1 && (
               <span
                 className={w.givenCount}

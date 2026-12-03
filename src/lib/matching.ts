@@ -7,11 +7,35 @@ const APOSTROPHES = /[\u2019\u02BC]/g;
 /** A clarifier in an accepted answer, " (an item)" in "to lose (an item)". */
 const CLARIFIER = /\s*\([^)]*\)/g;
 
-type WordLists = MatchingSettings["ignoreLeadingWords"];
+/** The pack's setting for `lang`, falling back from "en-GB" to "en". */
+function forLang<T>(
+  byLang: Partial<Record<string, T>> | undefined,
+  lang: string,
+): T | undefined {
+  return byLang?.[lang] ?? byLang?.[lang.split("-")[0]];
+}
 
-/** The pack's list for `lang`, falling back from "en-GB" to "en". */
-function listFor(lists: WordLists, lang: string): readonly string[] {
-  return lists?.[lang] ?? lists?.[lang.split("-")[0]] ?? [];
+/** The pack's word list for `lang`, empty if it has none. */
+function listFor(
+  lists: Partial<Record<string, string[]>> | undefined,
+  lang: string,
+): readonly string[] {
+  return forLang(lists, lang) ?? [];
+}
+
+/** Each letter in the pack's `foldLetters` for `lang`, either case, typed as its plain letter. */
+function foldLetters(s: string, settings: MatchingSettings, lang: string) {
+  let folded = s;
+
+  for (const [from, to] of Object.entries(
+    forLang(settings.foldLetters, lang) ?? {},
+  )) {
+    folded = folded
+      .replaceAll(from, to)
+      .replaceAll(from.toLocaleUpperCase(lang), to.toLocaleUpperCase(lang));
+  }
+
+  return folded;
 }
 
 /** Drops the first of `words` (longest first, so "to be" wins over "to") that starts `s`, if anything is left after it. */
@@ -58,7 +82,11 @@ function clean(raw: string, settings: MatchingSettings, lang: string): string {
   if (settings.ignoreDiacritics) {
     // Decompose, drop combining marks, recompose. Hangul jamo are letters,
     // not marks, so this is safe for Korean too.
-    s = s.normalize("NFD").replace(COMBINING, "").normalize(form);
+    s = foldLetters(
+      s.normalize("NFD").replace(COMBINING, "").normalize(form),
+      settings,
+      lang,
+    );
   }
 
   if (settings.ignorePunctuation) {

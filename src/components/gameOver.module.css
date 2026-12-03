@@ -184,9 +184,8 @@
   color: var(--wrong-ink);
 }
 
-.given del {
+.givenAnswer {
   min-width: 0;
-  text-decoration-thickness: 2px;
 }
 
 .slow {
