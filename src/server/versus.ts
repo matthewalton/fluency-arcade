@@ -6,13 +6,14 @@ import { z } from "zod";
 
 import { HISTORY_LIMITS, VERSUS } from "@/config/game";
 import { roomChannel, type RoomView, seatClientId } from "@/game/versus";
-import { canDeal, dealDraw } from "@/game/versusRounds";
+import { dealDraw, settleChoice } from "@/game/versusRounds";
 import { listPacks, loadPack } from "@/packs";
 
 import { subscribeToken } from "./ably";
 import { getAuth } from "./auth";
 import { getDb } from "./db";
 import { versusRoom } from "./schema";
+import { settledSnapshot } from "./versusNextGame";
 import { refused, roomCode, roomSettings, seated, view } from "./versusRequest";
 import {
   advance,
@@ -72,9 +73,10 @@ async function seatPlayer(): Promise<{
 }
 
 /**
- * Makes a room with the maker's pack, minigame, direction and difficulty.
- * Returns its code and the maker's seat token; null if the settings are bad
- * or leave nothing to deal.
+ * Makes a room with the maker's pack, minigame (or RANDOM's ticked games, the
+ * first match's game drawn from them), direction and difficulty. Returns its
+ * code and the maker's seat token; null if the settings are bad or leave
+ * nothing to deal.
  */
 export async function createRoom(
   input: unknown,
@@ -85,10 +87,11 @@ export async function createRoom(
     return null;
   }
 
-  const { packId, ...room } = parsed.data;
+  const { packId, ...choice } = parsed.data;
   const pack = await loadPack(packId);
+  const room = settleChoice(pack, choice, null);
 
-  if (!canDeal(pack, room)) {
+  if (!room) {
     return null;
   }
 
@@ -187,14 +190,15 @@ export async function roomState(
     : found.room;
 
   await advance(room, now);
-  const snapshot = await snapshotOf(room, now);
+  const settled = await settledSnapshot(room, now);
+  const { snapshot } = settled;
 
-  if (snapshot.seq !== before) {
+  if (snapshot.seq !== before || settled.room !== room) {
     await broadcast(snapshot);
   }
 
   // Also catches a rival who just left, and retries a write that failed before.
-  await recordMatch(room, snapshot, now);
+  await recordMatch(settled.room, snapshot, now);
 
   return { ok: true, seat: found.seat, snapshot };
 }
@@ -233,14 +237,14 @@ export async function answerRound(
   }
 
   await advance(found.room, now);
-  const snapshot = await snapshotOf(found.room, now);
+  const { room, snapshot } = await settledSnapshot(found.room, now);
 
   if (snapshot.winner) {
-    await closeLater(found.room, now);
+    await closeLater(room, now);
   }
 
   await broadcast(snapshot);
-  await recordMatch(found.room, snapshot, now);
+  await recordMatch(room, snapshot, now);
 
   return { ok: true, seat: found.seat, snapshot };
 }

@@ -15,6 +15,8 @@ export const PACK_STORAGE_KEY = "word-duel:pack";
 export const SETTING_KEYS = {
   difficulty: "word-duel:difficulty",
   direction: "word-duel:direction",
+  /** The games a RANDOM versus room draws from. */
+  randomGames: "word-duel:random-games",
   /** Sound effects on or off (ADR 0016). */
   sound: "word-duel:sound",
 } as const;

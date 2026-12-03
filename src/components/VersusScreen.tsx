@@ -20,7 +20,7 @@ import {
   sincePlayed,
   type VersusRound,
 } from "@/game/versus";
-import type { RoomSettings } from "@/game/versusRounds";
+import type { RoomChoice } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
@@ -211,7 +211,7 @@ function VersusDuel({
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
   rematch: () => Promise<void>;
-  changeSettings: (settings: RoomSettings) => Promise<void>;
+  changeSettings: (settings: RoomChoice) => Promise<void>;
   leave: () => void;
 }) {
   const { state, fuseLit, current, locked, onSubmit } = useVersusDuel({

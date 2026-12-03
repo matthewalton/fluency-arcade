@@ -64,6 +64,13 @@
       "when": 1796288316912,
       "tag": "0008_versus_round_dealt",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796303839670,
+      "tag": "0009_versus_room_random_games",
+      "breakpoints": true
     }
   ]
 }

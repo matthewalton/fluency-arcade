@@ -10,7 +10,7 @@ import { wordsUpToTier } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import { HAS_CONTENT } from "./minigames/content.ts";
 import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
-import type { VersusMinigameId } from "./minigames/ids.ts";
+import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "./minigames/ids.ts";
 import { seededChoiceRound } from "./minigames/multipleChoiceRounds.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
@@ -41,6 +41,135 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
       throw new Error(`Unknown minigame ${String(unhandled)}`);
     }
   }
+}
+
+/** A room's settings apart from its game: what a RANDOM room draws its games with. */
+type DrawSettings = Omit<RoomSettings, "minigame">;
+
+/** The ticked games that have something to deal with these settings. */
+const dealableGames = (
+  pack: LanguagePack,
+  settings: DrawSettings,
+  ticked: readonly VersusMinigameId[],
+) => ticked.filter((minigame) => canDeal(pack, { ...settings, minigame }));
+
+/**
+ * Whether ticked games make a RANDOM room: at least two (one ticked game is
+ * just that game), none twice, and every one with something to deal.
+ */
+export function canDealRandom(
+  pack: LanguagePack,
+  settings: DrawSettings,
+  ticked: readonly VersusMinigameId[],
+): boolean {
+  return (
+    ticked.length >= 2 &&
+    new Set(ticked).size === ticked.length &&
+    dealableGames(pack, settings, ticked).length === ticked.length
+  );
+}
+
+/**
+ * A RANDOM room's game for the next match: equal chances over the ticked
+ * games that can deal, never `previous` (the game just played) while another
+ * can. Null when none can deal.
+ */
+export function drawGame(
+  pack: LanguagePack,
+  settings: DrawSettings,
+  ticked: readonly VersusMinigameId[],
+  previous: VersusMinigameId | null,
+  random: () => number = Math.random,
+): VersusMinigameId | null {
+  const dealable = dealableGames(pack, settings, ticked);
+  const fresh = dealable.filter((m) => m !== previous);
+  const pool = fresh.length > 0 ? fresh : dealable;
+
+  return pool.at(Math.floor(random() * pool.length)) ?? null;
+}
+
+/**
+ * The game chips a RANDOM picker shows ticked, in the game switch's order: the
+ * remembered ticks that can deal, or every dealable game when fewer than two
+ * of those can. Until the pack's content loads (`pack` null), every game is
+ * taken to be dealable.
+ */
+export function shownTicks(
+  pack: LanguagePack | null,
+  settings: DrawSettings,
+  remembered: readonly VersusMinigameId[],
+): VersusMinigameId[] {
+  const dealable = pack
+    ? dealableGames(pack, settings, VERSUS_MINIGAME_IDS)
+    : [...VERSUS_MINIGAME_IDS];
+  const ticked = dealable.filter((m) => remembered.includes(m));
+
+  return ticked.length >= 2 ? ticked : dealable;
+}
+
+/** What the room maker picks: the settings, and RANDOM's ticked games (null or absent for one fixed game). */
+export interface RoomChoice extends RoomSettings {
+  random?: readonly VersusMinigameId[] | null;
+}
+
+/** A room's settings with RANDOM's ticked games, null for one fixed game. */
+export interface SettledRoom extends RoomSettings {
+  randomGames: VersusMinigameId[] | null;
+}
+
+/** The same games, in any order; null (one fixed game) only matches null. */
+const sameGames = (
+  a: readonly VersusMinigameId[] | null | undefined,
+  b: readonly VersusMinigameId[] | null | undefined,
+) =>
+  !a || !b ? !a === !b : a.length === b.length && a.every((m) => b.includes(m));
+
+/** Whether two choices are the same room: game (unless both are RANDOM), difficulty, direction and ticks. */
+export function isSameChoice(a: RoomChoice, b: RoomChoice): boolean {
+  return (
+    sameGames(a.random, b.random) &&
+    (a.random != null || a.minigame === b.minigame) &&
+    a.difficulty === b.difficulty &&
+    a.direction === b.direction
+  );
+}
+
+/**
+ * The room a choice makes: the picked game, or for RANDOM a game drawn from
+ * the ticked ones (never `previous`, the game just played, while another can
+ * deal; `minigame` is then ignored), with the ticked games kept. A RANDOM
+ * room whose ticks and difficulty stay as `current` keeps its drawn game, so
+ * flipping the direction doesn't draw again. Null when the choice can't deal.
+ */
+export function settleChoice(
+  pack: LanguagePack,
+  { random, ...settings }: RoomChoice,
+  previous: VersusMinigameId | null,
+  current?: SettledRoom,
+): SettledRoom | null {
+  if (!random) {
+    return canDeal(pack, settings) ? { ...settings, randomGames: null } : null;
+  }
+
+  const kept = {
+    ...settings,
+    minigame: current?.minigame ?? settings.minigame,
+  };
+
+  if (
+    current &&
+    sameGames(random, current.randomGames) &&
+    settings.difficulty === current.difficulty &&
+    canDeal(pack, kept)
+  ) {
+    return { ...kept, randomGames: [...random] };
+  }
+
+  const minigame = canDealRandom(pack, settings, random)
+    ? drawGame(pack, settings, random, previous)
+    : null;
+
+  return minigame && { ...settings, minigame, randomGames: [...random] };
 }
 
 /** Multiple choice's words within the room's difficulty, as solo draws them. */
@@ -89,13 +218,18 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 }
 
 /**
- * What PLAYER 1's settings change writes to the room: the new settings, a
- * draw dealt again for them, and both REMATCH presses cancelled, so a
- * rematch only starts once both players have seen what it plays.
+ * What PLAYER 1's settings change writes to the room: the new settings and
+ * RANDOM's ticked games (null for one fixed game), a draw dealt again for
+ * them, and both REMATCH presses cancelled, so a rematch only starts once
+ * both players have seen what it plays.
  */
-export function settingsChange(pack: LanguagePack, settings: RoomSettings) {
+export function settingsChange(
+  pack: LanguagePack,
+  { randomGames, ...settings }: SettledRoom,
+) {
   return {
     ...settings,
+    randomGames,
     draw: dealDraw(pack, settings),
     p1Rematch: false,
     p2Rematch: false,

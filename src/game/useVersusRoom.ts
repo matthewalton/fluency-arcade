@@ -15,7 +15,7 @@ import {
 import { changeRoomSettings } from "@/server/versusSettings";
 
 import type { RoomError, RoomSnapshot, RoomView, Seat } from "./versus";
-import type { RoomSettings } from "./versusRounds";
+import type { RoomChoice } from "./versusRounds";
 
 /** How often the room is asked for while the live connection is down. */
 const POLL_MS = 2_000;
@@ -233,7 +233,7 @@ export function useVersusRoom(code: string) {
 
   /** PLAYER 1 changes the room's game, difficulty and direction. */
   const changeSettings = useCallback(
-    async (settings: RoomSettings) => {
+    async (settings: RoomChoice) => {
       const token = tokenRef.current;
 
       if (!token) {

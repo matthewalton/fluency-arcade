@@ -1,0 +1,1 @@
+ALTER TABLE "versus_room" ADD COLUMN "random_games" text[];

@@ -1,15 +1,22 @@
 "use server";
 
 import { mayChangeSettings, type RoomView } from "@/game/versus";
-import { canDeal, settingsChange } from "@/game/versusRounds";
+import { settingsChange, settleChoice } from "@/game/versusRounds";
 import { loadPack } from "@/packs";
 
 import { refused, roomSettings, seated, view } from "./versusRequest";
-import { changeSettings, recordMatch, reload, snapshotOf } from "./versusRoom";
+import {
+  changeSettings,
+  recordMatch,
+  reload,
+  settingsOf,
+  snapshotOf,
+} from "./versusRoom";
 
 /**
- * PLAYER 1 changes the room's game, difficulty and direction: while nobody
- * has joined, or at game over with both players in. The draw is dealt again
+ * PLAYER 1 changes the room's game (or RANDOM's ticked games, which draw a
+ * new game at once, never the one just played), difficulty and direction:
+ * while nobody has joined, or at game over with both players in. The draw is dealt again
  * for the new settings and any REMATCH presses are cancelled, so a rematch
  * only starts once both players have seen the settings it plays.
  */
@@ -41,15 +48,21 @@ export async function changeRoomSettings(
   }
 
   const pack = await loadPack(room.packId);
+  const settled = settleChoice(
+    pack,
+    parsed.data,
+    before.winner ? before.played.minigame : null,
+    { ...settingsOf(room), randomGames: room.randomGames },
+  );
 
-  if (!canDeal(pack, parsed.data)) {
+  if (!settled) {
     return unchanged;
   }
 
   // The finished match goes into the versus record under the game it was played in.
   await recordMatch(room, before, now);
 
-  if (!(await changeSettings(room, settingsChange(pack, parsed.data)))) {
+  if (!(await changeSettings(room, settingsChange(pack, settled)))) {
     return unchanged;
   }
 

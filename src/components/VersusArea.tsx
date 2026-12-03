@@ -1,37 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { VERSUS } from "@/config/game";
-import {
-  VERSUS_MINIGAME_IDS,
-  type VersusMinigameId,
-} from "@/game/minigames/ids";
+import type { VersusMinigameId } from "@/game/minigames/ids";
 import { cleanCode } from "@/game/versus";
-import { canDeal } from "@/game/versusRounds";
+import { canDeal, shownTicks } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
-import { dateText } from "@/lib/dates";
+import { useRandomGames } from "@/lib/randomGames";
 import { useSoloSettings } from "@/lib/soloSettings";
 import { useRoomActions } from "@/lib/useRoomActions";
-import type { VersusRecord } from "@/lib/versusRecord";
-import { loadVersusRecord } from "@/server/versusRecord";
 
 import { AreaScreen } from "./AreaScreen";
+import { canPickRandom, type GamePick, GamePicker } from "./GamePicker";
 import type { MenuProps } from "./MenuScreen";
 import { DifficultySwitch, DirectionSwitch } from "./SettingsSwitches";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
-import { ToggleGroup } from "./ui/ToggleGroup";
-import { VersusRecordDialog } from "./VersusRecordDialog";
+import { RecordSlot } from "./VersusRecordSlot";
 
 import ar from "./area.module.css";
 import styles from "./game.module.css";
 import t from "./title.module.css";
 
 const s = strings.versusArea;
-
-/** Latest matches the VERSUS RECORD slot lists on a desktop; a phone hides the third (area.module.css). */
-const RECENT_SHOWN = 3;
 
 /** `/versus`: the Versus area. */
 export function VersusAreaScreen() {
@@ -45,25 +37,38 @@ export function VersusAreaScreen() {
 /**
  * The Versus area (boards LayoutSetVersus*): make a room with the game,
  * difficulty and direction picked here (the difficulty and direction are the
- * Single player area's remembered ones), or join one by code; and the versus record in a strip under
- * both (for a guest, a line and SIGN IN). A minigame with nothing to deal at
- * that difficulty can't be picked.
+ * Single player area's remembered ones), or RANDOM with the games ticked
+ * under it (remembered in this browser), or join one by code; and the versus
+ * record in a strip under both (for a guest, a line and SIGN IN). A minigame
+ * with nothing to deal at that difficulty can't be picked.
  */
 function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
   const { direction, difficulty, setDirection, setDifficulty } =
     useSoloSettings();
-  const [picked, setPicked] = useState<VersusMinigameId>("word-strike");
+  const { remembered, remember } = useRandomGames();
+  const [picked, setPicked] = useState<GamePick>("word-strike");
   const [code, setCode] = useState("");
 
   // Until the pack's words and gaps have loaded, every minigame is taken to be dealable.
   const dealable = (m: VersusMinigameId) =>
     !content || canDeal(content, { minigame: m, direction, difficulty });
-  const minigame = dealable(picked) ? picked : "word-strike";
+  const pick =
+    picked === "random"
+      ? canPickRandom(dealable)
+        ? picked
+        : "word-strike"
+      : dealable(picked)
+        ? picked
+        : "word-strike";
+  const ticked = shownTicks(content, { direction, difficulty }, remembered);
+  // RANDOM's game is drawn by the server; Word Strike stands in for it here.
+  const minigame = pick === "random" ? "word-strike" : pick;
   // Word Strike always has words at every difficulty; a pack may lack gap sentences.
   const noGaps = !dealable("gap-guard");
   const { busy, error, clearError, create, join } = useRoomActions({
     pack,
     minigame,
+    random: pick === "random" ? ticked : null,
     direction,
     difficulty,
   });
@@ -74,20 +79,20 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
         <h2 id="versus-create" className={ar.panelTitle}>
           {strings.versus.createTitle}
         </h2>
-        <ToggleGroup
-          label={strings.modesLabel}
-          options={VERSUS_MINIGAME_IDS}
-          value={minigame}
-          onValueChange={setPicked}
-          isDisabled={(m) => !dealable(m)}
-          className={ar.minigameGrid}
-          optionClassName={() => ar.minigameOption}
-          renderOption={(m) => strings.modes[m].toUpperCase()}
+        <GamePicker
+          value={pick}
+          ticked={ticked}
+          dealable={dealable}
+          onPick={setPicked}
+          onTick={(t) => {
+            remember(t, dealable);
+          }}
         />
-        {/* The remembered difficulty and direction, shared with the Single player area; Gap Guard has no direction. */}
+        {/* The remembered difficulty and direction, shared with the Single player area; only Word Strike has a direction, so RANDOM shows it while Word Strike is ticked. */}
         <div className={`${t.settings} ${ar.roomSettings}`}>
           <DifficultySwitch value={difficulty} onChange={setDifficulty} />
-          {minigame === "word-strike" && (
+          {(pick === "word-strike" ||
+            (pick === "random" && ticked.includes("word-strike"))) && (
             <DirectionSwitch
               pack={pack}
               value={direction}
@@ -203,108 +208,5 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
         )}
       </section>
     </main>
-  );
-}
-
-/** A ready record is null for a guest; the slot only loads for an account, so it reads as no matches. */
-type Load =
-  | { status: "loading" }
-  | { status: "failed" }
-  | { status: "ready"; record: VersusRecord | null };
-
-/**
- * The account's versus record in short: won and lost, and the latest
- * matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens the account menu's
- * record dialog.
- */
-function RecordSlot() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    const load = async () => {
-      try {
-        const record = await loadVersusRecord();
-
-        if (live) {
-          setLoad({ status: "ready", record });
-        }
-      } catch {
-        if (live) {
-          setLoad({ status: "failed" });
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const record =
-    load.status === "ready" && load.record && load.record.played > 0
-      ? load.record
-      : null;
-
-  return (
-    <>
-      <div className={ar.darkHead}>
-        <h2 id="versus-record" className={ar.darkTitle}>
-          {strings.versusRecord.title}
-        </h2>
-        {record && (
-          <span className={ar.tally}>
-            <span className={ar.won}>{fill(s.wins, { n: record.won })}</span>
-            {" · "}
-            <span className={ar.lost}>
-              {fill(s.losses, { n: record.lost })}
-            </span>
-          </span>
-        )}
-      </div>
-      {load.status === "loading" && (
-        <p className={ar.status}>{strings.versusRecord.loading}</p>
-      )}
-      {load.status === "failed" && (
-        <p className={ar.darkBody} role="alert">
-          {s.recordFailed}
-        </p>
-      )}
-      {load.status === "ready" && !record && (
-        <p className={ar.darkBody}>{strings.versusRecord.empty}</p>
-      )}
-      {record && (
-        <ol className={ar.recent} aria-label={strings.versusRecord.recent}>
-          {record.recent.slice(0, RECENT_SHOWN).map((m, i) => (
-            // Fixed while shown, so the index is a stable key.
-            <li key={i} className={ar.match}>
-              <span className={m.won ? ar.won : ar.lost}>
-                {m.won ? strings.versusRecord.won : strings.versusRecord.lost}
-              </span>
-              <span className={ar.rival}>
-                {fill(s.versusRival, {
-                  name: (m.rival ?? strings.versus.guest).toUpperCase(),
-                })}
-              </span>
-              <span className={ar.when}>{dateText(m.endedAt)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {record && (
-        <Button
-          variant="outlined"
-          className={ar.fullRecord}
-          aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
-        >
-          {s.fullRecord}
-        </Button>
-      )}
-      {open && <VersusRecordDialog onClose={() => setOpen(false)} />}
-    </>
   );
 }

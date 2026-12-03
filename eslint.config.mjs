@@ -166,7 +166,6 @@ const eslintConfig = defineConfig([
     // Files over the file limit.
     files: [
       "src/components/AccountCorner.tsx",
-      "src/components/VersusArea.tsx",
       "src/components/VersusScreen.tsx",
     ],
     rules: { "max-lines": "off" },

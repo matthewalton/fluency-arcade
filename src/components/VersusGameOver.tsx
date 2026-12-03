@@ -7,7 +7,7 @@ import {
   roundsWon,
   type Seat,
 } from "@/game/versus";
-import type { RoomSettings } from "@/game/versusRounds";
+import type { RoomChoice } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
@@ -31,7 +31,7 @@ export function VersusOver({
   snapshot: RoomSnapshot;
   seat: Seat;
   pack: LanguagePack;
-  onChange: (settings: RoomSettings) => Promise<void>;
+  onChange: (settings: RoomChoice) => Promise<void>;
 }) {
   const rival = otherSeat(seat);
   const won = snapshot.winner === seat;

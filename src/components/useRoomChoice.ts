@@ -1,0 +1,82 @@
+"use client";
+
+import { useOptimistic, useTransition } from "react";
+
+import type { VersusMinigameId } from "@/game/minigames/ids";
+import {
+  canDeal,
+  isSameChoice,
+  type RoomChoice,
+  shownTicks,
+} from "@/game/versusRounds";
+import { useRandomGames } from "@/lib/randomGames";
+import { useSoloSettings } from "@/lib/soloSettings";
+import type { LanguagePack } from "@/packs/types";
+
+import { canPickRandom, type GamePick } from "./GamePicker";
+
+/**
+ * The room settings dialog's choice: what it shows (optimistically, until the
+ * server's reply), and the changes PLAYER 1 makes, each sent at once. The
+ * difficulty, direction and RANDOM's ticks also become the remembered ones.
+ */
+export function useRoomChoice(
+  settings: RoomChoice,
+  content: LanguagePack | null,
+  onChange: (settings: RoomChoice) => Promise<void>,
+) {
+  const solo = useSoloSettings();
+  const { remembered, remember } = useRandomGames();
+  const [shown, show] = useOptimistic(settings);
+  const [, startTransition] = useTransition();
+  const ticks = (s: RoomChoice) =>
+    shownTicks(content, s, s.random ?? remembered);
+
+  const send = (next: RoomChoice) => {
+    const { minigame, difficulty, direction } = next;
+    const dealable = (m: VersusMinigameId) =>
+      !content || canDeal(content, { minigame: m, difficulty, direction });
+    const random = next.random && canPickRandom(dealable) ? ticks(next) : null;
+    // Only the room's settings go to the server, never the rest of the
+    // snapshot. A choice with nothing to deal at the new difficulty falls
+    // back to Word Strike, as in the Versus area.
+    const settled: RoomChoice = {
+      minigame: random || dealable(minigame) ? minigame : "word-strike",
+      difficulty,
+      direction,
+      random,
+    };
+
+    // Focus also picks (ToggleGroup): landing on the current option changes nothing.
+    if (isSameChoice(settled, shown)) {
+      return;
+    }
+
+    solo.setDifficulty(difficulty);
+    solo.setDirection(direction);
+    startTransition(async () => {
+      show(settled);
+      await onChange(settled);
+    });
+  };
+
+  const picked: GamePick = shown.random ? "random" : shown.minigame;
+
+  const pick = (p: GamePick) => {
+    send(
+      p === "random"
+        ? { ...shown, random: ticks(shown) }
+        : { ...shown, minigame: p, random: null },
+    );
+  };
+
+  const tick = (ticked: VersusMinigameId[]) => {
+    remember(
+      ticked,
+      (m) => !content || canDeal(content, { ...shown, minigame: m }),
+    );
+    send({ ...shown, random: ticked });
+  };
+
+  return { shown, picked, ticks, send, pick, tick };
+}
