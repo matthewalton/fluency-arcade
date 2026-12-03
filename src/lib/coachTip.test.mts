@@ -6,13 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  type HubStats,
-  hubTip,
-  markShown,
-  tipKey,
-  wasShown,
-} from "./coachTip.ts";
+import { type HubStats, hubTip } from "./coachTip.ts";
 
 const TODAY = "2026-12-03";
 
@@ -85,59 +79,5 @@ describe("hubTip", () => {
 
   it("gives the general nudge when the stats hold nothing to say", () => {
     assert.deepEqual(hubTip(PLAYED, TODAY), { kind: "nudge" });
-  });
-});
-
-/** A stand-in for sessionStorage. */
-function memoryStorage() {
-  const items = new Map<string, string>();
-
-  return {
-    getItem: (k: string) => items.get(k) ?? null,
-    setItem: (k: string, v: string) => void items.set(k, v),
-  };
-}
-
-describe("the already-seen rule", () => {
-  const tip = tipKey({ kind: "missed", itemId: "이기다.to-win", count: 4 });
-
-  it("plays a tip the first time", () => {
-    assert.equal(wasShown(memoryStorage(), tip), false);
-  });
-
-  it("shows the same tip with the same numbers straight away once shown", () => {
-    const storage = memoryStorage();
-
-    markShown(storage, tip);
-    assert.equal(wasShown(storage, tip), true);
-  });
-
-  it("plays again when the numbers or the tip change", () => {
-    const storage = memoryStorage();
-
-    markShown(storage, tip);
-    assert.equal(
-      wasShown(
-        storage,
-        tipKey({ kind: "missed", itemId: "이기다.to-win", count: 5 }),
-      ),
-      false,
-    );
-    assert.equal(wasShown(storage, tipKey({ kind: "nudge" })), false);
-  });
-
-  it("plays every time where storage is missing or blocked", () => {
-    const blocked = {
-      getItem: () => {
-        throw new Error("blocked");
-      },
-      setItem: () => {
-        throw new Error("blocked");
-      },
-    };
-
-    markShown(blocked, tip);
-    assert.equal(wasShown(blocked, tip), false);
-    assert.equal(wasShown(null, tip), false);
   });
 });

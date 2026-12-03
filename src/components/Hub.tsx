@@ -41,7 +41,11 @@ export function HubScreen({
     >
       {({ content, account, openSignIn }) => (
         <>
+          {/* Keyed by the server render: a hub loaded again plays Stik's
+              arrival again, even for the same tip; one the router restores
+              from its cache keeps the tip as it was. */}
           <HubCoach
+            key={hub.now}
             content={content}
             tip={hub.tip}
             userId={account.user?.id ?? null}
