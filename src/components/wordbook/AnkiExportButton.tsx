@@ -3,7 +3,8 @@ import { useState } from "react";
 import { strings } from "@/i18n/strings";
 import type { WordbookOrder, WordbookTab } from "@/lib/wordbookFilter";
 import type { LanguagePack } from "@/packs/types";
-import { loadWordbookList, type WordbookEntry } from "@/server/wordbook";
+import type { WordbookEntry } from "@/server/data/wordbookTotals";
+import { loadWordbookList } from "@/server/wordbook";
 
 import { Button } from "../ui/Button";
 import { Tooltip } from "../ui/Tooltip";
