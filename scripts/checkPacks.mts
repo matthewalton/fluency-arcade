@@ -10,7 +10,9 @@
  * - no word's main meaning is the bare form of another's clarified one
  *   ("to work" next to "to work (function)"): if two words share a meaning
  *   with different senses, both name their sense;
- * - `meta.json` has a flag, every rectangle on its 24 × 16 grid.
+ * - `meta.json` has a flag, every rectangle on its 24 × 16 grid;
+ * - every character the pack shows is drawn by its words font or the fill
+ *   font (`src/fonts/coverage.json`), so none falls back to a system font.
  *
  *   pnpm check:packs
  */
@@ -22,6 +24,11 @@ import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
 import { languagePackSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
+import {
+  coverageSchema,
+  textsIn,
+  uncoveredCharacters,
+} from "./fontCoverage.mts";
 import { PACKS_DIR, readJson } from "./packJson.mts";
 
 const FILES = [
@@ -32,6 +39,10 @@ const FILES = [
   "feedback",
   "matching",
 ] as const;
+
+const coverage = coverageSchema.parse(
+  readJson(join(import.meta.dirname, "..", "src", "fonts", "coverage.json")),
+);
 
 // A count, not a flag: TypeScript would read a flag set inside `fail` as never changing.
 let failures = 0;
@@ -142,6 +153,32 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
         `words.json ${other.id}: "${other.base[0]}" needs a clarifier, as ${w.id} is "${w.base[0]}"`,
       );
     }
+  }
+
+  const wordsFont = pack.meta.fonts.words.family;
+  const wordsCoverage = Object.hasOwn(coverage.words, wordsFont)
+    ? coverage.words[wordsFont]
+    : undefined;
+
+  if (wordsCoverage) {
+    const shown = textsIn([
+      pack.words,
+      pack.grammar,
+      pack.gaps,
+      pack.feedback,
+      pack.meta.target,
+      pack.meta.base,
+    ]);
+    const missing = uncoveredCharacters(shown, [wordsCoverage, coverage.fill]);
+
+    if (missing.length > 0) {
+      fail(
+        name,
+        `neither ${wordsFont} nor the fill font draws ${missing.map((c) => `"${c}" (U+${(c.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")})`).join(", ")}`,
+      );
+    }
+  } else {
+    fail(name, `src/fonts/coverage.json has no coverage for ${wordsFont}`);
   }
 
   if (failures === 0) {
