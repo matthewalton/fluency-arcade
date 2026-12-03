@@ -10,11 +10,17 @@ import {
   leaveRoom,
   listenToken,
   requestRematch,
-  roomState,
 } from "@/server/versus";
 import { changeRoomSettings } from "@/server/versusSettings";
 
-import type { RoomError, RoomSnapshot, RoomView, Seat } from "./versus";
+import {
+  isRoomView,
+  type RoomError,
+  type RoomSnapshot,
+  type RoomView,
+  type Seat,
+  SEAT_TOKEN_HEADER,
+} from "./versus";
 import type { RoomChoice } from "./versusRounds";
 
 /** How often the room is asked for while the live connection is down. */
@@ -57,6 +63,30 @@ async function seatToken(
   keepSeat(code, result.token);
 
   return { token: result.token };
+}
+
+/**
+ * The room as it stands for this seat, from the room's route handler: a
+ * plain request, so a poll never waits in the server-action queue in front
+ * of an answer, nor an answer behind a poll.
+ */
+async function roomState(code: string, token: string): Promise<RoomView> {
+  const res = await fetch(`/api/versus/${encodeURIComponent(code)}`, {
+    headers: { [SEAT_TOKEN_HEADER]: token },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Room request failed: ${String(res.status)}`);
+  }
+
+  const view: unknown = await res.json();
+
+  if (!isRoomView(view)) {
+    throw new Error("Room request answered something else");
+  }
+
+  return view;
 }
 
 /**

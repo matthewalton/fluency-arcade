@@ -6,9 +6,10 @@ import type { DuelState } from "@/game/duel";
 import type { MinigameId } from "@/game/minigames/ids";
 import type { Direction, PromptKind } from "@/game/types";
 import { loadDaily } from "@/server/daily";
-import { type DuelRecord, loadLastMissed, recordDuel } from "@/server/history";
+import { type DuelRecord, loadMissedLists, recordDuel } from "@/server/history";
 
-import { hasAccount } from "./progress";
+import type { MissedLists } from "./missedLists";
+import { recordsDuel } from "./progress";
 
 /** A random v4 uuid; crypto.randomUUID needs a secure context, which a LAN address isn't. */
 export function newDuelId(): string {
@@ -29,16 +30,16 @@ export function newDuelId(): string {
 const sending = new Set<Promise<void>>();
 
 /**
- * The account's missed items for this prompt kind (null for a guest), once
- * any duel still being sent is in, so a duel just left counts.
+ * The account's missed items for these prompt kinds, in one read (null for a
+ * guest), once any duel still being sent is in, so a duel just left counts.
  */
 export async function loadMissed(
   packId: string,
-  promptKind: PromptKind,
-): Promise<string[] | null> {
+  promptKinds: readonly PromptKind[],
+): Promise<MissedLists | null> {
   await Promise.all(sending);
 
-  return loadLastMissed(packId, promptKind);
+  return loadMissedLists(packId, promptKinds);
 }
 
 /** The account's daily challenge status (null for a guest), once any duel still being sent is in, so a run just finished counts. */
@@ -65,7 +66,7 @@ export function sendDuel(
   state: DuelState,
   endedAt: number,
 ): Promise<void> {
-  if (!hasAccount() || state.rounds.length === 0) {
+  if (!recordsDuel(state.rounds.length)) {
     return Promise.resolve();
   }
 

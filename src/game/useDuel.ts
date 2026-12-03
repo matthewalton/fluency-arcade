@@ -82,19 +82,18 @@ export function useDuel(
     // A minigame that picks its direction per round works in what was missed either way.
     const load = async () => {
       try {
-        const lists = await Promise.all(
-          promptKindsOf(minigame, direction).map((kind) =>
-            loadMissed(pack.meta.id, kind),
-          ),
+        const lists = await loadMissed(
+          pack.meta.id,
+          promptKindsOf(minigame, direction),
         );
 
         if (!live) {
           return;
         }
 
-        const itemIds = lists.some((list) => list == null)
-          ? null
-          : [...new Set(lists.flatMap((list) => list ?? []))];
+        const itemIds = lists
+          ? [...new Set(Object.values(lists).flat())]
+          : null;
 
         loadedMissedRef.current = itemIds;
 
@@ -116,18 +115,11 @@ export function useDuel(
   }, [pack.meta.id, minigame, direction]);
 
   useEffect(() => {
-    if (state.phase === "gameOver" && state.newBest && !practice && !daily) {
+    // Every solo score is offered; progress sends it if it may be a new best.
+    if (state.phase === "gameOver" && !practice && !daily) {
       recordBest(pack.meta.id, minigame.id, state.score);
     }
-  }, [
-    state.phase,
-    state.newBest,
-    state.score,
-    pack.meta.id,
-    minigame.id,
-    practice,
-    daily,
-  ]);
+  }, [state.phase, state.score, pack.meta.id, minigame.id, practice, daily]);
 
   // Word history: each duel is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set when the first prompt shows and

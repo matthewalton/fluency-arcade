@@ -107,6 +107,35 @@ export type RoomView =
   | { ok: false; error: RoomError };
 
 /**
+ * Whether a reply from the room's route handler is a room view: a refusal
+ * with its error, or a seat with a numbered snapshot. Checks only what
+ * `useVersusRoom` reads first; the rest is the server's own snapshot.
+ */
+export function isRoomView(value: unknown): value is RoomView {
+  if (typeof value !== "object" || value === null || !("ok" in value)) {
+    return false;
+  }
+
+  if (value.ok === false) {
+    return "error" in value && typeof value.error === "string";
+  }
+
+  return (
+    value.ok === true &&
+    "seat" in value &&
+    (value.seat === "p1" || value.seat === "p2") &&
+    "snapshot" in value &&
+    typeof value.snapshot === "object" &&
+    value.snapshot !== null &&
+    "seq" in value.snapshot &&
+    typeof value.snapshot.seq === "number"
+  );
+}
+
+/** The request header a seat's token travels in when the browser asks for the room. */
+export const SEAT_TOKEN_HEADER = "x-seat-token";
+
+/**
  * The Ably channel a room's snapshots go out on. Local dev shares prod's Ably key, so in
  * development the channel is `versus:dev-<code>` (still inside the key's `versus:*`) and a dev
  * room never hears a prod room with the same code.

@@ -2,17 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-import type { PromptKind } from "@/game/types";
-
 import { loadMissed } from "./history";
+import type { MissedLists } from "./missedLists";
 import { MISSED_KINDS } from "./wordbookFilter";
-
-/** The account's missed items (ids) per prompt kind; a kind is missing until it loads. */
-export type MissedLists = Partial<Record<PromptKind, string[]>>;
 
 /**
  * The signed-in account's missed items in this pack, for the Wordbook's
- * practice counts. Null for a guest.
+ * practice counts, every prompt kind in one read. Null for a guest; empty
+ * until they load.
  */
 export function useLastMissed(
   packId: string,
@@ -30,26 +27,19 @@ export function useLastMissed(
     }
 
     let live = true;
-    const load = async (kind: (typeof MISSED_KINDS)[number]) => {
+    const load = async () => {
       try {
-        const itemIds = await loadMissed(packId, kind);
+        const lists = await loadMissed(packId, MISSED_KINDS);
 
-        if (!live || !itemIds) {
-          return;
+        if (live && lists) {
+          setLoaded({ key, lists });
         }
-
-        setLoaded((prev) => ({
-          key,
-          lists: { ...(prev.key === key ? prev.lists : {}), [kind]: itemIds },
-        }));
       } catch {
         // Offline: the count stays hidden and practice stays off.
       }
     };
 
-    for (const kind of MISSED_KINDS) {
-      void load(kind);
-    }
+    void load();
 
     return () => {
       live = false;

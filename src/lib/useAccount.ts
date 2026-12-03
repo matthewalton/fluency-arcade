@@ -6,7 +6,11 @@ import { loadAccountBests } from "@/server/progress";
 
 import { authClient } from "./authClient";
 import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
-import { setAccountProgress, setGuestProgress } from "./progress";
+import {
+  setAccountProgress,
+  setGuestProgress,
+  setSignedInProgress,
+} from "./progress";
 import { type ProviderId, PROVIDERS } from "./providers";
 
 type AccountUser = {
@@ -119,6 +123,8 @@ export function useAccount(packId: string): Account {
       return;
     }
 
+    // Signed in: duels and bests are recorded whether or not the bests load.
+    setSignedInProgress();
     let live = true;
     const load = async () => {
       try {

@@ -8,8 +8,9 @@ import { minigamesFor, practiceCount } from "@/game/minigames";
 import { promptKindFor } from "@/game/minigames/ids";
 import type { Direction, Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
+import type { MissedLists } from "@/lib/missedLists";
 import { type PracticeKind, startPractice } from "@/lib/practiceLink";
-import { type MissedLists, useLastMissed } from "@/lib/useLastMissed";
+import { useLastMissed } from "@/lib/useLastMissed";
 import { narrowMissed } from "@/lib/wordbookFilter";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
