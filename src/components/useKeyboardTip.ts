@@ -1,9 +1,8 @@
 import { useCallback, useState } from "react";
 
-import type { AnswerLang, Minigame, MinigameOptions } from "@/game/types";
+import type { AnswerLang, Minigame } from "@/game/types";
 import { keyboardTip } from "@/lib/keyboardTip";
 import { needsOwnKeyboard } from "@/lib/script";
-import type { LanguagePack } from "@/packs/types";
 
 /**
  * START for a solo duel, with the one-time keyboard tip in front of the
@@ -12,18 +11,16 @@ import type { LanguagePack } from "@/packs/types";
  * shared.
  */
 export function useKeyboardTip(
-  pack: LanguagePack,
   minigame: Minigame,
-  opts: MinigameOptions,
+  /** The duel's answer language (its current round's; one per duel). */
+  answerLang: AnswerLang,
   start: () => void,
 ) {
   /** The language whose tip is open; null while it is closed. */
   const [tipFor, setTipFor] = useState<AnswerLang | null>(null);
 
   const onStart = useCallback(() => {
-    const lang = minigame.typesAnswers
-      ? minigame.sampleRound(pack, opts).answerLang
-      : null;
+    const lang = minigame.typesAnswers ? answerLang : null;
 
     if (lang && needsOwnKeyboard(lang.script) && !keyboardTip.seen(lang.code)) {
       setTipFor(lang);
@@ -32,16 +29,16 @@ export function useKeyboardTip(
     }
 
     start();
-  }, [pack, minigame, opts, start]);
+  }, [minigame, answerLang, start]);
 
-  const closeTip = useCallback(() => {
+  const closeTip = () => {
     if (tipFor) {
       keyboardTip.remember(tipFor.code);
     }
 
     setTipFor(null);
     start();
-  }, [tipFor, start]);
+  };
 
   // `language` is the open tip's language name; null while it is closed.
   return { onStart, language: tipFor?.name ?? null, close: closeTip };

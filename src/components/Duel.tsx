@@ -68,7 +68,7 @@ export function Duel({
     practiceOnly,
   );
 
-  const tip = useKeyboardTip(pack, minigame, opts, start);
+  const tip = useKeyboardTip(minigame, state.round.answerLang, start);
 
   useSoloDuelSounds(state, fuseLit);
   useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
