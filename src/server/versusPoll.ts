@@ -1,5 +1,6 @@
 import type { RoomView } from "@/game/versus";
 
+import { ownPairsOf } from "./versusAnswer";
 import { settledSnapshot } from "./versusNextGame";
 import { refused, seated } from "./versusRequest";
 import {
@@ -44,5 +45,10 @@ export async function roomState(
   // Also catches a rival who just left, and retries a write that failed before.
   await recordMatch(settled.room, snapshot, now);
 
-  return { ok: true, seat: found.seat, snapshot };
+  return {
+    ok: true,
+    seat: found.seat,
+    snapshot,
+    own: await ownPairsOf(settled.room, found.seat),
+  };
 }

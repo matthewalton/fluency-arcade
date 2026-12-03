@@ -60,6 +60,19 @@ export interface Round {
    * one stage with one fuse for all its pairs.
    */
   board?: MatchBoard;
+  /**
+   * Versus Matching pairs: the board's tiles as both browsers see them, in
+   * place of `board`. Each has an opaque key and its text; which tiles pair
+   * is known only to the server.
+   */
+  tiles?: BoardTile[];
+}
+
+/** A tile on a versus Matching pairs board. */
+export interface BoardTile {
+  key: string;
+  side: "word" | "meaning";
+  text: LangText;
 }
 
 /** One pair on a Matching pairs board: a word tile (dark) and its meaning tile (light). */

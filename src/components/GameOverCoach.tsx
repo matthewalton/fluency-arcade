@@ -9,11 +9,12 @@ import { fill, strings } from "@/i18n/strings";
 import { type GameOverTip, gameOverTip } from "@/lib/gameOverTip";
 import type { DailyLoad } from "@/lib/useDailyStatus";
 import { useMissTotals } from "@/lib/useMissTotals";
+import { useWordNote } from "@/lib/useWordNote";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
 import { BookIcon } from "./BookIcon";
-import { CoachBubble, type CoachLine, withWord } from "./CoachBubble";
+import { CoachBubble, type CoachLine, withNote, withWord } from "./CoachBubble";
 import { Button } from "./ui/Button";
 import { useWordbookHref } from "./wordbook/useWordbookHref";
 
@@ -22,11 +23,15 @@ import c from "./coach.module.css";
 
 const s = strings.coach;
 
-/** What Stik says for a game over tip; `game` makes each game's tip play in. */
+/**
+ * What Stik says for a game over tip; `game` makes each game's tip play in,
+ * and `note` is the word note of the word it names (null for none).
+ */
 function lineFor(
   tip: GameOverTip,
   pack: LanguagePack,
   game: number,
+  note: string | null,
 ): CoachLine<GameOverTip & { game: number }> {
   const said = (pose: CoachLine["pose"], text: CoachLine["text"]) => ({
     tip: { ...tip, game },
@@ -64,12 +69,13 @@ function lineFor(
           { kind: tip.kind === "guestMissed" ? "guest" : "general" },
           pack,
           game,
+          null,
         );
       }
 
       return said(
         "shrug",
-        withWord(copy, langText(pack.meta.target, item.target)),
+        withNote(withWord(copy, langText(pack.meta.target, item.target)), note),
       );
     }
 
@@ -124,7 +130,12 @@ export function GameOverCoach({
     totals === undefined || daily === undefined
       ? null
       : gameOverTip({ rounds, newBest: state.newBest, daily: counted }, totals);
-  const line = tip && lineFor(tip, pack, game);
+  const note = useWordNote(
+    pack.meta.id,
+    tip && "itemId" in tip ? tip.itemId : null,
+  );
+  const line =
+    tip && note !== undefined ? lineFor(tip, pack, game, note) : null;
   const wordbookHref = useWordbookHref(pack.meta.id);
   // A good game's tip has no button, so its row is shorter on a phone. Known
   // before the tip loads (an account's new best or finished daily), so the

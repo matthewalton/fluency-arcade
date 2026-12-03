@@ -8,6 +8,7 @@ import { duelReducer, initialDuel } from "./duel";
 import type { Round } from "./types";
 import {
   loserSide,
+  type OwnPairs,
   type RoomSnapshot,
   type Seat,
   type VersusRound,
@@ -17,6 +18,9 @@ import {
 const FRAME_MS = 50;
 /** Ask the server again if the next prompt hasn't come this long after its pause should have ended. */
 const LATE_MS = 1_000;
+
+/** No pairs locked in; one array for every render, so the board's focus effect keyed on it doesn't re-run. */
+const NO_KEYS: readonly string[] = [];
 
 /** A versus round as the duel reducer takes it; the answers stay empty until the round is decided. */
 function toRound(r: VersusRound): Round {
@@ -37,12 +41,15 @@ function toRound(r: VersusRound): Round {
 export function useVersusDuel({
   snapshot,
   seat,
+  own,
   now,
   submit,
   nudge,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
+  /** This seat's locked pairs on the newest Matching pairs boards, as its replies last said. */
+  own: readonly OwnPairs[];
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
@@ -204,8 +211,9 @@ export function useVersusDuel({
   /** The round on screen, as the server last described it. */
   const current = started > 0 ? (snapshot.rounds[started - 1] ?? null) : null;
 
+  /** Sends an answer; settles once the server has replied (or the send failed). */
   const onSubmit = useCallback(
-    (answer: string) => {
+    async (answer: string) => {
       const { started: n } = done.current;
       const r = n > 0 ? snapRef.current.rounds.at(n - 1) : undefined;
 
@@ -214,18 +222,18 @@ export function useVersusDuel({
         return;
       }
 
-      setPending(r.n);
+      // A board's pairs are each their own answer: the rest of the board stays pickable meanwhile.
+      if (!r.round.tiles) {
+        setPending(r.n);
+      }
+
       given.current.set(r.n, answer);
 
-      const send = async () => {
-        try {
-          await submit(r.n, answer);
-        } finally {
-          setPending(null);
-        }
-      };
-
-      void send();
+      try {
+        await submit(r.n, answer);
+      } finally {
+        setPending(null);
+      }
     },
     [submit],
   );
@@ -236,5 +244,10 @@ export function useVersusDuel({
     !current.result &&
     (current.answered.includes(seat) || pending === current.n);
 
-  return { state, fuseLit, current, locked, onSubmit };
+  /** This seat's tiles locked in on the board on screen. */
+  const ownKeys =
+    own.find((o) => o.match === snapshot.match && o.n === current?.n)?.keys ??
+    NO_KEYS;
+
+  return { state, fuseLit, current, locked, ownKeys, onSubmit };
 }

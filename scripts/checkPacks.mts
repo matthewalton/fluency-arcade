@@ -10,17 +10,20 @@
  * - no word's main meaning is the bare form of another's clarified one
  *   ("to work" next to "to work (function)"): if two words share a meaning
  *   with different senses, both name their sense;
- * - `meta.json` has a flag, every rectangle on its 24 × 16 grid.
+ * - `meta.json` has a flag, every rectangle on its 24 × 16 grid;
+ * - an optional `notes.json` passes `noteProblems` (`src/packs/notes.ts`)
+ *   and has its loader in `src/server/data/notes.ts`.
  *
  *   pnpm check:packs
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { sentenceProblems } from "../src/game/minigames/sentenceBuildingRounds.ts";
 import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
-import { languagePackSchema } from "../src/packs/schema.ts";
+import { hasNoteLoader, noteProblems } from "../src/packs/notes.ts";
+import { languagePackSchema, wordNotesSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
 import { PACKS_DIR, readJson } from "./packJson.mts";
 
@@ -32,6 +35,12 @@ const FILES = [
   "feedback",
   "matching",
 ] as const;
+
+// The word note loaders, as text for `hasNoteLoader`.
+const NOTE_LOADERS = readFileSync(
+  join(import.meta.dirname, "..", "src", "server", "data", "notes.ts"),
+  "utf8",
+);
 
 // A count, not a flag: TypeScript would read a flag set inside `fail` as never changing.
 let failures = 0;
@@ -144,9 +153,31 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
     }
   }
 
+  const notesPath = join(PACKS_DIR, name, "notes.json");
+  const notes = existsSync(notesPath)
+    ? wordNotesSchema.safeParse(readJson(notesPath))
+    : null;
+
+  if (notes && !notes.success) {
+    for (const issue of notes.error.issues) {
+      fail(name, `notes.json ${issue.path.join(" ")}: ${issue.message}`);
+    }
+  } else if (notes) {
+    for (const problem of noteProblems(notes.data, [
+      ...pack.words,
+      ...pack.grammar,
+    ])) {
+      fail(name, problem);
+    }
+
+    if (!hasNoteLoader(NOTE_LOADERS, name)) {
+      fail(name, "notes.json has no loader in src/server/data/notes.ts");
+    }
+  }
+
   if (failures === 0) {
     console.log(
-      `✓ ${name}: ${pack.words.length} words, ${pack.grammar.length} grammar items, ${pack.gaps.length} gaps`,
+      `✓ ${name}: ${pack.words.length} words, ${pack.grammar.length} grammar items, ${pack.gaps.length} gaps, ${notes?.data?.length ?? 0} notes`,
     );
   }
 }
