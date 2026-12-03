@@ -20,7 +20,6 @@ import {
   answer,
   askRematch,
   broadcast,
-  checkPresence,
   closeLater,
   dealFirstRound,
   findRoom,
@@ -35,7 +34,9 @@ import {
 
 /**
  * Versus server actions (ADR 0012). Browsers only listen on Ably; everything
- * they do comes through here, and the reply is the room as it now stands.
+ * they do comes through here (asking for the room goes through its route
+ * handler, `src/app/api/versus/[code]/route.ts`), and the reply is the room
+ * as it now stands.
  * A seat is held by a secret token the browser keeps for the tab; guests and
  * accounts both play. An account lends the room its name, and its id from
  * the session, so a won match goes into its versus record.
@@ -167,40 +168,6 @@ export async function joinRoom(
   await broadcast(await snapshotOf(joined, now));
 
   return { ok: true, token: secret };
-}
-
-/**
- * The room as it stands, for the seat this token holds. Also ends a round
- * whose time is up, and lets a seat gone from Ably presence leave.
- */
-export async function roomState(
-  rawCode: unknown,
-  rawToken: unknown,
-): Promise<RoomView> {
-  const now = new Date();
-  const found = await seated(rawCode, rawToken, now);
-
-  if ("error" in found) {
-    return refused(found);
-  }
-
-  const before = (await snapshotOf(found.room, now)).seq;
-  const room = (await checkPresence(found.room, now))
-    ? await reload(found.room)
-    : found.room;
-
-  await advance(room, now);
-  const settled = await settledSnapshot(room, now);
-  const { snapshot } = settled;
-
-  if (snapshot.seq !== before || settled.room !== room) {
-    await broadcast(snapshot);
-  }
-
-  // Also catches a rival who just left, and retries a write that failed before.
-  await recordMatch(settled.room, snapshot, now);
-
-  return { ok: true, seat: found.seat, snapshot };
 }
 
 /** One answer to round `n`. The first right answer the server receives wins the round. */

@@ -106,6 +106,9 @@ export type RoomView =
   | { ok: true; seat: Seat; snapshot: RoomSnapshot }
   | { ok: false; error: RoomError };
 
+/** The request header a seat's token travels in when the browser asks for the room. */
+export const SEAT_TOKEN_HEADER = "x-seat-token";
+
 /**
  * The Ably channel a room's snapshots go out on. Local dev shares prod's Ably key, so in
  * development the channel is `versus:dev-<code>` (still inside the key's `versus:*`) and a dev
