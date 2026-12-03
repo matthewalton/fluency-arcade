@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import { LISTENING } from "@/config/game";
 import { useVoices } from "@/lib/useVoices";
@@ -17,7 +23,10 @@ import type { LangText } from "../types";
  */
 export function useSpokenWord(word: LangText, onFirstSaid: () => void) {
   const voices = useVoices();
-  const [speaking, setSpeaking] = useState(false);
+  // Each round mounts saying its word, so it starts out speaking (where the browser can speak).
+  const [speaking, setSpeaking] = useState(
+    () => typeof speechSynthesis !== "undefined",
+  );
   // The latest saying; events from one cut off by a replay are ignored.
   const current = useRef<SpeechSynthesisUtterance | null>(null);
   const firstSaid = useRef(onFirstSaid);
@@ -28,7 +37,8 @@ export function useSpokenWord(word: LangText, onFirstSaid: () => void) {
 
   const voice = voices && voiceFor(voices, word.lang);
 
-  const say = useCallback(() => {
+  /** Starts a saying, cutting off any still going. */
+  const speak = useCallback(() => {
     if (typeof speechSynthesis === "undefined") {
       firstSaid.current();
 
@@ -52,19 +62,19 @@ export function useSpokenWord(word: LangText, onFirstSaid: () => void) {
     utterance.addEventListener("error", ended);
     current.current = utterance;
     speechSynthesis.cancel();
-    setSpeaking(true);
     speechSynthesis.speak(utterance);
   }, [word.text, word.lang, voice]);
 
+  const say = useCallback(() => {
+    setSpeaking(true);
+    speak();
+  }, [speak]);
+
   // The first saying, as the round opens; the round's end cuts speech off.
-  const sayRef = useRef(say);
+  const sayFirst = useEffectEvent(() => speak());
 
   useEffect(() => {
-    sayRef.current = say;
-  }, [say]);
-
-  useEffect(() => {
-    sayRef.current();
+    sayFirst();
     const latest = window.setTimeout(
       () => firstSaid.current(),
       LISTENING.firstSayingMaxMs,
