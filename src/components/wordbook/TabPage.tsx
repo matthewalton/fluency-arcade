@@ -90,9 +90,15 @@ export function TabPage({
   // ↑ ↓ move between the rows' links (an open row's details are skipped).
   useArrowFocus(listRef, `.${w.head}`);
 
-  // The list scrolls in its own box (the page doesn't); a new list starts at its top.
+  const shownList = useRef(listed);
+
+  // The list scrolls in its own box (the page doesn't); a new list starts at
+  // its top. Not on the first render, which may have just revealed an open row.
   useEffect(() => {
-    listRef.current?.scrollTo({ top: 0 });
+    if (shownList.current !== listed) {
+      shownList.current = listed;
+      listRef.current?.scrollTo({ top: 0 });
+    }
   }, [listed]);
 
   if (empty) {
