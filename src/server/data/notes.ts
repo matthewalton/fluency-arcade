@@ -12,6 +12,9 @@ const NOTES: Partial<Record<string, () => Promise<WordNote[]>>> = {
   "ko-en": async () =>
     (await import("@/packs/ko-en/notes.json", { with: { type: "json" } }))
       .default,
+  "pl-en": async () =>
+    (await import("@/packs/pl-en/notes.json", { with: { type: "json" } }))
+      .default,
 };
 
 /** A pack's word notes by item id; empty for a pack with none (or no such pack). */
