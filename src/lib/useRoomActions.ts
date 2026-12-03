@@ -40,18 +40,20 @@ export function useRoomActions({
 }) {
   const router = useRouter();
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
-  const live = useRef(true);
+  // Counts the times the screen has gone (hidden by cacheComponents or
+  // unmounted). A request keeps the count it started with and drops its reply
+  // if the screen went meanwhile, even if the player has come back since.
+  const departures = useRef(0);
 
   // A layout effect, as the preserving-UI-state guide does it: the reset
   // runs before the screen hides, so the way back never flashes a busy button.
-  useLayoutEffect(() => {
-    live.current = true;
-
-    return () => {
-      live.current = false;
+  useLayoutEffect(
+    () => () => {
+      departures.current += 1;
       dispatch({ type: "left" });
-    };
-  }, []);
+    },
+    [],
+  );
 
   const go = (roomCode: string, token: string) => {
     keepSeat(roomCode, token);
@@ -59,6 +61,8 @@ export function useRoomActions({
   };
 
   const create = async () => {
+    const visit = departures.current;
+
     dispatch({ type: "start", busy: "create" });
     let made: Awaited<ReturnType<typeof createRoom>> | null;
 
@@ -74,7 +78,7 @@ export function useRoomActions({
       made = null;
     }
 
-    if (!live.current) {
+    if (departures.current !== visit) {
       return;
     }
 
@@ -94,6 +98,8 @@ export function useRoomActions({
       return;
     }
 
+    const visit = departures.current;
+
     dispatch({ type: "start", busy: "join" });
     let joined: Awaited<ReturnType<typeof joinRoom>> | null;
 
@@ -103,7 +109,7 @@ export function useRoomActions({
       joined = null;
     }
 
-    if (!live.current) {
+    if (departures.current !== visit) {
       return;
     }
 
