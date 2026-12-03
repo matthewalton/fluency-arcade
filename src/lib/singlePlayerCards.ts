@@ -1,6 +1,7 @@
 /**
- * Which minigame cards the Single player area shows, and which one it opens
- * on: plain functions, so they can be tested with `node --test`.
+ * The Single player cards' plain rules: which cards show, which one opens,
+ * what the arrow keys do and where focus goes. Plain functions, so they can
+ * be tested with `node --test`.
  */
 import type { MinigameId } from "../game/minigames/ids.ts";
 import { voiceFor, type VoiceLike } from "./voices.ts";
