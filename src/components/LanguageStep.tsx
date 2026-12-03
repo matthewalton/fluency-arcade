@@ -75,7 +75,10 @@ function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
  */
 export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   const pack = useChosenPack();
-  const [value, setValue] = useState(pack.meta.id);
+  // Only the player's own pick is state; until then the chosen pack is picked,
+  // which follows a pack carried over from old storage after the first render.
+  const [picked, setPicked] = useState<string | null>(null);
+  const value = picked ?? pack.meta.id;
   const [entering, startEntering] = useTransition();
   const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
@@ -113,7 +116,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
           label={s.languagesLabel}
           options={packs}
           value={value}
-          onValueChange={setValue}
+          onValueChange={setPicked}
           className={`${n.tiles} ${packs.length > TILES_FULL_SIZE ? n.tilesMany : ""}`}
           optionClassName={() => n.tile}
           renderOption={(id) => <PackTile id={id} />}
