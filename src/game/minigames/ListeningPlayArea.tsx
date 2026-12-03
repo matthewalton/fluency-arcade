@@ -134,13 +134,12 @@ function Meaning({
   live: boolean;
   onSubmit: (answer: string) => void;
 }) {
-  const ref = useRef<HTMLButtonElement | null>(null);
+  const textRef = useRef<HTMLSpanElement | null>(null);
 
-  useFitHeight(ref, [option]);
+  useFitHeight(textRef, [option]);
 
   return (
     <ChoiceButton
-      ref={ref}
       keyNumber={n}
       mark={mark}
       className={`${styles.meaning} ${mark ? styles.marked : ""}`}
@@ -150,7 +149,9 @@ function Meaning({
       disabled={!live}
       onClick={() => onSubmit(option)}
     >
-      <span className={styles.meaningText}>{option}</span>
+      <span ref={textRef} className={styles.meaningText}>
+        {option}
+      </span>
     </ChoiceButton>
   );
 }
