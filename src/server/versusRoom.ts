@@ -554,7 +554,8 @@ export async function askRematch(
     return true;
   }
 
-  const draw = dealDraw(await loadPack(room.packId), settingsOf(room));
+  // From the row the press's UPDATE returned: PLAYER 1 may have changed the settings since `room` was read.
+  const draw = dealDraw(await loadPack(room.packId), settingsOf(asked));
   const fuseMs = versusFuse(0);
   const startsAt = new Date(
     now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS,
