@@ -11,10 +11,12 @@ import { seededShuffle } from "../lib/random.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import {
   completedDay,
+  dailyStatusOf,
   dailyWords,
   dayBefore,
   isDailyRun,
   msUntilNextDay,
+  secondsUntilNextDay,
   shownStreak,
   streakAfter,
   utcDay,
@@ -203,5 +205,44 @@ describe("a daily duel", () => {
 
     assert.equal(mid.phase, "playing");
     assert.equal(play(["rival", "rival", "rival"]).newBest, false);
+  });
+});
+
+describe("secondsUntilNextDay", () => {
+  it("counts whole seconds to the next UTC midnight", () => {
+    assert.equal(
+      secondsUntilNextDay(new Date("2026-12-03T23:00:00Z")),
+      60 * 60,
+    );
+  });
+
+  it("rounds a part second up, so the cache never ends before midnight", () => {
+    assert.equal(secondsUntilNextDay(new Date("2026-12-03T23:59:59.200Z")), 1);
+  });
+});
+
+describe("dailyStatusOf", () => {
+  const now = new Date("2026-12-03T10:00:00Z");
+
+  it("is not done with no streak when the account never completed one", () => {
+    assert.deepEqual(dailyStatusOf(null, now), {
+      day: "2026-12-03",
+      streak: 0,
+      doneToday: false,
+    });
+  });
+
+  it("keeps yesterday's run alive, not done today", () => {
+    assert.deepEqual(
+      dailyStatusOf({ lastDay: "2026-12-02", current: 4 }, now),
+      { day: "2026-12-03", streak: 4, doneToday: false },
+    );
+  });
+
+  it("is done once today's challenge is completed", () => {
+    assert.deepEqual(
+      dailyStatusOf({ lastDay: "2026-12-03", current: 5 }, now),
+      { day: "2026-12-03", streak: 5, doneToday: true },
+    );
   });
 });
