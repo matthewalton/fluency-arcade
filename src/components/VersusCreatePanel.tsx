@@ -1,7 +1,7 @@
 "use client";
 
 import { strings } from "@/i18n/strings";
-import type { useSoloSettings } from "@/lib/soloSettings";
+import type { SoloSettings } from "@/lib/soloSettings";
 import type { useRoomActions } from "@/lib/useRoomActions";
 import type { PackShell } from "@/packs/types";
 
@@ -12,8 +12,6 @@ import { Panel } from "./ui/Panel";
 import styles from "./game.module.css";
 import g from "./versusPick.module.css";
 
-type Settings = ReturnType<typeof useSoloSettings>;
-
 /** The Versus area's settings panel: difficulty, direction and the button that makes a room. */
 export function VersusCreatePanel({
   pack,
@@ -23,7 +21,7 @@ export function VersusCreatePanel({
   create,
 }: {
   pack: PackShell;
-  settings: Settings;
+  settings: SoloSettings;
   showDirection: boolean;
 } & Pick<ReturnType<typeof useRoomActions>, "busy" | "create">) {
   return (
