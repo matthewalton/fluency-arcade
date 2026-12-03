@@ -4,9 +4,10 @@ import { useEffect, useId, useState } from "react";
 
 import { fill, strings } from "@/i18n/strings";
 import { dateText } from "@/lib/dates";
-import type { VersusRecord } from "@/lib/versusRecord";
+import type { RecentMatch, VersusRecord } from "@/lib/versusRecord";
 import { loadVersusRecord } from "@/server/reads";
 
+import { HEART_PATH } from "./pixelHeart";
 import { Dialog } from "./ui/Dialog";
 
 import styles from "./game.module.css";
@@ -136,45 +137,50 @@ function Record({ record }: { record: VersusRecord }) {
         </h3>
         <ol className={r.rows}>
           {record.recent.map((m, i) => (
-            <li key={i} className={r.row}>
-              <span className={m.won ? r.won : r.lost}>
-                {m.won ? s.won : s.lost}
-              </span>
-              <span className={r.match}>
-                <span className={r.name}>{nameText(m.rival)}</span>
-                <span className={r.detail}>
-                  {(strings.modes[m.minigame] ?? m.minigame).toUpperCase()}
-                  {m.reason === "left" &&
-                    ` · ${m.won ? s.rivalLeft : s.youLeft}`}
-                </span>
-              </span>
-              <span className={r.hearts}>
-                <svg
-                  viewBox="0 0 7 6"
-                  className={r.heartIcon}
-                  shapeRendering="crispEdges"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v2h-7zM1 3h5v1h-5zM2 4h3v1h-3zM3 5h1v1h-1z"
-                  />
-                </svg>
-                <span aria-hidden="true">
-                  {fill(s.hearts, { mine: m.hearts, theirs: m.rivalHearts })}
-                </span>
-                <span className={styles.srOnly}>
-                  {fill(s.heartsAria, {
-                    mine: m.hearts,
-                    theirs: m.rivalHearts,
-                  })}
-                </span>
-              </span>
-              <span className={r.date}>{dateText(m.endedAt)}</span>
-            </li>
+            // Fixed while the dialog is open, so the index is a stable key.
+            <RecentMatchRow key={i} match={m} />
           ))}
         </ol>
       </section>
     </>
+  );
+}
+
+/** One recent match: result, rival, minigame, hearts left and date. */
+function RecentMatchRow({ match }: { match: RecentMatch }) {
+  return (
+    <li className={r.row}>
+      <span className={match.won ? r.won : r.lost}>
+        {match.won ? s.won : s.lost}
+      </span>
+      <span className={r.match}>
+        <span className={r.name}>{nameText(match.rival)}</span>
+        <span className={r.detail}>
+          {(strings.modes[match.minigame] ?? match.minigame).toUpperCase()}
+          {match.reason === "left" &&
+            ` · ${match.won ? s.rivalLeft : s.youLeft}`}
+        </span>
+      </span>
+      <span className={r.hearts}>
+        <svg
+          viewBox="0 0 7 6"
+          className={r.heartIcon}
+          shapeRendering="crispEdges"
+          aria-hidden="true"
+        >
+          <path fill="currentColor" d={HEART_PATH} />
+        </svg>
+        <span aria-hidden="true">
+          {fill(s.hearts, { mine: match.hearts, theirs: match.rivalHearts })}
+        </span>
+        <span className={styles.srOnly}>
+          {fill(s.heartsAria, {
+            mine: match.hearts,
+            theirs: match.rivalHearts,
+          })}
+        </span>
+      </span>
+      <span className={r.date}>{dateText(match.endedAt)}</span>
+    </li>
   );
 }

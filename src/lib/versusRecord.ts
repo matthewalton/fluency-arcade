@@ -64,7 +64,7 @@ export type StoredMatch = Omit<
 
 type HeadToHead = { name: string; won: number; lost: number };
 
-type RecentMatch = {
+export type RecentMatch = {
   /** The rival's name; null for a guest. */
   rival: string | null;
   minigame: VersusMinigameId;
