@@ -5,7 +5,7 @@
  */
 import { LISTENING, MAX_TIER, VERSUS } from "../config/game.ts";
 import { isAcceptedAnswer } from "../lib/matching.ts";
-import { drawOrder } from "../lib/random.ts";
+import { drawOrder, rankOrder } from "../lib/random.ts";
 import { wordsUpToTier } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import { HAS_CONTENT } from "./minigames/content.ts";
@@ -13,6 +13,10 @@ import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
 import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "./minigames/ids.ts";
 import { seededListeningRound } from "./minigames/listeningRounds.ts";
 import { seededChoiceRound } from "./minigames/multipleChoiceRounds.ts";
+import {
+  rankedSentenceRound,
+  sentencePool,
+} from "./minigames/sentenceBuildingRounds.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
 
@@ -30,6 +34,8 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
       return promptCards(pack, settings).length > 0;
     case "gap-guard":
       return gapPool(pack, settings.difficulty).length > 0;
+    case "sentence-building":
+      return sentencePool(pack, settings.difficulty).length > 0;
     case "multiple-choice":
     case "listening":
       return (
@@ -178,8 +184,8 @@ const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
 /**
  * The prompt ids a match deals, in order: the minigame's shuffled draw within
  * the difficulty, as solo deals it. Word Strike deals one word of each prompt
- * card (its prompt is the word itself); Gap Guard deals gap sentences;
- * Multiple choice and Listening deal words.
+ * card (its prompt is the word itself); Gap Guard deals gap sentences, and
+ * Sentence building buildable ones; Multiple choice and Listening deal words.
  */
 export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
   const deal = (next: () => string) =>
@@ -198,6 +204,12 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 
     case "gap-guard": {
       const draw = drawOrder(gapPool(pack, settings.difficulty));
+
+      return deal(() => draw.next().id);
+    }
+
+    case "sentence-building": {
+      const draw = drawOrder(sentencePool(pack, settings.difficulty));
 
       return deal(() => draw.next().id);
     }
@@ -261,9 +273,9 @@ export const dealtSettings = (
 /**
  * A dealt prompt as a round. Retired prompts still resolve (ADR 0007). `rank`
  * is fixed by the server per round, so both players see the same round: a
- * gap's options are sorted by it, a Multiple choice word's rank seeds its
- * way round, wrong options and option order, and a Listening word's its wrong
- * options and their order.
+ * gap's options and a sentence's tiles are sorted by it, a Multiple choice
+ * word's rank seeds its way round, wrong options and option order, and a
+ * Listening word's its wrong options and their order.
  */
 export function roomRound(
   pack: LanguagePack,
@@ -280,6 +292,15 @@ export function roomRound(
 
     return word;
   };
+  const gapOf = (id: string) => {
+    const gap = pack.gaps.find((g) => g.id === id);
+
+    if (!gap) {
+      throw new Error(`Unknown gap ${id} in ${pack.meta.id}`);
+    }
+
+    return gap;
+  };
 
   switch (settings.minigame) {
     case "word-strike":
@@ -290,25 +311,13 @@ export function roomRound(
       return seededListeningRound(pack, wordOf(promptId), rank(promptId));
 
     case "gap-guard": {
-      const gap = pack.gaps.find((g) => g.id === promptId);
+      const gap = gapOf(promptId);
 
-      if (!gap) {
-        throw new Error(`Unknown gap ${promptId} in ${pack.meta.id}`);
-      }
-
-      const keyed = gap.options.map((option) => ({
-        option,
-        key: rank(option),
-      }));
-
-      keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-
-      return buildGapRound(
-        pack,
-        gap,
-        keyed.map((k) => k.option),
-      );
+      return buildGapRound(pack, gap, rankOrder(gap.options, rank));
     }
+
+    case "sentence-building":
+      return rankedSentenceRound(pack, gapOf(promptId), rank);
 
     default: {
       const unhandled: never = settings.minigame;
