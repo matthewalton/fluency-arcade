@@ -7,33 +7,36 @@ import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../types";
-import { sentenceWords } from "./sentenceBuildingRounds";
+import { boardWords, edgePunctuation } from "./sentenceBuildingRounds";
 
 import game from "@/components/game.module.css";
 
 import styles from "./sentence.module.css";
 
-/** The sentence as built so far, in a box of fixed height; a word taps back out. */
+/**
+ * The sentence as built so far, in a box of fixed height; a word taps back
+ * out. The sentence's opening and final punctuation sit fixed around the
+ * words (the final one greyed until every word is placed), and the word
+ * placed first shows a capital, as `builtSentence` checks it.
+ */
 export function BuiltSentence({
   round,
   placed,
   outcome,
-  written,
   onTakeBack,
 }: {
   round: Round;
   placed: readonly number[];
   /** Set once the round has resolved: the words take its colour. */
   outcome: Outcome | null;
-  /** A right answer in another listed order, as its entry writes it: shown in place of the tiles' own capitals and punctuation. */
-  written?: string;
   onTakeBack: (tile: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [placed.length]);
   const tiles = round.options ?? [];
-  const writtenWords = written === undefined ? [] : sentenceWords(written);
+  const { start, end } = edgePunctuation(round.reveal.text);
+  const complete = placed.length === tiles.length;
   const mark = outcome
     ? outcome.reason === "correct"
       ? styles.right
@@ -50,19 +53,29 @@ export function BuiltSentence({
       dir={round.answerLang.dir}
       style={wordBreakStyle(round.reveal)}
     >
-      {placed.map((i, k) => (
+      {start && (
+        <span className={`${styles.edge} ${styles.opening}`}>{start}</span>
+      )}
+      {boardWords(round, placed).map((word, k) => (
         <Button
-          key={i}
+          key={placed[k]}
           silent
           className={styles.word}
           aria-disabled={outcome != null}
-          onClick={() => onTakeBack(i)}
+          onClick={() => onTakeBack(placed[k])}
         >
-          {writtenWords.at(k) ?? tiles[i]}
+          {word}
         </Button>
       ))}
-      {!outcome && placed.length < tiles.length && (
+      {!outcome && !complete && (
         <span className={styles.cursor} aria-hidden="true" />
+      )}
+      {end && (
+        <span
+          className={`${styles.edge} ${styles.final} ${complete ? "" : styles.edgeWaiting}`}
+        >
+          {end}
+        </span>
       )}
       {outcome?.comeback && <ComebackSparks />}
     </div>

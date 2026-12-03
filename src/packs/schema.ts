@@ -77,9 +77,15 @@ export const gapPromptSchema = z
      * Other word orders Sentence building also accepts: full sentences (the
      * gap filled) with exactly the same words, capitals and opening and
      * final punctuation following the main sentence. Listed by hand; `pnpm
-     * check:packs` checks them (`orderProblems`).
+     * check:packs` checks them (`sentenceProblems`).
      */
     orders: z.array(text).optional(),
+    /**
+     * The sentence starts with a name ("Ana come…"), so Sentence building's
+     * first tile keeps its capital; without it the tile is lower-case, so the
+     * capital doesn't give the first word away.
+     */
+    keepCapital: z.literal(true).optional(),
   })
   .refine((g) => g.options.includes(g.answer), {
     message: "answer must be one of the options",
