@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { InChosenPack } from "@/components/InChosenPack";
 import { LegalScreen } from "@/components/LegalScreen";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { AccountDataSection } from "@/components/privacy/AccountDataSection";
 import { ChangesSection } from "@/components/privacy/ChangesSection";
 import { ChildrenSection } from "@/components/privacy/ChildrenSection";
@@ -30,18 +33,22 @@ export const metadata: Metadata = indexedMetadata(
  */
 export default function PrivacyPage() {
   return (
-    <LegalScreen screen="privacy" updated="3 December 2026">
-      <OperatorSection />
-      <GuestSection />
-      <AccountDataSection />
-      <GoogleDataSection />
-      <LawfulBasisSection />
-      <ProcessorsSection />
-      <CookiesSection />
-      <RetentionSection />
-      <RightsSection />
-      <ChildrenSection />
-      <ChangesSection />
-    </LegalScreen>
+    <Suspense fallback={<PageSkeleton />}>
+      <InChosenPack>
+        <LegalScreen screen="privacy" updated="3 December 2026">
+          <OperatorSection />
+          <GuestSection />
+          <AccountDataSection />
+          <GoogleDataSection />
+          <LawfulBasisSection />
+          <ProcessorsSection />
+          <CookiesSection />
+          <RetentionSection />
+          <RightsSection />
+          <ChildrenSection />
+          <ChangesSection />
+        </LegalScreen>
+      </InChosenPack>
+    </Suspense>
   );
 }

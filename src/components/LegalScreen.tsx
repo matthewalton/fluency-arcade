@@ -11,7 +11,7 @@ import n from "./nav.module.css";
 /**
  * The Privacy Policy, the Terms of Service or the Credits under the shared top bar (BACK
  * to the hub, the page's title strip). The prose comes from the page, a
- * server component, so it is in the static HTML.
+ * server component, so it is in the page's HTML, in the chosen pack's hole.
  */
 export function LegalScreen({
   screen,
