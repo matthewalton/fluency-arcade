@@ -180,8 +180,13 @@ describe("the order check", () => {
         );
         const swapped = [inOrder[1], inOrder[0], ...inOrder.slice(2)];
 
-        // Words that differ only by case read the same to the matching, so swapping them is no mistake.
-        if (tiles[0].toLowerCase() !== tiles[1].toLowerCase()) {
+        // Words that differ only by case read the same to the matching, so
+        // swapping them is no mistake, and neither is a swap that makes a
+        // listed order.
+        if (
+          tiles[0].toLowerCase() !== tiles[1].toLowerCase() &&
+          !g.orders?.includes(builtSentence(round, swapped))
+        ) {
           assert.ok(
             !isAcceptedAnswer(
               builtSentence(round, swapped),
