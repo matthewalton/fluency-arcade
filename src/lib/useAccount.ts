@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import { useScreenAccount } from "@/components/ScreenAccount";
 import type { AccountUser } from "@/server/data/user";
+import { forgetAccount } from "@/server/session";
 
 import { authClient } from "./authClient";
 import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
@@ -92,7 +93,7 @@ export type Account = {
 /**
  * The player's account, as the page's Suspense hole read it on the server,
  * and what the player can do with it. After signing out or deleting the
- * account the page renders again on the server, as a guest's.
+ * account every page renders again on the server, as a guest's.
  */
 export function useAccount(): Account {
   const { user } = useScreenAccount();
@@ -107,6 +108,17 @@ export function useAccount(): Account {
   const linkResult = changed === undefined ? returned : changed;
 
   useEffect(stripLinkParams, []);
+
+  // Signed out: no page this browser keeps may show the account any more.
+  const forget = useCallback(async () => {
+    try {
+      await forgetAccount();
+    } catch (error) {
+      // Offline: at least this page renders again as a guest's.
+      console.error(error);
+      router.refresh();
+    }
+  }, [router]);
 
   const signIn = useCallback(async (provider: ProviderId) => {
     // Back to the page the player signed in from (the hub, an area screen or the wordbook).
@@ -162,10 +174,10 @@ export function useAccount(): Account {
     }
 
     setLinkResult(null);
-    router.refresh();
+    await forget();
 
     return true;
-  }, [router]);
+  }, [forget]);
 
   const deleteAccount = useCallback(async () => {
     const { error } = await authClient.deleteUser();
@@ -174,10 +186,10 @@ export function useAccount(): Account {
       return deleteFailureOf(error.code);
     }
 
-    router.refresh();
+    await forget();
 
     return null;
-  }, [router]);
+  }, [forget]);
 
   return {
     user,
