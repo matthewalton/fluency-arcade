@@ -117,19 +117,52 @@ export interface SettledRoom extends RoomSettings {
   randomGames: VersusMinigameId[] | null;
 }
 
+/** The same games, in any order; null (one fixed game) only matches null. */
+const sameGames = (
+  a: readonly VersusMinigameId[] | null | undefined,
+  b: readonly VersusMinigameId[] | null | undefined,
+) =>
+  !a || !b ? !a === !b : a.length === b.length && a.every((m) => b.includes(m));
+
+/** Whether two choices are the same room: game (unless both are RANDOM), difficulty, direction and ticks. */
+export function isSameChoice(a: RoomChoice, b: RoomChoice): boolean {
+  return (
+    sameGames(a.random, b.random) &&
+    (a.random != null || a.minigame === b.minigame) &&
+    a.difficulty === b.difficulty &&
+    a.direction === b.direction
+  );
+}
+
 /**
  * The room a choice makes: the picked game, or for RANDOM a game drawn from
  * the ticked ones (never `previous`, the game just played, while another can
- * deal; `minigame` is then ignored), with the ticked games kept. Null when
- * the choice can't deal.
+ * deal; `minigame` is then ignored), with the ticked games kept. A RANDOM
+ * room whose ticks and difficulty stay as `current` keeps its drawn game, so
+ * flipping the direction doesn't draw again. Null when the choice can't deal.
  */
 export function settleChoice(
   pack: LanguagePack,
   { random, ...settings }: RoomChoice,
   previous: VersusMinigameId | null,
+  current?: SettledRoom,
 ): SettledRoom | null {
   if (!random) {
     return canDeal(pack, settings) ? { ...settings, randomGames: null } : null;
+  }
+
+  const kept = {
+    ...settings,
+    minigame: current?.minigame ?? settings.minigame,
+  };
+
+  if (
+    current &&
+    sameGames(random, current.randomGames) &&
+    settings.difficulty === current.difficulty &&
+    canDeal(pack, kept)
+  ) {
+    return { ...kept, randomGames: [...random] };
   }
 
   const minigame = canDealRandom(pack, settings, random)

@@ -25,6 +25,7 @@ import {
   dealtSettings,
   drawGame,
   isRightAnswer,
+  isSameChoice,
   roomRound,
   type RoomSettings,
   settingsChange,
@@ -604,5 +605,87 @@ describe("shownTicks: the game chips a RANDOM picker shows ticked", () => {
 
   it("ticks every dealable game while the pack hasn't loaded", () => {
     assert.deepEqual(shownTicks(null, room, ["gap-guard"]), all);
+  });
+});
+
+describe("isSameChoice: whether PLAYER 1's pick changes anything", () => {
+  const random = ["word-strike", "gap-guard"] as const;
+
+  it("is the same for equal settings and ticks, whatever game RANDOM drew", () => {
+    assert.equal(
+      isSameChoice({ ...gapRoom, random: null }, { ...gapRoom }),
+      true,
+    );
+    assert.equal(
+      isSameChoice(
+        { ...gapRoom, random },
+        { ...wordRoom, random: ["word-strike", "gap-guard"] },
+      ),
+      true,
+    );
+    assert.equal(
+      isSameChoice(
+        { ...gapRoom, random },
+        { ...gapRoom, random: ["gap-guard", "word-strike"] },
+      ),
+      true,
+    );
+  });
+
+  it("differs on the game, difficulty, direction or ticks", () => {
+    assert.equal(isSameChoice(gapRoom, wordRoom), false);
+    assert.equal(
+      isSameChoice(gapRoom, { ...gapRoom, difficulty: "hard" }),
+      false,
+    );
+    assert.equal(
+      isSameChoice(gapRoom, { ...gapRoom, direction: "toBase" }),
+      false,
+    );
+    assert.equal(isSameChoice(gapRoom, { ...gapRoom, random }), false);
+    assert.equal(
+      isSameChoice(
+        { ...gapRoom, random },
+        { ...gapRoom, random: [...random, "multiple-choice"] },
+      ),
+      false,
+    );
+  });
+});
+
+describe("settleChoice keeps a RANDOM room's drawn game when only the direction changes", () => {
+  const pack = getPack("ko-en");
+  const ticked = ["word-strike", "gap-guard", "multiple-choice"] as const;
+  const current = { ...wordRoom, randomGames: [...ticked] };
+
+  it("keeps the drawn game for a direction flip", () => {
+    for (let i = 0; i < 20; i++) {
+      assert.equal(
+        settleChoice(
+          pack,
+          { ...wordRoom, direction: "toBase", random: ticked },
+          null,
+          current,
+        )?.minigame,
+        "word-strike",
+      );
+    }
+  });
+
+  it("draws again when the ticks change", () => {
+    const drawn = new Set(
+      Array.from(
+        { length: 40 },
+        () =>
+          settleChoice(
+            pack,
+            { ...wordRoom, random: ["gap-guard", "multiple-choice"] },
+            null,
+            current,
+          )?.minigame,
+      ),
+    );
+
+    assert.equal(drawn.has("word-strike"), false);
   });
 });

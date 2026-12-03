@@ -84,7 +84,9 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           ticked={ticked}
           dealable={dealable}
           onPick={setPicked}
-          onTick={remember}
+          onTick={(t) => {
+            remember(t, dealable);
+          }}
         />
         {/* The remembered difficulty and direction, shared with the Single player area; only Word Strike has a direction, so RANDOM shows it while Word Strike is ticked. */}
         <div className={`${t.settings} ${ar.roomSettings}`}>

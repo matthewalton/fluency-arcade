@@ -3,7 +3,12 @@
 import { useOptimistic, useTransition } from "react";
 
 import type { VersusMinigameId } from "@/game/minigames/ids";
-import { canDeal, type RoomChoice, shownTicks } from "@/game/versusRounds";
+import {
+  canDeal,
+  isSameChoice,
+  type RoomChoice,
+  shownTicks,
+} from "@/game/versusRounds";
 import { useRandomGames } from "@/lib/randomGames";
 import { useSoloSettings } from "@/lib/soloSettings";
 import type { LanguagePack } from "@/packs/types";
@@ -42,6 +47,11 @@ export function useRoomChoice(
       random,
     };
 
+    // Focus also picks (ToggleGroup): landing on the current option changes nothing.
+    if (isSameChoice(settled, shown)) {
+      return;
+    }
+
     solo.setDifficulty(difficulty);
     solo.setDirection(direction);
     startTransition(async () => {
@@ -53,11 +63,6 @@ export function useRoomChoice(
   const picked: GamePick = shown.random ? "random" : shown.minigame;
 
   const pick = (p: GamePick) => {
-    // Focus also picks (ToggleGroup): landing on the current pick changes nothing.
-    if (p === picked) {
-      return;
-    }
-
     send(
       p === "random"
         ? { ...shown, random: ticks(shown) }
@@ -66,7 +71,10 @@ export function useRoomChoice(
   };
 
   const tick = (ticked: VersusMinigameId[]) => {
-    remember(ticked);
+    remember(
+      ticked,
+      (m) => !content || canDeal(content, { ...shown, minigame: m }),
+    );
     send({ ...shown, random: ticked });
   };
 

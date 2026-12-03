@@ -31,17 +31,27 @@ const ticksSetting = storedSetting(
   asStored(VERSUS_MINIGAME_IDS),
 );
 
-/** The remembered ticks, and a way to remember new ones. */
+/**
+ * The remembered ticks, and a way to remember new ones. A remembered game
+ * that can't deal right now shows unticked, so it stays remembered: it is
+ * ticked again where it can deal.
+ */
 export function useRandomGames(): {
   remembered: VersusMinigameId[];
-  remember: (ticked: readonly VersusMinigameId[]) => void;
+  remember: (
+    ticked: readonly VersusMinigameId[],
+    dealable: (m: VersusMinigameId) => boolean,
+  ) => void;
 } {
   const stored = ticksSetting.use().split(",");
+  const remembered = VERSUS_MINIGAME_IDS.filter((id) => stored.includes(id));
 
   return {
-    remembered: VERSUS_MINIGAME_IDS.filter((id) => stored.includes(id)),
-    remember: (ticked) => {
-      ticksSetting.set(asStored(ticked));
+    remembered,
+    remember: (ticked, dealable) => {
+      ticksSetting.set(
+        asStored([...ticked, ...remembered.filter((m) => !dealable(m))]),
+      );
     },
   };
 }

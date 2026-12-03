@@ -5,7 +5,13 @@ import { settingsChange, settleChoice } from "@/game/versusRounds";
 import { loadPack } from "@/packs";
 
 import { refused, roomSettings, seated, view } from "./versusRequest";
-import { changeSettings, recordMatch, reload, snapshotOf } from "./versusRoom";
+import {
+  changeSettings,
+  recordMatch,
+  reload,
+  settingsOf,
+  snapshotOf,
+} from "./versusRoom";
 
 /**
  * PLAYER 1 changes the room's game (or RANDOM's ticked games, which draw a
@@ -46,6 +52,7 @@ export async function changeRoomSettings(
     pack,
     parsed.data,
     before.winner ? before.played.minigame : null,
+    { ...settingsOf(room), randomGames: room.randomGames },
   );
 
   if (!settled) {
