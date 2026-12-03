@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { dailyWords, utcDay } from "@/game/daily";
 import { strings } from "@/i18n/strings";
@@ -17,6 +16,7 @@ import { LegalLinks } from "./LegalLinks";
 import { MenuScreen } from "./MenuScreen";
 import { HEART_PATH } from "./pixelHeart";
 import { TopBar } from "./TopBar";
+import { useHubKeys } from "./useHubKeys";
 
 import n from "./nav.module.css";
 
@@ -61,6 +61,7 @@ export function HubScreen() {
 
 /**
  * The hub (boards LayoutCalmHub*): the area cards, each one link to its area, and the daily challenge's card.
+ * Keys (`useHubKeys`): the arrow keys move between the cards, V opens the Versus area.
  */
 function Hub({
   content,
@@ -73,39 +74,12 @@ function Hub({
   account: Account;
   onOpenSignIn: () => void;
 }) {
-  const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
 
-  // V opens the Versus area, unless typing or a dialog or a menu is open.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        e.key.toLowerCase() !== "v" ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.repeat
-      ) {
-        return;
-      }
-
-      if (
-        e.target instanceof Element &&
-        e.target.closest('input, textarea, [role="dialog"], [role="menu"]')
-      ) {
-        return;
-      }
-
-      e.preventDefault();
-      router.push("/versus");
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  useHubKeys(navRef);
 
   return (
-    <nav className={n.hub} aria-label={s.areasLabel}>
+    <nav ref={navRef} className={n.hub} aria-label={s.areasLabel}>
       <HubCard
         href="/play"
         className={n.cardSingle}
