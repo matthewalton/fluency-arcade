@@ -19,7 +19,11 @@ export function useRevealOpen(open: boolean) {
   return {
     ref,
     onAnimationEnd: (e: AnimationEvent) => {
-      if (open && (e.target as Element).classList.contains(w.drawer)) {
+      if (
+        open &&
+        e.target instanceof Element &&
+        e.target.classList.contains(w.drawer)
+      ) {
         ref.current?.scrollIntoView({ block: "nearest" });
       }
     },
