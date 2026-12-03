@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
@@ -125,8 +125,7 @@ export function Book({
 }) {
   const { pack } = useBook();
   const router = useRouter();
-  const listRef = useRef<HTMLOListElement>(null);
-  const nav = useWordbookNav({ loaded, book, listRef });
+  const nav = useWordbookNav({ loaded, book });
   const facts = useMemo(() => itemFacts(pack), [pack]);
 
   if (!book) {
@@ -185,7 +184,6 @@ export function Book({
             matches={matches}
             nav={nav}
             detail={detail}
-            listRef={listRef}
           />
         </TabPanel>
       </Tabs>

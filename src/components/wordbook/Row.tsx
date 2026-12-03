@@ -11,6 +11,7 @@ import type { WordbookDetail, WordbookEntry } from "@/server/wordbook";
 import { LangSpan } from "../LangSpan";
 import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
+import { useRevealOpen } from "./useRevealOpen";
 import { WordbookLink } from "./WordbookLink";
 
 import w from "../wordbook.module.css";
@@ -43,6 +44,7 @@ export function Row({
   href: string;
 }) {
   const item = findItem(pack, entry.itemId);
+  const reveal = useRevealOpen(open);
 
   if (!item) {
     return null;
@@ -53,7 +55,7 @@ export function Row({
   const { main, sub, tone } = rowMeta(entry, tab, order);
 
   return (
-    <li className={`${w.row} ${open ? w.rowOpen : ""}`}>
+    <li {...reveal} className={`${w.row} ${open ? w.rowOpen : ""}`}>
       {/* A link, replacing the URL, so Back leaves the page rather than closing the row. */}
       <WordbookLink
         href={href}
