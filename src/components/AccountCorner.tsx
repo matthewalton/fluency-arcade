@@ -17,6 +17,9 @@ import { useWordbookHref } from "./wordbook/useWordbookHref";
 
 import a from "./account.module.css";
 
+/** The dialogs the account menu opens, one at a time. */
+type MenuDialog = "record" | "delete";
+
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
  * menu to the wordbook and the versus record, to link sign-in methods, sign
@@ -35,7 +38,7 @@ export function AccountCorner({
 }) {
   const [menuOpenState, setMenuOpen] = useState(false);
   // The menu opens one dialog at a time: the versus record or delete account.
-  const [dialog, setDialog] = useState<"record" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<MenuDialog | null>(null);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const router = useRouter();
   const chip = useRef<HTMLButtonElement>(null);
@@ -56,7 +59,7 @@ export function AccountCorner({
 
   const accountAria = fill(strings.account.accountAria, { name: user.name });
 
-  const openDialog = (next: "record" | "delete") => {
+  const openDialog = (next: MenuDialog) => {
     // The dialog hands focus back to what had it when it opened: the chip,
     // not the menu item that is about to go.
     chip.current?.focus();
