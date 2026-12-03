@@ -56,8 +56,10 @@ function NoMatches({ nav }: { nav: WordbookNav }) {
 }
 
 /**
- * A tab's panel: its tools (`TabTools`), the search and filters, a page of
- * rows and the pager, or the line saying the tab is empty.
+ * A tab's panel: the search, ORDER and filters (`Filters`; a side column on a
+ * desktop, one row on a phone) beside the practice and export line
+ * (`TabTools`), a page of rows and the pager; or the line saying the tab is
+ * empty.
  */
 export function TabPage({
   book,
@@ -87,52 +89,48 @@ export function TabPage({
   }
 
   return (
-    <>
-      <TabTools
-        book={book}
-        tab={loaded.query.tab}
-        matches={matches}
-        nav={nav}
-      />
+    <div className={w.page}>
       <Filters
-        tiers={nav.tiers}
+        nav={nav}
         tab={asked.query.tab}
-        filters={asked.filters}
-        onChange={nav.refine}
+        showOrder={asked.query.tab === "missed" && book.missedCount > 1}
       />
-      {rows.matches?.length === 0 ? (
-        <NoMatches nav={nav} />
-      ) : (
-        <ol
-          ref={listRef}
-          className={`${w.list} ${nav.loading ? w.busy : ""}`}
-          aria-busy={nav.loading}
-        >
-          {rows.entries.map((e) => (
-            <Row
-              key={e.itemId}
-              id={`${id}-${e.itemId}`}
-              pack={pack}
-              entry={e}
-              tab={loaded.query.tab}
-              order={loaded.query.order}
-              game={asked.filters.game}
-              open={asked.open === e.itemId}
-              detail={loaded.open === e.itemId ? detail : null}
-              href={nav.rowHref(e.itemId)}
-            />
-          ))}
-        </ol>
-      )}
-      {rows.pageCount > 1 && (
-        <Pager
-          page={rows.page}
-          pageCount={rows.pageCount}
-          busy={nav.loading}
-          hrefOf={nav.pageHref}
-          onTurn={nav.onPage}
-        />
-      )}
-    </>
+      <div className={w.main}>
+        <TabTools tab={loaded.query.tab} matches={matches} nav={nav} />
+        {rows.matches?.length === 0 ? (
+          <NoMatches nav={nav} />
+        ) : (
+          <ol
+            ref={listRef}
+            className={`${w.list} ${nav.loading ? w.busy : ""}`}
+            aria-busy={nav.loading}
+          >
+            {rows.entries.map((e) => (
+              <Row
+                key={e.itemId}
+                id={`${id}-${e.itemId}`}
+                pack={pack}
+                entry={e}
+                tab={loaded.query.tab}
+                order={loaded.query.order}
+                game={asked.filters.game}
+                open={asked.open === e.itemId}
+                detail={loaded.open === e.itemId ? detail : null}
+                href={nav.rowHref(e.itemId)}
+              />
+            ))}
+          </ol>
+        )}
+        {rows.pageCount > 1 && (
+          <Pager
+            page={rows.page}
+            pageCount={rows.pageCount}
+            busy={nav.loading}
+            hrefOf={nav.pageHref}
+            onTurn={nav.onPage}
+          />
+        )}
+      </div>
+    </div>
   );
 }

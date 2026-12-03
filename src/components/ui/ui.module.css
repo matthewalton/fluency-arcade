@@ -300,6 +300,20 @@
     background: var(--board);
   }
 
+  /* ---------- Tooltip ---------- */
+
+  /* A small ink label with a hard shadow; it appears and goes at once. */
+  .tooltip {
+    z-index: 30;
+    padding: 4px 8px;
+    font-family: var(--font-ui);
+    font-size: calc(13px * var(--s));
+    color: var(--board);
+    letter-spacing: 1px;
+    background: var(--ink);
+    box-shadow: 3px 3px 0 rgb(0 0 0 / 50%);
+  }
+
   /* ---------- Tabs ---------- */
 
   .tabList {
