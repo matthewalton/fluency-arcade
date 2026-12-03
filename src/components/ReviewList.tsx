@@ -54,9 +54,13 @@ function MissRow({ miss }: { miss: Miss }) {
           <span className={`${styles.line} ${styles.given}`}>
             <CrossIcon />
             <span className={game.srOnly}>{strings.youAnswered}</span>
-            <del lang={round.answerLang.code} dir={round.answerLang.dir}>
+            <span
+              className={styles.givenAnswer}
+              lang={round.answerLang.code}
+              dir={round.answerLang.dir}
+            >
               {miss.given}
-            </del>
+            </span>
           </span>
         )
       )}

@@ -1259,12 +1259,10 @@ function Details({
             <ul className={w.givens}>
               {ready.wrongAnswers.map((g) => (
                 <li key={`${g.kind}:${g.given}`} className={w.given}>
-                  <del>
-                    <LangSpan
-                      t={langText(languageOf(g.kind), g.given)}
-                      className={w.givenText}
-                    />
-                  </del>
+                  <LangSpan
+                    t={langText(languageOf(g.kind), g.given)}
+                    className={w.givenText}
+                  />
                   {g.count > 1 && (
                     <span
                       className={w.givenCount}

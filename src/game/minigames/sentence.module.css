@@ -65,8 +65,6 @@
 
 .wrong .word {
   color: var(--rival-ink);
-  text-decoration: line-through;
-  text-decoration-thickness: 3px;
   border-color: transparent;
 }
 
