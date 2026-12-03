@@ -53,7 +53,7 @@ export function hubTip(stats: HubStats | null, today: string): CoachTip {
 type TipStorage = Pick<Storage, "getItem" | "setItem">;
 
 /** One key per tip and its numbers, so a new number plays the tip again. */
-export const tipKey = (tip: CoachTip) => `coach:${JSON.stringify(tip)}`;
+export const tipKey = (tip: object) => `coach:${JSON.stringify(tip)}`;
 
 /**
  * Whether this tab already showed the tip with this `tipKey`. Blocked or

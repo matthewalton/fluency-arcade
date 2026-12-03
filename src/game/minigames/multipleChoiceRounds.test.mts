@@ -110,7 +110,7 @@ describe("distractors", () => {
           pack,
           word,
           3,
-          true,
+          Math.random,
           (w) => w.target,
           () => false,
         ).every((d) => d.tier === 1),
@@ -133,7 +133,7 @@ describe("distractors", () => {
       small,
       only[0],
       3,
-      true,
+      Math.random,
       (w) => w.target,
       () => false,
     );

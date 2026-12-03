@@ -76,6 +76,15 @@ export const isFiltering = (f: WordbookFilters): boolean =>
   f.when !== "all" ||
   f.run !== "any";
 
+/** How many filter groups are on (FILTER's count); the search isn't one. */
+export const filtersOn = (f: WordbookFilters): number =>
+  [
+    f.game !== "all",
+    f.tier !== "all",
+    f.when !== "all",
+    f.run !== "any",
+  ].filter(Boolean).length;
+
 /**
  * An item's longest run (misses in a row) in the game: each prompt kind
  * counts on its own, so two Word Strike directions never add up.

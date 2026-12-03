@@ -23,6 +23,8 @@ export const strings = {
   /** The practice duel: only the account's missed items, no best score. */
   practice: {
     button: "PRACTISE MISSED WORDS",
+    /** The Wordbook's quiet practice link, above MISSED's list; its name for screen readers is `button`. */
+    link: "PRACTISE",
     chooserTitle: "PRACTISE",
     chooserBody:
       "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
@@ -129,8 +131,8 @@ export const strings = {
     notDone: "Not done: answer all {n} to count. Try again.",
   },
   /**
-   * Stik the stats coach: the hub tip and its button. {word} is a pack word,
-   * {n} a count, {game} a minigame's name.
+   * Stik the stats coach: the hub and game over tips and their buttons.
+   * {word} is a pack word, {n} a count, {game} a minigame's name.
    */
   coach: {
     guest: "Sign in and I'll keep your stats.",
@@ -144,6 +146,16 @@ export const strings = {
     playDaily: "PLAY DAILY",
     best: "Your best in {game} is {n}. Can you beat it?",
     nudge: "Play a few rounds and I'll find you something to work on.",
+    /** Game over: {n} is the most right answers in a row this game. */
+    overBest: "Your best game yet, with {n} right in a row.",
+    overBestShort: "Your best game yet!",
+    /** A daily challenge that counted: {right} of {total} right, day {n} of the streak. */
+    overDaily: "{right} out of {total}. That's day {n} of your streak.",
+    overMissedAgain: "{word} tripped you up again. It's in your practice list.",
+    overMissed: "{word} got away this time. It's in your practice list now.",
+    overGeneral: "Every round you play is saved in your Wordbook.",
+    overGuestMissed:
+      "{word} got away this time. Sign in and I'll keep it in your practice list.",
   },
   /** The 404 page, for a URL that isn't one of the game's pages. */
   notFound: {
@@ -311,7 +323,6 @@ export const strings = {
       signInAgain:
         "For safety, sign out and sign in again, then delete your account.",
     },
-    gameOverNudge: "Sign in to track history.",
   },
   /** Dates as the wordbook and the versus record show them. */
   dates: {
@@ -421,7 +432,6 @@ export const strings = {
     missedRowAria: "Wordbook: {n} missed words",
     missedRowAriaOne: "Wordbook: 1 missed word",
     gameOverLink: "OPEN WORDBOOK",
-    gameOverNote: "This duel is saved there.",
     tabsLabel: "Wordbook",
     missed: "MISSED",
     best: "BEST",
@@ -445,33 +455,28 @@ export const strings = {
     runAny: "ANY",
     run2: "2+",
     run3: "3+",
-    /** The Run filter's chip. */
-    chipRun: "RUN {n}",
-    /** The When filter's choices after ALL, and the chip text; they also name the window for screen readers. */
+    /** The When filter's choices after ALL; they also name the window for screen readers. */
     when7: "7 DAYS",
     when30: "30 DAYS",
-    /** The button that opens the filters dialog; the count of filters on follows it. */
+    /** The phone's button that opens the order and filters dialog; the count of filters on follows it. */
     filterButton: "FILTER",
-    filterCount: "FILTER {n}",
-    filtersTitle: "FILTERS",
-    /** A Game filter's chip, short. */
-    chipWordStrike: "STRIKE",
-    chipGap: "GAP",
-    chipMatch: "PAIRS",
-    /** The chip's × button, named by what it removes. */
-    removeFilter: "Remove filter {filter}",
+    /** FILTER's name for screen readers while filters are on. */
+    filterOn: "FILTER: {n} on",
+    filtersTitle: "ORDER AND FILTERS",
+    /** The side column (or the phone's dialog) holding the search, ORDER and filters. */
+    toolsLabel: "Search, order and filters",
     filterAll: "ALL",
     /** The tab count while filtered: how many match, of how many in all. */
     filteredCount: "{n}/{total}",
     noMatchesTitle: "NO MATCHES",
     noMatchesBody: "No word fits these filters.",
     clearFilters: "CLEAR FILTERS",
-    /** Downloads a Wordbook tab as an Anki deck (.apkg). */
-    ankiExport: "EXPORT TO ANKI",
-    /** The export button while the deck is being made. */
-    ankiExporting: "EXPORTING…",
+    /** The icon button that downloads a Wordbook tab as an Anki deck (.apkg): its name and tooltip. */
+    ankiExport: "Export to Anki",
+    /** The export button's name while the deck is being made. */
+    ankiExporting: "Exporting to Anki…",
     /** The disabled export button's name while the filters match no items on the tab. */
-    ankiExportNone: "EXPORT TO ANKI: no words match the filters",
+    ankiExportNone: "Export to Anki: no words match the filters",
     ankiExportError:
       "Couldn't make the Anki deck. Check your connection and try again.",
     /** Inside the exported deck: the cloze note type's name, and the deck's description in Anki. */

@@ -3,16 +3,19 @@
  * functions over the pack, shared by the server referee, the Versus area and
  * the tests. Relative imports keep it loadable by `node --test`.
  */
-import { VERSUS } from "../config/game.ts";
+import { MAX_TIER, VERSUS } from "../config/game.ts";
 import { isAcceptedAnswer } from "../lib/matching.ts";
 import { drawOrder } from "../lib/random.ts";
+import { wordsUpToTier } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
+import { HAS_CONTENT } from "./minigames/content.ts";
 import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
 import type { VersusMinigameId } from "./minigames/ids.ts";
+import { seededChoiceRound } from "./minigames/multipleChoiceRounds.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
 
-/** A room's settings, fixed when it is made. Direction applies to Word Strike only. */
+/** A room's settings. Direction applies to Word Strike only: Multiple choice picks one per round. */
 export interface RoomSettings {
   minigame: VersusMinigameId;
   direction: Direction;
@@ -26,6 +29,11 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
       return promptCards(pack, settings).length > 0;
     case "gap-guard":
       return gapPool(pack, settings.difficulty).length > 0;
+    case "multiple-choice":
+      return (
+        HAS_CONTENT["multiple-choice"](pack) &&
+        choicePool(pack, settings).length > 0
+      );
 
     default: {
       const unhandled: never = settings.minigame;
@@ -35,10 +43,15 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
   }
 }
 
+/** Multiple choice's words within the room's difficulty, as solo draws them. */
+const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
+  wordsUpToTier(pack, MAX_TIER[settings.difficulty]);
+
 /**
  * The prompt ids a match deals, in order: the minigame's shuffled draw within
  * the difficulty, as solo deals it. Word Strike deals one word of each prompt
- * card (its prompt is the word itself); Gap Guard deals gap sentences.
+ * card (its prompt is the word itself); Gap Guard deals gap sentences;
+ * Multiple choice deals words.
  */
 export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
   const deal = (next: () => string) =>
@@ -57,6 +70,12 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 
     case "gap-guard": {
       const draw = drawOrder(gapPool(pack, settings.difficulty));
+
+      return deal(() => draw.next().id);
+    }
+
+    case "multiple-choice": {
+      const draw = drawOrder(choicePool(pack, settings));
 
       return deal(() => draw.next().id);
     }
@@ -105,9 +124,10 @@ export const dealtSettings = (
 });
 
 /**
- * A dealt prompt as a round. Retired prompts still resolve (ADR 0007). A gap's
- * options are sorted by `rank`, which the server fixes per round, so both
- * players see them in the same order.
+ * A dealt prompt as a round. Retired prompts still resolve (ADR 0007). `rank`
+ * is fixed by the server per round, so both players see the same round: a
+ * gap's options are sorted by it, and a Multiple choice word's rank seeds its
+ * way round, wrong options and option order.
  */
 export function roomRound(
   pack: LanguagePack,
@@ -115,16 +135,21 @@ export function roomRound(
   promptId: string,
   rank: (option: string) => string,
 ): Round {
-  switch (settings.minigame) {
-    case "word-strike": {
-      const word = pack.words.find((w) => w.id === promptId);
+  const wordOf = (id: string) => {
+    const word = pack.words.find((w) => w.id === id);
 
-      if (!word) {
-        throw new Error(`Unknown word ${promptId} in ${pack.meta.id}`);
-      }
-
-      return buildRound(pack, settings, word);
+    if (!word) {
+      throw new Error(`Unknown word ${id} in ${pack.meta.id}`);
     }
+
+    return word;
+  };
+
+  switch (settings.minigame) {
+    case "word-strike":
+      return buildRound(pack, settings, wordOf(promptId));
+    case "multiple-choice":
+      return seededChoiceRound(pack, wordOf(promptId), rank(promptId));
 
     case "gap-guard": {
       const gap = pack.gaps.find((g) => g.id === promptId);
