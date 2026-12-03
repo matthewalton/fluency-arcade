@@ -7,6 +7,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { is, SQL } from "drizzle-orm";
+import { getTableConfig, PgDialect } from "drizzle-orm/pg-core";
+
+import { user } from "./schema.ts";
 import { checkUsername, generateUsername } from "./usernames.ts";
 
 /** A random source that yields these values in turn. */
@@ -158,5 +162,18 @@ describe("checkUsername", () => {
   it("refuses anything that isn't a string", () => {
     assert.deepEqual(checkUsername(42), { ok: false, problem: "characters" });
     assert.deepEqual(checkUsername(null), { ok: false, problem: "characters" });
+  });
+});
+
+describe("username uniqueness", () => {
+  it("is enforced by a unique index on the lowercased username", () => {
+    const index = getTableConfig(user).indexes.find((i) => i.config.unique);
+    const column = index?.config.columns.at(0);
+
+    assert.ok(column && is(column, SQL));
+    assert.equal(
+      new PgDialect().sqlToQuery(column).sql,
+      'lower("user"."username")',
+    );
   });
 });
