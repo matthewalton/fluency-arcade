@@ -1,0 +1,14 @@
+[
+  { "itemId": "눈.eye", "note": "Not 눈 (snow): this 눈 is eye, as in 눈물 (tears, 'eye water')." },
+  { "itemId": "눈.snow", "note": "Not 눈 (eye): this 눈 is snow, as in 눈사람, snowman." },
+  { "itemId": "사과.apple", "note": "Not 사과 (apology): this 사과 is the fruit, apple." },
+  { "itemId": "사과.apology", "note": "Not 사과 (apple): this 사과 is apology, as in 사과하다, to apologise." },
+  { "itemId": "밤.night", "note": "Not 밤 (chestnut): this 밤 is night." },
+  { "itemId": "밤.chestnut", "note": "Not 밤 (night): this 밤 is chestnut." },
+  { "itemId": "차.car", "note": "Not 차 (tea): this 차 is car." },
+  { "itemId": "차.tea", "note": "Not 차 (car): this 차 is tea, as in 녹차, green tea." },
+  { "itemId": "배.boat", "note": "Not 배 (pear) or 배 (stomach): this 배 is boat." },
+  { "itemId": "다리.bridge", "note": "Not 다리 (leg): this 다리 is bridge." },
+  { "itemId": "이기다.win", "note": "이기다 is to win; to lose is 지다." },
+  { "itemId": "밥.rice", "note": "Used for cooked rice and for a meal, not raw rice (쌀)." }
+]

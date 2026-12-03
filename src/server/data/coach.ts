@@ -10,6 +10,7 @@ import { bestScore, dailyStreak, duel, roundResult } from "../schema";
 import { WORDBOOK_TAG } from "../wordbookPage";
 import { BESTS_TAG } from "./bests";
 import { DAILY_TAG } from "./daily";
+import { readWordNotes } from "./notes";
 
 import "server-only";
 
@@ -62,7 +63,8 @@ async function hubStats(userId: string, packId: string): Promise<HubStats> {
 
 /**
  * Stik's tip on the hub: the guest tip for a guest (ADR 0008), or the one
- * picked from the account's stats in this pack. Private, and updated with
+ * picked from the account's stats in this pack, with the word note of a
+ * word it names. Private, and updated with
  * any of the tags of the stats it reads (a duel, a daily run or a best).
  * Its client stale time (5 minutes) is the coach bubble's cache window: a hub
  * restored from the browser's cache within it shows the tip at once, a hub
@@ -78,5 +80,14 @@ export async function loadHubTip(
 
   const today = utcDay(new Date());
 
-  return hubTip(userId ? await hubStats(userId, packId) : null, today);
+  if (!userId) {
+    return hubTip(null, today, new Map());
+  }
+
+  const [stats, notes] = await Promise.all([
+    hubStats(userId, packId),
+    readWordNotes(packId),
+  ]);
+
+  return hubTip(stats, today, notes);
 }

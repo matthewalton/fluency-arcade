@@ -3,7 +3,8 @@
 /*
  * The account reads a screen makes after the player acts, with no page
  * render to carry them: at a duel's start and game over, in the practice
- * chooser and after a versus match. Every first-render read lives in
+ * chooser and after a versus match, and the word note game over's coach
+ * adds (pack content, for guests too). Every first-render read lives in
  * `src/server/data/` and comes from the page's Suspense hole instead. Each of
  * these is a public endpoint, so it reads the session itself and returns
  * only the caller's own data.
@@ -21,6 +22,7 @@ import { listPacks } from "@/packs";
 import { currentUserId } from "./auth";
 import { readDailyStatus } from "./data/daily";
 import { readMissedLists } from "./data/missed";
+import { readWordNotes } from "./data/notes";
 import { readVersusRecord } from "./data/versusRecord";
 import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS } from "./schema";
@@ -125,4 +127,24 @@ export async function loadMissTotals(
     .groupBy(itemStat.itemId);
 
   return Object.fromEntries(rows.map((r) => [r.itemId, r.missed]));
+}
+
+const itemIdSchema = z.string().min(1).max(100);
+
+/**
+ * The word note for the item game over's coach names, for guests and
+ * accounts alike: notes are pack content, not account data. Null for an item
+ * with no note, a pack with none, or input that isn't a pack and an item id.
+ */
+export async function loadWordNote(
+  packId: unknown,
+  itemId: unknown,
+): Promise<string | null> {
+  const id = itemIdSchema.safeParse(itemId);
+
+  if (!isPackId(packId) || !id.success) {
+    return null;
+  }
+
+  return (await readWordNotes(packId)).get(id.data) ?? null;
 }
