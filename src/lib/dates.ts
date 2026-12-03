@@ -7,7 +7,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Hand-written: the platform has no calendar-day difference until Temporal
  * ships in every browser, and plain ms / DAY_MS miscounts across midnight.
  */
-export function daysSince(d: Date): number {
+function daysSince(d: Date): number {
   const day = (x: Date) =>
     new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
 
