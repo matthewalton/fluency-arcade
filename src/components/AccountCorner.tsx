@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 
 import { fill, strings } from "@/i18n/strings";
 import { type ProviderId, PROVIDERS } from "@/lib/providers";
 import type { Account, LinkResult } from "@/lib/useAccount";
-import { countMissed } from "@/server/wordbook";
+import { useMissedCount } from "@/lib/useMissedCount";
 
 import { BookIcon } from "./BookIcon";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
@@ -44,6 +44,7 @@ export function AccountCorner({
   const { user, linkResult, clearLinkResult } = account;
   const menuOpen = menuOpenState || linkResult != null;
   const noteId = useId();
+  const missed = useMissedCount(packId, user?.id ?? null);
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
     clearLinkResult();
@@ -105,7 +106,7 @@ export function AccountCorner({
           name={user.name}
           noteId={noteId}
           linked={user.providers}
-          packId={packId}
+          missed={missed}
           linkResult={linkResult}
           onLink={account.linkProvider}
           onOpenRecord={() => {
@@ -161,7 +162,7 @@ function AccountMenu({
   name,
   noteId,
   linked,
-  packId,
+  missed,
   linkResult,
   onLink,
   onOpenRecord,
@@ -173,7 +174,8 @@ function AccountMenu({
   noteId: string;
   /** The account's linked sign-in methods, from the session. */
   linked: ProviderId[];
-  packId: string;
+  /** The Wordbook row's missed count; null while it loads or offline. */
+  missed: number | null;
   linkResult: LinkResult | null;
   onLink: (provider: ProviderId) => Promise<boolean>;
   onOpenRecord: () => void;
@@ -181,30 +183,7 @@ function AccountMenu({
   onOpenDelete: () => void;
 }) {
   const [linking, setLinking] = useState<ProviderId | null>(null);
-  const [missed, setMissed] = useState<number | null>(null);
   const methodsId = useId();
-
-  // How many items the wordbook lists as missed, for its row.
-  useEffect(() => {
-    let live = true;
-    const load = async () => {
-      try {
-        const n = await countMissed(packId);
-
-        if (live) {
-          setMissed(n);
-        }
-      } catch {
-        // Offline: the Wordbook row shows no count.
-      }
-    };
-
-    void load();
-
-    return () => {
-      live = false;
-    };
-  }, [packId]);
 
   const link = async (provider: ProviderId) => {
     setLinking(provider);
