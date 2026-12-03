@@ -17,7 +17,7 @@ import { FLAG_GRID, flagPath } from "@/packs/flag";
 import { enterHub } from "@/server/packChoice";
 
 import { Brand } from "./Brand";
-import { useChosenPack } from "./ChosenPack";
+import { useChosenPackId } from "./ChosenPack";
 import { LegalLinks } from "./LegalLinks";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
@@ -74,17 +74,18 @@ function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
  * find them in its HTML.
  */
 export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
-  const pack = useChosenPack();
+  // Null in the page's fallback, before the pack is read: no tile is picked yet.
+  const chosen = useChosenPackId();
   // Only the player's own pick is state; until then the chosen pack is picked,
   // which follows a pack carried over from old storage after the first render.
   const [picked, setPicked] = useState<string | null>(null);
-  const value = picked ?? pack.meta.id;
+  const value = picked ?? chosen;
   const [entering, startEntering] = useTransition();
   const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
 
   const go = () => {
-    if (entering) {
+    if (entering || value == null) {
       return;
     }
 
@@ -98,7 +99,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   return (
     <PortalRoot
       className={`${styles.page} ${n.menuScale}`}
-      style={packVars(pack)}
+      style={chosen == null ? undefined : packVars(getPackShell(chosen))}
     >
       <main ref={mainRef} className={n.languageStep}>
         {withBack && (
@@ -115,7 +116,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
         <ToggleGroup
           label={s.languagesLabel}
           options={packs}
-          value={value}
+          value={value ?? ""}
           onValueChange={setPicked}
           className={`${n.tiles} ${packs.length > TILES_FULL_SIZE ? n.tilesMany : ""}`}
           optionClassName={() => n.tile}
@@ -124,7 +125,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
         <Button
           variant="primary"
           className={n.continue}
-          aria-disabled={entering}
+          aria-disabled={entering || value == null}
           onClick={go}
         >
           {s.continue}

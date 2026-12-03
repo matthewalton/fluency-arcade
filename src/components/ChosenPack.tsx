@@ -31,6 +31,11 @@ export function ChosenPackProvider({
   );
 }
 
+/** The chosen pack's id; null outside a `ChosenPackProvider`, in a page's fallback before the pack is read. */
+export function useChosenPackId(): string | null {
+  return use(ChosenPackContext);
+}
+
 /** The chosen pack's shell. Only under a `ChosenPackProvider`, inside a page's Suspense hole. */
 export function useChosenPack(): PackShell {
   const id = use(ChosenPackContext);

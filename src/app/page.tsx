@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { ChosenPackProvider } from "@/components/ChosenPack";
 import { HubScreen } from "@/components/Hub";
 import { LanguageStep } from "@/components/LanguageStep";
-import { PageSkeleton } from "@/components/PageSkeleton";
+import { HubFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
-import { utcDay } from "@/game/daily";
 import { indexedMetadata } from "@/lib/seo";
-import { hasDailySet, readChosenPack } from "@/server/chosenPack";
+import {
+  currentUtcDay,
+  hasDailySet,
+  readChosenPack,
+} from "@/server/chosenPack";
 
 const copy = siteCopy();
 
@@ -18,7 +20,7 @@ export const metadata: Metadata = indexedMetadata(copy, "/", copy.homeTitle);
 /** The shell is static; the screen streams in once the chosen pack is read (ADR 0011). */
 export default function Home() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<HubFallback />}>
       <Entry />
     </Suspense>
   );
@@ -36,9 +38,7 @@ async function Entry() {
     );
   }
 
-  // Today's UTC day is read per request, not in a prefetch made before midnight.
-  await connection();
-  const hasDaily = await hasDailySet(packId, utcDay(new Date()));
+  const hasDaily = await hasDailySet(packId, await currentUtcDay());
 
   return (
     <ChosenPackProvider packId={packId}>

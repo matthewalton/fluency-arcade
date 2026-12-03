@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { InChosenPack } from "@/components/InChosenPack";
-import { PageSkeleton } from "@/components/PageSkeleton";
+import { AreaFallback } from "@/components/ScreenFallbacks";
 import { Book } from "@/components/wordbook/Book";
 import { WordbookLoading } from "@/components/wordbook/Messages";
 import { WordbookScreen } from "@/components/wordbook/WordbookScreen";
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  */
 export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<AreaFallback screen="wordbook" />}>
       <InChosenPack>
         <WordbookScreen>
           <Suspense fallback={<WordbookLoading />}>

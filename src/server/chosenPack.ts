@@ -1,6 +1,7 @@
+import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 
-import { dailyWords } from "@/game/daily";
+import { dailyWords, utcDay } from "@/game/daily";
 import { knownPackId, PACK_COOKIE } from "@/lib/packCookie";
 import { listPacks, loadPack } from "@/packs";
 
@@ -25,4 +26,17 @@ export async function hasDailySet(packId: string, day: string) {
   "use cache";
 
   return dailyWords(await loadPack(packId), day).length > 0;
+}
+
+/**
+ * Today's UTC day, the same for every player. Cached for minutes rather than
+ * read per request, so the hub's prefetch can include its daily card: just
+ * after midnight it may say yesterday for a few minutes.
+ */
+// eslint-disable-next-line @typescript-eslint/require-await -- "use cache" needs an async function.
+export async function currentUtcDay(): Promise<string> {
+  "use cache";
+  cacheLife("minutes");
+
+  return utcDay(new Date());
 }

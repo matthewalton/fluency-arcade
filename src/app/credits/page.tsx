@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { InChosenPack } from "@/components/InChosenPack";
 import { Template } from "@/components/LangSpan";
 import { LegalScreen } from "@/components/LegalScreen";
-import { PageSkeleton } from "@/components/PageSkeleton";
+import { AreaFallback } from "@/components/ScreenFallbacks";
 import { FONT_CREDITS } from "@/config/credits";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
@@ -30,7 +30,7 @@ export const metadata: Metadata = indexedMetadata(
  */
 export default function CreditsPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<AreaFallback screen="credits" />}>
       <InChosenPack>
         <LegalScreen screen="credits">
           <p>{fill(s.creditsThanks, { game: GAME_NAME })}</p>

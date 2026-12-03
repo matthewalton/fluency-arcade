@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { InChosenPack } from "@/components/InChosenPack";
 import { LegalScreen } from "@/components/LegalScreen";
-import { PageSkeleton } from "@/components/PageSkeleton";
+import { AreaFallback } from "@/components/ScreenFallbacks";
 import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
 import { strings } from "@/i18n/strings";
@@ -21,7 +21,7 @@ export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<AreaFallback screen="terms" />}>
       <InChosenPack>
         <LegalScreen screen="terms" updated="2 December 2026">
           <h2>Who runs {GAME_NAME}</h2>

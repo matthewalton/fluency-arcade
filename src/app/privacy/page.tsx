@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { InChosenPack } from "@/components/InChosenPack";
 import { LegalScreen } from "@/components/LegalScreen";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { AccountDataSection } from "@/components/privacy/AccountDataSection";
 import { ChangesSection } from "@/components/privacy/ChangesSection";
 import { ChildrenSection } from "@/components/privacy/ChildrenSection";
@@ -15,6 +14,7 @@ import { OperatorSection } from "@/components/privacy/OperatorSection";
 import { ProcessorsSection } from "@/components/privacy/ProcessorsSection";
 import { RetentionSection } from "@/components/privacy/RetentionSection";
 import { RightsSection } from "@/components/privacy/RightsSection";
+import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
@@ -33,7 +33,7 @@ export const metadata: Metadata = indexedMetadata(
  */
 export default function PrivacyPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<AreaFallback screen="privacy" />}>
       <InChosenPack>
         <LegalScreen screen="privacy" updated="3 December 2026">
           <OperatorSection />

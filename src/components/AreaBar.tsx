@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { strings } from "@/i18n/strings";
-import type { Account } from "@/lib/useAccount";
 import { useEscape } from "@/lib/useEscape";
-import type { PackShell } from "@/packs/types";
 
 import { TopBar } from "./TopBar";
 
@@ -57,14 +56,11 @@ const SCREENS = {
  */
 export function AreaBar({
   screen,
-  pack,
   account,
-  onOpenSignIn,
 }: {
   screen: BarScreen;
-  pack: PackShell;
-  account: Account;
-  onOpenSignIn: () => void;
+  /** The `AccountCorner`; none in a page's fallback, before the pack is read. */
+  account?: ReactNode;
 }) {
   const router = useRouter();
   const { name, strip, back } = SCREENS[screen];
@@ -79,9 +75,7 @@ export function AreaBar({
         </Link>
       }
       title={<h1 className={`${n.areaTitle} ${strip}`}>{name}</h1>}
-      pack={pack}
       account={account}
-      onOpenSignIn={onOpenSignIn}
     />
   );
 }
