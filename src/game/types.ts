@@ -75,7 +75,7 @@ export interface MatchBoard {
 
 export type Direction = "toTarget" | "toBase";
 
-/** Matching pairs' prompt kinds, one per direction, so the Wordbook can tell it from Word Strike. */
+/** Matching pairs' prompt kinds, so the Wordbook can tell it from Word Strike; it asks matchToTarget, and only older duels have matchToBase. */
 type MatchKind = "matchToTarget" | "matchToBase";
 
 /** How a prompt asks about its item: translate either way, fill a gap, or pair it on a board. */

@@ -12,7 +12,7 @@ export function sampleMatchBoard(
   pack: ShowcaseProps["pack"],
   opts: ShowcaseProps["opts"],
 ): MatchBoard {
-  return sampleBoard(pack, opts, matchPool(pack, opts));
+  return sampleBoard(pack, matchPool(pack, opts));
 }
 
 export function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {

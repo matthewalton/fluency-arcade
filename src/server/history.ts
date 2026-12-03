@@ -10,6 +10,7 @@ import {
   isKindOf,
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
+  recordedDirection,
 } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
 import { type MissedLists, missedListsOf } from "@/lib/missedLists";
@@ -139,7 +140,10 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
     return null;
   }
 
-  const d = parsed.data;
+  const d = {
+    ...parsed.data,
+    direction: recordedDirection(parsed.data.minigameId, parsed.data.direction),
+  };
 
   if (!listPacks().some((p) => p.id === d.packId)) {
     return null;
