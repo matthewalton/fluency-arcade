@@ -85,9 +85,8 @@ export function seededChoiceRound(
   seed: string,
 ): Round {
   const random = seededRandom(seed);
-  const direction = random() < 0.5 ? "toTarget" : "toBase";
 
-  return choiceRound(pack, word, direction, random, () => true);
+  return choiceRound(pack, word, randomDirection(random), random, () => true);
 }
 
 /** A word as a round asked in one direction, its wrong options and order by `random` (pack order, right first, when null). */
@@ -133,9 +132,10 @@ function choiceRound(
   };
 }
 
-/** Which way round a round asks, picked at random per round. */
-const randomDirection = (): Direction =>
-  Math.random() < 0.5 ? "toTarget" : "toBase";
+/** Which way round a round asks, picked at random per round (by `random`, `Math.random` unless seeded). */
+function randomDirection(random: () => number = Math.random): Direction {
+  return random() < 0.5 ? "toTarget" : "toBase";
+}
 
 /**
  * A draw order over these words, each dealt as `build` makes its round; an
