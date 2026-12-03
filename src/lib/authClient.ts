@@ -1,14 +1,10 @@
 "use client";
 
-import { customSessionClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
-import type { Auth } from "@/server/auth";
-
 /**
- * Better Auth in the browser: session, social sign-in and sign-out. The
- * session carries the account's linked sign-in methods (`providers`).
+ * Better Auth in the browser: social sign-in, linking a provider, signing
+ * out and deleting the account. Pages read the session on the server
+ * (`getCurrentUser`, ADR 0018).
  */
-export const authClient = createAuthClient({
-  plugins: [customSessionClient<Auth>()],
-});
+export const authClient = createAuthClient();

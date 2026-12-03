@@ -20,36 +20,31 @@ import {
 } from "../types.ts";
 import { sameAnswer } from "./sameAnswer.ts";
 
-/** A word as a pair: in toBase the target word is the dark tile and its meaning the base; toTarget swaps them. */
-function pairOf(
-  pack: LanguagePack,
-  opts: MinigameOptions,
-  word: WordItem,
-): MatchPair {
+/**
+ * A word as a pair: the base word is the dark tile and its target form the
+ * meaning. Matching pairs has no direction, since both languages are on show.
+ */
+function pairOf(pack: LanguagePack, word: WordItem): MatchPair {
   const { target, base } = pack.meta;
-  const [wordText, meaning] =
-    opts.direction === "toTarget"
-      ? [langText(base, word.base[0]), langText(target, word.target)]
-      : [langText(target, word.target), langText(base, word.base[0])];
 
-  return { itemId: word.id, tier: word.tier, word: wordText, meaning };
+  return {
+    itemId: word.id,
+    tier: word.tier,
+    word: langText(base, word.base[0]),
+    meaning: langText(target, word.target),
+  };
 }
 
 /** The round asking the board's first pair that has not been locked in. */
-export function boardRound(
-  pack: LanguagePack,
-  opts: MinigameOptions,
-  board: MatchBoard,
-): Round {
+export function boardRound(pack: LanguagePack, board: MatchBoard): Round {
   const lead = leadPair(board);
-  const { target, base } = pack.meta;
-  const answer = opts.direction === "toTarget" ? target : base;
+  const { target } = pack.meta;
 
   return {
     ...pairFields(lead),
-    promptKind: opts.direction === "toTarget" ? "matchToTarget" : "matchToBase",
+    promptKind: "matchToTarget",
     hint: strings.matchBoardLabel,
-    answerLang: { code: answer.code, dir: answer.dir },
+    answerLang: { code: target.code, dir: target.dir },
     board,
   };
 }
@@ -59,12 +54,7 @@ export function boardRound(
  * one already on the board is skipped, so every tile pairs with exactly one
  * other; `skipped` are those left off that way, for a later board.
  */
-function dealPairs(
-  pack: LanguagePack,
-  opts: MinigameOptions,
-  next: () => WordItem,
-  poolSize: number,
-) {
+function dealPairs(pack: LanguagePack, next: () => WordItem, poolSize: number) {
   const words: WordItem[] = [];
   const skipped: WordItem[] = [];
 
@@ -87,7 +77,7 @@ function dealPairs(
     }
   }
 
-  return { pairs: words.map((word) => pairOf(pack, opts, word)), skipped };
+  return { pairs: words.map((word) => pairOf(pack, word)), skipped };
 }
 
 const tilesOf = (pairs: MatchPair[]): MatchBoard["tiles"] =>
@@ -99,12 +89,11 @@ const tilesOf = (pairs: MatchPair[]): MatchBoard["tiles"] =>
 /** A fresh board: the pairs, their tiles mixed in one grid, nothing locked. */
 function dealBoard(
   pack: LanguagePack,
-  opts: MinigameOptions,
   draw: Draw<WordItem>,
   poolSize: number,
   id: string,
 ): MatchBoard {
-  const { pairs, skipped } = dealPairs(pack, opts, draw.next, poolSize);
+  const { pairs, skipped } = dealPairs(pack, draw.next, poolSize);
 
   // Not lost from the draw: they lead the next board, so a missed word still comes up early.
   draw.putBack(skipped);
@@ -119,15 +108,10 @@ export const matchPool = (
 ): WordItem[] => wordsUpToTier(pack, MAX_TIER[opts.difficulty]);
 
 /** The board on the ready screen: the pack's first words, in order. */
-export function sampleBoard(
-  pack: LanguagePack,
-  opts: MinigameOptions,
-  words: WordItem[],
-): MatchBoard {
+export function sampleBoard(pack: LanguagePack, words: WordItem[]): MatchBoard {
   let i = 0;
   const { pairs } = dealPairs(
     pack,
-    opts,
     () => words[i++ % words.length],
     words.length,
   );
@@ -143,7 +127,6 @@ export function sampleBoard(
  */
 export function startMatchDraw(
   pack: LanguagePack,
-  opts: MinigameOptions,
   pool: readonly WordItem[],
 ): RoundDraw {
   const draw = drawOrder(pool);
@@ -153,10 +136,10 @@ export function startMatchDraw(
   return {
     next: () => {
       if (!board || board.locked.length >= board.pairs.length) {
-        board = dealBoard(pack, opts, draw, pool.length, String(++dealt));
+        board = dealBoard(pack, draw, pool.length, String(++dealt));
       }
 
-      return boardRound(pack, opts, board);
+      return boardRound(pack, board);
     },
     settle: (round, reason) => {
       if (reason === "correct" && round.board) {

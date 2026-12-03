@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
+import { InScreen } from "@/components/InScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { Book } from "@/components/wordbook/Book";
 import { WordbookLoading } from "@/components/wordbook/Messages";
@@ -21,19 +21,19 @@ export const metadata: Metadata = {
 
 /**
  * The Wordbook: the shell is static; the top bar and frame stream in once
- * the chosen pack is read (ADR 0011), and the page the URL names streams in
+ * the chosen pack and the account are read (ADR 0018), and the page the URL names streams in
  * behind them, so the router caches and prefetches pages by URL.
  */
 export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
   return (
     <Suspense fallback={<AreaFallback screen="wordbook" />}>
-      <InChosenPack>
+      <InScreen>
         <WordbookScreen>
           <Suspense fallback={<WordbookLoading />}>
             <Page searchParams={searchParams} />
           </Suspense>
         </WordbookScreen>
-      </InChosenPack>
+      </InScreen>
     </Suspense>
   );
 }

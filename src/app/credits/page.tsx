@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
+import { InScreen } from "@/components/InScreen";
 import { Template } from "@/components/LangSpan";
 import { LegalScreen } from "@/components/LegalScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
@@ -31,7 +31,7 @@ export const metadata: Metadata = indexedMetadata(
 export default function CreditsPage() {
   return (
     <Suspense fallback={<AreaFallback screen="credits" />}>
-      <InChosenPack>
+      <InScreen>
         <LegalScreen screen="credits">
           <p>{fill(s.creditsThanks, { game: GAME_NAME })}</p>
 
@@ -87,7 +87,7 @@ export default function CreditsPage() {
             ))}
           </ul>
         </LegalScreen>
-      </InChosenPack>
+      </InScreen>
     </Suspense>
   );
 }

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { AreaScreen } from "../AreaScreen";
 import type { ContentAreaProps } from "../MenuScreen";
-import { GuestPrompt, WordbookLoading } from "./Messages";
+import { GuestPrompt } from "./Messages";
 import { BookContext } from "./useBook";
 
 import w from "../wordbook.module.css";
@@ -41,9 +41,7 @@ function WordbookContents({
   const userId = account.user?.id ?? null;
   let body: ReactNode;
 
-  if (account.pending) {
-    body = <WordbookLoading />;
-  } else if (!userId) {
+  if (!userId) {
     body = (
       <div className={w.panel}>
         <GuestPrompt onSignIn={openSignIn} />

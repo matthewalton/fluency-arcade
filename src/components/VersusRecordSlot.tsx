@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { fill, strings } from "@/i18n/strings";
 import { dateText } from "@/lib/dates";
 import type { VersusRecord } from "@/lib/versusRecord";
-import { loadVersusRecord } from "@/server/versusRecord";
 
 import { Button } from "./ui/Button";
 import { VersusRecordDialog } from "./VersusRecordDialog";
@@ -17,55 +16,18 @@ const s = strings.versusArea;
 /** Latest matches the VERSUS RECORD slot lists on a desktop; a phone hides the third (area.module.css). */
 const RECENT_SHOWN = 3;
 
-/** A ready record is null for a guest; the slot only loads for an account, so it reads as no matches. */
-type Load =
-  | { status: "loading" }
-  | { status: "failed" }
-  | { status: "ready"; record: VersusRecord | null };
-
-/** Loads the signed-in account's versus record once. */
-function useRecordLoad(): Load {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-
-  useEffect(() => {
-    let live = true;
-    const load = async () => {
-      try {
-        const record = await loadVersusRecord();
-
-        if (live) {
-          setLoad({ status: "ready", record });
-        }
-      } catch {
-        if (live) {
-          setLoad({ status: "failed" });
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  return load;
-}
+/** The account's versus record as the page read it; "failed" when it couldn't be read, null for none. */
+export type SlotRecord = VersusRecord | null | "failed";
 
 /**
  * The account's versus record in short: won and lost, and the latest
  * matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens the account menu's
  * record dialog.
  */
-export function RecordSlot() {
-  const load = useRecordLoad();
+export function RecordSlot({ record: read }: { record: SlotRecord }) {
   const [open, setOpen] = useState(false);
-
-  const record =
-    load.status === "ready" && load.record && load.record.played > 0
-      ? load.record
-      : null;
+  const failed = read === "failed";
+  const record = !failed && read && read.played > 0 ? read : null;
 
   return (
     <>
@@ -83,15 +45,12 @@ export function RecordSlot() {
           </span>
         )}
       </div>
-      {load.status === "loading" && (
-        <p className={ar.status}>{strings.versusRecord.loading}</p>
-      )}
-      {load.status === "failed" && (
+      {failed && (
         <p className={ar.darkBody} role="alert">
           {s.recordFailed}
         </p>
       )}
-      {load.status === "ready" && !record && (
+      {!failed && !record && (
         <p className={ar.darkBody}>{strings.versusRecord.empty}</p>
       )}
       {record && (

@@ -4,30 +4,27 @@ import { strings } from "@/i18n/strings";
 
 import type { MenuProps } from "./MenuScreen";
 import { Button } from "./ui/Button";
-import { RecordSlot } from "./VersusRecordSlot";
+import { RecordSlot, type SlotRecord } from "./VersusRecordSlot";
 
 import ar from "./area.module.css";
 import g from "./versusPick.module.css";
 
 /**
- * The Versus area's versus record, under JOIN: the title alone while the
- * session loads, the record for an account, a line and SIGN IN for a guest.
+ * The Versus area's versus record, under JOIN: the record for an account
+ * (`record`, read with the page), a line and SIGN IN for a guest.
  */
 export function VersusRecordPanel({
   account,
   openSignIn,
-}: Pick<MenuProps, "account" | "openSignIn">) {
+  record,
+}: Pick<MenuProps, "account" | "openSignIn"> & { record: SlotRecord }) {
   return (
     <section
       className={`${ar.dark} ${ar.record} ${g.record}`}
       aria-labelledby="versus-record"
     >
-      {account.pending ? (
-        <h2 id="versus-record" className={ar.darkTitle}>
-          {strings.versusRecord.title}
-        </h2>
-      ) : account.user ? (
-        <RecordSlot key={account.user.id} />
+      {account.user ? (
+        <RecordSlot record={record} />
       ) : (
         <div className={ar.guestRow}>
           <h2 id="versus-record" className={ar.darkTitle}>

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
+import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { StudyAreaScreen } from "@/components/StudyArea";
 import { siteCopy } from "@/config/site";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
+import { loadStudy } from "@/server/data/missed";
+import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = indexedMetadata(
   siteCopy(),
@@ -14,13 +16,22 @@ export const metadata: Metadata = indexedMetadata(
   strings.studyArea.title,
 );
 
-/** The shell is static; the screen streams in once the chosen pack is read (ADR 0011). */
+/** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function StudyPage() {
   return (
     <Suspense fallback={<AreaFallback screen="study" />}>
-      <InChosenPack>
-        <StudyAreaScreen />
-      </InChosenPack>
+      <Area />
     </Suspense>
+  );
+}
+
+/** The Study area, its panels read alongside the account so they arrive together. */
+async function Area() {
+  const [screen, study] = await Promise.all([loadScreen(), loadStudy()]);
+
+  return (
+    <ScreenProvider {...screen}>
+      <StudyAreaScreen study={study} />
+    </ScreenProvider>
   );
 }

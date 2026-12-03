@@ -1,7 +1,7 @@
 import { AreaBar, type BarScreen } from "./AreaBar";
 import { Brand } from "./Brand";
 import { CoachBubble } from "./CoachBubble";
-import { DailyCardIdle } from "./DailyCard";
+import { DailyCardFrame } from "./DailyCard";
 import { HubCards } from "./HubCards";
 import { LegalLinks } from "./LegalLinks";
 import { TopBar } from "./TopBar";
@@ -17,14 +17,14 @@ import n from "./nav.module.css";
  * the screen prefetched with the pack.
  */
 
-/** `/`'s fallback: the hub with its top bar, Stik waiting, every card, and the legal links; no account yet. */
+/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card's empty frame, and the legal links; no account yet. */
 export function HubFallback() {
   return (
     <div className={`${styles.page} ${n.menuScale}`}>
       <div className={n.screen}>
         <TopBar lead={<Brand place="topBar" />} />
         <CoachBubble line={null} />
-        <HubCards daily={<DailyCardIdle />} />
+        <HubCards daily={<DailyCardFrame />} />
         <LegalLinks />
       </div>
     </div>

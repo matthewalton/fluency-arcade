@@ -31,6 +31,11 @@ export function msUntilNextDay(now: Date): number {
   return Date.parse(`${utcDay(now)}T00:00:00Z`) + DAY_MS - now.getTime();
 }
 
+/** Whole seconds until the next UTC midnight, rounded up: a daily status's cache lifetime. */
+export function secondsUntilNextDay(now: Date): number {
+  return Math.ceil(msUntilNextDay(now) / 1000);
+}
+
 /**
  * The day's words for a pack: a seeded shuffle of its prompt cards (so a
  * prompt shared by two words is asked once), the first of each card. The same
@@ -129,4 +134,15 @@ export interface DailyStatus {
   day: string;
   streak: number;
   doneToday: boolean;
+}
+
+/** Where an account stands now, from its streak row in the pack (null if it never completed a challenge). */
+export function dailyStatusOf(row: StreakRow | null, now: Date): DailyStatus {
+  const day = utcDay(now);
+
+  return {
+    day,
+    streak: shownStreak(row, day),
+    doneToday: row?.lastDay === day,
+  };
 }

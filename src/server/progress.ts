@@ -1,10 +1,12 @@
 "use server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
+import { updateTag } from "next/cache";
 
 import { listPacks } from "@/packs";
 
 import { currentUserId } from "./auth";
+import { BESTS_TAG } from "./data/bests";
 import { getDb } from "./db";
 import { bestScore } from "./schema";
 
@@ -46,31 +48,6 @@ async function keepHigher(userId: string, entry: BestEntry) {
     });
 }
 
-async function bestsFor(
-  userId: string,
-  packId: string,
-): Promise<Record<string, number>> {
-  const rows = await getDb()
-    .select({ minigameId: bestScore.minigameId, score: bestScore.score })
-    .from(bestScore)
-    .where(and(eq(bestScore.userId, userId), eq(bestScore.packId, packId)));
-
-  return Object.fromEntries(rows.map((r) => [r.minigameId, r.score]));
-}
-
-/** The signed-in account's best scores for `packId`, by minigame id. Null for a guest. */
-export async function loadAccountBests(
-  packId: string,
-): Promise<Record<string, number> | null> {
-  const userId = await currentUserId();
-
-  if (!userId) {
-    return null;
-  }
-
-  return bestsFor(userId, packId);
-}
-
 /** Save a best score to the signed-in account. Does nothing for a guest. */
 export async function saveAccountBest(entry: unknown): Promise<void> {
   const userId = await currentUserId();
@@ -80,4 +57,5 @@ export async function saveAccountBest(entry: unknown): Promise<void> {
   }
 
   await keepHigher(userId, entry);
+  updateTag(BESTS_TAG);
 }

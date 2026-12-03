@@ -32,7 +32,7 @@ export type ContentAreaProps = Omit<AreaProps, "pack"> & { pack: LanguagePack };
 
 /**
  * A menu screen that plays no solo duel (the hub, the Versus and Study
- * areas, the Wordbook): loads the chosen pack and the session, and puts its
+ * areas, the Wordbook): loads the chosen pack's content, and puts its
  * top bar over its contents.
  */
 export function MenuScreen({
@@ -47,7 +47,7 @@ export function MenuScreen({
 }) {
   const pack = useChosenPack();
   const content = usePackContent(pack.meta.id);
-  const account = useAccount(pack.meta.id);
+  const account = useAccount();
   const [signInOpen, setSignInOpen] = useState(false);
   const props: AreaProps = {
     pack,

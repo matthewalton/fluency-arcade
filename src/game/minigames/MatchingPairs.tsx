@@ -14,18 +14,17 @@ import { practiceWords } from "./wordStrikeRounds";
 
 export const matchingPairs: Minigame = {
   id: "matching-pairs",
-  usesDirection: true,
+  usesDirection: false,
   usesDifficulty: true,
   hasContent: HAS_CONTENT["matching-pairs"],
-  sampleRound: (pack, opts) =>
-    boardRound(pack, opts, sampleMatchBoard(pack, opts)),
+  sampleRound: (pack, opts) => boardRound(pack, sampleMatchBoard(pack, opts)),
   startDraw: (pack, opts): RoundDraw =>
-    startMatchDraw(pack, opts, matchPool(pack, opts)),
+    startMatchDraw(pack, matchPool(pack, opts)),
   practiceItems: (pack, missedItemIds) =>
     practiceWords(pack, missedItemIds).map((w) => w.id),
   /** Boards of the missed words only; a board is smaller when fewer than six were missed. */
   startPracticeDraw: (pack, opts, itemIds): RoundDraw =>
-    startMatchDraw(pack, opts, practiceWords(pack, itemIds)),
+    startMatchDraw(pack, practiceWords(pack, itemIds)),
   pickRound,
   Controls: MatchingPairsControls,
   Preview: MatchingPairsPreview,

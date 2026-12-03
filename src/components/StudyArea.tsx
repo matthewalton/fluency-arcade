@@ -1,18 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
-import { useLastMissed } from "@/lib/useLastMissed";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
-import {
-  loadWordbook,
-  type Wordbook,
-  type WordbookQuery,
-} from "@/server/wordbook";
+import type { StudyData } from "@/server/data/missed";
+import type { Wordbook } from "@/server/wordbook";
 
 import { AreaScreen } from "./AreaScreen";
 import { BookIcon } from "./BookIcon";
@@ -32,15 +27,12 @@ const s = strings.studyArea;
 /** Missed items the Wordbook panel lists on a desktop. */
 const MISSED_SHOWN = 3;
 
-/** The Wordbook panel's page: MISSED, newest miss first. */
-const FIRST_MISSED: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
-
-/** `/study`: the Study area. */
-export function StudyAreaScreen() {
+/** `/study`: the Study area. `study`: its panels' account data, read with the page. */
+export function StudyAreaScreen({ study }: { study: StudyData }) {
   return (
     <AreaScreen screen="study">
       {({ content, ...props }) =>
-        content && <StudyArea {...props} pack={content} />
+        content && <StudyArea {...props} pack={content} study={study} />
       }
     </AreaScreen>
   );
@@ -52,11 +44,15 @@ export function StudyAreaScreen() {
  * items and its counts, and PRACTISE MISSED for each way to practise. A
  * guest sees both dimmed under a SIGN IN banner.
  */
-function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
-  const userId = account.user?.id ?? null;
-  const guest = !account.pending && !userId;
-  const book = useWordbook(pack.meta.id, userId);
-  const ways = practiceWays(pack, useLastMissed(pack.meta.id, userId));
+function StudyArea({
+  pack,
+  account,
+  openSignIn,
+  study,
+}: ContentAreaProps & { study: StudyData }) {
+  const guest = !account.user;
+  const book = study?.book ?? null;
+  const ways = practiceWays(pack, study?.missed ?? null);
   const wordbookHref = useWordbookHref(pack.meta.id);
 
   return (
@@ -79,10 +75,7 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
         </Panel>
       )}
 
-      {/* Unseen until the session is known, so neither a guest's banner nor its absence moves them. */}
-      <div
-        className={`${ar.studyPanels} ${guest ? ar.locked : ""} ${account.pending ? ar.studyPending : ""}`}
-      >
+      <div className={`${ar.studyPanels} ${guest ? ar.locked : ""}`}>
         <section className={ar.dark} aria-labelledby="study-wordbook">
           <div className={ar.darkHead}>
             <BookIcon className={ar.darkIcon} />
@@ -102,7 +95,7 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
                 })}
               </span>
             )}
-            {userId ? (
+            {!guest ? (
               <Link href={wordbookHref} className={ar.openWordbook}>
                 {s.openWordbook}
               </Link>
@@ -164,45 +157,4 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
       })}
     </ul>
   );
-}
-
-/**
- * The first page of the account's MISSED tab, newest first, and the
- * Wordbook's counts, for the Wordbook panel. Null for a guest, while it
- * loads, and when it didn't load (the panel then shows no list or counts;
- * OPEN WORDBOOK still works).
- */
-function useWordbook(packId: string, userId: string | null): Wordbook | null {
-  const key = `${userId}\u0000${packId}`;
-  const [loaded, setLoaded] = useState<{
-    key: string;
-    book: Wordbook | null;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!userId) {
-      return;
-    }
-
-    let live = true;
-    const load = async () => {
-      try {
-        const book = await loadWordbook(packId, FIRST_MISSED);
-
-        if (live) {
-          setLoaded({ key, book });
-        }
-      } catch {
-        // Offline: the panel shows no list or counts, and the Wordbook page retries.
-      }
-    };
-
-    void load();
-
-    return () => {
-      live = false;
-    };
-  }, [packId, userId, key]);
-
-  return userId && loaded?.key === key ? loaded.book : null;
 }

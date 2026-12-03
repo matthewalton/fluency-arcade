@@ -21,15 +21,16 @@ import type { MenuProps } from "./MenuScreen";
 import { VersusCreatePanel } from "./VersusCreatePanel";
 import { VersusJoin } from "./VersusJoin";
 import { VersusRecordPanel } from "./VersusRecordPanel";
+import type { SlotRecord } from "./VersusRecordSlot";
 
 import ar from "./area.module.css";
 import g from "./versusPick.module.css";
 
-/** `/versus`: the Versus area. */
-export function VersusAreaScreen() {
+/** `/versus`: the Versus area. `record`: the account's versus record, read with the page. */
+export function VersusAreaScreen({ record }: { record: SlotRecord }) {
   return (
     <AreaScreen screen="versus">
-      {(props) => <VersusArea {...props} />}
+      {(props) => <VersusArea {...props} record={record} />}
     </AreaScreen>
   );
 }
@@ -43,7 +44,13 @@ export function VersusAreaScreen() {
  * a guest, a line and SIGN IN). A minigame with nothing to deal at that
  * difficulty is greyed.
  */
-function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
+function VersusArea({
+  pack,
+  content,
+  account,
+  openSignIn,
+  record,
+}: MenuProps & { record: SlotRecord }) {
   const settings = useSoloSettings();
   const { direction, difficulty } = settings;
   const { remembered, remember } = useRandomGames();
@@ -109,7 +116,11 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           </p>
         )}
 
-        <VersusRecordPanel account={account} openSignIn={openSignIn} />
+        <VersusRecordPanel
+          account={account}
+          openSignIn={openSignIn}
+          record={record}
+        />
       </div>
     </main>
   );

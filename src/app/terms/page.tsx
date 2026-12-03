@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
+import { InScreen } from "@/components/InScreen";
 import { LegalScreen } from "@/components/LegalScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { GAME_NAME } from "@/config/game";
@@ -22,7 +22,7 @@ export default function TermsPage() {
 
   return (
     <Suspense fallback={<AreaFallback screen="terms" />}>
-      <InChosenPack>
+      <InScreen>
         <LegalScreen screen="terms" updated="2 December 2026">
           <h2>Who runs {GAME_NAME}</h2>
           <p>
@@ -119,7 +119,7 @@ export default function TermsPage() {
           <h2>Contact</h2>
           <p>Questions about these terms: {mail}.</p>
         </LegalScreen>
-      </InChosenPack>
+      </InScreen>
     </Suspense>
   );
 }

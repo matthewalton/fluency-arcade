@@ -5,8 +5,8 @@ import type { DailyStatus } from "@/game/daily";
 import type { DuelState } from "@/game/duel";
 import type { MinigameId } from "@/game/minigames/ids";
 import type { Direction, PromptKind } from "@/game/types";
-import { loadDaily } from "@/server/daily";
-import { type DuelRecord, loadMissedLists, recordDuel } from "@/server/history";
+import { type DuelRecord, recordDuel } from "@/server/history";
+import { loadDaily, loadMissedLists } from "@/server/reads";
 
 import type { MissedLists } from "./missedLists";
 import { recordsDuel } from "./progress";
@@ -29,6 +29,11 @@ export function newDuelId(): string {
 /** Duels on their way to word history; the missed list waits for them. */
 const sending = new Set<Promise<void>>();
 
+/** Resolves once every duel still being sent is in word history. */
+export async function duelsSent(): Promise<void> {
+  await Promise.all(sending);
+}
+
 /**
  * The account's missed items for these prompt kinds, in one read (null for a
  * guest), once any duel still being sent is in, so a duel just left counts.
@@ -37,7 +42,7 @@ export async function loadMissed(
   packId: string,
   promptKinds: readonly PromptKind[],
 ): Promise<MissedLists | null> {
-  await Promise.all(sending);
+  await duelsSent();
 
   return loadMissedLists(packId, promptKinds);
 }
@@ -46,7 +51,7 @@ export async function loadMissed(
 export async function loadDailyStatus(
   packId: string,
 ): Promise<DailyStatus | null> {
-  await Promise.all(sending);
+  await duelsSent();
 
   return loadDaily(packId);
 }
