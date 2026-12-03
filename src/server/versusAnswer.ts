@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
 
 import type { OwnPairs, Seat } from "@/game/versus";
-import { judgePair, lockedKeys } from "@/game/versusPairs";
+import { boardAnswer, lockedKeys } from "@/game/versusPairs";
 import { isRightAnswer } from "@/game/versusRounds";
 import { loadPack } from "@/packs";
 
@@ -67,30 +67,29 @@ export async function answer(
     lte(versusRound.startsAt, now),
     gt(versusRound.deadline, now),
   );
-  const pairItem = round.board
-    ? judgePair(round, rankOf(room, n), given)
-    : null;
+  const onBoard = boardAnswer(round, rankOf(room, n), given);
   const update = db.update(versusRound);
 
-  if (round.board && pairItem) {
+  if (onBoard?.kind === "lock") {
+    const { itemId, clearAt } = onBoard;
     const pairs = p1 ? versusRound.p1Pairs : versusRound.p2Pairs;
     const locked = sql`coalesce(${pairs}, '{}'::text[])`;
     // Counted in the UPDATE, so two pairs sent at once can't both miss the clear.
-    const clears = sql`cardinality(${locked}) + 1 >= ${round.board.pairs.length}`;
+    const clears = sql`cardinality(${locked}) + 1 >= ${clearAt}`;
     const changed = await update
       .set({
-        [p1 ? "p1Pairs" : "p2Pairs"]: sql`array_append(${locked}, ${pairItem})`,
+        [p1 ? "p1Pairs" : "p2Pairs"]: sql`array_append(${locked}, ${itemId})`,
         outcome: sql`case when ${clears} then 'correct' end`,
         winner: sql`case when ${clears} then ${seat} end`,
         resolvedAt: sql`case when ${clears} then ${utc(now)} end`,
       })
-      .where(and(open, sql`not (${pairItem} = any(${locked}))`))
+      .where(and(open, sql`not (${itemId} = any(${locked}))`))
       .returning({ n: versusRound.n });
 
     return changed.length > 0;
   }
 
-  const right = !round.board && isRightAnswer(pack, round, given);
+  const right = !onBoard && isRightAnswer(pack, round, given);
   const givenKey = p1 ? "p1Given" : "p2Given";
   const changed = await update
     .set(
@@ -120,6 +119,11 @@ export async function answer(
  * dealt): for its browser only, never in the snapshot both get.
  */
 export async function ownPairsOf(room: Room, seat: Seat): Promise<OwnPairs[]> {
+  // Most rooms never deal a board. A room's game only changes at game over, when no board shows.
+  if (room.minigame !== "matching-pairs") {
+    return [];
+  }
+
   const rows = (await loadRounds(room.id)).slice(-2);
   const pack = await loadPack(room.packId);
 

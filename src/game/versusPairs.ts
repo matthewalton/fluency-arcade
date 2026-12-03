@@ -118,3 +118,25 @@ export const revealedPairs = (round: Round, rank: Rank): [string, string][] =>
     tileKey(rank, p.itemId, "word"),
     tileKey(rank, p.itemId, "meaning"),
   ]);
+
+/**
+ * What the server does with an answer on a board: a right pair is locked in
+ * for the seat, and the one that makes `clearAt` pairs clears the board and
+ * wins the round (counted in the same UPDATE, so it is decided once); any
+ * other pair puts the seat out of the round. Null for a round with no board.
+ */
+export function boardAnswer(
+  round: Round,
+  rank: Rank,
+  given: string,
+): { kind: "lock"; itemId: string; clearAt: number } | { kind: "out" } | null {
+  if (!round.board) {
+    return null;
+  }
+
+  const itemId = judgePair(round, rank, given);
+
+  return itemId
+    ? { kind: "lock", itemId, clearAt: round.board.pairs.length }
+    : { kind: "out" };
+}

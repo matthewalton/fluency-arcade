@@ -13,6 +13,7 @@ import { askableWords, loadPack } from "../packs/index.ts";
 import { sameAnswer } from "./minigames/sameAnswer.ts";
 import type { Round } from "./types.ts";
 import {
+  boardAnswer,
   judgePair,
   lockedKeys,
   pairGiven,
@@ -266,5 +267,46 @@ describe("roundFuseMs: a board's one fuse", () => {
 
   it("leaves the other games on the versus fuse", () => {
     assert.equal(roundFuseMs("word-strike", 1), versusFuse(1));
+  });
+});
+
+describe("boardAnswer: what the server does with an answer on a board", () => {
+  const round = boardRound(6);
+  const [first, second] = round.board?.pairs ?? [];
+
+  it("locks a right pair in, the board cleared once all its pairs are", () => {
+    const k = keysOf(round, 6, first.itemId);
+
+    assert.deepEqual(
+      boardAnswer(round, rankFor(6), pairGiven(k.word, k.meaning)),
+      {
+        kind: "lock",
+        itemId: first.itemId,
+        clearAt: MATCH.pairsPerBoard,
+      },
+    );
+  });
+
+  it("puts the seat out of the round for a wrong pair", () => {
+    const a = keysOf(round, 6, first.itemId);
+    const b = keysOf(round, 6, second.itemId);
+
+    assert.deepEqual(
+      boardAnswer(round, rankFor(6), pairGiven(a.word, b.meaning)),
+      {
+        kind: "out",
+      },
+    );
+  });
+
+  it("leaves a round with no board to the usual judging", () => {
+    const word = roomRound(
+      pack,
+      { ...pairsRoom, minigame: "word-strike" },
+      words[0].id,
+      rankFor(6),
+    );
+
+    assert.equal(boardAnswer(word, rankFor(6), "anything"), null);
   });
 });
