@@ -19,14 +19,12 @@ export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
 
 /**
  * The minigames whose duel asks every round the duel's one direction. Multiple
- * choice picks a direction per round instead, so its duel has none. Keep in
- * step with `usesDirection` on each minigame module (components stay out of
- * this file so the server can load it).
+ * choice picks a direction per round instead, so its duel has none, and
+ * Matching pairs shows both languages either way. Keep in step with
+ * `usesDirection` on each minigame module (components stay out of this file
+ * so the server can load it).
  */
-const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = [
-  "word-strike",
-  "matching-pairs",
-];
+const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = ["word-strike"];
 
 /** What a versus room can run, Word Strike first as its default. Matching pairs, Sentence building and Listening are solo only for now. */
 export const VERSUS_MINIGAME_IDS = [
@@ -54,8 +52,9 @@ export function promptKindFor(
     case "gap-guard":
     case "sentence-building":
       return "gap";
+    // One way only; older duels also have matchToBase rounds.
     case "matching-pairs":
-      return direction === "toTarget" ? "matchToTarget" : "matchToBase";
+      return "matchToTarget";
 
     default: {
       const unhandled: never = minigame;
@@ -68,7 +67,7 @@ export function promptKindFor(
 /**
  * Whether a duel's prompt kind is one this minigame asks with this duel
  * direction. A minigame with a fixed direction asks that one way; one without
- * (Gap Guard, Multiple choice, Sentence building, Listening) has no direction and may ask any of its kinds.
+ * (Gap Guard, Multiple choice, Matching pairs, Sentence building, Listening) has no direction and may ask any of its kinds.
  */
 export function isKindOf(
   minigame: MinigameId,
@@ -102,9 +101,8 @@ export function wayOf(kind: PromptKind): {
     case "gap":
       return { minigame: "gap-guard", direction: null };
     case "matchToTarget":
-      return { minigame: "matching-pairs", direction: "toTarget" };
     case "matchToBase":
-      return { minigame: "matching-pairs", direction: "toBase" };
+      return { minigame: "matching-pairs", direction: null };
 
     default: {
       const unhandled: never = kind;

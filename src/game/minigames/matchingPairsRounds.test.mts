@@ -36,10 +36,11 @@ const optsOf = (
 
 describe("a Matching pairs board", () => {
   for (const pack of packs) {
+    // Matching pairs has no direction: a direction left over from Word Strike changes nothing.
     for (const direction of ["toTarget", "toBase"] as const) {
-      it(`${pack.meta.id} ${direction}: 6 distinct pairs, 12 tiles, words and meanings in the right languages`, () => {
+      it(`${pack.meta.id} ${direction}: 6 distinct pairs, 12 tiles, base words on the word tiles and target meanings`, () => {
         const opts = optsOf(direction);
-        const round = startMatchDraw(pack, opts, matchPool(pack, opts)).next();
+        const round = startMatchDraw(pack, matchPool(pack, opts)).next();
         const board = round.board;
 
         assert.ok(board);
@@ -53,28 +54,21 @@ describe("a Matching pairs board", () => {
           new Set(board.pairs.map((p) => p.meaning.text)).size,
           MATCH.pairsPerBoard,
         );
-        const [word, meaning] =
-          direction === "toBase"
-            ? [pack.meta.target, pack.meta.base]
-            : [pack.meta.base, pack.meta.target];
 
         for (const pair of board.pairs) {
-          assert.equal(pair.word.lang, word.code);
-          assert.equal(pair.meaning.lang, meaning.code);
+          assert.equal(pair.word.lang, pack.meta.base.code);
+          assert.equal(pair.meaning.lang, pack.meta.target.code);
         }
 
-        assert.equal(round.answerLang.code, meaning.code);
-        assert.equal(
-          round.promptKind,
-          promptKindFor("matching-pairs", direction),
-        );
+        assert.equal(round.answerLang.code, pack.meta.target.code);
+        assert.equal(round.promptKind, "matchToTarget");
       });
     }
 
     it(`${pack.meta.id}: only words within the difficulty's tiers`, () => {
       for (const difficulty of ["easy", "normal", "hard"] as const) {
         const opts = optsOf("toBase", difficulty);
-        const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
+        const draw = startMatchDraw(pack, matchPool(pack, opts));
 
         for (let i = 0; i < 12; i++) {
           const round = draw.next();
@@ -119,7 +113,7 @@ describe("words that are the same answer", () => {
       for (const direction of ["toTarget", "toBase"] as const) {
         const opts = optsOf(direction, "hard");
         const pool = matchPool(pack, opts);
-        const draw = startMatchDraw(pack, opts, pool);
+        const draw = startMatchDraw(pack, pool);
 
         draw.workIn(pool.filter((_, i) => i % 4 === 0).map((w) => w.id));
 
@@ -131,7 +125,7 @@ describe("words that are the same answer", () => {
           assertNoClash(pack, board);
         }
 
-        const sample = sampleBoard(pack, opts, pool);
+        const sample = sampleBoard(pack, pool);
 
         assert.equal(sample.pairs.length, MATCH.pairsPerBoard);
         assertNoClash(pack, sample);
@@ -154,13 +148,12 @@ describe("words that are the same answer", () => {
           : picked,
       [],
     );
-  const opts = optsOf("toBase", "hard");
   const has = (board: MatchBoard, w: WordItem) =>
     board.pairs.some((p) => p.itemId === w.id);
 
   it("el camino also means way, so the ready-screen board never holds it with la forma", () => {
     assert.ok(sameAnswer(es, camino, forma));
-    const sample = sampleBoard(es, opts, [camino, forma, ...others(6)]);
+    const sample = sampleBoard(es, [camino, forma, ...others(6)]);
 
     assert.ok(has(sample, camino) && !has(sample, forma));
     assert.equal(sample.pairs.length, MATCH.pairsPerBoard);
@@ -168,7 +161,7 @@ describe("words that are the same answer", () => {
 
   it("a missed word skipped for a clash comes up on the next board", () => {
     for (let run = 0; run < 50; run++) {
-      const draw = startMatchDraw(es, opts, [camino, forma, ...others(22)]);
+      const draw = startMatchDraw(es, [camino, forma, ...others(22)]);
 
       // Both missed: the first two blocks of the draw each deal one of them.
       draw.workIn([camino.id, forma.id]);
@@ -181,7 +174,7 @@ describe("words that are the same answer", () => {
   });
 
   it("a small pool with a clash deals a smaller board, and the word left off leads the next", () => {
-    const draw = startMatchDraw(es, opts, [camino, forma, ...others(3)]);
+    const draw = startMatchDraw(es, [camino, forma, ...others(3)]);
     const a = clearBoard(draw);
     const b = draw.next().board as MatchBoard;
 
@@ -193,7 +186,7 @@ describe("words that are the same answer", () => {
 describe("judging a pairing", () => {
   const pack = packs[0];
   const opts = optsOf("toBase");
-  const round = startMatchDraw(pack, opts, matchPool(pack, opts)).next();
+  const round = startMatchDraw(pack, matchPool(pack, opts)).next();
   const [a, b] = round.board?.pairs ?? [];
   const judge = (wordItem: string, answer: string) => {
     const asked = pickRound(round, wordItem);
@@ -225,7 +218,7 @@ describe("the draw", () => {
   const opts = optsOf("toBase");
 
   it("leads with the first pair not locked in, and a right pair leaves the board", () => {
-    const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
+    const draw = startMatchDraw(pack, matchPool(pack, opts));
     const first = draw.next();
 
     assert.ok(first.board, "the round has a board");
@@ -240,7 +233,7 @@ describe("the draw", () => {
   });
 
   it("a wrong pair leaves the board as it was", () => {
-    const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
+    const draw = startMatchDraw(pack, matchPool(pack, opts));
     const first = draw.next();
 
     draw.settle?.(first, "wrong");
@@ -252,7 +245,7 @@ describe("the draw", () => {
   });
 
   it("a board whose fuse ran out is replaced, and each board has its own id", () => {
-    const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
+    const draw = startMatchDraw(pack, matchPool(pack, opts));
     const first = draw.next();
 
     draw.settle?.(first, "correct");
@@ -267,7 +260,7 @@ describe("the draw", () => {
   });
 
   it("a cleared board deals a new one", () => {
-    const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
+    const draw = startMatchDraw(pack, matchPool(pack, opts));
     const first = draw.next();
     let round = first;
 
@@ -285,7 +278,7 @@ describe("the draw", () => {
 
   it("a practice pool smaller than a board deals a smaller board", () => {
     const words = matchPool(pack, opts).slice(0, 3);
-    const board = startMatchDraw(pack, opts, words).next().board;
+    const board = startMatchDraw(pack, words).next().board;
 
     assert.equal(board?.pairs.length, 3);
   });
@@ -303,24 +296,39 @@ describe("prompt kinds", () => {
 
         assert.equal(way.minigame, minigame);
 
-        if (minigame !== "gap-guard") {
+        if (minigame === "word-strike") {
           assert.equal(way.direction, direction);
         }
       }
     }
+  });
+
+  it("Matching pairs' kinds, older duels' matchToBase too, lead back to it with no direction", () => {
+    assert.deepEqual(wayOf("matchToTarget"), {
+      minigame: "matching-pairs",
+      direction: null,
+    });
+    assert.deepEqual(wayOf("matchToBase"), {
+      minigame: "matching-pairs",
+      direction: null,
+    });
   });
 });
 
 describe("isKindOf (the server's check of a duel's rounds)", () => {
   it("accepts a kind the minigame asks in the duel's direction", () => {
     assert.ok(isKindOf("word-strike", "toBase", "toBase"));
-    assert.ok(isKindOf("matching-pairs", "toTarget", "matchToTarget"));
     assert.ok(isKindOf("gap-guard", null, "gap"));
+  });
+
+  it("accepts either Matching pairs kind in a duel with no direction", () => {
+    assert.ok(isKindOf("matching-pairs", null, "matchToTarget"));
+    assert.ok(isKindOf("matching-pairs", null, "matchToBase"));
   });
 
   it("rejects a missing direction for a minigame that has one, and a direction for one that has none", () => {
     assert.ok(!isKindOf("word-strike", null, "toTarget"));
-    assert.ok(!isKindOf("matching-pairs", null, "matchToTarget"));
+    assert.ok(!isKindOf("matching-pairs", "toTarget", "matchToTarget"));
     assert.ok(!isKindOf("gap-guard", "toTarget", "gap"));
   });
 
