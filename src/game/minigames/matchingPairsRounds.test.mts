@@ -17,7 +17,7 @@ import { listPacks, loadPack } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import { pickRound } from "../matchBoard.ts";
 import type { MatchBoard, MinigameOptions, RoundDraw } from "../types.ts";
-import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
+import { isKindOf, promptKindFor, recordedDirection, wayOf } from "./ids.ts";
 import {
   matchPool,
   sampleBoard,
@@ -335,6 +335,19 @@ describe("isKindOf (the server's check of a duel's rounds)", () => {
   it("rejects another minigame's kind or direction", () => {
     assert.ok(!isKindOf("matching-pairs", "toBase", "toBase"));
     assert.ok(!isKindOf("word-strike", "toBase", "toTarget"));
+  });
+});
+
+describe("recordedDirection (a duel's direction as the server keeps it)", () => {
+  it("drops the direction a tab on an older bundle still sends with Matching pairs", () => {
+    assert.equal(recordedDirection("matching-pairs", "toTarget"), null);
+    assert.equal(recordedDirection("matching-pairs", "toBase"), null);
+  });
+
+  it("keeps every other minigame's direction as sent, for isKindOf to check", () => {
+    assert.equal(recordedDirection("word-strike", "toBase"), "toBase");
+    assert.equal(recordedDirection("word-strike", null), null);
+    assert.equal(recordedDirection("gap-guard", "toTarget"), "toTarget");
   });
 });
 

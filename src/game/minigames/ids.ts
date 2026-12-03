@@ -89,6 +89,18 @@ export function isKindOf(
   );
 }
 
+/**
+ * A duel's direction as the server keeps it. Matching pairs had a direction
+ * until #323, and a tab still on an older bundle sends one: its rounds are
+ * either match kind, so the duel is kept with no direction, like a new one.
+ */
+export function recordedDirection(
+  minigame: MinigameId,
+  direction: Direction | null,
+): Direction | null {
+  return minigame === "matching-pairs" ? null : direction;
+}
+
 /** The minigame and direction a prompt kind belongs to; the way back from `promptKindFor` (Multiple choice's rounds count under Word Strike's kinds). */
 export function wayOf(kind: PromptKind): {
   minigame: MinigameId;
