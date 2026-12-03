@@ -35,6 +35,24 @@ export function isWordStats(v: unknown): v is WordbookDetail {
   );
 }
 
+/** A word stats answer other than 200, or stats that don't read. */
+export class WordStatsError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`Word stats answered ${String(status)}`);
+    this.status = status;
+  }
+}
+
+/** One retry for a dropped connection or a server error; a guest (401) or unknown item (404) won't change. */
+export const retryWordStats = (failures: number, error: Error) =>
+  failures < 1 &&
+  !(
+    error instanceof WordStatsError &&
+    (error.status === 401 || error.status === 404)
+  );
+
 async function fetchWordStats(
   packId: string,
   itemId: string,
@@ -44,7 +62,7 @@ async function fetchWordStats(
   const body: unknown = res.ok ? await res.json() : null;
 
   if (!isWordStats(body)) {
-    throw new Error(`Word stats ${String(res.status)} for ${itemId}`);
+    throw new WordStatsError(res.status);
   }
 
   return body;
@@ -60,6 +78,5 @@ export const wordStatsQuery = (packId: string, itemId: string) =>
     queryKey: [WORD_STATS_KEY, packId, itemId],
     queryFn: ({ signal }) => fetchWordStats(packId, itemId, signal),
     staleTime: WORDBOOK.statsFreshMs,
-    // One retry for a dropped connection; a guest or unknown item won't change.
-    retry: 1,
+    retry: retryWordStats,
   });
