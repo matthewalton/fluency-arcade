@@ -9,7 +9,7 @@ import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
-import type { PlayAreaProps, Round } from "../types";
+import type { LangText, PlayAreaProps, Round } from "../types";
 import { choiceMark, useChoiceKeys } from "./ChoiceControls";
 import { ListenIcon } from "./ListenIcon";
 import { ListeningFeedback, VERSUS_TONES } from "./ListeningFeedback";
@@ -54,26 +54,7 @@ function ListeningRound({
 
   useChoiceKeys(meaningsRef, live, options, onSubmit);
 
-  // Space says the word again; it never presses the focused meaning.
-  useEffect(() => {
-    if (!live) {
-      return;
-    }
-
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === " ") {
-        e.preventDefault();
-
-        if (!e.repeat) {
-          say();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [live, say]);
+  useSpaceReplay(live, say);
 
   return (
     <div className={styles.play}>
@@ -90,30 +71,13 @@ function ListeningRound({
                 <span className={styles.feedbackLabel}>{band.label}</span>
               </div>
             ) : (
-              <Button
-                silent
-                className={`${styles.replay} ${speaking ? styles.saying : ""}`}
-                aria-label={
-                  voiceless ? undefined : strings.listening.replayAria
-                }
-                aria-disabled={!live}
-                onClick={live ? say : undefined}
-              >
-                {/* With no voice for the language, the word is written where the speaker was, so the round can still be played. */}
-                {voiceless ? (
-                  <span
-                    className={styles.writtenPrompt}
-                    lang={round.prompt.lang}
-                    dir={round.prompt.dir}
-                    style={wordBreakStyle(round.prompt)}
-                  >
-                    {round.prompt.text}
-                  </span>
-                ) : (
-                  <ListenIcon saying={speaking} className={styles.speaker} />
-                )}
-                <span>{strings.listening.replay}</span>
-              </Button>
+              <ReplayButton
+                word={round.prompt}
+                speaking={speaking}
+                voiceless={voiceless}
+                live={live}
+                say={say}
+              />
             )}
             <FuseBar
               lit={fuseLit}
@@ -143,6 +107,68 @@ function ListeningRound({
         ))}
       </div>
     </div>
+  );
+}
+
+/** Space says the word again; it never presses the focused meaning. */
+function useSpaceReplay(live: boolean, say: () => void) {
+  useEffect(() => {
+    if (!live) {
+      return;
+    }
+
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === " ") {
+        e.preventDefault();
+
+        if (!e.repeat) {
+          say();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, [live, say]);
+}
+
+/** REPLAY: says the word again. With no voice for the language, the word is written where the speaker was, so the round can still be played. */
+function ReplayButton({
+  word,
+  speaking,
+  voiceless,
+  live,
+  say,
+}: {
+  word: LangText;
+  speaking: boolean;
+  voiceless: boolean;
+  live: boolean;
+  say: () => void;
+}) {
+  return (
+    <Button
+      silent
+      className={`${styles.replay} ${speaking ? styles.saying : ""}`}
+      aria-label={voiceless ? undefined : strings.listening.replayAria}
+      aria-disabled={!live}
+      onClick={live ? say : undefined}
+    >
+      {voiceless ? (
+        <span
+          className={styles.writtenPrompt}
+          lang={word.lang}
+          dir={word.dir}
+          style={wordBreakStyle(word)}
+        >
+          {word.text}
+        </span>
+      ) : (
+        <ListenIcon saying={speaking} className={styles.speaker} />
+      )}
+      <span>{strings.listening.replay}</span>
+    </Button>
   );
 }
 
