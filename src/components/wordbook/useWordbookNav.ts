@@ -39,7 +39,7 @@ function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
 
 /**
  * The Wordbook's URL (`wordbookHref`): the tab, ORDER, page, search and
- * filters. Tabs, pages, rows and CLEAR FILTERS are links to their URL,
+ * filters. Tabs, pages and CLEAR FILTERS are links to their URL,
  * which the router prefetches and caches like any link. The ORDER select and
  * the search box can't be links, so they navigate from here: what they ask
  * for shows at once (`asked`) while `book`, what the server sent for
