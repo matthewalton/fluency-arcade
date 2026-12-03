@@ -3,7 +3,8 @@
  * (a legacy schema-11 Anki collection in SQLite, which every Anki client
  * imports) and an empty `media` list. The collection's fixed parts, ported
  * from genanki, are in `ankiCollection.ts`; field text is in `ankiFields.ts`.
- */ import JSZip from "jszip";
+ */
+import JSZip from "jszip";
 import type { SqlJsStatic } from "sql.js";
 
 import { GAME_NAME } from "../config/game.ts";
