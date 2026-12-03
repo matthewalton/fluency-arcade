@@ -1,5 +1,5 @@
 /**
- * Spanish and French adjectives accept their feminine singular form as a
+ * Spanish, French and Polish adjectives accept their feminine singular form as a
  * right answer (#77). The prompt and the reveal keep the masculine
  * dictionary form, so the feminine is only ever an alternative.
  *
@@ -13,6 +13,8 @@ import esMatching from "./es-en/matching.json" with { type: "json" };
 import esWords from "./es-en/words.json" with { type: "json" };
 import frMatching from "./fr-en/matching.json" with { type: "json" };
 import frWords from "./fr-en/words.json" with { type: "json" };
+import plMatching from "./pl-en/matching.json" with { type: "json" };
+import plWords from "./pl-en/words.json" with { type: "json" };
 import { matchingSettingsSchema, wordItemSchema } from "./schema.ts";
 
 /** Every adjective in the pack whose feminine singular is spelt differently, masculine → feminine. */
@@ -111,6 +113,21 @@ const FR: Record<string, string> = {
   mortel: "mortelle",
 };
 
+/** Polish feminines end in -a: -y and -ki/-gi drop their last letter for it, any other -i adds it. */
+const PL: Record<string, string> = Object.fromEntries(
+  `który prosty dobry taki jasny cały każdy stary pierwszy inny nowy mały ważny dziwny gotowy zły wielki
+  niemożliwy drugi piękny głupi ostatni prawdziwy zabawny pewny jaki następny kolejny fajny trudny świetny
+  wolny młody szczęśliwy lepszy duży ciekawy własny wysoki martwy ładny zajęty straszny chory różny dumny
+  niebezpieczny zimny długi szalony głodny lewy okropny pełny czarny biały łatwy bezpieczny silny zmęczony
+  zadowolony ciężki słodki gorący trzeci czysty pijany czerwony biedny cudowny przystojny niewinny starszy
+  prawy złoty wdzięczny mądry święty ludzki zainteresowany ostrożny idealny poważny słaby smutny samotny znany
+  ciemny specjalny szybki zaskoczony ulubiony zazdrosny główny zamknięty bogaty żywy krótki niebieski uroczy
+  pusty twardy ogromny zakochany dzisiejszy podobny otwarty zdrowy świeży spokojny zielony fałszywy wygodny
+  młodszy nudny gruby ostry głęboki angielski`
+    .split(/\s+/)
+    .map((m) => [m, m.replace(/(y|(?<=[kg])i)$/, "a").replace(/i$/, "ia")]),
+);
+
 /**
  * Packs have no word class, so the lists above are kept by hand. To catch an
  * adjective added later without its feminine, a bare word (no article, not a
@@ -137,6 +154,20 @@ const packs = [
     feminine: FR,
     masculineEnding: /(eux|if|el|er|et|é|al|on)$/,
     notAdjectives: ["hier", "environ"],
+  },
+  {
+    name: "pl-en",
+    lang: "pl",
+    words: plWords,
+    matching: plMatching,
+    feminine: PL,
+    masculineEnding: /[yi]$/,
+    // Pronouns, conjunctions, numbers, adverbs and plural-only nouns; żonaty's feminine is another word.
+    notAdjectives:
+      `i ty my wy oni czy jeśli pani kiedy żeby nigdy dzięki przy wtedy trzy ani drzwi między dopóki
+      czyli cztery niestety wszyscy jakby włosy powoli urodziny śmieci plecy zakupy żonaty lody okulary schody`.split(
+        /\s+/,
+      ),
   },
 ];
 

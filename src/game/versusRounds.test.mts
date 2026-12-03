@@ -40,6 +40,8 @@ const getPack = (id: string): LanguagePack => {
 
   return pack;
 };
+/** Packs with gap sentences: Gap Guard isn't offered for one without (`Minigame.hasContent`). */
+const gapPacks = listPacks().filter((m) => getPack(m.id).gaps.length > 0);
 
 const gapRoom: RoomSettings = {
   minigame: "gap-guard",
@@ -61,7 +63,7 @@ const withoutGaps = (pack: LanguagePack): LanguagePack => ({
 });
 
 describe("dealDraw for a Gap Guard room", () => {
-  for (const meta of listPacks()) {
+  for (const meta of gapPacks) {
     const pack = getPack(meta.id);
 
     it(`${meta.id}: deals askable gap sentences within the difficulty, one per round`, () => {
@@ -171,7 +173,7 @@ describe("roomRound for a Gap Guard room", () => {
 });
 
 describe("isRightAnswer on a Gap Guard pick", () => {
-  for (const meta of listPacks()) {
+  for (const meta of gapPacks) {
     const pack = getPack(meta.id);
 
     it(`${meta.id}: only the gap's answer is right`, () => {
