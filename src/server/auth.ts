@@ -1,9 +1,8 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { customSession } from "better-auth/plugins";
 import { headers } from "next/headers";
 
-import { linkedProviders, type ProviderId, PROVIDERS } from "@/lib/providers";
+import { type ProviderId, PROVIDERS } from "@/lib/providers";
 
 import { getDb } from "./db";
 import * as schema from "./schema";
@@ -66,34 +65,10 @@ function create() {
         beforeDelete: (user) => clearSeatNames(user.id),
       },
     },
-    // The browser's session carries the account's linked sign-in methods, so
-    // the account menu opens fully drawn. That read looks them up on every
-    // call, cached or not, so the list is fresh straight after linking a
-    // provider. Server actions read the session through `auth.api` with no
-    // request and need only the user, so they skip the lookup and the cookie
-    // cache spares them the database (#238).
-    plugins: [
-      customSession(async ({ user, session }, ctx) => {
-        if (!ctx.request) {
-          return { user, session, providers: undefined };
-        }
-
-        const accounts = await ctx.context.internalAdapter.findAccounts(
-          user.id,
-        );
-
-        return {
-          user,
-          session,
-          providers: linkedProviders(accounts.map((acc) => acc.providerId)),
-        };
-      }),
-    ],
   });
 }
 
-/** The server's Better Auth, as the browser client infers its session type from it. */
-export type Auth = ReturnType<typeof create>;
+type Auth = ReturnType<typeof create>;
 
 let instance: Auth | undefined;
 
