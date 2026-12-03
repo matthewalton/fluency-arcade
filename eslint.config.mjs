@@ -54,7 +54,7 @@ const noClientDirective = {
           context.report({
             node,
             message:
-              'No "use client" in hooks, stores or helpers (docs/standards.md section 10): only the component that starts the client subtree is marked. A browser-only module imports "client-only".',
+              'No "use client" in hooks, stores or helpers (docs/standards.md section 10): only the component that starts the client subtree is marked.',
           });
         }
       }
