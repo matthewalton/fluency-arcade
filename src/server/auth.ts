@@ -1,8 +1,9 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { customSession } from "better-auth/plugins";
 import { headers } from "next/headers";
 
-import { type ProviderId, PROVIDERS } from "@/lib/providers";
+import { linkedProviders, type ProviderId, PROVIDERS } from "@/lib/providers";
 
 import { getDb } from "./db";
 import * as schema from "./schema";
@@ -38,6 +39,10 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     socialProviders: socialProviders(),
+    // Session reads trust a signed copy of the session in a cookie for up to
+    // 5 minutes instead of asking the database each time, so a revoked
+    // session can last that long on a device (#238).
+    session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
     // Signing in with a second provider that has the same verified email
     // joins the existing account instead of making a new one. A signed-in
     // player can also link a provider with a different email from the account
@@ -61,10 +66,29 @@ function create() {
         beforeDelete: (user) => clearSeatNames(user.id),
       },
     },
+    // The session carries the account's linked sign-in methods, so the
+    // account menu opens fully drawn. This runs on every session read, cached
+    // or not, so the list is fresh straight after linking a provider.
+    plugins: [
+      customSession(async ({ user, session }, ctx) => {
+        const accounts = await ctx.context.internalAdapter.findAccounts(
+          user.id,
+        );
+
+        return {
+          user,
+          session,
+          providers: linkedProviders(accounts.map((acc) => acc.providerId)),
+        };
+      }),
+    ],
   });
 }
 
-let instance: ReturnType<typeof create> | undefined;
+/** The server's Better Auth, as the browser client infers its session type from it. */
+export type Auth = ReturnType<typeof create>;
+
+let instance: Auth | undefined;
 
 /** Better Auth, created on first use so builds don't need the database. */
 export function getAuth() {
