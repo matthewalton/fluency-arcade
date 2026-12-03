@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAX_TIER, RULES, VERSUS } from "../config/game.ts";
+import { LISTENING, MAX_TIER, RULES, VERSUS } from "../config/game.ts";
 import { normalizeAnswer } from "../lib/matching.ts";
 import {
   askableGaps,
@@ -17,6 +17,7 @@ import {
   loadPack,
 } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
+import type { VersusMinigameId } from "./minigames/ids.ts";
 import { sameAnswer } from "./minigames/sameAnswer.ts";
 import {
   canDeal,
@@ -28,6 +29,7 @@ import {
   isSameChoice,
   roomRound,
   type RoomSettings,
+  roundDeadline,
   settingsChange,
   settleChoice,
   shownTicks,
@@ -62,6 +64,11 @@ const wordRoom: RoomSettings = {
 };
 const choiceRoom: RoomSettings = {
   minigame: "multiple-choice",
+  direction: "toTarget",
+  difficulty: "easy",
+};
+const listeningRoom: RoomSettings = {
+  minigame: "listening",
   direction: "toTarget",
   difficulty: "easy",
 };
@@ -408,6 +415,128 @@ describe("a Multiple choice room", () => {
   });
 });
 
+describe("a Listening room", () => {
+  const pack = getPack("ko-en");
+  const words = askableWords(pack);
+  /** A rank per round, as the server makes one from the room id, match and round. */
+  const rankFor =
+    (round: number) =>
+    (key: string): string =>
+      `${String(round)}:${key}`;
+
+  it("can deal with enough words for four meanings, and not with fewer", () => {
+    const keep = new Set(
+      words.slice(0, RULES.choiceOptions - 1).map((w) => w.id),
+    );
+    const few = {
+      ...pack,
+      words: pack.words.map((w) =>
+        keep.has(w.id) ? w : { ...w, retired: true },
+      ),
+    };
+
+    assert.equal(canDeal(pack, listeningRoom), true);
+    assert.equal(canDeal(few, listeningRoom), false);
+  });
+
+  it("deals askable words within the difficulty, one per round", () => {
+    const askable = new Map(words.map((w) => [w.id, w]));
+
+    for (const difficulty of ["easy", "normal", "hard"] as const) {
+      const draw = dealDraw(pack, { ...listeningRoom, difficulty });
+
+      assert.equal(draw.length, VERSUS.maxRounds);
+
+      for (const id of draw) {
+        const dealt = askable.get(id);
+
+        assert.ok(dealt, `${id} is an askable word`);
+        assert.ok(dealt.tier <= MAX_TIER[difficulty], `${id} in ${difficulty}`);
+      }
+    }
+  });
+
+  it("says the target word and asks its meaning from four options, one right", () => {
+    for (const [n, w] of words.slice(0, 40).entries()) {
+      const round = roomRound(pack, listeningRoom, w.id, rankFor(n));
+      const options = round.options ?? [];
+
+      assert.equal(round.spoken, true);
+      assert.equal(round.promptKind, "toBase");
+      assert.equal(round.prompt.text, w.target);
+      assert.equal(options.length, RULES.choiceOptions);
+      assert.deepEqual(
+        options.filter((o) => isRightAnswer(pack, round, o)),
+        [w.base[0]],
+      );
+    }
+  });
+
+  it("gives both players the same options in the same order for the same room, match and round", () => {
+    const word = words[0];
+
+    for (let n = 0; n < 20; n++) {
+      assert.deepEqual(
+        roomRound(pack, listeningRoom, word.id, rankFor(n)),
+        roomRound(pack, listeningRoom, word.id, rankFor(n)),
+      );
+    }
+  });
+
+  it("orders the options differently across rounds", () => {
+    const rounds = Array.from({ length: 40 }, (_, n) =>
+      roomRound(pack, listeningRoom, words[0].id, rankFor(n)),
+    );
+
+    assert.ok(
+      new Set(rounds.map((r) => r.options?.indexOf(r.reveal.text))).size > 1,
+      "the right option moves",
+    );
+  });
+
+  it("ignores the room's stored direction", () => {
+    assert.deepEqual(
+      roomRound(
+        pack,
+        { ...listeningRoom, direction: "toBase" },
+        words[0].id,
+        rankFor(1),
+      ),
+      roomRound(pack, listeningRoom, words[0].id, rankFor(1)),
+    );
+  });
+
+  it("judges a wrong meaning wrong", () => {
+    const round = roomRound(pack, listeningRoom, words[0].id, rankFor(1));
+    const wrong = (round.options ?? []).filter((o) => o !== round.reveal.text);
+
+    assert.equal(wrong.length, RULES.choiceOptions - 1);
+
+    for (const o of wrong) {
+      assert.equal(isRightAnswer(pack, round, o), false);
+    }
+  });
+});
+
+describe("roundDeadline: when a round's fuse runs out", () => {
+  it("runs the fuse from the prompt's start", () => {
+    for (const minigame of [
+      "word-strike",
+      "gap-guard",
+      "multiple-choice",
+    ] as const) {
+      assert.equal(roundDeadline(minigame, 10_000, 8_000), 18_000);
+    }
+  });
+
+  it("gives a Listening round the first saying's lead before its fuse runs", () => {
+    assert.equal(
+      roundDeadline("listening", 10_000, 8_000),
+      10_000 + LISTENING.firstSayingMaxMs + 8_000,
+    );
+  });
+});
+
 describe("drawGame: a RANDOM room's game for the next match", () => {
   const pack = getPack("ko-en");
   const room = { direction: "toTarget", difficulty: "easy" } as const;
@@ -580,31 +709,42 @@ describe("settleChoice: the room a maker's choice makes", () => {
 describe("shownTicks: the game cards a RANDOM picker shows ticked", () => {
   const pack = getPack("ko-en");
   const room = { direction: "toTarget", difficulty: "easy" } as const;
-  const all = ["word-strike", "gap-guard", "multiple-choice"] as const;
+  const all = [
+    "word-strike",
+    "gap-guard",
+    "multiple-choice",
+    "listening",
+  ] as const;
+  const dealableIn = (p: LanguagePack) => (minigame: VersusMinigameId) =>
+    canDeal(p, { ...room, minigame });
 
   it("shows the remembered ticks", () => {
-    assert.deepEqual(shownTicks(pack, room, ["word-strike", "gap-guard"]), [
-      "word-strike",
-      "gap-guard",
-    ]);
+    assert.deepEqual(
+      shownTicks(dealableIn(pack), ["word-strike", "gap-guard"]),
+      ["word-strike", "gap-guard"],
+    );
   });
 
   it("unticks a game with nothing to deal", () => {
-    assert.deepEqual(shownTicks(withoutGaps(pack), room, all), [
+    assert.deepEqual(shownTicks(dealableIn(withoutGaps(pack)), all), [
       "word-strike",
       "multiple-choice",
+      "listening",
     ]);
+  });
+
+  it("unticks a game this browser can't play: Listening with no voice", () => {
+    assert.deepEqual(
+      shownTicks((m) => m !== "listening" && dealableIn(pack)(m), all),
+      ["word-strike", "gap-guard", "multiple-choice"],
+    );
   });
 
   it("ticks every dealable game when fewer than two remembered ones can deal", () => {
     assert.deepEqual(
-      shownTicks(withoutGaps(pack), room, ["word-strike", "gap-guard"]),
-      ["word-strike", "multiple-choice"],
+      shownTicks(dealableIn(withoutGaps(pack)), ["word-strike", "gap-guard"]),
+      ["word-strike", "multiple-choice", "listening"],
     );
-  });
-
-  it("ticks every dealable game while the pack hasn't loaded", () => {
-    assert.deepEqual(shownTicks(null, room, ["gap-guard"]), all);
   });
 });
 

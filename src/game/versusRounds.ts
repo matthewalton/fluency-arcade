@@ -3,7 +3,7 @@
  * functions over the pack, shared by the server referee, the Versus area and
  * the tests. Relative imports keep it loadable by `node --test`.
  */
-import { MAX_TIER, VERSUS } from "../config/game.ts";
+import { LISTENING, MAX_TIER, VERSUS } from "../config/game.ts";
 import { isAcceptedAnswer } from "../lib/matching.ts";
 import { drawOrder } from "../lib/random.ts";
 import { wordsUpToTier } from "../packs/index.ts";
@@ -11,6 +11,7 @@ import type { LanguagePack } from "../packs/types.ts";
 import { HAS_CONTENT } from "./minigames/content.ts";
 import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
 import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "./minigames/ids.ts";
+import { seededListeningRound } from "./minigames/listeningRounds.ts";
 import { seededChoiceRound } from "./minigames/multipleChoiceRounds.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
@@ -30,8 +31,9 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
     case "gap-guard":
       return gapPool(pack, settings.difficulty).length > 0;
     case "multiple-choice":
+    case "listening":
       return (
-        HAS_CONTENT["multiple-choice"](pack) &&
+        HAS_CONTENT[settings.minigame](pack) &&
         choicePool(pack, settings).length > 0
       );
 
@@ -91,20 +93,17 @@ export function drawGame(
 /**
  * The game cards a RANDOM picker shows ticked, in the game grid's order: the
  * remembered ticks that can deal, or every dealable game when fewer than two
- * of those can. Until the pack's content loads (`pack` null), every game is
- * taken to be dealable.
+ * of those can. `dealable` is the picker's: until the pack's content loads,
+ * every game it shows is taken to be dealable.
  */
 export function shownTicks(
-  pack: LanguagePack | null,
-  settings: DrawSettings,
+  dealable: (minigame: VersusMinigameId) => boolean,
   remembered: readonly VersusMinigameId[],
 ): VersusMinigameId[] {
-  const dealable = pack
-    ? dealableGames(pack, settings, VERSUS_MINIGAME_IDS)
-    : [...VERSUS_MINIGAME_IDS];
-  const ticked = dealable.filter((m) => remembered.includes(m));
+  const games = VERSUS_MINIGAME_IDS.filter(dealable);
+  const ticked = games.filter((m) => remembered.includes(m));
 
-  return ticked.length >= 2 ? ticked : dealable;
+  return ticked.length >= 2 ? ticked : games;
 }
 
 /** What the room maker picks: the settings, and RANDOM's ticked games (null or absent for one fixed game). */
@@ -172,7 +171,7 @@ export function settleChoice(
   return minigame && { ...settings, minigame, randomGames: [...random] };
 }
 
-/** Multiple choice's words within the room's difficulty, as solo draws them. */
+/** Multiple choice's and Listening's words within the room's difficulty, as solo draws them. */
 const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
   wordsUpToTier(pack, MAX_TIER[settings.difficulty]);
 
@@ -180,7 +179,7 @@ const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
  * The prompt ids a match deals, in order: the minigame's shuffled draw within
  * the difficulty, as solo deals it. Word Strike deals one word of each prompt
  * card (its prompt is the word itself); Gap Guard deals gap sentences;
- * Multiple choice deals words.
+ * Multiple choice and Listening deal words.
  */
 export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
   const deal = (next: () => string) =>
@@ -203,7 +202,9 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
       return deal(() => draw.next().id);
     }
 
-    case "multiple-choice": {
+    case "multiple-choice":
+
+    case "listening": {
       const draw = drawOrder(choicePool(pack, settings));
 
       return deal(() => draw.next().id);
@@ -260,8 +261,9 @@ export const dealtSettings = (
 /**
  * A dealt prompt as a round. Retired prompts still resolve (ADR 0007). `rank`
  * is fixed by the server per round, so both players see the same round: a
- * gap's options are sorted by it, and a Multiple choice word's rank seeds its
- * way round, wrong options and option order.
+ * gap's options are sorted by it, a Multiple choice word's rank seeds its
+ * way round, wrong options and option order, and a Listening word's its wrong
+ * options and their order.
  */
 export function roomRound(
   pack: LanguagePack,
@@ -284,6 +286,8 @@ export function roomRound(
       return buildRound(pack, settings, wordOf(promptId));
     case "multiple-choice":
       return seededChoiceRound(pack, wordOf(promptId), rank(promptId));
+    case "listening":
+      return seededListeningRound(pack, wordOf(promptId), rank(promptId));
 
     case "gap-guard": {
       const gap = pack.gaps.find((g) => g.id === promptId);
@@ -313,6 +317,21 @@ export function roomRound(
     }
   }
 }
+
+/**
+ * When a round's fuse runs out (server clock, ms): `fuseMs` after its prompt
+ * shows. A Listening round first gives the word `firstSayingMaxMs` to be said
+ * in both browsers, its fuse drawn waiting; solo waits for each browser's own
+ * saying instead, which two browsers can't share.
+ */
+export const roundDeadline = (
+  minigame: VersusMinigameId,
+  startsAt: number,
+  fuseMs: number,
+): number =>
+  startsAt +
+  (minigame === "listening" ? LISTENING.firstSayingMaxMs : 0) +
+  fuseMs;
 
 /** Whether an answer (typed, or a picked option) is right for the round, by the pack's matching settings. */
 export const isRightAnswer = (

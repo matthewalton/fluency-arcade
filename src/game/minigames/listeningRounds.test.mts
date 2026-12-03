@@ -22,7 +22,7 @@ describe("buildListeningRound", () => {
   for (const pack of packs) {
     it(`${pack.meta.id}: speaks the target word and deals four distinct meanings, one right`, () => {
       for (const word of askableWords(pack)) {
-        const round = buildListeningRound(pack, word, true);
+        const round = buildListeningRound(pack, word, Math.random);
         const options = round.options ?? [];
         const lang = round.answerLang.code;
 

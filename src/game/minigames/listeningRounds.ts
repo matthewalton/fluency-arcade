@@ -4,27 +4,37 @@
  */
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
+import { seededRandom } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import type { MinigameOptions, Round, RoundDraw } from "../types.ts";
-import { buildChoiceRound, choiceDraw } from "./multipleChoiceRounds.ts";
+import { choiceDraw, choiceRound } from "./multipleChoiceRounds.ts";
 
 /**
  * A word as Listening asks it: the target word spoken, its meaning picked
- * from four options dealt as Multiple choice deals them (target → base).
+ * from four options dealt as Multiple choice deals them (target → base). The
+ * wrong options and their order follow `random`: pack order, right first,
+ * when null (the sample).
  */
 export function buildListeningRound(
   pack: LanguagePack,
   word: WordItem,
-  random: boolean,
-  fits?: (text: string) => boolean,
+  random: (() => number) | null,
+  fits: (text: string) => boolean = () => true,
 ): Round {
   return {
-    ...buildChoiceRound(pack, word, "toBase", random, fits),
+    ...choiceRound(pack, word, "toBase", random, fits),
     hint: strings.listening.hint,
     spoken: true,
   };
 }
+
+/** A word as a versus round: its wrong options and their order follow from `seed`, so every caller with the same seed gets the same round. */
+export const seededListeningRound = (
+  pack: LanguagePack,
+  word: WordItem,
+  seed: string,
+): Round => buildListeningRound(pack, word, seededRandom(seed));
 
 /** The longest meaning the card's preview shows, so each of its four chips stays on one line. */
 export const PREVIEW_MAX_CHARS = 7;
@@ -40,7 +50,7 @@ export function sampleListeningRound(pack: LanguagePack): Round {
 
   for (const word of words) {
     if (fits(word.base[0])) {
-      const round = buildListeningRound(pack, word, false, fits);
+      const round = buildListeningRound(pack, word, null, fits);
 
       if (round.options?.length === RULES.choiceOptions) {
         return round;
@@ -48,7 +58,7 @@ export function sampleListeningRound(pack: LanguagePack): Round {
     }
   }
 
-  return buildListeningRound(pack, words[0], false);
+  return buildListeningRound(pack, words[0], null);
 }
 
 /** The words in the difficulty's tiers, in a shuffled draw order. */
@@ -57,6 +67,6 @@ export function startListeningDraw(
   opts: MinigameOptions,
 ): RoundDraw {
   return choiceDraw(wordsUpToTier(pack, MAX_TIER[opts.difficulty]), (word) =>
-    buildListeningRound(pack, word, true),
+    buildListeningRound(pack, word, Math.random),
   );
 }
