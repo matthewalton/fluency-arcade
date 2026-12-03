@@ -100,7 +100,7 @@ export function VersusOverBar({
   );
 }
 
-/** The line beside REMATCH, if any: whose press it waits for, or that PLAYER 1 changed the settings. */
+/** The line beside REMATCH, if any: whose press it waits for, else that PLAYER 1 changed the settings. */
 function askLine({
   asked,
   rivalAsked,
@@ -114,11 +114,15 @@ function askLine({
     return strings.versus.waitingForRival;
   }
 
-  if (changed) {
-    return changed === "game"
-      ? strings.versus.changedGame
-      : strings.versus.changedSettings;
+  if (rivalAsked) {
+    return strings.versus.rivalWantsRematch;
   }
 
-  return rivalAsked ? strings.versus.rivalWantsRematch : null;
+  if (!changed) {
+    return null;
+  }
+
+  return changed === "game"
+    ? strings.versus.changedGame
+    : strings.versus.changedSettings;
 }
