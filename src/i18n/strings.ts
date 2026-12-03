@@ -117,11 +117,9 @@ export const strings = {
     guestLine: "Sign in to play",
     streakOne: "1 day",
     streak: "{n} days",
-    play: "PLAY",
-    done: "Done today",
-    /** `{time}` is hours and minutes, like "5h 12m". */
-    next: "New challenge in {time}",
-    hoursMinutes: "{h}h {m}m",
+    /** Today's daily is done: the streak, then the wait for the next one. `{time}` is whole hours, like "5h", or minutes under an hour. */
+    next: "{streak} · next in {time}",
+    hours: "{h}h",
     minutes: "{m}m",
     /** Game over: the streak after this run, and what a lost run means. */
     streakNow: "STREAK {n}",

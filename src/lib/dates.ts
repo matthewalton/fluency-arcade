@@ -1,4 +1,4 @@
-import { fill, strings, UI_LANG } from "@/i18n/strings";
+import { fill, strings, UI_LANG } from "../i18n/strings.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -21,12 +21,12 @@ export function dateText(d: Date): string {
     .toUpperCase();
 }
 
-/** Hours and minutes left in `ms`, rounded down: "5h 12m", or "12m" under an hour. */
+/** Time left in `ms`, rounded down: whole hours ("5h"), or minutes ("12m") under an hour. */
 export function timeLeftText(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(total / 60);
 
   return h > 0
-    ? fill(strings.daily.hoursMinutes, { h, m: total % 60 })
+    ? fill(strings.daily.hours, { h })
     : fill(strings.daily.minutes, { m: total });
 }

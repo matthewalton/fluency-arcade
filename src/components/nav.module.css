@@ -499,8 +499,8 @@
 
   /* Every card lays itself out on these rows (subgrid), so icons, names,
      lines and chevrons sit level across the cards whatever a line's length:
-     icon, space, name, line, the daily card's second line, chevron. */
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+     icon, space, name, line, chevron. */
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: calc(30px * var(--s));
   min-height: 0;
@@ -520,7 +520,7 @@
 
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 6;
+  grid-row: span 5;
   align-items: start;
   min-width: 0;
   min-height: 0;
@@ -559,7 +559,7 @@
   --icon: var(--player);
 }
 
-/* DAILY is a dark card edged in the accent; a button for a guest, a plain box once done. */
+/* DAILY is a dark card edged in the accent; a button for a guest, a plain box while it loads. */
 .cardDaily {
   --edge: var(--accent);
   --icon: var(--accent);
@@ -581,9 +581,20 @@
   background: #332c4e;
 }
 
-.cardWait {
-  display: block;
+/* Today's daily is done: edge and icon dim to the muted grey, the name to
+   the line colour, and there is nothing to open until tomorrow. */
+.cardDone {
+  --edge: var(--muted);
+  --icon: var(--muted);
+
   color: var(--line);
+}
+
+/* A done line longer than the card (a longer translation, say) ends in an
+   ellipsis, never past the card's edge. */
+.cardDone .cardLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cardIcon {
@@ -626,19 +637,28 @@
   color: #4a4060;
 }
 
-/* The daily card's streak, then PLAY or "Done today". */
-.cardAction {
-  grid-row: 5;
-  color: var(--accent);
-}
-
 .cardChevron {
   display: block;
-  grid-row: 6;
+  grid-row: 5;
   justify-self: end;
   width: calc(15px * var(--s));
   height: auto;
   margin-top: calc(24px * var(--s));
+}
+
+/* Side by side, the done DAILY card's line (streak and the wait) stays on
+   one line, so it never grows the row the other cards share: its type
+   shrinks to the card's content width (as for .cardName) over the line's
+   width per px of font size: 10.6 fits "365 days · next in 23h" (9.9 in
+   Jua) with room to spare. */
+@media (width >= 1200px), (width >= 600px) and (orientation: landscape) {
+  .cardDone .cardLine {
+    font-size: min(
+      calc(18px * var(--s)),
+      calc(((100cqw - 90px * var(--s)) / 4 - 60px * var(--s) - 8px) / 10.6)
+    );
+    white-space: nowrap;
+  }
 }
 
 /* ---------- Tablet portrait and phone: one column of rows ---------- */
@@ -663,8 +683,7 @@
   }
 
   /* Icon, name and line, chevron on the right. The name and line are
-     centred in the row and the daily card's second line hangs below them,
-     so every card's name and line sit at the same height. */
+     centred in the row. */
   .card {
     grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -698,10 +717,6 @@
 
   .cardLine {
     grid-row: 3;
-  }
-
-  .cardAction {
-    grid-row: 4;
   }
 
   .cardChevron {
@@ -759,11 +774,10 @@
   }
 
   /* Full height under Stik's coach strip: the cards move down and the
-     page scrolls. The DAILY card grows to fit its countdown under "Done
-     today". */
+     page scrolls. */
   .hub {
     flex: none;
-    grid-template-rows: repeat(3, 140px) minmax(140px, auto);
+    grid-template-rows: repeat(4, 140px);
     gap: 18px;
   }
 
