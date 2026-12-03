@@ -51,7 +51,7 @@ export function useCoachPhase(
       return;
     }
 
-    // Only a loading coach shows the dots, and it has no key.
+    // Nothing to time: a loading coach (dots, no key) or a finished one.
     if (phase === "dots" || phase === "done") {
       return;
     }
