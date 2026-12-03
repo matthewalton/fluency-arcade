@@ -1,25 +1,27 @@
+import { useQueryClient } from "@tanstack/react-query";
+
 import { langText } from "@/game/types";
 import type {
   GameFilter,
   WordbookOrder,
   WordbookTab,
 } from "@/lib/wordbookFilter";
+import { wordStatsQuery } from "@/lib/wordStats";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
-import type { WordbookDetail } from "@/server/data/wordbookDetail";
 import type { WordbookEntry } from "@/server/data/wordbookTotals";
 
 import { LangSpan } from "../LangSpan";
+import { Button } from "../ui/Button";
 import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
 import { useRevealOpen } from "./useRevealOpen";
-import { WordbookLink } from "./WordbookLink";
 
 import w from "../wordbook.module.css";
 
 const TONE_CLASS = { good: w.good, bad: w.bad } as const;
 
-/** One item of a tab's list: its words and the stat the list sorts by; its link opens it to show its stats. */
+/** One item of a tab's list: its words and the stat the list sorts by; pressing it opens it to show its stats. */
 export function Row({
   id,
   pack,
@@ -28,8 +30,7 @@ export function Row({
   order,
   game,
   open,
-  detail,
-  href,
+  onToggle,
 }: {
   id: string;
   pack: LanguagePack;
@@ -39,11 +40,9 @@ export function Row({
   /** The Game filter, so the opened row's run is the one RUN filtered by. */
   game: GameFilter;
   open: boolean;
-  /** The open row's details streaming in; null while the URL naming them loads. */
-  detail: Promise<WordbookDetail | null> | null;
-  /** Where the row's link leads: this row open, or closed when it is. */
-  href: string;
+  onToggle: () => void;
 }) {
+  const queryClient = useQueryClient();
   const item = findItem(pack, entry.itemId);
   const reveal = useRevealOpen(open);
 
@@ -54,14 +53,26 @@ export function Row({
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
   const { main, sub, tone } = rowMeta(entry, tab, order);
+  // Hovering or focusing fetches the stats, so most opens show them at once.
+  const prefetch = async () => {
+    try {
+      await queryClient.query(wordStatsQuery(pack.meta.id, entry.itemId));
+    } catch {
+      // Nothing to show yet: opening the row asks again and shows the failure.
+    }
+  };
 
   return (
     <li {...reveal} className={`${w.row} ${open ? w.rowOpen : ""}`}>
-      {/* A link, replacing the URL, so Back leaves the page rather than closing the row. */}
-      <WordbookLink
-        href={href}
-        replace
+      <Button
         className={w.head}
+        onClick={onToggle}
+        onPointerEnter={() => {
+          void prefetch();
+        }}
+        onFocus={() => {
+          void prefetch();
+        }}
         aria-expanded={open}
         aria-controls={`${id}-details`}
       >
@@ -83,14 +94,13 @@ export function Row({
             />
           </svg>
         </span>
-      </WordbookLink>
+      </Button>
       {open && (
         <OpenDetails
           id={`${id}-details`}
           pack={pack}
           entry={entry}
           game={game}
-          detail={detail}
         />
       )}
     </li>

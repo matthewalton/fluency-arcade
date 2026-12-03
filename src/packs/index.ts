@@ -101,6 +101,10 @@ export function listPacks(): PackMeta[] {
   return Object.values(PACKS).map((p) => p.shell.meta);
 }
 
+/** Whether a value sent to the server names a language pack. */
+export const isPackId = (id: unknown): id is string =>
+  typeof id === "string" && Object.hasOwn(PACKS, id);
+
 function packEntry(id: string): PackEntry {
   const entry = Object.hasOwn(PACKS, id) ? PACKS[id] : undefined;
 

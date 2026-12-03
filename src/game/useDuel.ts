@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
@@ -8,6 +9,7 @@ import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { isAcceptedAnswer } from "@/lib/matching";
 import { getBest, recordBest } from "@/lib/progress";
 import { keepOnly } from "@/lib/wordbookFilter";
+import { WORD_STATS_KEY } from "@/lib/wordStats";
 import type { LanguagePack } from "@/packs/types";
 
 import { type BoardClock, clockFor } from "./boardClock";
@@ -124,6 +126,7 @@ export function useDuel(
   // Word history: each duel is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set when the first prompt shows and
   // cleared once sent.
+  const queryClient = useQueryClient();
   const duelIdRef = useRef<string | null>(null);
   const stateRef = useRef(state);
 
@@ -148,10 +151,12 @@ export function useDuel(
     const settle = async () => {
       await sendDuel(id, meta, stateRef.current, performance.now());
       setSettled(true);
+      // The Wordbook's open rows ask the round log again for this duel's answers.
+      await queryClient.invalidateQueries({ queryKey: [WORD_STATS_KEY] });
     };
 
     void settle();
-  }, [pack.meta.id, minigame, opts.direction, daily]);
+  }, [pack.meta.id, minigame, opts.direction, daily, queryClient]);
   const sendRef = useRef(send);
 
   useEffect(() => {

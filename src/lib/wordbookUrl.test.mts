@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { NO_FILTERS } from "./wordbookFilter.ts";
-import { escapePlace, readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
+import { readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
 
 const paramsOf = (href: string) =>
   Object.fromEntries(new URL(href, "http://x").searchParams);
@@ -16,11 +16,10 @@ const paramsOf = (href: string) =>
 const PLAIN = {
   query: { tab: "missed", order: "newest", page: 1 },
   filters: NO_FILTERS,
-  open: null,
 } as const;
 
 describe("wordbookHref", () => {
-  it("leaves out MISSED, NEWEST, page 1, no filters and no open row", () => {
+  it("leaves out MISSED, NEWEST, page 1 and no filters", () => {
     assert.equal(wordbookHref(PLAIN), "/wordbook");
   });
 
@@ -53,18 +52,10 @@ describe("wordbookHref", () => {
     );
   });
 
-  it("names the open row", () => {
-    assert.equal(
-      paramsOf(wordbookHref({ ...PLAIN, open: "사람.person" })).open,
-      "사람.person",
-    );
-  });
-
   it("reads back as the page it names", () => {
     const view = {
       query: { tab: "best", order: "slowest", page: 3 },
       filters: { ...NO_FILTERS, text: "gato", game: "match", tier: 1 },
-      open: "gato.cat",
     } as const;
 
     assert.deepEqual(readWordbookUrl(paramsOf(wordbookHref(view))), view);
@@ -82,7 +73,8 @@ describe("readWordbookUrl", () => {
         tier: "1.5",
         when: "9",
         run: "0",
-        open: "",
+        // An open row was once in the URL; an old link opens the plain list.
+        open: "gato.cat",
       }),
       PLAIN,
     );
@@ -109,17 +101,5 @@ describe("readWordbookUrl", () => {
       readWordbookUrl({ tab: ["best", "missed"] }).query.tab,
       "best",
     );
-  });
-});
-
-describe("escapePlace", () => {
-  it("closes the open row and keeps the rest of the place", () => {
-    const open = { ...PLAIN, query: { ...PLAIN.query, page: 3 }, open: "w12" };
-
-    assert.deepEqual(escapePlace(open), { ...open, open: null });
-  });
-
-  it("is null with no row open, so Escape goes on to BACK", () => {
-    assert.equal(escapePlace(PLAIN), null);
   });
 });
