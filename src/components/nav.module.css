@@ -709,8 +709,12 @@
     align-self: stretch;
   }
 
+  /* Full height under Stik's coach strip: the cards move down and the
+     page scrolls. The DAILY card grows to fit its countdown under "Done
+     today". */
   .hub {
-    grid-template-rows: repeat(4, minmax(0, 140px));
+    flex: none;
+    grid-template-rows: repeat(3, 140px) minmax(140px, auto);
     gap: 18px;
   }
 
