@@ -10,6 +10,7 @@ import { drawOrder } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import {
+  answerLang,
   langText,
   type MinigameOptions,
   type Round,
@@ -76,7 +77,7 @@ export function buildRound(
       prompt: langText(base, word.base[0]),
       accepted: acceptedTargets(pack, word.base[0]),
       reveal: langText(target, word.target),
-      answerLang: { code: target.code, dir: target.dir },
+      answerLang: answerLang(target),
     };
   }
 
@@ -86,7 +87,7 @@ export function buildRound(
     prompt: langText(target, word.target),
     accepted: acceptedBases(pack, word),
     reveal: langText(base, word.base.slice(0, 3).join(" / ")),
-    answerLang: { code: base.code, dir: base.dir },
+    answerLang: answerLang(base),
   };
 }
 

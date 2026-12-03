@@ -1,0 +1,124 @@
+/* Typing in a language with a keyboard of its own: the wrong-keyboard hint
+   under the answer input, and the one-time keyboard tip. */
+
+/* The hint is a line under the answer row; empty, it takes no room. */
+.hint {
+  margin: 0;
+  font-size: calc(14px * var(--s));
+  color: var(--wrong-ink);
+  letter-spacing: calc(1px * var(--s));
+}
+
+.hint:not(:empty) {
+  margin-block-start: calc(8px * var(--s));
+}
+
+/* One shake per answer caught; the two are alike so each catch replays it. */
+.shake {
+  animation: shake 300ms steps(1, end);
+}
+
+.shakeAgain {
+  animation: shakeAgain 300ms steps(1, end);
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+
+  17% {
+    transform: translateX(-6px);
+  }
+
+  33% {
+    transform: translateX(6px);
+  }
+
+  50% {
+    transform: translateX(-4px);
+  }
+
+  67% {
+    transform: translateX(4px);
+  }
+
+  83%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes shakeAgain {
+  0% {
+    transform: translateX(0);
+  }
+
+  17% {
+    transform: translateX(-6px);
+  }
+
+  33% {
+    transform: translateX(6px);
+  }
+
+  50% {
+    transform: translateX(-4px);
+  }
+
+  67% {
+    transform: translateX(4px);
+  }
+
+  83%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.tip {
+  gap: calc(16px * var(--s));
+  width: min(calc(520px * var(--s)), calc(100% - 32px));
+  padding: calc(20px * var(--s));
+}
+
+.tip h2 {
+  font-size: calc(22px * var(--s));
+  letter-spacing: calc(4px * var(--s));
+}
+
+.tipSection {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4px * var(--s));
+}
+
+.tipHeading {
+  margin: 0;
+  font-size: calc(15px * var(--s));
+  letter-spacing: calc(1px * var(--s));
+}
+
+.tipText {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
+  line-height: 1.45;
+}
+
+.tipDone {
+  --btn-shadow: 4px 4px 0 var(--ink);
+  --focus-shadow: 4px;
+
+  align-self: center;
+  min-width: calc(160px * var(--s));
+  padding: calc(8px * var(--s)) calc(18px * var(--s));
+  font-size: calc(20px * var(--s));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .shakeAgain {
+    animation: none;
+  }
+}

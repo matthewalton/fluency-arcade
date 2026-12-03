@@ -26,8 +26,20 @@ const pack = (
 ): PackMeta => ({
   id,
   credits,
-  target: { code: "xx", name: "Test", nativeName: "Test", dir: "ltr" },
-  base: { code: "en", name: "English", nativeName: "English", dir: "ltr" },
+  target: {
+    code: "xx",
+    name: "Test",
+    nativeName: "Test",
+    dir: "ltr",
+    script: "latin",
+  },
+  base: {
+    code: "en",
+    name: "English",
+    nativeName: "English",
+    dir: "ltr",
+    script: "latin",
+  },
   flag: [{ fill: "#FFFFFF", rects: [[0, 0, 24, 16]] }],
   fonts: { words: { family, fallback: "sans-serif" } },
 });

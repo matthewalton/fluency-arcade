@@ -15,8 +15,10 @@ import u from "./ui.module.css";
  * never interrupt an IME composition. Enter calls `onEnter`, but never while
  * a composition is in progress. Each new `freshKey` (a new prompt, or the
  * countdown before the first one) empties the field and focuses it; `null`
- * leaves it alone. The phone keyboard never corrects or completes what the
- * player types.
+ * leaves it alone. The phone keyboard never corrects, completes, capitalises
+ * or spellchecks what the player types, and `lang` (the answer's language)
+ * steers spellcheck and some keyboards' suggestions; it can't switch the
+ * keyboard.
  */
 export function TextInput({
   ref,
@@ -31,6 +33,8 @@ export function TextInput({
 > & {
   /** The caller reads the typed value through it. */
   ref: RefObject<HTMLInputElement | null>;
+  /** BCP-47 code of the language the answer is typed in. */
+  lang: string;
   /** Its accessible name; the field shows no visible label. */
   label: string;
   freshKey: string | null;
@@ -74,7 +78,7 @@ export function TextInput({
       autoCorrect="off"
       autoCapitalize="off"
       spellCheck={false}
-      enterKeyHint="go"
+      enterKeyHint="done"
       onKeyDown={onKeyDown}
       onCompositionStart={() => (composing.current = true)}
       onCompositionEnd={() => (composing.current = false)}

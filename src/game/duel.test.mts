@@ -22,7 +22,7 @@ const dealt: Round = {
   gap: { before: "a ", after: " c" },
   accepted: [],
   reveal: { ...lang, text: "a ___ c" },
-  answerLang: { code: "xx", dir: "ltr" },
+  answerLang: { code: "xx", dir: "ltr", name: "Test", script: "latin" },
   options: ["b", "d", "e"],
 };
 const decided: Round = {

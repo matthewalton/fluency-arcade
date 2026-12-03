@@ -9,6 +9,7 @@ import { drawOrder, seededRandom, shuffle } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import {
+  answerLang,
   type Direction,
   langText,
   type MinigameOptions,
@@ -127,7 +128,7 @@ export function choiceRound(
       : langText(target, word.target),
     accepted,
     reveal: langText(answer, shown(word)),
-    answerLang: { code: answer.code, dir: answer.dir },
+    answerLang: answerLang(answer),
     options: random ? shuffle(options, random) : options,
   };
 }
