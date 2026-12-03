@@ -174,7 +174,6 @@ const eslintConfig = defineConfig([
     // Files with a component function over the function limit.
     files: [
       "src/components/AccountCorner.tsx",
-      "src/components/FeedbackBand.tsx",
       "src/components/PromptBoard.tsx",
       "src/components/VersusScreen.tsx",
     ],
