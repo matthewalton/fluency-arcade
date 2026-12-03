@@ -30,7 +30,7 @@ const snapshot = (
   forfeit: null,
   hearts: { p1: 3, p2: 3 },
   match: 1,
-  minigame: "word-strike",
+  played: { minigame: "word-strike", direction: "toTarget" },
   players: { p1: { name: "Ana" }, p2: { name: null } },
   ...over,
 });
@@ -86,6 +86,20 @@ describe("matchRowOf", () => {
     assert.equal(row?.winner, "p2");
     assert.equal(row.reason, "left");
     assert.deepEqual([row.p1Hearts, row.p2Hearts], [3, 1]);
+  });
+
+  it("records the game the match was played in, not the room's next one", () => {
+    const row = matchRowOf(
+      room,
+      snapshot({
+        winner: "p1",
+        hearts: { p1: 1, p2: 0 },
+        played: { minigame: "gap-guard", direction: "toTarget" },
+      }),
+      at,
+    );
+
+    assert.equal(row?.minigame, "gap-guard");
   });
 
   it("gives the same row key (room and match) on a repeat call", () => {

@@ -83,26 +83,26 @@ export function settingsChange(pack: LanguagePack, settings: RoomSettings) {
   };
 }
 
-/**
- * The settings a dealt prompt was dealt with. PLAYER 1 may change the room's
- * game at game over, while the finished match's rounds are still shown; such a
- * round is rebuilt in the game whose prompt it is (word and gap ids never
- * clash). Its direction is the room's current one: after a direction flip
- * at game over, a finished Word Strike round is rebuilt the other way round.
- * That is harmless while it lasts, as game over covers the board and the
- * rematch replaces the rounds.
- */
-export function dealtSettings(
-  pack: LanguagePack,
-  settings: RoomSettings,
-  promptId: string,
-): RoomSettings {
-  const minigame: VersusMinigameId = pack.gaps.some((g) => g.id === promptId)
-    ? "gap-guard"
-    : "word-strike";
-
-  return { ...settings, minigame };
+/** The game and direction a round was dealt with; null for a round dealt by the code live before rounds kept their own. */
+export interface DealtWith {
+  minigame: VersusMinigameId | null;
+  direction: Direction | null;
 }
+
+/**
+ * The settings a round is rebuilt with: the game and direction it was dealt
+ * with, so a finished match's rounds stay as played after PLAYER 1 changes
+ * the room's at game over. A round dealt before rounds kept their own takes
+ * the room's. Difficulty is always the room's: only the draw uses it.
+ */
+export const dealtSettings = (
+  settings: RoomSettings,
+  round: DealtWith,
+): RoomSettings => ({
+  ...settings,
+  minigame: round.minigame ?? settings.minigame,
+  direction: round.direction ?? settings.direction,
+});
 
 /**
  * A dealt prompt as a round. Retired prompts still resolve (ADR 0007). A gap's

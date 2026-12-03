@@ -11,6 +11,7 @@ import {
   mayChangeSettings,
   roomChannel,
   seatClientId,
+  sincePlayed,
   snapshotSeq,
 } from "./versus.ts";
 
@@ -132,5 +133,30 @@ describe("snapshotSeq", () => {
     };
 
     assert.ok(snapshotSeq(next) > snapshotSeq(over));
+  });
+});
+
+describe("sincePlayed: what PLAYER 1 changed since the match shown was played", () => {
+  const played = { minigame: "word-strike", direction: "toTarget" } as const;
+  const room = { ...played, played, settingsChanges: 2 };
+
+  it("is nothing while the room still plays what was played", () => {
+    assert.equal(sincePlayed(room, 2), null);
+  });
+
+  it("is the game once the room plays another, even after a reload", () => {
+    assert.equal(sincePlayed({ ...room, minigame: "gap-guard" }, 2), "game");
+    assert.equal(
+      sincePlayed({ ...room, minigame: "gap-guard", settingsChanges: 3 }, 2),
+      "game",
+    );
+  });
+
+  it("is the settings once the direction flips, even after a reload", () => {
+    assert.equal(sincePlayed({ ...room, direction: "toBase" }, 2), "settings");
+  });
+
+  it("is the settings once another change lands since the browser saw the match", () => {
+    assert.equal(sincePlayed({ ...room, settingsChanges: 3 }, 2), "settings");
   });
 });

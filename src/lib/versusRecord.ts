@@ -27,7 +27,7 @@ export function matchRowOf(
   room: RoomSeats,
   snapshot: Pick<
     RoomSnapshot,
-    "winner" | "forfeit" | "hearts" | "match" | "minigame" | "players"
+    "winner" | "forfeit" | "hearts" | "match" | "played" | "players"
   >,
   endedAt: Date,
 ): MatchRow | null {
@@ -38,7 +38,8 @@ export function matchRowOf(
   return {
     roomId: room.id,
     match: snapshot.match,
-    minigame: snapshot.minigame,
+    // The game the match was played in, not the one PLAYER 1 may have changed the room to since.
+    minigame: snapshot.played.minigame,
     p1UserId: room.p1UserId,
     p1Name: room.p1Name,
     p2UserId: room.p2UserId,

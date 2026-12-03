@@ -31,6 +31,7 @@ import {
 import {
   dealDraw,
   dealtSettings,
+  type DealtWith,
   isRightAnswer,
   roomRound,
   type RoomSettings,
@@ -80,6 +81,12 @@ const settingsOf = (room: Room): RoomSettings => ({
   difficulty: room.difficulty,
 });
 
+/** What a round dealt now keeps, so it is rebuilt as played after a settings change. */
+const dealtWith = (room: Room): DealtWith => ({
+  minigame: room.minigame,
+  direction: room.direction,
+});
+
 /** The live room with this code, if any. */
 export async function findRoom(code: string, now: Date): Promise<Room | null> {
   const room = (
@@ -124,10 +131,20 @@ function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
 
   return roomRound(
     pack,
-    dealtSettings(pack, settingsOf(room), row.promptId),
+    dealtSettings(settingsOf(room), row),
     row.promptId,
     rank,
   );
+}
+
+/** The game and direction the match shown plays: its first round's, or the room's before it is dealt. */
+function playedOf(room: Room, first: RoundRow | undefined) {
+  const { minigame, direction } = dealtSettings(
+    settingsOf(room),
+    first ?? dealtWith(room),
+  );
+
+  return { minigame, direction };
 }
 
 const loadRounds = (roomId: string) =>
@@ -190,6 +207,7 @@ async function dealRound(
       roomId: room.id,
       n,
       promptId: room.draw[n - 1],
+      ...dealtWith(room),
       fuseMs,
       startsAt,
       deadline: new Date(startsAt.getTime() + fuseMs),
@@ -362,6 +380,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     minigame: room.minigame,
     direction: room.direction,
     difficulty: room.difficulty,
+    played: playedOf(room, rows.at(0)),
     players: {
       p1: { name: room.p1Name },
       p2: room.p2Token ? { name: room.p2Name } : null,
@@ -578,6 +597,7 @@ export async function askRematch(
       roomId: room.id,
       n: 1,
       promptId: draw[0],
+      ...dealtWith(asked),
       fuseMs,
       startsAt,
       deadline: new Date(startsAt.getTime() + fuseMs),
