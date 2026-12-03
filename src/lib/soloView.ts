@@ -16,12 +16,12 @@ interface SoloPractice {
  * last stays so its card is the active one back on the menu, and each new run
  * remounts the duel so it starts fresh.
  */
-export interface SoloView {
+interface SoloView {
   minigameId: string;
   duel: { run: number; practice?: SoloPractice } | null;
 }
 
-export type SoloViewAction =
+type SoloViewAction =
   | { type: "play"; minigameId: string; practice?: SoloPractice }
   | { type: "menu" }
   | { type: "newVisit" };
