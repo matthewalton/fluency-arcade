@@ -104,6 +104,13 @@ describe("generateUsername", () => {
       "Player5000",
     );
   });
+
+  it("keeps a real name that holds an offensive word", async () => {
+    assert.equal(
+      await generateUsername("Nazir Khan", free, rolls(0.5)),
+      "Nazir5000",
+    );
+  });
 });
 
 describe("checkUsername", () => {
@@ -149,14 +156,20 @@ describe("checkUsername", () => {
   });
 
   it("refuses offensive words, ignoring case and separators", () => {
-    assert.deepEqual(checkUsername("xXFuckXx"), {
-      ok: false,
-      problem: "blocked",
-    });
+    for (const name of ["Big FUCK", "Fuck99", "xx_nazi_xx", "Shithead"]) {
+      assert.deepEqual(checkUsername(name), { ok: false, problem: "blocked" });
+    }
+
     assert.deepEqual(checkUsername("s_h-i t"), {
       ok: false,
       problem: "blocked",
     });
+  });
+
+  it("lets real names that hold an offensive word pass", () => {
+    for (const name of ["Nazir", "Ashith", "Scunthorpe", "Cockburn"]) {
+      assert.deepEqual(checkUsername(name), { ok: true, username: name });
+    }
   });
 
   it("refuses anything that isn't a string", () => {

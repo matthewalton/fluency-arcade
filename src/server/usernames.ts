@@ -17,12 +17,17 @@ type RuleProblem = (typeof RULE_PROBLEMS)[number];
 export type UsernameProblem = RuleProblem | "taken";
 
 /**
- * Offensive words a username may not hold anywhere, ignoring case, spaces,
- * `-` and `_`. Short on purpose: words that sit inside everyday names are left out.
+ * Offensive words a username may not hold as a whole word, ignoring case:
+ * words are split at spaces, `-`, `_` and between letters and digits, and
+ * the name with its separators squashed out counts as one more. Whole words
+ * only, so real names that contain one (Nazir, Ashith, Scunthorpe) pass.
  */
-const BLOCKLIST = [
+const BLOCKLIST = new Set([
   "fuck",
+  "fucker",
+  "fucking",
   "shit",
+  "shithead",
   "cunt",
   "nigger",
   "nigga",
@@ -39,12 +44,15 @@ const BLOCKLIST = [
   "asshole",
   "dickhead",
   "pussy",
-];
+]);
 
 function isBlocked(name: string): boolean {
-  const squashed = name.toLowerCase().replace(/[\s_-]/g, "");
+  const lower = name.toLowerCase();
+  const words = lower.split(/[\s_-]+|(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/);
 
-  return BLOCKLIST.some((word) => squashed.includes(word));
+  return [...words, lower.replace(/[\s_-]/g, "")].some((word) =>
+    BLOCKLIST.has(word),
+  );
 }
 
 const usernameSchema = z
