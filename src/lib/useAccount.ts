@@ -196,7 +196,11 @@ export function useAccount(packId: string): Account {
 
   return {
     user: data?.user
-      ? { id: data.user.id, name: data.user.name, providers: data.providers }
+      ? {
+          id: data.user.id,
+          name: data.user.name,
+          providers: data.providers ?? [],
+        }
       : null,
     pending: isPending,
     linkResult,

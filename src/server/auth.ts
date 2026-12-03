@@ -66,11 +66,18 @@ function create() {
         beforeDelete: (user) => clearSeatNames(user.id),
       },
     },
-    // The session carries the account's linked sign-in methods, so the
-    // account menu opens fully drawn. This runs on every session read, cached
-    // or not, so the list is fresh straight after linking a provider.
+    // The browser's session carries the account's linked sign-in methods, so
+    // the account menu opens fully drawn. That read looks them up on every
+    // call, cached or not, so the list is fresh straight after linking a
+    // provider. Server actions read the session through `auth.api` with no
+    // request and need only the user, so they skip the lookup and the cookie
+    // cache spares them the database (#238).
     plugins: [
       customSession(async ({ user, session }, ctx) => {
+        if (!ctx.request) {
+          return { user, session, providers: undefined };
+        }
+
         const accounts = await ctx.context.internalAdapter.findAccounts(
           user.id,
         );
