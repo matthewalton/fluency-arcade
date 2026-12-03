@@ -60,10 +60,10 @@
   }
 }
 
-/* The Wordbook's frame on a desktop (board LayoutSetWordbookDesk). */
+/* The Wordbook's frame on a desktop, wide enough for its tools column (board WbTidyC2Desk). */
 @media (width >= 1200px) {
   .wordbookFrame {
-    --frame-max: 860px;
+    --frame-max: 1064px;
   }
 }
 

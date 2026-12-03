@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 
 import {
   filterEntries,
+  filtersOn,
   isFiltering,
   type ItemFacts,
   longestRun,
@@ -178,5 +179,22 @@ describe("narrowMissed", () => {
 
   it("empties every list when the filter matches nothing", () => {
     assert.deepEqual(narrowMissed(missed, []), { toTarget: [], gap: [] });
+  });
+});
+
+describe("filtersOn", () => {
+  it("counts no filters on a plain list", () => {
+    assert.equal(filtersOn(NO_FILTERS), 0);
+  });
+
+  it("counts each filter group that is on, but not the search", () => {
+    assert.equal(
+      filtersOn({ ...NO_FILTERS, text: "cafe", game: "gap", tier: 2 }),
+      2,
+    );
+    assert.equal(
+      filtersOn({ text: "", game: "match", tier: 1, when: "7", run: "3" }),
+      4,
+    );
   });
 });

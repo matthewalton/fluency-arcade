@@ -1,97 +1,93 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
-import type { WordbookFilters, WordbookTab } from "@/lib/wordbookFilter";
+import { filtersOn, type WordbookTab } from "@/lib/wordbookFilter";
 
 import { Button } from "../ui/Button";
 import { FilterDialog } from "./FilterDialog";
-import { chipsOf } from "./filterNames";
+import { FilterFields } from "./FilterFields";
+import type { WordbookNav } from "./useWordbookNav";
 
 import w from "../wordbook.module.css";
 
 const s = strings.wordbook;
 
+/** The pixel funnel on FILTER. */
+const funnel = (
+  <svg
+    className={w.funnel}
+    viewBox="0 0 9 8"
+    shapeRendering="crispEdges"
+    aria-hidden="true"
+  >
+    <path
+      fill="currentColor"
+      d="M0 0h9v1h-9zM1 1h7v1h-7zM2 2h5v1h-5zM3 3h3v1h-3zM3 4h3v1h-3zM3 5h2v2h-2z"
+    />
+  </svg>
+);
+
 /**
- * The search box (named by an aria label) and a FILTER button above a tab's
- * list. The button opens the filter panel and shows how many filters are on;
- * each one on also shows as a small chip under the row, with a × to remove it.
+ * A tab's search, ORDER and filters. On a desktop they stand in a side column
+ * beside the list, every filter always on show. On a phone the column folds to
+ * one row, the search and a FILTER button that opens them in a dialog and
+ * counts the filters that are on.
  */
 export function Filters({
-  tiers,
+  nav,
   tab,
-  filters,
-  onChange,
+  showOrder,
 }: {
-  tiers: number[];
+  nav: WordbookNav;
   tab: WordbookTab;
-  filters: WordbookFilters;
-  onChange: (next: WordbookFilters) => void;
+  showOrder: boolean;
 }) {
-  const filterButton = useRef<HTMLButtonElement>(null);
-  const chipList = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
-  const chips = chipsOf(filters);
-  // The × that removes a chip is gone afterwards, so focus moves on first: to
-  // the other chip's ×, or to FILTER when it was the last one.
-  const removeChip = (clicked: HTMLButtonElement, next: WordbookFilters) => {
-    const other = [
-      ...(chipList.current?.querySelectorAll("button") ?? []),
-    ].find((b) => b !== clicked);
-
-    (other ?? filterButton.current)?.focus();
-    onChange(next);
-  };
+  const { filters } = nav.asked;
+  const on = filtersOn(filters);
 
   return (
-    <div className={w.filters}>
-      <div className={w.filterRow}>
-        <input
-          type="search"
-          className={w.search}
-          aria-label={s.search}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={WORDBOOK.searchMax}
-          value={filters.text}
-          onChange={(e) => onChange({ ...filters, text: e.target.value })}
-        />
-        <Button
-          ref={filterButton}
-          className={w.plain}
-          aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
-        >
-          {chips.length > 0
-            ? fill(s.filterCount, { n: chips.length })
-            : s.filterButton}
-        </Button>
-      </div>
+    <aside className={w.side} aria-label={s.toolsLabel}>
+      <input
+        type="search"
+        className={w.search}
+        aria-label={s.search}
+        autoComplete="off"
+        spellCheck={false}
+        maxLength={WORDBOOK.searchMax}
+        value={filters.text}
+        onChange={(e) => nav.refine({ ...filters, text: e.target.value })}
+      />
+      {/* Hidden on a phone; unmounted while the dialog has the same fields, so a change plays its toggle sound once. */}
+      {!open && (
+        <div className={w.sideFields}>
+          <FilterFields
+            nav={nav}
+            tab={tab}
+            showOrder={showOrder}
+            wide={false}
+          />
+        </div>
+      )}
+      <Button
+        className={`${w.filterOpen} ${on > 0 ? w.filterOn : ""}`}
+        aria-haspopup="dialog"
+        aria-label={on > 0 ? fill(s.filterOn, { n: on }) : undefined}
+        onClick={() => setOpen(true)}
+      >
+        {funnel}
+        {s.filterButton}
+        {on > 0 && <span className={w.filterCount}>{on}</span>}
+      </Button>
       {open && (
         <FilterDialog
-          tiers={tiers}
+          nav={nav}
           tab={tab}
-          filters={filters}
-          onChange={onChange}
+          showOrder={showOrder}
           onClose={() => setOpen(false)}
         />
       )}
-      {chips.length > 0 && (
-        <ul ref={chipList} className={w.chips}>
-          {chips.map((c) => (
-            <li key={c.key} className={w.chip}>
-              {c.text}
-              <Button
-                className={w.chipX}
-                aria-label={fill(s.removeFilter, { filter: c.text })}
-                onClick={(e) => removeChip(e.currentTarget, c.clear)}
-              >
-                ×
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    </aside>
   );
 }

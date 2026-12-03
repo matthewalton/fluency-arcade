@@ -1,101 +1,38 @@
 import { strings } from "@/i18n/strings";
-import {
-  GAMES,
-  RUNS,
-  WHENS,
-  type WordbookFilters,
-  type WordbookTab,
-} from "@/lib/wordbookFilter";
+import type { WordbookTab } from "@/lib/wordbookFilter";
 
 import { Dialog } from "../ui/Dialog";
-import { ToggleGroup } from "../ui/ToggleGroup";
-import { gameName, RUN_NAMES, tierName, WHEN_NAMES } from "./filterNames";
+import { FilterFields } from "./FilterFields";
+import type { WordbookNav } from "./useWordbookNav";
 
 import w from "../wordbook.module.css";
 
-const s = strings.wordbook;
-
-/**
- * The FILTER panel: labelled Game, Difficulty and (MISSED only) When and Run
- * toggles; the Difficulty toggles list the tiers the pack has.
- */
+/** The phone's ORDER AND FILTERS dialog: what the desktop side column shows below the search. */
 export function FilterDialog({
-  tiers,
+  nav,
   tab,
-  filters,
-  onChange,
+  showOrder,
   onClose,
 }: {
-  tiers: number[];
+  nav: WordbookNav;
   tab: WordbookTab;
-  filters: WordbookFilters;
-  onChange: (next: WordbookFilters) => void;
+  showOrder: boolean;
   onClose: () => void;
 }) {
   return (
     <Dialog
-      title={s.filtersTitle}
+      title={strings.wordbook.filtersTitle}
       closeLabel={strings.title.close}
       onClose={onClose}
       className={w.filterDialog}
     >
-      <span className={w.filterLabel} aria-hidden="true">
-        {s.gameFilter.toUpperCase()}
-      </span>
-      <ToggleGroup
-        label={s.gameFilter}
-        className={w.filterToggles}
-        orientation="vertical"
-        options={GAMES}
-        value={filters.game}
-        onValueChange={(game) => onChange({ ...filters, game })}
-        renderOption={gameName}
+      <FilterFields
+        nav={nav}
+        tab={tab}
+        showOrder={showOrder}
+        wide
+        onClear={onClose}
       />
-      <span className={w.filterLabel} aria-hidden="true">
-        {s.difficultyFilter.toUpperCase()}
-      </span>
-      <ToggleGroup
-        label={s.difficultyFilter}
-        className={w.filterToggles}
-        orientation="vertical"
-        options={["all", ...tiers.map(String)]}
-        value={String(filters.tier)}
-        onValueChange={(v) =>
-          onChange({
-            ...filters,
-            tier: tiers.find((n) => String(n) === v) ?? "all",
-          })
-        }
-        renderOption={(v) => (v === "all" ? s.filterAll : tierName(Number(v)))}
-      />
-      {tab === "missed" && (
-        <>
-          <span className={w.filterLabel} aria-hidden="true">
-            {s.whenFilter.toUpperCase()}
-          </span>
-          <ToggleGroup
-            label={s.whenFilter}
-            className={w.filterToggles}
-            orientation="vertical"
-            options={WHENS}
-            value={filters.when}
-            onValueChange={(when) => onChange({ ...filters, when })}
-            renderOption={(v) => WHEN_NAMES[v]}
-          />
-          <span className={w.filterLabel} aria-hidden="true">
-            {s.runFilter.toUpperCase()}
-          </span>
-          <ToggleGroup
-            label={s.runFilter}
-            className={w.filterToggles}
-            orientation="vertical"
-            options={RUNS}
-            value={filters.run}
-            onValueChange={(run) => onChange({ ...filters, run })}
-            renderOption={(v) => RUN_NAMES[v]}
-          />
-        </>
-      )}
     </Dialog>
   );
 }
