@@ -19,7 +19,7 @@ import styles from "./listening.module.css";
 const NO_OPTIONS: string[] = [];
 
 /**
- * Listening's board while a round is on (design round 31, layout E): the
+ * Listening's board while a round is on (design round 32, layout E): the
  * REPLAY column with the fuse under it beside the four meanings; on a portrait
  * screen the column sits on top. The outcome takes the column's place.
  */

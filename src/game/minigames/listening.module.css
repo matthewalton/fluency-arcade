@@ -1,5 +1,5 @@
 /*
- * Listening's board (design round 31, layout E): the REPLAY column beside the
+ * Listening's board (design round 32, layout E): the REPLAY column beside the
  * four meanings, which fill the board's height; on a portrait screen the
  * column sits on top at a fixed height. Nothing resizes as a round loads; long
  * meanings wrap and step down (--fit) instead of being cut off.
