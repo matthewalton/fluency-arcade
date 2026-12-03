@@ -389,6 +389,13 @@
   color: #4a4060;
 }
 
+/* The dialog's smaller cards: three rows show, then the grid scrolls. */
+.dialogBody .scroll {
+  max-height: calc((3 * 112px + 2 * 12px) * var(--s) + 4px);
+  padding: 0 4px 0 0;
+  scrollbar-color: var(--ink) var(--track);
+}
+
 .dialogBody > .settings {
   flex: none;
   gap: calc(10px * var(--s));
@@ -479,7 +486,8 @@
     gap: 16px;
   }
 
-  .scroll {
+  .scroll,
+  .dialogBody .scroll {
     max-height: calc(3 * 88px + 2 * 10px + 8px);
     padding: 0 8px 8px 0;
   }

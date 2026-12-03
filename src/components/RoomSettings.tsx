@@ -116,16 +116,18 @@ function RoomSettingsDialog({
           <h3 id="room-game" className={g.gamesTitle}>
             {strings.versus.game}
           </h3>
-          <GameCards
-            light
-            value={picked}
-            ticked={ticks(shown)}
-            dealable={(m) =>
-              !content || canDeal(content, { ...shown, minigame: m })
-            }
-            onPick={pick}
-            onTick={tick}
-          />
+          <div className={g.scroll}>
+            <GameCards
+              light
+              value={picked}
+              ticked={ticks(shown)}
+              dealable={(m) =>
+                !content || canDeal(content, { ...shown, minigame: m })
+              }
+              onPick={pick}
+              onTick={tick}
+            />
+          </div>
         </section>
         <PickSettings
           pack={pack}
