@@ -128,19 +128,32 @@ const fontSpecSchema = z.strictObject({
   /** Generic fallback, e.g. "sans-serif". */
   fallback: text,
   /**
-   * A local font resized to this font's metrics (CSS `@font-face`
+   * Local fonts resized to this font's metrics (CSS `@font-face`
    * descriptors), shown while a Google font loads so text doesn't move when
-   * it arrives. Values as `next/font` computes them from both fonts' metrics.
+   * it arrives: one face per script, e.g. Arial for Latin and a system
+   * Korean font for Hangul. `sizeAdjust` makes the pack's words as wide as
+   * in the font (measured in the browser over a sample of words), and each
+   * override is the font's metric divided by it, so lines keep their height.
    */
-  fallbackFace: z
-    .strictObject({
-      /** The local font to resize, e.g. "Arial". */
-      local: text,
-      sizeAdjust: percent,
-      ascentOverride: percent,
-      descentOverride: percent,
-      lineGapOverride: percent,
-    })
+  fallbackFaces: z
+    .array(
+      z.strictObject({
+        /** The local fonts to resize, tried in turn, e.g. ["Arial"]. */
+        local: z.array(text).min(1),
+        /** The characters this face draws, e.g. "U+AC00-D7AF"; omit for every character. */
+        unicodeRange: z
+          .string()
+          .regex(
+            /^U\+[0-9A-F]{1,6}(-[0-9A-F]{1,6})?(, U\+[0-9A-F]{1,6}(-[0-9A-F]{1,6})?)*$/,
+          )
+          .optional(),
+        sizeAdjust: percent,
+        ascentOverride: percent,
+        descentOverride: percent,
+        lineGapOverride: percent,
+      }),
+    )
+    .min(1)
     .optional(),
 });
 

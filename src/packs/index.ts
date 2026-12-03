@@ -260,20 +260,31 @@ type FontSpec = PackMeta["fonts"]["words"];
 
 const fallbackFamily = (spec: FontSpec) => `${spec.family} Fallback`;
 
-/** The font's CSS stack: the font, its resized local fallback if it has one, then the generic fallback. */
+/**
+ * The font's CSS stack: the font, then the fill font that draws the letters
+ * it lacks (`--font-fill`, self-hosted in `src/fonts/fill.ts`, ADR 0003), then
+ * its resized local fallbacks if it has any, then the generic fallback.
+ */
 export function fontStack(spec: FontSpec): string {
-  const face = spec.fallbackFace ? `"${fallbackFamily(spec)}", ` : "";
+  const faces = spec.fallbackFaces ? `"${fallbackFamily(spec)}", ` : "";
 
-  return `"${spec.family}", ${face}${spec.fallback}`;
+  return `"${spec.family}", var(--font-fill), ${faces}${spec.fallback}`;
 }
 
-/** The `@font-face` rule for the font's resized local fallback, or null if it has none. */
+/** The `@font-face` rules for the font's resized local fallbacks, or null if it has none. */
 export function fallbackFaceCss(spec: FontSpec): string | null {
-  const face = spec.fallbackFace;
-
-  if (!face) {
+  if (!spec.fallbackFaces) {
     return null;
   }
 
-  return `@font-face{font-family:"${fallbackFamily(spec)}";src:local("${face.local}");size-adjust:${face.sizeAdjust};ascent-override:${face.ascentOverride};descent-override:${face.descentOverride};line-gap-override:${face.lineGapOverride}}`;
+  return spec.fallbackFaces
+    .map((face) => {
+      const src = face.local.map((name) => `local("${name}")`).join(",");
+      const range = face.unicodeRange
+        ? `unicode-range:${face.unicodeRange};`
+        : "";
+
+      return `@font-face{font-family:"${fallbackFamily(spec)}";src:${src};${range}size-adjust:${face.sizeAdjust};ascent-override:${face.ascentOverride};descent-override:${face.descentOverride};line-gap-override:${face.lineGapOverride}}`;
+    })
+    .join("");
 }

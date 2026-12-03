@@ -3,6 +3,7 @@ import { Pixelify_Sans } from "next/font/google";
 
 import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
+import { fill } from "@/fonts/fill";
 import { UI_LANG } from "@/i18n/strings";
 import { SHARE_CARD } from "@/lib/seo";
 
@@ -47,7 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={UI_LANG} className={pixel.variable}>
+    <html lang={UI_LANG} className={`${pixel.variable} ${fill.variable}`}>
       <body>{children}</body>
     </html>
   );

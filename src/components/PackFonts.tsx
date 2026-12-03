@@ -9,7 +9,7 @@ import type { PackShell } from "@/packs/types";
 const noSubscribe = () => () => {};
 
 /**
- * The pack's word font: its resized local fallback, and its stylesheet if it
+ * The pack's word font: its resized local fallbacks, and its stylesheet if it
  * comes from Google Fonts (ADR 0003). The stylesheet must not hold up the
  * first paint: the static page only preloads it, and the stylesheet itself
  * is added once the page has hydrated, by when it has arrived. Until the
