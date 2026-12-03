@@ -186,7 +186,6 @@ const eslintConfig = defineConfig([
       "src/components/VersusArea.tsx",
       "src/components/VersusScreen.tsx",
       "src/components/WordbookScreen.tsx",
-      "src/game/minigames/MatchingPairs.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
   },
