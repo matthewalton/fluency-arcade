@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { COACH } from "@/config/game";
-import { markShown, wasShown } from "@/lib/coachTip";
 
 /**
  * Where the coach bubble is in its chat-style arrival: `dots` while the tip
@@ -12,19 +11,6 @@ import { markShown, wasShown } from "@/lib/coachTip";
  * button fades up, `done` once the whole message shows.
  */
 export type CoachPhase = "dots" | "hold" | "open" | "typing" | "done";
-
-/** sessionStorage, or null where reading it throws (blocked site data). */
-function sessionStore(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    // Blocked: every tip plays, as in a new session.
-    return null;
-  }
-}
-
-/** sessionStorage changes only through this tab's own `markShown`, after which the tip is already `done`. */
-const noSubscription = () => () => undefined;
 
 /** How long the tip takes to type in: a fixed rate per character, capped for a long tip. */
 export const charMs = (chars: number) =>
@@ -35,21 +21,15 @@ const reducedMotion = () =>
 
 /**
  * Plays the coach's arrival for the tip with this `tipKey` (null while it
- * loads) and `chars` characters; `skip` shows the whole message at once. A
- * tip already shown in this tab skips straight to `done`; one that is there
- * from the first render skips the dots.
+ * loads) and `chars` characters; `skip` shows the whole message at once. It
+ * plays on every mount, so on every real load of its screen; a tip that is
+ * there from the first render skips the dots. A screen the router restores
+ * from its client cache keeps its state, so a tip already `done` stays done.
  */
 export function useCoachPhase(
   key: string | null,
   chars: number,
 ): { phase: CoachPhase; skip: () => void } {
-  // Already shown in this tab: read in the browser only, so the server
-  // render and hydration both start as not shown.
-  const seen = useSyncExternalStore(
-    noSubscription,
-    () => key !== null && wasShown(sessionStore(), key),
-    () => false,
-  );
   const [state, setState] = useState<{ key: string | null; phase: CoachPhase }>(
     () => ({ key, phase: key ? "open" : "dots" }),
   );
@@ -62,7 +42,7 @@ export function useCoachPhase(
     setState(current);
   }
 
-  const phase: CoachPhase = seen ? "done" : current.phase;
+  const { phase } = current;
 
   useEffect(() => {
     if (!key) {
@@ -71,14 +51,8 @@ export function useCoachPhase(
       return;
     }
 
-    if (phase === "done") {
-      markShown(sessionStore(), key);
-
-      return;
-    }
-
     // Only a loading coach shows the dots, and it has no key.
-    if (phase === "dots") {
+    if (phase === "dots" || phase === "done") {
       return;
     }
 
