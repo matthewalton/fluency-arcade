@@ -1,6 +1,7 @@
 import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
 
 import { fill, strings } from "@/i18n/strings";
+import { keyOwnedElsewhere } from "@/lib/keys";
 
 import { WordbookLink } from "./WordbookLink";
 
@@ -36,17 +37,7 @@ export function Pager({
       const link =
         e.key === "ArrowLeft" ? previous : e.key === "ArrowRight" ? next : null;
 
-      if (
-        !link ||
-        e.defaultPrevented ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        (e.target instanceof Element &&
-          e.target.closest(
-            `input, textarea, select, [role="menu"], [role="dialog"], .${w.list}`,
-          ))
-      ) {
+      if (!link || keyOwnedElsewhere(e, `.${w.list}`)) {
         return;
       }
 

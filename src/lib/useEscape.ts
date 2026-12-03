@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 
-/** Where Escape belongs to something else: typing, or an open menu or dialog, which closes itself. */
-const OWNS_ESCAPE = 'input, textarea, select, [role="menu"], [role="dialog"]';
+import { keyOwnedElsewhere } from "./keys";
 
 /**
  * Escape calls `onEscape` while `enabled`. Escape closes the innermost thing
@@ -29,8 +28,7 @@ export function useEscape(
       if (
         !(e instanceof KeyboardEvent) ||
         e.key !== "Escape" ||
-        e.defaultPrevented ||
-        (e.target instanceof Element && e.target.closest(OWNS_ESCAPE))
+        keyOwnedElsewhere(e)
       ) {
         return;
       }

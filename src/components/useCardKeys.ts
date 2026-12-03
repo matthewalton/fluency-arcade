@@ -3,21 +3,20 @@ import { useEffect, useEffectEvent } from "react";
 import { DIFFICULTIES } from "@/config/game";
 import { DESKTOP_QUERY } from "@/config/layout";
 import type { Minigame } from "@/game/types";
-import { numberKey } from "@/lib/keys";
+import { keyOwnedElsewhere, numberKey } from "@/lib/keys";
 import { cardArrowMove } from "@/lib/singlePlayerCards";
 import type { SoloSettings } from "@/lib/soloSettings";
 
 /** Controls that handle the arrow keys themselves (a Radix group's own arrows), or the Reverse switch. */
-const OWNS_ARROWS =
-  '[data-radix-collection-item], [role="switch"], input, textarea, select';
+const OWNS_ARROWS = '[data-radix-collection-item], [role="switch"]';
 
 /**
  * The Single player cards' keys, on the whole page: the arrow keys follow
  * the layout (`cardArrowMove`: ↑ ↓ along the desktop's side list and ← → for
  * its difficulty, ← → along the carousel), the number keys pick a card, and
  * Enter plays (unless a control has focus, which handles Enter itself). Keys
- * a control already used, keys with Alt, Ctrl or Meta held, and keys inside
- * an open menu or dialog are left alone; off while `enabled` is false.
+ * that belong to something else (`keyOwnedElsewhere`) are left alone; off
+ * while `enabled` is false.
  */
 export function useCardKeys({
   enabled,
@@ -41,13 +40,7 @@ export function useCardKeys({
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const target = e.target instanceof Element ? e.target : null;
 
-    if (
-      e.altKey ||
-      e.ctrlKey ||
-      e.metaKey ||
-      e.defaultPrevented ||
-      target?.closest('[role="menu"], [role="dialog"]')
-    ) {
+    if (keyOwnedElsewhere(e)) {
       return;
     }
 

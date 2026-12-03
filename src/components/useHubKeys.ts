@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { type RefObject, useEffect } from "react";
 
+import { keyOwnedElsewhere } from "@/lib/keys";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 /**
@@ -15,20 +16,7 @@ export function useHubKeys(navRef: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.key.toLowerCase() !== "v" ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.repeat
-      ) {
-        return;
-      }
-
-      if (
-        e.target instanceof Element &&
-        e.target.closest('input, textarea, [role="dialog"], [role="menu"]')
-      ) {
+      if (e.key.toLowerCase() !== "v" || e.repeat || keyOwnedElsewhere(e)) {
         return;
       }
 
