@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useId, useRef, useState } from "react";
 
 import { fill, strings } from "@/i18n/strings";
@@ -8,21 +7,17 @@ import type { Account } from "@/lib/useAccount";
 
 import { AccountChip } from "./AccountChip";
 import { AccountMenu } from "./AccountMenu";
-import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { type MenuDialog, MenuDialogs } from "./MenuDialogs";
 import { useScreenAccount } from "./ScreenAccount";
 import { SignInButton } from "./SignInButton";
 import { Menu } from "./ui/Menu";
-import { VersusRecordDialog } from "./VersusRecordDialog";
 import { useWordbookHref } from "./wordbook/useWordbookHref";
 
 import a from "./account.module.css";
 
-/** The dialogs the account menu opens, one at a time. */
-type MenuDialog = "record" | "delete";
-
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
- * menu to the wordbook and the versus record, to link sign-in methods, sign
+ * menu to the wordbook, the versus record and the username, to link sign-in methods, sign
  * out and delete the account. On a phone each is one square button: a
  * person icon, or the account's initial. The menu opens by itself on return
  * from linking a provider.
@@ -37,10 +32,9 @@ export function AccountCorner({
   onOpenSignIn: () => void;
 }) {
   const [menuOpenState, setMenuOpen] = useState(false);
-  // The menu opens one dialog at a time: the versus record or delete account.
+  // The menu opens one dialog at a time: the versus record, username or delete account.
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
   const [signOutFailed, setSignOutFailed] = useState(false);
-  const router = useRouter();
   const chip = useRef<HTMLButtonElement>(null);
   const { user, linkResult, clearLinkResult } = account;
   const menuOpen = menuOpenState || linkResult != null;
@@ -81,6 +75,7 @@ export function AccountCorner({
       >
         <AccountMenu
           name={user.name}
+          username={user.username}
           noteId={noteId}
           linked={user.providers}
           missed={missed}
@@ -88,6 +83,7 @@ export function AccountCorner({
           linkResult={linkResult}
           onLink={account.linkProvider}
           onOpenRecord={() => openDialog("record")}
+          onOpenUsername={() => openDialog("username")}
           signOutFailed={signOutFailed}
           onSignOut={async () => {
             // Signed out, the page renders again as a guest's; otherwise the menu says so.
@@ -96,25 +92,12 @@ export function AccountCorner({
           onOpenDelete={() => openDialog("delete")}
         />
       </Menu>
-      {dialog === "record" && (
-        <VersusRecordDialog onClose={() => setDialog(null)} />
-      )}
-      {dialog === "delete" && (
-        <DeleteAccountDialog
-          onClose={() => setDialog(null)}
-          onDelete={async () => {
-            const failure = await account.deleteAccount();
-
-            if (!failure) {
-              // Signed out now: the page renders again with SIGN IN here, and the player lands on the hub.
-              setDialog(null);
-              router.push("/");
-            }
-
-            return failure;
-          }}
-        />
-      )}
+      <MenuDialogs
+        dialog={dialog}
+        username={user.username}
+        onClose={() => setDialog(null)}
+        deleteAccount={account.deleteAccount}
+      />
     </>
   );
 }

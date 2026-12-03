@@ -325,6 +325,24 @@ export const strings = {
     savedNote: "Your best scores and wordbook are saved to your account.",
     signOut: "SIGN OUT",
     signOutFailed: "Signing out didn't work. Try again.",
+    /** The account menu's USERNAME row, and the dialog that changes it. */
+    username: {
+      title: "USERNAME",
+      rowAria: "Username: {name}. Change it",
+      label: "Username",
+      cancel: "CANCEL",
+      save: "SAVE",
+      saving: "SAVING…",
+      problems: {
+        short: "At least 3 characters.",
+        long: "16 characters at most.",
+        characters: "Use only letters A–Z, digits, spaces, - and _.",
+        spaces: "No space at the start or end.",
+        blocked: "That name isn't allowed. Try another.",
+        taken: "Already taken. Try another.",
+        failed: "Your username wasn't saved. Try again.",
+      },
+    },
     /** The account menu's last item, and the dialog it opens. */
     delete: {
       menuItem: "DELETE ACCOUNT",

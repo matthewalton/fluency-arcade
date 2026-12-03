@@ -1,6 +1,8 @@
 /** Usernames: the one an account is first given, and the rules for one a player picks. */
 import { z } from "zod";
 
+import { USERNAME } from "../config/game.ts";
+
 /** The rules a username can break, each one's error in the schema below. */
 const RULE_PROBLEMS = [
   "short",
@@ -14,8 +16,6 @@ type RuleProblem = (typeof RULE_PROBLEMS)[number];
 /** Why a username can't be used: a rule, or `taken` by another account (checked against the database). */
 export type UsernameProblem = RuleProblem | "taken";
 
-const USERNAME_MIN = 3;
-const USERNAME_MAX = 16;
 /**
  * Offensive words a username may not hold anywhere, ignoring case, spaces,
  * `-` and `_`. Short on purpose: words that sit inside everyday names are left out.
@@ -49,8 +49,8 @@ function isBlocked(name: string): boolean {
 
 const usernameSchema = z
   .string({ error: "characters" })
-  .min(USERNAME_MIN, { error: "short" })
-  .max(USERNAME_MAX, { error: "long" })
+  .min(USERNAME.min, { error: "short" })
+  .max(USERNAME.max, { error: "long" })
   .regex(/^[A-Za-z0-9 _-]*$/, { error: "characters" })
   .refine((name) => name.trim() === name, { error: "spaces" })
   .refine((name) => !isBlocked(name), { error: "blocked" });
@@ -73,7 +73,7 @@ export function checkUsername(
   };
 }
 
-/** Every generated username fits within `USERNAME_MAX`: 12 + 4 digits, or 11 + 5. */
+/** Every generated username fits within `USERNAME.max`: 12 + 4 digits, or 11 + 5. */
 const BASE_MAX = 12;
 /** Tries with 4 digits before moving to 5, and with 5 before giving up. */
 const TRIES = 5;

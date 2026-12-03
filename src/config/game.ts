@@ -167,3 +167,6 @@ export const COACH = {
   /** ...over this long. */
   buttonMs: 240,
 } as const;
+
+/** How long a username may be, in characters (#364). */
+export const USERNAME = { min: 3, max: 16 } as const;
