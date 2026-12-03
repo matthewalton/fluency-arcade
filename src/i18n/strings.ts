@@ -119,9 +119,9 @@ export const strings = {
     streak: "{n} days",
     play: "PLAY",
     done: "Done today",
-    /** `{time}` is hours and minutes, like "5h 12m". */
+    /** `{time}` is whole hours, like "5h", or minutes under an hour. */
     next: "New challenge in {time}",
-    hoursMinutes: "{h}h {m}m",
+    hours: "{h}h",
     minutes: "{m}m",
     /** Game over: the streak after this run, and what a lost run means. */
     streakNow: "STREAK {n}",
