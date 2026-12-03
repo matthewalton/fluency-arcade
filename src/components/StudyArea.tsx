@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
+import { practiceWays } from "@/lib/practiceWays";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import type { StudyData } from "@/server/data/missed";
@@ -14,7 +15,6 @@ import { BookIcon } from "./BookIcon";
 import { LangSpan } from "./LangSpan";
 import type { ContentAreaProps } from "./MenuScreen";
 import { HEART_PATH } from "./pixelHeart";
-import { practiceWays } from "./PracticeMissed";
 import { PractiseWays } from "./PractiseWays";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";

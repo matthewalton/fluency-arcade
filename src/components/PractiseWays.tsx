@@ -6,10 +6,10 @@ import { useRef } from "react";
 import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
 import { startPractice } from "@/lib/practiceLink";
+import { minigameName, type PracticeWay, wayName } from "@/lib/practiceWays";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { DirectionLabel } from "./DirectionLabel";
-import { minigameName, type PracticeWay, wayName } from "./PracticeMissed";
 import { Button } from "./ui/Button";
 
 import ar from "./area.module.css";
