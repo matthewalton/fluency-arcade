@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef } from "react";
 
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import type { Difficulty, Direction } from "@/game/types";
@@ -10,9 +10,8 @@ import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 import { createRoom, joinRoom } from "@/server/versus";
 
+import { roomActionsReducer, START } from "./roomActions";
 import { keepSeat } from "./versusSeat";
-
-type Busy = "create" | "join" | null;
 
 /**
  * CREATE ROOM and JOIN, shared by the hub's VERSUS panel and the Versus
@@ -22,7 +21,8 @@ type Busy = "create" | "join" | null;
  * picker's pack; joining by code shows "no room" and "full" before
  * leaving the screen. A reply that comes back after the screen has gone
  * (the player started a duel or opened an area meanwhile) is dropped, so it
- * never pulls them into the room.
+ * never pulls them into the room. Leaving the screen readies both buttons
+ * again, because cacheComponents keeps its state for the way back.
  */
 export function useRoomActions({
   pack,
@@ -39,8 +39,7 @@ export function useRoomActions({
   difficulty: Difficulty;
 }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
   const live = useRef(true);
 
   useEffect(() => {
@@ -48,6 +47,7 @@ export function useRoomActions({
 
     return () => {
       live.current = false;
+      dispatch({ type: "left" });
     };
   }, []);
 
@@ -57,8 +57,7 @@ export function useRoomActions({
   };
 
   const create = async () => {
-    setBusy("create");
-    setError(null);
+    dispatch({ type: "start", busy: "create" });
     let made: Awaited<ReturnType<typeof createRoom>> | null;
 
     try {
@@ -83,19 +82,17 @@ export function useRoomActions({
       return;
     }
 
-    setBusy(null);
-    setError(strings.versus.createFailed);
+    dispatch({ type: "failed", error: strings.versus.createFailed });
   };
 
   const join = async (code: string) => {
     if (!isRoomCode(code)) {
-      setError(strings.versus.missing);
+      dispatch({ type: "failed", error: strings.versus.missing });
 
       return;
     }
 
-    setBusy("join");
-    setError(null);
+    dispatch({ type: "start", busy: "join" });
     let joined: Awaited<ReturnType<typeof joinRoom>> | null;
 
     try {
@@ -114,15 +111,23 @@ export function useRoomActions({
       return;
     }
 
-    setBusy(null);
-    setError(
-      !joined
+    dispatch({
+      type: "failed",
+      error: !joined
         ? strings.versus.joinFailed
         : joined.error === "full"
           ? strings.versus.full
           : strings.versus.missing,
-    );
+    });
   };
 
-  return { busy, error, clearError: () => setError(null), create, join };
+  return {
+    busy,
+    error,
+    clearError: () => {
+      dispatch({ type: "cleared" });
+    },
+    create,
+    join,
+  };
 }
