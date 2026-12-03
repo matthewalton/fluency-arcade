@@ -5,6 +5,7 @@ import { useState } from "react";
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
+import { useEscape } from "@/lib/useEscape";
 
 import {
   type AnimatingPair,
@@ -75,7 +76,13 @@ export function MatchingPairsControls({
   const live = phase === "playing";
   // The ready screen and countdown show no tiles, so they don't give the board away.
   const waiting = phase === "idle" || phase === "countdown";
-  const { gridRef, onKeyDown } = useTileFocus(phase, board?.tiles, animating);
+  const gridRef = useTileFocus(phase, board?.tiles, animating);
+
+  // Escape drops a first pick, before anything else would take it.
+  useEscape(() => setPicked(null), {
+    enabled: live && selected !== null,
+    inner: true,
+  });
 
   if (!board || waiting) {
     return null;
@@ -110,13 +117,11 @@ export function MatchingPairsControls({
   };
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys move focus between the tile buttons inside; the group itself is never focused.
     <div
       ref={gridRef}
       className={styles.matchGrid}
       role="group"
       aria-label={strings.matchBoardLabel}
-      onKeyDown={onKeyDown}
     >
       {board.tiles.map(({ itemId, side }) => {
         const id = tileId(itemId, side);
