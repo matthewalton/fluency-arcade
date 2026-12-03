@@ -3,10 +3,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { shownPackId } from "@/lib/packCookie";
 
 import { readChosenPack } from "../chosenPack";
-import { countMissed } from "../wordbook";
 import { WORDBOOK_TAG } from "../wordbookPage";
 import { loadBests } from "./bests";
 import { type AccountUser, getCurrentUser } from "./user";
+import { readMissedCount } from "./wordbookItems";
 
 import "server-only";
 
@@ -29,13 +29,13 @@ export type Screen = {
 
 const GUEST: ScreenAccount = { user: null, bests: null, missedCount: null };
 
-/** `countMissed`, private and updated with the Wordbook when a duel is recorded. */
-async function loadMissedCount(packId: string) {
+/** `readMissedCount`, private and updated with the Wordbook when a duel is recorded. */
+async function loadMissedCount(userId: string, packId: string) {
   "use cache: private";
   cacheLife("minutes");
   cacheTag(WORDBOOK_TAG);
 
-  return countMissed(packId);
+  return readMissedCount(userId, packId);
 }
 
 /** The chosen pack and the signed-in player's account data, read in parallel once the session is known. */
@@ -52,7 +52,7 @@ export async function loadScreen(): Promise<Screen> {
   const shown = shownPackId(packId);
   const [bests, missedCount] = await Promise.all([
     loadBests(user.id, shown),
-    loadMissedCount(shown),
+    loadMissedCount(user.id, shown),
   ]);
 
   return { packId, account: { user, bests, missedCount } };
