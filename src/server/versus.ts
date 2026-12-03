@@ -14,23 +14,13 @@ import { getAuth } from "./auth";
 import { getDb } from "./db";
 import { versusRoom } from "./schema";
 import { answer, ownPairsOf } from "./versusAnswer";
+import { advance, dealFirstRound } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
+import { askRematch } from "./versusRematch";
 import { refused, roomCode, roomSettings, seated, view } from "./versusRequest";
-import {
-  advance,
-  askRematch,
-  broadcast,
-  closeLater,
-  dealFirstRound,
-  findRoom,
-  hashToken,
-  leave,
-  newToken,
-  randomCode,
-  recordMatch,
-  reload,
-  snapshotOf,
-} from "./versusRoom";
+import { closeLater, findRoom, leave, reload } from "./versusRoom";
+import { broadcast, recordMatch, snapshotOf } from "./versusSnapshot";
+import { hashToken, newToken, randomCode } from "./versusTokens";
 
 /**
  * Versus server actions (ADR 0012). Browsers only listen on Ably; everything

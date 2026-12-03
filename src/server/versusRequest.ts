@@ -6,13 +6,10 @@ import { isRoomCode, type RoomView, type Seat } from "@/game/versus";
 
 import { DIRECTIONS } from "./schema";
 import { ownPairsOf } from "./versusAnswer";
-import {
-  broadcast,
-  findRoom,
-  type Room,
-  seatOf,
-  snapshotOf,
-} from "./versusRoom";
+import { findRoom } from "./versusRoom";
+import { type Room } from "./versusRules";
+import { broadcast, snapshotOf } from "./versusSnapshot";
+import { seatOf } from "./versusTokens";
 
 import "server-only";
 
