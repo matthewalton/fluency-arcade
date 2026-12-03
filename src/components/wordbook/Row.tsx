@@ -10,7 +10,7 @@ import type { WordbookDetail, WordbookEntry } from "@/server/wordbook";
 
 import { LangSpan } from "../LangSpan";
 import { Button } from "../ui/Button";
-import { Details } from "./Details";
+import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
 
 import w from "../wordbook.module.css";
@@ -37,7 +37,8 @@ export function Row({
   /** The Game filter, so the opened row's run is the one RUN filtered by. */
   game: GameFilter;
   open: boolean;
-  detail: WordbookDetail | "failed" | undefined;
+  /** The open row's details streaming in; null while the URL naming them loads. */
+  detail: Promise<WordbookDetail | null> | null;
   onToggle: () => void;
 }) {
   const item = findItem(pack, entry.itemId);
@@ -78,7 +79,7 @@ export function Row({
         </span>
       </Button>
       {open && (
-        <Details
+        <OpenDetails
           id={`${id}-details`}
           pack={pack}
           entry={entry}

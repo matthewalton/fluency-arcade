@@ -2,7 +2,14 @@ import { type RefObject, useId } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
-import type { Wordbook, WordbookQuery } from "@/server/wordbook";
+import type { WordbookTab } from "@/lib/wordbookFilter";
+import type { wordbookRows } from "@/lib/wordbookRows";
+import type { WordbookView } from "@/lib/wordbookUrl";
+import type {
+  Wordbook,
+  WordbookDetail,
+  WordbookEntry,
+} from "@/server/wordbook";
 
 import { Button } from "../ui/Button";
 import { Filters } from "./Filters";
@@ -11,12 +18,27 @@ import { Pager } from "./Pager";
 import { Row } from "./Row";
 import { TabTools } from "./TabTools";
 import { useBook } from "./useBook";
-import type { RowDetail } from "./useRowDetail";
 import type { WordbookNav } from "./useWordbookNav";
 
 import w from "../wordbook.module.css";
 
 const s = strings.wordbook;
+
+/** The line in place of a tab with no items in it yet; null when it has some. */
+function emptyTab(book: Wordbook, tab: WordbookTab) {
+  if (tab === "missed") {
+    return book.missedCount === 0 ? (
+      <Message title={s.noMissesTitle} text={s.noMissesBody} />
+    ) : null;
+  }
+
+  return book.bestCount === 0 ? (
+    <Message
+      title={s.noBestTitle}
+      text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })}
+    />
+  ) : null;
+}
 
 /**
  * A tab's panel: its tools (`TabTools`), the search and filters, a page of
@@ -24,46 +46,46 @@ const s = strings.wordbook;
  */
 export function TabPage({
   book,
-  query,
-  nav,
+  loaded,
   rows,
+  matches,
+  nav,
+  detail,
   listRef,
 }: {
   book: Wordbook;
-  /** The page the rows were loaded for. */
-  query: WordbookQuery;
+  /** The URL the server loaded the book for. */
+  loaded: WordbookView;
+  rows: ReturnType<typeof wordbookRows<WordbookEntry>>;
+  matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
-  rows: RowDetail;
+  detail: Promise<WordbookDetail | null> | null;
   listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
   const id = useId();
   const { asked } = nav;
-  const missed = query.tab === "missed";
+  const empty = emptyTab(book, loaded.query.tab);
 
-  if (missed && book.missedCount === 0) {
-    return <Message title={s.noMissesTitle} text={s.noMissesBody} />;
-  }
-
-  if (!missed && book.bestCount === 0) {
-    return (
-      <Message
-        title={s.noBestTitle}
-        text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })}
-      />
-    );
+  if (empty) {
+    return empty;
   }
 
   return (
     <>
-      <TabTools book={book} query={query} nav={nav} />
+      <TabTools
+        book={book}
+        tab={loaded.query.tab}
+        matches={matches}
+        nav={nav}
+      />
       <Filters
         tiers={nav.tiers}
-        tab={asked.tab}
+        tab={asked.query.tab}
         filters={asked.filters}
         onChange={nav.refine}
       />
-      {book.matches?.length === 0 ? (
+      {rows.matches?.length === 0 ? (
         <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
           <Button className={w.plain} onClick={nav.clear}>
             {s.clearFilters}
@@ -75,28 +97,28 @@ export function TabPage({
           className={`${w.list} ${nav.loading ? w.busy : ""}`}
           aria-busy={nav.loading}
         >
-          {book.entries.map((e) => (
+          {rows.entries.map((e) => (
             <Row
               key={e.itemId}
               id={`${id}-${e.itemId}`}
               pack={pack}
               entry={e}
-              tab={query.tab}
-              order={query.order}
+              tab={loaded.query.tab}
+              order={loaded.query.order}
               game={asked.filters.game}
-              open={rows.openId === e.itemId}
-              detail={rows.detail}
-              onToggle={() => rows.toggle(e.itemId)}
+              open={asked.open === e.itemId}
+              detail={loaded.open === e.itemId ? detail : null}
+              onToggle={() => nav.toggle(e.itemId)}
             />
           ))}
         </ol>
       )}
-      {book.pageCount > 1 && (
+      {rows.pageCount > 1 && (
         <Pager
-          page={book.page}
-          pageCount={book.pageCount}
+          page={rows.page}
+          pageCount={rows.pageCount}
           busy={nav.loading}
-          onTurn={nav.turn}
+          onTurn={(to) => nav.turn(to, rows.pageCount)}
         />
       )}
     </>

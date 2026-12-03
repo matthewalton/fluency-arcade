@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
-import type { Wordbook, WordbookQuery } from "@/server/wordbook";
+import type { WordbookTab } from "@/lib/wordbookFilter";
+import type { Wordbook, WordbookEntry } from "@/server/wordbook";
 
 import { PracticeMissed } from "../PracticeMissed";
 import { AnkiExportButton } from "./AnkiExportButton";
@@ -21,18 +22,20 @@ const s = strings.wordbook;
  */
 export function TabTools({
   book,
-  query,
+  tab,
+  matches,
   nav,
 }: {
   book: Wordbook;
-  query: WordbookQuery;
+  /** The tab the server loaded. */
+  tab: WordbookTab;
+  /** Every match while filtering; null when not, "loading" until they arrive. */
+  matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
 }) {
   const { pack, userId } = useBook();
   const [exportFailed, setExportFailed] = useState(false);
-  const missed = query.tab === "missed";
-  // Null when not filtering; "loading" until the matches for what was asked arrive.
-  const matches = nav.settled ? book.matches : "loading";
+  const missed = tab === "missed";
 
   return (
     <>
@@ -50,15 +53,15 @@ export function TabTools({
       <div className={w.tools}>
         {missed && book.missedCount > 1 && (
           <OrderSelect
-            value={nav.asked.order}
+            value={nav.asked.query.order}
             onPrefetch={nav.prefetchOrders}
             onChange={nav.reorder}
           />
         )}
         <AnkiExportButton
           pack={pack}
-          tab={query.tab}
-          order={nav.asked.order}
+          tab={tab}
+          order={nav.asked.query.order}
           filtered={matches}
           onFail={setExportFailed}
         />

@@ -8,7 +8,6 @@ import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { startPractice } from "@/lib/practiceLink";
 import { useLastMissed } from "@/lib/useLastMissed";
-import { NO_FILTERS } from "@/lib/wordbookFilter";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
@@ -40,12 +39,7 @@ const s = strings.studyArea;
 const MISSED_SHOWN = 3;
 
 /** The Wordbook panel's page: MISSED, newest miss first. */
-const FIRST_MISSED: WordbookQuery = {
-  tab: "missed",
-  order: "newest",
-  page: 1,
-  filters: NO_FILTERS,
-};
+const FIRST_MISSED: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
 
 /** `/study`: the Study area. */
 export function StudyAreaScreen() {

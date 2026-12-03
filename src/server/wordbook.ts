@@ -2,33 +2,23 @@
 
 import { and, asc, desc, eq, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 
 import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import { pageWindow } from "@/lib/paging";
 import {
-  filterEntries,
-  GAMES,
-  isFiltering,
-  type ItemFacts,
   ORDERS,
-  RUNS,
-  WHENS,
   WORDBOOK_TABS,
-  type WordbookFilters,
   type WordbookOrder,
   type WordbookTab,
 } from "@/lib/wordbookFilter";
 import { rightRun } from "@/lib/wordbookRun";
-import { findItem, listPacks, loadPack } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import { listPacks, loadPack } from "@/packs";
 
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS, roundResult } from "./schema";
-import { WORDBOOK_TAG } from "./wordbookTag";
 
 /** One item's totals for one prompt kind, and its run there. */
 type WordbookKind = {
@@ -55,12 +45,11 @@ export type WordbookEntry = {
   averageMs: number | null;
 };
 
-/** Which page of the Wordbook to load, through the search and filters. */
+/** Which page of the Wordbook to load. */
 export type WordbookQuery = {
   tab: WordbookTab;
   order: WordbookOrder;
   page: number;
-  filters: WordbookFilters;
 };
 
 /** One page of one Wordbook tab, with the counts the whole Wordbook shows. */
@@ -74,10 +63,14 @@ export type Wordbook = {
   /** The page returned: the one asked for, or the last page if that was past the end. */
   page: number;
   pageCount: number;
-  /** Up to `WORDBOOK.pageSize` items, in the tab's order. */
+  /** Up to `WORDBOOK.pageSize` items, in the tab's order; empty when `list` is sent instead. */
   entries: WordbookEntry[];
-  /** Every item the search and filters match, in the tab's order; null when nothing is filtering. */
-  matches: WordbookEntry[] | null;
+  /**
+   * The tab's whole list, in its order, when it was asked for (while the
+   * search or a filter is on, which the browser applies, by its own clock);
+   * null when only a page was.
+   */
+  list: WordbookEntry[] | null;
 };
 
 /** What the round log adds when a wordbook row opens. */
@@ -97,13 +90,6 @@ const querySchema = z.strictObject({
   tab: z.enum(WORDBOOK_TABS),
   order: z.enum(ORDERS),
   page: z.int().min(1),
-  filters: z.strictObject({
-    text: z.string().max(WORDBOOK.searchMax),
-    game: z.enum(GAMES),
-    tier: z.union([z.literal("all"), z.int().min(1)]),
-    when: z.enum(WHENS),
-    run: z.enum(RUNS),
-  }),
 });
 
 const itemIds = new Map<string, Set<string>>();
@@ -266,26 +252,46 @@ async function countItems(userId: string, packId: string, ids: Set<string>) {
 /**
  * One page of the signed-in account's wordbook for one pack, from item
  * stats: grouped, filtered, sorted and paged in the database. A page past the
- * end gives the last page. Null for a guest or a query the server can't read.
+ * end gives the last page. With `whole`, the tab's whole list instead of a
+ * page. Null for a guest or a query the server can't read.
  */
 export async function loadWordbook(
   packId: unknown,
   query: unknown,
+  whole: unknown = false,
 ): Promise<Wordbook | null> {
   const userId = await currentUserId();
   const parsed = querySchema.safeParse(query);
 
-  if (!userId || !isPackId(packId) || !parsed.success) {
+  if (
+    !userId ||
+    !isPackId(packId) ||
+    !parsed.success ||
+    typeof whole !== "boolean"
+  ) {
     return null;
   }
 
   const ids = await loadItemIds(packId);
+  const { tab, order, page: asked } = parsed.data;
 
-  if (isFiltering(parsed.data.filters)) {
-    return loadMatches(userId, packId, ids, parsed.data);
+  if (whole) {
+    const [counts, rows] = await Promise.all([
+      countItems(userId, packId, ids),
+      tabTotals(userId, packId, ids, tab, order),
+    ]);
+
+    return {
+      seen: counts.seen,
+      missedCount: counts.missed,
+      bestCount: counts.best,
+      page: 1,
+      pageCount: 1,
+      entries: [],
+      list: rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) })),
+    };
   }
 
-  const { tab, order, page: asked } = parsed.data;
   const size = WORDBOOK.pageSize;
   const pageAt = (page: number) =>
     tabTotals(userId, packId, ids, tab, order)
@@ -314,59 +320,7 @@ export async function loadWordbook(
     page,
     pageCount,
     entries,
-    matches: null,
-  };
-}
-
-/** What the search and filters read from an item: its tier and every word that names it. */
-const itemFacts =
-  (pack: LanguagePack) =>
-  (itemId: string): ItemFacts | undefined => {
-    const item = findItem(pack, itemId);
-
-    if (!item) {
-      return undefined;
-    }
-
-    const words =
-      item.kind === "word"
-        ? [item.target, ...(item.targetAlt ?? []), ...item.base]
-        : [item.target, item.base];
-
-    return { tier: item.tier, words };
-  };
-
-/**
- * A page of the items the search and filters match: the tab's whole list is
- * read and filtered here, by the pack's words and tiers, then paged.
- */
-async function loadMatches(
-  userId: string,
-  packId: string,
-  ids: Set<string>,
-  { tab, order, page: asked, filters }: WordbookQuery,
-): Promise<Wordbook> {
-  const [counts, rows, pack] = await Promise.all([
-    countItems(userId, packId, ids),
-    tabTotals(userId, packId, ids, tab, order),
-    loadPack(packId),
-  ]);
-  const matches = filterEntries(
-    rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) })),
-    filters,
-    itemFacts(pack),
-  );
-  const size = WORDBOOK.pageSize;
-  const { page, pageCount, offset } = pageWindow(asked, matches.length, size);
-
-  return {
-    seen: counts.seen,
-    missedCount: counts.missed,
-    bestCount: counts.best,
-    page,
-    pageCount,
-    entries: matches.slice(offset, offset + size),
-    matches,
+    list: null,
   };
 }
 
@@ -442,23 +396,6 @@ export async function loadWordbookItem(
   ) {
     return null;
   }
-
-  return itemDetail(userId, packId, itemId);
-}
-
-/**
- * One account's details for one item, kept in the server cache under the
- * account's id, so reopening a row (this visit or the next) skips the round
- * log; a duel recorded clears it with `WORDBOOK_TAG`.
- */
-async function itemDetail(
-  userId: string,
-  packId: string,
-  itemId: string,
-): Promise<WordbookDetail> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(WORDBOOK_TAG);
 
   // The round log and the item's average don't depend on each other.
   const [rounds, stats] = await Promise.all([

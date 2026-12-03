@@ -144,7 +144,7 @@ export const WORDBOOK = {
   wrongAnswersShown: 6,
   /** Newest rounds read for one item's details. */
   roundsRead: 2_000,
-  /** Longest search the Wordbook's URL and server take. */
+  /** Longest search the Wordbook's search box and URL take. */
   searchMax: 100,
 } as const;
 

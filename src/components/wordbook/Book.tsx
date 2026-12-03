@@ -1,54 +1,95 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 
+import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
-import { WORDBOOK_TABS as TABS, type WordbookTab } from "@/lib/wordbookFilter";
-import type { Wordbook, WordbookQuery } from "@/server/wordbook";
+import {
+  isFiltering,
+  WORDBOOK_TABS as TABS,
+  type WordbookTab,
+} from "@/lib/wordbookFilter";
+import { wordbookRows } from "@/lib/wordbookRows";
+import type { WordbookView } from "@/lib/wordbookUrl";
+import type { Wordbook, WordbookDetail } from "@/server/wordbook";
 
 import { Tab, TabList, TabPanel, Tabs } from "../ui/Tabs";
+import { itemFacts } from "./itemFacts";
 import { Empty, LoadFailed, WordbookLoading } from "./Messages";
 import { TabPage } from "./TabPage";
 import { useBook } from "./useBook";
-import { useRowDetail } from "./useRowDetail";
-import { useWordbookNav } from "./useWordbookNav";
+import { useWordbookNav, type WordbookNav } from "./useWordbookNav";
 
 import w from "../wordbook.module.css";
 
 const s = strings.wordbook;
 
 /** A tab's count: its items, or the matches out of them while its list is filtered. */
-function tabCount(book: Wordbook, tab: WordbookTab, loaded: WordbookTab) {
+function tabCount(
+  book: Wordbook,
+  tab: WordbookTab,
+  matches: { tab: WordbookTab; n: number } | null,
+) {
   const total = tab === "missed" ? book.missedCount : book.bestCount;
 
-  return book.matches && tab === loaded
-    ? fill(s.filteredCount, { n: book.matches.length, total })
+  return matches?.tab === tab
+    ? fill(s.filteredCount, { n: matches.n, total })
     : total;
 }
 
 /**
- * One account's Wordbook in one pack, the page the URL names (`wordbookHref`),
- * rendered on the server and streamed in: MISSED and BEST tabs over one
- * panel. Turning a page, a tab, the ORDER, the search or a filter is a
- * navigation (`useWordbookNav`); each row opens to show its stats
- * (`useRowDetail`).
+ * The rows on screen, and what practice and the export take: null when not
+ * filtering, "loading" until the matches for the tab and filters asked for
+ * are here. Until the list asked for arrives, the rows stay the ones the
+ * server sent, as it sent them.
+ */
+function shownRows(
+  book: Wordbook,
+  loaded: WordbookView,
+  nav: WordbookNav,
+  facts: ReturnType<typeof itemFacts>,
+) {
+  const shown = nav.listed ? nav.asked : loaded;
+  const rows = wordbookRows(book, {
+    filters: shown.filters,
+    page: shown.query.page,
+    size: WORDBOOK.pageSize,
+    facts,
+  });
+  const matches =
+    nav.asked.query.tab !== loaded.query.tab ||
+    (isFiltering(nav.asked.filters) && !nav.listed)
+      ? ("loading" as const)
+      : rows.matches;
+
+  return { rows, matches };
+}
+
+/**
+ * One account's Wordbook in one pack, the place the URL names
+ * (`wordbookHref`), streamed in from the server: MISSED and BEST tabs over
+ * one panel. Every change is the URL (`useWordbookNav`); the rows are the
+ * server's page, or the browser's page of the tab's whole list through the
+ * search and filters (`wordbookRows`).
  */
 export function Book({
-  packId,
-  query,
+  loaded,
   book,
+  detail,
 }: {
-  packId: string | null;
-  query: WordbookQuery;
+  /** The URL the server loaded `book` and `detail` for. */
+  loaded: WordbookView;
   /** Null for a failed read; undefined while the URL names no pack yet. */
   book: Wordbook | null | undefined;
+  /** The open row's details, streaming in; null when no row is open. */
+  detail: Promise<WordbookDetail | null> | null;
 }) {
   const { pack } = useBook();
   const router = useRouter();
   const listRef = useRef<HTMLOListElement>(null);
-  const nav = useWordbookNav({ packId, query, book, listRef });
-  const rows = useRowDetail(pack.meta.id, nav.askedHref);
+  const nav = useWordbookNav({ loaded, book, listRef });
+  const facts = useMemo(() => itemFacts(pack), [pack]);
 
   if (nav.wrongPack || book === undefined) {
     return <WordbookLoading />;
@@ -70,10 +111,12 @@ export function Book({
     );
   }
 
+  const { rows, matches } = shownRows(book, loaded, nav, facts);
+
   return (
     <Tabs
       tabs={TABS}
-      value={nav.asked.tab}
+      value={nav.asked.query.tab}
       onValueChange={nav.pick}
       className={w.book}
     >
@@ -87,19 +130,30 @@ export function Book({
             onFocus={() => nav.prefetchTab(t)}
           >
             {t === "missed" ? s.missed : s.best}
-            <span className={w.tabCount}>{tabCount(book, t, query.tab)}</span>
+            <span className={w.tabCount}>
+              {tabCount(
+                book,
+                t,
+                rows.matches && {
+                  tab: loaded.query.tab,
+                  n: rows.matches.length,
+                },
+              )}
+            </span>
           </Tab>
         ))}
       </TabList>
 
-      <TabPanel value={nav.asked.tab} className={w.panel}>
+      <TabPanel value={nav.asked.query.tab} className={w.panel}>
         {/* Keyed by tab, so an export failure or an export in progress stays with its tab. */}
         <TabPage
-          key={query.tab}
+          key={loaded.query.tab}
           book={book}
-          query={query}
-          nav={nav}
+          loaded={loaded}
           rows={rows}
+          matches={matches}
+          nav={nav}
+          detail={detail}
           listRef={listRef}
         />
       </TabPanel>

@@ -11,8 +11,19 @@ import {
   type WordbookFilters,
 } from "./wordbookFilter.ts";
 
-/** What a Wordbook URL names: the language pack (null if missing) and the page of a tab. */
-export type WordbookView = { packId: string | null; query: WordbookQuery };
+/**
+ * What a Wordbook URL names, past its language pack: the page of a tab the
+ * server loads, the search and filters the browser applies, and the row open.
+ */
+export type WordbookPlace = {
+  query: WordbookQuery;
+  filters: WordbookFilters;
+  /** The item whose row is open, or null. */
+  open: string | null;
+};
+
+/** A whole Wordbook URL: the language pack (null if missing) and the place in it. */
+export type WordbookView = WordbookPlace & { packId: string | null };
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -33,14 +44,14 @@ const counting = (v: string | undefined): number | undefined => {
 };
 
 /**
- * The Wordbook's URL for one page: `/wordbook?pack=ko&tab=best&order=most&page=2&q=gato&tier=2`,
- * leaving out MISSED, NEWEST, page 1 and every filter that is unset. The page
- * and filters are a URL so the router's own cache and prefetch serve pages
+ * The Wordbook's URL for one place: `/wordbook?pack=ko&tab=best&order=most&page=2&q=gato&tier=2&open=…`,
+ * leaving out MISSED, NEWEST, page 1, every filter that is unset and no open
+ * row. It is a URL so the router's own cache and prefetch serve pages
  * already seen or about to be asked for, and Back and reload keep them.
  */
 export function wordbookHref(
   packId: string,
-  { tab, order, page, filters }: WordbookQuery,
+  { query: { tab, order, page }, filters, open }: WordbookPlace,
 ): string {
   const params = new URLSearchParams({ pack: packId });
   const set = (key: string, value: string, unset: string) => {
@@ -57,6 +68,7 @@ export function wordbookHref(
   set("tier", String(filters.tier), String(NO_FILTERS.tier));
   set("when", filters.when, NO_FILTERS.when);
   set("run", filters.run, NO_FILTERS.run);
+  set("open", open ?? "", "");
 
   return `/wordbook?${params}`;
 }
@@ -78,7 +90,7 @@ function readFilters(params: Params, missed: boolean): WordbookFilters {
 
 /**
  * Reads a Wordbook URL's search params; anything missing or unknown falls
- * back to MISSED, NEWEST, page 1 and no filters.
+ * back to MISSED, NEWEST, page 1, no filters and no open row.
  */
 export function readWordbookUrl(params: Params): WordbookView {
   const tab = pick(first(params.tab), WORDBOOK_TABS, "missed");
@@ -89,7 +101,8 @@ export function readWordbookUrl(params: Params): WordbookView {
       tab,
       order: pick(first(params.order), ORDERS, "newest"),
       page: counting(first(params.page)) ?? 1,
-      filters: readFilters(params, tab === "missed"),
     },
+    filters: readFilters(params, tab === "missed"),
+    open: first(params.open) || null,
   };
 }
