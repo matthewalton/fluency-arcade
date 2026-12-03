@@ -26,6 +26,7 @@ export function GameCards({
   value,
   ticked,
   dealable,
+  speaks,
   onPick,
   onTick,
   light,
@@ -33,6 +34,8 @@ export function GameCards({
   value: GamePick;
   ticked: readonly VersusMinigameId[];
   dealable: (m: VersusMinigameId) => boolean;
+  /** The browser has a voice for the pack's language: LISTENING's card shows. */
+  speaks: boolean;
   onPick: (pick: GamePick) => void;
   onTick: (ticked: VersusMinigameId[]) => void;
   /** Ink on white, for the room settings dialog. */
@@ -66,7 +69,7 @@ export function GameCards({
       aria-label={random ? strings.versus.gamesAria : strings.modesLabel}
       className={`${g.grid} ${light ? g.light : ""}`}
     >
-      {gameCards({ pick: value, ticked, dealable }).map((c) => {
+      {gameCards({ pick: value, ticked, dealable, speaks }).map((c) => {
         const asTick = c.tick !== "hidden";
 
         return (

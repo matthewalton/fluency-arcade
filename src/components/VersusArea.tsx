@@ -4,16 +4,17 @@ import { useState } from "react";
 
 import {
   canPickRandom,
+  dealableHere,
   type GamePick,
   type Picked,
   pressPick,
 } from "@/game/gameCards";
-import type { VersusMinigameId } from "@/game/minigames/ids";
-import { canDeal, shownTicks } from "@/game/versusRounds";
+import { shownTicks } from "@/game/versusRounds";
 import { strings } from "@/i18n/strings";
 import { useRandomGames } from "@/lib/randomGames";
 import { useSoloSettings } from "@/lib/soloSettings";
 import { useRoomActions } from "@/lib/useRoomActions";
+import { useSpeaks } from "@/lib/useVoices";
 
 import { AreaScreen } from "./AreaScreen";
 import { GameCards } from "./GameCards";
@@ -60,13 +61,12 @@ function VersusArea({
     random: false,
   });
 
-  // Until the pack's words and gaps have loaded, every minigame is taken to be dealable.
-  const dealable = (m: VersusMinigameId) =>
-    !content || canDeal(content, { minigame: m, direction, difficulty });
+  const speaks = useSpeaks(pack.meta.target.code);
+  const dealable = dealableHere(content, { direction, difficulty }, speaks);
   // Word Strike always has words at every difficulty.
   const game = dealable(picked.game) ? picked.game : "word-strike";
   const random = picked.random && canPickRandom(dealable);
-  const ticked = shownTicks(content, { direction, difficulty }, remembered);
+  const ticked = shownTicks(dealable, remembered);
   const { busy, error, clearError, create, join } = useRoomActions({
     pack,
     // RANDOM's game is drawn by the server; Word Strike stands in for it here.
@@ -87,6 +87,7 @@ function VersusArea({
             value={random ? "random" : game}
             ticked={ticked}
             dealable={dealable}
+            speaks={speaks}
             onPick={(p: GamePick) => {
               setPicked(pressPick({ game, random }, p));
             }}

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 
-import { canDeal, type RoomChoice } from "@/game/versusRounds";
+import type { RoomChoice } from "@/game/versusRounds";
 import { strings } from "@/i18n/strings";
+import { useSpeaks } from "@/lib/useVoices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "./DirectionLabel";
@@ -98,9 +99,11 @@ function RoomSettingsDialog({
   onChange: (settings: RoomChoice) => Promise<void>;
   onClose: () => void;
 }) {
-  const { shown, picked, ticks, send, pick, tick } = useRoomChoice(
+  const speaks = useSpeaks(pack.meta.target.code);
+  const { shown, picked, ticks, dealable, send, pick, tick } = useRoomChoice(
     settings,
     content,
+    speaks,
     onChange,
   );
 
@@ -121,9 +124,8 @@ function RoomSettingsDialog({
               light
               value={picked}
               ticked={ticks(shown)}
-              dealable={(m) =>
-                !content || canDeal(content, { ...shown, minigame: m })
-              }
+              dealable={dealable}
+              speaks={speaks}
               onPick={pick}
               onTick={tick}
             />

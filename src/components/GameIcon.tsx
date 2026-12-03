@@ -30,6 +30,12 @@ const ICONS: Record<
     d: "M0 0h3v3h-3zM0 4h3v3h-3zM4 4h3v3h-3z",
     d2: "M4 0h3v3h-3z",
   },
+  listening: {
+    w: 8,
+    h: 7,
+    d: "M0 2h2v3h-2zM2 1h1v5h-1zM3 0h1v7h-1z",
+    d2: "M5 2h1v3h-1zM6 0h1v1h-1zM7 1h1v5h-1zM6 6h1v1h-1z",
+  },
   random: {
     w: 7,
     h: 7,

@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { gameCards, pressPick, toggleTick } from "./gameCards.ts";
+import { loadPack } from "../packs/index.ts";
+import { dealableHere, gameCards, pressPick, toggleTick } from "./gameCards.ts";
 import { VERSUS_MINIGAME_IDS } from "./minigames/ids.ts";
 
 const all = () => true;
@@ -18,6 +19,7 @@ describe("gameCards", () => {
       pick: "word-strike",
       ticked: [],
       dealable: all,
+      speaks: true,
     });
 
     assert.deepEqual(
@@ -31,6 +33,7 @@ describe("gameCards", () => {
       pick: "gap-guard",
       ticked: ["word-strike", "gap-guard"],
       dealable: all,
+      speaks: true,
     });
 
     assert.deepEqual(
@@ -39,6 +42,7 @@ describe("gameCards", () => {
         ["word-strike", false, "hidden"],
         ["gap-guard", true, "hidden"],
         ["multiple-choice", false, "hidden"],
+        ["listening", false, "hidden"],
         ["random", false, "hidden"],
       ],
     );
@@ -49,6 +53,7 @@ describe("gameCards", () => {
       pick: "random",
       ticked: ["word-strike", "multiple-choice"],
       dealable: all,
+      speaks: true,
     });
 
     assert.deepEqual(
@@ -57,6 +62,7 @@ describe("gameCards", () => {
         ["word-strike", false, "on"],
         ["gap-guard", false, "off"],
         ["multiple-choice", false, "on"],
+        ["listening", false, "off"],
         ["random", true, "hidden"],
       ],
     );
@@ -67,11 +73,13 @@ describe("gameCards", () => {
       pick: "random",
       ticked: ["word-strike", "multiple-choice"],
       dealable: (m) => m !== "gap-guard",
+      speaks: true,
     });
     const onlyWords = gameCards({
       pick: "word-strike",
       ticked: [],
       dealable: (m) => m === "word-strike",
+      speaks: true,
     });
 
     assert.deepEqual(
@@ -80,6 +88,7 @@ describe("gameCards", () => {
         ["word-strike", false],
         ["gap-guard", true],
         ["multiple-choice", false],
+        ["listening", false],
         ["random", false],
       ],
     );
@@ -89,9 +98,49 @@ describe("gameCards", () => {
         ["word-strike", false],
         ["gap-guard", true],
         ["multiple-choice", true],
+        ["listening", true],
         ["random", true],
       ],
     );
+  });
+});
+
+describe("gameCards in a browser with no voice for the pack's language", () => {
+  it("leaves LISTENING's card out, so no other card moves when the voices arrive", () => {
+    const cards = gameCards({
+      pick: "random",
+      ticked: ["word-strike", "gap-guard"],
+      dealable: all,
+      speaks: false,
+    });
+
+    assert.deepEqual(
+      cards.map((c) => c.pick),
+      ["word-strike", "gap-guard", "multiple-choice", "random"],
+    );
+  });
+});
+
+const pack = await loadPack("ko-en");
+
+describe("dealableHere: what this browser offers", () => {
+  const room = { direction: "toTarget", difficulty: "easy" } as const;
+
+  it("offers Listening only with a voice for the pack's language", () => {
+    assert.equal(dealableHere(pack, room, true)("listening"), true);
+    assert.equal(dealableHere(pack, room, false)("listening"), false);
+    assert.equal(dealableHere(pack, room, false)("multiple-choice"), true);
+  });
+
+  it("greys a game with nothing to deal", () => {
+    const noGaps = { ...pack, gaps: [] };
+
+    assert.equal(dealableHere(noGaps, room, true)("gap-guard"), false);
+  });
+
+  it("takes every game to be dealable until the pack's content loads", () => {
+    assert.equal(dealableHere(null, room, true)("gap-guard"), true);
+    assert.equal(dealableHere(null, room, false)("listening"), false);
   });
 });
 
