@@ -1,0 +1,66 @@
+import type { CSSProperties } from "react";
+
+import type { GamePick } from "@/game/gameCards";
+
+/**
+ * Each Versus game card's pixel icon (round 37, VsPickD): a viewBox in icon
+ * pixels, the main shape, and a second shape in the accent colour (or, with
+ * `hole`, cut out in the card's colour).
+ */
+const ICONS: Record<
+  GamePick,
+  { w: number; h: number; d: string; d2: string; hole?: true }
+> = {
+  "word-strike": {
+    w: 5,
+    h: 8,
+    d: "M2 0h3v1h-3zM1 1h3v1h-3zM0 2h3v1h-3zM0 3h5v1h-5zM2 4h3v1h-3zM1 5h3v1h-3zM1 6h2v1h-2zM0 7h2v1h-2z",
+    d2: "",
+  },
+  "gap-guard": {
+    w: 7,
+    h: 8,
+    d: "M0 0h7v4h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z",
+    d2: "M3 1h1v3h-1z",
+    hole: true,
+  },
+  "multiple-choice": {
+    w: 7,
+    h: 7,
+    d: "M0 0h3v3h-3zM0 4h3v3h-3zM4 4h3v3h-3z",
+    d2: "M4 0h3v3h-3z",
+  },
+  random: {
+    w: 7,
+    h: 7,
+    d: "M0 0h7v7h-7z",
+    d2: "M1 1h1v1h-1zM5 1h1v1h-1zM3 3h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z",
+    hole: true,
+  },
+};
+
+/** A game card's icon; sized by `--icon-px` (one icon pixel) from the card's CSS, coloured by `currentColor`, `--icon-accent` and `--icon-hole`. */
+export function GameIcon({
+  pick,
+  className,
+}: {
+  pick: GamePick;
+  className?: string;
+}) {
+  const { w, h, d, d2, hole } = ICONS[pick];
+
+  return (
+    <svg
+      className={className}
+      style={{ "--w": w, "--h": h } as CSSProperties}
+      viewBox={`0 0 ${String(w)} ${String(h)}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <path fill="currentColor" d={d} />
+      {d2 && (
+        <path fill={hole ? "var(--icon-hole)" : "var(--icon-accent)"} d={d2} />
+      )}
+    </svg>
+  );
+}

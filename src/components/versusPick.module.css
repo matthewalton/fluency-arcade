@@ -1,0 +1,565 @@
+/*
+ * The Versus area's game grid and settings panel, and the room settings
+ * dialog (design canvas round 37, VsPickD*). The grid has a card per versus
+ * minigame and RANDOM, four columns (three on a phone): dark on the grid in
+ * the Versus area, ink on white (`.light`) in the dialog.
+ * RANDOM's tick box always keeps its space, so nothing moves when it shows.
+ * Pixel rules: square corners, unblurred offset shadows, no motion.
+ */
+
+.grid {
+  --gap: calc(16px * var(--s));
+  --card-h: calc(140px * var(--s));
+  --icon-px: calc(5px * var(--s));
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.card {
+  --focus-shadow: 0px;
+  --icon-hole: var(--screen);
+  --icon-accent: var(--player);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: var(--card-h);
+  padding: calc(16px * var(--s)) calc(16px * var(--s)) calc(14px * var(--s));
+  color: var(--board);
+  text-align: left;
+  background: var(--screen);
+  border: 4px solid var(--muted);
+}
+
+.card:hover:not(:disabled) {
+  background: #3b335a;
+}
+
+.icon {
+  display: block;
+  width: calc(var(--w) * var(--icon-px));
+  height: calc(var(--h) * var(--icon-px));
+  color: #8a7fa6;
+}
+
+.ticked {
+  border-color: var(--line);
+}
+
+.ticked .icon {
+  color: var(--line);
+}
+
+/* Picked: the selected style, yellow with an offset shadow. */
+.on,
+.on:hover:not(:disabled) {
+  --focus-shadow: calc(6px * var(--s));
+  --icon-hole: var(--accent);
+  --icon-accent: var(--player-ink);
+
+  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--ink);
+  box-shadow: var(--focus-shadow) var(--focus-shadow) 0 #000;
+}
+
+.on .icon {
+  color: var(--ink);
+}
+
+.card:disabled {
+  color: var(--muted);
+}
+
+.card:disabled .icon {
+  --icon-accent: var(--muted);
+
+  color: var(--muted);
+}
+
+.tick {
+  position: absolute;
+  top: calc(12px * var(--s));
+  right: calc(12px * var(--s));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  border: 3px solid var(--line);
+}
+
+.ticked .tick {
+  background: var(--player);
+}
+
+.tickHidden {
+  visibility: hidden;
+}
+
+.tickMark {
+  width: calc(14px * var(--s));
+  height: calc(12px * var(--s));
+  fill: var(--ink);
+}
+
+.name {
+  font-size: calc(17px * var(--s));
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 2px;
+}
+
+/* ---------- Ink on white: the room settings dialog ---------- */
+
+.light {
+  --gap: calc(12px * var(--s));
+  --card-h: calc(112px * var(--s));
+  --icon-px: calc(4px * var(--s));
+
+  /* Room for the picked card's shadow. */
+  padding: 0 4px 4px 0;
+}
+
+.light .card {
+  --icon-hole: var(--board);
+  --icon-accent: var(--player-ink);
+
+  padding: calc(12px * var(--s)) calc(12px * var(--s)) calc(10px * var(--s));
+  color: var(--ink);
+  background: var(--board);
+  border-color: var(--ink);
+}
+
+.light .card:hover:not(:disabled) {
+  background: var(--track);
+}
+
+.light .icon,
+.light .ticked .icon {
+  color: var(--muted);
+}
+
+.light .on,
+.light .on:hover:not(:disabled) {
+  --focus-shadow: 4px;
+  --icon-hole: var(--accent);
+
+  background: var(--accent);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.light .on .icon {
+  color: var(--ink);
+}
+
+.light .card:disabled {
+  color: var(--muted);
+}
+
+.light .tick {
+  top: calc(9px * var(--s));
+  right: calc(9px * var(--s));
+  width: calc(22px * var(--s));
+  height: calc(22px * var(--s));
+  background: var(--board);
+  border-color: var(--ink);
+}
+
+.light .ticked .tick {
+  background: var(--ink);
+}
+
+.light .tickMark {
+  fill: var(--board);
+}
+
+.light .name {
+  font-size: calc(14px * var(--s));
+  letter-spacing: 1px;
+}
+
+/* ---------- The Versus area: the grid, and the settings column beside it ---------- */
+
+.area {
+  /* The Single player area's size step, one smaller than the menus' on a desktop, so the panel, JOIN and the record fit beside the grid. */
+  --s: var(--s-single);
+
+  display: flex;
+  flex: 1;
+  gap: calc(32px * var(--s));
+  min-height: 0;
+}
+
+.games {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(12px * var(--s));
+  min-width: 0;
+}
+
+.gamesTitle {
+  margin: 0;
+  font-size: calc(15px * var(--s));
+  font-weight: 400;
+  color: var(--line);
+  letter-spacing: 4px;
+}
+
+/* Three rows of cards show; more games scroll inside the area. The padding is room for the picked card's shadow. */
+.scroll {
+  max-height: calc((3 * 140px + 2 * 16px) * var(--s) + 10px);
+  padding: 0 10px 10px 0;
+  overflow-y: auto;
+  scrollbar-color: var(--line) #332c4e;
+  scrollbar-width: thin;
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: calc(16px * var(--s));
+  width: calc(360px * var(--s));
+
+  /* Level with the top of the grid, under GAME. */
+  padding-top: calc(30px * var(--s));
+}
+
+.panel {
+  padding: calc(20px * var(--s)) calc(22px * var(--s));
+  margin-right: 10px;
+  border-color: var(--rival);
+  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--rival);
+}
+
+/* PickSettings: DIFFICULTY, DIRECTION and the action, dark on white. */
+.settings {
+  gap: calc(12px * var(--s));
+}
+
+.label {
+  font-size: calc(14px * var(--s));
+  color: var(--set-sub);
+  letter-spacing: 4px;
+}
+
+.directionLabel {
+  margin-top: calc(4px * var(--s));
+}
+
+.difficulty {
+  margin-right: 4px;
+}
+
+.difficulty > * {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.direction {
+  display: flex;
+}
+
+/* DIRECTION hides but keeps its space, so nothing moves. */
+.hidden {
+  visibility: hidden;
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(4px * var(--s));
+}
+
+/* CREATE ROOM and DONE. */
+.go {
+  min-height: calc(60px * var(--s));
+  padding: 0 calc(30px * var(--s));
+  font-size: calc(20px * var(--s));
+  letter-spacing: 3px;
+}
+
+/* JOIN with a room code: a dark strip under the panel. */
+.join {
+  display: flex;
+  gap: calc(10px * var(--s));
+  align-items: center;
+  padding: calc(12px * var(--s)) calc(12px * var(--s)) calc(12px * var(--s))
+    calc(16px * var(--s));
+  margin-right: 10px;
+  background: #332c4e;
+  border: 4px solid var(--muted);
+}
+
+.joinTitle {
+  margin: 0;
+  font-size: calc(15px * var(--s));
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Holds the code input for its focus corners; shrinks, so a typed code never widens the screen. */
+.codeField {
+  flex: 0 1 calc(140px * var(--s));
+  min-width: 0;
+  margin-left: auto;
+}
+
+.codeInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(48px * var(--s));
+  padding: 0 calc(12px * var(--s));
+
+  /* A room code is read by eye, so it's in the read font, whose one weight is regular. */
+  font-family: var(--font-words);
+  font-size: calc(24px * var(--s));
+  font-weight: 400;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: calc(8px * var(--s));
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+}
+
+.codeInput::placeholder {
+  color: #8a7fa6;
+}
+
+.joinButton {
+  flex: none;
+  min-height: calc(48px * var(--s));
+  padding: 0 calc(14px * var(--s));
+  font-size: calc(16px * var(--s));
+  font-weight: 700;
+  color: var(--board);
+  letter-spacing: 2px;
+  background: var(--muted);
+  border: 4px solid var(--ink);
+}
+
+.joinButton:hover:not(:disabled) {
+  background: var(--ink);
+}
+
+.joinButton:disabled {
+  color: var(--line);
+}
+
+/* A compact strip, as on the boards (beats area.module.css's padding). */
+.side .record {
+  padding: calc(12px * var(--s)) calc(16px * var(--s));
+  margin-right: 10px;
+}
+
+/* ---------- The room settings dialog (VsPickDDialogDesk) ---------- */
+
+.dialogFrame {
+  gap: calc(22px * var(--s));
+  width: min(calc(1100px * var(--s)), calc(100% - 32px));
+  padding: calc(28px * var(--s)) calc(32px * var(--s)) calc(32px * var(--s));
+  box-shadow: calc(12px * var(--s)) calc(12px * var(--s)) 0 #000;
+}
+
+.dialogFrame h2 {
+  font-size: calc(26px * var(--s));
+  letter-spacing: calc(5px * var(--s));
+}
+
+.dialogBody {
+  display: flex;
+  gap: calc(28px * var(--s));
+}
+
+.dialogBody .games {
+  gap: calc(10px * var(--s));
+}
+
+.dialogBody .gamesTitle {
+  font-size: calc(14px * var(--s));
+  color: #4a4060;
+}
+
+.dialogBody > .settings {
+  flex: none;
+  gap: calc(10px * var(--s));
+  width: calc(300px * var(--s));
+  padding-top: calc(24px * var(--s));
+}
+
+.dialogBody .difficulty > * {
+  box-shadow: none;
+}
+
+.dialogBody .action {
+  margin-top: auto;
+}
+
+.dialogBody .go {
+  min-height: calc(56px * var(--s));
+  padding: 0 calc(34px * var(--s));
+  letter-spacing: 4px;
+}
+
+/* ---------- One column: a phone, and a tablet in portrait (breakpoints from src/config/layout.ts) ---------- */
+
+@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
+  .area,
+  .dialogBody {
+    flex-direction: column;
+  }
+
+  .games {
+    flex: none;
+  }
+
+  .side,
+  .dialogBody > .settings {
+    width: auto;
+    padding-top: 0;
+  }
+}
+
+/* ---------- Phone: three columns, and the settings in two rows ---------- */
+
+@media (width < 600px) {
+  .grid,
+  .light {
+    --gap: 10px;
+    --card-h: 88px;
+    --icon-px: 3px;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .card,
+  .light .card {
+    padding: 9px 8px 7px;
+    border-width: 3px;
+  }
+
+  .on,
+  .on:hover:not(:disabled),
+  .light .on,
+  .light .on:hover:not(:disabled) {
+    --focus-shadow: 4px;
+  }
+
+  .tick,
+  .light .tick {
+    top: 7px;
+    right: 7px;
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+  }
+
+  .tickMark,
+  .light .tickMark {
+    width: 10px;
+    height: 9px;
+  }
+
+  .name,
+  .light .name {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .area {
+    gap: 16px;
+  }
+
+  .scroll {
+    max-height: calc(3 * 88px + 2 * 10px + 8px);
+    padding: 0 8px 8px 0;
+  }
+
+  .side {
+    gap: 16px;
+  }
+
+  .panel {
+    padding: 14px 14px 16px;
+    margin-right: 8px;
+    box-shadow: 8px 8px 0 var(--rival);
+  }
+
+  /* The direction switch and the action share the last row. */
+  .panel .settings,
+  .dialogBody > .settings {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 8px;
+    align-items: center;
+  }
+
+  .label,
+  .difficulty {
+    grid-column: 1 / -1;
+  }
+
+  .label {
+    font-size: 12px;
+    letter-spacing: 3px;
+  }
+
+  .directionLabel {
+    display: none;
+  }
+
+  .action,
+  .dialogBody .action {
+    margin-top: 6px;
+  }
+
+  .go,
+  .dialogBody .go {
+    min-height: 52px;
+    padding: 0 12px;
+    font-size: 15px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .join {
+    padding: 10px 10px 10px 14px;
+    margin-right: 8px;
+  }
+
+  .codeInput {
+    min-height: 44px;
+    font-size: 22px;
+    letter-spacing: 7px;
+  }
+
+  .joinButton {
+    min-height: 44px;
+  }
+
+  .side .record {
+    margin-right: 8px;
+  }
+
+  .dialogFrame {
+    padding: 16px;
+  }
+
+  .dialogFrame h2 {
+    font-size: 20px;
+    letter-spacing: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves; any motion added later stops here. */
+}

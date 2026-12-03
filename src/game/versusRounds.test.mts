@@ -577,7 +577,7 @@ describe("settleChoice: the room a maker's choice makes", () => {
   });
 });
 
-describe("shownTicks: the game chips a RANDOM picker shows ticked", () => {
+describe("shownTicks: the game cards a RANDOM picker shows ticked", () => {
   const pack = getPack("ko-en");
   const room = { direction: "toTarget", difficulty: "easy" } as const;
   const all = ["word-strike", "gap-guard", "multiple-choice"] as const;

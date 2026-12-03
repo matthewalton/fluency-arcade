@@ -2,6 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 
+import { canPickRandom, type GamePick } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import {
   canDeal,
@@ -12,8 +13,6 @@ import {
 import { useRandomGames } from "@/lib/randomGames";
 import { useSoloSettings } from "@/lib/soloSettings";
 import type { LanguagePack } from "@/packs/types";
-
-import { canPickRandom, type GamePick } from "./GamePicker";
 
 /**
  * The room settings dialog's choice: what it shows (optimistically, until the
@@ -47,7 +46,7 @@ export function useRoomChoice(
       random,
     };
 
-    // Focus also picks (ToggleGroup): landing on the current option changes nothing.
+    // Picking what is already shown (the picked card again, the same difficulty) changes nothing.
     if (isSameChoice(settled, shown)) {
       return;
     }
@@ -62,10 +61,11 @@ export function useRoomChoice(
 
   const picked: GamePick = shown.random ? "random" : shown.minigame;
 
+  // Pressing RANDOM again goes back to one game: the one drawn for this match.
   const pick = (p: GamePick) => {
     send(
       p === "random"
-        ? { ...shown, random: ticks(shown) }
+        ? { ...shown, random: shown.random ? null : ticks(shown) }
         : { ...shown, minigame: p, random: null },
     );
   };

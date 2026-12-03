@@ -89,7 +89,7 @@ export function drawGame(
 }
 
 /**
- * The game chips a RANDOM picker shows ticked, in the game switch's order: the
+ * The game cards a RANDOM picker shows ticked, in the game grid's order: the
  * remembered ticks that can deal, or every dealable game when fewer than two
  * of those can. Until the pack's content loads (`pack` null), every game is
  * taken to be dealable.
