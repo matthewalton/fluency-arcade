@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { loadWordNote } from "@/server/wordNote";
+import { loadWordNote } from "@/server/reads";
 
 /**
  * The word note for the item a game over tip names (`itemId`, null for a tip

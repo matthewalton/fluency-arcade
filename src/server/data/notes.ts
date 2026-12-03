@@ -18,7 +18,9 @@ const NOTES: Partial<Record<string, () => Promise<WordNote[]>>> = {
 export async function readWordNotes(
   packId: string,
 ): Promise<ReadonlyMap<string, string>> {
-  const notes = (await NOTES[packId]?.()) ?? [];
+  // Own keys only, so an id such as "toString" finds no notes.
+  const load = Object.hasOwn(NOTES, packId) ? NOTES[packId] : undefined;
+  const notes = (await load?.()) ?? [];
 
   return new Map(notes.map((n) => [n.itemId, n.note]));
 }
