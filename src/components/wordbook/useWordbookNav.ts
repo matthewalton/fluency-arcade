@@ -1,5 +1,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  type MouseEvent,
   type RefObject,
   useEffect,
   useEffectEvent,
@@ -10,14 +11,11 @@ import {
 
 import {
   isFiltering,
-  ORDERS,
   type WordbookFilters,
   type WordbookOrder,
-  type WordbookTab,
 } from "@/lib/wordbookFilter";
 import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
 import {
-  neighbourPages,
   readWordbookUrl,
   wordbookHref,
   type WordbookPlace,
@@ -50,16 +48,16 @@ function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
 }
 
 /**
- * The Wordbook's URL as the player changes it (`wordbookHref`): the tab,
- * ORDER, page, search, filters and open row. What was asked for shows at
- * once (`asked`); `loaded` is what the server sent `book` for, which stays,
- * dimmed, while the next loads. A tab, ORDER, unfiltered page or row is a
- * navigation, so the router keeps pages already seen and prefetches the ones
- * either side. While the search or a filter is on, the server sends the tab's
- * whole list once, and the search, filters and their pages change only the
- * URL (Next keeps `useSearchParams` in step), with no server call each key.
- * Each tab keeps its search, filters and ORDER in this browser, and opens in
- * them.
+ * The Wordbook's URL (`wordbookHref`): the tab, ORDER, page, search, filters
+ * and open row. Tabs, pages, rows and CLEAR FILTERS are links to their URL,
+ * which the router prefetches and caches like any link. The ORDER select and
+ * the search box can't be links, so they navigate from here: what they ask
+ * for shows at once (`asked`) while `book`, what the server sent for
+ * `loaded`, stays, dimmed. While the search or a filter is on, the server
+ * sends the tab's whole list once, and the search, filters and their pages
+ * change only the URL (Next keeps `useSearchParams` in step), with no server
+ * call each key. Each tab keeps its search, filters and ORDER in this
+ * browser.
  */
 export function useWordbookNav({
   loaded,
@@ -77,24 +75,25 @@ export function useWordbookNav({
   const [asked, setAsked] = useOptimistic(placeOf(useSearchParams(), tiers));
   const id = pack.meta.id;
   const hrefOf = (p: WordbookPlace) => wordbookHref(id, p);
-  /** A tab's page 1, in the search, filters and ORDER this browser remembers for it. */
-  const remembered = (tab: WordbookTab): WordbookPlace => {
-    const { filters, order } = readMemory(id, tab, tiers);
-
-    return { query: { tab, order, page: 1 }, filters, open: null };
-  };
   /** Whether the server sent this place's whole list, so the browser filters and pages it. */
   const listed = (p: WordbookPlace) =>
     book?.list != null &&
     p.query.tab === loaded.query.tab &&
     p.query.order === loaded.query.order;
+  /** Whether a change to this place stays in the browser: its filtered list is here already. */
+  const local = (p: WordbookPlace) =>
+    p.open === null && isFiltering(p.filters) && listed(p);
 
   // A URL without this pack (first visit, or the language changed) opens on
   // MISSED, page 1, as this browser remembers it.
   const wrongPack = loaded.packId !== id;
-  const openMissed = useEffectEvent(() =>
-    router.replace(hrefOf(remembered("missed"))),
-  );
+  const openMissed = useEffectEvent(() => {
+    const { filters, order } = readMemory(id, "missed", tiers);
+
+    router.replace(
+      hrefOf({ query: { tab: "missed", order, page: 1 }, filters, open: null }),
+    );
+  });
 
   useEffect(() => {
     if (wrongPack) {
@@ -102,27 +101,10 @@ export function useWordbookNav({
     }
   }, [wrongPack, id]);
 
-  // Once a server page is on screen, the router fetches the pages either side of it.
-  const serverPaged = book != null && book.list == null;
-  const page = serverPaged ? book.page : 0;
-  const pageCount = serverPaged ? book.pageCount : 0;
-  const loadedHref = hrefOf(loaded);
-  const prefetchPage = useEffectEvent((at: number) =>
-    router.prefetch(
-      hrefOf({ ...loaded, query: { ...loaded.query, page: at }, open: null }),
-    ),
-  );
-
-  useEffect(() => {
-    for (const at of neighbourPages(page, pageCount)) {
-      prefetchPage(at);
-    }
-  }, [page, pageCount, loadedHref]);
-
   const go = (next: WordbookPlace, history: "push" | "replace") => {
     const href = hrefOf(next);
 
-    if (next.open === null && isFiltering(next.filters) && listed(next)) {
+    if (local(next)) {
       window.history[history === "push" ? "pushState" : "replaceState"](
         null,
         "",
@@ -144,15 +126,18 @@ export function useWordbookNav({
     filters,
     open: null,
   });
+  const pageHref = (to: number) =>
+    hrefOf({ ...asked, query: { ...asked.query, page: to }, open: null });
 
   return {
     asked,
+    /** An ORDER or search change is loading (a link's own load dims the list through CSS). */
     loading,
     wrongPack,
     tiers,
+    hrefOf,
     /** Whether the rows on screen come from the whole list of the tab and ORDER asked for. */
     listed: listed(asked),
-    pick: (tab: WordbookTab) => go(remembered(tab), "push"),
     reorder: (order: WordbookOrder) => {
       go(firstPage(order, asked.filters), "push");
       writeMemory(id, asked.query.tab, { filters: asked.filters, order });
@@ -162,18 +147,22 @@ export function useWordbookNav({
       go(firstPage(asked.query.order, filters), "replace");
       writeMemory(id, asked.query.tab, { filters, order: asked.query.order });
     },
-    // CLEAR FILTERS forgets the tab's search, filters and ORDER, back to the plain list.
-    clear: () => {
-      go(firstPage(NO_MEMORY.order, NO_MEMORY.filters), "push");
-      writeMemory(id, asked.query.tab, null);
-    },
-    /** Turns to a page of the `pageCount` on screen; ignored while one loads or past either end. */
-    turn: (to: number, pages: number) => {
-      if (loading || to < 1 || to > pages) {
-        return;
-      }
+    /** CLEAR FILTERS' link: the tab's plain list. */
+    clearHref: hrefOf(firstPage(NO_MEMORY.order, NO_MEMORY.filters)),
+    /** Following CLEAR FILTERS forgets the tab's search, filters and ORDER. */
+    forget: () => writeMemory(id, asked.query.tab, null),
+    pageHref,
+    /**
+     * A page link's press: the list scrolls back into view, and a filtered
+     * list's pages, all in the browser already, change only the URL.
+     */
+    onPage: (e: MouseEvent, to: number) => {
+      const next = { ...asked, query: { ...asked.query, page: to } };
 
-      go({ ...asked, query: { ...asked.query, page: to }, open: null }, "push");
+      if (local({ ...next, open: null })) {
+        e.preventDefault();
+        window.history.pushState(null, "", pageHref(to));
+      }
 
       const list = listRef.current;
 
@@ -181,18 +170,9 @@ export function useWordbookNav({
         list.scrollIntoView({ block: "start" });
       }
     },
-    // A row opens in place: the URL is replaced, so Back leaves the page rather than closing it.
-    toggle: (itemId: string) =>
-      go({ ...asked, open: asked.open === itemId ? null : itemId }, "replace"),
-    // Hovering or focusing a tab or the ORDER select fetches what it leads to.
-    prefetchTab: (tab: WordbookTab) => router.prefetch(hrefOf(remembered(tab))),
-    prefetchOrders: () => {
-      for (const order of ORDERS) {
-        if (order !== asked.query.order) {
-          router.prefetch(hrefOf(firstPage(order, asked.filters)));
-        }
-      }
-    },
+    /** A row's link: opens it, or closes it when it is the open one. */
+    rowHref: (itemId: string) =>
+      hrefOf({ ...asked, open: asked.open === itemId ? null : itemId }),
   };
 }
 

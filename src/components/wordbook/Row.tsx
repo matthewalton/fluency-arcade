@@ -9,15 +9,15 @@ import type { LanguagePack } from "@/packs/types";
 import type { WordbookDetail, WordbookEntry } from "@/server/wordbook";
 
 import { LangSpan } from "../LangSpan";
-import { Button } from "../ui/Button";
 import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
+import { WordbookLink } from "./WordbookLink";
 
 import w from "../wordbook.module.css";
 
 const TONE_CLASS = { good: w.good, bad: w.bad } as const;
 
-/** One item of a tab's list: its words and the stat the list sorts by; it opens to show its stats. */
+/** One item of a tab's list: its words and the stat the list sorts by; its link opens it to show its stats. */
 export function Row({
   id,
   pack,
@@ -27,7 +27,7 @@ export function Row({
   game,
   open,
   detail,
-  onToggle,
+  href,
 }: {
   id: string;
   pack: LanguagePack;
@@ -39,7 +39,8 @@ export function Row({
   open: boolean;
   /** The open row's details streaming in; null while the URL naming them loads. */
   detail: Promise<WordbookDetail | null> | null;
-  onToggle: () => void;
+  /** Where the row's link leads: this row open, or closed when it is. */
+  href: string;
 }) {
   const item = findItem(pack, entry.itemId);
 
@@ -53,11 +54,13 @@ export function Row({
 
   return (
     <li className={`${w.row} ${open ? w.rowOpen : ""}`}>
-      <Button
+      {/* A link, replacing the URL, so Back leaves the page rather than closing the row. */}
+      <WordbookLink
+        href={href}
+        replace
         className={w.head}
         aria-expanded={open}
         aria-controls={`${id}-details`}
-        onClick={onToggle}
       >
         <span className={w.words}>
           <LangSpan t={langText(target, item.target)} className={w.target} />
@@ -77,7 +80,7 @@ export function Row({
             />
           </svg>
         </span>
-      </Button>
+      </WordbookLink>
       {open && (
         <OpenDetails
           id={`${id}-details`}

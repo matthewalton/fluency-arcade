@@ -73,10 +73,6 @@ export function wordbookHref(
   return `/wordbook?${params}`;
 }
 
-/** The pages either side of `page` that exist, for the router to prefetch. */
-export const neighbourPages = (page: number, pageCount: number) =>
-  [page + 1, page - 1].filter((at) => at >= 1 && at <= pageCount);
-
 /** The search and filters a URL names; When and RUN are MISSED only. */
 function readFilters(params: Params, missed: boolean): WordbookFilters {
   return {

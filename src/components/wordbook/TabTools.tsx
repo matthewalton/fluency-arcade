@@ -52,11 +52,7 @@ export function TabTools({
       )}
       <div className={w.tools}>
         {missed && book.missedCount > 1 && (
-          <OrderSelect
-            value={nav.asked.query.order}
-            onPrefetch={nav.prefetchOrders}
-            onChange={nav.reorder}
-          />
+          <OrderSelect value={nav.asked.query.order} onChange={nav.reorder} />
         )}
         <AnkiExportButton
           pack={pack}

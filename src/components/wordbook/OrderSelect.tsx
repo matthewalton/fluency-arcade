@@ -16,14 +16,12 @@ const ORDER_NAMES: Record<WordbookOrder, string> = {
 const pickOrder = (v: string): WordbookOrder =>
   ORDERS.find((o) => o === v) ?? "newest";
 
-/** MISSED's ORDER select; hovering or focusing it prefetches each order's first page. */
+/** MISSED's ORDER select; a pick navigates to that order's first page. */
 export function OrderSelect({
   value,
-  onPrefetch,
   onChange,
 }: {
   value: WordbookOrder;
-  onPrefetch: () => void;
   onChange: (order: WordbookOrder) => void;
 }) {
   return (
@@ -32,8 +30,6 @@ export function OrderSelect({
       <select
         className={w.orderSelect}
         value={value}
-        onPointerEnter={onPrefetch}
-        onFocus={onPrefetch}
         onChange={(e) => onChange(pickOrder(e.target.value))}
       >
         {ORDERS.map((o) => (

@@ -69,22 +69,24 @@ export function parseMemory(
   };
 }
 
+/** The stored string for one pack's tab, for `parseMemory`; null when none or storage is blocked. */
+export function storedMemory(
+  packId: string,
+  tab: "missed" | "best",
+): string | null {
+  try {
+    return window.localStorage.getItem(keyOf(packId, tab));
+  } catch {
+    return null;
+  }
+}
+
 /** What this browser remembers for one pack's tab; unset when storage is blocked. */
-export function readMemory(
+export const readMemory = (
   packId: string,
   tab: "missed" | "best",
   tiers: readonly number[],
-): WordbookMemory {
-  try {
-    return parseMemory(
-      window.localStorage.getItem(keyOf(packId, tab)),
-      tab,
-      tiers,
-    );
-  } catch {
-    return NO_MEMORY;
-  }
-}
+): WordbookMemory => parseMemory(storedMemory(packId, tab), tab, tiers);
 
 /** Remembers a tab's search, filters and ORDER, or forgets them (null, or all unset). */
 export function writeMemory(

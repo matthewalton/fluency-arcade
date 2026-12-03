@@ -14,9 +14,10 @@ import { wordbookRows } from "@/lib/wordbookRows";
 import type { WordbookView } from "@/lib/wordbookUrl";
 import type { Wordbook, WordbookDetail } from "@/server/wordbook";
 
-import { Tab, TabList, TabPanel, Tabs } from "../ui/Tabs";
+import { TabList, TabPanel, Tabs } from "../ui/Tabs";
 import { itemFacts } from "./itemFacts";
 import { Empty, LoadFailed, WordbookLoading } from "./Messages";
+import { TabLink } from "./TabLink";
 import { TabPage } from "./TabPage";
 import { useBook } from "./useBook";
 import { useWordbookNav, type WordbookNav } from "./useWordbookNav";
@@ -117,18 +118,12 @@ export function Book({
     <Tabs
       tabs={TABS}
       value={nav.asked.query.tab}
-      onValueChange={nav.pick}
+      activationMode="manual"
       className={w.book}
     >
       <TabList label={s.tabsLabel} className={w.tabs}>
         {TABS.map((t) => (
-          <Tab
-            key={t}
-            value={t}
-            className={w.tab}
-            onPointerEnter={() => nav.prefetchTab(t)}
-            onFocus={() => nav.prefetchTab(t)}
-          >
+          <TabLink key={t} tab={t} nav={nav}>
             {t === "missed" ? s.missed : s.best}
             <span className={w.tabCount}>
               {tabCount(
@@ -140,7 +135,7 @@ export function Book({
                 },
               )}
             </span>
-          </Tab>
+          </TabLink>
         ))}
       </TabList>
 

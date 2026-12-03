@@ -11,7 +11,6 @@ import type {
   WordbookEntry,
 } from "@/server/wordbook";
 
-import { Button } from "../ui/Button";
 import { Filters } from "./Filters";
 import { Message } from "./Messages";
 import { Pager } from "./Pager";
@@ -19,6 +18,7 @@ import { Row } from "./Row";
 import { TabTools } from "./TabTools";
 import { useBook } from "./useBook";
 import type { WordbookNav } from "./useWordbookNav";
+import { WordbookLink } from "./WordbookLink";
 
 import w from "../wordbook.module.css";
 
@@ -38,6 +38,21 @@ function emptyTab(book: Wordbook, tab: WordbookTab) {
       text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })}
     />
   ) : null;
+}
+
+/** No row matches the search and filters; CLEAR FILTERS goes back to the plain list. */
+function NoMatches({ nav }: { nav: WordbookNav }) {
+  return (
+    <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
+      <WordbookLink
+        href={nav.clearHref}
+        className={w.plain}
+        onClick={nav.forget}
+      >
+        {s.clearFilters}
+      </WordbookLink>
+    </Message>
+  );
 }
 
 /**
@@ -86,11 +101,7 @@ export function TabPage({
         onChange={nav.refine}
       />
       {rows.matches?.length === 0 ? (
-        <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
-          <Button className={w.plain} onClick={nav.clear}>
-            {s.clearFilters}
-          </Button>
-        </Message>
+        <NoMatches nav={nav} />
       ) : (
         <ol
           ref={listRef}
@@ -108,7 +119,7 @@ export function TabPage({
               game={asked.filters.game}
               open={asked.open === e.itemId}
               detail={loaded.open === e.itemId ? detail : null}
-              onToggle={() => nav.toggle(e.itemId)}
+              href={nav.rowHref(e.itemId)}
             />
           ))}
         </ol>
@@ -118,7 +129,8 @@ export function TabPage({
           page={rows.page}
           pageCount={rows.pageCount}
           busy={nav.loading}
-          onTurn={(to) => nav.turn(to, rows.pageCount)}
+          hrefOf={nav.pageHref}
+          onTurn={nav.onPage}
         />
       )}
     </>
