@@ -17,7 +17,6 @@ import type { LanguageInfo, LanguagePack } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
-import { playArrow } from "./wordbook/WordbookIcons";
 
 import w from "./wordbook.module.css";
 
@@ -102,15 +101,14 @@ function useWays(
 }
 
 /**
- * PRACTISE ▸, a quiet link-like button above the Wordbook's MISSED list
- * (named PRACTISE MISSED WORDS for screen readers): opens a
+ * PRACTISE MISSED WORDS in Stik's weekly summary on the Wordbook: opens a
  * chooser of the ways the account missed words, each with its count. A way
  * with enough missed items opens that duel's ready screen set to practise.
- * Shown only when at least one way has enough. While the Wordbook is
- * filtered, `only` is the filtered MISSED items: counts and the duel's draw use
- * just those, and it stays, disabled, when no way has enough. Null
- * `only` means no filter; "loading" is a filter whose matches haven't arrived,
- * which keeps the button disabled without fetching the missed lists again.
+ * Shown only when at least one way has enough. While the Wordbook's MISSED
+ * tab is filtered, `only` is its matches: counts and the duel's draw use just
+ * those, and the button stays, disabled, when no way has enough. Null `only`
+ * means no filter; "loading" is a filter whose matches haven't arrived, which
+ * keeps the button disabled without fetching the missed lists again.
  */
 export function PracticeMissed({
   pack,
@@ -134,14 +132,8 @@ export function PracticeMissed({
 
   if (only === "loading") {
     return (
-      <Button
-        className={w.practiseLink}
-        disabled
-        aria-busy
-        aria-label={strings.practice.button}
-      >
-        {playArrow}
-        {strings.practice.link}
+      <Button variant="primary" disabled aria-busy>
+        {strings.practice.button}
       </Button>
     );
   }
@@ -149,7 +141,7 @@ export function PracticeMissed({
   if (!ways.some((way) => way.count >= PRACTICE_MIN_MISSED)) {
     return only ? (
       <Button
-        className={w.practiseLink}
+        variant="primary"
         disabled
         aria-label={
           only.length === 0
@@ -159,8 +151,7 @@ export function PracticeMissed({
               })
         }
       >
-        {playArrow}
-        {strings.practice.link}
+        {strings.practice.button}
       </Button>
     ) : null;
   }
@@ -168,13 +159,11 @@ export function PracticeMissed({
   return (
     <>
       <Button
-        className={w.practiseLink}
+        variant="primary"
         aria-haspopup="dialog"
-        aria-label={strings.practice.button}
         onClick={() => setOpen(true)}
       >
-        {playArrow}
-        {strings.practice.link}
+        {strings.practice.button}
       </Button>
       {open && (
         <Chooser ways={ways} only={only} onClose={() => setOpen(false)} />

@@ -5,6 +5,7 @@ import { useMemo, useRef } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
+import type { WeekTip } from "@/lib/weekSummary";
 import {
   isFiltering,
   WORDBOOK_TABS as TABS,
@@ -12,7 +13,11 @@ import {
 } from "@/lib/wordbookFilter";
 import { wordbookRows } from "@/lib/wordbookRows";
 import type { WordbookPlace } from "@/lib/wordbookUrl";
-import type { Wordbook, WordbookDetail } from "@/server/wordbook";
+import type {
+  Wordbook,
+  WordbookDetail,
+  WordbookEntry,
+} from "@/server/wordbook";
 
 import { TabList, TabPanel, Tabs } from "../ui/Tabs";
 import { itemFacts } from "./itemFacts";
@@ -21,6 +26,7 @@ import { TabLink } from "./TabLink";
 import { TabPage } from "./TabPage";
 import { useBook } from "./useBook";
 import { useWordbookNav, type WordbookNav } from "./useWordbookNav";
+import { WordbookCoach } from "./WordbookCoach";
 
 import w from "../wordbook.module.css";
 
@@ -67,6 +73,31 @@ function shownRows(
   return { rows, matches };
 }
 
+/** What practice takes: MISSED's matches while that tab is filtered, else every missed item (null). */
+function practiceOnly(
+  loaded: WordbookPlace,
+  nav: WordbookNav,
+  matches: WordbookEntry[] | "loading" | null,
+) {
+  if (loaded.query.tab !== "missed" || nav.asked.query.tab !== "missed") {
+    return null;
+  }
+
+  return Array.isArray(matches) ? matches.map((e) => e.itemId) : matches;
+}
+
+/** No words yet: Stik's welcome, when it loaded, has the one PLAY. */
+function NoWords({ summary }: { summary: WeekTip | null }) {
+  return (
+    <>
+      {summary && <WordbookCoach tip={summary} only={null} />}
+      <div className={w.panel}>
+        <Empty play={!summary} />
+      </div>
+    </>
+  );
+}
+
 /**
  * One account's Wordbook in one pack, the place the URL names
  * (`wordbookHref`), streamed in from the server: MISSED and BEST tabs over
@@ -78,6 +109,7 @@ export function Book({
   loaded,
   book,
   detail,
+  summary,
 }: {
   /** The URL the server loaded `book` and `detail` for. */
   loaded: WordbookPlace;
@@ -85,6 +117,8 @@ export function Book({
   book: Wordbook | null;
   /** The open row's details, streaming in; null when no row is open. */
   detail: Promise<WordbookDetail | null> | null;
+  /** Stik's weekly summary; null for a failed read. */
+  summary: WeekTip | null;
 }) {
   const { pack } = useBook();
   const router = useRouter();
@@ -101,53 +135,57 @@ export function Book({
   }
 
   if (book.seen === 0) {
-    return (
-      <div className={w.panel}>
-        <Empty />
-      </div>
-    );
+    return <NoWords summary={summary} />;
   }
 
   const { rows, matches } = shownRows(book, loaded, nav, facts);
 
   return (
-    <Tabs
-      tabs={TABS}
-      value={nav.asked.query.tab}
-      activationMode="manual"
-      className={w.book}
-    >
-      <TabList label={s.tabsLabel} className={w.tabs}>
-        {TABS.map((t) => (
-          <TabLink key={t} tab={t} nav={nav}>
-            {t === "missed" ? s.missed : s.best}
-            <span className={w.tabCount}>
-              {tabCount(
-                book,
-                t,
-                rows.matches && {
-                  tab: loaded.query.tab,
-                  n: rows.matches.length,
-                },
-              )}
-            </span>
-          </TabLink>
-        ))}
-      </TabList>
-
-      <TabPanel value={nav.asked.query.tab} className={w.panel}>
-        {/* Keyed by tab, so an export failure or an export in progress stays with its tab. */}
-        <TabPage
-          key={loaded.query.tab}
-          book={book}
-          loaded={loaded}
-          rows={rows}
-          matches={matches}
-          nav={nav}
-          detail={detail}
-          listRef={listRef}
+    <>
+      {summary && (
+        <WordbookCoach
+          tip={summary}
+          only={practiceOnly(loaded, nav, matches)}
         />
-      </TabPanel>
-    </Tabs>
+      )}
+      <Tabs
+        tabs={TABS}
+        value={nav.asked.query.tab}
+        activationMode="manual"
+        className={w.book}
+      >
+        <TabList label={s.tabsLabel} className={w.tabs}>
+          {TABS.map((t) => (
+            <TabLink key={t} tab={t} nav={nav}>
+              {t === "missed" ? s.missed : s.best}
+              <span className={w.tabCount}>
+                {tabCount(
+                  book,
+                  t,
+                  rows.matches && {
+                    tab: loaded.query.tab,
+                    n: rows.matches.length,
+                  },
+                )}
+              </span>
+            </TabLink>
+          ))}
+        </TabList>
+
+        <TabPanel value={nav.asked.query.tab} className={w.panel}>
+          {/* Keyed by tab, so an export failure or an export in progress stays with its tab. */}
+          <TabPage
+            key={loaded.query.tab}
+            book={book}
+            loaded={loaded}
+            rows={rows}
+            matches={matches}
+            nav={nav}
+            detail={detail}
+            listRef={listRef}
+          />
+        </TabPanel>
+      </Tabs>
+    </>
   );
 }

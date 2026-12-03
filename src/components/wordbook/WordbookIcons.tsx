@@ -5,21 +5,6 @@
 
 import w from "../wordbook.module.css";
 
-/** The play arrow before PRACTISE. */
-export const playArrow = (
-  <svg
-    className={w.playArrow}
-    viewBox="0 0 4 7"
-    shapeRendering="crispEdges"
-    aria-hidden="true"
-  >
-    <path
-      fill="currentColor"
-      d="M0 0h1v7h-1zM1 1h1v5h-1zM2 2h1v3h-1zM3 3h1v1h-1z"
-    />
-  </svg>
-);
-
 /** The funnel on FILTER. */
 export const funnel = (
   <svg

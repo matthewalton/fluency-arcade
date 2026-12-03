@@ -23,8 +23,6 @@ export const strings = {
   /** The practice duel: only the account's missed items, no best score. */
   practice: {
     button: "PRACTISE MISSED WORDS",
-    /** The Wordbook's quiet practice link, above MISSED's list; its name for screen readers is `button`. */
-    link: "PRACTISE",
     chooserTitle: "PRACTISE",
     chooserBody:
       "A duel of only the words you last missed, from every difficulty. It keeps no best score.",

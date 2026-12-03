@@ -52,12 +52,15 @@ export function GuestPrompt({ onSignIn }: { onSignIn: () => void }) {
   );
 }
 
-export function Empty() {
+/** No words yet; PLAY unless Stik's welcome above already offers it. */
+export function Empty({ play }: { play: boolean }) {
   return (
     <Message title={s.emptyTitle} text={s.emptyBody}>
-      <Link href="/play" className={w.gold}>
-        {s.play}
-      </Link>
+      {play && (
+        <Link href="/play" className={w.gold}>
+          {s.play}
+        </Link>
+      )}
     </Message>
   );
 }

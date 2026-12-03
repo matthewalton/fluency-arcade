@@ -5,7 +5,6 @@ import { fill, strings } from "@/i18n/strings";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { WordbookEntry } from "@/server/wordbook";
 
-import { PracticeMissed } from "../PracticeMissed";
 import { AnkiExportButton } from "./AnkiExportButton";
 import { useBook } from "./useBook";
 import type { WordbookNav } from "./useWordbookNav";
@@ -15,10 +14,9 @@ import w from "../wordbook.module.css";
 const s = strings.wordbook;
 
 /**
- * The thin line above a tab's list: PRACTISE ▸ (MISSED) or the BEST line on
- * the left, the Anki export icon on the right. It keeps its height while
- * practice loads, so the list never moves. While the list is filtered, the
- * practice and export take every match, not just the page.
+ * The thin line above a tab's list: the BEST line on the left (on BEST), the
+ * Anki export icon on the right. While the list is filtered, the export takes
+ * every match, not just the page.
  */
 export function TabTools({
   tab,
@@ -31,21 +29,13 @@ export function TabTools({
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
 }) {
-  const { pack, userId } = useBook();
+  const { pack } = useBook();
   const [exportFailed, setExportFailed] = useState(false);
 
   return (
     <>
       <div className={w.listHead}>
-        {tab === "missed" ? (
-          <PracticeMissed
-            pack={pack}
-            userId={userId}
-            only={
-              Array.isArray(matches) ? matches.map((e) => e.itemId) : matches
-            }
-          />
-        ) : (
+        {tab === "best" && (
           <p className={w.intro}>
             {fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}
           </p>
