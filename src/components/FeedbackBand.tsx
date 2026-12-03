@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { DuelState } from "@/game/duel";
+import type { LangText } from "@/game/types";
 import type { PackShell } from "@/packs/types";
 
 import {
@@ -21,7 +22,7 @@ const TONE: Record<FeedbackBandContent["tone"], string> = {
 /** The band's word: the round's answer, or one of the pack's feedback words in the target language. */
 function bandWord(
   word: FeedbackBandContent["word"],
-  state: DuelState,
+  reveal: LangText,
   pack: PackShell,
 ): ReactNode {
   if (word === null) {
@@ -29,7 +30,7 @@ function bandWord(
   }
 
   if (word === "reveal") {
-    return <LangSpan t={state.round.reveal} />;
+    return <LangSpan t={reveal} />;
   }
 
   const { target } = pack.meta;
@@ -60,7 +61,7 @@ export function FeedbackBand({
   const { phase, round, fxKey } = state;
   const { bandRef, labelRef, wordRef } = useFitBandWord(cover, [phase, fxKey]);
   const band = feedbackBandContent(state);
-  const word = band && bandWord(band.word, state, pack);
+  const word = band && bandWord(band.word, round.reveal, pack);
 
   return (
     <div
