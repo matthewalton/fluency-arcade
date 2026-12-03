@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as Radix } from "radix-ui";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 
 import { playSound } from "@/lib/sound";
 
@@ -12,8 +12,9 @@ import u from "./ui.module.css";
 
 /**
  * A modal panel, open while mounted. Escape, a click outside and the ×
- * button call onClose; focus stays inside while it is open and goes back to
- * the control that opened it. Mounting plays the open UI sound and unmounting
+ * button call onClose; focus starts on `initialFocus` (else the first
+ * control, the ×), stays inside while it is open and goes back to the
+ * control that opened it. Mounting plays the open UI sound and unmounting
  * the close one, in place of the click of the press that did it.
  */
 export function Dialog({
@@ -22,6 +23,7 @@ export function Dialog({
   closeLabel,
   onClose,
   className,
+  initialFocus,
   children,
 }: {
   title: string;
@@ -32,6 +34,8 @@ export function Dialog({
   onClose: () => void;
   /** Width, gap and frame colour for this dialog. */
   className?: string;
+  /** The control focus starts on, such as the sign-in dialog's first provider. */
+  initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
   const container = usePortalContainer();
@@ -59,12 +63,17 @@ export function Dialog({
           <Radix.Content
             className={`${u.panel} ${u.dialog} ${className ?? ""}`}
             aria-describedby={undefined}
-            onOpenAutoFocus={() => {
+            onOpenAutoFocus={(e) => {
               // Runs before focus moves in, so this is still the opener.
               opener.current =
                 document.activeElement instanceof HTMLElement
                   ? document.activeElement
                   : null;
+
+              if (initialFocus?.current) {
+                e.preventDefault();
+                initialFocus.current.focus();
+              }
             }}
             onCloseAutoFocus={(e) => {
               e.preventDefault();
