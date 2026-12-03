@@ -176,6 +176,33 @@ const eslintConfig = defineConfig([
     ],
     rules: { "max-lines-per-function": "off" },
   },
+  // Pushed over the limit by the one-off Prettier reformat (#253). Shrink only; remove a file once it fits.
+  {
+    // Files over the file limit.
+    files: [
+      "src/components/MinigameCards.tsx",
+      "src/components/PracticeMissed.tsx",
+      "src/components/SoloScreen.tsx",
+      "src/components/StudyArea.tsx",
+      "src/game/duel.ts",
+      "src/lib/ankiPackage.ts",
+      "src/server/versusRoom.ts",
+      "src/server/wordbook.ts",
+    ],
+    rules: { "max-lines": "off" },
+  },
+  {
+    // Files with a component function over the function limit.
+    files: [
+      "src/app/terms/page.tsx",
+      "src/components/DailyCard.tsx",
+      "src/components/Hub.tsx",
+      "src/components/SoloScreen.tsx",
+      "src/components/StudyArea.tsx",
+      "src/components/VersusRecordDialog.tsx",
+    ],
+    rules: { "max-lines-per-function": "off" },
+  },
   // Consistency (docs/standards.md, Formatting): one way to write each thing.
   {
     plugins: { "simple-import-sort": simpleImportSort },
