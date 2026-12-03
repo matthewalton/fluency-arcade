@@ -11,7 +11,9 @@
   flex: none;
   gap: calc(22px * var(--s));
   align-items: flex-end;
-  height: calc(92px * var(--s));
+
+  /* Fits the hub's tip with a 90-character word note beside its button. */
+  height: calc(116px * var(--s));
 }
 
 /* Game over's row (round 33, option A) fits its longest tip, the guest's, with a word note. */
