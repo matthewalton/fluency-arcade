@@ -5,6 +5,7 @@
     "nativeName": "한국어",
     "code": "ko",
     "dir": "ltr",
+    "script": "hangul",
     "wordBreak": "keep-all",
     "voices": [
       {
@@ -37,7 +38,8 @@
     "name": "English",
     "nativeName": "English",
     "code": "en",
-    "dir": "ltr"
+    "dir": "ltr",
+    "script": "latin"
   },
   "flag": [
     {

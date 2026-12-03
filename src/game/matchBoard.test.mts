@@ -34,7 +34,7 @@ const dealt: Round = {
   prompt: pair("a").word,
   accepted: ["a!"],
   reveal: pair("a").meaning,
-  answerLang: { code: "xx", dir: "ltr" },
+  answerLang: { code: "xx", dir: "ltr", name: "Test", script: "latin" },
   board,
 };
 

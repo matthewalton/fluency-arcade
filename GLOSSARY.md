@@ -253,6 +253,10 @@ _Avoid_: Anonymous user, logged-out user
 A signed-in player's record, reached through one or more OAuth providers; more providers are linked from the account menu. Progress kept in an account follows the player across devices.
 _Avoid_: Profile, user (in interface text)
 
+**Username**:
+The name an account goes by on the leaderboards: 3 to 16 Latin letters, digits, spaces, `-` and `_`, unique ignoring case. Every account gets one at first, made from its sign-in name's first word and 4 digits (`Matt4821`), and changes it from the account menu's USERNAME row. Guests have none.
+_Avoid_: Display name, nickname, leaderboard name
+
 **Word history**:
 An account's record of every round it played, kept as the round log and item stats.
 _Avoid_: Mistakes, missed words
