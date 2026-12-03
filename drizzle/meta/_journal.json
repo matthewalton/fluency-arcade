@@ -50,6 +50,13 @@
       "when": 1796145244638,
       "tag": "0006_daily_streak",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796259919394,
+      "tag": "0007_versus_room_settings",
+      "breakpoints": true
     }
   ]
 }
