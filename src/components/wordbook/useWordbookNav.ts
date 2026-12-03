@@ -9,6 +9,7 @@ import {
   useTransition,
 } from "react";
 
+import { useEscape } from "@/lib/useEscape";
 import {
   isFiltering,
   type WordbookFilters,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/wordbookFilter";
 import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
 import {
+  escapePlace,
   readWordbookUrl,
   wordbookHref,
   type WordbookPlace,
@@ -57,7 +59,7 @@ function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
  * sends the tab's whole list once, and the search, filters and their pages
  * change only the URL (Next keeps `useSearchParams` in step), with no server
  * call each key. Each tab keeps its search, filters and ORDER in this
- * browser.
+ * browser. Escape closes an open row.
  */
 export function useWordbookNav({
   loaded,
@@ -100,6 +102,18 @@ export function useWordbookNav({
       openMissed();
     }
   }, [wrongPack, id]);
+
+  // Escape closes an open row before the top bar's Escape would leave the page.
+  const closed = escapePlace(asked);
+
+  useEscape(
+    () => {
+      if (closed) {
+        router.replace(hrefOf(closed), { scroll: false });
+      }
+    },
+    { enabled: closed !== null, inner: true },
+  );
 
   const go = (next: WordbookPlace, history: "push" | "replace") => {
     const href = hrefOf(next);
