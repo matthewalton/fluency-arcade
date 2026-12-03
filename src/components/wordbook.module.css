@@ -353,7 +353,8 @@ a.way:focus-visible {
 }
 
 /* The rows of the page you left, while the next page loads. */
-.list.busy {
+.list.busy,
+.book:has([data-pending]) .list {
   opacity: 0.5;
 }
 
@@ -385,7 +386,8 @@ a.way:focus-visible {
   opacity: 0.35;
 }
 
-.pagerBusy .pageButton {
+.pagerBusy .pageButton,
+.book:has([data-pending]) .pageButton {
   cursor: progress;
 }
 

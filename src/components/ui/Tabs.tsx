@@ -9,20 +9,24 @@ import u from "./ui.module.css";
 
 /**
  * Tabs with one panel showing at a time. The arrow keys move along the tabs
- * and the tab they land on is shown, wrapping at the ends. Switching tab
- * plays the toggle UI sound. Lay out a TabList and the current TabPanel
- * anywhere inside.
+ * and the tab they land on is shown, wrapping at the ends; with manual
+ * activation they only move focus, and Enter picks (for tabs that are links,
+ * whose panel loads). Switching tab plays the toggle UI sound. Lay out a
+ * TabList and the current TabPanel anywhere inside.
  */
 export function Tabs<T extends string>({
   tabs,
   value,
   onValueChange,
+  activationMode,
   className,
   children,
 }: {
   tabs: readonly T[];
   value: T;
-  onValueChange: (value: T) => void;
+  /** Left out when each tab is a link that navigates itself. */
+  onValueChange?: (value: T) => void;
+  activationMode?: "automatic" | "manual";
   /** Layout of the box that holds the list and the panel. */
   className?: string;
   children: ReactNode;
@@ -30,6 +34,7 @@ export function Tabs<T extends string>({
   return (
     <Radix.Root
       value={value}
+      activationMode={activationMode}
       onValueChange={(v) => {
         const picked = tabs.find((t) => t === v);
 
@@ -38,7 +43,7 @@ export function Tabs<T extends string>({
         }
 
         playPressSound("toggle");
-        onValueChange(picked);
+        onValueChange?.(picked);
       }}
       className={className}
     >

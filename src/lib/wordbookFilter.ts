@@ -2,7 +2,8 @@ import { wayOf } from "../game/minigames/ids.ts";
 import type { PromptKind } from "../game/types.ts";
 
 /** A Wordbook tab's game filter: every game, or one minigame (Word Strike covers both directions). */
-export type GameFilter = "all" | "word-strike" | "gap" | "match";
+export const GAMES = ["all", "word-strike", "gap", "match"] as const;
+export type GameFilter = (typeof GAMES)[number];
 
 /** Whether a prompt kind belongs to the game. */
 const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean =>
