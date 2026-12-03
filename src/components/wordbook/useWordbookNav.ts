@@ -66,7 +66,6 @@ export function useWordbookNav({
   const [loading, startLoading] = useTransition();
   const [asked, setAsked] = useOptimistic(placeOf(useSearchParams(), tiers));
   const id = pack.meta.id;
-  const hrefOf = wordbookHref;
   /** Whether the server sent this place's whole list, so the browser filters and pages it. */
   const listed = (p: WordbookPlace) =>
     book?.list != null &&
@@ -82,14 +81,14 @@ export function useWordbookNav({
   useEscape(
     () => {
       if (closed) {
-        router.replace(hrefOf(closed), { scroll: false });
+        router.replace(wordbookHref(closed), { scroll: false });
       }
     },
     { enabled: closed !== null, inner: true },
   );
 
   const go = (next: WordbookPlace, history: "push" | "replace") => {
-    const href = hrefOf(next);
+    const href = wordbookHref(next);
 
     if (local(next)) {
       window.history[history === "push" ? "pushState" : "replaceState"](
@@ -114,14 +113,13 @@ export function useWordbookNav({
     open: null,
   });
   const pageHref = (to: number) =>
-    hrefOf({ ...asked, query: { ...asked.query, page: to }, open: null });
+    wordbookHref({ ...asked, query: { ...asked.query, page: to }, open: null });
 
   return {
     asked,
     /** An ORDER or search change is loading (a link's own load dims the list through CSS). */
     loading,
     tiers,
-    hrefOf,
     /** Whether the rows on screen come from the whole list of the tab and ORDER asked for. */
     listed: listed(asked),
     reorder: (order: WordbookOrder) => {
@@ -134,7 +132,7 @@ export function useWordbookNav({
       writeMemory(id, asked.query.tab, { filters, order: asked.query.order });
     },
     /** CLEAR FILTERS' link: the tab's plain list. */
-    clearHref: hrefOf(firstPage(NO_MEMORY.order, NO_MEMORY.filters)),
+    clearHref: wordbookHref(firstPage(NO_MEMORY.order, NO_MEMORY.filters)),
     /** Following CLEAR FILTERS forgets the tab's search, filters and ORDER. */
     forget: () => writeMemory(id, asked.query.tab, null),
     pageHref,
@@ -158,7 +156,7 @@ export function useWordbookNav({
     },
     /** A row's link: opens it, or closes it when it is the open one. */
     rowHref: (itemId: string) =>
-      hrefOf({ ...asked, open: asked.open === itemId ? null : itemId }),
+      wordbookHref({ ...asked, open: asked.open === itemId ? null : itemId }),
   };
 }
 

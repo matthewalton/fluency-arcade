@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { WordbookTab } from "@/lib/wordbookFilter";
+import { wordbookHref } from "@/lib/wordbookUrl";
 
 import { Tab } from "../ui/Tabs";
 import { useBook } from "./useBook";
@@ -32,7 +33,7 @@ export function TabLink({
   return (
     <Tab value={tab} className={w.tab} asChild>
       <Link
-        href={nav.hrefOf(tab === nav.asked.query.tab ? nav.asked : place)}
+        href={wordbookHref(tab === nav.asked.query.tab ? nav.asked : place)}
         scroll={false}
       >
         {children}
