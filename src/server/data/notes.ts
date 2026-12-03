@@ -8,7 +8,11 @@ import "server-only";
  * with Stik's tip, never in the pack shell the browser downloads. The JSON is
  * cast, not parsed: `pnpm check:packs` validates it, as for the registry.
  */
-const NOTES: Partial<Record<string, () => Promise<WordNote[]>>> = {};
+const NOTES: Partial<Record<string, () => Promise<WordNote[]>>> = {
+  "ko-en": async () =>
+    (await import("@/packs/ko-en/notes.json", { with: { type: "json" } }))
+      .default,
+};
 
 /** A pack's word notes by item id; empty for a pack with none (or no such pack). */
 export async function readWordNotes(
