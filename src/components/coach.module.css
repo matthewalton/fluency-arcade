@@ -129,8 +129,10 @@
   opacity: 0;
 }
 
+/* Jump at the start: with `end`, delay + 1ms rounds just under 1 past about 1s and the last characters stall (#325). */
 .region[data-phase="typing"] .char {
-  animation: coachType 1ms steps(1, end) calc(var(--i) * var(--coach-char)) both;
+  animation: coachType 1ms steps(1, start) calc(var(--i) * var(--coach-char))
+    both;
 }
 
 .region[data-phase="done"] .char {
