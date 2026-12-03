@@ -63,6 +63,11 @@
   }
 }
 
+/* Above an error message: two screen pixels an art pixel at the base size step. */
+.error {
+  --stik-px: max(1px, round(down, calc(2px * var(--s)), 1px));
+}
+
 /*
  * The coach's poses (design round 33), made from the sheet's frames: each
  * frame is held, so the motion stays in steps.

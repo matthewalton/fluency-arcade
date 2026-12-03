@@ -56,6 +56,7 @@ import { BookIcon } from "./BookIcon";
 import { LangSpan } from "./LangSpan";
 import type { ContentAreaProps } from "./MenuScreen";
 import { PracticeMissed } from "./PracticeMissed";
+import { ErrorStik } from "./Stik";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
@@ -225,6 +226,7 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
 
   return (
     <div className={w.message} role="alert">
+      <ErrorStik />
       <p className={w.messageText}>{s.loadFailed}</p>
       <div className={w.messageActions}>
         <Button ref={retryRef} className={w.plain} onClick={onRetry}>

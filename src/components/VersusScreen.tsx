@@ -40,7 +40,9 @@ import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "./DirectionLabel";
+import { ErrorMessage } from "./ErrorMessage";
 import { LangSpan, Template } from "./LangSpan";
+import { MenuLink } from "./MenuLink";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { PromptBoard } from "./PromptBoard";
@@ -168,26 +170,6 @@ export function VersusScreen({ code }: { code: string }) {
   );
 }
 
-/** Back to the hub; `onLeave` gives up the seat first (leaving before a match is won loses it). */
-function MenuLink({
-  label = strings.menu,
-  onLeave,
-}: {
-  label?: string;
-  onLeave?: () => void;
-}) {
-  return (
-    <Link
-      href="/"
-      className={buttonClass(`${styles.modeButton} ${v.menuLink}`)}
-      aria-label={strings.menuAria}
-      onClick={onLeave}
-    >
-      &lt; {label}
-    </Link>
-  );
-}
-
 /** A room that can't be opened, or is still loading. */
 function RoomMessage({
   title,
@@ -198,6 +180,12 @@ function RoomMessage({
   body?: string;
   quiet?: boolean;
 }) {
+  if (!quiet) {
+    return (
+      <ErrorMessage name={strings.versus.title} title={title} body={body} />
+    );
+  }
+
   return (
     <main className={v.wait}>
       <div className={styles.modeBar}>
@@ -205,19 +193,8 @@ function RoomMessage({
         <span className={styles.duelName}>{strings.versus.title}</span>
         <SoundButton className={styles.modeSound} />
       </div>
-      <div className={v.message} role={quiet ? "status" : "alert"}>
-        <h1 className={quiet ? v.messageQuiet : v.messageTitle}>{title}</h1>
-        {!quiet && (
-          <>
-            <p className={v.messageBody}>{body}</p>
-            <Link
-              href="/"
-              className={buttonClass(styles.goldButton, "primary")}
-            >
-              {strings.versus.backToMenu}
-            </Link>
-          </>
-        )}
+      <div className={v.message} role="status">
+        <h1 className={v.messageQuiet}>{title}</h1>
       </div>
     </main>
   );

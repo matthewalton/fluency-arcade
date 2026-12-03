@@ -139,6 +139,11 @@ export const strings = {
     best: "Your best in {game} is {n}. Can you beat it?",
     nudge: "Play a few rounds and I'll find you something to work on.",
   },
+  /** The 404 page, for a URL that isn't one of the game's pages. */
+  notFound: {
+    title: "404",
+    body: "This page could not be found.",
+  },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
   versusArea: {
     /** The page title. */
