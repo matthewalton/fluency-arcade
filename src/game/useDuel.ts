@@ -116,18 +116,11 @@ export function useDuel(
   }, [pack.meta.id, minigame, direction]);
 
   useEffect(() => {
-    if (state.phase === "gameOver" && state.newBest && !practice && !daily) {
+    // Every solo score is offered; progress sends it if it may be a new best.
+    if (state.phase === "gameOver" && !practice && !daily) {
       recordBest(pack.meta.id, minigame.id, state.score);
     }
-  }, [
-    state.phase,
-    state.newBest,
-    state.score,
-    pack.meta.id,
-    minigame.id,
-    practice,
-    daily,
-  ]);
+  }, [state.phase, state.score, pack.meta.id, minigame.id, practice, daily]);
 
   // Word history: each duel is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set when the first prompt shows and

@@ -8,7 +8,7 @@ import type { Direction, PromptKind } from "@/game/types";
 import { loadDaily } from "@/server/daily";
 import { type DuelRecord, loadLastMissed, recordDuel } from "@/server/history";
 
-import { hasAccount } from "./progress";
+import { recordsDuel } from "./progress";
 
 /** A random v4 uuid; crypto.randomUUID needs a secure context, which a LAN address isn't. */
 export function newDuelId(): string {
@@ -65,7 +65,7 @@ export function sendDuel(
   state: DuelState,
   endedAt: number,
 ): Promise<void> {
-  if (!hasAccount() || state.rounds.length === 0) {
+  if (!recordsDuel(state.rounds.length)) {
     return Promise.resolve();
   }
 

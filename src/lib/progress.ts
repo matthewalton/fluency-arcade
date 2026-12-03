@@ -2,48 +2,54 @@
 
 import { saveAccountBest } from "@/server/progress";
 
+import {
+  type AccountProgress,
+  bestIn,
+  GUEST,
+  sendsBest,
+  sendsDuel,
+  signedIn,
+  withBest,
+  withBests,
+} from "./accountProgress";
+
 /**
  * Best scores, for accounts only (ADR 0008). A guest has none: nothing is
- * tracked, in the browser or in memory. The account's scores are held here
- * once loaded, and new bests are written to the server.
+ * tracked, in the browser or in memory. Set from the session as soon as it
+ * is known; the account's scores are held here once loaded, and new bests
+ * are written to the server.
  */
-let account: { packId: string; bests: Record<string, number> } | null = null;
+let progress: AccountProgress = GUEST;
 
-/** Signed out or a guest: no best scores. */
+/** Signed out or a guest: no best scores, and nothing is recorded. */
 export function setGuestProgress() {
-  account = null;
+  progress = GUEST;
+}
+
+/** The session has a signed-in account: its duels and bests are recorded from now on. */
+export function setSignedInProgress() {
+  progress = signedIn(progress);
 }
 
 export function setAccountProgress(
   packId: string,
   bests: Record<string, number>,
 ) {
-  account = { packId, bests };
+  progress = withBests(progress, packId, bests);
 }
 
-/** The account's best score, or null for a guest (no best score is tracked). */
+/** The account's best score, or null for a guest and while its bests are still loading. */
 export function getBest(packId: string, minigameId: string): number | null {
-  if (!account || account.packId !== packId) {
-    return null;
-  }
-
-  return account.bests[minigameId] ?? 0;
+  return bestIn(progress, packId, minigameId);
 }
 
+/** A finished duel's score: sent to the server if it may be a new best. */
 export function recordBest(packId: string, minigameId: string, score: number) {
-  if (!account) {
+  if (!sendsBest(progress, packId, minigameId, score)) {
     return;
   }
 
-  if (account.packId === packId) {
-    account = {
-      ...account,
-      bests: {
-        ...account.bests,
-        [minigameId]: Math.max(score, account.bests[minigameId] ?? 0),
-      },
-    };
-  }
+  progress = withBest(progress, packId, minigameId, score);
 
   const save = async () => {
     try {
@@ -56,7 +62,7 @@ export function recordBest(packId: string, minigameId: string, score: number) {
   void save();
 }
 
-/** Whether a signed-in account's progress is loaded; false for a guest. */
-export function hasAccount(): boolean {
-  return account != null;
+/** Whether a duel with this many rounds goes to word history: signed in, and at least one round. */
+export function recordsDuel(rounds: number): boolean {
+  return sendsDuel(progress, rounds);
 }
