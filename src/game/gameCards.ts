@@ -1,4 +1,6 @@
+import type { LanguagePack } from "../packs/types.ts";
 import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "./minigames/ids.ts";
+import { canDeal, type RoomSettings } from "./versusRounds.ts";
 
 /** A Versus game card: one game, or RANDOM. */
 export type GamePick = VersusMinigameId | "random";
@@ -18,17 +20,41 @@ interface GameCard {
   disabled: boolean;
 }
 
-/** The Versus game grid's cards: one per versus minigame, then RANDOM. */
+/**
+ * Whether this browser offers a game at these settings: it has something to
+ * deal (taken as yes until the pack's content loads, `content` null), and
+ * for Listening, the browser has a voice for the pack's language (`speaks`),
+ * which the server can't know.
+ */
+export const dealableHere =
+  (
+    content: LanguagePack | null,
+    settings: Omit<RoomSettings, "minigame">,
+    speaks: boolean,
+  ) =>
+  (minigame: VersusMinigameId): boolean =>
+    (minigame !== "listening" || speaks) &&
+    (!content || canDeal(content, { ...settings, minigame }));
+
+/**
+ * The Versus game grid's cards: one per versus minigame, then RANDOM.
+ * LISTENING, last of the games, shows only in a browser with a voice for the
+ * pack's language (`speaks`), as on the Single player cards.
+ */
 export function gameCards({
   pick,
   ticked,
   dealable,
+  speaks,
 }: {
   pick: GamePick;
   ticked: readonly VersusMinigameId[];
   dealable: (m: VersusMinigameId) => boolean;
+  speaks: boolean;
 }): GameCard[] {
-  return [...VERSUS_MINIGAME_IDS, "random" as const].map((p) => ({
+  const games = VERSUS_MINIGAME_IDS.filter((m) => m !== "listening" || speaks);
+
+  return [...games, "random" as const].map((p) => ({
     pick: p,
     on: p === pick,
     tick:

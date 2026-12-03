@@ -163,6 +163,12 @@ export function useVersusDuel({
       if (current && !current.result) {
         const left = (current.deadline - t) / current.fuseMs;
 
+        // Listening: the first saying's lead is over, so the fuse is drawn running
+        // (the server set the deadline after it; the reducer ignores a repeat).
+        if (current.round.spoken && left <= 1) {
+          dispatch({ type: "spoken" });
+        }
+
         setFuseLit(
           Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))),
         );

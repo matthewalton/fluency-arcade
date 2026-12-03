@@ -35,6 +35,7 @@ import {
   isRightAnswer,
   roomRound,
   type RoomSettings,
+  roundDeadline,
   type settingsChange,
 } from "@/game/versusRounds";
 import { matchRowOf } from "@/lib/versusRecord";
@@ -211,7 +212,9 @@ async function dealRound(
       ...dealtWith(room),
       fuseMs,
       startsAt,
-      deadline: new Date(startsAt.getTime() + fuseMs),
+      deadline: new Date(
+        roundDeadline(room.minigame, startsAt.getTime(), fuseMs),
+      ),
     })
     .onConflictDoNothing();
 }
@@ -602,7 +605,9 @@ export async function askRematch(
       ...dealtWith(asked),
       fuseMs,
       startsAt,
-      deadline: new Date(startsAt.getTime() + fuseMs),
+      deadline: new Date(
+        roundDeadline(asked.minigame, startsAt.getTime(), fuseMs),
+      ),
     }),
   ]);
 

@@ -26,6 +26,7 @@ export function GameCards({
   value,
   ticked,
   dealable,
+  speaks,
   onPick,
   onTick,
   light,
@@ -33,6 +34,8 @@ export function GameCards({
   value: GamePick;
   ticked: readonly VersusMinigameId[];
   dealable: (m: VersusMinigameId) => boolean;
+  /** The browser has a voice for the pack's language: LISTENING's card shows. */
+  speaks: boolean;
   onPick: (pick: GamePick) => void;
   onTick: (ticked: VersusMinigameId[]) => void;
   /** Ink on white, for the room settings dialog. */
@@ -66,7 +69,7 @@ export function GameCards({
       aria-label={random ? strings.versus.gamesAria : strings.modesLabel}
       className={`${g.grid} ${light ? g.light : ""}`}
     >
-      {gameCards({ pick: value, ticked, dealable }).map((c) => {
+      {gameCards({ pick: value, ticked, dealable, speaks }).map((c) => {
         const asTick = c.tick !== "hidden";
 
         return (
@@ -85,20 +88,7 @@ export function GameCards({
             }}
           >
             <GameIcon pick={c.pick} className={g.icon} />
-            <span
-              className={`${g.tick} ${asTick ? "" : g.tickHidden}`}
-              aria-hidden="true"
-            >
-              {c.tick === "on" && (
-                <svg
-                  className={g.tickMark}
-                  viewBox="0 0 7 6"
-                  shapeRendering="crispEdges"
-                >
-                  <path d="M0 2h1v1h-1zM1 3h1v1h-1zM2 4h1v1h-1zM3 3h1v1h-1zM4 2h1v1h-1zM5 1h1v1h-1zM6 0h1v1h-1z" />
-                </svg>
-              )}
-            </span>
+            <CardTick tick={c.tick} />
             <span className={g.name}>
               {c.pick === "random"
                 ? strings.versus.random
@@ -108,5 +98,25 @@ export function GameCards({
         );
       })}
     </div>
+  );
+}
+
+/** RANDOM's tick box in a card's corner; its space is kept while hidden. */
+function CardTick({ tick }: { tick: "hidden" | "on" | "off" }) {
+  return (
+    <span
+      className={`${g.tick} ${tick === "hidden" ? g.tickHidden : ""}`}
+      aria-hidden="true"
+    >
+      {tick === "on" && (
+        <svg
+          className={g.tickMark}
+          viewBox="0 0 7 6"
+          shapeRendering="crispEdges"
+        >
+          <path d="M0 2h1v1h-1zM1 3h1v1h-1zM2 4h1v1h-1zM3 3h1v1h-1zM4 2h1v1h-1zM5 1h1v1h-1zM6 0h1v1h-1z" />
+        </svg>
+      )}
+    </span>
   );
 }

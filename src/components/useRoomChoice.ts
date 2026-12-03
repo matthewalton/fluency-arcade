@@ -2,14 +2,14 @@
 
 import { useOptimistic, useTransition } from "react";
 
-import { canPickRandom, type GamePick, pressPick } from "@/game/gameCards";
-import type { VersusMinigameId } from "@/game/minigames/ids";
 import {
-  canDeal,
-  isSameChoice,
-  type RoomChoice,
-  shownTicks,
-} from "@/game/versusRounds";
+  canPickRandom,
+  dealableHere,
+  type GamePick,
+  pressPick,
+} from "@/game/gameCards";
+import type { VersusMinigameId } from "@/game/minigames/ids";
+import { isSameChoice, type RoomChoice, shownTicks } from "@/game/versusRounds";
 import { useRandomGames } from "@/lib/randomGames";
 import { useSoloSettings } from "@/lib/soloSettings";
 import type { LanguagePack } from "@/packs/types";
@@ -18,23 +18,25 @@ import type { LanguagePack } from "@/packs/types";
  * The room settings dialog's choice: what it shows (optimistically, until the
  * server's reply), and the changes PLAYER 1 makes, each sent at once. The
  * difficulty, direction and RANDOM's ticks also become the remembered ones.
+ * `speaks`: the browser has a voice for the pack's language, so it offers Listening.
  */
 export function useRoomChoice(
   settings: RoomChoice,
   content: LanguagePack | null,
+  speaks: boolean,
   onChange: (settings: RoomChoice) => Promise<void>,
 ) {
   const solo = useSoloSettings();
   const { remembered, remember } = useRandomGames();
   const [shown, show] = useOptimistic(settings);
   const [, startTransition] = useTransition();
+  const dealableIn = (s: RoomChoice) => dealableHere(content, s, speaks);
   const ticks = (s: RoomChoice) =>
-    shownTicks(content, s, s.random ?? remembered);
+    shownTicks(dealableIn(s), s.random ?? remembered);
 
   const send = (next: RoomChoice) => {
     const { minigame, difficulty, direction } = next;
-    const dealable = (m: VersusMinigameId) =>
-      !content || canDeal(content, { minigame: m, difficulty, direction });
+    const dealable = dealableIn(next);
     const random = next.random && canPickRandom(dealable) ? ticks(next) : null;
     // Only the room's settings go to the server, never the rest of the
     // snapshot. A choice with nothing to deal at the new difficulty falls
@@ -76,12 +78,17 @@ export function useRoomChoice(
   };
 
   const tick = (ticked: VersusMinigameId[]) => {
-    remember(
-      ticked,
-      (m) => !content || canDeal(content, { ...shown, minigame: m }),
-    );
+    remember(ticked, dealableIn(shown));
     send({ ...shown, random: ticked });
   };
 
-  return { shown, picked, ticks, send, pick, tick };
+  return {
+    shown,
+    picked,
+    ticks,
+    dealable: dealableIn(shown),
+    send,
+    pick,
+    tick,
+  };
 }

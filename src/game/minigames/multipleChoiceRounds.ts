@@ -90,7 +90,7 @@ export function seededChoiceRound(
 }
 
 /** A word as a round asked in one direction, its wrong options and order by `random` (pack order, right first, when null). */
-function choiceRound(
+export function choiceRound(
   pack: LanguagePack,
   word: WordItem,
   direction: Direction,

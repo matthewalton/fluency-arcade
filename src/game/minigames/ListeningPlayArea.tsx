@@ -3,15 +3,16 @@
 import { useEffect, useRef } from "react";
 
 import { FuseBar } from "@/components/FuseBar";
+import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
-import type { PlayAreaProps, Round } from "../types";
+import type { LangText, PlayAreaProps, Round } from "../types";
 import { choiceMark, useChoiceKeys } from "./ChoiceControls";
 import { ListenIcon } from "./ListenIcon";
-import { ListeningFeedback } from "./ListeningFeedback";
+import { ListeningBandPanel, ListeningFeedback } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";
 
 import styles from "./listening.module.css";
@@ -21,7 +22,8 @@ const NO_OPTIONS: string[] = [];
 /**
  * Listening's board while a round is on (design round 32, layout E): the
  * REPLAY column with the fuse under it beside the four meanings; on a portrait
- * screen the column sits on top. The outcome takes the column's place.
+ * screen the column sits on top. The outcome takes the column's place; in
+ * versus, so does the locked line once this player is out of the round.
  */
 export function ListeningPlayArea(props: PlayAreaProps) {
   const { rounds, outcome } = props.state;
@@ -36,12 +38,15 @@ function ListeningRound({
   fuseLit,
   onSubmit,
   onSpoken,
+  locked = false,
+  band,
 }: PlayAreaProps) {
   const { round, phase, outcome, promptSpoken } = state;
-  const live = phase === "playing";
+  // Versus: after a pick the meanings stay frozen until the round's result arrives.
+  const live = phase === "playing" && !locked;
   const options = round.options ?? NO_OPTIONS;
   const meaningsRef = useRef<HTMLDivElement>(null);
-  const { speaking, say } = useSpokenWord(
+  const { speaking, say, voiceless } = useSpokenWord(
     round.prompt,
     pack.meta.target.voices,
     onSpoken,
@@ -49,44 +54,26 @@ function ListeningRound({
 
   useChoiceKeys(meaningsRef, live, options, onSubmit);
 
-  // Space says the word again; it never presses the focused meaning.
-  useEffect(() => {
-    if (!live) {
-      return;
-    }
-
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === " ") {
-        e.preventDefault();
-
-        if (!e.repeat) {
-          say();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [live, say]);
+  useSpaceReplay(live, say);
 
   return (
     <div className={styles.play}>
       <div className={styles.side}>
         {outcome && phase === "resolving" ? (
-          <ListeningFeedback state={state} outcome={outcome} />
+          <ListeningFeedback state={state} outcome={outcome} band={band} />
         ) : (
           <>
-            <Button
-              silent
-              className={`${styles.replay} ${speaking ? styles.saying : ""}`}
-              aria-label={strings.listening.replayAria}
-              aria-disabled={!live}
-              onClick={live ? say : undefined}
-            >
-              <ListenIcon saying={speaking} className={styles.speaker} />
-              <span>{strings.listening.replay}</span>
-            </Button>
+            {band ? (
+              <ListeningBandPanel band={band} />
+            ) : (
+              <ReplayButton
+                word={round.prompt}
+                speaking={speaking}
+                voiceless={voiceless}
+                live={live}
+                say={say}
+              />
+            )}
             <FuseBar
               lit={fuseLit}
               active
@@ -115,6 +102,68 @@ function ListeningRound({
         ))}
       </div>
     </div>
+  );
+}
+
+/** Space says the word again; it never presses the focused meaning. */
+function useSpaceReplay(live: boolean, say: () => void) {
+  useEffect(() => {
+    if (!live) {
+      return;
+    }
+
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === " ") {
+        e.preventDefault();
+
+        if (!e.repeat) {
+          say();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, [live, say]);
+}
+
+/** REPLAY: says the word again. With no voice for the language, the column only shows the word, written where the speaker was, so the round can still be played. */
+function ReplayButton({
+  word,
+  speaking,
+  voiceless,
+  live,
+  say,
+}: {
+  word: LangText;
+  speaking: boolean;
+  voiceless: boolean;
+  live: boolean;
+  say: () => void;
+}) {
+  return (
+    <Button
+      silent
+      className={`${styles.replay} ${speaking ? styles.saying : ""}`}
+      aria-label={voiceless ? undefined : strings.listening.replayAria}
+      aria-disabled={!live || voiceless}
+      onClick={live && !voiceless ? say : undefined}
+    >
+      {voiceless ? (
+        <span
+          className={styles.writtenPrompt}
+          lang={word.lang}
+          dir={word.dir}
+          style={wordBreakStyle(word)}
+        >
+          {word.text}
+        </span>
+      ) : (
+        <ListenIcon saying={speaking} className={styles.speaker} />
+      )}
+      {!voiceless && <span>{strings.listening.replay}</span>}
+    </Button>
   );
 }
 

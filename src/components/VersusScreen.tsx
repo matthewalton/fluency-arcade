@@ -14,25 +14,25 @@ import {
   type RoomSnapshot,
   type Seat,
   sincePlayed,
-  type VersusRound,
 } from "@/game/versus";
+import { versusBand } from "@/game/versusBand";
 import type { RoomChoice } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
-import type { LanguagePack, PackShell } from "@/packs/types";
+import type { LanguagePack } from "@/packs/types";
 
 import { ErrorMessage } from "./ErrorMessage";
-import { LangSpan, Template } from "./LangSpan";
+import { Template } from "./LangSpan";
 import { MenuLink } from "./MenuLink";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
-import { PromptBoard } from "./PromptBoard";
 import { seatName } from "./seatName";
 import { SoundButton } from "./SoundButton";
 import { HeartRow } from "./ui/PixelHeart";
+import { VersusBoard } from "./VersusBoard";
 import { VersusOver } from "./VersusGameOver";
 import { VersusOverBar } from "./VersusOverBar";
 import { VersusWaiting } from "./VersusWaiting";
@@ -183,7 +183,7 @@ function RoomMessage({
   );
 }
 
-/** The race: the solo duel board with the other player's hearts on the right. */
+/** The race: the solo duel board, or the minigame's play area, with the other player's hearts on the right. */
 function VersusDuel({
   snapshot,
   seat,
@@ -213,6 +213,10 @@ function VersusDuel({
     nudge,
   });
 
+  // Out of the round: this player's wrong answer has reached the server.
+  const lockedOut =
+    locked && current != null && current.answered.includes(seat);
+
   useDuelSounds({
     versus: true,
     phase: state.phase,
@@ -220,7 +224,7 @@ function VersusDuel({
     fxKey: state.fxKey,
     outcome: state.outcome,
     fuseLit,
-    lockedOut: locked && current != null && current.answered.includes(seat),
+    lockedOut,
     result:
       state.phase === "gameOver"
         ? snapshot.winner === seat
@@ -234,7 +238,6 @@ function VersusDuel({
   const [seenChanges] = useState(snapshot.settingsChanges);
   const changed = sincePlayed(snapshot, seenChanges);
   const played = snapshot.played;
-  const { Controls } = getVersusMinigame(played.minigame);
 
   return (
     <main className={styles.screen}>
@@ -264,20 +267,19 @@ function VersusDuel({
       </div>
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
         <VersusHud state={state} rivalName={rivalName} />
-        <PromptBoard
+        <VersusBoard
           state={state}
           pack={pack}
+          minigame={getVersusMinigame(played.minigame)}
           fuseLit={fuseLit}
-          onStart={() => {}}
-          band={
-            <VersusBand
-              state={state}
-              pack={pack}
-              current={current}
-              locked={locked}
-              rivalName={rivalName}
-            />
-          }
+          locked={locked}
+          band={versusBand({
+            phase: state.phase,
+            outcome: state.outcome,
+            out: lockedOut,
+            rivalName,
+          })}
+          onSubmit={onSubmit}
           gameOverPanel={
             <VersusOver
               snapshot={snapshot}
@@ -286,9 +288,7 @@ function VersusDuel({
               onChange={changeSettings}
             />
           }
-        />
-        <div className={styles.controlStrip}>
-          {state.phase === "gameOver" ? (
+          overBar={
             <VersusOverBar
               snapshot={snapshot}
               seat={seat}
@@ -296,17 +296,8 @@ function VersusDuel({
               changed={changed}
               leave={leave}
             />
-          ) : (
-            <Controls
-              pack={pack}
-              round={state.round}
-              phase={state.phase}
-              outcome={state.outcome}
-              onSubmit={onSubmit}
-              locked={locked}
-            />
-          )}
-        </div>
+          }
+        />
       </div>
     </main>
   );
@@ -361,72 +352,6 @@ function VersusHud({
           })}
         />
       </div>
-    </div>
-  );
-}
-
-/** The band over the prompt: who got it first, or that nobody did, or that you're out of this round. */
-function VersusBand({
-  state,
-  pack,
-  current,
-  locked,
-  rivalName,
-}: {
-  state: DuelState;
-  pack: PackShell;
-  current: VersusRound | null;
-  locked: boolean;
-  rivalName: string;
-}) {
-  const target = pack.meta.target;
-  let band: { tone: string; label: string; word: ReactNode } | null = null;
-  const result = current?.result;
-
-  if (state.phase === "resolving" && result && state.outcome) {
-    const reveal = <LangSpan t={result.reveal} />;
-
-    if (state.outcome.loser === "rival") {
-      band = {
-        tone: styles.bandRight,
-        label: fill(strings.versus.youFirst, { rival: rivalName }),
-        word: (
-          <span lang={target.code} dir={target.dir}>
-            {pack.feedback.correct}
-          </span>
-        ),
-      };
-    } else if (state.outcome.loser === "you") {
-      band = {
-        tone: styles.bandWrong,
-        label: fill(strings.versus.rivalFirst, { rival: rivalName }),
-        word: reveal,
-      };
-    } else {
-      band = {
-        tone: styles.bandStage,
-        label:
-          result.reason === "wrong"
-            ? strings.versus.bothWrong
-            : strings.versus.bothSlow,
-        word: reveal,
-      };
-    }
-  } else if (state.phase === "playing" && locked && current?.answered.length) {
-    band = { tone: v.bandOut, label: strings.versus.lockedOut, word: null };
-  }
-
-  return (
-    <div className={styles.bandSlot} role="status" aria-live="polite">
-      {band && (
-        <div
-          key={`${state.phase}-${state.fxKey}-${band.label}`}
-          className={`${styles.band} ${band.tone}`}
-        >
-          <span className={styles.bandLabel}>{band.label}</span>
-          {band.word && <span className={styles.bandWord}>{band.word}</span>}
-        </div>
-      )}
     </div>
   );
 }

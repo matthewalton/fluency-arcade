@@ -92,6 +92,11 @@
   background: var(--accent);
 }
 
+/* Versus: out of the round, waiting for its result. */
+.out {
+  background: var(--line);
+}
+
 .feedbackLabel {
   font-family: var(--font-ui);
   font-size: calc(20px * var(--s));
@@ -103,6 +108,15 @@
   font-family: var(--font-words);
   font-size: calc(46px * var(--s) * var(--fit, 1));
   line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* No voice for the language: the word written where the speaker was. */
+.writtenPrompt {
+  font-family: var(--font-words);
+  font-size: calc(40px * var(--s));
+  line-height: 1.15;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 
