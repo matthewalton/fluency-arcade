@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 import esEn from "../packs/es-en/matching.json" with { type: "json" };
 import frEn from "../packs/fr-en/matching.json" with { type: "json" };
 import koEn from "../packs/ko-en/matching.json" with { type: "json" };
+import plEn from "../packs/pl-en/matching.json" with { type: "json" };
 import { matchingSettingsSchema } from "../packs/schema.ts";
 import type { MatchingSettings } from "../packs/types.ts";
 import { isAcceptedAnswer, normalizeAnswer } from "./matching.ts";
@@ -16,6 +17,7 @@ import { isAcceptedAnswer, normalizeAnswer } from "./matching.ts";
 const fr = matchingSettingsSchema.parse(frEn);
 const es = matchingSettingsSchema.parse(esEn);
 const ko = matchingSettingsSchema.parse(koEn);
+const pl = matchingSettingsSchema.parse(plEn);
 
 const accepts = (
   settings: MatchingSettings,
@@ -130,6 +132,69 @@ describe("Spanish answers", () => {
     }
 
     assert.ok(accepts(es, "es", ["el día"], "dia"));
+  });
+});
+
+describe("letters typed as another letter", () => {
+  const folded: MatchingSettings = {
+    caseInsensitive: false,
+    ignoreDiacritics: true,
+    foldLetters: { pl: { ł: "l" } },
+  };
+
+  it("accepts the plain letter for the folded one, in either case", () => {
+    assert.ok(accepts(folded, "pl", ["chłopiec"], "chlopiec"));
+    assert.ok(accepts(folded, "pl", ["Łódź"], "Lodz"));
+    assert.ok(accepts(folded, "pl", ["chlopiec"], "chłopiec"));
+  });
+
+  it("only folds when diacritics are optional", () => {
+    const strict = { ...folded, ignoreDiacritics: false };
+
+    assert.ok(!accepts(strict, "pl", ["chłopiec"], "chlopiec"));
+    assert.ok(accepts(strict, "pl", ["chłopiec"], "chłopiec"));
+  });
+
+  it("only applies in the language it is set for", () => {
+    assert.ok(!accepts(folded, "en", ["chłopiec"], "chlopiec"));
+  });
+
+  it("follows the pack's case setting", () => {
+    assert.ok(!accepts(folded, "pl", ["Łódź"], "lodz"));
+  });
+});
+
+describe("Polish answers", () => {
+  it("makes diacritics and case optional, ł included", () => {
+    for (const [answer, given] of [
+      ["żółw", "zolw"],
+      ["dziękuję", "dziekuje"],
+      ["chłopiec", "chlopiec"],
+      ["chłopiec", "CHŁOPIEC"],
+      ["chłopiec", "Chlopiec"],
+      ["łódź", "LODZ"],
+    ]) {
+      assert.ok(accepts(pl, "pl", [answer], given), given);
+    }
+  });
+
+  it("compares in NFC, so a decomposed letter matches the composed one", () => {
+    assert.ok(accepts(pl, "pl", ["żółw"], "z\u0307o\u0301\u0142w"));
+  });
+
+  it("keeps the letters themselves", () => {
+    assert.ok(!accepts(pl, "pl", ["chłopiec"], "chopiec"));
+    assert.ok(!accepts(pl, "pl", ["kot"], "kat"));
+  });
+
+  it("ignores English articles and verb markers", () => {
+    for (const given of ["cat", "a cat", "the cat"]) {
+      assert.ok(accepts(pl, "en", ["cat"], given), given);
+    }
+
+    for (const given of ["do", "to do", "make"]) {
+      assert.ok(accepts(pl, "en", ["to do", "to make"], given), given);
+    }
   });
 });
 

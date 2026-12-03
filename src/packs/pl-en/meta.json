@@ -1,0 +1,47 @@
+{
+  "id": "pl-en",
+  "target": {
+    "name": "Polish",
+    "nativeName": "Polski",
+    "code": "pl",
+    "dir": "ltr",
+    "wordBreak": "normal"
+  },
+  "base": {
+    "name": "English",
+    "nativeName": "English",
+    "code": "en",
+    "dir": "ltr"
+  },
+  "sample": { "target": "być", "base": "to be" },
+  "fonts": {
+    "words": {
+      "family": "Fredoka",
+      "google": "Fredoka",
+      "fallback": "sans-serif",
+      "fallbackFace": {
+        "local": "Arial",
+        "sizeAdjust": "101.84%",
+        "ascentOverride": "95.64%",
+        "descentOverride": "23.17%",
+        "lineGapOverride": "0.00%"
+      }
+    }
+  },
+  "credits": [
+    {
+      "name": "FrequencyWords (Polish, OpenSubtitles 2018)",
+      "author": "Hermit Dave",
+      "url": "https://github.com/hermitdave/FrequencyWords",
+      "licence": "CC BY-SA 4.0",
+      "usage": "Word selection and tiers: each word's most frequent form ranked in the top 1,000, 3,000 or 6,000 (tiers 1, 2 and 3)."
+    },
+    {
+      "name": "English Wiktionary",
+      "author": "Wiktionary contributors",
+      "url": "https://en.wiktionary.org/",
+      "licence": "CC BY-SA 4.0",
+      "usage": "Reference for meanings; English answers were written by hand."
+    }
+  ]
+}

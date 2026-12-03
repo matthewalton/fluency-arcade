@@ -42,7 +42,7 @@ export interface VersusRound {
 export interface RoomSnapshot {
   code: string;
   packId: string;
-  /** Every match in the room plays this minigame. */
+  /** The current match plays this minigame; at game over, the rematch will. */
   minigame: VersusMinigameId;
   /** Word Strike only. */
   direction: Direction;
@@ -58,6 +58,8 @@ export interface RoomSnapshot {
   forfeit: Seat | null;
   /** Counts the room's matches, from 1; a rematch adds one. */
   match: number;
+  /** Counts PLAYER 1's settings changes in the room; one since game over cancelled the REMATCH presses. */
+  settingsChanges: number;
   /** Who has pressed REMATCH since the match ended. */
   rematch: Seat[];
   /** Who has left the room. */
@@ -131,4 +133,49 @@ export function roundsWon(snapshot: RoomSnapshot): Record<Seat, number> {
   }
 
   return won;
+}
+
+/**
+ * Whether this seat may change the room's game, difficulty and direction now:
+ * only PLAYER 1, the room maker, and only while nobody has joined or once the
+ * match is won with both players still in. A started rematch is no longer won,
+ * so its countdown can't be changed under it.
+ */
+export function mayChangeSettings(room: {
+  seat: Seat;
+  joined: boolean;
+  won: boolean;
+  left: readonly Seat[];
+}): boolean {
+  return (
+    room.seat === "p1" && room.left.length === 0 && (!room.joined || room.won)
+  );
+}
+
+/**
+ * The snapshot's `seq`. Each count only grows within a match, except REMATCH
+ * presses, which a settings change cancels; the room's settings changes and
+ * matches only ever grow. So the changes and the match count are weighted far
+ * above everything a match can count up (under 1,000 at VERSUS.maxRounds), and
+ * a later snapshot always has a higher seq.
+ */
+export function snapshotSeq(room: {
+  match: number;
+  settingsChanges: number;
+  joined: boolean;
+  /** REMATCH presses, players left. */
+  rematch: number;
+  left: number;
+  rounds: readonly { answered: number; decided: boolean }[];
+}): number {
+  const counts =
+    (room.joined ? 1 : 0) +
+    room.rematch +
+    room.left +
+    room.rounds.reduce(
+      (sum, r) => sum + 1 + r.answered + (r.decided ? 1 : 0),
+      0,
+    );
+
+  return room.match * 1_000_000 + room.settingsChanges * 1_000 + counts;
 }

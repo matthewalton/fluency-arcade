@@ -9,7 +9,12 @@ import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
 import { setAccountProgress, setGuestProgress } from "./progress";
 import { type ProviderId, PROVIDERS } from "./providers";
 
-type AccountUser = { id: string; name: string };
+type AccountUser = {
+  id: string;
+  name: string;
+  /** The sign-in methods linked to the account, in the sign-in panel's order. */
+  providers: ProviderId[];
+};
 
 /** How a provider link went, read from the URL the link redirect returns to. */
 export type LinkResult = {
@@ -190,7 +195,13 @@ export function useAccount(packId: string): Account {
   }, []);
 
   return {
-    user: data?.user ? { id: data.user.id, name: data.user.name } : null,
+    user: data?.user
+      ? {
+          id: data.user.id,
+          name: data.user.name,
+          providers: data.providers ?? [],
+        }
+      : null,
     pending: isPending,
     linkResult,
     clearLinkResult,

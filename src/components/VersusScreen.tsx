@@ -1,23 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 
 import {
   COUNTDOWN_MS,
   DEFAULT_PACK_ID,
-  GAME_NAME,
   PACK_PENDING_ATTR,
-  RULES,
 } from "@/config/game";
-import { PHONE_QUERY } from "@/config/layout";
 import type { DuelState } from "@/game/duel";
 import { getVersusMinigame } from "@/game/minigames";
 import type { VersusMinigameId } from "@/game/minigames/ids";
@@ -27,28 +16,29 @@ import {
   hasForfeitedMatch,
   otherSeat,
   type RoomSnapshot,
-  roundsWon,
   type Seat,
   type VersusRound,
 } from "@/game/versus";
+import type { RoomSettings } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
-import { playSound } from "@/lib/sound";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { DirectionLabel } from "./DirectionLabel";
 import { ErrorMessage } from "./ErrorMessage";
 import { LangSpan, Template } from "./LangSpan";
 import { MenuLink } from "./MenuLink";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { PromptBoard } from "./PromptBoard";
+import { seatName } from "./seatName";
 import { SoundButton } from "./SoundButton";
-import { Button, buttonClass } from "./ui/Button";
 import { HeartRow } from "./ui/PixelHeart";
+import { VersusOver } from "./VersusGameOver";
+import { VersusOverBar } from "./VersusOverBar";
+import { VersusWaiting } from "./VersusWaiting";
 
 import styles from "./game.module.css";
 import n from "./nav.module.css";
@@ -56,8 +46,6 @@ import v from "./versus.module.css";
 
 const minigameName = (id: VersusMinigameId) =>
   (strings.modes[id] ?? id).toUpperCase();
-const nameOf = (s: RoomSnapshot, seat: Seat) =>
-  (s.players[seat]?.name ?? strings.versus.guest).toUpperCase();
 
 /** A versus room at /versus/<code>: the waiting screen, then the race, then game over and rematches (ADR 0012). */
 export function VersusScreen({ code }: { code: string }) {
@@ -131,10 +119,12 @@ export function VersusScreen({ code }: { code: string }) {
   } else if (!inDuel && !forfeit) {
     waiting = true;
     body = (
-      <Waiting
+      <VersusWaiting
         snapshot={state.snapshot}
         seat={state.seat}
         pack={pack}
+        content={content}
+        onChange={room.changeSettings}
         onLeave={room.leave}
       />
     );
@@ -153,6 +143,7 @@ export function VersusScreen({ code }: { code: string }) {
         submit={room.submit}
         nudge={room.nudge}
         rematch={room.rematch}
+        changeSettings={room.changeSettings}
         leave={room.leave}
       />
     );
@@ -200,232 +191,6 @@ function RoomMessage({
   );
 }
 
-function Hearts({
-  n,
-  color,
-  label,
-}: {
-  n: number;
-  color: string;
-  label: string;
-}) {
-  return (
-    <HeartRow
-      count={n}
-      max={RULES.startHearts}
-      color={color}
-      breakingIndex={null}
-      fxKey={0}
-      label={label}
-    />
-  );
-}
-
-/** Two player cards face off; the code and its link wait under them until the friend joins. */
-function Waiting({
-  snapshot,
-  seat,
-  pack,
-  onLeave,
-}: {
-  snapshot: RoomSnapshot;
-  seat: Seat;
-  pack: PackShell;
-  onLeave: () => void;
-}) {
-  const rival = otherSeat(seat);
-  const joined = snapshot.players[rival] != null;
-  const seatNumber = (s: Seat) =>
-    fill(strings.versus.player, { n: s === "p1" ? 1 : 2 });
-  const { base, target } = pack.meta;
-  const [from, to] =
-    snapshot.direction === "toTarget" ? [base, target] : [target, base];
-
-  // The doorbell when the empty card fills; arriving to a room the rival is already in is silent.
-  const wasJoined = useRef(joined);
-
-  useEffect(() => {
-    if (joined && !wasJoined.current) {
-      playSound("rivalJoined");
-    }
-
-    wasJoined.current = joined;
-  }, [joined]);
-
-  return (
-    <div className={n.screen}>
-      <header className={n.bar}>
-        <div className={n.barLead}>
-          <Link
-            href="/"
-            className={n.back}
-            aria-label={strings.nav.backAria}
-            onClick={onLeave}
-          >
-            &lt;<span className={n.backLabel}> {strings.nav.back}</span>
-          </Link>
-        </div>
-        <h1 className={`${n.areaTitle} ${n.areaVersus}`}>
-          {strings.nav.versus}
-        </h1>
-        <div className={n.barCorner}>
-          <SoundButton className={n.barSound} />
-        </div>
-      </header>
-
-      <main className={v.room}>
-        <div className={v.faceOff}>
-          <section
-            className={`${v.card} ${v.cardYou}`}
-            aria-label={seatNumber(seat)}
-          >
-            <span className={v.cardSeat}>{seatNumber(seat)}</span>
-            <span className={v.cardName}>{strings.you}</span>
-            <Hearts
-              n={RULES.startHearts}
-              color="var(--player)"
-              label={fill(strings.heartsAria, {
-                who: strings.you,
-                n: RULES.startHearts,
-                max: RULES.startHearts,
-              })}
-            />
-            <span className={v.cardState}>{strings.versus.ready}</span>
-          </section>
-
-          <span className={v.vs} aria-hidden="true">
-            {strings.versus.vs}
-          </span>
-
-          {joined ? (
-            <section
-              className={`${v.card} ${v.cardRival}`}
-              aria-label={seatNumber(rival)}
-            >
-              <span className={v.cardSeat}>{seatNumber(rival)}</span>
-              <span className={v.cardName}>{nameOf(snapshot, rival)}</span>
-              <Hearts
-                n={RULES.startHearts}
-                color="var(--rival)"
-                label={fill(strings.heartsAria, {
-                  who: nameOf(snapshot, rival),
-                  n: RULES.startHearts,
-                  max: RULES.startHearts,
-                })}
-              />
-              <span className={v.cardState}>{strings.versus.joined}</span>
-            </section>
-          ) : (
-            <section
-              className={`${v.card} ${v.cardEmpty}`}
-              aria-label={seatNumber(rival)}
-            >
-              <span className={v.cardSeat}>{seatNumber(rival)}</span>
-              <span className={`${v.cardName} ${v.blink}`}>
-                {strings.versus.waiting}
-              </span>
-              <span className={v.emptyHearts}>
-                <Hearts
-                  n={0}
-                  color="var(--rival)"
-                  label={strings.versus.emptySlot}
-                />
-              </span>
-              <span className={v.cardNote}>{strings.versus.waitingBody}</span>
-            </section>
-          )}
-        </div>
-
-        {joined ? (
-          <span className={v.getReady} role="status">
-            {strings.versus.getReady}
-          </span>
-        ) : (
-          <CodeRow code={snapshot.code} />
-        )}
-
-        <span className={v.settings}>
-          {strings.modes[snapshot.minigame]} ·{" "}
-          {snapshot.minigame === "word-strike" && (
-            <>
-              <DirectionLabel from={from} to={to} /> ·{" "}
-            </>
-          )}
-          {strings.difficulty.names[snapshot.difficulty]}
-        </span>
-      </main>
-    </div>
-  );
-}
-
-const noSubscribe = () => () => {};
-/** A phone shares through its share sheet where it has one; elsewhere the link is copied. */
-const canShare = () =>
-  window.matchMedia(PHONE_QUERY).matches &&
-  typeof navigator.share === "function";
-
-/** The room code in four tiles and the button that copies (or, on a phone, shares) its link. */
-function CodeRow({ code }: { code: string }) {
-  const share = useSyncExternalStore(noSubscribe, canShare, () => false);
-  const [copied, setCopied] = useState(false);
-
-  const send = async () => {
-    const url = `${window.location.origin}/versus/${code}`;
-
-    if (share) {
-      try {
-        await navigator.share({
-          title: fill(strings.versus.shareTitle, { game: GAME_NAME }),
-          url,
-        });
-
-        return;
-      } catch {
-        // Dismissed or refused: copy instead.
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1_500);
-    } catch {
-      // No clipboard: the code is on screen to read out.
-    }
-  };
-
-  return (
-    <div className={v.codeRow}>
-      <span className={v.codeHeading}>{strings.versus.codeHeading}</span>
-      <span
-        className={v.codeTiles}
-        role="img"
-        aria-label={fill(strings.versus.codeAria, {
-          letters: Array.from(code).join(" "),
-        })}
-      >
-        {Array.from(code).map((c, i) => (
-          <span key={i} className={v.codeTile} aria-hidden="true">
-            {c}
-          </span>
-        ))}
-      </span>
-      <Button
-        variant="primary"
-        className={`${v.linkButton} ${copied ? v.linkButtonDone : ""}`}
-        onClick={() => void send()}
-        aria-live="polite"
-      >
-        {copied
-          ? strings.versus.copied
-          : share
-            ? strings.versus.shareLink
-            : strings.versus.copyLink}
-      </Button>
-    </div>
-  );
-}
-
 /** The race: the solo duel board with the other player's hearts on the right. */
 function VersusDuel({
   snapshot,
@@ -435,6 +200,7 @@ function VersusDuel({
   submit,
   nudge,
   rematch,
+  changeSettings,
   leave,
 }: {
   snapshot: RoomSnapshot;
@@ -444,6 +210,7 @@ function VersusDuel({
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
   rematch: () => Promise<void>;
+  changeSettings: (settings: RoomSettings) => Promise<void>;
   leave: () => void;
 }) {
   const { state, fuseLit, current, locked, onSubmit } = useVersusDuel({
@@ -469,9 +236,20 @@ function VersusDuel({
           : "lose"
         : null,
   });
-  const rivalName = nameOf(snapshot, otherSeat(seat));
+  const rivalName = seatName(snapshot, otherSeat(seat));
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
-  const { Controls } = getVersusMinigame(snapshot.minigame);
+  // The match's own game and settings count: PLAYER 1 may change the room's for the rematch at game over.
+  const [played] = useState(() => ({
+    minigame: snapshot.minigame,
+    settingsChanges: snapshot.settingsChanges,
+  }));
+  const changed =
+    snapshot.settingsChanges === played.settingsChanges
+      ? null
+      : snapshot.minigame === played.minigame
+        ? "settings"
+        : "game";
+  const { Controls } = getVersusMinigame(played.minigame);
 
   return (
     <main className={styles.screen}>
@@ -486,7 +264,7 @@ function VersusDuel({
         <MenuLink onLeave={leave} />
         <span className={styles.duelName}>
           {fill(strings.versus.titleMinigame, {
-            minigame: minigameName(snapshot.minigame),
+            minigame: minigameName(played.minigame),
           })}
         </span>
         <span className={v.roomTag}>
@@ -516,15 +294,21 @@ function VersusDuel({
             />
           }
           gameOverPanel={
-            <VersusOver snapshot={snapshot} seat={seat} pack={pack} />
+            <VersusOver
+              snapshot={snapshot}
+              seat={seat}
+              pack={pack}
+              onChange={changeSettings}
+            />
           }
         />
         <div className={styles.controlStrip}>
           {state.phase === "gameOver" ? (
-            <OverBar
+            <VersusOverBar
               snapshot={snapshot}
               seat={seat}
               rematch={rematch}
+              changed={changed}
               leave={leave}
             />
           ) : (
@@ -653,152 +437,6 @@ function VersusBand({
           {band.word && <span className={styles.bandWord}>{band.word}</span>}
         </div>
       )}
-    </div>
-  );
-}
-
-/** Versus game over, in the duel frame: who won, with the hearts left, and rounds won by each player. */
-function VersusOver({
-  snapshot,
-  seat,
-  pack,
-}: {
-  snapshot: RoomSnapshot;
-  seat: Seat;
-  pack: PackShell;
-}) {
-  const rival = otherSeat(seat);
-  const won = snapshot.winner === seat;
-  const left = snapshot.hearts[seat];
-  const rounds = roundsWon(snapshot);
-  const target = pack.meta.target;
-  const phrase = won
-    ? (pack.feedback.stageClear ?? pack.feedback.correct)
-    : pack.feedback.gameOver;
-
-  return (
-    <div className={`${styles.gameOver} ${v.over}`} role="status">
-      <div className={v.overSummary}>
-        <span className={`${v.overTag} ${won ? v.overTagWin : v.overTagLose}`}>
-          {won && snapshot.forfeit
-            ? strings.versus.rivalLeftTag
-            : won
-              ? left === 1
-                ? strings.versus.oneHeartLeft
-                : fill(strings.versus.heartsLeft, { n: left })
-              : fill(strings.versus.rivalWins, {
-                  rival: nameOf(snapshot, rival),
-                })}
-        </span>
-        <span className={v.overTitle}>
-          {won ? strings.versus.youWin : strings.versus.youLose}
-        </span>
-        {phrase && (
-          <span
-            className={styles.bannerPhrase}
-            lang={target.code}
-            dir={target.dir}
-          >
-            {phrase}
-          </span>
-        )}
-      </div>
-      <div className={v.roundsWon}>
-        <span className={v.roundsHeading}>{strings.versus.roundsWon}</span>
-        <span className={v.roundsRow}>
-          <span className={v.roundsYou}>{strings.you}</span>
-          <span className={v.roundsCount}>{rounds[seat]}</span>
-        </span>
-        <span className={v.roundsRow}>
-          <span className={v.roundsRival}>{nameOf(snapshot, rival)}</span>
-          <span className={v.roundsCount}>{rounds[rival]}</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/**
- * The answer bar at game over: REMATCH, which needs both players. Once the
- * rival asks, their ask shows beside it; once you have, it waits for them. If
- * the rival leaves, only the way back to the hub remains.
- */
-function OverBar({
-  snapshot,
-  seat,
-  rematch,
-  leave,
-}: {
-  snapshot: RoomSnapshot;
-  seat: Seat;
-  rematch: () => Promise<void>;
-  leave: () => void;
-}) {
-  const rival = otherSeat(seat);
-  const rivalName = nameOf(snapshot, rival);
-  const rivalGone = snapshot.left.includes(rival);
-  const asked = snapshot.rematch.includes(seat);
-  const rivalAsked = snapshot.rematch.includes(rival);
-  const [sending, setSending] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const backRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    (rivalGone ? backRef.current : buttonRef.current)?.focus();
-  }, [rivalGone]);
-
-  const press = async () => {
-    setSending(true);
-
-    try {
-      await rematch();
-    } finally {
-      setSending(false);
-    }
-  };
-
-  let note: ReactNode;
-
-  if (rivalGone) {
-    note = (
-      <Link
-        ref={backRef}
-        href="/"
-        className={buttonClass(`${styles.goldButton} ${v.overBack}`, "primary")}
-        onClick={leave}
-      >
-        {strings.versus.backToMenu}
-      </Link>
-    );
-  } else if (asked) {
-    note = (
-      <span className={v.overAsk} role="status">
-        {fill(strings.versus.waitingForRival, { rival: rivalName })}
-      </span>
-    );
-  } else if (rivalAsked) {
-    note = (
-      <span className={v.overAsk} role="status">
-        {fill(strings.versus.rivalWantsRematch, { rival: rivalName })}
-      </span>
-    );
-  } else {
-    note = <span className={v.overNote}>{strings.versus.rematchNote}</span>;
-  }
-
-  return (
-    <div className={v.overBar}>
-      {note}
-      <Button
-        ref={buttonRef}
-        variant="primary"
-        className={`${styles.goldButton} ${v.rematchButton}`}
-        onClick={() => void press()}
-        disabled={rivalGone || asked || sending}
-        aria-pressed={asked}
-      >
-        {rivalGone ? strings.versus.rivalLeft : strings.versus.rematch}
-      </Button>
     </div>
   );
 }

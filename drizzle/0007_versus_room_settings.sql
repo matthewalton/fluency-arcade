@@ -1,0 +1,1 @@
+ALTER TABLE "versus_room" ADD COLUMN "settings_changes" integer DEFAULT 0 NOT NULL;

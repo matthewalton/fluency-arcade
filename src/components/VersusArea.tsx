@@ -17,8 +17,8 @@ import type { VersusRecord } from "@/lib/versusRecord";
 import { loadVersusRecord } from "@/server/versusRecord";
 
 import { AreaScreen } from "./AreaScreen";
-import { DirectionLabel } from "./DirectionLabel";
 import type { MenuProps } from "./MenuScreen";
+import { DifficultySwitch, DirectionSwitch } from "./SettingsSwitches";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
 import { ToggleGroup } from "./ui/ToggleGroup";
@@ -26,6 +26,7 @@ import { VersusRecordDialog } from "./VersusRecordDialog";
 
 import ar from "./area.module.css";
 import styles from "./game.module.css";
+import t from "./title.module.css";
 
 const s = strings.versusArea;
 
@@ -42,14 +43,15 @@ export function VersusAreaScreen() {
 }
 
 /**
- * The Versus area (boards LayoutSetVersus*): make a room running the
- * minigame picked here, with the saved difficulty and direction shown in one
- * quiet line, or join one by code; and the versus record in a strip under
+ * The Versus area (boards LayoutSetVersus*): make a room with the game,
+ * difficulty and direction picked here (the difficulty and direction are the
+ * Single player area's remembered ones), or join one by code; and the versus record in a strip under
  * both (for a guest, a line and SIGN IN). A minigame with nothing to deal at
  * that difficulty can't be picked.
  */
 function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
-  const { direction, difficulty } = useSoloSettings();
+  const { direction, difficulty, setDirection, setDifficulty } =
+    useSoloSettings();
   const [picked, setPicked] = useState<VersusMinigameId>("word-strike");
   const [code, setCode] = useState("");
 
@@ -66,9 +68,6 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
     difficulty,
   });
 
-  const { base, target } = pack.meta;
-  const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
-
   return (
     <main className={`${ar.body} ${ar.versus}`}>
       <Panel className={ar.create} aria-labelledby="versus-create">
@@ -81,18 +80,21 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           value={minigame}
           onValueChange={setPicked}
           isDisabled={(m) => !dealable(m)}
+          className={ar.minigameGrid}
           optionClassName={() => ar.minigameOption}
           renderOption={(m) => strings.modes[m].toUpperCase()}
         />
-        {/* The room's settings; Gap Guard has no direction. */}
-        <p className={ar.settings}>
+        {/* The remembered difficulty and direction, shared with the Single player area; Gap Guard has no direction. */}
+        <div className={`${t.settings} ${ar.roomSettings}`}>
+          <DifficultySwitch value={difficulty} onChange={setDifficulty} />
           {minigame === "word-strike" && (
-            <span>
-              <DirectionLabel from={from} to={to} />
-            </span>
+            <DirectionSwitch
+              pack={pack}
+              value={direction}
+              onChange={setDirection}
+            />
           )}
-          <span>{strings.difficulty.names[difficulty]}</span>
-        </p>
+        </div>
         {noGaps && (
           <p className={ar.note}>
             {fill(strings.versus.noGaps, {

@@ -374,7 +374,16 @@ export const strings = {
     backToMenu: "BACK TO MENU",
     /** Game over's answer bar. {rival} is the other player's name. */
     rematch: "REMATCH",
-    rematchNote: "Same room, same settings, fresh hearts.",
+    rematchNote: "Same room, fresh hearts.",
+    /** The room's settings: CHANGE opens the dialog (PLAYER 1 only); NEXT heads the line at game over. */
+    change: "CHANGE",
+    changeAria: "Change the room's game, difficulty and direction",
+    settingsTitle: "ROOM SETTINGS",
+    done: "DONE",
+    next: "NEXT",
+    /** Over REMATCH for PLAYER 2 after PLAYER 1 ({rival}) changed the settings at game over. */
+    changedGame: "{rival} CHANGED THE GAME",
+    changedSettings: "{rival} CHANGED THE SETTINGS",
     rivalWantsRematch: "{rival} WANTS A REMATCH",
     waitingForRival: "WAITING FOR {rival}…",
     rivalLeft: "RIVAL LEFT",
