@@ -1,12 +1,37 @@
-import { and, count, desc, eq, gt, max, ne } from "drizzle-orm";
+import { createHash } from "node:crypto";
+
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  max,
+  ne,
+  sql,
+} from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { COACH } from "@/config/game";
 import { utcDay } from "@/game/daily";
+import { HAS_CONTENT } from "@/game/minigames/content";
+import { VERSUS_MINIGAME_IDS } from "@/game/minigames/ids";
 import { type CoachTip, type HubStats, hubTip } from "@/lib/coachTip";
+import { gotDown, slowWord, untried, weakerDirection } from "@/lib/hubRules";
+import { loadPack } from "@/packs";
 
 import { getDb } from "../db";
-import { bestScore, dailyStreak, duel, roundResult } from "../schema";
+import {
+  bestScore,
+  dailyStreak,
+  DIRECTIONS,
+  duel,
+  itemStat,
+  roundResult,
+} from "../schema";
 import { WORDBOOK_TAG } from "../wordbookPage";
 import { BESTS_TAG } from "./bests";
 import { DAILY_TAG } from "./daily";
@@ -14,52 +39,169 @@ import { readWordNotes } from "./notes";
 
 import "server-only";
 
+/** The time this many days back. */
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+
+/** The minigames whose rounds count toward the weaker direction: those that ask a word either way. */
+const DIRECTION_MINIGAMES = ["word-strike", "multiple-choice"];
+
+/** Who played, in which pack: every query's filter on the round log. */
+const roundsOf = (userId: string, packId: string) =>
+  and(eq(roundResult.userId, userId), eq(roundResult.packId, packId));
+
+/**
+ * Got it down's candidates: each word's item stats (gap sentences left out)
+ * with a run of right answers long enough, seen this week, and when the
+ * run's third right answer was: the round `streak - 3` back from the latest,
+ * as the run's rounds are the latest ones.
+ */
+function streakRows(userId: string, packId: string) {
+  const third = sql`(select ${roundResult.at} from ${roundResult}
+    where ${roundResult.userId} = ${itemStat.userId}
+      and ${roundResult.packId} = ${itemStat.packId}
+      and ${roundResult.itemId} = ${itemStat.itemId}
+      and ${roundResult.promptKind} = ${itemStat.promptKind}
+    order by ${roundResult.at} desc
+    offset ${itemStat.streak} - ${COACH.gotDownStreak} limit 1)`;
+
+  return getDb()
+    .select({
+      itemId: itemStat.itemId,
+      streak: itemStat.streak,
+      misses: sql`${itemStat.wrong} + ${itemStat.timeouts}`.mapWith(Number),
+      thirdRightAt: third.mapWith(roundResult.at),
+    })
+    .from(itemStat)
+    .where(
+      and(
+        eq(itemStat.userId, userId),
+        eq(itemStat.packId, packId),
+        ne(itemStat.promptKind, "gap"),
+        gte(itemStat.streak, COACH.gotDownStreak),
+        gt(itemStat.lastSeenAt, daysAgo(COACH.weekDays)),
+      ),
+    );
+}
+
+/** Word Strike and Multiple choice rounds over the last `COACH.directionDays` days, by direction. */
+async function directionTally(userId: string, packId: string) {
+  const rows = await getDb()
+    .select({
+      kind: roundResult.promptKind,
+      rounds: count(),
+      right:
+        sql`count(*) filter (where ${roundResult.outcome} = 'correct')`.mapWith(
+          Number,
+        ),
+    })
+    .from(roundResult)
+    .innerJoin(duel, eq(roundResult.duelId, duel.id))
+    .where(
+      and(
+        roundsOf(userId, packId),
+        inArray(roundResult.promptKind, DIRECTIONS),
+        inArray(duel.minigameId, DIRECTION_MINIGAMES),
+        gt(roundResult.at, daysAgo(COACH.directionDays)),
+      ),
+    )
+    .groupBy(roundResult.promptKind);
+  const of = (kind: string) => {
+    const row = rows.find((r) => r.kind === kind);
+
+    return { rounds: row?.rounds ?? 0, right: row?.right ?? 0 };
+  };
+
+  return { toTarget: of("toTarget"), toBase: of("toBase") };
+}
+
+/** Each word's right answers over the last `COACH.slowDays` days, in rounds that ask a word either way. */
+function speedRows(userId: string, packId: string) {
+  return getDb()
+    .select({
+      itemId: roundResult.itemId,
+      rights: count(),
+      medianMs:
+        sql`percentile_cont(0.5) within group (order by ${roundResult.answerMs})`.mapWith(
+          Number,
+        ),
+      lastAt: sql`max(${roundResult.at})`.mapWith(roundResult.at),
+    })
+    .from(roundResult)
+    .where(
+      and(
+        roundsOf(userId, packId),
+        eq(roundResult.outcome, "correct"),
+        inArray(roundResult.promptKind, DIRECTIONS),
+        isNotNull(roundResult.answerMs),
+        gt(roundResult.at, daysAgo(COACH.slowDays)),
+      ),
+    )
+    .groupBy(roundResult.itemId);
+}
+
+/** The minigames this pack can deal, in the minigame list's order (every minigame is in the versus list, in that order). */
+async function dealable(packId: string): Promise<string[]> {
+  const pack = await loadPack(packId);
+
+  return VERSUS_MINIGAME_IDS.filter((id) => HAS_CONTENT[id](pack));
+}
+
 /** The signed-in account's stats in one pack that the hub coach reads. */
 async function hubStats(userId: string, packId: string): Promise<HubStats> {
   const db = getDb();
-  const since = new Date(Date.now() - COACH.weekDays * 86_400_000);
-  const [played, missed, streak, best] = await Promise.all([
-    db
-      .select({ id: duel.id })
-      .from(duel)
-      .where(and(eq(duel.userId, userId), eq(duel.packId, packId)))
-      .limit(1),
-    // The item missed most this week; a tie goes to the latest miss.
-    db
-      .select({ itemId: roundResult.itemId, count: count() })
-      .from(roundResult)
-      .where(
-        and(
-          eq(roundResult.userId, userId),
-          eq(roundResult.packId, packId),
-          ne(roundResult.outcome, "correct"),
-          gt(roundResult.at, since),
+  const [played, missed, streak, best, streaks, tally, speeds, games] =
+    await Promise.all([
+      db
+        .selectDistinct({ minigameId: duel.minigameId })
+        .from(duel)
+        .where(and(eq(duel.userId, userId), eq(duel.packId, packId))),
+      // The item missed most this week; a tie goes to the latest miss.
+      db
+        .select({ itemId: roundResult.itemId, count: count() })
+        .from(roundResult)
+        .where(
+          and(
+            roundsOf(userId, packId),
+            ne(roundResult.outcome, "correct"),
+            gt(roundResult.at, daysAgo(COACH.weekDays)),
+          ),
+        )
+        .groupBy(roundResult.itemId)
+        .orderBy(desc(count()), desc(max(roundResult.at)))
+        .limit(1),
+      db
+        .select({ lastDay: dailyStreak.lastDay, current: dailyStreak.current })
+        .from(dailyStreak)
+        .where(
+          and(eq(dailyStreak.userId, userId), eq(dailyStreak.packId, packId)),
         ),
-      )
-      .groupBy(roundResult.itemId)
-      .orderBy(desc(count()), desc(max(roundResult.at)))
-      .limit(1),
-    db
-      .select({ lastDay: dailyStreak.lastDay, current: dailyStreak.current })
-      .from(dailyStreak)
-      .where(
-        and(eq(dailyStreak.userId, userId), eq(dailyStreak.packId, packId)),
-      ),
-    db
-      .select({ minigameId: bestScore.minigameId, score: bestScore.score })
-      .from(bestScore)
-      .where(and(eq(bestScore.userId, userId), eq(bestScore.packId, packId)))
-      .orderBy(desc(bestScore.score))
-      .limit(1),
-  ]);
+      db
+        .select({ minigameId: bestScore.minigameId, score: bestScore.score })
+        .from(bestScore)
+        .where(and(eq(bestScore.userId, userId), eq(bestScore.packId, packId)))
+        .orderBy(desc(bestScore.score))
+        .limit(1),
+      streakRows(userId, packId),
+      directionTally(userId, packId),
+      speedRows(userId, packId),
+      dealable(packId),
+    ]);
 
   return {
     played: played.length > 0,
     missedThisWeek: missed.at(0) ?? null,
     streak: streak.at(0) ?? null,
     best: best.at(0) ?? null,
+    gotDown: gotDown(streaks, new Date()),
+    untried: untried(games, new Set(played.map((p) => p.minigameId))),
+    weakerDirection: weakerDirection(tally),
+    slow: slowWord(speeds),
   };
 }
+
+/** The account's place in the daily rotation of tips: a number from its id, so players' tips differ on the same day. */
+const rotationSeed = (userId: string) =>
+  createHash("sha256").update(userId).digest().readUInt32BE(0);
 
 /**
  * Stik's tip on the hub: the guest tip for a guest (ADR 0008), or the one
@@ -81,7 +223,7 @@ export async function loadHubTip(
   const today = utcDay(new Date());
 
   if (!userId) {
-    return hubTip(null, today, new Map());
+    return hubTip(null, today, new Map(), 0);
   }
 
   const [stats, notes] = await Promise.all([
@@ -89,5 +231,5 @@ export async function loadHubTip(
     readWordNotes(packId),
   ]);
 
-  return hubTip(stats, today, notes);
+  return hubTip(stats, today, notes, rotationSeed(userId));
 }
