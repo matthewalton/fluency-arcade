@@ -8,25 +8,11 @@ import { Button } from "../ui/Button";
 import { FilterDialog } from "./FilterDialog";
 import { FilterFields } from "./FilterFields";
 import type { WordbookNav } from "./useWordbookNav";
+import { funnel } from "./WordbookIcons";
 
 import w from "../wordbook.module.css";
 
 const s = strings.wordbook;
-
-/** The pixel funnel on FILTER. */
-const funnel = (
-  <svg
-    className={w.funnel}
-    viewBox="0 0 9 8"
-    shapeRendering="crispEdges"
-    aria-hidden="true"
-  >
-    <path
-      fill="currentColor"
-      d="M0 0h9v1h-9zM1 1h7v1h-7zM2 2h5v1h-5zM3 3h3v1h-3zM3 4h3v1h-3zM3 5h2v2h-2z"
-    />
-  </svg>
-);
 
 /**
  * A tab's search, ORDER and filters. On a desktop they stand in a side column

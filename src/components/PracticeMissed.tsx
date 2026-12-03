@@ -16,6 +16,7 @@ import type { LanguageInfo, LanguagePack } from "@/packs/types";
 import { DirectionLabel } from "./DirectionLabel";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
+import { playArrow } from "./wordbook/WordbookIcons";
 
 import w from "./wordbook.module.css";
 
@@ -98,21 +99,6 @@ function useWays(
     ? ways
     : null;
 }
-
-/** The small play arrow before PRACTISE. */
-const playArrow = (
-  <svg
-    className={w.playArrow}
-    viewBox="0 0 4 7"
-    shapeRendering="crispEdges"
-    aria-hidden="true"
-  >
-    <path
-      fill="currentColor"
-      d="M0 0h1v7h-1zM1 1h1v5h-1zM2 2h1v3h-1zM3 3h1v1h-1z"
-    />
-  </svg>
-);
 
 /**
  * PRACTISE ▸, a quiet link-like button above the Wordbook's MISSED list
