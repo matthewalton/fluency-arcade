@@ -17,6 +17,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { orderProblems } from "../src/game/minigames/sentenceBuildingRounds.ts";
 import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
 import { languagePackSchema } from "../src/packs/schema.ts";
@@ -116,6 +117,10 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
       );
     } else if (item.retired && !gap.retired) {
       fail(name, `gaps.json ${gap.id}: tests retired item "${gap.tests}"`);
+    }
+
+    for (const problem of orderProblems(gap)) {
+      fail(name, `gaps.json ${gap.id}: ${problem}`);
     }
   }
 
