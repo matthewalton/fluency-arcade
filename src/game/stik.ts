@@ -4,8 +4,12 @@
  */
 import type { Outcome } from "./types.ts";
 
-/** A row of Stik's sprite sheet (`public/brand/stik/stik.png`). */
-export type StikPose = "idle" | "right" | "miss";
+/**
+ * A pose: a row of Stik's sprite sheet (`public/brand/stik/stik.png`), or one
+ * of the coach's poses made from its frames (design round 33).
+ */
+export type StikPose =
+  "idle" | "right" | "miss" | "wait" | "wave" | "shrug" | "cheer" | "dizzy";
 
 /** Cheer when the rival's heart broke, wince when yours did, idle otherwise. */
 export function stikPose(outcome: Outcome | null): StikPose {

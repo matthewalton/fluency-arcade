@@ -1,0 +1,140 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+
+import { COACH } from "@/config/game";
+import type { StikPose } from "@/game/stik";
+import type { LangText } from "@/game/types";
+import { type CoachTip, tipKey } from "@/lib/coachTip";
+
+import { LangSpan, wordBreakStyle } from "./LangSpan";
+import { Stik } from "./Stik";
+import { charMs, useCoachPhase } from "./useCoachPhase";
+
+import c from "./coach.module.css";
+
+/** The bubble's pixel tail, pointing down-left at Stik, on a 0 0 4 5 viewBox. */
+const TAIL_EDGE =
+  "M0 4h4v1h-4zM1 3h1v1h-1zM2 2h1v1h-1zM3 1h1v1h-1zM3 0h1v1h-1z";
+const TAIL_FILL = "M2 3h2v1h-2zM3 2h1v1h-1z";
+
+/** A piece of a tip's text: interface copy, or a pack word tagged with its language. */
+export type CoachPart = string | LangText;
+
+/** What Stik says: the tip (for the already-seen rule), its pose and its text. */
+export type CoachLine = {
+  tip: CoachTip;
+  pose: StikPose;
+  text: readonly CoachPart[];
+};
+
+const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** A text's characters as the reader sees them (a letter and its accent are one). */
+const graphemes = (s: string) =>
+  Array.from(segmenter.segment(s), (g) => g.segment);
+
+/** The tip's characters, each its own span so typing reveals text already laid out. */
+function TypedText({ text }: { text: readonly CoachPart[] }) {
+  let i = 0;
+  const chars = (s: string) =>
+    graphemes(s).map((ch) => (
+      <span key={i} className={c.char} style={{ "--i": i++ } as CSSProperties}>
+        {ch}
+      </span>
+    ));
+
+  return text.map((part, n) =>
+    typeof part === "string" ? (
+      chars(part)
+    ) : (
+      <span
+        key={`w${n}`}
+        lang={part.lang}
+        dir={part.dir}
+        className={c.word}
+        style={wordBreakStyle(part)}
+      >
+        {chars(part.text)}
+      </span>
+    ),
+  );
+}
+
+const charCount = (text: readonly CoachPart[]) =>
+  text.reduce(
+    (sum, p) => sum + graphemes(typeof p === "string" ? p : p.text).length,
+    0,
+  );
+
+/**
+ * Stik the stats coach (design round 33): one Stik and one speech bubble
+ * holding one tip and at most one button. It loads like a chat message: dots
+ * while `line` is null, then the bubble opens, the tip types in and the
+ * button fades up. Its box is reserved at full height, so nothing around it
+ * moves. Screen readers get the
+ * whole tip once, through a polite live region.
+ */
+export function CoachBubble({
+  line,
+  action,
+}: {
+  line: CoachLine | null;
+  action?: ReactNode;
+}) {
+  const chars = line ? charCount(line.text) : 0;
+  const { phase, skip } = useCoachPhase(line && tipKey(line.tip), chars);
+  const talking = phase === "typing" || phase === "done";
+  const vars = {
+    "--coach-open": `${COACH.openMs}ms`,
+    "--coach-char": `${charMs(chars)}ms`,
+    "--coach-typed": `${chars * charMs(chars) + COACH.buttonDelayMs}ms`,
+    "--coach-button": `${COACH.buttonMs}ms`,
+  } as CSSProperties;
+
+  return (
+    <div className={c.coach} style={vars}>
+      <Stik pose={line && talking ? line.pose : "wait"} className={c.stik} />
+      {/* A tap skips to the whole message; keyboard and screen-reader users
+          lose nothing, as the live region has the whole tip from the start. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer-only shortcut, see above */}
+      <div className={c.region} data-phase={phase} onClick={skip}>
+        <div className={c.bubble}>
+          <svg
+            viewBox="0 0 4 5"
+            className={c.tail}
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path fill="var(--ink)" d={TAIL_EDGE} />
+            <path fill="var(--board)" d={TAIL_FILL} />
+          </svg>
+          <span className={c.dots} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        {line && (
+          <div className={c.content}>
+            <p className={c.text} aria-hidden="true">
+              <TypedText text={line.text} />
+            </p>
+            {action && (
+              <div className={c.action} inert={phase !== "done"}>
+                {action}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <p className={c.live} role="status">
+        {line && phase !== "dots" && phase !== "hold"
+          ? line.text.map((part, n) =>
+              typeof part === "string" ? part : <LangSpan key={n} t={part} />,
+            )
+          : null}
+      </p>
+    </div>
+  );
+}
