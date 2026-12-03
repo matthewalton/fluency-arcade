@@ -261,7 +261,6 @@ const eslintConfig = defineConfig([
     files: [
       "src/game/duel.ts",
       "src/server/versusRoom.ts",
-      "src/server/wordbook.ts",
     ],
     rules: { "max-lines": "off" },
   },
