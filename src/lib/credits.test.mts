@@ -28,7 +28,7 @@ const pack = (
   credits,
   target: { code: "xx", name: "Test", nativeName: "Test", dir: "ltr" },
   base: { code: "en", name: "English", nativeName: "English", dir: "ltr" },
-  sample: { target: "a", base: "a" },
+  flag: [{ fill: "#FFFFFF", rects: [[0, 0, 24, 16]] }],
   fonts: { words: { family, fallback: "sans-serif" } },
 });
 const fonts = [

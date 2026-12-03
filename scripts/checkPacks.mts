@@ -9,7 +9,8 @@
  *   is still asked doesn't test a retired item;
  * - no word's main meaning is the bare form of another's clarified one
  *   ("to work" next to "to work (function)"): if two words share a meaning
- *   with different senses, both name their sense.
+ *   with different senses, both name their sense;
+ * - `meta.json` has a flag, every rectangle on its 24 × 16 grid.
  *
  *   pnpm check:packs
  */
@@ -136,16 +137,6 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
         `words.json ${other.id}: "${other.base[0]}" needs a clarifier, as ${w.id} is "${w.base[0]}"`,
       );
     }
-  }
-
-  const [first] = askableWords(pack);
-  const { sample } = pack.meta;
-
-  if (sample.target !== first.target || sample.base !== first.base[0]) {
-    fail(
-      name,
-      `meta.json sample must be the first askable word: "${first.target}" / "${first.base[0]}"`,
-    );
   }
 
   if (failures === 0) {

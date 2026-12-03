@@ -51,10 +51,26 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": {
-    "target": "être",
-    "base": "to be"
-  },
+  "flag": [
+    {
+      "fill": "#2F5BD3",
+      "rects": [
+        [0, 0, 8, 16]
+      ]
+    },
+    {
+      "fill": "#FBF7FC",
+      "rects": [
+        [8, 0, 8, 16]
+      ]
+    },
+    {
+      "fill": "#E0284A",
+      "rects": [
+        [16, 0, 8, 16]
+      ]
+    }
+  ],
   "fonts": {
     "words": {
       "family": "Fredoka",

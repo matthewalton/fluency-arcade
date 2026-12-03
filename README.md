@@ -51,15 +51,16 @@ A Word Strike round asks a word item directly; a gap tests the one item named by
 - **Retire, don't delete.** Set `"retired": true` on an entry to stop asking it; prompts that test a retired item stop too.
 - **Adding entries:** write them without `id`/`kind`, run `pnpm packs:ids` (it only fills in missing ids), add `tests` to new gaps, then run `pnpm check:packs`.
 
-`pnpm check:packs` validates every pack against `src/packs/schema.ts`: no unknown fields, ids unique across the pack, every `tests` pointing to an item, the answer among the options, and exactly one `___` per sentence.
+`pnpm check:packs` validates every pack against `src/packs/schema.ts`: no unknown fields, ids unique across the pack, every `tests` pointing to an item, the answer among the options, exactly one `___` per sentence, and a flag whose rectangles lie on its grid.
 
 ## Adding a language pack
 
 1. Copy `src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
 2. Pick one smooth, rounded Google font that covers both scripts, for every word in either language (`meta.json` → `fonts.words`). Interface text stays in the pixel font. Give it a `fallbackFace`: Arial resized to the font's metrics (copy the numbers from a pack using the same font, or compute them from the font's entry in `next/dist/server/capsize-font-metrics.json` as `next/font` does), so text doesn't shift when the font arrives.
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
-4. Register it in `src/packs/index.ts`. The language step lists it by itself, and a minigame's card shows only if the pack has content for it.
-5. Run `pnpm check:packs`.
+4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.
+5. Register it in `src/packs/index.ts`. The language step lists it by itself, and a minigame's card shows only if the pack has content for it.
+6. Run `pnpm check:packs`.
 
 ## Adding a minigame
 

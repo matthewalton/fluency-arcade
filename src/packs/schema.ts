@@ -12,6 +12,7 @@
  */
 import { z } from "zod";
 
+import { FLAG_GRID, isOnFlagGrid } from "./flag.ts";
 import { GAP_MARKER } from "./types.ts";
 
 const text = z.string().trim().min(1);
@@ -136,6 +137,17 @@ const fontSpecSchema = z.strictObject({
     .optional(),
 });
 
+const flagColourSchema = z.strictObject({
+  fill: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "fill must be a #RRGGBB colour"),
+  rects: z
+    .array(
+      z.tuple([z.int(), z.int(), z.int(), z.int()]).refine(isOnFlagGrid, {
+        message: `must have a size and lie on the ${FLAG_GRID.width} × ${FLAG_GRID.height} grid`,
+      }),
+    )
+    .min(1),
+});
+
 const creditSchema = z.strictObject({
   name: text,
   author: text,
@@ -154,10 +166,11 @@ export const packMetaSchema = z.strictObject({
   /** The language the learner already knows. */
   base: languageInfoSchema,
   /**
-   * The language step's sample word, kept here so the step needn't fetch the
-   * pack's words. `pnpm check:packs` checks it is the first askable word.
+   * The language step's flag (`./flag.ts`): one entry per colour, its
+   * rectangles as `[x, y, width, height]` on the 24 × 16 grid, drawn in order.
+   * A language shows the flag of its best-known country.
    */
-  sample: z.strictObject({ target: text, base: text }),
+  flag: z.array(flagColourSchema).min(1),
   fonts: z.strictObject({
     /**
      * Every target- and base-language word: prompts, answers, choices and
