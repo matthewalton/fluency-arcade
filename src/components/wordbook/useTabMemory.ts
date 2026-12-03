@@ -27,5 +27,5 @@ export function useTabMemory(
   );
   const { filters, order } = parseMemory(stored, tab, tiers);
 
-  return { query: { tab, order, page: 1 }, filters, open: null };
+  return { query: { tab, order, page: 1 }, filters };
 }

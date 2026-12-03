@@ -12,7 +12,7 @@ import { isFiltering } from "@/lib/wordbookFilter";
 import { readWordbookUrl } from "@/lib/wordbookUrl";
 import { readChosenPack } from "@/server/chosenPack";
 import { loadWeekSummary } from "@/server/data/weekSummary";
-import { loadWordbookDetail, loadWordbookPage } from "@/server/wordbookPage";
+import { loadWordbookPage } from "@/server/wordbookPage";
 
 export const metadata: Metadata = {
   title: strings.wordbook.pageTitle,
@@ -43,7 +43,7 @@ async function Page({
   searchParams,
 }: Pick<PageProps<"/wordbook">, "searchParams">) {
   const loaded = readWordbookUrl(await searchParams);
-  const { query, open } = loaded;
+  const { query } = loaded;
   // Before a language is chosen the Wordbook, like the top bar, shows the default pack.
   const packId = shownPackId(await readChosenPack());
   // While the search or a filter is on, the browser filters the tab's whole
@@ -54,10 +54,8 @@ async function Page({
     readBook(packId, whole ? { ...query, page: 1 } : query, whole),
     readSummary(packId),
   ]);
-  // Not awaited: the open row's details stream in after the list.
-  const detail = open ? readDetail(packId, open) : null;
 
-  return <Book loaded={loaded} book={book} detail={detail} summary={summary} />;
+  return <Book loaded={loaded} book={book} summary={summary} />;
 }
 
 async function readBook(...args: Parameters<typeof loadWordbookPage>) {
@@ -76,17 +74,6 @@ async function readSummary(packId: string) {
     return await loadWeekSummary(packId);
   } catch (error) {
     // The Wordbook shows without Stik's summary; the cause goes to the server log.
-    console.error(error);
-
-    return null;
-  }
-}
-
-async function readDetail(...args: Parameters<typeof loadWordbookDetail>) {
-  try {
-    return await loadWordbookDetail(...args);
-  } catch (error) {
-    // The open row shows a dash for each stat it couldn't read; the cause goes to the server log.
     console.error(error);
 
     return null;

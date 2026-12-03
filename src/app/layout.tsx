@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans } from "next/font/google";
 
+import { QueryProvider } from "@/components/QueryProvider";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { fill } from "@/fonts/fill";
@@ -49,7 +50,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={UI_LANG} className={`${pixel.variable} ${fill.variable}`}>
-      <body>{children}</body>
+      <body>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

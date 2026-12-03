@@ -1,16 +1,18 @@
 /**
- * The Wordbook's queries for an opened row's details. Not a cached screen read like the
- * rest of `data/`: only the server actions in `src/server/wordbook.ts` call
- * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
+ * The Wordbook's read for an opened row's details. Not a cached screen read like the
+ * rest of `data/`: the word stats route (`/api/packs/[packId]/words/[itemId]/stats`)
+ * serves it, and TanStack Query keeps it in the browser.
  */
 import { and, desc, eq } from "drizzle-orm";
 
 import { WORDBOOK } from "@/config/game";
 import { rightRun } from "@/lib/wordbookRun";
 import { type WrongAnswer, wrongAnswers } from "@/lib/wrongAnswers";
+import { isPackId } from "@/packs";
 
 import { getDb } from "../db";
 import { itemStat, roundResult } from "../schema";
+import { loadItemIds } from "./wordbookItems";
 import { averageOf } from "./wordbookTotals";
 
 import "server-only";
@@ -30,7 +32,7 @@ export type WordbookDetail = {
  * row, average answer time and the wrong answers given. The caller checks
  * the account, pack and item first.
  */
-export async function loadItemDetail(
+async function loadItemDetail(
   userId: string,
   packId: string,
   itemId: string,
@@ -71,4 +73,24 @@ export async function loadItemDetail(
     averageMs: stats.at(0)?.averageMs ?? null,
     wrongAnswers: wrongAnswers(rounds, WORDBOOK.wrongAnswersShown),
   };
+}
+
+/**
+ * One item's details from the account's round log. Null for an unknown pack
+ * or an item that isn't in the pack; the caller has read the session.
+ */
+export async function loadWordbookItem(
+  userId: string,
+  packId: unknown,
+  itemId: unknown,
+): Promise<WordbookDetail | null> {
+  if (
+    !isPackId(packId) ||
+    typeof itemId !== "string" ||
+    !(await loadItemIds(packId)).has(itemId)
+  ) {
+    return null;
+  }
+
+  return loadItemDetail(userId, packId, itemId);
 }
