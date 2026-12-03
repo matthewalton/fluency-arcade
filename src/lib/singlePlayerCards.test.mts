@@ -10,6 +10,7 @@ import { describe, it } from "node:test";
 import {
   activeCardIndex,
   cardArrowMove,
+  focusAfterCardChange,
   singlePlayerCards,
 } from "./singlePlayerCards.ts";
 
@@ -86,5 +87,57 @@ describe("cardArrowMove", () => {
 
   it("ignores every other key", () => {
     assert.equal(cardArrowMove("Enter", desk), undefined);
+  });
+});
+
+describe("focusAfterCardChange", () => {
+  // Stand-ins for the side column's minigame buttons, the page body and
+  // another control (the old card's PLAY, a SETTINGS button).
+  const list = [{ name: "strike" }, { name: "gap" }, { name: "listening" }];
+  const body = { name: "body" };
+  const other = { name: "settings" };
+
+  it("moves focus along the side column when a minigame button had it", () => {
+    assert.equal(
+      focusAfterCardChange({ focused: list[0], list, index: 1, body }),
+      "list",
+    );
+  });
+
+  it("leaves focus on the minigame button that was clicked", () => {
+    assert.equal(
+      focusAfterCardChange({ focused: list[2], list, index: 2, body }),
+      null,
+    );
+  });
+
+  it("moves focus to PLAY when the focused control left with the old card", () => {
+    assert.equal(
+      focusAfterCardChange({ focused: body, list, index: 1, body }),
+      "play",
+    );
+    assert.equal(
+      focusAfterCardChange({ focused: null, list, index: 1, body }),
+      "play",
+    );
+  });
+
+  it("leaves focus on any other control", () => {
+    assert.equal(
+      focusAfterCardChange({ focused: other, list, index: 1, body }),
+      null,
+    );
+  });
+
+  it("moves no focus to a side-column button that isn't there", () => {
+    assert.equal(
+      focusAfterCardChange({
+        focused: list[0],
+        list: [list[0]],
+        index: 1,
+        body,
+      }),
+      null,
+    );
   });
 });

@@ -1,6 +1,7 @@
 /**
- * Which minigame cards the Single player area shows, and which one it opens
- * on: plain functions, so they can be tested with `node --test`.
+ * The Single player cards' plain rules: which cards show, which one opens,
+ * what the arrow keys do and where focus goes. Plain functions, so they can
+ * be tested with `node --test`.
  */
 import type { MinigameId } from "../game/minigames/ids.ts";
 import { voiceFor, type VoiceLike } from "./voices.ts";
@@ -64,4 +65,30 @@ export function cardArrowMove(
   }
 
   return undefined;
+}
+
+/**
+ * Where focus goes when the active card changes: from one minigame button in
+ * the side column to the next ("list"), onto the new card's PLAY when the
+ * focused control left with the old card (its PLAY, a pressed peeking card)
+ * and focus fell to the page body ("play"), or nowhere (null).
+ */
+export function focusAfterCardChange<E>({
+  focused,
+  list,
+  index,
+  body,
+}: {
+  focused: E | null;
+  list: readonly (E | null)[];
+  index: number;
+  body: E;
+}): "list" | "play" | null {
+  const target = list[index];
+
+  if (target && focused !== target && focused && list.includes(focused)) {
+    return "list";
+  }
+
+  return !focused || focused === body ? "play" : null;
 }
