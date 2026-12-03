@@ -6,7 +6,12 @@ import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
 
-import { type TileSide, type TileState, tileState } from "../matchBoard";
+import {
+  type AnimatingPair,
+  type TileSide,
+  type TileState,
+  tileState,
+} from "../matchBoard";
 import type { ControlsProps, LangText, MatchBoard } from "../types";
 import { type PickedTile, pickTile, tileId } from "./pickTile";
 import { useTileFocus } from "./useTileFocus";
@@ -18,6 +23,9 @@ const MARK_CLASS: Partial<Record<TileState, string>> = {
   wrong: styles.matchWrong,
   dead: styles.matchDead,
 };
+
+/** No pair animating; one array for every render, so the focus effect keyed on it doesn't re-run each time. */
+const NO_PAIRS: readonly AnimatingPair[] = [];
 
 /** One tile on the board: a pair's word or its meaning. */
 function MatchTile({
@@ -52,7 +60,7 @@ function MatchTile({
 
 export function MatchingPairsControls({
   round,
-  animating = [],
+  animating = NO_PAIRS,
   phase,
   outcome,
   onSubmit,
