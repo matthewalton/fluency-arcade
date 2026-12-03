@@ -261,7 +261,6 @@ const eslintConfig = defineConfig([
     files: [
       "src/components/PracticeMissed.tsx",
       "src/components/SoloScreen.tsx",
-      "src/components/StudyArea.tsx",
       "src/game/duel.ts",
       "src/server/versusRoom.ts",
       "src/server/wordbook.ts",
@@ -275,7 +274,6 @@ const eslintConfig = defineConfig([
       "src/components/DailyCard.tsx",
       "src/components/Hub.tsx",
       "src/components/SoloScreen.tsx",
-      "src/components/StudyArea.tsx",
       "src/components/VersusRecordDialog.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
