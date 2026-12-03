@@ -42,6 +42,7 @@ describe("gameCards", () => {
         ["word-strike", false, "hidden"],
         ["gap-guard", true, "hidden"],
         ["multiple-choice", false, "hidden"],
+        ["sentence-building", false, "hidden"],
         ["listening", false, "hidden"],
         ["random", false, "hidden"],
       ],
@@ -62,6 +63,7 @@ describe("gameCards", () => {
         ["word-strike", false, "on"],
         ["gap-guard", false, "off"],
         ["multiple-choice", false, "on"],
+        ["sentence-building", false, "off"],
         ["listening", false, "off"],
         ["random", true, "hidden"],
       ],
@@ -88,6 +90,7 @@ describe("gameCards", () => {
         ["word-strike", false],
         ["gap-guard", true],
         ["multiple-choice", false],
+        ["sentence-building", false],
         ["listening", false],
         ["random", false],
       ],
@@ -98,6 +101,7 @@ describe("gameCards", () => {
         ["word-strike", false],
         ["gap-guard", true],
         ["multiple-choice", true],
+        ["sentence-building", true],
         ["listening", true],
         ["random", true],
       ],
@@ -116,7 +120,13 @@ describe("gameCards in a browser with no voice for the pack's language", () => {
 
     assert.deepEqual(
       cards.map((c) => c.pick),
-      ["word-strike", "gap-guard", "multiple-choice", "random"],
+      [
+        "word-strike",
+        "gap-guard",
+        "multiple-choice",
+        "sentence-building",
+        "random",
+      ],
     );
   });
 });

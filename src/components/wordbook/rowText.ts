@@ -1,7 +1,7 @@
 import { fill, strings } from "@/i18n/strings";
 import { daysSince } from "@/lib/dates";
 import type { WordbookOrder, WordbookTab } from "@/lib/wordbookFilter";
-import type { WordbookEntry } from "@/server/wordbook";
+import type { WordbookEntry } from "@/server/data/wordbookTotals";
 
 const s = strings.wordbook;
 

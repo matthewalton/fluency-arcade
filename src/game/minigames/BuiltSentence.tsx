@@ -7,7 +7,7 @@ import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../types";
-import { boardWords, edgePunctuation } from "./sentenceBuildingRounds";
+import { boardWords, NO_EDGES } from "./sentenceBuildingRounds";
 
 import game from "@/components/game.module.css";
 
@@ -23,22 +23,25 @@ export function BuiltSentence({
   round,
   placed,
   outcome,
+  live,
   onTakeBack,
 }: {
   round: Round;
   placed: readonly number[];
-  /** Set once the round has resolved: the words take its colour. */
+  /** Set once the round has resolved: the words show right if this player won it, wrong otherwise. */
   outcome: Outcome | null;
+  /** Whether a placed word can be taken back: false once the round has resolved, and in versus once this player is out of it. */
+  live: boolean;
   onTakeBack: (tile: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [placed.length]);
   const tiles = round.options ?? [];
-  const { start, end } = edgePunctuation(round.reveal.text);
+  const { start, end } = round.edges ?? NO_EDGES;
   const complete = placed.length === tiles.length;
   const mark = outcome
-    ? outcome.reason === "correct"
+    ? outcome.loser === "rival"
       ? styles.right
       : styles.wrong
     : "";
@@ -51,7 +54,7 @@ export function BuiltSentence({
       aria-label={strings.sentence.answerRow}
       lang={round.answerLang.code}
       dir={round.answerLang.dir}
-      style={wordBreakStyle(round.reveal)}
+      style={wordBreakStyle(round.answerLang)}
     >
       {start && (
         <span className={`${styles.edge} ${styles.opening}`}>{start}</span>
@@ -61,7 +64,7 @@ export function BuiltSentence({
           key={placed[k]}
           silent
           className={styles.word}
-          aria-disabled={outcome != null}
+          aria-disabled={!live}
           onClick={() => onTakeBack(placed[k])}
         >
           {word}

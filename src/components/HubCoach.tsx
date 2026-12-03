@@ -10,7 +10,7 @@ import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
 import { CoachBubble, type CoachLine, withNote, withWord } from "./CoachBubble";
-import { PracticeChooser } from "./PracticeMissed";
+import { PracticeChooser } from "./PracticeChooser";
 import { Button, buttonClass } from "./ui/Button";
 
 const s = strings.coach;

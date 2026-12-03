@@ -30,6 +30,12 @@ const ICONS: Record<
     d: "M0 0h3v3h-3zM0 4h3v3h-3zM4 4h3v3h-3z",
     d2: "M4 0h3v3h-3z",
   },
+  "sentence-building": {
+    w: 7,
+    h: 7,
+    d: "M0 0h4v2h-4zM5 0h2v2h-2zM0 3h2v2h-2zM3 3h4v2h-4z",
+    d2: "M0 6h7v1h-7z",
+  },
   listening: {
     w: 8,
     h: 7,

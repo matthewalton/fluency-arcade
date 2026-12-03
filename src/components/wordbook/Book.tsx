@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
@@ -13,11 +13,9 @@ import {
 } from "@/lib/wordbookFilter";
 import { wordbookRows } from "@/lib/wordbookRows";
 import type { WordbookPlace } from "@/lib/wordbookUrl";
-import type {
-  Wordbook,
-  WordbookDetail,
-  WordbookEntry,
-} from "@/server/wordbook";
+import type { WordbookDetail } from "@/server/data/wordbookDetail";
+import type { WordbookEntry } from "@/server/data/wordbookTotals";
+import type { Wordbook } from "@/server/wordbook";
 
 import { TabList, TabPanel, Tabs } from "../ui/Tabs";
 import { itemFacts } from "./itemFacts";
@@ -125,8 +123,7 @@ export function Book({
 }) {
   const { pack } = useBook();
   const router = useRouter();
-  const listRef = useRef<HTMLOListElement>(null);
-  const nav = useWordbookNav({ loaded, book, listRef });
+  const nav = useWordbookNav({ loaded, book });
   const facts = useMemo(() => itemFacts(pack), [pack]);
 
   if (!book) {
@@ -185,7 +182,6 @@ export function Book({
             matches={matches}
             nav={nav}
             detail={detail}
-            listRef={listRef}
           />
         </TabPanel>
       </Tabs>
