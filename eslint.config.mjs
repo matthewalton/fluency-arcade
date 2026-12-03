@@ -257,7 +257,6 @@ const eslintConfig = defineConfig([
     // Files with a component function over the function limit.
     files: [
       "src/components/AccountCorner.tsx",
-      "src/components/FeedbackBand.tsx",
       "src/components/VersusScreen.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
