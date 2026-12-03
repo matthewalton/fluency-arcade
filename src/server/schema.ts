@@ -290,6 +290,13 @@ export const versusRound = pgTable(
      * keeps working when the migration lands.
      */
     promptId: text("item_id").notNull(),
+    /**
+     * The game and direction the round was dealt with, so a finished match's
+     * rounds stay as played after PLAYER 1 changes the room's at game over.
+     * Null for rounds dealt before these columns: they take the room's.
+     */
+    minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS }),
+    direction: text("direction", { enum: DIRECTIONS }),
     fuseMs: integer("fuse_ms").notNull(),
     startsAt: timestamp("starts_at").notNull(),
     /** Answers count until here: startsAt plus the fuse. */

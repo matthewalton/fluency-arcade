@@ -57,6 +57,13 @@
       "when": 1796259919394,
       "tag": "0007_versus_room_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796288316912,
+      "tag": "0008_versus_round_dealt",
+      "breakpoints": true
     }
   ]
 }
