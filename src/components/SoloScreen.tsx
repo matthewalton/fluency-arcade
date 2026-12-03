@@ -1,46 +1,24 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
 
-import { isDailyDone } from "@/game/duel";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
-import { practiceWayOf } from "@/game/minigames/ids";
-import { stikPose } from "@/game/stik";
-import type {
-  Difficulty,
-  Direction,
-  Minigame,
-  MinigameOptions,
-} from "@/game/types";
-import { type DailyRun, useDuel } from "@/game/useDuel";
-import { strings } from "@/i18n/strings";
-import { leavesOnEscape } from "@/lib/keys";
-import { takePractice } from "@/lib/practiceLink";
+import type { Minigame } from "@/game/types";
 import { singlePlayerCards } from "@/lib/singlePlayerCards";
 import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
 import { type Account, useAccount } from "@/lib/useAccount";
-import { useDailyStatus } from "@/lib/useDailyStatus";
-import { useDuelSounds } from "@/lib/useDuelSounds";
-import { useEscape } from "@/lib/useEscape";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { useChosenPack } from "./ChosenPack";
-import { DailyResult } from "./DailyResult";
-import { DuelBoard } from "./DuelBoard";
-import { GameOverCoach } from "./GameOverCoach";
-import { GameOverPanel } from "./GameOverPanel";
-import { Hud } from "./Hud";
+import { Duel } from "./Duel";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { SignInDialog } from "./SignInDialog";
-import { SoundButton } from "./SoundButton";
-import { Stik } from "./Stik";
-import { Button } from "./ui/Button";
 import { PortalRoot } from "./ui/PortalRoot";
+import { useSoloView } from "./useSoloView";
 
 import styles from "./game.module.css";
 import n from "./nav.module.css";
@@ -59,19 +37,6 @@ export interface SoloMenuProps {
   play: (id: string) => void;
   openSignIn: () => void;
 }
-
-/**
- * A practice duel (from the Wordbook) asks only the account's missed items
- * (the filtered ones, when the Wordbook was filtered) and keeps no best; it is
- * asked in the way the Wordbook picked, without changing the saved direction.
- */
-type View =
-  | { name: "menu" }
-  | {
-      name: "duel";
-      run: number;
-      practice?: { direction: Direction; itemIds: readonly string[] | null };
-    };
 
 /**
  * The screen that starts solo duels: loads the chosen pack and the session,
@@ -93,74 +58,15 @@ export function SoloScreen({
     voices,
     shell.meta.target.code,
   );
-  const [view, setView] = useState<View>({ name: "menu" });
-  const [minigameId, setMinigameId] = useState<string>(MINIGAMES[0].id);
   const settings = useSoloSettings();
   const account = useAccount();
   const [signInOpen, setSignInOpen] = useState(false);
   const openSignIn = () => setSignInOpen(true);
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const viewportHeight = useViewportHeight();
-
-  // The page is kept (hidden) between visits. Coming back by a link (not
-  // back or forward) never shows a practice duel from an earlier visit.
-  const { bfcacheId } = useRouter();
-  const [visit, setVisit] = useState(bfcacheId);
-
-  if (visit !== bfcacheId) {
-    setVisit(bfcacheId);
-
-    if (view.name === "duel" && view.practice) {
-      setView({ name: "menu" });
-    }
-  }
-
-  // Arriving from a Wordbook practice link: that way's duel, set to practise,
-  // before the first paint. A layout effect rather than state set up on mount,
-  // because it must run each time the kept page is shown; the state it sets
-  // renders before the browser paints, so the menu never shows. Only accounts
-  // see practice links.
-  const { direction } = settings;
-
-  useLayoutEffect(() => {
-    // Nothing is taken before the pack's content is there; this runs again when it lands.
-    if (!pack) {
-      return;
-    }
-
-    const taken = takePractice();
-    const found = taken && practiceWayOf(taken.kind);
-    const minigame = found && getMinigame(found.minigame);
-
-    if (!found || !minigame?.hasContent(pack)) {
-      return;
-    }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
-    setMinigameId(minigame.id);
-    setView((v) => ({
-      name: "duel",
-      run: (v.name === "duel" ? v.run : 0) + 1,
-      practice: {
-        direction: found.direction ?? direction,
-        itemIds: taken.itemIds,
-      },
-    }));
-  }, [pack, direction]);
-
-  const inDuel = view.name === "duel" && pack != null;
-  const play = (id: string) => {
-    // Not before the pack's content is there: it says whether this minigame has anything to ask.
-    if (!pack || !getMinigame(id).hasContent(pack)) {
-      return;
-    }
-
-    setMinigameId(id);
-    setView((v) => ({
-      name: "duel",
-      run: (v.name === "duel" ? v.run : 0) + 1,
-    }));
-  };
+  const { view, play, toMenu } = useSoloView(pack, settings.direction);
+  const { duel } = view;
+  const inDuel = duel != null && pack != null;
 
   return (
     <PortalRoot
@@ -178,20 +84,20 @@ export function SoloScreen({
           minigames,
           account,
           settings,
-          lastId: minigameId,
+          lastId: view.minigameId,
           play,
           openSignIn,
         })
       ) : (
         <Duel
-          key={view.run}
+          key={duel.run}
           pack={pack}
-          minigame={getMinigame(minigameId)}
-          direction={view.practice?.direction ?? settings.direction}
+          minigame={getMinigame(view.minigameId)}
+          direction={duel.practice?.direction ?? settings.direction}
           difficulty={settings.difficulty}
-          practice={view.practice != null}
-          practiceOnly={view.practice?.itemIds ?? null}
-          onMenu={() => setView({ name: "menu" })}
+          practice={duel.practice != null}
+          practiceOnly={duel.practice?.itemIds ?? null}
+          onMenu={toMenu}
           account={account}
           onOpenSignIn={openSignIn}
         />
@@ -203,142 +109,5 @@ export function SoloScreen({
         />
       )}
     </PortalRoot>
-  );
-}
-
-/** One duel: the ready screen, the rounds and game over; Escape is BACK outside a live round. A daily challenge is the day's fixed set. */
-export function Duel({
-  pack,
-  minigame,
-  direction,
-  difficulty,
-  practice,
-  practiceOnly = null,
-  daily = null,
-  onMenu,
-  account,
-  onOpenSignIn,
-}: {
-  pack: LanguagePack;
-  minigame: Minigame;
-  direction: Direction;
-  difficulty: Difficulty;
-  practice: boolean;
-  /** A practice duel's filtered items: only these are drawn; null draws every missed item. */
-  practiceOnly?: readonly string[] | null;
-  /** Set for the daily challenge: the day whose set is asked. Keep it stable between renders. */
-  daily?: DailyRun | null;
-  onMenu: () => void;
-  account: Account;
-  /** Opens the sign-in dialog for a guest's coach tip; absent where guests never play (the daily challenge). */
-  onOpenSignIn?: () => void;
-}) {
-  const opts: MinigameOptions = useMemo(
-    () => ({ direction, difficulty }),
-    [direction, difficulty],
-  );
-  const { state, fuseLit, settled, start, submit, spoken } = useDuel(
-    pack,
-    minigame,
-    opts,
-    practice,
-    daily,
-    practiceOnly,
-  );
-
-  useDuelSounds({
-    versus: false,
-    phase: state.phase,
-    count: state.count,
-    fxKey: state.fxKey,
-    outcome: state.outcome,
-    fuseLit,
-    lockedOut: false,
-    // A guest or practice duel never has a new best, so it always ends on lose.
-    result:
-      state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
-  });
-  useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
-  const lost = state.hurtKey > 0;
-  const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
-
-  return (
-    <main className={styles.screen}>
-      {lost && (
-        <div
-          key={state.hurtKey}
-          className={styles.hurtFlash}
-          aria-hidden="true"
-        />
-      )}
-      <div className={styles.modeBar}>
-        <Button
-          className={styles.modeButton}
-          aria-label={strings.menuAria}
-          onClick={onMenu}
-        >
-          &lt; {strings.nav.back}
-        </Button>
-        <span className={styles.duelName}>
-          {daily
-            ? strings.daily.tag
-            : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}
-        </span>
-        {/* Stik stands on the board's top edge, in a slot that keeps its room
-            in the bar; at game over Stik leaves it for the coach row. */}
-        <span className={styles.stikSlot}>
-          {state.phase !== "gameOver" && (
-            <Stik
-              key={state.fxKey}
-              pose={stikPose(state.outcome)}
-              className={styles.ledgeStik}
-            />
-          )}
-        </span>
-        <SoundButton className={styles.modeSound} />
-      </div>
-      {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
-      <div
-        className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
-      >
-        <Hud state={state} />
-        {state.phase === "gameOver" ? (
-          <GameOverPanel
-            state={state}
-            pack={pack}
-            onStart={start}
-            onBack={onMenu}
-            daily={
-              daily && (
-                <DailyResult
-                  status={dailyLoad?.status ?? null}
-                  asked={isDailyDone(state)}
-                />
-              )
-            }
-            coach={
-              <GameOverCoach
-                state={state}
-                pack={pack}
-                settled={settled}
-                signedIn={account.user != null}
-                daily={daily ? dailyLoad : null}
-                onOpenSignIn={onOpenSignIn}
-              />
-            }
-          />
-        ) : (
-          <DuelBoard
-            state={state}
-            pack={pack}
-            minigame={minigame}
-            fuseLit={fuseLit}
-            onStart={start}
-            onSubmit={submit}
-            onSpoken={spoken}
-          />
-        )}
-      </div>
-    </main>
   );
 }
