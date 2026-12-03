@@ -30,7 +30,7 @@ export const metadata: Metadata = indexedMetadata(
  */
 export default function PrivacyPage() {
   return (
-    <LegalScreen screen="privacy" updated="2 December 2026">
+    <LegalScreen screen="privacy" updated="3 December 2026">
       <OperatorSection />
       <GuestSection />
       <AccountDataSection />
