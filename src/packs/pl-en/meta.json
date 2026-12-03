@@ -5,6 +5,7 @@
     "nativeName": "Polski",
     "code": "pl",
     "dir": "ltr",
+    "script": "latin",
     "wordBreak": "normal",
     "voices": [
       {
@@ -37,7 +38,8 @@
     "name": "English",
     "nativeName": "English",
     "code": "en",
-    "dir": "ltr"
+    "dir": "ltr",
+    "script": "latin"
   },
   "flag": [
     {

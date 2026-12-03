@@ -105,6 +105,12 @@ const languageInfoSchema = z.strictObject({
   code: text,
   dir: z.enum(["ltr", "rtl"]),
   /**
+   * The script the language is typed in. Any script but "latin" needs a
+   * keyboard of its own: an answer typed with none of its letters isn't sent,
+   * and the first typing game shows how to add the keyboard.
+   */
+  script: z.enum(["latin", "hangul"]),
+  /**
    * CSS `word-break` for prompts in this language. Korean wants "keep-all"
    * (wrap at spaces); Japanese/Chinese want "normal". Defaults to "normal".
    */

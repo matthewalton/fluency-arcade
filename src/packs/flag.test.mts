@@ -23,7 +23,13 @@ describe("flagPath", () => {
 });
 
 describe("packMetaSchema flag", () => {
-  const language = { code: "xx", name: "Test", nativeName: "Test", dir: "ltr" };
+  const language = {
+    code: "xx",
+    name: "Test",
+    nativeName: "Test",
+    dir: "ltr",
+    script: "latin",
+  };
   const meta = {
     id: "xx-en",
     target: language,
