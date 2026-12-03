@@ -29,6 +29,8 @@ export interface VersusRound {
   deadline: number;
   /** Seats that have answered (wrong, while the round is open). */
   answered: Seat[];
+  /** Matching pairs: how many pairs each seat has locked in on the board; never which. */
+  pairs: Record<Seat, number>;
   result: null | {
     /** Whose right answer arrived first; null when nobody's did. */
     winner: Seat | null;
@@ -36,7 +38,17 @@ export interface VersusRound {
     reason: Reason;
     accepted: string[];
     reveal: LangText;
+    /** Matching pairs: the board's pairs, as each word tile's key then its meaning tile's. */
+    pairs?: [string, string][];
   };
+}
+
+/** A seat's own pairs locked in on a Matching pairs board: its tiles' keys. Only that seat's browser gets them. */
+export interface OwnPairs {
+  match: number;
+  /** The round (board) they were locked in on. */
+  n: number;
+  keys: string[];
 }
 
 export interface RoomSnapshot {
@@ -103,7 +115,13 @@ export type RoomError = "missing" | "full" | "left";
 
 /** A seat's view of a room. */
 export type RoomView =
-  | { ok: true; seat: Seat; snapshot: RoomSnapshot }
+  | {
+      ok: true;
+      seat: Seat;
+      snapshot: RoomSnapshot;
+      /** Matching pairs: this seat's locked pairs on the newest boards (the one just ended stays on screen); absent when not told. */
+      own?: OwnPairs[];
+    }
   | { ok: false; error: RoomError };
 
 /**
@@ -235,4 +253,32 @@ export function snapshotSeq(room: {
     );
 
   return room.match * 1_000_000 + room.settingsChanges * 1_000 + counts;
+}
+
+/**
+ * A seat's locked pairs once a reply says them, by board: absent keeps what
+ * it has; on the same board more pairs win, since replies to two pairs sent
+ * together can arrive either way round; a board just ended stays beside the
+ * next one; a later match replaces the lot.
+ */
+export function newerOwn(
+  prev: readonly OwnPairs[],
+  next: readonly OwnPairs[] | undefined,
+): readonly OwnPairs[] {
+  if (!next) {
+    return prev;
+  }
+
+  const match = Math.max(...[...prev, ...next].map((o) => o.match));
+  const merged = new Map<number, OwnPairs>();
+
+  for (const o of [...prev, ...next]) {
+    const had = merged.get(o.n);
+
+    if (o.match === match && (!had || o.keys.length >= had.keys.length)) {
+      merged.set(o.n, o);
+    }
+  }
+
+  return [...merged.values()].sort((a, b) => a.n - b.n);
 }

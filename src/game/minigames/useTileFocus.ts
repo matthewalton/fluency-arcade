@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
-import type { ControlsProps, MatchBoard } from "../types";
+import type { ControlsProps } from "../types";
 
 /** Focuses the first tile still on the board that can be picked. */
 const focusFirst = (grid: HTMLDivElement | null) =>
@@ -17,8 +17,10 @@ const focusFirst = (grid: HTMLDivElement | null) =>
  */
 export function useTileFocus(
   phase: ControlsProps["phase"],
-  tiles: MatchBoard["tiles"] | undefined,
-  animating: ControlsProps["animating"],
+  /** The board's tiles: a new array is a new board. */
+  tiles: readonly unknown[] | undefined,
+  /** Changes when a pair leaves the board (solo: the pairs animating; versus: the pairs locked in). */
+  animating: unknown,
 ) {
   const gridRef = useRef<HTMLDivElement>(null);
 

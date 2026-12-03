@@ -11,6 +11,7 @@ import { useVersusRoom } from "@/game/useVersusRoom";
 import {
   hasForfeitedMatch,
   otherSeat,
+  type OwnPairs,
   type RoomSnapshot,
   type Seat,
   sincePlayed,
@@ -130,6 +131,7 @@ export function VersusScreen({ code }: { code: string }) {
         key={state.snapshot.match}
         snapshot={state.snapshot}
         seat={state.seat}
+        own={room.own}
         pack={content}
         now={room.now}
         submit={room.submit}
@@ -187,6 +189,7 @@ function RoomMessage({
 function VersusDuel({
   snapshot,
   seat,
+  own,
   pack,
   now,
   submit,
@@ -197,6 +200,7 @@ function VersusDuel({
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
+  own: readonly OwnPairs[];
   pack: LanguagePack;
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;
@@ -205,9 +209,10 @@ function VersusDuel({
   changeSettings: (settings: RoomChoice) => Promise<void>;
   leave: () => void;
 }) {
-  const { state, fuseLit, current, locked, onSubmit } = useVersusDuel({
+  const { state, fuseLit, current, locked, ownKeys, onSubmit } = useVersusDuel({
     snapshot,
     seat,
+    own,
     now,
     submit,
     nudge,
@@ -273,11 +278,14 @@ function VersusDuel({
           minigame={getVersusMinigame(played.minigame)}
           fuseLit={fuseLit}
           locked={locked}
+          own={ownKeys}
+          pairs={current?.result?.pairs}
           band={versusBand({
             phase: state.phase,
             outcome: state.outcome,
             out: lockedOut,
             rivalName,
+            board: state.round.tiles != null,
           })}
           onSubmit={onSubmit}
           gameOverPanel={
