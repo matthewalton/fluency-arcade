@@ -7,7 +7,7 @@ import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../types";
-import { capitalised, edgePunctuation } from "./sentenceBuildingRounds";
+import { boardWords, edgePunctuation } from "./sentenceBuildingRounds";
 
 import game from "@/components/game.module.css";
 
@@ -56,15 +56,15 @@ export function BuiltSentence({
       {start && (
         <span className={`${styles.edge} ${styles.opening}`}>{start}</span>
       )}
-      {placed.map((i, k) => (
+      {boardWords(round, placed).map((word, k) => (
         <Button
-          key={i}
+          key={placed[k]}
           silent
           className={styles.word}
           aria-disabled={outcome != null}
-          onClick={() => onTakeBack(i)}
+          onClick={() => onTakeBack(placed[k])}
         >
-          {k === 0 ? capitalised(tiles[i]) : tiles[i]}
+          {word}
         </Button>
       ))}
       {!outcome && !complete && (

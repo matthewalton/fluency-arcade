@@ -166,25 +166,30 @@ export const sentencesByItem = (pack: LanguagePack): Map<string, GapPrompt[]> =>
   gapsByItem(buildableGaps(pack));
 
 /** The word with its first letter upper-case, as the board shows the word placed first. */
-export const capitalised = (word: string): string =>
+const capitalised = (word: string): string =>
   word.replace(/^./u, (c) => c.toUpperCase());
 
+/** The placed words as the board shows them: the tiles at these indices, in this order, the first capitalised. */
+export const boardWords = (
+  round: Pick<Round, "options">,
+  placed: readonly number[],
+): string[] => {
+  const tiles = round.options ?? [];
+
+  return placed.map((i, k) => (k === 0 ? capitalised(tiles[i]) : tiles[i]));
+};
+
 /**
- * The sentence on the board, which is what gets checked: the tiles at these
- * indices in this order, the first capitalised, inside the sentence's opening
- * and final punctuation.
+ * The sentence on the board, which is what gets checked: the board's words
+ * inside the sentence's opening and final punctuation.
  */
 export function builtSentence(
   round: Pick<Round, "options" | "reveal">,
   placed: readonly number[],
 ): string {
-  const tiles = round.options ?? [];
   const { start, end } = edgePunctuation(round.reveal.text);
-  const words = placed.map((i, k) =>
-    k === 0 ? capitalised(tiles[i]) : tiles[i],
-  );
 
-  return start + words.join(" ") + end;
+  return start + boardWords(round, placed).join(" ") + end;
 }
 
 /** The words shuffled so they don't already read as the sentence, unless every order does (all words alike). */
