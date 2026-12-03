@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -35,6 +37,65 @@ const noReExport = {
       }
     },
   }),
+};
+
+// The Next.js and React rules are docs/standards.md section 10.
+const isClientFile = (sourceCode) =>
+  sourceCode.ast.body.some((node) => node.directive === "use client");
+
+// Hooks, stores and helpers become client code when a client file imports them; the directive
+// belongs on the component that starts the client subtree.
+const noClientDirective = {
+  meta: { type: "problem", schema: [] },
+  create: (context) => ({
+    Program(program) {
+      for (const node of program.body) {
+        if (node.directive === "use client") {
+          context.report({
+            node,
+            message:
+              'No "use client" in hooks, stores or helpers (docs/standards.md section 10): only the component that starts the client subtree is marked.',
+          });
+        }
+      }
+    },
+  }),
+};
+
+// `src/server/data/` reads the database on the server; a client file gets its data as props.
+// A type-only import is erased at build time, so it is allowed.
+const SERVER_DATA =
+  path.join(import.meta.dirname, "src/server/data") + path.sep;
+const noServerDataInClient = {
+  meta: { type: "problem", schema: [] },
+  create: (context) => {
+    if (!isClientFile(context.sourceCode)) {
+      return {};
+    }
+
+    return {
+      ImportDeclaration(node) {
+        const source = node.source.value;
+        const target = source.startsWith("@/")
+          ? path.join(import.meta.dirname, "src", source.slice(2))
+          : source.startsWith(".")
+            ? path.resolve(path.dirname(context.filename), source)
+            : null;
+        const typeOnly =
+          node.importKind === "type" ||
+          (node.specifiers.length > 0 &&
+            node.specifiers.every((spec) => spec.importKind === "type"));
+
+        if (target?.startsWith(SERVER_DATA) && !typeOnly) {
+          context.report({
+            node,
+            message:
+              'A "use client" file never imports src/server/data/ (docs/standards.md section 10): read it in a server component and pass the result as props.',
+          });
+        }
+      },
+    };
+  },
 };
 
 // Statements that get a blank line before and after them.
@@ -135,7 +196,15 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
-    plugins: { standards: { rules: { "no-re-export": noReExport } } },
+    plugins: {
+      standards: {
+        rules: {
+          "no-re-export": noReExport,
+          "no-client-directive": noClientDirective,
+          "no-server-data-in-client": noServerDataInClient,
+        },
+      },
+    },
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -143,6 +212,20 @@ const eslintConfig = defineConfig([
         { selector: "ExportNamedDeclaration[source]", message: reExportRule },
       ],
       "standards/no-re-export": "error",
+      "standards/no-server-data-in-client": "error",
+      // next/router is the Pages Router; the App Router navigates with next/navigation.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/router",
+              message:
+                "next/router is the Pages Router (docs/standards.md section 10): use next/navigation or Link.",
+            },
+          ],
+        },
+      ],
       // React Compiler rules (eslint-plugin-react-hooks 7), kept as errors whatever eslint-config-next defaults to.
       "react-hooks/set-state-in-effect": "error",
       "react-hooks/set-state-in-render": "error",
@@ -174,7 +257,6 @@ const eslintConfig = defineConfig([
     // Files with a component function over the function limit.
     files: [
       "src/components/AccountCorner.tsx",
-      "src/components/PromptBoard.tsx",
       "src/components/VersusScreen.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
@@ -203,6 +285,46 @@ const eslintConfig = defineConfig([
       "src/components/VersusRecordDialog.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
+  },
+  // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
+  {
+    files: ["src/lib/**/*.{ts,tsx}", "src/**/use[A-Z]*.ts"],
+    rules: { "standards/no-client-directive": "error" },
+  },
+  // Grandfather list: "use client" in a hook or helper before the rule existed; #249 removes them.
+  // Shrink only; remove a file once its directive is gone. Never add one.
+  {
+    files: [
+      "src/components/useCardFocus.ts",
+      "src/components/useCoachPhase.ts",
+      "src/components/useRoomChoice.ts",
+      "src/game/minigames/useSpokenWord.ts",
+      "src/game/useDuel.ts",
+      "src/game/useVersusDuel.ts",
+      "src/game/useVersusRoom.ts",
+      "src/lib/authClient.ts",
+      "src/lib/history.ts",
+      "src/lib/practiceLink.ts",
+      "src/lib/progress.ts",
+      "src/lib/randomGames.ts",
+      "src/lib/soloSettings.ts",
+      "src/lib/sound.ts",
+      "src/lib/soundSetting.ts",
+      "src/lib/storedSetting.ts",
+      "src/lib/useAccount.ts",
+      "src/lib/useDailyStatus.ts",
+      "src/lib/useDuelSounds.ts",
+      "src/lib/useFitText.ts",
+      "src/lib/useLastMissed.ts",
+      "src/lib/useMissTotals.ts",
+      "src/lib/usePackContent.ts",
+      "src/lib/useRoomActions.ts",
+      "src/lib/useSwipe.ts",
+      "src/lib/useUtcDay.ts",
+      "src/lib/useViewportHeight.ts",
+      "src/lib/useVoices.ts",
+    ],
+    rules: { "standards/no-client-directive": "off" },
   },
   // Consistency (docs/standards.md section 8): one way to write each thing.
   {

@@ -55,7 +55,8 @@
   height: 100%;
 }
 
-/* Only the opening animates: a tip already seen shows at full size at once.
+/* Only the opening animates: a tip shown at once (restored from the cache,
+   skipped, reduced motion) is at full size straight away.
    Its ease-out is the one smooth curve, agreed on the round 33 canvas. */
 .region[data-phase="open"] .bubble {
   transition:
