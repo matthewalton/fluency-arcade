@@ -11,7 +11,7 @@ import u from "./ui.module.css";
  * Joined buttons with exactly one chosen, like radio buttons: the arrow keys
  * move along them and the option they land on is chosen. They stop at the
  * ends, and the chosen option can't be switched off. When the value changes
- * from outside (the minigame cards' up and down keys) while the group has
+ * from outside (the minigame cards' arrow keys) while the group has
  * focus, focus moves to the new choice too. Every change of the chosen option,
  * from inside or outside, plays the toggle UI sound.
  */
