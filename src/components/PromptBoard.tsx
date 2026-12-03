@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { FUSE_SEGMENTS } from "@/config/game";
 import type { DuelState } from "@/game/duel";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
@@ -57,7 +58,9 @@ export function PromptBoard({
       </div>
 
       {/* Matching pairs: the board's fuse is there from the ready screen on, full and unlit. */}
-      {waiting && round.board && <FuseBar lit={20} active={false} edge />}
+      {waiting && round.board && (
+        <FuseBar lit={FUSE_SEGMENTS} active={false} edge />
+      )}
 
       {!waiting && (
         <>
@@ -65,7 +68,7 @@ export function PromptBoard({
             // Matching pairs: the board's fuse along the top, then the tiles, in place of a prompt.
             <>
               <FuseBar
-                lit={fuseActive ? fuseLit : 20}
+                lit={fuseActive ? fuseLit : FUSE_SEGMENTS}
                 active={fuseActive}
                 edge
               />

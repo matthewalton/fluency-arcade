@@ -1,5 +1,6 @@
 import { useRef } from "react";
 
+import { FUSE_SEGMENTS } from "@/config/game";
 import type { DuelState } from "@/game/duel";
 import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
 
@@ -79,7 +80,7 @@ export function RoundPrompt({
         </p>
       )}
 
-      <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} />
+      <FuseBar lit={fuseActive ? fuseLit : FUSE_SEGMENTS} active={fuseActive} />
     </>
   );
 }
