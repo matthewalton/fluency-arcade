@@ -52,3 +52,15 @@ export function toggleTick(
 
   return next.length >= 2 ? next : null;
 }
+
+/** What is picked: one game, or RANDOM with the game picked before it kept for when RANDOM is pressed again. */
+export interface Picked {
+  game: VersusMinigameId;
+  random: boolean;
+}
+
+/** The pick after a card is pressed outside RANDOM's ticks: a game picks it; RANDOM picks RANDOM, or, pressed again, goes back to the game picked before. */
+export const pressPick = (picked: Picked, pressed: GamePick): Picked =>
+  pressed === "random"
+    ? { game: picked.game, random: !picked.random }
+    : { game: pressed, random: false };

@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { gameCards, toggleTick } from "./gameCards.ts";
+import { gameCards, pressPick, toggleTick } from "./gameCards.ts";
 import { VERSUS_MINIGAME_IDS } from "./minigames/ids.ts";
 
 const all = () => true;
@@ -112,5 +112,28 @@ describe("toggleTick", () => {
 
   it("refuses to untick one of the last two", () => {
     assert.equal(toggleTick(["word-strike", "gap-guard"], "gap-guard"), null);
+  });
+});
+
+describe("pressPick", () => {
+  it("picks a pressed game, leaving RANDOM", () => {
+    assert.deepEqual(
+      pressPick({ game: "word-strike", random: false }, "gap-guard"),
+      { game: "gap-guard", random: false },
+    );
+  });
+
+  it("picks RANDOM, keeping the game picked before", () => {
+    assert.deepEqual(
+      pressPick({ game: "gap-guard", random: false }, "random"),
+      { game: "gap-guard", random: true },
+    );
+  });
+
+  it("goes back to the game picked before when RANDOM is pressed again", () => {
+    assert.deepEqual(pressPick({ game: "gap-guard", random: true }, "random"), {
+      game: "gap-guard",
+      random: false,
+    });
   });
 });

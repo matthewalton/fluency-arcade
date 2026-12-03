@@ -2,7 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 
-import { canPickRandom, type GamePick } from "@/game/gameCards";
+import { canPickRandom, type GamePick, pressPick } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import {
   canDeal,
@@ -63,11 +63,16 @@ export function useRoomChoice(
 
   // Pressing RANDOM again goes back to one game: the one drawn for this match.
   const pick = (p: GamePick) => {
-    send(
-      p === "random"
-        ? { ...shown, random: shown.random ? null : ticks(shown) }
-        : { ...shown, minigame: p, random: null },
+    const next = pressPick(
+      { game: shown.minigame, random: shown.random != null },
+      p,
     );
+
+    send({
+      ...shown,
+      minigame: next.game,
+      random: next.random ? ticks(shown) : null,
+    });
   };
 
   const tick = (ticked: VersusMinigameId[]) => {

@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 
-import { canPickRandom, type GamePick } from "@/game/gameCards";
+import {
+  canPickRandom,
+  type GamePick,
+  type Picked,
+  pressPick,
+} from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import { canDeal, shownTicks } from "@/game/versusRounds";
 import { strings } from "@/i18n/strings";
@@ -48,10 +53,10 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
     useSoloSettings();
   const { remembered, remember } = useRandomGames();
   // The game picked last stays picked under RANDOM, for when RANDOM is pressed again.
-  const [picked, setPicked] = useState<{
-    game: VersusMinigameId;
-    random: boolean;
-  }>({ game: "word-strike", random: false });
+  const [picked, setPicked] = useState<Picked>({
+    game: "word-strike",
+    random: false,
+  });
 
   // Until the pack's words and gaps have loaded, every minigame is taken to be dealable.
   const dealable = (m: VersusMinigameId) =>
@@ -81,11 +86,7 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
             ticked={ticked}
             dealable={dealable}
             onPick={(p: GamePick) => {
-              setPicked(
-                p === "random"
-                  ? { game, random: !random }
-                  : { game: p, random: false },
-              );
+              setPicked(pressPick({ game, random }, p));
             }}
             onTick={(t) => {
               remember(t, dealable);
