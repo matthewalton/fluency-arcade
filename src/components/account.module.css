@@ -200,6 +200,45 @@
   text-underline-offset: 4px;
 }
 
+/* ---------- Username dialog (round 39, option A) ---------- */
+
+.usernameDialog {
+  gap: calc(18px * var(--s));
+  width: min(calc(480px * var(--s)), calc(100% - 32px));
+}
+
+.usernameForm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(18px * var(--s));
+}
+
+.usernameForm [data-focus-field] {
+  display: block;
+}
+
+.usernameInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(54px * var(--s));
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: calc(22px * var(--s));
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 2px;
+  background: #fff;
+  border: 4px solid var(--ink);
+}
+
+.usernameSave {
+  min-height: 50px;
+  padding: 0 calc(26px * var(--s));
+  font-size: calc(18px * var(--s));
+
+  --btn-shadow: 4px 4px 0 var(--ink);
+}
+
 /* ---------- Delete account dialog ---------- */
 
 .deleteDialog {
@@ -207,14 +246,14 @@
   width: min(calc(480px * var(--s)), calc(100% - 32px));
 }
 
-.deleteActions {
+.dialogActions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   justify-content: flex-end;
 }
 
-.deleteCancel {
+.dialogCancel {
   --btn-ink: var(--ink);
   --btn-edge: var(--ink);
   --btn-hover-bg: var(--track);
@@ -395,6 +434,26 @@
 .menuRowName {
   flex: 1;
   text-align: start;
+}
+
+.podiumIcon {
+  display: block;
+  flex: none;
+  width: calc(23px * var(--s));
+  height: calc(20px * var(--s));
+  color: var(--ink);
+}
+
+/* A long username stays on one line and is cut short; the row's label reads it whole. */
+.menuRowValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(13px * var(--s));
+  font-weight: 400;
+  color: #4a4060;
+  letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 .menuWordbookCount {

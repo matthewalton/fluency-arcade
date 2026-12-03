@@ -19,6 +19,7 @@ import type { LanguagePack } from "@/packs/types";
 import { currentUserId } from "./auth";
 import { DAILY_TAG } from "./data/daily";
 import { getDb } from "./db";
+import { isDuplicate } from "./dbErrors";
 import {
   dailyStreak,
   DIRECTIONS,
@@ -156,21 +157,6 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   }
 
   return !d.daily || isDailyRun(runOf(d), pack, d.daily.day) ? d : null;
-}
-
-/** Postgres unique violation, possibly wrapped by drizzle. */
-function isDuplicate(error: unknown): boolean {
-  for (
-    let e = error;
-    e && typeof e === "object";
-    e = (e as { cause?: unknown }).cause
-  ) {
-    if ((e as { code?: unknown }).code === "23505") {
-      return true;
-    }
-  }
-
-  return false;
 }
 
 /**

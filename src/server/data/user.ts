@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { cache } from "react";
 
@@ -7,7 +7,8 @@ import { linkedProviders, type ProviderId } from "@/lib/providers";
 
 import { getAuth } from "../auth";
 import { getDb } from "../db";
-import { account } from "../schema";
+import { account, user } from "../schema";
+import { giveUsername } from "../usernameStore";
 
 import "server-only";
 
@@ -15,9 +16,14 @@ import "server-only";
 export type AccountUser = {
   id: string;
   name: string;
+  /** The account's username, shown in the account menu (#364). */
+  username: string;
   /** The sign-in methods linked to the account, in the sign-in panel's order. */
   providers: ProviderId[];
 };
+
+/** Updated when the player changes their username. */
+export const USER_TAG = "user";
 
 /**
  * The signed-in player, or null for a guest. Better Auth's cookie cache
@@ -25,11 +31,13 @@ export type AccountUser = {
  * are one more read, so the account menu opens fully drawn. Private, so a
  * page's prefetch can include it (a prerender may not wait on the database
  * outside a cache scope), kept by this browser's router for minutes like
- * the cookie cache; signing out renders the page again.
+ * the cookie cache; signing out renders the page again. An account made
+ * before usernames is given one here, on its first read (#364).
  */
 async function readCurrentUser(): Promise<AccountUser | null> {
   "use cache: private";
   cacheLife("minutes");
+  cacheTag(USER_TAG);
 
   const session = await getAuth().api.getSession({ headers: await headers() });
 
@@ -37,14 +45,20 @@ async function readCurrentUser(): Promise<AccountUser | null> {
     return null;
   }
 
-  const rows = await getDb()
-    .select({ providerId: account.providerId })
-    .from(account)
-    .where(eq(account.userId, session.user.id));
+  const { id, name } = session.user;
+  const db = getDb();
+  const [rows, users] = await Promise.all([
+    db
+      .select({ providerId: account.providerId })
+      .from(account)
+      .where(eq(account.userId, id)),
+    db.select({ username: user.username }).from(user).where(eq(user.id, id)),
+  ]);
 
   return {
-    id: session.user.id,
-    name: session.user.name,
+    id,
+    name,
+    username: users.at(0)?.username ?? (await giveUsername(id, name)),
     providers: linkedProviders(rows.map((r) => r.providerId)),
   };
 }

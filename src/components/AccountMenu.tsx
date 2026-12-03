@@ -4,19 +4,21 @@ import type { LinkResult } from "@/lib/useAccount";
 
 import { AccountInitial } from "./AccountInitial";
 import { SignInMethods } from "./SignInMethods";
-import { TrophyIcon } from "./TrophyIcon";
 import { Button } from "./ui/Button";
 import { MenuItem } from "./ui/Menu";
+import { UsernameRow } from "./UsernameRow";
+import { VersusRecordRow } from "./VersusRecordRow";
 import { WordbookRow } from "./WordbookRow";
 
 import a from "./account.module.css";
 
 /**
- * The account menu's contents: the account's name, the Wordbook and versus
- * record rows, the saved note, the sign-in methods, SIGN OUT and DELETE.
+ * The account menu's contents: the account's name, the Wordbook, versus
+ * record and username rows, the saved note, the sign-in methods, SIGN OUT and DELETE.
  */
 export function AccountMenu({
   name,
+  username,
   noteId,
   linked,
   missed,
@@ -24,11 +26,13 @@ export function AccountMenu({
   linkResult,
   onLink,
   onOpenRecord,
+  onOpenUsername,
   signOutFailed,
   onSignOut,
   onOpenDelete,
 }: {
   name: string;
+  username: string;
   /** The saved note's id: it describes the menu, since a menu reads only its items. */
   noteId: string;
   /** The account's linked sign-in methods, from the session. */
@@ -40,6 +44,7 @@ export function AccountMenu({
   linkResult: LinkResult | null;
   onLink: (provider: ProviderId) => Promise<boolean>;
   onOpenRecord: () => void;
+  onOpenUsername: () => void;
   /** The last sign-out didn't work: the player is still signed in. */
   signOutFailed: boolean;
   onSignOut: () => Promise<void>;
@@ -52,13 +57,8 @@ export function AccountMenu({
         <span className={a.menuName}>{name.toUpperCase()}</span>
       </div>
       <WordbookRow missed={missed} href={wordbookHref} />
-      <MenuItem asChild onSelect={onOpenRecord}>
-        <Button className={a.menuRow}>
-          <TrophyIcon className={a.trophyIcon} />
-          <span className={a.menuRowName}>{strings.versusRecord.title}</span>
-          <span aria-hidden="true">&gt;</span>
-        </Button>
-      </MenuItem>
+      <VersusRecordRow onOpen={onOpenRecord} />
+      <UsernameRow username={username} onOpen={onOpenUsername} />
       <p id={noteId} className={a.menuNote}>
         {strings.account.savedNote}
       </p>

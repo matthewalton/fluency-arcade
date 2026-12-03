@@ -1,0 +1,2 @@
+ALTER TABLE "user" ADD COLUMN "username" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "user_username_lower_idx" ON "user" USING btree (lower("username"));
