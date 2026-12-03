@@ -4,6 +4,7 @@
  */
 
 import { dayBefore } from "../game/daily.ts";
+import type { LangText } from "../game/types.ts";
 
 /** An account's stats in one language pack, as the hub coach reads them. */
 export type HubStats = {
@@ -51,3 +52,10 @@ export function hubTip(stats: HubStats | null, today: string): CoachTip {
 
 /** One key per tip and its numbers, so a new tip or number plays the arrival again. */
 export const tipKey = (tip: object) => `coach:${JSON.stringify(tip)}`;
+
+/**
+ * A piece of a tip's text: interface copy, or a pack word tagged with its
+ * language, in rival ink (a missed word) or with `good`, player ink (a word
+ * the player has got down).
+ */
+export type CoachPart = string | (LangText & { good?: boolean });

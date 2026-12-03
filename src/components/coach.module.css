@@ -19,6 +19,12 @@
   height: calc(84px * var(--s));
 }
 
+/* The Wordbook's weekly summary (round 33, option A, spoken) says two sentences. */
+.week {
+  height: calc(108px * var(--s));
+  margin-bottom: calc(6px * var(--s));
+}
+
 .stik {
   --stik-px: max(1px, round(down, calc(2px * var(--s)), 1px));
 
@@ -126,6 +132,10 @@
   color: var(--rival-ink);
 }
 
+.goodWord {
+  color: var(--player-ink);
+}
+
 .char {
   opacity: 0;
 }
@@ -215,6 +225,10 @@
 
   .over {
     height: 146px;
+  }
+
+  .week {
+    height: 190px;
   }
 
   /* A good game's tip has no button, so its row is shorter. */
