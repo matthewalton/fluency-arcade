@@ -215,7 +215,7 @@
   }
 
   /* A good game's tip has no button, so its row is shorter. */
-  .over:not(:has(.action)) {
+  .overQuiet {
     height: 104px;
   }
 
