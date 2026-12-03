@@ -10,6 +10,10 @@ import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
 import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
 import koEnMatching from "./ko-en/matching.json" with { type: "json" };
 import koEnMeta from "./ko-en/meta.json" with { type: "json" };
+import plEnFeedback from "./pl-en/feedback.json" with { type: "json" };
+import plEnGrammar from "./pl-en/grammar.json" with { type: "json" };
+import plEnMatching from "./pl-en/matching.json" with { type: "json" };
+import plEnMeta from "./pl-en/meta.json" with { type: "json" };
 import type {
   GapPrompt,
   GrammarItem,
@@ -74,6 +78,22 @@ const PACKS: Record<string, PackEntry> = {
       words: (await import("./fr-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
       gaps: (await import("./fr-en/gaps.json", { with: { type: "json" } }))
+        .default as GapPrompt[],
+    }),
+  },
+  "pl-en": {
+    shell: {
+      meta: plEnMeta as PackMeta,
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- empty until #208 adds grammar points; then the cast is needed, as for the other packs
+      grammar: plEnGrammar as GrammarItem[],
+      feedback: plEnFeedback,
+      matching: plEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./pl-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- empty until #208 adds gap sentences; then the cast is needed, as for the other packs
+      gaps: (await import("./pl-en/gaps.json", { with: { type: "json" } }))
         .default as GapPrompt[],
     }),
   },
