@@ -4,13 +4,15 @@ import { useLayoutEffect, useReducer, useState } from "react";
 import { getMinigame, MINIGAMES } from "@/game/minigames";
 import { practiceWayOf } from "@/game/minigames/ids";
 import type { Direction } from "@/game/types";
+import { takeShownMinigame } from "@/lib/minigameLink";
 import { takePractice } from "@/lib/practiceLink";
 import { soloView } from "@/lib/soloView";
 import type { LanguagePack } from "@/packs/types";
 
 /**
  * The solo screen's view (menu or duel) and the ways to change it: play a
- * minigame, go back to the menu, or land on a Wordbook practice link.
+ * minigame, go back to the menu, or land on a Wordbook practice link or
+ * a hub tip's minigame.
  * `direction` is the saved way a practice link falls back to.
  */
 export function useSoloView(pack: LanguagePack | null, direction: Direction) {
@@ -35,6 +37,13 @@ export function useSoloView(pack: LanguagePack | null, direction: Direction) {
   // renders before the browser paints, so the menu never shows. Only accounts
   // see practice links.
   useLayoutEffect(() => {
+    // Arriving from a hub tip: the menu, at its minigame's card.
+    const shown = takeShownMinigame();
+
+    if (shown) {
+      dispatch({ type: "show", minigameId: shown });
+    }
+
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) {
       return;
