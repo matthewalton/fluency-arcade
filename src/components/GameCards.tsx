@@ -1,12 +1,12 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import { useRef } from "react";
 
 import { gameCards, type GamePick, toggleTick } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/ids";
-import { arrowStep, nearestTile } from "@/game/minigames/nearestTile";
 import { strings } from "@/i18n/strings";
 import { playPressSound } from "@/lib/sound";
+import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { GameIcon } from "./GameIcon";
 import { Button } from "./ui/Button";
@@ -14,37 +14,12 @@ import { Button } from "./ui/Button";
 import g from "./versusPick.module.css";
 
 /**
- * Arrow keys move focus to the nearest card that way, by where the cards sit
- * on screen. Hand-rolled because Radix's roving focus moves along one line
- * only, and the grid reflows from four columns to three on a phone.
- */
-function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
-  const step = arrowStep(e.key);
-  const cards = [
-    ...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"),
-  ];
-  const here = cards.find((b) => b === document.activeElement);
-
-  if (!step || !here) {
-    return;
-  }
-
-  e.preventDefault();
-  const at = (b: HTMLButtonElement) => ({ b, x: b.offsetLeft, y: b.offsetTop });
-
-  nearestTile(
-    step,
-    at(here),
-    cards.filter((b) => b !== here).map(at),
-  )?.b.focus();
-}
-
-/**
  * The Versus game grid (round 37, VsPickD): a card per versus minigame and
  * RANDOM last. Pressing a game picks it; pressing RANDOM picks RANDOM, and
  * pressing it again goes back to one game. While RANDOM is picked, pressing a
  * game ticks or unticks it, at least two staying ticked. A game with nothing
- * to deal is greyed. The arrow keys move between cards, Enter or Space
+ * to deal is greyed. The arrow keys move between cards by where they sit on
+ * screen (`useArrowFocus`, skipping greyed cards), Enter or Space
  * presses one; the grid is one Tab stop, on the picked card.
  */
 export function GameCards({
@@ -64,6 +39,9 @@ export function GameCards({
   light?: boolean;
 }) {
   const random = value === "random";
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useArrowFocus(gridRef);
 
   const press = (pick: GamePick) => {
     if (pick === "random" || !random) {
@@ -82,12 +60,11 @@ export function GameCards({
   };
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the grid's role is a group or radiogroup (set at run time, so the rule can't see it); its keydown moves focus between the cards inside.
     <div
+      ref={gridRef}
       role={random ? "group" : "radiogroup"}
       aria-label={random ? strings.versus.gamesAria : strings.modesLabel}
       className={`${g.grid} ${light ? g.light : ""}`}
-      onKeyDown={moveFocus}
     >
       {gameCards({ pick: value, ticked, dealable }).map((c) => {
         const asTick = c.tick !== "hidden";
