@@ -27,22 +27,11 @@ export default function VersusPage() {
 
 /** The Versus area, with the account's versus record read alongside the account. */
 async function Area() {
-  const [screen, record] = await Promise.all([loadScreen(), readRecord()]);
+  const [screen, record] = await Promise.all([loadScreen(), loadVersusSlot()]);
 
   return (
     <ScreenProvider {...screen}>
       <VersusAreaScreen record={record} />
     </ScreenProvider>
   );
-}
-
-async function readRecord() {
-  try {
-    return await loadVersusSlot();
-  } catch (error) {
-    // The record slot says it couldn't load; the cause goes to the server log.
-    console.error(error);
-
-    return "failed" as const;
-  }
 }

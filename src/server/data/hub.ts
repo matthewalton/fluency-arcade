@@ -22,13 +22,14 @@ export type HubData = {
 
 /**
  * The server's clock, read in a cache scope (a prerender for a prefetch may
- * not read the time outside one) and kept no longer than the countdown's
- * tick, so the hub's first render shows the right minute.
+ * not read the time outside one) and kept as briefly as a prefetch allows;
+ * the browser's clock takes over once the hub is up.
  */
 // eslint-disable-next-line @typescript-eslint/require-await -- "use cache" needs an async function.
 async function readNow(): Promise<number> {
   "use cache: private";
-  cacheLife({ stale: 30, revalidate: 15, expire: 60 });
+  // The shortest life a prefetch keeps (30 seconds in the browser).
+  cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
 
   return Date.now();
 }

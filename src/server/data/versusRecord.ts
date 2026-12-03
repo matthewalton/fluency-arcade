@@ -1,5 +1,6 @@
 import { desc, eq, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { cacheLife } from "next/cache";
 
 import { type VersusRecord, versusRecordOf } from "@/lib/versusRecord";
 
@@ -12,8 +13,7 @@ import "server-only";
 /**
  * An account's versus record. Rivals are named by their account's current
  * name. Reads every match the account played: a few hundred short rows at
- * most for one player. Not cached: a match is recorded by the room's poll,
- * outside any server action, so no tag could refresh it.
+ * most for one player.
  */
 export async function readVersusRecord(userId: string): Promise<VersusRecord> {
   const p1 = alias(user, "p1_user");
@@ -41,9 +41,34 @@ export async function readVersusRecord(userId: string): Promise<VersusRecord> {
   return versusRecordOf(rows, userId);
 }
 
-/** The signed-in player's versus record, for the Versus area's record slot; null for a guest. */
-export async function loadVersusSlot(): Promise<VersusRecord | null> {
+/**
+ * `readVersusRecord`, private and kept only briefly: a match is recorded by
+ * the room's poll, outside any server action, so no tag can refresh it.
+ * "failed" when it couldn't be read.
+ */
+async function loadRecord(userId: string): Promise<VersusRecord | "failed"> {
+  "use cache: private";
+  // The shortest life a prefetch keeps (30 seconds in the browser).
+  cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
+
+  try {
+    return await readVersusRecord(userId);
+  } catch (error) {
+    // The record slot says it couldn't load; the cause goes to the server log.
+    console.error(error);
+
+    return "failed";
+  }
+}
+
+/**
+ * The signed-in player's versus record, for the Versus area's record slot:
+ * null for a guest, "failed" when it couldn't be read.
+ */
+export async function loadVersusSlot(): Promise<
+  VersusRecord | null | "failed"
+> {
   const player = await getCurrentUser();
 
-  return player ? readVersusRecord(player.id) : null;
+  return player ? loadRecord(player.id) : null;
 }

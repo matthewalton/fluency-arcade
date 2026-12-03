@@ -9,8 +9,8 @@ import { MISSED_KINDS } from "@/lib/wordbookFilter";
 import { readChosenPack } from "../chosenPack";
 import { getDb } from "../db";
 import { itemStat } from "../schema";
-import type { Wordbook, WordbookQuery } from "../wordbook";
-import { loadWordbookPage, WORDBOOK_TAG } from "../wordbookPage";
+import { loadWordbook, type Wordbook, type WordbookQuery } from "../wordbook";
+import { WORDBOOK_TAG } from "../wordbookPage";
 import { getCurrentUser } from "./user";
 
 import "server-only";
@@ -52,6 +52,25 @@ async function loadAllMissed(userId: string, packId: string) {
 /** The first page of an account's MISSED tab (newest first) and its counts, for the Study area's Wordbook panel. */
 const FIRST_MISSED: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
 
+/**
+ * The Wordbook panel's page, private and updated with the Wordbook when a
+ * duel is recorded; null when it couldn't be read.
+ */
+async function loadFirstMissed(packId: string): Promise<Wordbook | null> {
+  "use cache: private";
+  cacheLife("minutes");
+  cacheTag(WORDBOOK_TAG);
+
+  try {
+    return await loadWordbook(packId, FIRST_MISSED);
+  } catch (error) {
+    // The panel shows no list or counts; OPEN WORDBOOK still works. The cause goes to the server log.
+    console.error(error);
+
+    return null;
+  }
+}
+
 /** What the Study area's panels show for an account; null for a guest, who sees them locked. */
 export type StudyData = {
   /** Null when the Wordbook couldn't be read: the panel shows no list or counts. */
@@ -72,20 +91,9 @@ export async function loadStudy(): Promise<StudyData> {
 
   const packId = shownPackId(chosen);
   const [book, missed] = await Promise.all([
-    readFirstMissed(packId),
+    loadFirstMissed(packId),
     loadAllMissed(user.id, packId),
   ]);
 
   return { book, missed };
-}
-
-async function readFirstMissed(packId: string) {
-  try {
-    return await loadWordbookPage(packId, FIRST_MISSED, false);
-  } catch (error) {
-    // The panel shows no list or counts; OPEN WORDBOOK still works. The cause goes to the server log.
-    console.error(error);
-
-    return null;
-  }
 }

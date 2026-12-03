@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { cacheLife } from "next/cache";
 import { headers } from "next/headers";
 import { cache } from "react";
 
@@ -19,12 +20,17 @@ export type AccountUser = {
 };
 
 /**
- * The signed-in player for this request, or null for a guest; read once per
- * render. Better Auth's cookie cache spares the database the session read
- * (#238); the linked sign-in methods are one more read, so the account menu
- * opens fully drawn. A request read, so it sits behind a page's `<Suspense>`.
+ * The signed-in player, or null for a guest. Better Auth's cookie cache
+ * spares the database the session read (#238); the linked sign-in methods
+ * are one more read, so the account menu opens fully drawn. Private, so a
+ * page's prefetch can include it (a prerender may not wait on the database
+ * outside a cache scope), kept by this browser's router for minutes like
+ * the cookie cache; signing out renders the page again.
  */
-export const getCurrentUser = cache(async (): Promise<AccountUser | null> => {
+async function readCurrentUser(): Promise<AccountUser | null> {
+  "use cache: private";
+  cacheLife("minutes");
+
   const session = await getAuth().api.getSession({ headers: await headers() });
 
   if (!session) {
@@ -41,4 +47,7 @@ export const getCurrentUser = cache(async (): Promise<AccountUser | null> => {
     name: session.user.name,
     providers: linkedProviders(rows.map((r) => r.providerId)),
   };
-});
+}
+
+/** The signed-in player for this request, read once per render. A request read, so it sits behind a page's `<Suspense>`. */
+export const getCurrentUser = cache(readCurrentUser);
