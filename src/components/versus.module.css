@@ -257,15 +257,6 @@
   letter-spacing: 2px;
 }
 
-/* DONE keeps its own width, at the foot of the room settings dialog. */
-.doneButton {
-  align-self: flex-end;
-  min-height: calc(46px * var(--s));
-  padding: 0 calc(24px * var(--s));
-  font-size: calc(17px * var(--s));
-  letter-spacing: 3px;
-}
-
 /* The NEXT line spans game over's two columns. */
 .over > .settingsRow {
   grid-column: 1 / -1;

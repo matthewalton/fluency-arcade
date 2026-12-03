@@ -358,15 +358,16 @@ export const strings = {
   versus: {
     panelTitle: "VERSUS",
     createTitle: "CREATE A ROOM",
-    /** The game switch's last option: the room draws a new game from the ticked ones for each match. */
+    /** Over the game grid, and over the direction switch beside it. */
+    game: "GAME",
+    direction: "DIRECTION",
+    /** The game grid's last card: the room draws a new game from the ticked ones for each match. */
     random: "RANDOM",
-    /** Over RANDOM's game chips. */
-    games: "GAMES",
+    /** The game grid's name while RANDOM is picked: its game cards tick the games it draws from. */
     gamesAria: "Games RANDOM draws from",
-    /** Under the minigame switch when the pack has no gap sentences at the saved difficulty. */
-    noGaps: "No gap sentences at {difficulty} in this language yet.",
     createButton: "CREATE ROOM",
-    joinTitle: "JOIN A ROOM",
+    /** Beside the room code box, under the create panel. */
+    joinTitle: "JOIN",
     codeLabel: "Room code",
     codePlaceholder: "BKTR",
     joinButton: "JOIN",

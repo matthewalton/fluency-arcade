@@ -200,7 +200,7 @@ The area screen at `/play` where the player chooses a minigame, its direction an
 _Avoid_: Title screen, solo menu
 
 **Versus area**:
-The area screen at `/versus`: CREATE A ROOM (the game switch, wrapping at most three per row, then the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings), JOIN A ROOM by room code, and the versus record as a strip under both: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
+The area screen at `/versus`: the game grid (a card per versus minigame, then RANDOM; picking RANDOM shows a tick box on each game card for the games it draws from) and beside it the settings panel (the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings, then CREATE ROOM); under the panel, JOIN by room code and the versus record: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. The room settings dialog shows the same grid and panel, with DONE. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:
