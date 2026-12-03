@@ -5,7 +5,7 @@ Every Fluency Arcade mock-up lives on a design canvas (private artifacts), and o
 There are two long-lived canvases and a small one per open round:
 
 - **Current canvas**, https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A: the boards that shipped or are agreed (128), one **page per area** (use the page selector at the top left): Hub and language step (21 boards), Single player (24), Versus (27), Study and Wordbook (16), Duel (31), Account (9). Open it on the Hub page.
-- **Archive canvas** (read-only), https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW: every other board (200, plus 14 `*Src` copies), under its original name: options that were not built, earlier rounds, history. Board frames are locked.
+- **Archive canvas** (read-only), https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW: every other board (225, plus 14 `*Src` copies), under its original name: options that were not built, earlier rounds, history. Board frames are locked.
 - **A round canvas** for each design round in progress (see "Design rounds" below).
 
 All are private. Pages are in one file, so a board on one page can import a board on another: the Versus and Study and Wordbook pages use the source boards `LayoutSet` (Single player page) and `NavDoorsHub`, `NavKit*` (Hub page). It is not known whether the canvas skips loading the boards of pages that are not open; if the file is slow, split an area into its own canvas.
