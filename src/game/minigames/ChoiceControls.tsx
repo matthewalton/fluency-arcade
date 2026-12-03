@@ -5,11 +5,61 @@ import { useEffect, useRef } from "react";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { FIT_STEPS_CHOICE, useFitText } from "@/lib/useFitText";
 
-import type { ControlsProps } from "../types";
+import type { ControlsProps, Outcome, Round } from "../types";
 
 import styles from "@/components/game.module.css";
 
 const NO_OPTIONS: string[] = [];
+
+/** Number keys 1–9 pick an option while the round is live. */
+export function useNumberKeys(
+  live: boolean,
+  options: readonly string[],
+  onSubmit: (answer: string) => void,
+) {
+  useEffect(() => {
+    if (!live) {
+      return;
+    }
+
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const n = Number.parseInt(e.key, 10);
+
+      if (n >= 1 && n <= options.length) {
+        onSubmit(options[n - 1]);
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, [live, options, onSubmit]);
+}
+
+/**
+ * How an option is marked once the round resolved. The pick is judged by the
+ * answer, not the reason: in versus a round can be won by the other player
+ * after this one picked wrong.
+ */
+export function choiceMark(
+  option: string,
+  round: Round,
+  outcome: Outcome | null,
+): ChoiceMark | undefined {
+  if (!outcome) {
+    return undefined;
+  }
+
+  if (option === outcome.given) {
+    return option === round.reveal.text ? "right" : "wrong";
+  }
+
+  if (option === round.reveal.text) {
+    return "reveal";
+  }
+
+  return undefined;
+}
 
 /**
  * The picking layout shared by the choice minigames: the options in a row
@@ -39,42 +89,7 @@ export function ChoiceControls({
     FIT_STEPS_CHOICE,
   );
 
-  // Number keys 1–9 pick an option.
-  useEffect(() => {
-    if (!live) {
-      return;
-    }
-
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      const n = Number.parseInt(e.key, 10);
-
-      if (n >= 1 && n <= options.length) {
-        onSubmit(options[n - 1]);
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [live, options, onSubmit]);
-
-  // The pick is judged by the answer, not the reason: in versus a round can be
-  // won by the other player after this one picked wrong.
-  const markOf = (option: string): ChoiceMark | undefined => {
-    if (!outcome) {
-      return undefined;
-    }
-
-    if (option === outcome.given) {
-      return option === round.reveal.text ? "right" : "wrong";
-    }
-
-    if (option === round.reveal.text) {
-      return "reveal";
-    }
-
-    return undefined;
-  };
+  useNumberKeys(live, options, onSubmit);
 
   return (
     <div
@@ -91,7 +106,7 @@ export function ChoiceControls({
             buttonRefs.current[i] = el;
           }}
           keyNumber={i + 1}
-          mark={markOf(option)}
+          mark={choiceMark(option, round, outcome)}
           className={styles.choiceButton}
           lang={round.answerLang.code}
           dir={round.answerLang.dir}

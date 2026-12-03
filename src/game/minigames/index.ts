@@ -7,6 +7,7 @@ import {
   promptKindFor,
   type VersusMinigameId,
 } from "./ids";
+import { listening } from "./Listening";
 import { matchingPairs } from "./MatchingPairs";
 import { multipleChoice } from "./MultipleChoice";
 import { sentenceBuilding } from "./SentenceBuilding";
@@ -19,6 +20,8 @@ export const MINIGAMES: Minigame[] = [
   multipleChoice,
   sentenceBuilding,
   matchingPairs,
+  // Last, so its card, shown only once a voice is known, never moves another.
+  listening,
 ];
 
 export function getMinigame(id: string): Minigame {
@@ -71,5 +74,5 @@ export function practiceCount(
 
   const ids = new Set(lists.flatMap((list) => list ?? []));
 
-  return minigame.practiceItems(pack, [...ids]).length;
+  return minigame.practiceItems?.(pack, [...ids]).length ?? 0;
 }

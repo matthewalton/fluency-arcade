@@ -20,16 +20,22 @@ export function ChoiceButton({
   keyNumber,
   mark,
   className,
+  keyClassName,
   children,
   ...props
-}: Omit<ButtonProps, "variant"> & { keyNumber: number; mark?: ChoiceMark }) {
+}: Omit<ButtonProps, "variant"> & {
+  keyNumber: number;
+  mark?: ChoiceMark;
+  /** Listening draws the number as a badge beside the text instead of in the corner. */
+  keyClassName?: string;
+}) {
   return (
     <Button
       silent
       className={`${u.choice} ${mark ? MARK_CLASS[mark] : ""} ${className ?? ""}`}
       {...props}
     >
-      <span className={u.choiceKey} aria-hidden="true">
+      <span className={keyClassName ?? u.choiceKey} aria-hidden="true">
         {keyNumber}
       </span>
       {children}

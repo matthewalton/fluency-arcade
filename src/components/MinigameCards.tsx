@@ -8,6 +8,7 @@ import { fill, strings } from "@/i18n/strings";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
+import { activeCardIndex } from "@/lib/voices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { CreditsLink } from "./CreditsLink";
@@ -67,10 +68,7 @@ export function MinigameCards({
   onPlay: (id: string) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(() =>
-    Math.max(
-      0,
-      minigames.findIndex((m) => m.id === initialId),
-    ),
+    activeCardIndex(minigames, initialId),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { difficulty, setDifficulty } = settings;

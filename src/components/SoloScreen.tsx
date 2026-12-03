@@ -23,6 +23,8 @@ import { type Account, useAccount } from "@/lib/useAccount";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
+import { useVoices } from "@/lib/useVoices";
+import { singlePlayerCards } from "@/lib/voices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { BookIcon } from "./BookIcon";
@@ -82,8 +84,14 @@ export function SoloScreen({
 }) {
   const shell = useChosenPack();
   const pack = usePackContent(shell.meta.id);
-  // Until the pack's content has loaded, every minigame is taken to have content.
-  const minigames = pack ? minigamesFor(pack) : MINIGAMES;
+  // Until the pack's content has loaded, every minigame is taken to have
+  // content; Listening waits for a voice that speaks the language.
+  const voices = useVoices();
+  const minigames = singlePlayerCards(
+    pack ? minigamesFor(pack) : MINIGAMES,
+    voices,
+    shell.meta.target.code,
+  );
   const [view, setView] = useState<View>({ name: "menu" });
   const [minigameId, setMinigameId] = useState<string>(MINIGAMES[0].id);
   const settings = useSoloSettings();
@@ -246,7 +254,7 @@ export function Duel({
     () => ({ direction, difficulty }),
     [direction, difficulty],
   );
-  const { state, fuseLit, settled, start, submit } = useDuel(
+  const { state, fuseLit, settled, start, submit, spoken } = useDuel(
     pack,
     minigame,
     opts,
@@ -331,6 +339,7 @@ export function Duel({
             fuseLit={fuseLit}
             onStart={start}
             onSubmit={submit}
+            onSpoken={spoken}
           />
         )}
       </div>
