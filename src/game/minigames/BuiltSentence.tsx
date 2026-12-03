@@ -27,7 +27,7 @@ export function BuiltSentence({
 }: {
   round: Round;
   placed: readonly number[];
-  /** Set once the round has resolved: the words take its colour. */
+  /** Set once the round has resolved: the words show right if this player won it, wrong otherwise. */
   outcome: Outcome | null;
   onTakeBack: (tile: number) => void;
 }) {
@@ -38,7 +38,7 @@ export function BuiltSentence({
   const { start, end } = round.edges ?? NO_EDGES;
   const complete = placed.length === tiles.length;
   const mark = outcome
-    ? outcome.reason === "correct"
+    ? outcome.loser === "rival"
       ? styles.right
       : styles.wrong
     : "";

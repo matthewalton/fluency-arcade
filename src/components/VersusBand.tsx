@@ -2,7 +2,7 @@ import type { DuelState } from "@/game/duel";
 import type { VersusBandView } from "@/game/versusBand";
 import type { PackShell } from "@/packs/types";
 
-import { LangSpan } from "./LangSpan";
+import { LangSpan, wordBreakStyle } from "./LangSpan";
 
 import styles from "./game.module.css";
 import v from "./versus.module.css";
@@ -19,15 +19,23 @@ export function VersusBand({
   state,
   pack,
   band,
+  cover = false,
 }: {
   state: DuelState;
   pack: PackShell;
   band: VersusBandView | null;
+  /** Sentence building: the band covers the whole strip, as solo's does, and a whole sentence wraps in it. */
+  cover?: boolean;
 }) {
   const target = pack.meta.target;
 
   return (
-    <div className={styles.bandSlot} role="status" aria-live="polite">
+    <div
+      className={`${styles.bandSlot} ${cover ? styles.bandCover : ""}`}
+      style={cover ? wordBreakStyle(state.round.answerLang) : undefined}
+      role="status"
+      aria-live="polite"
+    >
       {band && (
         <div
           key={`${state.phase}-${String(state.fxKey)}-${band.label}`}
