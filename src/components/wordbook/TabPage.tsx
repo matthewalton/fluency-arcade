@@ -6,7 +6,6 @@ import { useArrowFocus } from "@/lib/useArrowFocus";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { wordbookRows } from "@/lib/wordbookRows";
 import { wordbookHref, type WordbookPlace } from "@/lib/wordbookUrl";
-import type { WordbookDetail } from "@/server/data/wordbookDetail";
 import type { WordbookEntry } from "@/server/data/wordbookTotals";
 import type { Wordbook } from "@/server/wordbook";
 
@@ -67,7 +66,6 @@ export function TabPage({
   rows,
   matches,
   nav,
-  detail,
 }: {
   book: Wordbook;
   /** The URL the server loaded the book for. */
@@ -75,15 +73,14 @@ export function TabPage({
   rows: ReturnType<typeof wordbookRows<WordbookEntry>>;
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
-  detail: Promise<WordbookDetail | null> | null;
 }) {
   const { pack } = useBook();
   const id = useId();
   const { asked } = nav;
   const empty = emptyTab(book, loaded.query.tab);
   const listRef = useRef<HTMLOListElement>(null);
-  // The list asked for, whichever row is open: a new page, ORDER, search or filter.
-  const listed = wordbookHref({ ...asked, open: null });
+  // The list asked for: a new page, ORDER, search or filter changes it.
+  const listed = wordbookHref(asked);
 
   // ↑ ↓ move between the rows' links (an open row's details are skipped).
   useArrowFocus(listRef, `.${w.head}`);
@@ -129,9 +126,10 @@ export function TabPage({
                 tab={loaded.query.tab}
                 order={loaded.query.order}
                 game={asked.filters.game}
-                open={asked.open === e.itemId}
-                detail={loaded.open === e.itemId ? detail : null}
-                href={nav.rowHref(e.itemId)}
+                open={nav.open === e.itemId}
+                onToggle={() => {
+                  nav.toggle(e.itemId);
+                }}
               />
             ))}
           </ol>

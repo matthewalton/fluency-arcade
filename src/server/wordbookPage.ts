@@ -1,10 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-import { loadWordbook, loadWordbookItem, type WordbookQuery } from "./wordbook";
+import { loadWordbook, type WordbookQuery } from "./wordbook";
 
 import "server-only";
 
-/** The tag on every Wordbook page and item's details; a duel recorded updates it. */
+/** The tag on every Wordbook page; a duel recorded updates it. */
 export const WORDBOOK_TAG = "wordbook";
 
 /**
@@ -24,17 +24,4 @@ export async function loadWordbookPage(
   cacheTag(WORDBOOK_TAG);
 
   return loadWordbook(packId, query, whole);
-}
-
-/**
- * The open row's details, for the `/wordbook` page whose URL names it: cached
- * like `loadWordbookPage`, so the browser's router keeps them by URL and
- * reopening a row, or coming back, skips the round log.
- */
-export async function loadWordbookDetail(packId: string, itemId: string) {
-  "use cache: private";
-  cacheLife("minutes");
-  cacheTag(WORDBOOK_TAG);
-
-  return loadWordbookItem(packId, itemId);
 }
