@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { InChosenPack } from "@/components/InChosenPack";
 import { LegalScreen } from "@/components/LegalScreen";
 import { AccountDataSection } from "@/components/privacy/AccountDataSection";
 import { ChangesSection } from "@/components/privacy/ChangesSection";
@@ -12,6 +14,7 @@ import { OperatorSection } from "@/components/privacy/OperatorSection";
 import { ProcessorsSection } from "@/components/privacy/ProcessorsSection";
 import { RetentionSection } from "@/components/privacy/RetentionSection";
 import { RightsSection } from "@/components/privacy/RightsSection";
+import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
@@ -30,18 +33,22 @@ export const metadata: Metadata = indexedMetadata(
  */
 export default function PrivacyPage() {
   return (
-    <LegalScreen screen="privacy" updated="2 December 2026">
-      <OperatorSection />
-      <GuestSection />
-      <AccountDataSection />
-      <GoogleDataSection />
-      <LawfulBasisSection />
-      <ProcessorsSection />
-      <CookiesSection />
-      <RetentionSection />
-      <RightsSection />
-      <ChildrenSection />
-      <ChangesSection />
-    </LegalScreen>
+    <Suspense fallback={<AreaFallback screen="privacy" />}>
+      <InChosenPack>
+        <LegalScreen screen="privacy" updated="3 December 2026">
+          <OperatorSection />
+          <GuestSection />
+          <AccountDataSection />
+          <GoogleDataSection />
+          <LawfulBasisSection />
+          <ProcessorsSection />
+          <CookiesSection />
+          <RetentionSection />
+          <RightsSection />
+          <ChildrenSection />
+          <ChangesSection />
+        </LegalScreen>
+      </InChosenPack>
+    </Suspense>
   );
 }

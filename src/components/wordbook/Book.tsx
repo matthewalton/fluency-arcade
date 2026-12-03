@@ -11,12 +11,12 @@ import {
   type WordbookTab,
 } from "@/lib/wordbookFilter";
 import { wordbookRows } from "@/lib/wordbookRows";
-import type { WordbookView } from "@/lib/wordbookUrl";
+import type { WordbookPlace } from "@/lib/wordbookUrl";
 import type { Wordbook, WordbookDetail } from "@/server/wordbook";
 
 import { TabList, TabPanel, Tabs } from "../ui/Tabs";
 import { itemFacts } from "./itemFacts";
-import { Empty, LoadFailed, WordbookLoading } from "./Messages";
+import { Empty, LoadFailed } from "./Messages";
 import { TabLink } from "./TabLink";
 import { TabPage } from "./TabPage";
 import { useBook } from "./useBook";
@@ -47,7 +47,7 @@ function tabCount(
  */
 function shownRows(
   book: Wordbook,
-  loaded: WordbookView,
+  loaded: WordbookPlace,
   nav: WordbookNav,
   facts: ReturnType<typeof itemFacts>,
 ) {
@@ -80,9 +80,9 @@ export function Book({
   detail,
 }: {
   /** The URL the server loaded `book` and `detail` for. */
-  loaded: WordbookView;
-  /** Null for a failed read; undefined while the URL names no pack yet. */
-  book: Wordbook | null | undefined;
+  loaded: WordbookPlace;
+  /** Null for a failed read. */
+  book: Wordbook | null;
   /** The open row's details, streaming in; null when no row is open. */
   detail: Promise<WordbookDetail | null> | null;
 }) {
@@ -91,10 +91,6 @@ export function Book({
   const listRef = useRef<HTMLOListElement>(null);
   const nav = useWordbookNav({ loaded, book, listRef });
   const facts = useMemo(() => itemFacts(pack), [pack]);
-
-  if (nav.wrongPack || book === undefined) {
-    return <WordbookLoading />;
-  }
 
   if (!book) {
     return (

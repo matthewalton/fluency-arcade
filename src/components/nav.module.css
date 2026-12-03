@@ -17,11 +17,6 @@
   --s: var(--s-single);
 }
 
-/* `/` will open on the hub: the static language step stays hidden until it does (HOME_HUB_ATTR). */
-:global(html[data-home-hub]) .languageStep {
-  visibility: hidden;
-}
-
 /* The page frame of the menu screens: its content is capped at --frame-max. */
 .screen,
 .languageStep {

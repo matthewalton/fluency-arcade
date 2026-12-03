@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { AccountCorner } from "./AccountCorner";
 import { AreaBar, type BarScreen } from "./AreaBar";
 import { type MenuProps, MenuScreen } from "./MenuScreen";
 
@@ -25,9 +26,13 @@ export function AreaScreen({
       bar={({ pack, account, openSignIn }) => (
         <AreaBar
           screen={screen}
-          pack={pack}
-          account={account}
-          onOpenSignIn={openSignIn}
+          account={
+            <AccountCorner
+              account={account}
+              packId={pack.meta.id}
+              onOpenSignIn={openSignIn}
+            />
+          }
         />
       )}
     >

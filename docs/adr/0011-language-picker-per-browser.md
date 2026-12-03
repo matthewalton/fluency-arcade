@@ -24,8 +24,16 @@ The language step no longer has the REMEMBER MY LANGUAGE tickbox: CONTINUE alway
 
 The language chip is gone from the top bar. The language step is the one place to choose a language: the hub's logo links to it (`/language`, design round 29 option C) and it shows `< BACK` to the hub there. Choosing a language always remembers it, so REMEMBER ON THIS DEVICE is dropped and `/` goes to the hub whenever a pack is stored; the old `word-duel:remember-pack` value in a browser is ignored.
 
+## Update: the pack is a cookie; pages render it in a Suspense hole (#247)
+
+The chosen pack moves from `localStorage` to a `wd-pack` cookie (a year, `SameSite=Lax`, `HttpOnly`: the browser never reads it), written only by the server action `choosePack` in `src/server/packChoice.ts`. The language step's CONTINUE and a language page's PLAY call `enterHub`, which sets it and redirects to `/`; setting a cookie in an action re-renders the page in the new pack. Each page keeps its static shell and renders the screen in a `<Suspense>` hole that reads the cookie (`InChosenPack`, or `/`'s own hole, which picks the language step or the hub on the server and works out the hub's daily card in a `"use cache"` function keyed by pack and day). The fallback is the empty dark grid, never a screen in the wrong language. So every page arrives in the player's language, with nothing hidden until hydration: the pre-paint script, the hidden-page attributes, `?pack=` on PLAY's link and the Wordbook's redirect to its pack are gone, and the pack is no longer in the Wordbook's URL.
+
+A browser with a pack in the old `word-duel:pack` storage key and no cookie gets it copied to the cookie on its first load (`PackMigration`), and the key is removed, so nobody is asked to pick again. The cookie is a preference the player asked for, so it is strictly necessary and needs no banner; the Privacy Policy says guests now get it. It is still a setting, not progress: ADR 0008 holds.
+
 ## Considered options
 
+- **The pack in the URL** (`/es/play`). Rejected in #247: every link would carry it, and a shared link would switch the friend's language.
+- **Keep the pack in `localStorage` and hide the page until hydration.** Replaced in #247: a returning player waited on the JavaScript for every page, and the workarounds touched every screen.
 - **Store the choice on the account.** Deferred: it would need a schema change and only helps players on several devices; the browser setting covers everyone, guests included.
 - **A language step before the title screen.** Rejected at first: one more screen before playing, for a choice most players make once. Adopted in #71 with REMEMBER on by default (see the update above).
 - **Show a minigame's card with a "coming soon" note.** Rejected: an unplayable card on the title screen is noise.

@@ -16,7 +16,6 @@ import type {
 import { type DailyRun, useDuel } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
 import { leavesOnEscape } from "@/lib/keys";
-import { useChosenPack } from "@/lib/packChoice";
 import { takePractice } from "@/lib/practiceLink";
 import { singlePlayerCards } from "@/lib/singlePlayerCards";
 import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
@@ -29,6 +28,7 @@ import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
+import { useChosenPack } from "./ChosenPack";
 import { DailyResult } from "./DailyResult";
 import { DuelBoard } from "./DuelBoard";
 import { GameOverCoach } from "./GameOverCoach";

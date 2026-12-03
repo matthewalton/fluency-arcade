@@ -1,12 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
-import {
-  COUNTDOWN_MS,
-  DEFAULT_PACK_ID,
-  PACK_PENDING_ATTR,
-} from "@/config/game";
+import { COUNTDOWN_MS, DEFAULT_PACK_ID } from "@/config/game";
 import type { DuelState } from "@/game/duel";
 import { getVersusMinigame } from "@/game/minigames";
 import type { VersusMinigameId } from "@/game/minigames/ids";
@@ -62,11 +58,6 @@ export function VersusScreen({ code }: { code: string }) {
   const pack = getPackShell(roomPackId ?? DEFAULT_PACK_ID);
   // Words and gaps load while the waiting screen shows, only for a room that is open.
   const content = usePackContent(roomPackId);
-
-  // The room's pack is shown, not the one stored by the language step, so the page needn't wait for it.
-  useLayoutEffect(() => {
-    document.documentElement.removeAttribute(PACK_PENDING_ATTR);
-  }, []);
 
   // The waiting screen holds until the countdown is due, or a player has left before it.
   const countdownAt =

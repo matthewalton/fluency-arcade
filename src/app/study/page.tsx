@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { InChosenPack } from "@/components/InChosenPack";
+import { AreaFallback } from "@/components/ScreenFallbacks";
 import { StudyAreaScreen } from "@/components/StudyArea";
 import { siteCopy } from "@/config/site";
 import { strings } from "@/i18n/strings";
@@ -11,7 +14,13 @@ export const metadata: Metadata = indexedMetadata(
   strings.studyArea.title,
 );
 
-/** Static like `/`: the session, the pack and the wordbook load in the browser. */
+/** The shell is static; the screen streams in once the chosen pack is read (ADR 0011). */
 export default function StudyPage() {
-  return <StudyAreaScreen />;
+  return (
+    <Suspense fallback={<AreaFallback screen="study" />}>
+      <InChosenPack>
+        <StudyAreaScreen />
+      </InChosenPack>
+    </Suspense>
+  );
 }

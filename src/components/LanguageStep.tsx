@@ -1,25 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   type RefObject,
   useEffect,
   useEffectEvent,
-  useLayoutEffect,
   useRef,
   useState,
+  useTransition,
 } from "react";
 
-import { HOME_HUB_ATTR } from "@/config/game";
 import { strings } from "@/i18n/strings";
-import { selectedPack } from "@/lib/entry";
-import { enterHub, useChosenPack } from "@/lib/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
+import { enterHub } from "@/server/packChoice";
 
 import { Brand } from "./Brand";
+import { useChosenPackId } from "./ChosenPack";
 import { LegalLinks } from "./LegalLinks";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
@@ -69,34 +67,31 @@ function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
  * The language step (boards LangPickC*, round 35): the first screen at `/`
  * until a language is chosen, and the only place to choose another one
  * (`/language`, from the hub's logo, with `< BACK` to the hub; board
- * LangPickCBack*). One flag tile per pack; CONTINUE switches to the picked pack,
- * remembers it on this device, and opens the hub. The Privacy, Terms and
- * Credits links sit under CONTINUE: this is what the static `/` renders, so a
- * signed-out visitor and Google's OAuth check find them in its HTML.
+ * LangPickCBack*). One flag tile per pack, the chosen one picked at first;
+ * CONTINUE remembers the picked pack in its cookie and opens the hub. The
+ * Privacy, Terms and Credits links sit under CONTINUE: this is what `/`
+ * renders for a first visit, so a signed-out visitor and Google's OAuth check
+ * find them in its HTML.
  */
 export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
-  const router = useRouter();
-  const pack = useChosenPack();
-  // Only the player's own pick is state: until then the tile is the chosen pack, which
-  // is the default during hydration and the stored language right after.
+  // Null in the page's fallback, before the pack is read: no tile is picked yet.
+  const chosen = useChosenPackId();
+  // Only the player's own pick is state; until then the chosen pack is picked,
+  // which follows a pack carried over from old storage after the first render.
   const [picked, setPicked] = useState<string | null>(null);
-  const value = selectedPack(picked, pack.meta.id);
+  const value = picked ?? chosen;
+  const [entering, startEntering] = useTransition();
   const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
 
-  // Reached from the hub, which hid `/`'s language step (HOME_HUB_ATTR): this one must show.
-  useLayoutEffect(() => {
-    if (withBack) {
-      document.documentElement.removeAttribute(HOME_HUB_ATTR);
-    }
-  }, [withBack]);
-
   const go = () => {
-    enterHub(value);
-
-    if (withBack) {
-      router.push("/");
+    if (entering || value == null) {
+      return;
     }
+
+    startEntering(async () => {
+      await enterHub(value);
+    });
   };
 
   useTileKeys(mainRef, go);
@@ -104,7 +99,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   return (
     <PortalRoot
       className={`${styles.page} ${n.menuScale}`}
-      style={packVars(pack)}
+      style={chosen == null ? undefined : packVars(getPackShell(chosen))}
     >
       <main ref={mainRef} className={n.languageStep}>
         {withBack && (
@@ -121,13 +116,18 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
         <ToggleGroup
           label={s.languagesLabel}
           options={packs}
-          value={value}
+          value={value ?? ""}
           onValueChange={setPicked}
           className={`${n.tiles} ${packs.length > TILES_FULL_SIZE ? n.tilesMany : ""}`}
           optionClassName={() => n.tile}
           renderOption={(id) => <PackTile id={id} />}
         />
-        <Button variant="primary" className={n.continue} onClick={go}>
+        <Button
+          variant="primary"
+          className={n.continue}
+          aria-disabled={entering || value == null}
+          onClick={go}
+        >
           {s.continue}
         </Button>
         <LegalLinks />

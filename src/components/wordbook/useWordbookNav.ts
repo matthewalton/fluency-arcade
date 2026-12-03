@@ -2,8 +2,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   type MouseEvent,
   type RefObject,
-  useEffect,
-  useEffectEvent,
   useMemo,
   useOptimistic,
   useTransition,
@@ -15,24 +13,16 @@ import {
   type WordbookFilters,
   type WordbookOrder,
 } from "@/lib/wordbookFilter";
-import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
+import { NO_MEMORY, packTiers, writeMemory } from "@/lib/wordbookMemory";
 import {
   escapePlace,
   readWordbookUrl,
   wordbookHref,
   type WordbookPlace,
-  type WordbookView,
 } from "@/lib/wordbookUrl";
-import type { LanguagePack } from "@/packs/types";
 import type { Wordbook } from "@/server/wordbook";
 
 import { useBook } from "./useBook";
-
-/** The tiers a pack has, easiest first. */
-const tiersOf = (pack: LanguagePack): number[] =>
-  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort(
-    (a, b) => a - b,
-  );
 
 /** The URL's place, with a Difficulty the pack doesn't have read as ALL. */
 function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
@@ -66,17 +56,16 @@ export function useWordbookNav({
   book,
   listRef,
 }: {
-  loaded: WordbookView;
-  book: Wordbook | null | undefined;
+  loaded: WordbookPlace;
+  book: Wordbook | null;
   listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
   const router = useRouter();
-  const tiers = useMemo(() => tiersOf(pack), [pack]);
+  const tiers = useMemo(() => packTiers(pack), [pack]);
   const [loading, startLoading] = useTransition();
   const [asked, setAsked] = useOptimistic(placeOf(useSearchParams(), tiers));
   const id = pack.meta.id;
-  const hrefOf = (p: WordbookPlace) => wordbookHref(id, p);
   /** Whether the server sent this place's whole list, so the browser filters and pages it. */
   const listed = (p: WordbookPlace) =>
     book?.list != null &&
@@ -86,37 +75,20 @@ export function useWordbookNav({
   const local = (p: WordbookPlace) =>
     p.open === null && isFiltering(p.filters) && listed(p);
 
-  // A URL without this pack (first visit, or the language changed) opens on
-  // MISSED, page 1, as this browser remembers it.
-  const wrongPack = loaded.packId !== id;
-  const openMissed = useEffectEvent(() => {
-    const { filters, order } = readMemory(id, "missed", tiers);
-
-    router.replace(
-      hrefOf({ query: { tab: "missed", order, page: 1 }, filters, open: null }),
-    );
-  });
-
-  useEffect(() => {
-    if (wrongPack) {
-      openMissed();
-    }
-  }, [wrongPack, id]);
-
   // Escape closes an open row before the top bar's Escape would leave the page.
   const closed = escapePlace(asked);
 
   useEscape(
     () => {
       if (closed) {
-        router.replace(hrefOf(closed), { scroll: false });
+        router.replace(wordbookHref(closed), { scroll: false });
       }
     },
     { enabled: closed !== null, inner: true },
   );
 
   const go = (next: WordbookPlace, history: "push" | "replace") => {
-    const href = hrefOf(next);
+    const href = wordbookHref(next);
 
     if (local(next)) {
       window.history[history === "push" ? "pushState" : "replaceState"](
@@ -141,15 +113,13 @@ export function useWordbookNav({
     open: null,
   });
   const pageHref = (to: number) =>
-    hrefOf({ ...asked, query: { ...asked.query, page: to }, open: null });
+    wordbookHref({ ...asked, query: { ...asked.query, page: to }, open: null });
 
   return {
     asked,
     /** An ORDER or search change is loading (a link's own load dims the list through CSS). */
     loading,
-    wrongPack,
     tiers,
-    hrefOf,
     /** Whether the rows on screen come from the whole list of the tab and ORDER asked for. */
     listed: listed(asked),
     reorder: (order: WordbookOrder) => {
@@ -162,7 +132,7 @@ export function useWordbookNav({
       writeMemory(id, asked.query.tab, { filters, order: asked.query.order });
     },
     /** CLEAR FILTERS' link: the tab's plain list. */
-    clearHref: hrefOf(firstPage(NO_MEMORY.order, NO_MEMORY.filters)),
+    clearHref: wordbookHref(firstPage(NO_MEMORY.order, NO_MEMORY.filters)),
     /** Following CLEAR FILTERS forgets the tab's search, filters and ORDER. */
     forget: () => writeMemory(id, asked.query.tab, null),
     pageHref,
@@ -186,7 +156,7 @@ export function useWordbookNav({
     },
     /** A row's link: opens it, or closes it when it is the open one. */
     rowHref: (itemId: string) =>
-      hrefOf({ ...asked, open: asked.open === itemId ? null : itemId }),
+      wordbookHref({ ...asked, open: asked.open === itemId ? null : itemId }),
   };
 }
 

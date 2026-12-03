@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { InChosenPack } from "@/components/InChosenPack";
 import { LanguageStep } from "@/components/LanguageStep";
 import { strings } from "@/i18n/strings";
 
@@ -9,7 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Static like the hub: the chosen language is read in the browser. */
+/** The shell is static; the screen streams in once the chosen pack is read (ADR 0011). */
 export default function LanguagePage() {
-  return <LanguageStep withBack />;
+  return (
+    <Suspense fallback={<LanguageStep withBack />}>
+      <InChosenPack>
+        <LanguageStep withBack />
+      </InChosenPack>
+    </Suspense>
+  );
 }

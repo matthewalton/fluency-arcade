@@ -15,6 +15,7 @@ import type { LanguagePack } from "@/packs/types";
 import { BookIcon } from "./BookIcon";
 import { CoachBubble, type CoachLine, withWord } from "./CoachBubble";
 import { Button } from "./ui/Button";
+import { useWordbookHref } from "./wordbook/useWordbookHref";
 
 import a from "./account.module.css";
 import c from "./coach.module.css";
@@ -124,6 +125,7 @@ export function GameOverCoach({
       ? null
       : gameOverTip({ rounds, newBest: state.newBest, daily: counted }, totals);
   const line = tip && lineFor(tip, pack, game);
+  const wordbookHref = useWordbookHref(pack.meta.id);
   // A good game's tip has no button, so its row is shorter on a phone. Known
   // before the tip loads (an account's new best or finished daily), so the
   // reserved box keeps its height when the tip arrives.
@@ -134,20 +136,24 @@ export function GameOverCoach({
   return (
     <CoachBubble
       line={line}
-      action={line && actionFor(line.tip, onOpenSignIn)}
+      action={line && actionFor(line.tip, wordbookHref, onOpenSignIn)}
       className={`${c.over} ${quiet ? c.overQuiet : ""}`}
     />
   );
 }
 
 /** The tip's one button: OPEN WORDBOOK for an account, SIGN IN for a guest, none after a good game. */
-function actionFor(tip: GameOverTip, onOpenSignIn?: () => void): ReactNode {
+function actionFor(
+  tip: GameOverTip,
+  wordbookHref: string,
+  onOpenSignIn?: () => void,
+): ReactNode {
   switch (tip.kind) {
     case "missedAgain":
     case "missed":
     case "general":
       return (
-        <Link href="/wordbook" className={a.wordbookButton}>
+        <Link href={wordbookHref} className={a.wordbookButton}>
           <BookIcon className={a.wordbookIcon} />
           {strings.wordbook.gameOverLink}
         </Link>

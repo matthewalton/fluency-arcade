@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountCorner } from "./AccountCorner";
 import { AreaBar } from "./AreaBar";
 import { MinigameCards } from "./MinigameCards";
 import { type SoloMenuProps, SoloScreen } from "./SoloScreen";
@@ -25,9 +26,13 @@ function SingleArea({
     <div className={n.screen}>
       <AreaBar
         screen="single"
-        pack={pack}
-        account={account}
-        onOpenSignIn={openSignIn}
+        account={
+          <AccountCorner
+            account={account}
+            packId={pack.meta.id}
+            onOpenSignIn={openSignIn}
+          />
+        }
       />
       <MinigameCards
         key={pack.meta.id}

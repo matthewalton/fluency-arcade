@@ -1,3 +1,5 @@
+import type { LanguagePack } from "@/packs/types";
+
 import {
   type GameFilter,
   isFiltering,
@@ -14,6 +16,12 @@ const GAME_VALUES = [
   "word-strike",
   "gap",
 ] as const satisfies readonly GameFilter[];
+
+/** The tiers a pack has, easiest first: the Difficulty filter's choices. */
+export const packTiers = (pack: LanguagePack): number[] =>
+  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort(
+    (a, b) => a - b,
+  );
 
 /** What one tab remembers: its search and filters, and (MISSED only) its ORDER. */
 export type WordbookMemory = { filters: WordbookFilters; order: WordbookOrder };
@@ -80,13 +88,6 @@ export function storedMemory(
     return null;
   }
 }
-
-/** What this browser remembers for one pack's tab; unset when storage is blocked. */
-export const readMemory = (
-  packId: string,
-  tab: "missed" | "best",
-  tiers: readonly number[],
-): WordbookMemory => parseMemory(storedMemory(packId, tab), tab, tiers);
 
 /** Remembers a tab's search, filters and ORDER, or forgets them (null, or all unset). */
 export function writeMemory(

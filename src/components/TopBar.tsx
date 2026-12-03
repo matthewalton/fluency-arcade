@@ -2,10 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import type { Account } from "@/lib/useAccount";
-import type { PackShell } from "@/packs/types";
-
-import { AccountCorner } from "./AccountCorner";
 import { SoundButton } from "./SoundButton";
 
 import n from "./nav.module.css";
@@ -18,16 +14,13 @@ import n from "./nav.module.css";
 export function TopBar({
   lead,
   title,
-  pack,
   account,
-  onOpenSignIn,
 }: {
   lead: ReactNode;
   /** An area screen's coloured title strip; on a phone it drops under the bar. */
   title?: ReactNode;
-  pack: PackShell;
-  account: Account;
-  onOpenSignIn: () => void;
+  /** The `AccountCorner`; none in a page's fallback, before the pack is read. */
+  account?: ReactNode;
 }) {
   return (
     <header className={n.bar}>
@@ -35,11 +28,7 @@ export function TopBar({
       {title}
       <div className={n.barCorner}>
         <SoundButton className={n.barSound} />
-        <AccountCorner
-          account={account}
-          packId={pack.meta.id}
-          onOpenSignIn={onOpenSignIn}
-        />
+        {account}
       </div>
     </header>
   );

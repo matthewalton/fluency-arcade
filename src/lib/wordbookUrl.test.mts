@@ -1,5 +1,6 @@
 /**
  * Unit tests for the Wordbook's URL, which names the page the router caches.
+ * The language pack is not in it: the server reads it from its cookie.
  *
  *   pnpm test
  */
@@ -20,7 +21,7 @@ const PLAIN = {
 
 describe("wordbookHref", () => {
   it("leaves out MISSED, NEWEST, page 1, no filters and no open row", () => {
-    assert.equal(wordbookHref("ko", PLAIN), "/wordbook?pack=ko");
+    assert.equal(wordbookHref(PLAIN), "/wordbook");
   });
 
   it("names the search and each filter that is set", () => {
@@ -34,14 +35,13 @@ describe("wordbookHref", () => {
 
     assert.deepEqual(
       paramsOf(
-        wordbookHref("fr", {
+        wordbookHref({
           ...PLAIN,
           query: { tab: "missed", order: "most", page: 2 },
           filters,
         }),
       ),
       {
-        pack: "fr",
         order: "most",
         page: "2",
         q: "café",
@@ -55,7 +55,7 @@ describe("wordbookHref", () => {
 
   it("names the open row", () => {
     assert.equal(
-      paramsOf(wordbookHref("ko", { ...PLAIN, open: "사람.person" })).open,
+      paramsOf(wordbookHref({ ...PLAIN, open: "사람.person" })).open,
       "사람.person",
     );
   });
@@ -67,10 +67,7 @@ describe("wordbookHref", () => {
       open: "gato.cat",
     } as const;
 
-    assert.deepEqual(readWordbookUrl(paramsOf(wordbookHref("es", view))), {
-      packId: "es",
-      ...view,
-    });
+    assert.deepEqual(readWordbookUrl(paramsOf(wordbookHref(view))), view);
   });
 });
 
@@ -87,7 +84,7 @@ describe("readWordbookUrl", () => {
         run: "0",
         open: "",
       }),
-      { packId: null, ...PLAIN },
+      PLAIN,
     );
     assert.equal(readWordbookUrl({ page: "2.5" }).query.page, 1);
   });
@@ -108,7 +105,10 @@ describe("readWordbookUrl", () => {
   });
 
   it("takes the first of a repeated param", () => {
-    assert.equal(readWordbookUrl({ pack: ["fr", "ko"] }).packId, "fr");
+    assert.equal(
+      readWordbookUrl({ tab: ["best", "missed"] }).query.tab,
+      "best",
+    );
   });
 });
 
