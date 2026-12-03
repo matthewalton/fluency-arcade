@@ -40,6 +40,7 @@
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@next/env": "16.4.6",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

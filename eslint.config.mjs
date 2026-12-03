@@ -1,4 +1,5 @@
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -33,6 +34,17 @@ const noReExport = {
     },
   }),
 };
+
+// Statements that get a blank line before and after them.
+const BLOCKS = [
+  "if",
+  "for",
+  "while",
+  "do",
+  "switch",
+  "try",
+  "multiline-block-like",
+];
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -300,6 +312,27 @@ const eslintConfig = defineConfig([
   prettier,
   // eslint-config-prettier turns curly off, but "all" never conflicts with Prettier (its docs say so).
   { rules: { curly: ["error", "all"] } },
+  // Blank lines between statements (docs/standards.md section 8): Prettier keeps them but never adds them.
+  {
+    plugins: { "@stylistic": stylistic },
+    rules: {
+      "@stylistic/padding-line-between-statements": [
+        "error",
+        // Around every if, loop, switch, try and multi-line block.
+        { blankLine: "always", prev: "*", next: BLOCKS },
+        { blankLine: "always", prev: BLOCKS, next: "*" },
+        // Before every return; the rule skips a return that opens its block.
+        { blankLine: "always", prev: "*", next: "return" },
+        // After a group of declarations; consecutive declarations stay together.
+        { blankLine: "always", prev: ["const", "let", "var"], next: "*" },
+        {
+          blankLine: "any",
+          prev: ["const", "let", "var"],
+          next: ["const", "let", "var"],
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
