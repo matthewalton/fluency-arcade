@@ -5,12 +5,12 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import { promptKindsOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
-import { isAcceptedAnswer } from "@/lib/matching";
 import { getBest, recordBest } from "@/lib/progress";
 import { keepOnly } from "@/lib/wordbookFilter";
 import { WORD_STATS_KEY } from "@/lib/wordStats";
 import type { LanguagePack } from "@/packs/types";
 
+import { answered } from "./answer";
 import { dailyDraw, dailyWords } from "./daily";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
@@ -240,28 +240,9 @@ export function useDuel(
 
   const submit = useCallback(
     (answer: string, itemId?: string) => {
-      // A minigame that lets the player choose the item judges the pair they made.
-      const round =
-        itemId && minigame.pickRound
-          ? minigame.pickRound(roundRef.current, itemId)
-          : roundRef.current;
-      const correct = isAcceptedAnswer(
-        answer,
-        round.accepted,
-        pack.matching,
-        round.answerLang.code,
-      );
-
-      dispatch({
-        type: "resolve",
-        round,
-        loser: correct ? "rival" : "you",
-        reason: correct ? "correct" : "wrong",
-        given: answer,
-        at: performance.now(),
-      });
+      dispatch(answered(pack, minigame, roundRef.current, answer, itemId));
     },
-    [pack.matching, minigame],
+    [pack, minigame],
   );
 
   /** Listening: the round's word has been said once. */

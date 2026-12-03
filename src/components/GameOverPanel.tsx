@@ -10,6 +10,28 @@ import { Button } from "./ui/Button";
 import game from "./game.module.css";
 import styles from "./gameOver.module.css";
 
+/** A duel's score, with its PRACTICE or DAILY tag, or NEW BEST. */
+function DuelScore({ state }: { state: DuelState }) {
+  const tag = state.practice
+    ? strings.practice.tag
+    : state.dailyTotal != null
+      ? strings.daily.tag
+      : null;
+
+  return (
+    <>
+      {fill(strings.finalScore, { score: state.score })}
+      {tag ? (
+        <span className={styles.tag}>{tag}</span>
+      ) : (
+        state.newBest && (
+          <span className={styles.newBest}>{strings.newBest}</span>
+        )
+      )}
+    </>
+  );
+}
+
 /**
  * A solo duel's game over, in the board's place (design canvas, review option
  * 1): the score and play again, Stik's tip, then every round lost as one
@@ -22,6 +44,8 @@ export function GameOverPanel({
   onBack,
   daily,
   coach,
+  result,
+  startLabel = strings.start,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -31,14 +55,12 @@ export function GameOverPanel({
   daily: ReactNode;
   /** Stik's coach row, between the result and the review list. */
   coach: ReactNode;
+  /** A Gauntlet run's result (rounds survived, its mode and NEW BEST), in place of the score. */
+  result?: ReactNode;
+  startLabel?: string;
 }) {
   const target = pack.meta.target;
   const misses = missesOf(state.rounds);
-  const tag = state.practice
-    ? strings.practice.tag
-    : state.dailyTotal != null
-      ? strings.daily.tag
-      : null;
 
   return (
     <div className={styles.panel} role="status">
@@ -49,14 +71,7 @@ export function GameOverPanel({
           <span className={styles.title}>{strings.gameOver}</span>
           <span className={styles.summary}>
             <span className={styles.score}>
-              {fill(strings.finalScore, { score: state.score })}
-              {tag ? (
-                <span className={styles.tag}>{tag}</span>
-              ) : (
-                state.newBest && (
-                  <span className={styles.newBest}>{strings.newBest}</span>
-                )
-              )}
+              {result ?? <DuelScore state={state} />}
             </span>
             {daily ??
               (pack.feedback.gameOver && (
@@ -89,7 +104,7 @@ export function GameOverPanel({
                 autoFocus
                 onClick={onStart}
               >
-                {strings.start}
+                {startLabel}
               </Button>
             )}
           </span>

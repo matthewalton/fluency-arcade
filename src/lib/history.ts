@@ -3,6 +3,7 @@
 import { HISTORY_LIMITS } from "@/config/game";
 import type { DailyStatus } from "@/game/daily";
 import type { DuelState } from "@/game/duel";
+import { roundsByGame } from "@/game/gauntlet";
 import type { MinigameId } from "@/game/minigames/ids";
 import type { Direction, PromptKind } from "@/game/types";
 import { type DuelRecord, recordDuel } from "@/server/history";
@@ -102,6 +103,29 @@ export function sendDuel(
   void track(sent);
 
   return sent;
+}
+
+/**
+ * Send a finished or abandoned Gauntlet run's rounds to word history, as one
+ * duel per minigame it dealt, since a duel is one minigame's (ADR 0008). Its
+ * score is in the run itself, so these duels keep none. Never rejects.
+ */
+export async function sendRun(
+  packId: string,
+  state: DuelState,
+  endedAt: number,
+  directionOf: (game: MinigameId) => Direction | null,
+): Promise<void> {
+  await Promise.all(
+    roundsByGame(state.rounds).map(({ game, rounds }) =>
+      sendDuel(
+        newDuelId(),
+        { packId, minigameId: game, direction: directionOf(game) },
+        { ...state, rounds, score: 0 },
+        endedAt,
+      ),
+    ),
+  );
 }
 
 async function deliver(record: DuelRecord): Promise<void> {

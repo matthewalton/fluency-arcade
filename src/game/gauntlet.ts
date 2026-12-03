@@ -85,7 +85,7 @@ export interface GauntletDraw {
   /** Told how the round resolved, before the next one is dealt; a board ends on a wrong pair. */
   settle: (round: Round, reason: Reason) => void;
   /** Works each game's missed items (ids) in early, in every draw it starts from now on too (ADR 0010). */
-  workIn: (missedOf: (game: GameSource) => readonly string[]) => void;
+  workIn: (missedOf: (game: MinigameId) => readonly string[]) => void;
 }
 
 /**
@@ -102,7 +102,7 @@ export function startGauntletDraw(
 ): GauntletDraw {
   /** Each game's draw at each difficulty, keyed by both; a null draw had nothing to ask. */
   const draws = new Map<string, { game: GameSource; draw: RoundDraw | null }>();
-  let missedOf: ((game: GameSource) => readonly string[]) | null = null;
+  let missedOf: ((game: MinigameId) => readonly string[]) | null = null;
   let last: { game: MinigameId; draw: RoundDraw } | null = null;
 
   const drawOf = (game: GameSource, difficulty: Difficulty) => {
@@ -128,7 +128,7 @@ export function startGauntletDraw(
       return null;
     }
 
-    const missed = missedOf?.(game);
+    const missed = missedOf?.(game.id);
 
     if (missed?.length) {
       draw.workIn(missed);
@@ -173,7 +173,7 @@ export function startGauntletDraw(
       missedOf = missed;
 
       for (const { game, draw } of draws.values()) {
-        const ids = missed(game);
+        const ids = missed(game.id);
 
         if (draw && ids.length > 0) {
           draw.workIn(ids);
@@ -206,4 +206,23 @@ export function missedMost(rounds: readonly PlayedRound[]): MinigameId | null {
   }
 
   return most?.game ?? null;
+}
+
+/**
+ * A run's rounds, grouped by the minigame that dealt them, each group in
+ * play order. Word history keeps each duel to one minigame, so a run goes in
+ * as one duel per game it dealt.
+ */
+export function roundsByGame(
+  rounds: readonly PlayedRound[],
+): { game: MinigameId; rounds: PlayedRound[] }[] {
+  const groups = new Map<MinigameId, PlayedRound[]>();
+
+  for (const r of rounds) {
+    if (r.game) {
+      groups.set(r.game, [...(groups.get(r.game) ?? []), r]);
+    }
+  }
+
+  return [...groups].map(([game, played]) => ({ game, rounds: played }));
 }

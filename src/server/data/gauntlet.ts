@@ -1,9 +1,13 @@
 import { and, eq, max } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
+import { shownPackId } from "@/lib/packCookie";
+
+import { readChosenPack } from "../chosenPack";
 import { getDb } from "../db";
 import { type BestRuns, bestRuns } from "../gauntletRuns";
 import { gauntletRun } from "../schema";
+import { getCurrentUser } from "./user";
 
 import "server-only";
 
@@ -15,10 +19,7 @@ export const GAUNTLET_TAG = "gauntlet";
  * run. Private: kept only by this browser's router, until a run saved
  * updates `GAUNTLET_TAG`.
  */
-export async function loadBestRuns(
-  userId: string,
-  packId: string,
-): Promise<BestRuns> {
+async function loadBestRuns(userId: string, packId: string): Promise<BestRuns> {
   "use cache: private";
   cacheLife("minutes");
   cacheTag(GAUNTLET_TAG);
@@ -34,4 +35,14 @@ export async function loadBestRuns(
       r.best == null ? [] : [{ mode: r.mode, best: r.best }],
     ),
   );
+}
+
+/** The signed-in player's best runs in the chosen pack, per mode; null for a guest (ADR 0008). */
+export async function loadGauntletBests(): Promise<BestRuns | null> {
+  const [chosen, user] = await Promise.all([
+    readChosenPack(),
+    getCurrentUser(),
+  ]);
+
+  return user ? loadBestRuns(user.id, shownPackId(chosen)) : null;
 }

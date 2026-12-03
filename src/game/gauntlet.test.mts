@@ -14,6 +14,7 @@ import {
   ladderFill,
   missedMost,
   pickGame,
+  roundsByGame,
   startGauntletDraw,
 } from "./gauntlet.ts";
 import type { MinigameId } from "./minigames/ids.ts";
@@ -243,7 +244,7 @@ describe("startGauntletDraw", () => {
     );
 
     draw.next(1);
-    draw.workIn((game) => (game.id === "word-strike" ? ["w1"] : ["g1"]));
+    draw.workIn((game) => (game === "word-strike" ? ["w1"] : ["g1"]));
     draw.next(11);
 
     assert.deepEqual(log, [
@@ -290,5 +291,35 @@ describe("missedMost", () => {
 
   it("is null for a run with no misses", () => {
     assert.equal(missedMost([played("gap-guard", "correct")]), null);
+  });
+});
+
+describe("roundsByGame", () => {
+  const played = (game: MinigameId, itemId: string): PlayedRound => ({
+    round: roundOf(itemId),
+    reason: "correct",
+    answerMs: 1,
+    atMs: 0,
+    stage: 1,
+    game,
+  });
+
+  it("groups a run's rounds by the game that dealt them, in order", () => {
+    const groups = roundsByGame([
+      played("gap-guard", "a"),
+      played("word-strike", "b"),
+      played("gap-guard", "c"),
+    ]);
+
+    assert.deepEqual(
+      groups.map(({ game, rounds }) => [
+        game,
+        rounds.map((r) => r.round.itemId),
+      ]),
+      [
+        ["gap-guard", ["a", "c"]],
+        ["word-strike", ["b"]],
+      ],
+    );
   });
 });

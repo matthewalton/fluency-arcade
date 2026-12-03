@@ -1,0 +1,52 @@
+import { GAUNTLET } from "@/config/game";
+import type { GauntletMode } from "@/game/gauntlet";
+import type { MinigameId } from "@/game/minigames/ids";
+import { fill, strings } from "@/i18n/strings";
+
+import { GameIcon } from "./GameIcon";
+import { HeartRow } from "./ui/PixelHeart";
+
+import g from "./gauntlet.module.css";
+
+/** A mode's hearts, with their number for screen readers. */
+export function ModeHearts({
+  mode,
+  className,
+}: {
+  mode: GauntletMode;
+  className?: string;
+}) {
+  const n = GAUNTLET.hearts[mode];
+
+  return (
+    <span className={`${g.hearts} ${className ?? ""}`}>
+      <HeartRow
+        count={n}
+        max={n}
+        color="var(--rival)"
+        breakingIndex={null}
+        fxKey={0}
+        label={
+          n === 1
+            ? strings.gauntlet.heartAria
+            : fill(strings.gauntlet.heartsAria, { n })
+        }
+      />
+    </span>
+  );
+}
+
+/** Small game tiles, each a game's icon on a light square. */
+export function GameTiles({
+  games,
+  className,
+}: {
+  games: readonly MinigameId[];
+  className?: string;
+}) {
+  return games.map((game) => (
+    <span key={game} className={`${g.tile} ${className ?? ""}`}>
+      <GameIcon pick={game} className={g.tileIcon} />
+    </span>
+  ));
+}

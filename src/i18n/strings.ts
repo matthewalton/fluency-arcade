@@ -14,6 +14,40 @@ export const strings = {
     listening: "Listening",
   } as Record<string, string>,
   modesLabel: "Minigame",
+  /** Gauntlet: a random minigame every round until the hearts run out. */
+  gauntlet: {
+    name: "Gauntlet",
+    description:
+      "Round after round of random games, harder as you go. See how far you get.",
+    modeLabel: "Mode",
+    modes: { normal: "NORMAL", ultra: "ULTRA" },
+    heartsAria: "{n} hearts",
+    heartAria: "1 heart",
+    /** The card's picture: the games around a big question mark. */
+    previewAria: "A random game every round",
+    steps: [
+      "Every round is a different game, picked at random",
+      "Wrong or too slow breaks a heart. Hearts don't come back",
+      "Rounds get harder after {easy} and after {normal}",
+    ],
+    rules: [
+      "NORMAL gives you {normal} hearts; ULTRA gives you {ultra}, so one miss ends the run.",
+      "Your score is the rounds you survive. A Matching Pairs board is one round.",
+    ],
+    /** The band across the board as a round starts, over the game's name. */
+    roundStart: "ROUND {n}",
+    round: "ROUND",
+    roundAria: "Round {n}",
+    /** The difficulty ladder under the HUD. */
+    ladderAria: "Difficulty: {name}",
+    survived: "{n} ROUNDS",
+    survivedOne: "1 ROUND",
+    startAgain: "START AGAIN",
+    /** Stik's game over tip, naming the game missed most this run. */
+    tipBroke:
+      "broke {n} of your {max} hearts. A few rounds of it on its own would help.",
+    tipEnded: "ended your run. A few rounds of it on its own would help.",
+  },
   /** The direction switch's name; on means target → base. */
   directionSwitch: "Reverse direction",
   difficulty: {

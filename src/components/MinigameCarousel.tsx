@@ -1,26 +1,30 @@
 import type { CSSProperties, Ref } from "react";
 
-import type { Minigame, MinigameOptions } from "@/game/types";
+import type { GauntletMode } from "@/game/gauntlet";
+import type { MinigameOptions } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { useSwipe } from "@/lib/useSwipe";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
+import { GauntletCard } from "./GauntletCard";
 import { MinigameCard } from "./MinigameCard";
+import { cardName, GAUNTLET_ID, type SoloCard } from "./soloCards";
 import { Button } from "./ui/Button";
 
 import t from "./title.module.css";
 
 /**
- * The phone and tablet carousel of minigame cards: the active card in the
+ * The phone and tablet carousel of the Gauntlet and minigame cards: the active card in the
  * middle and its neighbours peeking out dark at its sides. On a desktop CSS
  * shows only the active card.
  */
 export function MinigameCarousel({
   pack,
   content,
-  minigames,
+  cards,
   activeIndex,
   opts,
+  mode,
   swipe,
   playRef,
   onPick,
@@ -28,9 +32,11 @@ export function MinigameCarousel({
 }: {
   pack: PackShell;
   content: LanguagePack | null;
-  minigames: Minigame[];
+  cards: SoloCard[];
   activeIndex: number;
   opts: MinigameOptions;
+  /** The Gauntlet mode picked, whose hearts its card shows. */
+  mode: GauntletMode;
   swipe: ReturnType<typeof useSwipe>;
   playRef: Ref<HTMLButtonElement>;
   onPick: (index: number) => void;
@@ -42,9 +48,17 @@ export function MinigameCarousel({
         className={t.track}
         style={{ "--index": activeIndex } as CSSProperties}
       >
-        {minigames.map((m, i) => {
+        {cards.map((m, i) => {
           if (i === activeIndex) {
-            return (
+            return m.id === GAUNTLET_ID ? (
+              <GauntletCard
+                key={m.id}
+                mode={mode}
+                ready={content != null}
+                playRef={playRef}
+                onPlay={() => onPlay(m.id)}
+              />
+            ) : (
               <MinigameCard
                 key={m.id}
                 pack={pack}
@@ -57,7 +71,7 @@ export function MinigameCarousel({
             );
           }
 
-          const name = strings.modes[m.id] ?? m.id;
+          const name = cardName(m);
 
           return (
             <Button

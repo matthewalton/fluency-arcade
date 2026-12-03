@@ -8,6 +8,8 @@ import { takePractice } from "@/lib/practiceLink";
 import { soloView } from "@/lib/soloView";
 import type { LanguagePack } from "@/packs/types";
 
+import { GAUNTLET_ID } from "./soloCards";
+
 /**
  * The solo screen's view (menu or duel) and the ways to change it: play a
  * minigame, go back to the menu, or land on a Wordbook practice link.
@@ -59,8 +61,9 @@ export function useSoloView(pack: LanguagePack | null, direction: Direction) {
   }, [pack, direction]);
 
   const play = (id: string) => {
-    // Not before the pack's content is there: it says whether this minigame has anything to ask.
-    if (!pack || !getMinigame(id).hasContent(pack)) {
+    // Not before the pack's content is there: it says whether this minigame
+    // has anything to ask (a Gauntlet run deals only the games that do).
+    if (!pack || (id !== GAUNTLET_ID && !getMinigame(id).hasContent(pack))) {
       return;
     }
 

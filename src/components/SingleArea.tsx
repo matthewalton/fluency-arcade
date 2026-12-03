@@ -1,8 +1,11 @@
 "use client";
 
+import type { BestRuns } from "@/server/gauntletRuns";
+
 import { AccountCorner } from "./AccountCorner";
 import { AreaBar } from "./AreaBar";
 import { MinigameCards } from "./MinigameCards";
+import { soloCards } from "./soloCards";
 import { type SoloMenuProps, SoloScreen } from "./SoloScreen";
 
 import n from "./nav.module.css";
@@ -38,7 +41,7 @@ function SingleArea({
         key={pack.meta.id}
         pack={pack}
         content={content}
-        minigames={minigames}
+        cards={soloCards(minigames)}
         initialId={lastId}
         settings={settings}
         onPlay={play}
@@ -47,7 +50,20 @@ function SingleArea({
   );
 }
 
-/** `/play`: the Single player area, swapped for a duel while one is played. */
-export function SinglePlayerScreen() {
-  return <SoloScreen menu={(props) => <SingleArea {...props} />} />;
+/**
+ * `/play`: the Single player area, swapped for a duel or a Gauntlet run while
+ * one is played. `bestRuns` is the account's best Gauntlet run per mode; null
+ * for a guest.
+ */
+export function SinglePlayerScreen({
+  bestRuns,
+}: {
+  bestRuns: BestRuns | null;
+}) {
+  return (
+    <SoloScreen
+      bestRuns={bestRuns}
+      menu={(props) => <SingleArea {...props} />}
+    />
+  );
 }
