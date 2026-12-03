@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
+import { useEscape } from "@/lib/useEscape";
 import type { PackShell } from "@/packs/types";
 
 import { TopBar } from "./TopBar";
@@ -69,28 +69,7 @@ export function AreaBar({
   const router = useRouter();
   const { name, strip, back } = SCREENS[screen];
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) {
-        return;
-      }
-
-      if (
-        e.target instanceof Element &&
-        e.target.closest(
-          'input, textarea, select, [role="menu"], [role="dialog"]',
-        )
-      ) {
-        return;
-      }
-
-      router.push(back);
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router, back]);
+  useEscape(() => router.push(back));
 
   return (
     <TopBar
