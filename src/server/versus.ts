@@ -4,22 +4,16 @@ import { and, eq, isNull, lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
-import { DIFFICULTIES, HISTORY_LIMITS, VERSUS } from "@/config/game";
-import { VERSUS_MINIGAME_IDS } from "@/game/minigames/ids";
-import {
-  isRoomCode,
-  roomChannel,
-  type RoomView,
-  type Seat,
-  seatClientId,
-} from "@/game/versus";
+import { HISTORY_LIMITS, VERSUS } from "@/config/game";
+import { roomChannel, type RoomView, seatClientId } from "@/game/versus";
 import { canDeal, dealDraw } from "@/game/versusRounds";
 import { listPacks, loadPack } from "@/packs";
 
 import { subscribeToken } from "./ably";
 import { getAuth } from "./auth";
 import { getDb } from "./db";
-import { DIRECTIONS, versusRoom } from "./schema";
+import { versusRoom } from "./schema";
+import { refused, roomCode, roomSettings, seated, view } from "./versusRequest";
 import {
   advance,
   answer,
@@ -35,8 +29,6 @@ import {
   randomCode,
   recordMatch,
   reload,
-  type Room,
-  seatOf,
   snapshotOf,
 } from "./versusRoom";
 
@@ -48,14 +40,8 @@ import {
  * the session, so a won match goes into its versus record.
  */
 
-const code = z.string().refine(isRoomCode);
-const token = z.string().min(16).max(100);
-
-const settings = z.strictObject({
+const settings = roomSettings.extend({
   packId: z.string().refine((id) => listPacks().some((p) => p.id === id)),
-  minigame: z.enum(VERSUS_MINIGAME_IDS),
-  direction: z.enum(DIRECTIONS),
-  difficulty: z.enum(DIFFICULTIES),
 });
 
 /**
@@ -83,60 +69,6 @@ async function seatPlayer(): Promise<{
     userId: session?.user.id ?? null,
     name: name ? name.slice(0, VERSUS.maxNameLength) : null,
   };
-}
-
-type Seated = { room: Room; seat: Seat } | { error: "missing" | "left" };
-
-/** The room and the caller's seat in it; `missing` if the room is gone or the token holds no seat. */
-async function seated(
-  rawCode: unknown,
-  rawToken: unknown,
-  now: Date,
-): Promise<Seated> {
-  const c = code.safeParse(rawCode);
-  const t = token.safeParse(rawToken);
-
-  if (!c.success || !t.success) {
-    return { error: "missing" };
-  }
-
-  const room = await findRoom(c.data, now);
-
-  if (!room) {
-    return { error: "missing" };
-  }
-
-  const seat = seatOf(room, t.data);
-
-  if (!seat) {
-    return { error: "missing" };
-  }
-
-  if (seat === "p1" ? room.p1Left : room.p2Left) {
-    return { error: "left" };
-  }
-
-  return { room, seat };
-}
-
-const refused = (found: { error: "missing" | "left" }): RoomView => ({
-  ok: false,
-  error: found.error,
-});
-
-async function view(
-  room: Room,
-  seat: Seat,
-  now: Date,
-  send: boolean,
-): Promise<RoomView> {
-  const snapshot = await snapshotOf(room, now);
-
-  if (send) {
-    await broadcast(snapshot);
-  }
-
-  return { ok: true, seat, snapshot };
 }
 
 /**
@@ -195,7 +127,7 @@ export async function joinRoom(
 ): Promise<
   { ok: true; token: string } | { ok: false; error: "missing" | "full" }
 > {
-  const c = code.safeParse(rawCode);
+  const c = roomCode.safeParse(rawCode);
 
   if (!c.success) {
     return { ok: false, error: "missing" };
@@ -313,7 +245,7 @@ export async function answerRound(
   return { ok: true, seat: found.seat, snapshot };
 }
 
-/** Presses REMATCH. When both players have, the next match starts in the same room with the same settings. */
+/** Presses REMATCH. When both players have, the next match starts in the same room with the room's settings. */
 export async function requestRematch(
   rawCode: unknown,
   rawToken: unknown,

@@ -233,6 +233,45 @@
   letter-spacing: 1px;
 }
 
+/* The settings line with CHANGE beside it (PLAYER 1), in the waiting room
+   and under game over. */
+.settingsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(12px * var(--s));
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+}
+
+.settingsLabel {
+  margin-inline-end: 0.35em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.changeButton {
+  min-height: calc(34px * var(--s));
+  padding: 0 calc(12px * var(--s));
+  font-size: calc(14px * var(--s));
+  letter-spacing: 2px;
+}
+
+/* DONE keeps its own width, at the foot of the room settings dialog. */
+.doneButton {
+  align-self: flex-end;
+  min-height: calc(46px * var(--s));
+  padding: 0 calc(24px * var(--s));
+  font-size: calc(17px * var(--s));
+  letter-spacing: 3px;
+}
+
+/* The NEXT line spans game over's two columns. */
+.over > .settingsRow {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+}
+
 /* Tablet landscape: smaller cards than a desktop's. */
 @media (600px <= width < 1200px) and (orientation: landscape) {
   .card {

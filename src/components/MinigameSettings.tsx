@@ -2,16 +2,13 @@
 
 import { useId } from "react";
 
-import { DIFFICULTIES, RULES } from "@/config/game";
+import { RULES } from "@/config/game";
 import type { Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { SoloSettings } from "@/lib/soloSettings";
-import { playPressSound } from "@/lib/sound";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { DirectionLabel } from "./DirectionLabel";
-import { Button } from "./ui/Button";
-import { ToggleGroup } from "./ui/ToggleGroup";
+import { DifficultySwitch, DirectionSwitch } from "./SettingsSwitches";
 
 import t from "./title.module.css";
 
@@ -38,9 +35,6 @@ export function MinigameSettings({
   place: "side" | "dialog";
 }) {
   const { difficulty, direction, setDifficulty, setDirection } = settings;
-  const { base, target } = pack.meta;
-  const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
-  const directionId = useId();
   const howToId = useId();
   const info = strings.minigameInfo[minigame.id];
   const rules = [
@@ -67,53 +61,16 @@ export function MinigameSettings({
               {strings.difficulty.label.toUpperCase()}
             </span>
           )}
-          <ToggleGroup
-            label={strings.difficulty.label}
-            options={DIFFICULTIES}
-            value={difficulty}
-            onValueChange={setDifficulty}
-            className={t.difficultySwitch}
-            optionClassName={(d) =>
-              `${t.difficultyOption} ${t[`difficulty_${d}`]}`
-            }
-            renderOption={(d, level) => (
-              <>
-                <span className={t.difficultyBars} aria-hidden="true">
-                  {DIFFICULTIES.map((b, n) => (
-                    <span
-                      key={b}
-                      className={`${t.difficultyBar} ${n <= level ? t.difficultyBarOn : ""}`}
-                    />
-                  ))}
-                </span>
-                {strings.difficulty.names[d]}
-              </>
-            )}
-          />
+          <DifficultySwitch value={difficulty} onChange={setDifficulty} />
         </div>
       )}
 
       {minigame.usesDirection && (
-        // On means reversed: target → base. The label reads the way rounds are asked now.
-        <Button
-          role="switch"
-          aria-checked={direction === "toBase"}
-          aria-label={strings.directionSwitch}
-          aria-describedby={directionId}
-          className={t.directionSwitch}
-          silent
-          onClick={() => {
-            setDirection(direction === "toTarget" ? "toBase" : "toTarget");
-            playPressSound("toggle");
-          }}
-        >
-          <span id={directionId} className={t.directionLabel}>
-            <DirectionLabel from={from} to={to} />
-          </span>
-          <span className={t.switchTrack} aria-hidden="true">
-            <span className={t.switchKnob} />
-          </span>
-        </Button>
+        <DirectionSwitch
+          pack={pack}
+          value={direction}
+          onChange={setDirection}
+        />
       )}
 
       <section className={t.howTo} aria-labelledby={howToId}>

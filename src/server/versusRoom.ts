@@ -5,7 +5,17 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { and, asc, desc, eq, gt, isNull, lte, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  lte,
+  sql,
+} from "drizzle-orm";
 
 import { COUNTDOWN_MS, RULES, VERSUS, versusFuse } from "@/config/game";
 import type { Round } from "@/game/types";
@@ -15,13 +25,16 @@ import {
   type RoomSnapshot,
   type Seat,
   seatClientId,
+  snapshotSeq,
   type VersusRound,
 } from "@/game/versus";
 import {
   dealDraw,
+  dealtSettings,
   isRightAnswer,
   roomRound,
   type RoomSettings,
+  type settingsChange,
 } from "@/game/versusRounds";
 import { matchRowOf } from "@/lib/versusRecord";
 import { loadPack } from "@/packs";
@@ -109,7 +122,12 @@ function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
   const rank = (option: string) =>
     sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
 
-  return roomRound(pack, settingsOf(room), row.promptId, rank);
+  return roomRound(
+    pack,
+    dealtSettings(pack, settingsOf(room), row.promptId),
+    row.promptId,
+    rank,
+  );
 }
 
 const loadRounds = (roomId: string) =>
@@ -326,16 +344,17 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     s === "p1" ? room.p1Rematch : room.p2Rematch,
   );
   const left = leftOf(room);
-  // Each match starts a fresh count, far above anything the last one could reach.
-  const seq =
-    room.match * 1_000_000 +
-    (room.p2Token ? 1 : 0) +
-    rematch.length +
-    left.length +
-    rounds.reduce(
-      (sum, r) => sum + 1 + r.answered.length + (r.result ? 1 : 0),
-      0,
-    );
+  const seq = snapshotSeq({
+    match: room.match,
+    settingsChanges: room.settingsChanges,
+    joined: room.p2Token != null,
+    rematch: rematch.length,
+    left: left.length,
+    rounds: rounds.map((r) => ({
+      answered: r.answered.length,
+      decided: r.result != null,
+    })),
+  });
 
   return {
     code: room.code,
@@ -352,6 +371,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     winner: winnerOf(room, hearts),
     forfeit: forfeitOf(room, hearts),
     match: room.match,
+    settingsChanges: room.settingsChanges,
     rematch,
     left,
     seq,
@@ -535,7 +555,8 @@ export async function askRematch(
     return true;
   }
 
-  const draw = dealDraw(await loadPack(room.packId), settingsOf(room));
+  // From the row the press's UPDATE returned: PLAYER 1 may have changed the settings since `room` was read.
+  const draw = dealDraw(await loadPack(room.packId), settingsOf(asked));
   const fuseMs = versusFuse(0);
   const startsAt = new Date(
     now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS,
@@ -564,6 +585,40 @@ export async function askRematch(
   ]);
 
   return true;
+}
+
+/**
+ * PLAYER 1 changes the room's settings (`settingsChange`: a fresh draw, and
+ * any REMATCH presses cancelled). The caller has checked `mayChangeSettings`
+ * and that the settings can deal; the UPDATE only lands if the room is still
+ * in a state that allows it: nobody joined (or, at game over, the same match)
+ * and nobody left. Each change carries every setting, so the last one to
+ * land wins. Returns false if it didn't land.
+ */
+export async function changeSettings(
+  room: Room,
+  change: ReturnType<typeof settingsChange>,
+): Promise<boolean> {
+  const changed = await getDb()
+    .update(versusRoom)
+    .set({
+      ...change,
+      settingsChanges: sql`${versusRoom.settingsChanges} + 1`,
+    })
+    .where(
+      and(
+        eq(versusRoom.id, room.id),
+        eq(versusRoom.match, room.match),
+        eq(versusRoom.p1Left, false),
+        eq(versusRoom.p2Left, false),
+        room.p2Token
+          ? isNotNull(versusRoom.p2Token)
+          : isNull(versusRoom.p2Token),
+      ),
+    )
+    .returning({ id: versusRoom.id });
+
+  return changed.length > 0;
 }
 
 /** Clear an account's name from its versus seats, just before it is deleted (see `seatNameClears`). */
