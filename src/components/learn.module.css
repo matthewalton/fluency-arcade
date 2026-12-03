@@ -7,12 +7,13 @@
   --panel: #332c4e;
   --rule: #3f3760;
   --quiet: #b9adc6;
-  min-height: 100dvh;
+
   box-sizing: border-box;
-  padding: calc(32px * var(--k)) calc(80px * var(--k)) calc(48px * var(--k));
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 100dvh;
+  padding: calc(32px * var(--k)) calc(80px * var(--k)) calc(48px * var(--k));
   color: var(--board);
 }
 
@@ -29,55 +30,55 @@
 }
 
 .bar {
-  align-self: stretch;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 16px;
+  align-items: center;
+  align-self: stretch;
+  justify-content: space-between;
 }
 
 .free {
   font-size: calc(14px * var(--k));
-  letter-spacing: 2px;
   color: var(--line);
+  letter-spacing: 2px;
 }
 
 .main {
-  width: 100%;
-  max-width: 1280px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  max-width: 1280px;
 }
 
 /* Hero: the language's own name, what the pack holds, PLAY. */
 .hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: calc(18px * var(--k));
+  align-items: center;
   margin-top: calc(44px * var(--k));
   text-align: center;
 }
 
 .eyebrow {
   font-size: calc(18px * var(--k));
-  letter-spacing: 4px;
   color: var(--player);
+  letter-spacing: 4px;
 }
 
 .name {
   margin: 0;
   font-family: var(--font-words);
-  font-weight: 400;
   font-size: calc(152px * var(--k));
+  font-weight: 400;
   line-height: 1;
   text-shadow: calc(8px * var(--k)) calc(8px * var(--k)) 0 #000;
 }
 
 .lead {
-  margin: 4px 0 0;
   max-width: calc(760px * var(--k));
+  margin: 4px 0 0;
   font-family: var(--font-words);
   font-size: calc(22px * var(--k));
   line-height: 1.45;
@@ -85,13 +86,13 @@
 }
 
 .play {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  text-decoration: none;
   font-weight: 700;
   color: var(--ink);
+  text-decoration: none;
   background: var(--accent);
   border: 4px solid var(--ink);
 }
@@ -110,10 +111,10 @@
 }
 
 .playHero {
-  margin-top: calc(18px * var(--k));
   gap: calc(18px * var(--k));
   height: calc(84px * var(--k));
   padding: 0 calc(72px * var(--k));
+  margin-top: calc(18px * var(--k));
   font-size: calc(36px * var(--k));
   letter-spacing: 6px;
   box-shadow: calc(8px * var(--k)) calc(8px * var(--k)) 0 #000;
@@ -135,12 +136,12 @@
 
 /* Sections under the hero. */
 .section {
-  align-self: stretch;
-  margin-top: calc(56px * var(--k));
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: calc(18px * var(--k));
+  align-items: center;
+  align-self: stretch;
+  margin-top: calc(56px * var(--k));
 }
 
 .gamesSection {
@@ -153,23 +154,23 @@
 
 .heading {
   margin: 0;
-  text-align: center;
   font-size: calc(16px * var(--k));
   font-weight: 700;
-  letter-spacing: 4px;
   color: var(--line);
+  text-align: center;
+  letter-spacing: 4px;
 }
 
 /* Minigame cards, one real item each. */
 .games {
-  align-self: stretch;
-  margin: 0;
-  padding: 0 8px 8px 0;
-  list-style: none;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: calc(24px * var(--k));
+  align-self: stretch;
+  padding: 0 8px 8px 0;
+  margin: 0;
+  list-style: none;
 }
 
 .game {
@@ -210,15 +211,15 @@
 }
 
 .sample {
+  box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
   min-height: calc(64px * var(--k));
   padding: 4px 8px;
-  box-sizing: border-box;
-  background: var(--strip);
   text-align: center;
+  background: var(--strip);
 }
 
 .sampleStrike {
@@ -247,9 +248,9 @@
   display: inline-block;
   min-width: 1.2em;
   margin: 0 2px;
-  border-bottom: 4px solid var(--ink);
   color: var(--player-ink);
   text-align: center;
+  border-bottom: 4px solid var(--ink);
 }
 
 .sampleChoices,
@@ -293,8 +294,8 @@
 .sampleSentence {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 6px;
+  justify-content: center;
   font-size: calc(17px * var(--k));
 }
 
@@ -304,22 +305,22 @@
 }
 
 .wordPlaced {
-  background: var(--ink);
   color: var(--board);
+  background: var(--ink);
 }
 
 .wordToPlace {
   padding: 2px 5px;
-  border: 3px dashed var(--line);
   color: var(--muted);
+  border: 3px dashed var(--line);
 }
 
 /* Words by difficulty: each count, and four words new at that difficulty. */
 .tiers {
-  align-self: stretch;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(24px * var(--k));
+  align-self: stretch;
 }
 
 .tier {
@@ -338,10 +339,10 @@
 }
 
 .tierName {
-  margin: 0;
   display: flex;
-  align-items: flex-end;
   gap: calc(12px * var(--k));
+  align-items: flex-end;
+  margin: 0;
   font-size: calc(22px * var(--k));
   font-weight: 700;
   letter-spacing: 3px;
@@ -373,20 +374,20 @@
 }
 
 .tierWords {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  padding: 0;
+  margin: 0;
   font-family: var(--font-words);
+  list-style: none;
 }
 
 .tierWord {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
   padding: calc(8px * var(--k)) calc(12px * var(--k));
   background: var(--screen);
 }
@@ -397,22 +398,22 @@
 
 .tierMeaning {
   min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: end;
   font-size: calc(16px * var(--k));
   color: var(--line);
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
 /* Grammar points. */
 .grammar {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 12px;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
   font-family: var(--font-words);
+  list-style: none;
 }
 
 .grammarPoint {
@@ -434,22 +435,22 @@
 }
 
 .closing {
-  margin: calc(72px * var(--k)) 0 calc(48px * var(--k));
   display: flex;
   justify-content: center;
+  margin: calc(72px * var(--k)) 0 calc(48px * var(--k));
 }
 
 /* Footer: the pack's sources, then the other languages' pages. */
 .footer {
-  margin-top: auto;
-  align-self: stretch;
   display: flex;
-  justify-content: space-between;
   gap: 32px;
+  align-self: stretch;
+  justify-content: space-between;
   padding-top: 20px;
-  border-top: 4px solid var(--rule);
+  margin-top: auto;
   font-size: calc(14px * var(--k));
   color: var(--quiet);
+  border-top: 4px solid var(--rule);
 }
 
 .footer a {
@@ -474,7 +475,7 @@
 }
 
 /* Phone board: cards become rows, the item beside the name, and the lists stack. */
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .page {
     padding: 16px 16px 32px;
   }
@@ -485,8 +486,8 @@
   }
 
   .hero {
-    align-self: stretch;
     gap: 12px;
+    align-self: stretch;
     margin-top: 36px;
   }
 
@@ -505,36 +506,36 @@
   }
 
   .playHero {
+    gap: 14px;
     align-self: stretch;
-    margin: 14px 6px 0 0;
     height: 68px;
     padding: 0;
-    gap: 14px;
+    margin: 14px 6px 0 0;
     font-size: 30px;
     letter-spacing: 5px;
     box-shadow: 6px 6px 0 #000;
   }
 
   .playClosing {
+    gap: 14px;
     align-self: stretch;
-    margin-right: 6px;
     height: 60px;
     padding: 0;
-    gap: 14px;
+    margin-right: 6px;
     font-size: 26px;
     box-shadow: 6px 6px 0 #000;
   }
 
   .closing {
-    align-self: stretch;
     flex-direction: column;
+    align-self: stretch;
     margin: 44px 0 32px;
   }
 
   .section,
   .gamesSection {
-    margin-top: 40px;
     gap: 12px;
+    margin-top: 40px;
   }
 
   .wordsSection {
@@ -547,15 +548,15 @@
   }
 
   .games {
-    padding: 0 6px 6px 0;
     grid-auto-flow: row;
     gap: 12px;
+    padding: 0 6px 6px 0;
   }
 
   .game {
     flex-direction: row;
-    align-items: center;
     gap: 12px;
+    align-items: center;
     padding: 12px 14px;
     box-shadow: 6px 6px 0 var(--tone);
   }
@@ -577,9 +578,9 @@
   .sampleChoices,
   .sampleTiles,
   .sampleSentence {
-    margin-top: 0;
     flex: none;
     max-width: 50%;
+    margin-top: 0;
   }
 
   .sample {
@@ -647,8 +648,8 @@
   }
 
   .wordToPlace::after {
-    content: "…";
     font-size: 14px;
+    content: "…";
   }
 
   .tiers {

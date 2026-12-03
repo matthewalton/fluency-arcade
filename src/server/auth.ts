@@ -1,11 +1,14 @@
-import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { headers } from "next/headers";
-import { PROVIDERS, type ProviderId } from "@/lib/providers";
+
+import { type ProviderId, PROVIDERS } from "@/lib/providers";
+
 import { getDb } from "./db";
 import * as schema from "./schema";
 import { clearSeatNames } from "./versusRoom";
+
+import "server-only";
 
 const ENV_PREFIX: Record<ProviderId, string> = {
   google: "GOOGLE",
@@ -15,12 +18,19 @@ const ENV_PREFIX: Record<ProviderId, string> = {
 
 /** Providers whose client id and secret are set; the rest are left out. */
 function socialProviders() {
-  const out: Partial<Record<ProviderId, { clientId: string; clientSecret: string }>> = {};
+  const out: Partial<
+    Record<ProviderId, { clientId: string; clientSecret: string }>
+  > = {};
+
   for (const id of PROVIDERS) {
     const clientId = process.env[`${ENV_PREFIX[id]}_CLIENT_ID`];
     const clientSecret = process.env[`${ENV_PREFIX[id]}_CLIENT_SECRET`];
-    if (clientId && clientSecret) out[id] = { clientId, clientSecret };
+
+    if (clientId && clientSecret) {
+      out[id] = { clientId, clientSecret };
+    }
   }
+
   return out;
 }
 
@@ -33,7 +43,11 @@ function create() {
     // player can also link a provider with a different email from the account
     // menu; one that already has its own user is refused (ADR 0006).
     account: {
-      accountLinking: { enabled: true, trustedProviders: [...PROVIDERS], allowDifferentEmails: true },
+      accountLinking: {
+        enabled: true,
+        trustedProviders: [...PROVIDERS],
+        allowDifferentEmails: true,
+      },
     },
     // A player deletes their own account from the account menu. Its rows go
     // with it by cascade (versus seats keep the match with no user), and its
@@ -42,7 +56,10 @@ function create() {
     // The names are cleared in their own batch, as the ids are gone after the
     // delete; if the delete itself then fails, the seats stay nameless.
     user: {
-      deleteUser: { enabled: true, beforeDelete: (user) => clearSeatNames(user.id) },
+      deleteUser: {
+        enabled: true,
+        beforeDelete: (user) => clearSeatNames(user.id),
+      },
     },
   });
 }
@@ -52,11 +69,13 @@ let instance: ReturnType<typeof create> | undefined;
 /** Better Auth, created on first use so builds don't need the database. */
 export function getAuth() {
   instance ??= create();
+
   return instance;
 }
 
 /** The signed-in user's id for this request, or null for a guest. */
 export async function currentUserId(): Promise<string | null> {
   const session = await getAuth().api.getSession({ headers: await headers() });
+
   return session?.user.id ?? null;
 }

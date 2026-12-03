@@ -21,13 +21,18 @@ export type Practice = {
 let practice: Practice | null = null;
 
 /** Called as a practice link navigates to the Single player area. */
-export function startPractice(kind: PracticeKind, itemIds: readonly string[] | null = null) {
+export function startPractice(
+  kind: PracticeKind,
+  itemIds: readonly string[] | null = null,
+) {
   practice = { kind, itemIds };
 }
 
 /** The practice, once: later calls return null until the next startPractice. */
 export function takePractice(): Practice | null {
   const taken = practice;
+
   practice = null;
+
   return taken;
 }

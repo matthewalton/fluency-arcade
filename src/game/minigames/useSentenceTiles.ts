@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+
 import { builtSentence } from "./sentenceBuildingRounds";
 
 /**
@@ -8,7 +9,11 @@ import { builtSentence } from "./sentenceBuildingRounds";
  * CHECK), and follows a word taken back. Enter checks and Backspace takes the
  * last word back; on a button, Enter and Space are its own.
  */
-export function useSentenceTiles(tiles: readonly string[], live: boolean, onSubmit: (answer: string) => void) {
+export function useSentenceTiles(
+  tiles: readonly string[],
+  live: boolean,
+  onSubmit: (answer: string) => void,
+) {
   /** Tile indices in the order the player placed them. */
   const [placed, setPlaced] = useState<number[]>([]);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -21,16 +26,27 @@ export function useSentenceTiles(tiles: readonly string[], live: boolean, onSubm
     (focus === undefined ? checkRef.current : tileRefs.current[focus])?.focus();
   };
   const place = (i: number) => {
-    if (!live || placed.includes(i)) return;
+    if (!live || placed.includes(i)) {
+      return;
+    }
+
     const next = [...placed, i];
     const free = [...tiles.keys()].filter((j) => !next.includes(j));
+
     move(next, free.find((j) => j > i) ?? free[0]);
   };
   const takeBack = (i: number) => {
-    if (live) move(placed.filter((p) => p !== i), i);
+    if (live) {
+      move(
+        placed.filter((p) => p !== i),
+        i,
+      );
+    }
   };
   const check = () => {
-    if (live && complete) onSubmit(builtSentence(tiles, placed));
+    if (live && complete) {
+      onSubmit(builtSentence(tiles, placed));
+    }
   };
 
   useEffect(() => {
@@ -38,19 +54,29 @@ export function useSentenceTiles(tiles: readonly string[], live: boolean, onSubm
   }, []);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (!live || e.repeat) return;
+    if (!live || e.repeat) {
+      return;
+    }
+
     const last = placed.at(-1);
+
     if (e.key === "Backspace" && last !== undefined) {
       e.preventDefault();
       takeBack(last);
-    } else if (e.key === "Enter" && !(e.target instanceof HTMLElement && e.target.closest("button"))) {
+    } else if (
+      e.key === "Enter" &&
+      !(e.target instanceof HTMLElement && e.target.closest("button"))
+    ) {
       e.preventDefault();
       check();
     }
   });
+
   useEffect(() => {
     const listen = (e: KeyboardEvent) => onKey(e);
+
     window.addEventListener("keydown", listen);
+
     return () => window.removeEventListener("keydown", listen);
   }, []);
 

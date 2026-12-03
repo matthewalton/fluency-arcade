@@ -6,9 +6,17 @@
  * first → loser: "you", nobody right → loser: null) through the same reducer
  * (ADR 0002, 0012).
  */
-import { RULES, fuseForStage } from "../config/game.ts";
-import { afterPairing, tileState, type AnimatingPair } from "./matchBoard.ts";
-import type { Miss, Outcome, Phase, PlayedRound, Reason, Round, Side } from "./types.ts";
+import { fuseForStage, RULES } from "../config/game.ts";
+import { afterPairing, type AnimatingPair, tileState } from "./matchBoard.ts";
+import type {
+  Miss,
+  Outcome,
+  Phase,
+  PlayedRound,
+  Reason,
+  Round,
+  Side,
+} from "./types.ts";
 
 export interface DuelState {
   /** Versus: no stages, scores, combos or comebacks, and the duel ends when either side runs out of hearts. */
@@ -67,7 +75,14 @@ export type DuelAction =
    * `round` is versus's decided round, now carrying the answers it was dealt without,
    * or Matching pairs' round for the pair the player chose. A pairing leaves a board that goes on playing.
    */
-  | { type: "resolve"; loser: Side | null; reason: Reason; given?: string; at: number; round?: Round }
+  | {
+      type: "resolve";
+      loser: Side | null;
+      reason: Reason;
+      given?: string;
+      at: number;
+      round?: Round;
+    }
   /** `forfeit`: versus, the other player left mid-match, so the duel ends wherever it is. */
   /** Matching pairs: this animating pair is over. */
   | { type: "pairDone"; key: number }
@@ -91,10 +106,15 @@ export function isDailyDone(state: DuelState): boolean {
  */
 function afterRounds(lastMissed: string[], rounds: PlayedRound[]): string[] {
   const missed = new Set(lastMissed);
+
   for (const r of rounds) {
-    if (r.reason === "correct") missed.delete(r.round.itemId);
-    else missed.add(r.round.itemId);
+    if (r.reason === "correct") {
+      missed.delete(r.round.itemId);
+    } else {
+      missed.add(r.round.itemId);
+    }
   }
+
   return [...missed];
 }
 
@@ -105,7 +125,10 @@ export interface DuelKind {
   dailyTotal?: number | null;
 }
 
-export function initialDuel(sample: Round, { practice = false, versus = false, dailyTotal = null }: DuelKind = {}): DuelState {
+export function initialDuel(
+  sample: Round,
+  { practice = false, versus = false, dailyTotal = null }: DuelKind = {},
+): DuelState {
   return {
     versus,
     phase: "idle",
@@ -142,21 +165,31 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
 
     // A fresh duel waits behind the countdown; the prompt stays hidden.
     case "countdown":
-      if (state.phase !== "idle" && state.phase !== "gameOver") return state;
+      if (state.phase !== "idle" && state.phase !== "gameOver") {
+        return state;
+      }
+
       return {
         ...initialDuel(state.round, state),
         best: state.best,
-        lastMissed: state.lastMissed && afterRounds(state.lastMissed, state.rounds),
+        lastMissed:
+          state.lastMissed && afterRounds(state.lastMissed, state.rounds),
         phase: "countdown",
         fxKey: state.fxKey,
       };
 
     case "tick":
-      if (state.phase !== "countdown" || state.count === 0) return state;
+      if (state.phase !== "countdown" || state.count === 0) {
+        return state;
+      }
+
       return { ...state, count: state.count - 1 };
 
     case "start":
-      if (state.phase !== "countdown") return state;
+      if (state.phase !== "countdown") {
+        return state;
+      }
+
       return {
         ...initialDuel(action.round, state),
         best: state.best,
@@ -169,60 +202,117 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       };
 
     case "resolve": {
-      if (state.phase !== "playing") return state;
+      if (state.phase !== "playing") {
+        return state;
+      }
+
       const { versus } = state;
       const { board } = state.round;
       // The board as it stands, whatever the round the pick was made from carried.
-      const round = board ? { ...(action.round ?? state.round), board } : (action.round ?? state.round);
-      const pairing = board && action.reason !== "timeout" ? action.reason : null;
+      const round = board
+        ? { ...(action.round ?? state.round), board }
+        : (action.round ?? state.round);
+      const pairing =
+        board && action.reason !== "timeout" ? action.reason : null;
+
       // A tile still animating, or gone, is never counted twice.
       if (board && pairing) {
-        const free = (itemId: string, side: "word" | "meaning") => tileState(board, state.animating, false, itemId, side) === "free";
-        const meaning = board.pairs.find((p) => p.meaning.text === action.given);
-        if (!free(round.itemId, "word") || (meaning && !free(meaning.itemId, "meaning"))) return state;
+        const free = (itemId: string, side: "word" | "meaning") =>
+          tileState(board, state.animating, false, itemId, side) === "free";
+        const meaning = board.pairs.find(
+          (p) => p.meaning.text === action.given,
+        );
+
+        if (
+          !free(round.itemId, "word") ||
+          (meaning && !free(meaning.itemId, "meaning"))
+        ) {
+          return state;
+        }
       }
+
       const hearts = { ...state.hearts };
-      if (action.loser) hearts[action.loser] = Math.max(0, hearts[action.loser] - 1);
+
+      if (action.loser) {
+        hearts[action.loser] = Math.max(0, hearts[action.loser] - 1);
+      }
 
       let { score, combo } = state;
       let points = 0;
+
       if (versus) {
         // Versus keeps no score.
       } else if (action.loser === "rival") {
         combo += 1;
-        points = RULES.pointsPerHit * round.tier * Math.min(combo, RULES.comboCap);
+        points =
+          RULES.pointsPerHit * round.tier * Math.min(combo, RULES.comboCap);
         score += points;
       } else {
         combo = 0;
       }
 
       // One comeback per item per duel.
-      const comeback = !versus && action.loser === "rival" && !!state.lastMissed?.includes(round.itemId);
-      const lastMissed = comeback && state.lastMissed ? state.lastMissed.filter((id) => id !== round.itemId) : state.lastMissed;
+      const comeback =
+        !versus &&
+        action.loser === "rival" &&
+        !!state.lastMissed?.includes(round.itemId);
+      const lastMissed =
+        comeback && state.lastMissed
+          ? state.lastMissed.filter((id) => id !== round.itemId)
+          : state.lastMissed;
 
       // A Matching pairs board is one stage: cleared when its last pair locks in, not by rival hearts.
-      const boardCleared = round.board != null && action.reason === "correct" && round.board.locked.length + 1 >= round.board.pairs.length;
-      const stageCleared = !versus && (round.board ? boardCleared : hearts.rival === 0);
-      if (stageCleared) score += RULES.stageBonus;
-      const lastItem = state.dailyTotal != null && state.rounds.length + 1 >= state.dailyTotal;
-      const gameOver = hearts.you === 0 || lastItem || (versus && hearts.rival === 0);
-      const newBest = gameOver && !state.practice && state.dailyTotal == null && state.best != null && score > state.best;
+      const boardCleared =
+        round.board != null &&
+        action.reason === "correct" &&
+        round.board.locked.length + 1 >= round.board.pairs.length;
+      const stageCleared =
+        !versus && (round.board ? boardCleared : hearts.rival === 0);
+
+      if (stageCleared) {
+        score += RULES.stageBonus;
+      }
+
+      const lastItem =
+        state.dailyTotal != null && state.rounds.length + 1 >= state.dailyTotal;
+      const gameOver =
+        hearts.you === 0 || lastItem || (versus && hearts.rival === 0);
+      const newBest =
+        gameOver &&
+        !state.practice &&
+        state.dailyTotal == null &&
+        state.best != null &&
+        score > state.best;
       const played: PlayedRound = {
         round,
         reason: action.reason,
         given: action.given,
-        answerMs: action.reason === "timeout" ? null : Math.max(0, action.at - state.roundShownAt),
+        answerMs:
+          action.reason === "timeout"
+            ? null
+            : Math.max(0, action.at - state.roundShownAt),
         atMs: Math.max(0, action.at - state.startedAt),
         stage: state.stage,
       };
 
       const fxKey = state.fxKey + 1;
       const animating: AnimatingPair[] = pairing
-        ? [...state.animating, { key: fxKey, itemId: round.itemId, reason: pairing, given: action.given, points, doneAt: action.at + RULES.hitPauseMs }]
+        ? [
+            ...state.animating,
+            {
+              key: fxKey,
+              itemId: round.itemId,
+              reason: pairing,
+              given: action.given,
+              points,
+              doneAt: action.at + RULES.hitPauseMs,
+            },
+          ]
         : state.animating;
       // A board that goes on never stops taking picks: the pair is scored and logged now, and animates on its own.
       const boardGoesOn = pairing != null && !stageCleared && !gameOver;
-      const hurtKey = action.loser === "you" ? fxKey : boardGoesOn ? state.hurtKey : 0;
+      const hurtKey =
+        action.loser === "you" ? fxKey : boardGoesOn ? state.hurtKey : 0;
 
       // Even the last miss is held on screen first, so the player sees the answer.
       const resolved: DuelState = {
@@ -249,27 +339,56 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         hurtKey,
         fxKey,
       };
-      if (!boardGoesOn || !board) return resolved;
-      return { ...resolved, phase: "playing", round: afterPairing(round, board, pairing), roundShownAt: action.at };
+
+      if (!boardGoesOn || !board) {
+        return resolved;
+      }
+
+      return {
+        ...resolved,
+        phase: "playing",
+        round: afterPairing(round, board, pairing),
+        roundShownAt: action.at,
+      };
     }
 
     case "pairDone": {
       const latest = action.key === state.fxKey;
+
       // The pair that ended its board, or the duel, is held with the outcome.
-      if (latest && state.phase !== "playing") return state;
-      if (!state.animating.some((a) => a.key === action.key)) return state;
-      return { ...state, animating: state.animating.filter((a) => a.key !== action.key), outcome: latest ? null : state.outcome };
+      if (latest && state.phase !== "playing") {
+        return state;
+      }
+
+      if (!state.animating.some((a) => a.key === action.key)) {
+        return state;
+      }
+
+      return {
+        ...state,
+        animating: state.animating.filter((a) => a.key !== action.key),
+        outcome: latest ? null : state.outcome,
+      };
     }
 
     case "gameOver":
-      if (action.forfeit && state.versus && state.phase !== "gameOver") return { ...state, phase: "gameOver" };
-      if (state.phase !== "resolving" || !state.outcome?.gameOver) return state;
+      if (action.forfeit && state.versus && state.phase !== "gameOver") {
+        return { ...state, phase: "gameOver" };
+      }
+
+      if (state.phase !== "resolving" || !state.outcome?.gameOver) {
+        return state;
+      }
+
       return { ...state, phase: "gameOver" };
 
     // A cleared stage takes effect with the next prompt, so the band can still
     // show the full stage bar.
     case "next": {
-      if (state.phase !== "resolving" || state.outcome?.gameOver) return state;
+      if (state.phase !== "resolving" || state.outcome?.gameOver) {
+        return state;
+      }
+
       if (!state.outcome?.stageCleared) {
         return {
           ...state,
@@ -282,7 +401,9 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
           fuseMs: action.fuseMs ?? state.fuseMs,
         };
       }
+
       const stage = state.stage + 1;
+
       return {
         ...state,
         phase: "playing",

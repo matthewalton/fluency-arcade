@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
+
 import { soundOn } from "./soundSetting.ts";
 
 /** A browser whose storage holds this value under every key, or refuses to be read. */
@@ -13,7 +14,10 @@ function storing(value: string | null | Error) {
     window: {
       localStorage: {
         getItem: () => {
-          if (value instanceof Error) throw value;
+          if (value instanceof Error) {
+            throw value;
+          }
+
           return value;
         },
       },

@@ -6,12 +6,26 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { matchRowOf, versusRecordOf, type RoomSeats, type StoredMatch } from "./versusRecord.ts";
 
-const room: RoomSeats = { id: "room-1", p1UserId: "ana", p1Name: "Ana", p2UserId: null, p2Name: null };
+import {
+  matchRowOf,
+  type RoomSeats,
+  type StoredMatch,
+  versusRecordOf,
+} from "./versusRecord.ts";
+
+const room: RoomSeats = {
+  id: "room-1",
+  p1UserId: "ana",
+  p1Name: "Ana",
+  p2UserId: null,
+  p2Name: null,
+};
 const at = new Date(Date.UTC(2026, 10, 27, 12));
 
-const snapshot = (over: Partial<Parameters<typeof matchRowOf>[1]> = {}): Parameters<typeof matchRowOf>[1] => ({
+const snapshot = (
+  over: Partial<Parameters<typeof matchRowOf>[1]> = {},
+): Parameters<typeof matchRowOf>[1] => ({
   winner: null,
   forfeit: null,
   hearts: { p1: 3, p2: 3 },
@@ -24,28 +38,51 @@ const snapshot = (over: Partial<Parameters<typeof matchRowOf>[1]> = {}): Paramet
 describe("matchRowOf", () => {
   it("writes nothing while the match is on, or before anyone joins", () => {
     assert.equal(matchRowOf(room, snapshot(), at), null);
-    assert.equal(matchRowOf(room, snapshot({ winner: "p2", forfeit: "p1", players: { p1: { name: "Ana" }, p2: null } }), at), null);
+    assert.equal(
+      matchRowOf(
+        room,
+        snapshot({
+          winner: "p2",
+          forfeit: "p1",
+          players: { p1: { name: "Ana" }, p2: null },
+        }),
+        at,
+      ),
+      null,
+    );
   });
 
   it("records a match won on hearts with each seat's account, a guest as null", () => {
-    assert.deepEqual(matchRowOf(room, snapshot({ winner: "p1", hearts: { p1: 2, p2: 0 }, match: 3 }), at), {
-      roomId: "room-1",
-      match: 3,
-      minigame: "word-strike",
-      p1UserId: "ana",
-      p1Name: "Ana",
-      p2UserId: null,
-      p2Name: null,
-      winner: "p1",
-      reason: "hearts",
-      p1Hearts: 2,
-      p2Hearts: 0,
-      endedAt: at,
-    });
+    assert.deepEqual(
+      matchRowOf(
+        room,
+        snapshot({ winner: "p1", hearts: { p1: 2, p2: 0 }, match: 3 }),
+        at,
+      ),
+      {
+        roomId: "room-1",
+        match: 3,
+        minigame: "word-strike",
+        p1UserId: "ana",
+        p1Name: "Ana",
+        p2UserId: null,
+        p2Name: null,
+        winner: "p1",
+        reason: "hearts",
+        p1Hearts: 2,
+        p2Hearts: 0,
+        endedAt: at,
+      },
+    );
   });
 
   it("records a rival leaving as a win for the one who stayed", () => {
-    const row = matchRowOf(room, snapshot({ winner: "p2", forfeit: "p1", hearts: { p1: 3, p2: 1 } }), at);
+    const row = matchRowOf(
+      room,
+      snapshot({ winner: "p2", forfeit: "p1", hearts: { p1: 3, p2: 1 } }),
+      at,
+    );
+
     assert.equal(row?.winner, "p2");
     assert.equal(row.reason, "left");
     assert.deepEqual([row.p1Hearts, row.p2Hearts], [3, 1]);
@@ -55,13 +92,21 @@ describe("matchRowOf", () => {
     const won = snapshot({ winner: "p1", hearts: { p1: 1, p2: 0 } });
     const first = matchRowOf(room, won, at);
     const again = matchRowOf(room, won, new Date(at.getTime() + 5000));
-    assert.deepEqual([first?.roomId, first?.match], [again?.roomId, again?.match]);
+
+    assert.deepEqual(
+      [first?.roomId, first?.match],
+      [again?.roomId, again?.match],
+    );
   });
 });
 
 let day = 30;
 /** A match `me` played in seat p1, newest first as the server reads them. */
-const match = (rival: string | null, win: boolean, over: Partial<StoredMatch> = {}): StoredMatch => ({
+const match = (
+  rival: string | null,
+  win: boolean,
+  over: Partial<StoredMatch> = {},
+): StoredMatch => ({
   minigame: "word-strike",
   p1UserId: "me",
   p1Current: "Me",
@@ -77,31 +122,66 @@ const match = (rival: string | null, win: boolean, over: Partial<StoredMatch> = 
 
 describe("versusRecordOf", () => {
   it("is empty with no matches", () => {
-    assert.deepEqual(versusRecordOf([], "me"), { played: 0, won: 0, lost: 0, winRate: null, headToHead: [], recent: [] });
+    assert.deepEqual(versusRecordOf([], "me"), {
+      played: 0,
+      won: 0,
+      lost: 0,
+      winRate: null,
+      headToHead: [],
+      recent: [],
+    });
   });
 
   it("counts guests in the totals but gives them no head-to-head row", () => {
     const record = versusRecordOf([match(null, true)], "me");
+
     assert.deepEqual([record.played, record.won, record.lost], [1, 1, 0]);
     assert.deepEqual(record.headToHead, []);
     assert.equal(record.recent[0].rival, null);
-    assert.deepEqual([record.recent[0].won, record.recent[0].hearts, record.recent[0].rivalHearts], [true, 2, 0]);
+    assert.deepEqual(
+      [
+        record.recent[0].won,
+        record.recent[0].hearts,
+        record.recent[0].rivalHearts,
+      ],
+      [true, 2, 0],
+    );
   });
 
   it("totals head-to-head per rival account by current name, most played first", () => {
     const record = versusRecordOf(
-      [match("bo", true), match("cy", false), match("cy", true), match("bo", false), match("cy", false), match(null, false)],
+      [
+        match("bo", true),
+        match("cy", false),
+        match("cy", true),
+        match("bo", false),
+        match("cy", false),
+        match(null, false),
+      ],
       "me",
     );
+
     assert.deepEqual(record.headToHead, [
       { name: "cy now", won: 1, lost: 2 },
       { name: "bo now", won: 1, lost: 1 },
     ]);
-    assert.deepEqual([record.played, record.won, record.lost, record.winRate], [6, 2, 4, 33]);
+    assert.deepEqual(
+      [record.played, record.won, record.lost, record.winRate],
+      [6, 2, 4, 33],
+    );
   });
 
   it("lists rivals played equally often most recent first", () => {
-    const record = versusRecordOf([match("bo", true), match("cy", false), match("cy", true), match("bo", false)], "me");
+    const record = versusRecordOf(
+      [
+        match("bo", true),
+        match("cy", false),
+        match("cy", true),
+        match("bo", false),
+      ],
+      "me",
+    );
+
     assert.deepEqual(
       record.headToHead.map((h) => h.name),
       ["bo now", "cy now"],
@@ -119,17 +199,38 @@ describe("versusRecordOf", () => {
       p2Hearts: 3,
     });
     const record = versusRecordOf([asP2], "me");
+
     assert.deepEqual(record.headToHead, [{ name: "Bo", won: 1, lost: 0 }]);
-    assert.deepEqual([record.recent[0].won, record.recent[0].hearts, record.recent[0].rivalHearts], [true, 3, 0]);
+    assert.deepEqual(
+      [
+        record.recent[0].won,
+        record.recent[0].hearts,
+        record.recent[0].rivalHearts,
+      ],
+      [true, 3, 0],
+    );
   });
 
   it("shows a win rate only from 5 matches", () => {
-    assert.equal(versusRecordOf([1, 2, 3, 4].map(() => match(null, true)), "me").winRate, null);
-    assert.equal(versusRecordOf([1, 2, 3, 4, 5].map((n) => match(null, n < 5)), "me").winRate, 80);
+    assert.equal(
+      versusRecordOf(
+        [1, 2, 3, 4].map(() => match(null, true)),
+        "me",
+      ).winRate,
+      null,
+    );
+    assert.equal(
+      versusRecordOf(
+        [1, 2, 3, 4, 5].map((n) => match(null, n < 5)),
+        "me",
+      ).winRate,
+      80,
+    );
   });
 
   it("keeps a deleted rival's match in the totals as a guest, with no head-to-head row", () => {
     const record = versusRecordOf([match(null, true)], "me");
+
     assert.equal(record.played, 1);
     assert.deepEqual(record.headToHead, []);
     assert.equal(record.recent[0].rival, null);
@@ -140,8 +241,11 @@ describe("versusRecordOf", () => {
   });
 
   it("lists the 10 newest matches and the 10 most played rivals", () => {
-    const many = Array.from({ length: 12 }, (_, i) => match(`r${i}`, i % 2 === 0, { p2Current: `R${i}` }));
+    const many = Array.from({ length: 12 }, (_, i) =>
+      match(`r${i}`, i % 2 === 0, { p2Current: `R${i}` }),
+    );
     const record = versusRecordOf(many, "me");
+
     assert.equal(record.recent.length, 10);
     assert.equal(record.recent[0].rival, "R0");
     assert.equal(record.headToHead.length, 10);

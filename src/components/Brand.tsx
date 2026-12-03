@@ -1,6 +1,8 @@
 import Link from "next/link";
+
 import { GAME_NAME } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
+
 import n from "./nav.module.css";
 
 /**
@@ -11,22 +13,36 @@ import n from "./nav.module.css";
  * not the heading, since the language's name is. Centred over the language
  * step's heading it adds the streak meter and plays its rise once.
  */
-export function Brand({ place }: { place: "topBar" | "publicPage" | "languageStep" }) {
+export function Brand({
+  place,
+}: {
+  place: "topBar" | "publicPage" | "languageStep";
+}) {
   if (place === "topBar") {
     return (
       <h1 className={n.brandHeading}>
-        <Link href="/language" className={n.brandLink} aria-label={fill(strings.nav.logoAria, { game: GAME_NAME })}>
+        <Link
+          href="/language"
+          className={n.brandLink}
+          aria-label={fill(strings.nav.logoAria, { game: GAME_NAME })}
+        >
           <span className={n.logoBar} aria-hidden="true" />
         </Link>
       </h1>
     );
   }
+
   if (place === "publicPage") {
     return (
-      <Link href="/" className={n.brandLink} aria-label={fill(strings.learn.logoAria, { game: GAME_NAME })}>
+      <Link
+        href="/"
+        className={n.brandLink}
+        aria-label={fill(strings.learn.logoAria, { game: GAME_NAME })}
+      >
         <span className={n.logoBar} aria-hidden="true" />
       </Link>
     );
   }
+
   return <span className={n.logoRise} role="img" aria-label={GAME_NAME} />;
 }

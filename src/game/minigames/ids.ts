@@ -21,10 +21,16 @@ export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
  * step with `usesDirection` on each minigame module (components stay out of
  * this file so the server can load it).
  */
-const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = ["word-strike", "matching-pairs"];
+const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = [
+  "word-strike",
+  "matching-pairs",
+];
 
 /** What a versus room can run, Word Strike first as its default. Matching pairs, Multiple choice and Sentence building are solo only for now. */
-export const VERSUS_MINIGAME_IDS = ["word-strike", "gap-guard"] as const satisfies readonly MinigameId[];
+export const VERSUS_MINIGAME_IDS = [
+  "word-strike",
+  "gap-guard",
+] as const satisfies readonly MinigameId[];
 
 export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
 
@@ -32,7 +38,10 @@ export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
  * The prompt kind a duel of this minigame asks: its direction, or gaps. Multiple
  * choice asks either direction per round, so it takes the direction given.
  */
-export function promptKindFor(minigame: MinigameId, direction: Direction): PromptKind {
+export function promptKindFor(
+  minigame: MinigameId,
+  direction: Direction,
+): PromptKind {
   switch (minigame) {
     case "word-strike":
     case "multiple-choice":
@@ -42,8 +51,10 @@ export function promptKindFor(minigame: MinigameId, direction: Direction): Promp
       return "gap";
     case "matching-pairs":
       return direction === "toTarget" ? "matchToTarget" : "matchToBase";
+
     default: {
       const unhandled: never = minigame;
+
       throw new Error(`Unknown minigame ${String(unhandled)}`);
     }
   }
@@ -54,15 +65,31 @@ export function promptKindFor(minigame: MinigameId, direction: Direction): Promp
  * direction. A minigame with a fixed direction asks that one way; one without
  * (Gap Guard, Multiple choice, Sentence building) has no direction and may ask any of its kinds.
  */
-export function isKindOf(minigame: MinigameId, direction: Direction | null, kind: PromptKind): boolean {
+export function isKindOf(
+  minigame: MinigameId,
+  direction: Direction | null,
+  kind: PromptKind,
+): boolean {
   const fixed = FIXED_DIRECTION_MINIGAMES.includes(minigame);
-  if (fixed !== (direction !== null)) return false;
-  if (direction !== null) return kind === promptKindFor(minigame, direction);
-  return (MINIGAME_PROMPT_KINDS[minigame] as readonly PromptKind[]).includes(kind);
+
+  if (fixed !== (direction !== null)) {
+    return false;
+  }
+
+  if (direction !== null) {
+    return kind === promptKindFor(minigame, direction);
+  }
+
+  return (MINIGAME_PROMPT_KINDS[minigame] as readonly PromptKind[]).includes(
+    kind,
+  );
 }
 
 /** The minigame and direction a prompt kind belongs to; the way back from `promptKindFor` (Multiple choice's rounds count under Word Strike's kinds). */
-export function wayOf(kind: PromptKind): { minigame: MinigameId; direction: Direction | null } {
+export function wayOf(kind: PromptKind): {
+  minigame: MinigameId;
+  direction: Direction | null;
+} {
   switch (kind) {
     case "toTarget":
     case "toBase":
@@ -73,14 +100,21 @@ export function wayOf(kind: PromptKind): { minigame: MinigameId; direction: Dire
       return { minigame: "matching-pairs", direction: "toTarget" };
     case "matchToBase":
       return { minigame: "matching-pairs", direction: "toBase" };
+
     default: {
       const unhandled: never = kind;
+
       throw new Error(`Unknown prompt kind ${String(unhandled)}`);
     }
   }
 }
 
 /** The minigame and direction a practice way means: a prompt kind, or a minigame's id when it has no direction of its own. */
-export function practiceWayOf(way: PromptKind | MinigameId): { minigame: MinigameId; direction: Direction | null } {
-  return way in MINIGAME_PROMPT_KINDS ? { minigame: way as MinigameId, direction: null } : wayOf(way as PromptKind);
+export function practiceWayOf(way: PromptKind | MinigameId): {
+  minigame: MinigameId;
+  direction: Direction | null;
+} {
+  return way in MINIGAME_PROMPT_KINDS
+    ? { minigame: way as MinigameId, direction: null }
+    : wayOf(way as PromptKind);
 }

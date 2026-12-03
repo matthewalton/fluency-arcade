@@ -23,20 +23,26 @@ export const strings = {
   practice: {
     button: "PRACTISE MISSED WORDS",
     chooserTitle: "PRACTISE",
-    chooserBody: "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
+    chooserBody:
+      "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
     waysLabel: "Which words to practise",
     tooFew: "Miss {n} to practise",
     /** The disabled button's name while the filters match no missed items. */
     filteredNone: "PRACTISE MISSED WORDS: no words match the filters",
     /** The disabled button's name while a Wordbook filter leaves too few items in every way. */
-    filteredTooFew: "PRACTISE MISSED WORDS: the filtered words are fewer than {n} in every way",
+    filteredTooFew:
+      "PRACTISE MISSED WORDS: the filtered words are fewer than {n} in every way",
     wayAria: "{way}: {n} missed",
     directionWay: "{from} to {to}",
     tag: "PRACTICE",
   },
   start: "START",
   /** Sentence building: submits the built sentence; the answer row and tile row name the two places a word can be. */
-  sentence: { check: "CHECK", answerRow: "Your sentence", tileRow: "Words to place" },
+  sentence: {
+    check: "CHECK",
+    answerRow: "Your sentence",
+    tileRow: "Words to place",
+  },
   pressEnter: "OR PRESS ENTER",
   countdownGo: "GO!",
   go: "GO",
@@ -64,7 +70,8 @@ export const strings = {
   timeUp: "TIME UP",
   pointsLabel: "+{points}",
   heartsAria: "{who}: {n} of {max} hearts",
-  stageProgressAria: "Stage {stage}: {n} of {max} right answers to the next stage",
+  stageProgressAria:
+    "Stage {stage}: {n} of {max} right answers to the next stage",
   timeLeftAria: "Time left",
   menu: "MENU",
   menuAria: "Back to the menu",
@@ -111,7 +118,8 @@ export const strings = {
     /** Game over: the streak after this run, and what a lost run means. */
     streakNow: "STREAK {n}",
     /** A run that asked every item but ended after the day changed. */
-    dayChanged: "The day changed before you finished, so this run didn't count.",
+    dayChanged:
+      "The day changed before you finished, so this run didn't count.",
     notDone: "Not done: answer all {n} to count. Try again.",
   },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
@@ -119,7 +127,8 @@ export const strings = {
     /** The page title. */
     title: "Versus",
     recordGuest: "Sign in to keep your wins and losses.",
-    recordFailed: "Your versus record didn't load. Come back to this screen to try again.",
+    recordFailed:
+      "Your versus record didn't load. Come back to this screen to try again.",
     wins: "W {n}",
     losses: "L {n}",
     versusRival: "vs {name}",
@@ -130,7 +139,8 @@ export const strings = {
     /** The page title. */
     title: "Study",
     guestTitle: "STUDY NEEDS AN ACCOUNT",
-    guestBody: "Sign in and every word you miss goes into your Wordbook, ready to practise. Guests can still play everything else.",
+    guestBody:
+      "Sign in and every word you miss goes into your Wordbook, ready to practise. Guests can still play everything else.",
     latestMissed: "Latest missed words",
     missedTimes: "MISSED {n}",
     counts: "MISSED {missed} · BEST {best}",
@@ -161,7 +171,8 @@ export const strings = {
   },
   minigameInfo: {
     "word-strike": {
-      description: "See a word, type its translation, hit Enter before time runs out.",
+      description:
+        "See a word, type its translation, hit Enter before time runs out.",
       steps: [
         "A word appears",
         "Type it in {language} and press Enter before time runs out",
@@ -170,7 +181,8 @@ export const strings = {
       rules: ["Switch the direction to practise both ways."],
     },
     "gap-guard": {
-      description: "Fill the blank in a {language} sentence. Three choices, one is right.",
+      description:
+        "Fill the blank in a {language} sentence. Three choices, one is right.",
       steps: [
         "A sentence is missing one piece",
         "Pick the missing piece, or press 1, 2 or 3",
@@ -179,7 +191,8 @@ export const strings = {
       rules: [],
     },
     "multiple-choice": {
-      description: "See a word or its meaning and pick the right answer from four choices.",
+      description:
+        "See a word or its meaning and pick the right answer from four choices.",
       steps: [
         "A word or its meaning appears",
         "Pick the right answer, or press 1, 2, 3 or 4",
@@ -188,7 +201,8 @@ export const strings = {
       rules: ["Each round asks one way round or the other, picked at random."],
     },
     "sentence-building": {
-      description: "See a sentence in your language and put the words of its {language} translation in order.",
+      description:
+        "See a sentence in your language and put the words of its {language} translation in order.",
       steps: [
         "A sentence appears, with its words shuffled below",
         "Tap the words in order, or press Enter on one. Backspace takes the last back",
@@ -197,15 +211,21 @@ export const strings = {
       rules: ["Sentences have 3 to 8 words."],
     },
     "matching-pairs": {
-      description: "Twelve tiles, six words and their meanings. Pair each word with its meaning.",
+      description:
+        "Twelve tiles, six words and their meanings. Pair each word with its meaning.",
       steps: [
         "Tap a word, or a meaning",
         "Tap the tile it pairs with",
         "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
       ],
-      rules: ["One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways."],
+      rules: [
+        "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
+      ],
     },
-  } as Record<string, { description: string; steps: [string, string, string]; rules: string[] }>,
+  } as Record<
+    string,
+    { description: string; steps: [string, string, string]; rules: string[] }
+  >,
   sharedRules: [
     "Right answers in a row build a combo: up to {cap}× points.",
     "Get {hearts} right to fill the stage bar and reach the next stage. Each stage gives you {step} second less to answer.",
@@ -221,7 +241,8 @@ export const strings = {
     /** The top bar's SIGN IN, which on a phone is a person icon alone. */
     signInAria: "Sign in",
     panelTitle: "SIGN IN",
-    panelBody: "Keep your best scores and word history on any device. You don't need an account to play.",
+    panelBody:
+      "Keep your best scores and word history on any device. You don't need an account to play.",
     continueWith: "CONTINUE WITH {provider}",
     providers: { google: "Google", github: "GitHub", discord: "Discord" },
     keepGuest: "KEEP PLAYING AS A GUEST",
@@ -232,7 +253,8 @@ export const strings = {
     linkedAria: "{provider}: linked",
     link: "LINK",
     linkAria: "Link {provider}",
-    linkTaken: "That {provider} sign-in already has its own account, so it can't be linked to this one.",
+    linkTaken:
+      "That {provider} sign-in already has its own account, so it can't be linked to this one.",
     linkFailed: "Linking {provider} didn't work. Try again.",
     savedNote: "Your best scores and wordbook are saved to your account.",
     signOut: "SIGN OUT",
@@ -246,7 +268,8 @@ export const strings = {
       deleting: "DELETING…",
       failed: "Your account wasn't deleted. Try again.",
       /** Better Auth's fresh-session check refused: the session is over a day old. */
-      signInAgain: "For safety, sign out and sign in again, then delete your account.",
+      signInAgain:
+        "For safety, sign out and sign in again, then delete your account.",
     },
     gameOverNudge: "Sign in to track history.",
   },
@@ -337,7 +360,8 @@ export const strings = {
     rivalLeftTag: "RIVAL LEFT",
     /** Shown to a player who comes back after leaving or dropping out. */
     youLeft: "You left this room",
-    youLeftBody: "Leaving before a match is won loses it. Make a new room to play again.",
+    youLeftBody:
+      "Leaving before a match is won loses it. Make a new room to play again.",
   },
   wordbook: {
     title: "WORDBOOK",
@@ -399,14 +423,16 @@ export const strings = {
     ankiExporting: "EXPORTING…",
     /** The disabled export button's name while the filters match no items on the tab. */
     ankiExportNone: "EXPORT TO ANKI: no words match the filters",
-    ankiExportError: "Couldn't make the Anki deck. Check your connection and try again.",
+    ankiExportError:
+      "Couldn't make the Anki deck. Check your connection and try again.",
     /** Inside the exported deck: the cloze note type's name, and the deck's description in Anki. */
     ankiClozeType: "{game} Cloze",
     ankiDeckDesc: {
       missed: "Missed words from {game}, exported {date}.",
       best: "Best words from {game}, exported {date}.",
     },
-    bestIntro: "Your most accurate words, once you have answered them {n} times or more.",
+    bestIntro:
+      "Your most accurate words, once you have answered them {n} times or more.",
     misses: "{n} MISSES",
     oneMiss: "1 MISS",
     lastWhen: "LAST {when}",
@@ -439,12 +465,15 @@ export const strings = {
     guestBody:
       "Sign in and every word you answer goes in your wordbook: the ones you keep missing, and the ones you know best. You can still play as a guest.",
     emptyTitle: "NO WORDS YET",
-    emptyBody: "Play a duel and the words you answer show up here: the ones to practise, and the ones you know best.",
+    emptyBody:
+      "Play a duel and the words you answer show up here: the ones to practise, and the ones you know best.",
     play: "PLAY",
     noMissesTitle: "NO MISSES",
-    noMissesBody: "Every word you've answered, you got right. Your strongest ones are under BEST.",
+    noMissesBody:
+      "Every word you've answered, you got right. Your strongest ones are under BEST.",
     noBestTitle: "NOTHING YET",
-    noBestBody: "Answer a word {n} times and your most accurate ones show up here.",
+    noBestBody:
+      "Answer a word {n} times and your most accurate ones show up here.",
     /** The page row under MISSED and BEST: arrow buttons and the page, named by aria labels only. */
     previous: "<",
     next: ">",
@@ -494,7 +523,8 @@ export const strings = {
     creditsLink: "Credits",
     creditsTitle: "Credits",
     /** The one line at the top of the Credits page; {game} is GAME_NAME. */
-    creditsThanks: "{game} is built on the work of the people and projects below. Thank you.",
+    creditsThanks:
+      "{game} is built on the work of the people and projects below. Thank you.",
     creditsPacks: "LANGUAGE PACKS",
     creditsLibraries: "LIBRARIES",
     creditsFonts: "FONTS",
@@ -516,15 +546,21 @@ export const strings = {
     homeTitle: "{game} · Vocabulary duels in {languages}",
     homeDescription:
       "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
-    playDescription: "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
-    versusDescription: "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
-    studyDescription: "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
-    privacyDescription: "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
+    playDescription:
+      "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
+    versusDescription:
+      "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
+    studyDescription:
+      "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
+    privacyDescription:
+      "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
     learnTitle: "Learn {language} vocabulary with arcade word games",
     learnDescription:
       "Practise {language} vocabulary free in {game}: duel a pixel rival in arcade word games at {difficulties} difficulty levels. No sign-up needed.",
-    creditsDescription: "Thanks and licences for the word lists, libraries and fonts {game} is built from.",
-    termsDescription: "The rules for playing {game}: accounts, fair play in Versus, and what the free service promises.",
+    creditsDescription:
+      "Thanks and licences for the word lists, libraries and fonts {game} is built from.",
+    termsDescription:
+      "The rules for playing {game}: accounts, fair play in Versus, and what the free service promises.",
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",
     cardAlt: "{game}: vocabulary duels in {languages}",
@@ -535,8 +571,13 @@ export const strings = {
 } as const;
 
 /** Replace {name} placeholders with plain strings. */
-export function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+export function fill(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) =>
+    k in values ? String(values[k]) : m,
+  );
 }
 
 /** A score as the four digits the game shows (0110). */

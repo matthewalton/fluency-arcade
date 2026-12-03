@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+
 import { strings } from "@/i18n/strings";
 import type { DeleteFailure } from "@/lib/deleteAccount";
-import a from "./account.module.css";
+
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
+
+import a from "./account.module.css";
 
 const s = strings.account.delete;
 
@@ -29,11 +32,13 @@ export function DeleteAccountDialog({
     setBusy(true);
     setFailure(null);
     let result: DeleteFailure | null;
+
     try {
       result = await onDelete();
     } catch {
       result = "failed";
     }
+
     // On success the account menu, and this dialog with it, unmounts.
     if (result) {
       setBusy(false);
@@ -42,7 +47,12 @@ export function DeleteAccountDialog({
   };
 
   return (
-    <Dialog title={s.title} closeLabel={strings.title.close} onClose={onClose} className={a.deleteDialog}>
+    <Dialog
+      title={s.title}
+      closeLabel={strings.title.close}
+      onClose={onClose}
+      className={a.deleteDialog}
+    >
       <p className={a.body}>{s.body}</p>
       {failure && (
         <p className={a.linkError} role="alert">
@@ -50,10 +60,21 @@ export function DeleteAccountDialog({
         </p>
       )}
       <div className={a.deleteActions}>
-        <Button variant="outlined" className={a.deleteCancel} disabled={busy} onClick={onClose}>
+        <Button
+          variant="outlined"
+          className={a.deleteCancel}
+          disabled={busy}
+          onClick={onClose}
+        >
           {s.cancel}
         </Button>
-        <Button variant="outlined" className={a.deleteConfirm} disabled={busy} aria-busy={busy || undefined} onClick={() => void confirm()}>
+        <Button
+          variant="outlined"
+          className={a.deleteConfirm}
+          disabled={busy}
+          aria-busy={busy || undefined}
+          onClick={() => void confirm()}
+        >
           {busy ? s.deleting : s.confirm}
         </Button>
       </div>

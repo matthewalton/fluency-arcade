@@ -7,21 +7,52 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { before, describe, it } from "node:test";
+
 import JSZip from "jszip";
-import initSqlJs, { type Database, type SqlJsStatic, type SqlValue } from "sql.js";
+import initSqlJs, {
+  type Database,
+  type SqlJsStatic,
+  type SqlValue,
+} from "sql.js";
 import { z } from "zod";
+
 import { getPackShell } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import type { ExportEntry } from "./ankiExport.ts";
-import { ankiDeckId, buildApkg, GAP_NOTE_TYPE_ID, ITEM_NOTE_TYPE_ID } from "./ankiPackage.ts";
+import {
+  ankiDeckId,
+  buildApkg,
+  GAP_NOTE_TYPE_ID,
+  ITEM_NOTE_TYPE_ID,
+} from "./ankiPackage.ts";
 
 const pack: LanguagePack = {
   ...getPackShell("ko-en"),
   words: [
-    { id: "불.fire", kind: "word", target: "불", base: ["fire", "light"], tier: 1 },
-    { id: "odd", kind: "word", target: "<b>\t가&나", base: ['say "hi"\n'], tier: 3 },
+    {
+      id: "불.fire",
+      kind: "word",
+      target: "불",
+      base: ["fire", "light"],
+      tier: 1,
+    },
+    {
+      id: "odd",
+      kind: "word",
+      target: "<b>\t가&나",
+      base: ['say "hi"\n'],
+      tier: 3,
+    },
   ],
-  grammar: [{ id: "grammar.subject", kind: "grammar", target: "이/가", base: "subject particle", tier: 2 }],
+  grammar: [
+    {
+      id: "grammar.subject",
+      kind: "grammar",
+      target: "이/가",
+      base: "subject particle",
+      tier: 2,
+    },
+  ],
   gaps: [
     {
       id: "gap.cat",
@@ -36,9 +67,18 @@ const pack: LanguagePack = {
 };
 
 const entries: ExportEntry[] = [
-  { itemId: "grammar.subject", kinds: [{ kind: "gap", right: 0, wrong: 1, timeouts: 0, run: 0 }] },
-  { itemId: "불.fire", kinds: [{ kind: "toTarget", right: 0, wrong: 0, timeouts: 2, run: 0 }] },
-  { itemId: "odd", kinds: [{ kind: "toBase", right: 1, wrong: 1, timeouts: 0, run: 0 }] },
+  {
+    itemId: "grammar.subject",
+    kinds: [{ kind: "gap", right: 0, wrong: 1, timeouts: 0, run: 0 }],
+  },
+  {
+    itemId: "불.fire",
+    kinds: [{ kind: "toTarget", right: 0, wrong: 0, timeouts: 2, run: 0 }],
+  },
+  {
+    itemId: "odd",
+    kinds: [{ kind: "toBase", right: 1, wrong: 1, timeouts: 0, run: 0 }],
+  },
 ];
 
 const now = new Date(2026, 10, 28, 12, 0);
@@ -51,14 +91,22 @@ before(async () => {
 async function open(bytes: Uint8Array) {
   const zip = await JSZip.loadAsync(bytes);
   const collection = await zip.file("collection.anki2")?.async("uint8array");
+
   assert.ok(collection, "collection.anki2 is in the zip");
+
   return { zip, db: new SQL.Database(collection) };
 }
 
 function rows(db: Database, sql: string): Record<string, SqlValue>[] {
   const result = db.exec(sql).at(0);
-  if (!result) return [];
-  return result.values.map((v) => Object.fromEntries(result.columns.map((c, i) => [c, v[i]])));
+
+  if (!result) {
+    return [];
+  }
+
+  return result.values.map((v) =>
+    Object.fromEntries(result.columns.map((c, i) => [c, v[i]])),
+  );
 }
 
 /** The parts of Anki's note types and decks these tests read. */
@@ -72,10 +120,14 @@ const modelsSchema = z.record(
     tmpls: z.array(z.object({ qfmt: z.string() })),
   }),
 );
-const decksSchema = z.record(z.string(), z.object({ id: z.number(), name: z.string(), desc: z.string() }));
+const decksSchema = z.record(
+  z.string(),
+  z.object({ id: z.number(), name: z.string(), desc: z.string() }),
+);
 
 function col(db: Database) {
   const [row] = rows(db, "SELECT * FROM col");
+
   return {
     ver: row.ver,
     models: modelsSchema.parse(JSON.parse(String(row.models))),
@@ -85,16 +137,28 @@ function col(db: Database) {
 
 describe("buildApkg", () => {
   it("zips collection.anki2 and an empty media list", async () => {
-    const { zip, db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
-    assert.deepEqual(Object.keys(zip.files).sort(), ["collection.anki2", "media"]);
+    const { zip, db } = await open(
+      await buildApkg(pack, entries, "missed", now, SQL),
+    );
+
+    assert.deepEqual(Object.keys(zip.files).sort(), [
+      "collection.anki2",
+      "media",
+    ]);
     assert.equal(await zip.file("media")?.async("string"), "{}");
     assert.equal(col(db).ver, 11);
     db.close();
   });
 
   it("writes item notes in order, then the gap note, with escaped HTML fields and padded tags", async () => {
-    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
-    const notes = rows(db, "SELECT guid, mid, flds, tags FROM notes ORDER BY id");
+    const { db } = await open(
+      await buildApkg(pack, entries, "missed", now, SQL),
+    );
+    const notes = rows(
+      db,
+      "SELECT guid, mid, flds, tags FROM notes ORDER BY id",
+    );
+
     assert.deepEqual(notes, [
       {
         guid: "wd:ko-en:grammar.subject",
@@ -125,46 +189,78 @@ describe("buildApkg", () => {
   });
 
   it("sets each note's sort field and checksum from its first field, tags stripped", async () => {
-    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
+    const { db } = await open(
+      await buildApkg(pack, entries, "missed", now, SQL),
+    );
     const expected = ["이/가", "불", "<b> 가&나", "고양이{{c1::가}} 자요."];
     const notes = rows(db, "SELECT sfld, csum FROM notes ORDER BY id");
+
     assert.deepEqual(
       notes.map((n) => n.sfld),
       expected,
     );
+
     for (const [i, n] of notes.entries()) {
       const sha1 = createHash("sha1").update(expected[i], "utf8").digest("hex");
+
       assert.equal(n.csum, parseInt(sha1.slice(0, 8), 16));
     }
+
     db.close();
   });
 
   it("makes one new card per note, in the pack's deck, due in order", async () => {
-    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
+    const { db } = await open(
+      await buildApkg(pack, entries, "missed", now, SQL),
+    );
     const cards = rows(
       db,
       "SELECT c.ord, c.did, c.type, c.queue, c.due FROM cards c JOIN notes n ON n.id = c.nid ORDER BY n.id",
     );
     const deckId = ankiDeckId(pack);
-    assert.deepEqual(cards, [1, 2, 3, 4].map((due) => ({ ord: 0, did: deckId, type: 0, queue: 0, due })));
+
+    assert.deepEqual(
+      cards,
+      [1, 2, 3, 4].map((due) => ({
+        ord: 0,
+        did: deckId,
+        type: 0,
+        queue: 0,
+        due,
+      })),
+    );
     const [counts] = rows(
       db,
       "SELECT (SELECT count(DISTINCT id) FROM notes) + (SELECT count(DISTINCT id) FROM cards) AS ids, " +
         "(SELECT count(*) FROM (SELECT id FROM notes UNION SELECT id FROM cards)) AS distinctIds",
     );
+
     assert.equal(counts.ids, 8);
     assert.equal(counts.distinctIds, 8);
     db.close();
   });
 
   it("carries the two note types and the pack's deck", async () => {
-    const { db } = await open(await buildApkg(pack, entries, "missed", now, SQL));
+    const { db } = await open(
+      await buildApkg(pack, entries, "missed", now, SQL),
+    );
     const { models, decks } = col(db);
-    assert.deepEqual(Object.keys(models).sort(), [String(ITEM_NOTE_TYPE_ID), String(GAP_NOTE_TYPE_ID)].sort());
+
+    assert.deepEqual(
+      Object.keys(models).sort(),
+      [String(ITEM_NOTE_TYPE_ID), String(GAP_NOTE_TYPE_ID)].sort(),
+    );
     const item = models[ITEM_NOTE_TYPE_ID];
     const gap = models[GAP_NOTE_TYPE_ID];
-    assert.deepEqual([item.id, item.name, item.type], [ITEM_NOTE_TYPE_ID, "Fluency Arcade", 0]);
-    assert.deepEqual([gap.id, gap.name, gap.type], [GAP_NOTE_TYPE_ID, "Fluency Arcade Cloze", 1]);
+
+    assert.deepEqual(
+      [item.id, item.name, item.type],
+      [ITEM_NOTE_TYPE_ID, "Fluency Arcade", 0],
+    );
+    assert.deepEqual(
+      [gap.id, gap.name, gap.type],
+      [GAP_NOTE_TYPE_ID, "Fluency Arcade Cloze", 1],
+    );
     assert.deepEqual(
       item.flds.map((f) => f.name),
       ["Front", "Back"],
@@ -176,11 +272,15 @@ describe("buildApkg", () => {
     assert.match(gap.tmpls[0].qfmt, /\{\{cloze:Text\}\}/);
 
     const deckId = ankiDeckId(pack);
+
     assert.ok(deckId >= 2 ** 30 && deckId < 2 ** 31);
     assert.deepEqual(Object.keys(decks).sort(), ["1", String(deckId)].sort());
     assert.equal(decks[deckId].id, deckId);
     assert.equal(decks[deckId].name, "Fluency Arcade::Korean");
-    assert.equal(decks[deckId].desc, "Missed words from Fluency Arcade, exported 2026-11-28.");
+    assert.equal(
+      decks[deckId].desc,
+      "Missed words from Fluency Arcade, exported 2026-11-28.",
+    );
     db.close();
   });
 
@@ -189,8 +289,14 @@ describe("buildApkg", () => {
       ...pack,
       gaps: [{ ...pack.gaps[0], sentence: "{{c2::고양이}}___ 자요." }],
     };
-    const { db } = await open(await buildApkg(twoClozes, entries.slice(0, 1), "missed", now, SQL));
-    const ords = rows(db, `SELECT c.ord FROM cards c JOIN notes n ON n.id = c.nid WHERE n.mid = ${GAP_NOTE_TYPE_ID}`);
+    const { db } = await open(
+      await buildApkg(twoClozes, entries.slice(0, 1), "missed", now, SQL),
+    );
+    const ords = rows(
+      db,
+      `SELECT c.ord FROM cards c JOIN notes n ON n.id = c.nid WHERE n.mid = ${GAP_NOTE_TYPE_ID}`,
+    );
+
     assert.deepEqual(
       ords.map((r) => r.ord),
       [0, 1],
@@ -201,7 +307,14 @@ describe("buildApkg", () => {
   it("exports BEST into the same deck, described as best words", async () => {
     const { db } = await open(await buildApkg(pack, entries, "best", now, SQL));
     const deck = col(db).decks[ankiDeckId(pack)];
-    assert.deepEqual([deck.name, deck.desc], ["Fluency Arcade::Korean", "Best words from Fluency Arcade, exported 2026-11-28."]);
+
+    assert.deepEqual(
+      [deck.name, deck.desc],
+      [
+        "Fluency Arcade::Korean",
+        "Best words from Fluency Arcade, exported 2026-11-28.",
+      ],
+    );
     db.close();
   });
 
@@ -211,16 +324,21 @@ describe("buildApkg", () => {
 
   it("keeps guids, note type ids and the deck id across exports on different dates", async () => {
     const ids = async (date: Date) => {
-      const { db } = await open(await buildApkg(pack, entries, "missed", date, SQL));
+      const { db } = await open(
+        await buildApkg(pack, entries, "missed", date, SQL),
+      );
       const { models, decks } = col(db);
       const result = {
         guids: rows(db, "SELECT guid, mid FROM notes ORDER BY id"),
         models: Object.keys(models).sort(),
         decks: Object.keys(decks).sort(),
       };
+
       db.close();
+
       return result;
     };
+
     assert.deepEqual(await ids(now), await ids(new Date(2027, 2, 3, 9, 15)));
   });
 });

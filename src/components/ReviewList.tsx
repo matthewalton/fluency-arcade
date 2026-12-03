@@ -1,9 +1,11 @@
 import type { Miss, Round } from "@/game/types";
 import { strings } from "@/i18n/strings";
-import game from "./game.module.css";
-import styles from "./gameOver.module.css";
+
 import { LangSpan, wordBreakStyle } from "./LangSpan";
 import { ClockIcon, CrossIcon, TickIcon } from "./ReviewIcons";
+
+import game from "./game.module.css";
+import styles from "./gameOver.module.css";
 
 /** The rounds lost, each as what was asked, the accepted answer and what the player did. */
 export function ReviewList({ misses }: { misses: Miss[] }) {
@@ -29,7 +31,12 @@ function MissRow({ miss }: { miss: Miss }) {
   return (
     <li className={styles.row}>
       {asked && (
-        <span className={styles.asked} lang={asked.lang} dir={asked.dir} style={wordBreakStyle(asked)}>
+        <span
+          className={styles.asked}
+          lang={asked.lang}
+          dir={asked.dir}
+          style={wordBreakStyle(asked)}
+        >
           {asked.text}
         </span>
       )}
@@ -59,9 +66,16 @@ function MissRow({ miss }: { miss: Miss }) {
 
 /** The accepted answer; a gap round's is its whole sentence with the missing piece marked. */
 function Answer({ round }: { round: Round }) {
-  if (!round.gap) return <LangSpan t={round.reveal} />;
+  if (!round.gap) {
+    return <LangSpan t={round.reveal} />;
+  }
+
   return (
-    <span lang={round.prompt.lang} dir={round.prompt.dir} style={wordBreakStyle(round.prompt)}>
+    <span
+      lang={round.prompt.lang}
+      dir={round.prompt.dir}
+      style={wordBreakStyle(round.prompt)}
+    >
       {round.gap.before}
       <LangSpan t={round.reveal} className={styles.piece} />
       {round.gap.after}

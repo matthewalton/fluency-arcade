@@ -21,14 +21,20 @@ export const DUEL_SOUND_NAMES = [
 ] as const satisfies readonly string[];
 
 /** The UI sounds: a press, a toggle group or tab switch, a dialog opening and closing. */
-export const UI_SOUND_NAMES = ["click", "toggle", "open", "close"] as const satisfies readonly string[];
+export const UI_SOUND_NAMES = [
+  "click",
+  "toggle",
+  "open",
+  "close",
+] as const satisfies readonly string[];
 
 export const SOUND_NAMES = [...DUEL_SOUND_NAMES, ...UI_SOUND_NAMES] as const;
 
 export type SoundName = (typeof SOUND_NAMES)[number];
 export type UiSoundName = (typeof UI_SOUND_NAMES)[number];
 
-export const isUiSound = (name: SoundName): name is UiSoundName => UI_SOUND_NAMES.some((n) => n === name);
+export const isUiSound = (name: SoundName): name is UiSoundName =>
+  UI_SOUND_NAMES.some((n) => n === name);
 
 /** One note: when it starts and how long it lasts (ms, from the sound's start), and its gain before the master. */
 interface Timing {
@@ -43,16 +49,29 @@ interface Timing {
  * noise, the crack of a breaking heart.
  */
 export type Voice = Timing &
-  ({ wave: "square" | "triangle"; freq: number; slideTo?: number } | { wave: "noise" });
+  (
+    | { wave: "square" | "triangle"; freq: number; slideTo?: number }
+    | { wave: "noise" }
+  );
 
-const square = (freq: number, start: number, length: number, level: number): Voice => ({
+const square = (
+  freq: number,
+  start: number,
+  length: number,
+  level: number,
+): Voice => ({
   wave: "square",
   freq,
   start,
   length,
   level,
 });
-const triangle = (freq: number, start: number, length: number, level: number): Voice => ({
+const triangle = (
+  freq: number,
+  start: number,
+  length: number,
+  level: number,
+): Voice => ({
   wave: "triangle",
   freq,
   start,
@@ -81,7 +100,14 @@ const C7 = 2093;
 
 const heartBreak: Voice[] = [
   { wave: "noise", start: 0, length: 60, level: 0.5 },
-  { wave: "square", freq: 330, slideTo: 110, start: 0, length: 260, level: 0.45 },
+  {
+    wave: "square",
+    freq: 330,
+    slideTo: 110,
+    start: 0,
+    length: 260,
+    level: 0.45,
+  },
 ];
 
 export const SOUNDS: Record<SoundName, Voice[]> = {
@@ -92,7 +118,12 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
   /** A right answer: a two-note coin, up. */
   right: [square(E5, 0, 60, 0.5), square(B5, 60, 110, 0.5)],
   /** A COMEBACK: a brighter four-note sparkle, like the band's sparks. */
-  comeback: [square(G5, 0, 50, 0.45), square(C6, 50, 50, 0.45), square(E6, 100, 50, 0.45), square(G6, 150, 140, 0.45)],
+  comeback: [
+    square(G5, 0, 50, 0.45),
+    square(C6, 50, 50, 0.45),
+    square(E6, 100, 50, 0.45),
+    square(G6, 150, 140, 0.45),
+  ],
   /** The right answer that clears a stage: a rising arpeggio, its top note held over a bass. */
   stageClear: [
     square(C5, 0, 70, 0.5),
@@ -104,7 +135,10 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
   /** Your heart breaks: a crack, then a falling buzz. */
   heartBreak,
   /** Versus: the rival was first, a quick strike, then your heart breaking. */
-  rivalHit: [square(E6, 0, 40, 0.4), ...heartBreak.map((v) => ({ ...v, start: v.start + 50 }))],
+  rivalHit: [
+    square(E6, 0, 40, 0.4),
+    ...heartBreak.map((v) => ({ ...v, start: v.start + 50 })),
+  ],
   /** Versus: a wrong answer locks you out of the round; no heart broke, so no crack. */
   wrong: [square(G3, 0, 90, 0.4), square(F3s, 90, 140, 0.4)],
   /** One fuse segment lost near the end: a soft, short click. */
@@ -123,7 +157,14 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
     square(G4, 0, 150, 0.45),
     square(E4b, 160, 150, 0.45),
     square(C4, 320, 150, 0.45),
-    { wave: "square", freq: G3, slideTo: F3, start: 480, length: 400, level: 0.45 },
+    {
+      wave: "square",
+      freq: G3,
+      slideTo: F3,
+      start: 480,
+      length: 400,
+      level: 0.45,
+    },
     triangle(C3, 480, 400, 0.4),
   ],
   /** Versus: the rival joins your room, a two-note doorbell. */

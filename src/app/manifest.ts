@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+
 import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
 

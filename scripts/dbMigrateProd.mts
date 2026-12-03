@@ -8,6 +8,7 @@
  *   pnpm db:migrate:prod
  */
 import { createInterface } from "node:readline/promises";
+
 import { BAD_URL, hostOf, migrate } from "./migrate.mts";
 
 const fail = (message: string): never => {
@@ -22,6 +23,7 @@ function askHidden(prompt: string) {
   process.stdout.write(prompt);
   process.stdin.resume();
   process.stdin.setEncoding("utf8");
+
   return new Promise<string>((resolve) => {
     let line = "";
     const onData = (chunk: string) => {
@@ -30,18 +32,25 @@ function askHidden(prompt: string) {
           process.stdout.write("\n");
           process.exit(130);
         }
+
         if (char === "\r" || char === "\n" || char === "\u0004") {
           process.stdin.off("data", onData);
           process.stdin.setRawMode(false);
           process.stdin.pause();
           process.stdout.write("\n");
           resolve(line);
+
           return;
         }
-        if (char === "\u007f" || char === "\b") line = line.slice(0, -1);
-        else line += char;
+
+        if (char === "\u007f" || char === "\b") {
+          line = line.slice(0, -1);
+        } else {
+          line += char;
+        }
       }
     };
+
     process.stdin.on("data", onData);
   });
 }
@@ -52,21 +61,30 @@ console.log(`pnpm db:migrate:prod applies drizzle/ migrations to the PRODUCTION 
   2. check the production host and type "yes"
   3. the pending migrations are applied while holding the migration lock
 `);
-if (!process.stdin.isTTY) fail("run it yourself in a terminal; it asks before touching prod.");
+
+if (!process.stdin.isTTY) {
+  fail("run it yourself in a terminal; it asks before touching prod.");
+}
 
 const url = (await askHidden("Prod connection string: ")).trim();
 const host = hostOf(url) ?? fail(`${BAD_URL}; nothing was migrated.`);
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
+
 rl.on("SIGINT", () => process.exit(130));
 let answer: string;
+
 try {
   answer = await rl.question(`Migrate PRODUCTION at ${host}? Type "yes": `);
 } catch {
   // Input closing before an answer counts as no.
   answer = "";
 }
+
 rl.close();
-if (answer.trim() !== "yes") fail("not confirmed; nothing was migrated.");
+
+if (answer.trim() !== "yes") {
+  fail("not confirmed; nothing was migrated.");
+}
 
 process.exit(await migrate(url, "PRODUCTION"));

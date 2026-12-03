@@ -3,21 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
+
 import { HOME_HUB_ATTR } from "@/config/game";
 import { strings } from "@/i18n/strings";
 import { selectedPack } from "@/lib/entry";
 import { enterHub, useChosenPack } from "@/lib/packChoice";
 import { getPackShell, listPacks } from "@/packs";
+
 import { Brand } from "./Brand";
-import styles from "./game.module.css";
 import { Template } from "./LangSpan";
 import { LegalLinks } from "./LegalLinks";
-import n from "./nav.module.css";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { Button } from "./ui/Button";
 import { PortalRoot } from "./ui/PortalRoot";
 import { ToggleGroup } from "./ui/ToggleGroup";
+
+import styles from "./game.module.css";
+import n from "./nav.module.css";
 
 const s = strings.nav;
 
@@ -40,19 +43,31 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
 
   // Reached from the hub, which hid `/`'s language step (HOME_HUB_ATTR): this one must show.
   useLayoutEffect(() => {
-    if (withBack) document.documentElement.removeAttribute(HOME_HUB_ATTR);
+    if (withBack) {
+      document.documentElement.removeAttribute(HOME_HUB_ATTR);
+    }
   }, [withBack]);
 
   const go = () => {
     enterHub(value);
-    if (withBack) router.push("/");
+
+    if (withBack) {
+      router.push("/");
+    }
   };
 
   return (
-    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
+    <PortalRoot
+      className={`${styles.page} ${n.menuScale}`}
+      style={packVars(pack)}
+    >
       <main className={n.languageStep}>
         {withBack && (
-          <Link href="/" className={`${n.back} ${n.languageBack}`} aria-label={s.backAria}>
+          <Link
+            href="/"
+            className={`${n.back} ${n.languageBack}`}
+            aria-label={s.backAria}
+          >
             &lt;<span className={n.backLabel}> {s.back}</span>
           </Link>
         )}

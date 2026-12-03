@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
+
 import { siteCopy } from "@/config/site";
 import { SHARE_CARD } from "@/lib/seo";
 
@@ -36,22 +38,40 @@ async function pixelFont(text: string): Promise<ArrayBuffer> {
     `https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&text=${encodeURIComponent(text)}`,
   );
   const css = await sheet.text();
-  const url = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(css)?.[1];
-  if (!url) throw new Error("Share card: no TrueType Pixelify Sans in the Google Fonts response");
+  const url = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(
+    css,
+  )?.[1];
+
+  if (!url) {
+    throw new Error(
+      "Share card: no TrueType Pixelify Sans in the Google Fonts response",
+    );
+  }
+
   const font = await download(url);
+
   return font.arrayBuffer();
 }
 
 /** A fetch that fails the build with a clear message when Google answers with an error. */
 async function download(url: string): Promise<Response> {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`Share card: Pixelify Sans download failed (${r.status} from ${url})`);
+
+  if (!r.ok) {
+    throw new Error(
+      `Share card: Pixelify Sans download failed (${r.status} from ${url})`,
+    );
+  }
+
   return r;
 }
 
 export default async function Image() {
   const font = await pixelFont(copy.tagline);
-  const logo = await readFile(join(process.cwd(), "public/brand/logo-card.png"));
+  const logo = await readFile(
+    join(process.cwd(), "public/brand/logo-card.png"),
+  );
+
   return new ImageResponse(
     <div
       style={{
@@ -68,11 +88,28 @@ export default async function Image() {
         fontFamily: "Pixelify Sans",
       }}
     >
-      <img src={`data:image/png;base64,${logo.toString("base64")}`} alt="" {...LOGO} />
-      <div style={{ display: "flex", maxWidth: 1080, fontSize: 40, color: COLOURS.line, textAlign: "center" }}>
+      <img
+        src={`data:image/png;base64,${logo.toString("base64")}`}
+        alt=""
+        {...LOGO}
+      />
+      <div
+        style={{
+          display: "flex",
+          maxWidth: 1080,
+          fontSize: 40,
+          color: COLOURS.line,
+          textAlign: "center",
+        }}
+      >
         {copy.tagline}
       </div>
     </div>,
-    { ...size, fonts: [{ name: "Pixelify Sans", data: font, weight: 700, style: "normal" }] },
+    {
+      ...size,
+      fonts: [
+        { name: "Pixelify Sans", data: font, weight: 700, style: "normal" },
+      ],
+    },
   );
 }

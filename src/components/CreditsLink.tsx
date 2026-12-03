@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
-import t from "./title.module.css";
+
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
+
+import t from "./title.module.css";
 
 /**
  * The Single player area's small Credits link: it opens a dialog with the
@@ -14,14 +17,27 @@ import { Dialog } from "./ui/Dialog";
  * and a link to the Credits page for everything else.
  * Nothing shows when the pack has no credits.
  */
-export function CreditsLink({ pack, className }: { pack: PackShell; className?: string }) {
+export function CreditsLink({
+  pack,
+  className,
+}: {
+  pack: PackShell;
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   const credits = pack.meta.credits ?? [];
-  if (credits.length === 0) return null;
+
+  if (credits.length === 0) {
+    return null;
+  }
 
   return (
     <>
-      <Button className={`${t.creditsLink} ${className ?? ""}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button
+        className={`${t.creditsLink} ${className ?? ""}`}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
         {strings.title.credits}
       </Button>
       {open && (

@@ -1,6 +1,11 @@
 "use client";
 
-import { createContext, useContext, useState, type ComponentProps } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  useContext,
+  useState,
+} from "react";
 
 const PortalContainer = createContext<HTMLElement | null>(null);
 
@@ -11,6 +16,7 @@ const PortalContainer = createContext<HTMLElement | null>(null);
  */
 export function PortalRoot(props: ComponentProps<"div">) {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
+
   return (
     <PortalContainer value={root}>
       <div ref={setRoot} {...props} />

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Book, WordbookLoading, WordbookScreen } from "@/components/WordbookScreen";
+
+import {
+  Book,
+  WordbookLoading,
+  WordbookScreen,
+} from "@/components/WordbookScreen";
 import { strings } from "@/i18n/strings";
 import { readWordbookUrl } from "@/lib/wordbookUrl";
 import { loadWordbookPage } from "@/server/wordbookPage";
@@ -25,10 +30,13 @@ export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
   );
 }
 
-async function Page({ searchParams }: Pick<PageProps<"/wordbook">, "searchParams">) {
+async function Page({
+  searchParams,
+}: Pick<PageProps<"/wordbook">, "searchParams">) {
   const { packId, query } = readWordbookUrl(await searchParams);
   // Null for a failed read (a guest never sees the Book); undefined while the URL names no pack yet.
   const book = packId ? await readBook(packId, query) : undefined;
+
   return <Book packId={packId} query={query} book={book} />;
 }
 
@@ -38,6 +46,7 @@ async function readBook(...args: Parameters<typeof loadWordbookPage>) {
   } catch (error) {
     // The Book shows the load-failed line and RETRY; the cause goes to the server log.
     console.error(error);
+
     return null;
   }
 }

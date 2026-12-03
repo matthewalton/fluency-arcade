@@ -1,14 +1,17 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+
 import type { DuelState } from "@/game/duel";
 import { strings } from "@/i18n/strings";
 import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
 import type { PackShell } from "@/packs/types";
+
+import { ComebackSparks } from "./ComebackSparks";
 import { FeedbackBand } from "./FeedbackBand";
 import { FuseBar } from "./FuseBar";
-import { ComebackSparks } from "./ComebackSparks";
-import styles from "./game.module.css";
 import { LangSpan, wordBreakStyle } from "./LangSpan";
 import { Button } from "./ui/Button";
+
+import styles from "./game.module.css";
 
 /**
  * The middle of the board: START on the ready screen, then the countdown,
@@ -47,6 +50,7 @@ export function PromptBoard({
   const fuseActive = phase === "playing" || phase === "resolving";
 
   const promptRef = useRef<HTMLParagraphElement | null>(null);
+
   useFitText(
     () => (promptRef.current ? [promptRef.current] : []),
     () => promptRef.current?.clientWidth ?? 0,
@@ -58,12 +62,17 @@ export function PromptBoard({
   );
 
   return (
-    <div className={`${styles.promptArea} ${round.board ? styles.boardArea : ""}`}>
+    <div
+      className={`${styles.promptArea} ${round.board ? styles.boardArea : ""}`}
+    >
       {phase === "idle" && <ReadyStart onStart={onStart} />}
 
       <div className={styles.countdownLive} role="status" aria-live="assertive">
         {phase === "countdown" && (
-          <span key={state.count} className={state.count > 0 ? styles.countNumber : styles.countGo}>
+          <span
+            key={state.count}
+            className={state.count > 0 ? styles.countNumber : styles.countGo}
+          >
             {state.count > 0 ? state.count : strings.countdownGo}
           </span>
         )}
@@ -77,7 +86,11 @@ export function PromptBoard({
           {round.board ? (
             // Matching pairs: the board's fuse along the top, then the tiles, in place of a prompt.
             <>
-              <FuseBar lit={fuseActive ? fuseLit : 20} active={fuseActive} edge />
+              <FuseBar
+                lit={fuseActive ? fuseLit : 20}
+                active={fuseActive}
+                edge
+              />
               <div className={styles.matchArea}>{grid}</div>
             </>
           ) : (
@@ -93,7 +106,9 @@ export function PromptBoard({
                 {round.gap ? (
                   <>
                     {round.gap.before}
-                    <span className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}>
+                    <span
+                      className={`${styles.blank} ${filled ? styles.blankFilled : ""}`}
+                    >
                       {filled ? round.reveal.text : " "}
                     </span>
                     {round.gap.after}
@@ -105,7 +120,10 @@ export function PromptBoard({
               </p>
 
               {round.translation && (
-                <p className={styles.translation} style={wordBreakStyle(round.translation)}>
+                <p
+                  className={styles.translation}
+                  style={wordBreakStyle(round.translation)}
+                >
                   <LangSpan t={round.translation} />
                 </p>
               )}
@@ -129,20 +147,37 @@ function ReadyStart({ onStart }: { onStart: () => void }) {
 
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
+
     // Enter also works when focus has wandered off the button.
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat) return;
-      if (e.target instanceof HTMLElement && e.target.closest("button, input, a, textarea, select")) return;
+      if (e.key !== "Enter" || e.repeat) {
+        return;
+      }
+
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest("button, input, a, textarea, select")
+      ) {
+        return;
+      }
+
       e.preventDefault();
       onStart();
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [onStart]);
 
   return (
     <div className={styles.ready}>
-      <Button ref={ref} variant="primary" className={`${styles.goldButton} ${styles.startButton}`} onClick={onStart}>
+      <Button
+        ref={ref}
+        variant="primary"
+        className={`${styles.goldButton} ${styles.startButton}`}
+        onClick={onStart}
+      >
         {strings.start}
       </Button>
       <span className={styles.readyHint}>{strings.pressEnter}</span>

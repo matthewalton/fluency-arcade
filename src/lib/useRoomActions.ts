@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import type { Difficulty, Direction } from "@/game/types";
 import { isRoomCode } from "@/game/versus";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 import { createRoom, joinRoom } from "@/server/versus";
+
 import { keepSeat } from "./versusSeat";
 
 type Busy = "create" | "join" | null;
@@ -36,8 +38,10 @@ export function useRoomActions({
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const live = useRef(true);
+
   useEffect(() => {
     live.current = true;
+
     return () => {
       live.current = false;
     };
@@ -52,16 +56,28 @@ export function useRoomActions({
     setBusy("create");
     setError(null);
     let made: Awaited<ReturnType<typeof createRoom>> | null;
+
     try {
-      made = await createRoom({ packId: pack.meta.id, minigame, direction, difficulty });
+      made = await createRoom({
+        packId: pack.meta.id,
+        minigame,
+        direction,
+        difficulty,
+      });
     } catch {
       made = null;
     }
-    if (!live.current) return;
-    if (made) {
-      go(made.code, made.token);
+
+    if (!live.current) {
       return;
     }
+
+    if (made) {
+      go(made.code, made.token);
+
+      return;
+    }
+
     setBusy(null);
     setError(strings.versus.createFailed);
   };
@@ -69,23 +85,38 @@ export function useRoomActions({
   const join = async (code: string) => {
     if (!isRoomCode(code)) {
       setError(strings.versus.missing);
+
       return;
     }
+
     setBusy("join");
     setError(null);
     let joined: Awaited<ReturnType<typeof joinRoom>> | null;
+
     try {
       joined = await joinRoom(code);
     } catch {
       joined = null;
     }
-    if (!live.current) return;
-    if (joined?.ok) {
-      go(code, joined.token);
+
+    if (!live.current) {
       return;
     }
+
+    if (joined?.ok) {
+      go(code, joined.token);
+
+      return;
+    }
+
     setBusy(null);
-    setError(!joined ? strings.versus.joinFailed : joined.error === "full" ? strings.versus.full : strings.versus.missing);
+    setError(
+      !joined
+        ? strings.versus.joinFailed
+        : joined.error === "full"
+          ? strings.versus.full
+          : strings.versus.missing,
+    );
   };
 
   return { busy, error, clearError: () => setError(null), create, join };

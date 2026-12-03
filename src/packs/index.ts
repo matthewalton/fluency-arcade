@@ -1,3 +1,15 @@
+import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
+import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
+import esEnMatching from "./es-en/matching.json" with { type: "json" };
+import esEnMeta from "./es-en/meta.json" with { type: "json" };
+import frEnFeedback from "./fr-en/feedback.json" with { type: "json" };
+import frEnGrammar from "./fr-en/grammar.json" with { type: "json" };
+import frEnMatching from "./fr-en/matching.json" with { type: "json" };
+import frEnMeta from "./fr-en/meta.json" with { type: "json" };
+import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
+import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
+import koEnMatching from "./ko-en/matching.json" with { type: "json" };
+import koEnMeta from "./ko-en/meta.json" with { type: "json" };
 import type {
   GapPrompt,
   GrammarItem,
@@ -9,19 +21,6 @@ import type {
   PackShell,
   WordItem,
 } from "./types";
-
-import koEnMeta from "./ko-en/meta.json" with { type: "json" };
-import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
-import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
-import koEnMatching from "./ko-en/matching.json" with { type: "json" };
-import esEnMeta from "./es-en/meta.json" with { type: "json" };
-import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
-import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
-import esEnMatching from "./es-en/matching.json" with { type: "json" };
-import frEnMeta from "./fr-en/meta.json" with { type: "json" };
-import frEnGrammar from "./fr-en/grammar.json" with { type: "json" };
-import frEnFeedback from "./fr-en/feedback.json" with { type: "json" };
-import frEnMatching from "./fr-en/matching.json" with { type: "json" };
 
 /**
  * Pack registry: game code reads pack content only through here. To add a
@@ -44,8 +43,10 @@ const PACKS: Record<string, PackEntry> = {
       matching: koEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
-      words: (await import("./ko-en/words.json", { with: { type: "json" } })).default as WordItem[],
-      gaps: (await import("./ko-en/gaps.json", { with: { type: "json" } })).default as GapPrompt[],
+      words: (await import("./ko-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./ko-en/gaps.json", { with: { type: "json" } }))
+        .default as GapPrompt[],
     }),
   },
   "es-en": {
@@ -56,8 +57,10 @@ const PACKS: Record<string, PackEntry> = {
       matching: esEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
-      words: (await import("./es-en/words.json", { with: { type: "json" } })).default as WordItem[],
-      gaps: (await import("./es-en/gaps.json", { with: { type: "json" } })).default as GapPrompt[],
+      words: (await import("./es-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./es-en/gaps.json", { with: { type: "json" } }))
+        .default as GapPrompt[],
     }),
   },
   "fr-en": {
@@ -68,8 +71,10 @@ const PACKS: Record<string, PackEntry> = {
       matching: frEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
-      words: (await import("./fr-en/words.json", { with: { type: "json" } })).default as WordItem[],
-      gaps: (await import("./fr-en/gaps.json", { with: { type: "json" } })).default as GapPrompt[],
+      words: (await import("./fr-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./fr-en/gaps.json", { with: { type: "json" } }))
+        .default as GapPrompt[],
     }),
   },
 };
@@ -80,7 +85,11 @@ export function listPacks(): PackMeta[] {
 
 function packEntry(id: string): PackEntry {
   const entry = Object.hasOwn(PACKS, id) ? PACKS[id] : undefined;
-  if (!entry) throw new Error(`Unknown language pack: ${id}`);
+
+  if (!entry) {
+    throw new Error(`Unknown language pack: ${id}`);
+  }
+
   return entry;
 }
 
@@ -96,14 +105,21 @@ const loadedListeners = new Set<() => void>();
 /** The whole pack, words and gaps included. Fetched once per id; every caller shares the result. */
 export function loadPack(id: string): Promise<LanguagePack> {
   let pending = loading.get(id);
+
   if (!pending) {
     const entry = packEntry(id);
     const { shell } = entry;
+
     pending = (async () => {
       try {
         const pack: LanguagePack = { ...shell, ...(await entry.loadContent()) };
+
         loaded.set(id, pack);
-        for (const l of loadedListeners) l();
+
+        for (const l of loadedListeners) {
+          l();
+        }
+
         return pack;
       } catch (error) {
         // A failed fetch (offline) is dropped so the next ask tries again.
@@ -113,31 +129,44 @@ export function loadPack(id: string): Promise<LanguagePack> {
     })();
     loading.set(id, pending);
   }
+
   return pending;
 }
 
 /** The whole pack if its words and gaps have already arrived. */
-export const loadedPack = (id: string): LanguagePack | null => loaded.get(id) ?? null;
+export const loadedPack = (id: string): LanguagePack | null =>
+  loaded.get(id) ?? null;
 
 /** Calls `onChange` whenever a pack's words and gaps arrive. Returns the unsubscribe. */
 export function onPackLoaded(onChange: () => void): () => void {
   loadedListeners.add(onChange);
+
   return () => void loadedListeners.delete(onChange);
 }
 
-const askable = new WeakMap<LanguagePack, { words: WordItem[]; gaps: GapPrompt[] }>();
+const askable = new WeakMap<
+  LanguagePack,
+  { words: WordItem[]; gaps: GapPrompt[] }
+>();
 
 /** Entries a minigame may ask: retired items, and prompts testing them, are left out. */
 function askableEntries(pack: LanguagePack) {
   let cached = askable.get(pack);
+
   if (!cached) {
-    const retiredItems = new Set([...pack.words, ...pack.grammar].filter((i) => i.retired).map((i) => i.id));
+    const retiredItems = new Set(
+      [...pack.words, ...pack.grammar]
+        .filter((i) => i.retired)
+        .map((i) => i.id),
+    );
+
     cached = {
       words: pack.words.filter((w) => !w.retired),
       gaps: pack.gaps.filter((g) => !g.retired && !retiredItems.has(g.tests)),
     };
     askable.set(pack, cached);
   }
+
   return cached;
 }
 
@@ -146,43 +175,66 @@ const itemsById = new WeakMap<LanguagePack, Map<string, Item>>();
 /** Any item in the pack by id, retired ones included (word history outlives content, ADR 0007). */
 export function findItem(pack: LanguagePack, itemId: string): Item | undefined {
   let byId = itemsById.get(pack);
+
   if (!byId) {
-    byId = new Map<string, Item>([...pack.words, ...pack.grammar].map((i) => [i.id, i]));
+    byId = new Map<string, Item>(
+      [...pack.words, ...pack.grammar].map((i) => [i.id, i]),
+    );
     itemsById.set(pack, byId);
   }
+
   return byId.get(itemId);
 }
 
-export const askableWords = (pack: LanguagePack): WordItem[] => askableEntries(pack).words;
+export const askableWords = (pack: LanguagePack): WordItem[] =>
+  askableEntries(pack).words;
 
 /** Askable words whose tier is at most `maxTier`. */
-export const wordsUpToTier = (pack: LanguagePack, maxTier: number): WordItem[] =>
-  askableWords(pack).filter((w) => w.tier <= maxTier);
+export const wordsUpToTier = (
+  pack: LanguagePack,
+  maxTier: number,
+): WordItem[] => askableWords(pack).filter((w) => w.tier <= maxTier);
 
 const tiers = new WeakMap<LanguagePack, Map<string, number>>();
 
 /** An item's tier, word or grammar point (ADR 0009). */
 export function itemTier(pack: LanguagePack, itemId: string): number {
   let byId = tiers.get(pack);
+
   if (!byId) {
     byId = new Map([...pack.words, ...pack.grammar].map((i) => [i.id, i.tier]));
     tiers.set(pack, byId);
   }
+
   const tier = byId.get(itemId);
-  if (tier === undefined) throw new Error(`Unknown item: ${itemId}`);
+
+  if (tier === undefined) {
+    throw new Error(`Unknown item: ${itemId}`);
+  }
+
   return tier;
 }
-export const askableGaps = (pack: LanguagePack): GapPrompt[] => askableEntries(pack).gaps;
+
+export const askableGaps = (pack: LanguagePack): GapPrompt[] =>
+  askableEntries(pack).gaps;
 
 /** Askable gaps whose tested item's tier is at most `maxTier`. */
-export const gapsUpToTier = (pack: LanguagePack, maxTier: number): GapPrompt[] =>
+export const gapsUpToTier = (
+  pack: LanguagePack,
+  maxTier: number,
+): GapPrompt[] =>
   askableGaps(pack).filter((g) => itemTier(pack, g.tests) <= maxTier);
 
 /** Google Fonts stylesheet URL for the pack's font, or null if it is local. */
 export function packFontsHref(pack: PackShell): string | null {
   const family = pack.meta.fonts.words.google;
-  if (!family) return null;
+
+  if (!family) {
+    return null;
+  }
+
   const query = `family=${encodeURIComponent(family).replace(/%20/g, "+")}`;
+
   return `https://fonts.googleapis.com/css2?${query}&display=swap`;
 }
 
@@ -193,12 +245,17 @@ const fallbackFamily = (spec: FontSpec) => `${spec.family} Fallback`;
 /** The font's CSS stack: the font, its resized local fallback if it has one, then the generic fallback. */
 export function fontStack(spec: FontSpec): string {
   const face = spec.fallbackFace ? `"${fallbackFamily(spec)}", ` : "";
+
   return `"${spec.family}", ${face}${spec.fallback}`;
 }
 
 /** The `@font-face` rule for the font's resized local fallback, or null if it has none. */
 export function fallbackFaceCss(spec: FontSpec): string | null {
   const face = spec.fallbackFace;
-  if (!face) return null;
+
+  if (!face) {
+    return null;
+  }
+
   return `@font-face{font-family:"${fallbackFamily(spec)}";src:local("${face.local}");size-adjust:${face.sizeAdjust};ascent-override:${face.ascentOverride};descent-override:${face.descentOverride};line-gap-override:${face.lineGapOverride}}`;
 }

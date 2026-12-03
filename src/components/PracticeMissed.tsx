@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useState } from "react";
+
 import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { minigamesFor, practiceCount } from "@/game/minigames";
 import { promptKindFor } from "@/game/minigames/ids";
 import type { Direction, Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
-import { startPractice, type PracticeKind } from "@/lib/practiceLink";
-import { useLastMissed, type MissedLists } from "@/lib/useLastMissed";
+import { type PracticeKind, startPractice } from "@/lib/practiceLink";
+import { type MissedLists, useLastMissed } from "@/lib/useLastMissed";
 import { narrowMissed } from "@/lib/wordbookFilter";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
+
 import { DirectionLabel } from "./DirectionLabel";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
+
 import w from "./wordbook.module.css";
 
 /** One way to practise: a directional minigame's prompt kind or another minigame, with how many missed items it would ask. */
@@ -31,13 +34,23 @@ export type PracticeWay = {
  * ways, Gap Guard when the pack has gap sentences, and Multiple choice. Counts come from the
  * account's missed lists (null for a guest).
  */
-export function practiceWays(pack: LanguagePack, missed: MissedLists | null): PracticeWay[] {
+export function practiceWays(
+  pack: LanguagePack,
+  missed: MissedLists | null,
+): PracticeWay[] {
   const { base, target } = pack.meta;
   const countOf = (minigame: Minigame, direction: Direction) =>
-    missed == null ? null : (practiceCount(minigame, pack, missed, direction) ?? "loading");
+    missed == null
+      ? null
+      : (practiceCount(minigame, pack, missed, direction) ?? "loading");
+
   return minigamesFor(pack).flatMap((minigame): PracticeWay[] => {
-    if (!minigame.usesDirection)
-      return [{ kind: minigame.id, minigame, count: countOf(minigame, "toTarget") }];
+    if (!minigame.usesDirection) {
+      return [
+        { kind: minigame.id, minigame, count: countOf(minigame, "toTarget") },
+      ];
+    }
+
     return (
       [
         ["toTarget", base, target],
@@ -57,14 +70,29 @@ export const minigameName = (m: Minigame) => strings.modes[m.id] ?? m.id;
 /** A way's name, read out: "English to Korean", or the minigame's name. */
 export const wayName = (way: PracticeWay) =>
   way.languages
-    ? fill(strings.practice.directionWay, { from: way.languages[0].name, to: way.languages[1].name })
+    ? fill(strings.practice.directionWay, {
+        from: way.languages[0].name,
+        to: way.languages[1].name,
+      })
     : minigameName(way.minigame);
 
 /** Ways with their counts, or null until every count has loaded. */
-function useWays(pack: LanguagePack, userId: string, only: readonly string[] | "loading" | null): (PracticeWay & { count: number })[] | null {
+function useWays(
+  pack: LanguagePack,
+  userId: string,
+  only: readonly string[] | "loading" | null,
+): (PracticeWay & { count: number })[] | null {
   const missed = useLastMissed(pack.meta.id, userId);
-  const ways = practiceWays(pack, missed && narrowMissed(missed, only === "loading" ? null : only));
-  return ways.every((w): w is PracticeWay & { count: number } => typeof w.count === "number") ? ways : null;
+  const ways = practiceWays(
+    pack,
+    missed && narrowMissed(missed, only === "loading" ? null : only),
+  );
+
+  return ways.every(
+    (w): w is PracticeWay & { count: number } => typeof w.count === "number",
+  )
+    ? ways
+    : null;
 }
 
 /**
@@ -77,14 +105,27 @@ function useWays(pack: LanguagePack, userId: string, only: readonly string[] | "
  * `only` means no filter; "loading" is a filter whose matches haven't arrived,
  * which keeps the button disabled without fetching the missed lists again.
  */
-export function PracticeMissed({ pack, userId, only }: { pack: LanguagePack; userId: string; only: readonly string[] | "loading" | null }) {
+export function PracticeMissed({
+  pack,
+  userId,
+  only,
+}: {
+  pack: LanguagePack;
+  userId: string;
+  only: readonly string[] | "loading" | null;
+}) {
   const ways = useWays(pack, userId, only);
   const [open, setOpen] = useState(false);
+
   // The Wordbook is kept (hidden) while its practice duel plays: come back to
   // it with the chooser closed.
   useLayoutEffect(() => () => setOpen(false), []);
-  if (!ways) return null;
-  if (only === "loading")
+
+  if (!ways) {
+    return null;
+  }
+
+  if (only === "loading") {
     return (
       <div className={w.practice}>
         <Button className={w.gold} disabled aria-busy>
@@ -92,24 +133,40 @@ export function PracticeMissed({ pack, userId, only }: { pack: LanguagePack; use
         </Button>
       </div>
     );
-  if (!ways.some((way) => way.count >= PRACTICE_MIN_MISSED))
+  }
+
+  if (!ways.some((way) => way.count >= PRACTICE_MIN_MISSED)) {
     return only ? (
       <div className={w.practice}>
         <Button
           className={w.gold}
           disabled
-          aria-label={only.length === 0 ? strings.practice.filteredNone : fill(strings.practice.filteredTooFew, { n: PRACTICE_MIN_MISSED })}
+          aria-label={
+            only.length === 0
+              ? strings.practice.filteredNone
+              : fill(strings.practice.filteredTooFew, {
+                  n: PRACTICE_MIN_MISSED,
+                })
+          }
         >
           {strings.practice.button}
         </Button>
       </div>
     ) : null;
+  }
+
   return (
     <div className={w.practice}>
-      <Button className={w.gold} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button
+        className={w.gold}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
         {strings.practice.button}
       </Button>
-      {open && <Chooser ways={ways} only={only} onClose={() => setOpen(false)} />}
+      {open && (
+        <Chooser ways={ways} only={only} onClose={() => setOpen(false)} />
+      )}
     </div>
   );
 }
@@ -133,30 +190,48 @@ function Chooser({
       <p className={w.chooserBody}>{strings.practice.chooserBody}</p>
       <ul className={w.ways} aria-label={strings.practice.waysLabel}>
         {ways.map((way) => {
-          const aria = fill(strings.practice.wayAria, { way: wayName(way), n: way.count });
+          const aria = fill(strings.practice.wayAria, {
+            way: wayName(way),
+            n: way.count,
+          });
           const inner = (
             <>
               <span className={w.wayName}>
                 {way.languages ? (
-                  <DirectionLabel from={way.languages[0]} to={way.languages[1]} />
+                  <DirectionLabel
+                    from={way.languages[0]}
+                    to={way.languages[1]}
+                  />
                 ) : (
                   minigameName(way.minigame).toUpperCase()
                 )}
               </span>
               {way.count < PRACTICE_MIN_MISSED && (
-                <span className={w.wayHint}>{fill(strings.practice.tooFew, { n: PRACTICE_MIN_MISSED })}</span>
+                <span className={w.wayHint}>
+                  {fill(strings.practice.tooFew, { n: PRACTICE_MIN_MISSED })}
+                </span>
               )}
               <span className={w.wayCount}>{way.count}</span>
             </>
           );
+
           return (
             <li key={way.kind}>
               {way.count >= PRACTICE_MIN_MISSED ? (
-                <Link href="/play" onNavigate={() => startPractice(way.kind, only)} className={w.way} aria-label={aria}>
+                <Link
+                  href="/play"
+                  onNavigate={() => startPractice(way.kind, only)}
+                  className={w.way}
+                  aria-label={aria}
+                >
                   {inner}
                 </Link>
               ) : (
-                <Button className={`${w.way} ${w.wayOff}`} aria-label={aria} disabled>
+                <Button
+                  className={`${w.way} ${w.wayOff}`}
+                  aria-label={aria}
+                  disabled
+                >
                   {inner}
                 </Button>
               )}

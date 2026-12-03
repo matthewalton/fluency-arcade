@@ -1,10 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+
 import type { Account } from "@/lib/useAccount";
 import type { PackShell } from "@/packs/types";
+
 import { AccountCorner } from "./AccountCorner";
 import { SoundButton } from "./SoundButton";
+
 import n from "./nav.module.css";
 
 /**
@@ -32,7 +35,11 @@ export function TopBar({
       {title}
       <div className={n.barCorner}>
         <SoundButton className={n.barSound} />
-        <AccountCorner account={account} packId={pack.meta.id} onOpenSignIn={onOpenSignIn} />
+        <AccountCorner
+          account={account}
+          packId={pack.meta.id}
+          onOpenSignIn={onOpenSignIn}
+        />
       </div>
     </header>
   );

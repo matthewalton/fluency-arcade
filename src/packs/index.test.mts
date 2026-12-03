@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { getPackShell, loadedPack, loadPack, onPackLoaded } from "./index.ts";
 
 describe("loadPack", () => {
@@ -13,8 +14,10 @@ describe("loadPack", () => {
     let announced = 0;
     const off = onPackLoaded(() => announced++);
     const [a, b] = [loadPack("fr-en"), loadPack("fr-en")];
+
     assert.equal(a, b, "same promise");
     const pack = await a;
+
     assert.equal(await b, pack);
     off();
     assert.equal(announced, 1);

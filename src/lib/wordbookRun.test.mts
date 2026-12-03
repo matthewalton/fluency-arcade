@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { missRun, rightRun } from "./wordbookRun.ts";
 
 describe("missRun", () => {

@@ -8,11 +8,12 @@
  */
 
 .body {
-  flex: 1;
-  min-height: 0;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: calc(24px * var(--s));
+  min-height: 0;
+
   /* Room for the panels' shadows. */
   padding: 0 10px 10px 0;
 }
@@ -34,10 +35,10 @@
 
 .create,
 .join {
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: calc(14px * var(--s));
+  min-width: 0;
   padding: calc(20px * var(--s));
 }
 
@@ -73,10 +74,10 @@
 
 /* The room's direction and difficulty in one quiet line. */
 .settings {
-  margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  margin: 0;
   font-family: var(--font-words);
   font-size: calc(14px * var(--s));
   color: #4a4060;
@@ -84,15 +85,15 @@
 
 .settings > span {
   display: inline-flex;
-  align-items: center;
   gap: 4px;
+  align-items: center;
 }
 
 /* The span's gap already spaces the dot from the difficulty; empty alt text
    keeps screen readers from reading it. */
 .settings > span + span::before {
-  content: "·" / "";
   margin-inline-start: 6px;
+  content: "·" / "";
 }
 
 .note {
@@ -103,38 +104,39 @@
 }
 
 .createButton {
-  margin-top: auto;
   min-height: calc(56px * var(--s));
+  margin-top: auto;
   font-size: calc(20px * var(--s));
   letter-spacing: 3px;
 }
 
 /* The room code box and JOIN, at the foot of the panel. */
 .joinRow {
-  margin-top: auto;
   display: flex;
   gap: calc(10px * var(--s));
+  margin-top: auto;
 }
 
 /* Shrinks with the panel, so a typed code never widens the screen. */
 .codeInput {
+  box-sizing: border-box;
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
   min-height: calc(56px * var(--s));
-  box-sizing: border-box;
   padding: 0 calc(14px * var(--s));
+
   /* A room code is read by eye, so it's in the read font, whose one weight is regular. */
   font-family: var(--font-words);
   font-size: calc(24px * var(--s));
   font-weight: 400;
-  letter-spacing: calc(8px * var(--s));
-  text-transform: uppercase;
   color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: calc(8px * var(--s));
+  outline: none;
   background: #fff;
   border: 4px solid var(--ink);
   border-radius: 0;
-  outline: none;
 }
 
 .codeInput::placeholder {
@@ -152,8 +154,8 @@
   padding: 0 calc(22px * var(--s));
   font-size: calc(18px * var(--s));
   font-weight: 700;
-  letter-spacing: 2px;
   color: var(--board);
+  letter-spacing: 2px;
   background: var(--ink);
   border: 4px solid var(--ink);
 }
@@ -172,16 +174,16 @@
 
 .banner {
   display: flex;
-  align-items: center;
   gap: calc(24px * var(--s));
+  align-items: center;
   padding: calc(18px * var(--s)) calc(22px * var(--s));
   border-color: var(--player);
   box-shadow: 8px 8px 0 var(--player);
 }
 
 .bannerText {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
 }
@@ -200,10 +202,10 @@
 /* ---------- Dark panels: the versus record, the Wordbook, practice ---------- */
 
 .dark {
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   padding: calc(20px * var(--s)) calc(22px * var(--s));
   background: #332c4e;
   border: 4px solid var(--muted);
@@ -211,8 +213,8 @@
 
 .darkHead {
   display: flex;
-  align-items: center;
   gap: 12px;
+  align-items: center;
 }
 
 .darkIcon {
@@ -260,18 +262,18 @@
 }
 
 .recent {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .match {
   display: flex;
-  align-items: center;
   gap: 12px;
+  align-items: center;
   padding: 6px 12px;
   border: 3px solid #4e4670;
 }
@@ -287,17 +289,17 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: calc(16px * var(--s));
   letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 .when {
   flex: none;
   margin-inline-start: auto;
   font-size: calc(15px * var(--s));
-  letter-spacing: 1px;
   color: var(--line);
+  letter-spacing: 1px;
 }
 
 /* The versus record: a dark strip under both panels. */
@@ -318,8 +320,8 @@
 .guestRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: calc(14px * var(--s));
+  align-items: center;
 }
 
 .guestRow .darkBody {
@@ -336,11 +338,11 @@
 }
 
 .studyPanels {
-  flex: 1;
-  min-height: 0;
   display: grid;
+  flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(24px * var(--s));
+  min-height: 0;
 }
 
 /* A guest's Wordbook and practice: shown dimmed, nothing to open. 0.55 is
@@ -361,18 +363,18 @@
 
 .missedList,
 .ways {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .missedRow {
   display: flex;
-  align-items: baseline;
   gap: 14px;
+  align-items: baseline;
   padding: 6px 12px;
   color: var(--ink);
   background: var(--board);
@@ -388,45 +390,45 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   font-family: var(--font-words);
   font-size: calc(16px * var(--s));
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .missedCount {
   flex: none;
   margin-inline-start: auto;
   font-size: calc(14px * var(--s));
-  letter-spacing: 1px;
   color: #b0213f;
+  letter-spacing: 1px;
 }
 
 .wordbookFoot {
-  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 12px;
+  align-items: center;
+  margin-top: auto;
 }
 
 .counts {
   font-size: calc(15px * var(--s));
-  letter-spacing: 1px;
   color: var(--line);
+  letter-spacing: 1px;
 }
 
 .openWordbook,
 .practise {
-  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-inline-start: auto;
   font-weight: 700;
-  letter-spacing: 1px;
   color: var(--ink);
-  text-decoration: none;
+  letter-spacing: 1px;
   white-space: nowrap;
+  text-decoration: none;
   border: 4px solid var(--ink);
   box-shadow: 4px 4px 0 #000;
 }
@@ -440,24 +442,24 @@
 
 .way {
   display: flex;
-  align-items: center;
   gap: 12px;
+  align-items: center;
   padding: 10px 12px;
   border: 3px solid #4e4670;
 }
 
 .wayText {
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .wayName {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  align-items: center;
   font-size: calc(17px * var(--s));
   font-weight: 700;
   letter-spacing: 1px;
@@ -466,8 +468,8 @@
 /* A Word Strike way's direction. */
 .chipDark {
   display: inline-flex;
-  align-items: center;
   gap: 6px;
+  align-items: center;
   padding: 2px 8px;
   font-size: calc(13px * var(--s));
   font-weight: 400;
@@ -553,8 +555,8 @@
 
   .banner {
     flex-direction: column;
-    align-items: stretch;
     gap: 12px;
+    align-items: stretch;
     padding: 14px 16px 16px;
   }
 
@@ -587,6 +589,6 @@
   }
 }
 
-/* Nothing here moves; any motion added later stops here. */
 @media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves; any motion added later stops here. */
 }

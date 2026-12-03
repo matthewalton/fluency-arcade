@@ -2,10 +2,22 @@ import { DIFFICULTIES, MAX_TIER } from "../config/game.ts";
 import { HAS_CONTENT } from "../game/minigames/content.ts";
 import type { MinigameId } from "../game/minigames/ids.ts";
 import { buildChoiceRound } from "../game/minigames/multipleChoiceRounds.ts";
-import { sampleSentenceRound, sentenceWords } from "../game/minigames/sentenceBuildingRounds.ts";
-import { langText, type Difficulty, type LangText } from "../game/types.ts";
-import { askableGaps, askableWords, listPacks, wordsUpToTier } from "../packs/index.ts";
-import { GAP_MARKER, type LanguagePack, type WordItem } from "../packs/types.ts";
+import {
+  sampleSentenceRound,
+  sentenceWords,
+} from "../game/minigames/sentenceBuildingRounds.ts";
+import { type Difficulty, type LangText, langText } from "../game/types.ts";
+import {
+  askableGaps,
+  askableWords,
+  listPacks,
+  wordsUpToTier,
+} from "../packs/index.ts";
+import {
+  GAP_MARKER,
+  type LanguagePack,
+  type WordItem,
+} from "../packs/types.ts";
 
 /**
  * The public language page (`/learn/korean`): its address and everything it
@@ -21,10 +33,12 @@ export function learnSlug(languageName: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export const learnPath = (languageName: string) => `/learn/${learnSlug(languageName)}`;
+export const learnPath = (languageName: string) =>
+  `/learn/${learnSlug(languageName)}`;
 
 /** Every pack's page, in registry order. */
-export const learnPaths = () => listPacks().map((p) => learnPath(p.target.name));
+export const learnPaths = () =>
+  listPacks().map((p) => learnPath(p.target.name));
 
 /** The pack whose page this slug names, or null for none. */
 export function packIdForSlug(slug: string): string | null {
@@ -59,41 +73,78 @@ export interface DifficultySample {
 }
 
 /** The minigame cards' order, as on the agreed board: the word games, then the sentence ones. */
-const CARD_ORDER: readonly MinigameId[] = ["word-strike", "gap-guard", "multiple-choice", "matching-pairs", "sentence-building"];
+const CARD_ORDER: readonly MinigameId[] = [
+  "word-strike",
+  "gap-guard",
+  "multiple-choice",
+  "matching-pairs",
+  "sentence-building",
+];
 
 const SAMPLE_WORDS = 4;
 const SAMPLE_GRAMMAR = 5;
 
 function wordSample(pack: LanguagePack, w: WordItem): WordSample {
-  return { id: w.id, word: langText(pack.meta.target, w.target), meaning: langText(pack.meta.base, w.base[0]) };
+  return {
+    id: w.id,
+    word: langText(pack.meta.target, w.target),
+    meaning: langText(pack.meta.base, w.base[0]),
+  };
 }
 
 function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
   const { target, base } = pack.meta;
   const words = askableWords(pack);
+
   switch (id) {
     case "word-strike":
       return { ...wordSample(pack, words[0]), id };
+
     case "gap-guard": {
       const gap = askableGaps(pack)[0];
       const [before, after = ""] = gap.sentence.split(GAP_MARKER);
-      return { id, before: langText(target, before), answer: langText(target, gap.answer), after: langText(target, after) };
+
+      return {
+        id,
+        before: langText(target, before),
+        answer: langText(target, gap.answer),
+        after: langText(target, after),
+      };
     }
+
     case "multiple-choice": {
       const round = buildChoiceRound(pack, words[0], "toBase", false);
-      return { id, options: (round.options ?? []).map((o) => langText(base, o)) };
+
+      return {
+        id,
+        options: (round.options ?? []).map((o) => langText(base, o)),
+      };
     }
+
     case "matching-pairs": {
       const [a, b, c] = words.slice(0, 3).map((w) => wordSample(pack, w));
       const tile = (text: LangText, picked = false) => ({ text, picked });
+
       return {
         id,
-        tiles: [tile(a.word, true), tile(b.meaning), tile(c.word), tile(c.meaning), tile(b.word), tile(a.meaning, true)],
+        tiles: [
+          tile(a.word, true),
+          tile(b.meaning),
+          tile(c.word),
+          tile(c.meaning),
+          tile(b.word),
+          tile(a.meaning, true),
+        ],
       };
     }
+
     case "sentence-building": {
       const sentence = sampleSentenceRound(pack).reveal.text;
-      return { id, words: sentenceWords(sentence).map((w) => langText(target, w)) };
+
+      return {
+        id,
+        words: sentenceWords(sentence).map((w) => langText(target, w)),
+      };
     }
   }
 }
@@ -102,20 +153,25 @@ function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
 export function learnContent(pack: LanguagePack) {
   const words = askableWords(pack);
   const grammar = pack.grammar.filter((g) => !g.retired);
-  const games = CARD_ORDER.filter((id) => HAS_CONTENT[id](pack)).map((id) => gameSample(pack, id));
+  const games = CARD_ORDER.filter((id) => HAS_CONTENT[id](pack)).map((id) =>
+    gameSample(pack, id),
+  );
+
   return {
-    counts: { words: words.length, sentences: askableGaps(pack).length, grammar: grammar.length },
+    counts: {
+      words: words.length,
+      sentences: askableGaps(pack).length,
+      grammar: grammar.length,
+    },
     games,
-    difficulties: DIFFICULTIES.map(
-      (difficulty): DifficultySample => ({
-        difficulty,
-        count: wordsUpToTier(pack, MAX_TIER[difficulty]).length,
-        samples: words
-          .filter((w) => w.tier === MAX_TIER[difficulty])
-          .slice(0, SAMPLE_WORDS)
-          .map((w) => wordSample(pack, w)),
-      }),
-    ),
+    difficulties: DIFFICULTIES.map((difficulty): DifficultySample => ({
+      difficulty,
+      count: wordsUpToTier(pack, MAX_TIER[difficulty]).length,
+      samples: words
+        .filter((w) => w.tier === MAX_TIER[difficulty])
+        .slice(0, SAMPLE_WORDS)
+        .map((w) => wordSample(pack, w)),
+    })),
     grammar: grammar.slice(0, SAMPLE_GRAMMAR).map((g) => ({
       id: g.id,
       form: langText(pack.meta.target, g.target),

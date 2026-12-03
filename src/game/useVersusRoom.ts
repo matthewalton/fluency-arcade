@@ -1,9 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import { listenToRoom } from "@/lib/versusChannel";
 import { keepSeat, readSeat } from "@/lib/versusSeat";
-import { answerRound, joinRoom, leaveRoom, listenToken, requestRematch, roomState } from "@/server/versus";
+import {
+  answerRound,
+  joinRoom,
+  leaveRoom,
+  listenToken,
+  requestRematch,
+  roomState,
+} from "@/server/versus";
+
 import type { RoomError, RoomSnapshot, RoomView, Seat } from "./versus";
 
 /** How often the room is asked for while the live connection is down. */
@@ -19,20 +28,32 @@ export type VersusRoomState =
 /** One join per code per page load, so a remount (React's strict mode) doesn't take the seat twice. */
 const joins = new Map<string, ReturnType<typeof joinRoom>>();
 
-async function seatToken(code: string): Promise<{ token: string } | { error: RoomError }> {
+async function seatToken(
+  code: string,
+): Promise<{ token: string } | { error: RoomError }> {
   const held = readSeat(code);
-  if (held) return { token: held };
+
+  if (held) {
+    return { token: held };
+  }
+
   let join = joins.get(code);
+
   if (!join) {
     join = joinRoom(code);
     joins.set(code, join);
   }
+
   const result = await join;
+
   if (!result.ok) {
     joins.delete(code);
+
     return { error: result.error };
   }
+
   keepSeat(code, result.token);
+
   return { token: result.token };
 }
 
@@ -54,9 +75,14 @@ export function useVersusRoom(code: string) {
   const apply = useCallback((view: RoomView) => {
     if (!view.ok) {
       setState({ status: "error", error: view.error });
+
       return;
     }
-    if (view.snapshot.seq < seqRef.current) return;
+
+    if (view.snapshot.seq < seqRef.current) {
+      return;
+    }
+
     seqRef.current = view.snapshot.seq;
     seatRef.current = view.seat;
     offsetRef.current = view.snapshot.serverNow - Date.now();
@@ -65,7 +91,11 @@ export function useVersusRoom(code: string) {
 
   const refresh = useCallback(async () => {
     const token = tokenRef.current;
-    if (!token) return;
+
+    if (!token) {
+      return;
+    }
+
     try {
       apply(await roomState(code, token));
     } catch {
@@ -79,23 +109,36 @@ export function useVersusRoom(code: string) {
     // Two steps, so each checks `current` after its own wait.
     const show = async (token: string) => {
       const view = await roomState(code, token);
-      if (current) apply(view);
+
+      if (current) {
+        apply(view);
+      }
     };
     const enter = async () => {
       try {
         const seat = await seatToken(code);
-        if (!current) return;
-        if ("error" in seat) {
-          setState({ status: "error", error: seat.error });
+
+        if (!current) {
           return;
         }
+
+        if ("error" in seat) {
+          setState({ status: "error", error: seat.error });
+
+          return;
+        }
+
         tokenRef.current = seat.token;
         await show(seat.token);
       } catch {
-        if (current) setState({ status: "error", error: "failed" });
+        if (current) {
+          setState({ status: "error", error: "failed" });
+        }
       }
     };
+
     void enter();
+
     return () => {
       current = false;
     };
@@ -105,21 +148,34 @@ export function useVersusRoom(code: string) {
   /** Ask the server to catch up, e.g. a round's time is up. At most every NUDGE_MS. */
   const nudge = useCallback(() => {
     const t = Date.now();
-    if (t - lastNudge.current < NUDGE_MS) return;
+
+    if (t - lastNudge.current < NUDGE_MS) {
+      return;
+    }
+
     lastNudge.current = t;
     void refresh();
   }, [refresh]);
 
   // Listen, and be present, once seated.
   const seated = state.status === "ready";
+
   useEffect(() => {
-    if (!seated) return;
+    if (!seated) {
+      return;
+    }
+
     return listenToRoom(
       code,
-      () => (tokenRef.current ? listenToken(code, tokenRef.current) : Promise.resolve(null)),
+      () =>
+        tokenRef.current
+          ? listenToken(code, tokenRef.current)
+          : Promise.resolve(null),
       {
         onSnapshot: (snapshot) => {
-          if (seatRef.current) apply({ ok: true, seat: seatRef.current, snapshot });
+          if (seatRef.current) {
+            apply({ ok: true, seat: seatRef.current, snapshot });
+          }
         },
         // The other seat's presence went: the server decides whether that player has left.
         onLeave: () => {
@@ -133,15 +189,23 @@ export function useVersusRoom(code: string) {
 
   // Without the live connection, ask the server instead.
   useEffect(() => {
-    if (!seated || live) return;
+    if (!seated || live) {
+      return;
+    }
+
     const id = window.setInterval(() => void refresh(), POLL_MS);
+
     return () => window.clearInterval(id);
   }, [seated, live, refresh]);
 
   const submit = useCallback(
     async (n: number, given: string) => {
       const token = tokenRef.current;
-      if (!token) return;
+
+      if (!token) {
+        return;
+      }
+
       try {
         apply(await answerRound(code, token, n, given));
       } catch {
@@ -153,7 +217,11 @@ export function useVersusRoom(code: string) {
 
   const rematch = useCallback(async () => {
     const token = tokenRef.current;
-    if (!token) return;
+
+    if (!token) {
+      return;
+    }
+
     try {
       apply(await requestRematch(code, token));
     } catch {
@@ -164,7 +232,11 @@ export function useVersusRoom(code: string) {
   /** Leaves the room for good (MENU): before the match is won, that loses it. */
   const leave = useCallback(() => {
     const token = tokenRef.current;
-    if (!token) return;
+
+    if (!token) {
+      return;
+    }
+
     const send = async () => {
       try {
         await leaveRoom(code, token);
@@ -172,6 +244,7 @@ export function useVersusRoom(code: string) {
         // Offline: the rival's presence check finds this seat gone instead.
       }
     };
+
     void send();
   }, [code]);
 

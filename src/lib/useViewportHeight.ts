@@ -10,9 +10,14 @@ import { useSyncExternalStore } from "react";
  */
 function subscribe(onChange: () => void) {
   const vv = window.visualViewport;
-  if (!vv) return () => {};
+
+  if (!vv) {
+    return () => {};
+  }
+
   vv.addEventListener("resize", onChange);
   vv.addEventListener("scroll", onChange);
+
   return () => {
     vv.removeEventListener("resize", onChange);
     vv.removeEventListener("scroll", onChange);
@@ -22,6 +27,7 @@ function subscribe(onChange: () => void) {
 /** Pinch-zoom shrinks the visual viewport too; times its scale, only the keyboard counts. */
 const visibleHeight = () => {
   const vv = window.visualViewport;
+
   return vv ? Math.round(vv.height * vv.scale) : null;
 };
 

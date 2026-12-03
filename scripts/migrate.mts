@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { Client } from "@neondatabase/serverless";
 import { z } from "zod";
 
@@ -23,7 +24,8 @@ const MIGRATION_LOCK = 680_221_968;
 const LOCK_TIMEOUT = "10min";
 
 /** The URL migrations use: the direct (unpooled) connection when Neon provides one. */
-export const migrationUrl = (env: NodeJS.Dict<string>) => env.DATABASE_URL_UNPOOLED || env.DATABASE_URL || "";
+export const migrationUrl = (env: NodeJS.Dict<string>) =>
+  env.DATABASE_URL_UNPOOLED || env.DATABASE_URL || "";
 
 /** The host part of a Postgres URL, the one thing that tells the dev branch from prod; null if it isn't a URL. */
 export function hostOf(url: string) {
@@ -38,8 +40,14 @@ export const BAD_URL = "the database URL isn't a valid postgresql:// URL";
  * mistake in the workflow can't migrate prod from GitHub. Outside CI it always may.
  */
 export function ciRefusal(host: string, env: NodeJS.Dict<string>) {
-  if (!env.CI) return null;
-  if (host === env.CI_DB_HOST && host !== env.NEON_PROD_HOST) return null;
+  if (!env.CI) {
+    return null;
+  }
+
+  if (host === env.CI_DB_HOST && host !== env.NEON_PROD_HOST) {
+    return null;
+  }
+
   return `Refusing to migrate ${host} from CI: it isn't this run's throwaway branch`;
 }
 
@@ -49,31 +57,55 @@ export function ciRefusal(host: string, env: NodeJS.Dict<string>) {
  * point at prod too.
  */
 export function deploySkip(env: NodeJS.Dict<string>) {
-  if (env.VERCEL_ENV === "production") return null;
+  if (env.VERCEL_ENV === "production") {
+    return null;
+  }
+
   return `Skipping migrations: VERCEL_ENV is ${env.VERCEL_ENV || "unset"}; only production builds migrate`;
 }
 
-const journalSchema = z.object({ entries: z.array(z.object({ tag: z.string(), when: z.number() })) });
+const journalSchema = z.object({
+  entries: z.array(z.object({ tag: z.string(), when: z.number() })),
+});
+
 export type JournalEntry = z.infer<typeof journalSchema>["entries"][number];
 
 /** The migrations in `drizzle/`, oldest first, as drizzle-kit's journal lists them. */
 export function readJournal(): JournalEntry[] {
-  return journalSchema.parse(JSON.parse(readFileSync(join(ROOT, "drizzle", "meta", "_journal.json"), "utf8"))).entries;
+  return journalSchema.parse(
+    JSON.parse(
+      readFileSync(join(ROOT, "drizzle", "meta", "_journal.json"), "utf8"),
+    ),
+  ).entries;
 }
 
 /**
  * The migrations drizzle-kit will apply, given the `created_at` of the newest one the database has
  * run (null when it has run none). Same rule as drizzle's migrator: every entry newer than that.
  */
-export function pendingMigrations(journal: JournalEntry[], lastAppliedAt: number | null) {
-  return journal.filter((entry) => lastAppliedAt === null || entry.when > lastAppliedAt);
+export function pendingMigrations(
+  journal: JournalEntry[],
+  lastAppliedAt: number | null,
+) {
+  return journal.filter(
+    (entry) => lastAppliedAt === null || entry.when > lastAppliedAt,
+  );
 }
 
 /** `created_at` of the newest migration the database has run, or null before the first one. */
 async function lastAppliedAt(client: Client) {
-  const table = await client.query<{ present: boolean }>("SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present");
-  if (!table.rows[0]?.present) return null;
-  const last = await client.query<{ created_at: string }>("SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1");
+  const table = await client.query<{ present: boolean }>(
+    "SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present",
+  );
+
+  if (!table.rows[0]?.present) {
+    return null;
+  }
+
+  const last = await client.query<{ created_at: string }>(
+    "SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1",
+  );
+
   return last.rows.length ? Number(last.rows[0].created_at) : null;
 }
 
@@ -85,36 +117,65 @@ async function lastAppliedAt(client: Client) {
  */
 export async function migrate(url: string, label: string) {
   const host = hostOf(url);
+
   if (!host) {
     console.error(`✗ ${BAD_URL}; nothing was migrated.`);
+
     return 1;
   }
+
   // A session lock taken through Neon's transaction pooler neither serializes runs nor reliably lets go.
   if (host.includes("-pooler.")) {
-    console.error(`✗ ${host} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`);
+    console.error(
+      `✗ ${host} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`,
+    );
+
     return 1;
   }
+
   console.log(`Migrating the ${label} database at ${host}`);
   const client = new Client(url);
+
   await client.connect();
+
   try {
     console.log("Waiting for the migration lock…");
     await client.query(`SET lock_timeout = '${LOCK_TIMEOUT}'`);
+
     try {
       await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
     } catch (error) {
       // 55P03: lock_not_available, the timeout ran out.
-      if (!(error instanceof Error && "code" in error && error.code === "55P03")) throw error;
-      console.error(`✗ Another migration held the lock for over ${LOCK_TIMEOUT}; nothing was migrated.`);
+      if (!(
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "55P03"
+      )) {
+        throw error;
+      }
+
+      console.error(
+        `✗ Another migration held the lock for over ${LOCK_TIMEOUT}; nothing was migrated.`,
+      );
+
       return 1;
     }
+
     console.log("Holding the migration lock");
-    const pending = pendingMigrations(readJournal(), await lastAppliedAt(client));
+    const pending = pendingMigrations(
+      readJournal(),
+      await lastAppliedAt(client),
+    );
+
     if (pending.length === 0) {
       console.log("No pending migrations");
+
       return 0;
     }
-    console.log(`Pending migrations: ${pending.map((entry) => entry.tag).join(", ")}`);
+
+    console.log(
+      `Pending migrations: ${pending.map((entry) => entry.tag).join(", ")}`,
+    );
     // Spawned, not spawnSync, so the lock's connection stays served while drizzle-kit runs.
     const run = spawn(DRIZZLE_KIT, ["migrate"], {
       stdio: "inherit",
@@ -122,6 +183,7 @@ export async function migrate(url: string, label: string) {
     });
     const closed: unknown[] = await once(run, "close");
     const code = closed[0];
+
     return typeof code === "number" ? code : 1;
   } finally {
     // Closing the session releases the lock.

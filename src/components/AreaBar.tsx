@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
 import type { PackShell } from "@/packs/types";
-import n from "./nav.module.css";
+
 import { TopBar } from "./TopBar";
+
+import n from "./nav.module.css";
 
 const s = strings.nav;
 
@@ -19,11 +22,30 @@ const SCREENS = {
   single: { name: s.single, strip: n.areaSingle, back: "/" },
   versus: { name: s.versus, strip: n.areaVersus, back: "/" },
   study: { name: s.study, strip: n.areaStudy, back: "/" },
-  wordbook: { name: strings.wordbook.title, strip: n.areaStudy, back: "/study" },
-  privacy: { name: strings.legal.privacyTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
-  terms: { name: strings.legal.termsTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
-  credits: { name: strings.legal.creditsTitle.toUpperCase(), strip: n.areaLegal, back: "/" },
-} as const satisfies Record<BarScreen, { name: string; strip: string | undefined; back: string }>;
+  wordbook: {
+    name: strings.wordbook.title,
+    strip: n.areaStudy,
+    back: "/study",
+  },
+  privacy: {
+    name: strings.legal.privacyTitle.toUpperCase(),
+    strip: n.areaLegal,
+    back: "/",
+  },
+  terms: {
+    name: strings.legal.termsTitle.toUpperCase(),
+    strip: n.areaLegal,
+    back: "/",
+  },
+  credits: {
+    name: strings.legal.creditsTitle.toUpperCase(),
+    strip: n.areaLegal,
+    back: "/",
+  },
+} as const satisfies Record<
+  BarScreen,
+  { name: string; strip: string | undefined; back: string }
+>;
 
 /**
  * An area screen's top bar (board LayoutSet): BACK (`<` alone on a phone),
@@ -49,11 +71,24 @@ export function AreaBar({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (e.target instanceof Element && e.target.closest('input, textarea, select, [role="menu"], [role="dialog"]')) return;
+      if (e.key !== "Escape" || e.defaultPrevented) {
+        return;
+      }
+
+      if (
+        e.target instanceof Element &&
+        e.target.closest(
+          'input, textarea, select, [role="menu"], [role="dialog"]',
+        )
+      ) {
+        return;
+      }
+
       router.push(back);
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [router, back]);
 

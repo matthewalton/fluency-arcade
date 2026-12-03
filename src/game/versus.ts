@@ -4,7 +4,14 @@
  */
 import { VERSUS } from "../config/game.ts";
 import type { VersusMinigameId } from "./minigames/ids";
-import type { Difficulty, Direction, LangText, Reason, Round, Side } from "./types";
+import type {
+  Difficulty,
+  Direction,
+  LangText,
+  Reason,
+  Round,
+  Side,
+} from "./types";
 
 /** PLAYER 1 made the room; PLAYER 2 joined it. */
 export type Seat = "p1" | "p2";
@@ -65,7 +72,9 @@ export interface RoomSnapshot {
 export type RoomError = "missing" | "full" | "left";
 
 /** A seat's view of a room. */
-export type RoomView = { ok: true; seat: Seat; snapshot: RoomSnapshot } | { ok: false; error: RoomError };
+export type RoomView =
+  | { ok: true; seat: Seat; snapshot: RoomSnapshot }
+  | { ok: false; error: RoomError };
 
 /**
  * The Ably channel a room's snapshots go out on. Local dev shares prod's Ably key, so in
@@ -76,7 +85,8 @@ export const roomChannel = (code: string, nodeEnv = process.env.NODE_ENV) =>
   nodeEnv === "development" ? `versus:dev-${code}` : `versus:${code}`;
 
 /** The Ably client id a seat's browser listens and is present as. */
-export const seatClientId = (code: string, seat: Seat) => `${roomChannel(code)}:${seat}`;
+export const seatClientId = (code: string, seat: Seat) =>
+  `${roomChannel(code)}:${seat}`;
 
 /** Upper-cases a typed code and drops anything that can't be in one. */
 export function cleanCode(raw: string): string {
@@ -86,11 +96,15 @@ export function cleanCode(raw: string): string {
     .slice(0, VERSUS.codeLength);
 }
 
-export const isRoomCode = (code: string) => code.length === VERSUS.codeLength && cleanCode(code) === code;
+export const isRoomCode = (code: string) =>
+  code.length === VERSUS.codeLength && cleanCode(code) === code;
 
 /** Whose heart a round's winner broke, from this seat's side (ADR 0002); null if nobody won. */
 export function loserSide(winner: Seat | null, me: Seat): Side | null {
-  if (!winner) return null;
+  if (!winner) {
+    return null;
+  }
+
   return winner === me ? "rival" : "you";
 }
 
@@ -100,12 +114,21 @@ export function loserSide(winner: Seat | null, me: Seat): Side | null {
  * first round was dealt. Leaving a room nobody joined also marks a forfeit,
  * but there is no round to open the duel with, so it stays on the waiting room.
  */
-export function hasForfeitedMatch(snapshot: { forfeit: Seat | null; rounds: readonly unknown[] }): boolean {
+export function hasForfeitedMatch(snapshot: {
+  forfeit: Seat | null;
+  rounds: readonly unknown[];
+}): boolean {
   return snapshot.forfeit != null && snapshot.rounds.length > 0;
 }
 
 export function roundsWon(snapshot: RoomSnapshot): Record<Seat, number> {
   const won = { p1: 0, p2: 0 };
-  for (const r of snapshot.rounds) if (r.result?.winner) won[r.result.winner] += 1;
+
+  for (const r of snapshot.rounds) {
+    if (r.result?.winner) {
+      won[r.result.winner] += 1;
+    }
+  }
+
   return won;
 }

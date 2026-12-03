@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+
 import { VersusScreen } from "@/components/VersusScreen";
 import { cleanCode } from "@/game/versus";
 import { strings } from "@/i18n/strings";
@@ -22,5 +23,6 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   const { code } = await params;
+
   return <VersusScreen code={cleanCode(decodeURIComponent(code))} />;
 }

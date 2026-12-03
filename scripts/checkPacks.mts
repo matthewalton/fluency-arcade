@@ -15,13 +15,21 @@
  */
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+
 import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
 import { languagePackSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
-import { PACKS_DIR, readJson } from "./pack-json.mts";
+import { PACKS_DIR, readJson } from "./packJson.mts";
 
-const FILES = ["meta", "words", "grammar", "gaps", "feedback", "matching"] as const;
+const FILES = [
+  "meta",
+  "words",
+  "grammar",
+  "gaps",
+  "feedback",
+  "matching",
+] as const;
 
 // A count, not a flag: TypeScript would read a flag set inside `fail` as never changing.
 let failures = 0;
@@ -30,31 +38,53 @@ const fail = (pack: string, message: string) => {
   console.error(`✗ ${pack}: ${message}`);
 };
 
-for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
+  d.isDirectory(),
+)) {
   const name = dir.name;
   const raw: Record<string, unknown> = {};
+
   for (const file of FILES) {
     const path = join(PACKS_DIR, name, `${file}.json`);
-    if (existsSync(path)) raw[file] = readJson(path);
-    else fail(name, `missing ${file}.json`);
+
+    if (existsSync(path)) {
+      raw[file] = readJson(path);
+    } else {
+      fail(name, `missing ${file}.json`);
+    }
   }
 
   const parsed = languagePackSchema.safeParse(raw);
+
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       // A short path leaves `index` undefined.
       const [file, index, ...rest]: (PropertyKey | undefined)[] = issue.path;
-      const entry = typeof index === "number" ? (raw[file as string] as { id?: string }[])[index] : undefined;
-      const where = [`${String(file)}.json`, typeof index === "number" ? `[${index}]${entry?.id ? ` ${entry.id}` : ""}` : index, ...rest]
+      const entry =
+        typeof index === "number"
+          ? (raw[file as string] as { id?: string }[])[index]
+          : undefined;
+      const where = [
+        `${String(file)}.json`,
+        typeof index === "number"
+          ? `[${index}]${entry?.id ? ` ${entry.id}` : ""}`
+          : index,
+        ...rest,
+      ]
         .filter((p) => p !== undefined)
         .join(" ");
+
       fail(name, `${where}: ${issue.message}`);
     }
+
     continue;
   }
 
   const pack = parsed.data;
-  if (pack.meta.id !== name) fail(name, `meta.json id "${pack.meta.id}" doesn't match the folder name`);
+
+  if (pack.meta.id !== name) {
+    fail(name, `meta.json id "${pack.meta.id}" doesn't match the folder name`);
+  }
 
   const seen = new Map<string, string>();
   const entries = [
@@ -62,40 +92,69 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => 
     ...pack.grammar.map((e) => ["grammar", e] as const),
     ...pack.gaps.map((e) => ["gaps", e] as const),
   ];
+
   for (const [file, e] of entries) {
     const first = seen.get(e.id);
-    if (first) fail(name, `duplicate id "${e.id}" in ${first}.json and ${file}.json`);
-    else seen.set(e.id, file);
+
+    if (first) {
+      fail(name, `duplicate id "${e.id}" in ${first}.json and ${file}.json`);
+    } else {
+      seen.set(e.id, file);
+    }
   }
 
   const items = new Map([...pack.words, ...pack.grammar].map((i) => [i.id, i]));
+
   for (const gap of pack.gaps) {
     const item = items.get(gap.tests);
-    if (!item) fail(name, `gaps.json ${gap.id}: tests "${gap.tests}", which is not an item`);
-    else if (item.retired && !gap.retired) fail(name, `gaps.json ${gap.id}: tests retired item "${gap.tests}"`);
+
+    if (!item) {
+      fail(
+        name,
+        `gaps.json ${gap.id}: tests "${gap.tests}", which is not an item`,
+      );
+    } else if (item.retired && !gap.retired) {
+      fail(name, `gaps.json ${gap.id}: tests retired item "${gap.tests}"`);
+    }
   }
 
   // Keyed like Word Strike's prompt cards, so "to sleep" and "sleep" stay apart.
-  const key = (text: string) => normalizeAnswer(text, pack.matching, pack.meta.base.code, { keepWordClassMarkers: true });
+  const key = (text: string) =>
+    normalizeAnswer(text, pack.matching, pack.meta.base.code, {
+      keepWordClassMarkers: true,
+    });
   const isBare = (w: WordItem) => withoutClarifier(w.base[0]) === w.base[0];
   const words = askableWords(pack);
   const bare = new Map(words.filter(isBare).map((w) => [key(w.base[0]), w]));
+
   for (const w of words.filter((w) => !isBare(w))) {
     const other = bare.get(key(withoutClarifier(w.base[0])));
+
     if (other) {
-      fail(name, `words.json ${other.id}: "${other.base[0]}" needs a clarifier, as ${w.id} is "${w.base[0]}"`);
+      fail(
+        name,
+        `words.json ${other.id}: "${other.base[0]}" needs a clarifier, as ${w.id} is "${w.base[0]}"`,
+      );
     }
   }
 
   const [first] = askableWords(pack);
   const { sample } = pack.meta;
+
   if (sample.target !== first.target || sample.base !== first.base[0]) {
-    fail(name, `meta.json sample must be the first askable word: "${first.target}" / "${first.base[0]}"`);
+    fail(
+      name,
+      `meta.json sample must be the first askable word: "${first.target}" / "${first.base[0]}"`,
+    );
   }
 
   if (failures === 0) {
-    console.log(`✓ ${name}: ${pack.words.length} words, ${pack.grammar.length} grammar items, ${pack.gaps.length} gaps`);
+    console.log(
+      `✓ ${name}: ${pack.words.length} words, ${pack.grammar.length} grammar items, ${pack.gaps.length} gaps`,
+    );
   }
 }
 
-if (failures > 0) process.exit(1);
+if (failures > 0) {
+  process.exit(1);
+}

@@ -11,6 +11,7 @@
  * Objects are strict, so an unknown or misspelt field fails the check.
  */
 import { z } from "zod";
+
 import { GAP_MARKER } from "./types.ts";
 
 const text = z.string().trim().min(1);
@@ -56,21 +57,22 @@ export const grammarItemSchema = z.strictObject({
   tier,
 });
 
-export const gapPromptSchema = z.strictObject({
-  ...envelope,
-  kind: z.literal("gap"),
-  /** Id of the one item this prompt tests. */
-  tests: entryId,
-  /** Target-language sentence containing exactly one GAP_MARKER. */
-  sentence: text.refine((s) => s.split(GAP_MARKER).length === 2, {
-    message: `must contain exactly one ${GAP_MARKER}`,
-  }),
-  /** Base-language translation. */
-  translation: text,
-  answer: text,
-  /** Exactly three answer options including the correct one (the 1, 2, 3 keys and the how-to assume three). */
-  options: z.array(text).length(3),
-})
+export const gapPromptSchema = z
+  .strictObject({
+    ...envelope,
+    kind: z.literal("gap"),
+    /** Id of the one item this prompt tests. */
+    tests: entryId,
+    /** Target-language sentence containing exactly one GAP_MARKER. */
+    sentence: text.refine((s) => s.split(GAP_MARKER).length === 2, {
+      message: `must contain exactly one ${GAP_MARKER}`,
+    }),
+    /** Base-language translation. */
+    translation: text,
+    answer: text,
+    /** Exactly three answer options including the correct one (the 1, 2, 3 keys and the how-to assume three). */
+    options: z.array(text).length(3),
+  })
   .refine((g) => g.options.includes(g.answer), {
     message: "answer must be one of the options",
     path: ["answer"],
@@ -165,39 +167,44 @@ const feedbackPhrasesSchema = z.strictObject({
   gameOver: text.optional(),
 });
 
-export const matchingSettingsSchema = z.strictObject({
-  /** Unicode normalisation form applied before comparison. Default "NFC". */
-  normalization: z.enum(["NFC", "NFKC"]).optional(),
-  /** Default true. */
-  caseInsensitive: z.boolean().optional(),
-  /** Strip combining accents (é → e). Default false. */
-  ignoreDiacritics: z.boolean().optional(),
-  /** Ignore punctuation characters. Default false. */
-  ignorePunctuation: z.boolean().optional(),
-  /**
-   * Leading words to ignore, keyed by BCP-47 code of the answer language,
-   * e.g. { "en": ["a", "an", "the"] } so "a cat" matches "cat".
-   */
-  ignoreLeadingWords: z.record(z.string(), z.array(text)).optional(),
-  /**
-   * Leading words that mark a verb or adjective, keyed like
-   * `ignoreLeadingWords`, e.g. { "en": ["to be", "to", "be"] } so "eat",
-   * "to eat", "big" and "be big" all match. They are ignored when checking an
-   * answer, but kept when grouping words by prompt, so the verb "to sleep"
-   * and the noun "sleep" stay different prompts.
-   */
-  ignoreWordClassMarkers: z.record(z.string(), z.array(text)).optional(),
-  /**
-   * Leading words that join the next word with an apostrophe instead of a
-   * space, keyed like `ignoreLeadingWords`, e.g. { "fr": ["l'"] } so "l'eau",
-   * "leau" and "eau" all match "l'eau". Can't be combined with
-   * `ignorePunctuation`, which would strip the apostrophe first.
-   */
-  ignoreElidedWords: z.record(z.string(), z.array(text.endsWith("'"))).optional(),
-}).refine((m) => !(m.ignorePunctuation && m.ignoreElidedWords), {
-  message: "ignoreElidedWords can't be combined with ignorePunctuation, which strips the apostrophe first",
-  path: ["ignoreElidedWords"],
-});
+export const matchingSettingsSchema = z
+  .strictObject({
+    /** Unicode normalisation form applied before comparison. Default "NFC". */
+    normalization: z.enum(["NFC", "NFKC"]).optional(),
+    /** Default true. */
+    caseInsensitive: z.boolean().optional(),
+    /** Strip combining accents (é → e). Default false. */
+    ignoreDiacritics: z.boolean().optional(),
+    /** Ignore punctuation characters. Default false. */
+    ignorePunctuation: z.boolean().optional(),
+    /**
+     * Leading words to ignore, keyed by BCP-47 code of the answer language,
+     * e.g. { "en": ["a", "an", "the"] } so "a cat" matches "cat".
+     */
+    ignoreLeadingWords: z.record(z.string(), z.array(text)).optional(),
+    /**
+     * Leading words that mark a verb or adjective, keyed like
+     * `ignoreLeadingWords`, e.g. { "en": ["to be", "to", "be"] } so "eat",
+     * "to eat", "big" and "be big" all match. They are ignored when checking an
+     * answer, but kept when grouping words by prompt, so the verb "to sleep"
+     * and the noun "sleep" stay different prompts.
+     */
+    ignoreWordClassMarkers: z.record(z.string(), z.array(text)).optional(),
+    /**
+     * Leading words that join the next word with an apostrophe instead of a
+     * space, keyed like `ignoreLeadingWords`, e.g. { "fr": ["l'"] } so "l'eau",
+     * "leau" and "eau" all match "l'eau". Can't be combined with
+     * `ignorePunctuation`, which would strip the apostrophe first.
+     */
+    ignoreElidedWords: z
+      .record(z.string(), z.array(text.endsWith("'")))
+      .optional(),
+  })
+  .refine((m) => !(m.ignorePunctuation && m.ignoreElidedWords), {
+    message:
+      "ignoreElidedWords can't be combined with ignorePunctuation, which strips the apostrophe first",
+    path: ["ignoreElidedWords"],
+  });
 
 /** One pack's files, as the registry and the check script see them. */
 export const languagePackSchema = z.strictObject({

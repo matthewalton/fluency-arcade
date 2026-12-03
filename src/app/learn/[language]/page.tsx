@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+
 import { LearnScreen } from "@/components/LearnScreen";
 import { siteCopy } from "@/config/site";
-import { learnContent, learnPath, learnSlug, packIdForSlug } from "@/lib/learnPage";
+import {
+  learnContent,
+  learnPath,
+  learnSlug,
+  packIdForSlug,
+} from "@/lib/learnPage";
 import { learnMetadata } from "@/lib/seo";
 import { getPackShell, listPacks, loadPack } from "@/packs";
 
@@ -14,12 +20,19 @@ export function generateStaticParams() {
 /** The pack this page's slug names; a 404 for none. */
 async function packFor(params: PageProps<"/learn/[language]">["params"]) {
   const id = packIdForSlug((await params).language);
-  if (!id) notFound();
+
+  if (!id) {
+    notFound();
+  }
+
   return id;
 }
 
-export async function generateMetadata({ params }: PageProps<"/learn/[language]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/learn/[language]">): Promise<Metadata> {
   const { name } = getPackShell(await packFor(params)).meta.target;
+
   return learnMetadata(siteCopy(), name, learnPath(name));
 }
 
@@ -27,8 +40,17 @@ export async function generateMetadata({ params }: PageProps<"/learn/[language]"
  * A language's public page (`/learn/korean`), for search and ads: not linked
  * from inside the app. Built at build time from the pack; no session.
  */
-export default async function LearnPage({ params }: PageProps<"/learn/[language]">) {
+export default async function LearnPage({
+  params,
+}: PageProps<"/learn/[language]">) {
   const id = await packFor(params);
   const pack = await loadPack(id);
-  return <LearnScreen packId={id} pack={getPackShell(id)} content={learnContent(pack)} />;
+
+  return (
+    <LearnScreen
+      packId={id}
+      pack={getPackShell(id)}
+      content={learnContent(pack)}
+    />
+  );
 }

@@ -5,9 +5,14 @@ import type { PromptKind } from "../game/types.ts";
 export type GameFilter = "all" | "word-strike" | "gap" | "match";
 
 /** Whether a prompt kind belongs to the game. */
-const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean => wayOf(kind).minigame === GAME_MINIGAME[game];
+const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean =>
+  wayOf(kind).minigame === GAME_MINIGAME[game];
 
-export const GAME_MINIGAME = { "word-strike": "word-strike", gap: "gap-guard", match: "matching-pairs" } as const;
+export const GAME_MINIGAME = {
+  "word-strike": "word-strike",
+  gap: "gap-guard",
+  match: "matching-pairs",
+} as const;
 
 /** The Wordbook's two tabs. */
 export const WORDBOOK_TABS = ["missed", "best"] as const;
@@ -25,16 +30,35 @@ export const RUNS = ["any", "2", "3"] as const;
 export type RunFilter = (typeof RUNS)[number];
 
 /** The MISSED tab's ORDER choices; BEST has one order. */
-export const ORDERS = ["newest", "oldest", "most", "slowest", "tooSlow"] as const;
+export const ORDERS = [
+  "newest",
+  "oldest",
+  "most",
+  "slowest",
+  "tooSlow",
+] as const;
 export type WordbookOrder = (typeof ORDERS)[number];
 
 /** The search box and the Game, Difficulty, When and RUN filters; unset unless this browser remembers them for the tab. */
-export type WordbookFilters = { text: string; game: GameFilter; tier: "all" | number; when: WhenFilter; run: RunFilter };
+export type WordbookFilters = {
+  text: string;
+  game: GameFilter;
+  tier: "all" | number;
+  when: WhenFilter;
+  run: RunFilter;
+};
 
-export const NO_FILTERS: WordbookFilters = { text: "", game: "all", tier: "all", when: "all", run: "any" };
+export const NO_FILTERS: WordbookFilters = {
+  text: "",
+  game: "all",
+  tier: "all",
+  when: "all",
+  run: "any",
+};
 
 /** Local midnight at the start of the day `days` ago, so "7 days" is today and the six days before it. */
-const whenSince = (days: number, now: Date): Date => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+const whenSince = (days: number, now: Date): Date =>
+  new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
 
 /** What a row is searched and filtered by, read from the pack. */
 export type ItemFacts = {
@@ -45,17 +69,30 @@ export type ItemFacts = {
 
 /** Whether the search box or a filter is narrowing the list. */
 export const isFiltering = (f: WordbookFilters): boolean =>
-  f.text.trim() !== "" || f.game !== "all" || f.tier !== "all" || f.when !== "all" || f.run !== "any";
+  f.text.trim() !== "" ||
+  f.game !== "all" ||
+  f.tier !== "all" ||
+  f.when !== "all" ||
+  f.run !== "any";
 
 /**
  * An item's longest run (misses in a row) in the game: each prompt kind
  * counts on its own, so two Word Strike directions never add up.
  */
-export const longestRun = (kinds: readonly { kind: PromptKind; run: number }[], game: GameFilter): number =>
-  Math.max(0, ...kinds.filter((k) => game === "all" || inGame(k.kind, game)).map((k) => k.run));
+export const longestRun = (
+  kinds: readonly { kind: PromptKind; run: number }[],
+  game: GameFilter,
+): number =>
+  Math.max(
+    0,
+    ...kinds
+      .filter((k) => game === "all" || inGame(k.kind, game))
+      .map((k) => k.run),
+  );
 
 /** Lower case with accents taken off, so "cafe" finds "café". */
-const fold = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+const fold = (s: string): string =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 /**
  * The entries that match the search and the filters, in their order. An
@@ -64,7 +101,13 @@ const fold = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").to
  * run at least as long as RUN in the chosen game, and any of its words
  * contains the search text.
  */
-export function filterEntries<E extends { itemId: string; kinds: { kind: PromptKind; run: number }[]; lastMissedAt: Date | null }>(
+export function filterEntries<
+  E extends {
+    itemId: string;
+    kinds: { kind: PromptKind; run: number }[];
+    lastMissedAt: Date | null;
+  },
+>(
   entries: E[],
   f: WordbookFilters,
   facts: (itemId: string) => ItemFacts | undefined,
@@ -72,26 +115,54 @@ export function filterEntries<E extends { itemId: string; kinds: { kind: PromptK
 ): E[] {
   const needle = fold(f.text.trim());
   const since = f.when === "all" ? null : whenSince(Number(f.when), now);
+
   return entries.filter((e) => {
     const item = facts(e.itemId);
-    if (!item) return false;
-    if (since && !(e.lastMissedAt && e.lastMissedAt >= since)) return false;
-    if (f.tier !== "all" && item.tier !== f.tier) return false;
+
+    if (!item) {
+      return false;
+    }
+
+    if (since && !(e.lastMissedAt && e.lastMissedAt >= since)) {
+      return false;
+    }
+
+    if (f.tier !== "all" && item.tier !== f.tier) {
+      return false;
+    }
+
     const game = f.game;
-    if (game !== "all" && !e.kinds.some((k) => inGame(k.kind, game))) return false;
-    if (f.run !== "any" && longestRun(e.kinds, game) < Number(f.run)) return false;
+
+    if (game !== "all" && !e.kinds.some((k) => inGame(k.kind, game))) {
+      return false;
+    }
+
+    if (f.run !== "any" && longestRun(e.kinds, game) < Number(f.run)) {
+      return false;
+    }
+
     return needle === "" || item.words.some((w) => fold(w).includes(needle));
   });
 }
 
 /** The ids that are also in `only`, in their order. */
-export const keepOnly = (ids: readonly string[], only: readonly string[]): string[] => {
+export const keepOnly = (
+  ids: readonly string[],
+  only: readonly string[],
+): string[] => {
   const keep = new Set(only);
+
   return ids.filter((id) => keep.has(id));
 };
 
 /** Every prompt kind an item can be missed in. */
-export const MISSED_KINDS = ["toTarget", "toBase", "gap", "matchToTarget", "matchToBase"] as const satisfies readonly PromptKind[];
+export const MISSED_KINDS = [
+  "toTarget",
+  "toBase",
+  "gap",
+  "matchToTarget",
+  "matchToBase",
+] as const satisfies readonly PromptKind[];
 
 /**
  * Missed lists (item ids per prompt kind) cut to the items in `only`, so a
@@ -102,11 +173,19 @@ export function narrowMissed(
   missed: Partial<Record<PromptKind, string[]>>,
   only: readonly string[] | null,
 ): Partial<Record<PromptKind, string[]>> {
-  if (!only) return missed;
+  if (!only) {
+    return missed;
+  }
+
   const narrowed: Partial<Record<PromptKind, string[]>> = {};
+
   for (const kind of MISSED_KINDS) {
     const ids = missed[kind];
-    if (ids) narrowed[kind] = keepOnly(ids, only);
+
+    if (ids) {
+      narrowed[kind] = keepOnly(ids, only);
+    }
   }
+
   return narrowed;
 }

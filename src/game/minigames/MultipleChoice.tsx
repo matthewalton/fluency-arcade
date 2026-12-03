@@ -2,24 +2,37 @@
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import t from "@/components/title.module.css";
 import { strings } from "@/i18n/strings";
 import { askableWords } from "@/packs";
+
 import type { Minigame, ShowcaseProps } from "../types";
 import { ChoiceControls } from "./ChoiceControls";
-import { buildChoiceRound, startChoiceDraw, startChoicePracticeDraw } from "./multipleChoiceRounds";
-import { practiceWords } from "./wordStrikeRounds";
 import { HAS_CONTENT } from "./content";
+import {
+  buildChoiceRound,
+  startChoiceDraw,
+  startChoicePracticeDraw,
+} from "./multipleChoiceRounds";
+import { practiceWords } from "./wordStrikeRounds";
+
+import t from "@/components/title.module.css";
 
 /** The pack's first word, asked to the target language, with its options in the pack's order. */
-const sampleOf = (pack: ShowcaseProps["pack"]) => buildChoiceRound(pack, askableWords(pack)[0], "toTarget", false);
+const sampleOf = (pack: ShowcaseProps["pack"]) =>
+  buildChoiceRound(pack, askableWords(pack)[0], "toTarget", false);
 
 function MultipleChoicePreview({ pack }: ShowcaseProps) {
   const round = sampleOf(pack);
   const { prompt } = round;
+
   return (
     <span className={t.preview}>
-      <span className={t.pvPrompt} lang={prompt.lang} dir={prompt.dir} style={wordBreakStyle(prompt)}>
+      <span
+        className={t.pvPrompt}
+        lang={prompt.lang}
+        dir={prompt.dir}
+        style={wordBreakStyle(prompt)}
+      >
         {prompt.text}
       </span>
       <span className={`${t.pvChips} ${t.pvChipsFour}`}>
@@ -42,6 +55,7 @@ function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
   const round = sampleOf(pack);
   const { prompt } = round;
   const steps = strings.minigameInfo["multiple-choice"].steps;
+
   return (
     <>
       <HowToStep
@@ -84,8 +98,10 @@ export const multipleChoice: Minigame = {
   hasContent: HAS_CONTENT["multiple-choice"],
   sampleRound: (pack) => sampleOf(pack),
   startDraw: startChoiceDraw,
-  practiceItems: (pack, missedItemIds) => practiceWords(pack, missedItemIds).map((w) => w.id),
-  startPracticeDraw: (pack, _opts, itemIds) => startChoicePracticeDraw(pack, itemIds),
+  practiceItems: (pack, missedItemIds) =>
+    practiceWords(pack, missedItemIds).map((w) => w.id),
+  startPracticeDraw: (pack, _opts, itemIds) =>
+    startChoicePracticeDraw(pack, itemIds),
   Controls: ChoiceControls,
   Preview: MultipleChoicePreview,
   HowTo: MultipleChoiceHowTo,

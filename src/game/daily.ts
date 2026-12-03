@@ -5,11 +5,14 @@
 import { DAILY_ITEMS } from "../config/game.ts";
 import { seededShuffle } from "../lib/random.ts";
 import type { LanguagePack, WordItem } from "../packs/types.ts";
-import { promptCards, buildRound } from "./minigames/wordStrikeRounds.ts";
+import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { MinigameOptions, RoundDraw } from "./types.ts";
 
 /** The daily challenge is always Word Strike on Normal tiers, target to base. */
-export const DAILY_OPTS: MinigameOptions = { direction: "toBase", difficulty: "normal" };
+export const DAILY_OPTS: MinigameOptions = {
+  direction: "toBase",
+  difficulty: "normal",
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -43,6 +46,7 @@ export function dailyWords(pack: LanguagePack, day: string): WordItem[] {
 export function dailyDraw(pack: LanguagePack, day: string): RoundDraw {
   const words = dailyWords(pack, day);
   let i = 0;
+
   return {
     next: () => buildRound(pack, DAILY_OPTS, words[i++ % words.length]),
     workIn: () => {
@@ -59,8 +63,13 @@ export interface DailyRunCheck {
 }
 
 /** Whether the duel is Word Strike, target to base, asked over the day's set in order as far as it got. */
-export function isDailyRun(run: DailyRunCheck, pack: LanguagePack, day: string): boolean {
+export function isDailyRun(
+  run: DailyRunCheck,
+  pack: LanguagePack,
+  day: string,
+): boolean {
   const set = dailyWords(pack, day);
+
   return (
     run.minigameId === "word-strike" &&
     run.direction === DAILY_OPTS.direction &&
@@ -78,7 +87,10 @@ export function completedDay(
   pack: LanguagePack,
   today: string,
 ): string | null {
-  return run.day === today && run.itemIds.length === dailyWords(pack, today).length ? today : null;
+  return run.day === today &&
+    run.itemIds.length === dailyWords(pack, today).length
+    ? today
+    : null;
 }
 
 /** What an account keeps per pack: its last completed UTC day and the run ending on it. */
@@ -93,14 +105,22 @@ export interface StreakRow {
  * upsert in `src/server/history.ts` does the same in SQL.
  */
 export function streakAfter(row: StreakRow | null, today: string): number {
-  if (!row) return 1;
-  if (row.lastDay === today) return row.current;
+  if (!row) {
+    return 1;
+  }
+
+  if (row.lastDay === today) {
+    return row.current;
+  }
+
   return row.lastDay === dayBefore(today) ? row.current + 1 : 1;
 }
 
 /** The streak to show on `today`: still alive if completed today or yesterday, else 0. */
 export function shownStreak(row: StreakRow | null, today: string): number {
-  return row && (row.lastDay === today || row.lastDay === dayBefore(today)) ? row.current : 0;
+  return row && (row.lastDay === today || row.lastDay === dayBefore(today))
+    ? row.current
+    : 0;
 }
 
 /** Where an account stands today in one pack's daily challenge. */

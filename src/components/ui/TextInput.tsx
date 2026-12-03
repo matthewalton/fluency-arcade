@@ -1,6 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ComponentProps, type KeyboardEvent, type RefObject } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+} from "react";
+
 import u from "./ui.module.css";
 
 /**
@@ -18,7 +25,10 @@ export function TextInput({
   onEnter,
   className,
   ...props
-}: Omit<ComponentProps<"input">, "ref" | "aria-label" | "onKeyDown" | "onCompositionStart" | "onCompositionEnd"> & {
+}: Omit<
+  ComponentProps<"input">,
+  "ref" | "aria-label" | "onKeyDown" | "onCompositionStart" | "onCompositionEnd"
+> & {
   /** The caller reads the typed value through it. */
   ref: RefObject<HTMLInputElement | null>;
   /** Its accessible name; the field shows no visible label. */
@@ -32,16 +42,25 @@ export function TextInput({
   // handled and phones open the keyboard: a focus from a later timer would
   // not count as a user gesture.
   useLayoutEffect(() => {
-    if (freshKey == null || !ref.current) return;
+    if (freshKey == null || !ref.current) {
+      return;
+    }
+
     ref.current.value = "";
     ref.current.focus();
   }, [freshKey, ref]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter") return;
+    if (e.key !== "Enter") {
+      return;
+    }
+
     // keyCode 229 covers Safari, which fires the committing Enter after compositionend.
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- keyCode 229 is the only IME signal Safari gives on the committing Enter.
-    if (e.nativeEvent.isComposing || composing.current || e.keyCode === 229) return;
+    if (e.nativeEvent.isComposing || composing.current || e.keyCode === 229) {
+      return;
+    }
+
     e.preventDefault();
     onEnter();
   };

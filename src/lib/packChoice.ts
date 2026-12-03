@@ -1,10 +1,16 @@
 "use client";
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
-import { DEFAULT_PACK_ID, PACK_PENDING_ATTR, PACK_STORAGE_KEY } from "@/config/game";
+
+import {
+  DEFAULT_PACK_ID,
+  PACK_PENDING_ATTR,
+  PACK_STORAGE_KEY,
+} from "@/config/game";
 import { getPackShell, listPacks, loadPack } from "@/packs";
 import type { PackShell } from "@/packs/types";
-import { entryFor, linkedPack, type Entry } from "./entry";
+
+import { type Entry, entryFor, linkedPack } from "./entry";
 
 /**
  * The language pack the player picked, remembered in this browser only, not
@@ -17,7 +23,8 @@ const listeners = new Set<() => void>();
 /** The choice made this page load, kept in case storage refuses the write. */
 let chosen: string | null = null;
 
-const isPackId = (id: string | null): id is string => id != null && listPacks().some((p) => p.id === id);
+const isPackId = (id: string | null): id is string =>
+  id != null && listPacks().some((p) => p.id === id);
 
 function readStored(): string | null {
   try {
@@ -29,18 +36,25 @@ function readStored(): string | null {
 
 function currentPackId(): string {
   const id = chosen ?? readStored();
+
   return isPackId(id) ? id : DEFAULT_PACK_ID;
 }
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
+
   // Another tab picking a language changes this one too.
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== STORAGE_KEY) return;
+    if (e.key !== STORAGE_KEY) {
+      return;
+    }
+
     chosen = null;
     onChange();
   };
+
   window.addEventListener("storage", onStorage);
+
   return () => {
     listeners.delete(onChange);
     window.removeEventListener("storage", onStorage);
@@ -48,14 +62,21 @@ function subscribe(onChange: () => void) {
 }
 
 function choosePack(id: string) {
-  if (!isPackId(id)) return;
+  if (!isPackId(id)) {
+    return;
+  }
+
   chosen = id;
+
   try {
     window.localStorage.setItem(STORAGE_KEY, id);
   } catch {
     // Private window or blocked storage: the choice lasts until the page closes.
   }
-  for (const l of listeners) l();
+
+  for (const l of listeners) {
+    l();
+  }
 }
 
 /**
@@ -66,6 +87,7 @@ let entry: Entry | null = null;
 
 function currentEntry(): Entry {
   entry ??= entryFor(isPackId(readStored()));
+
   return entry;
 }
 
@@ -85,11 +107,19 @@ export function useEntry(): Entry | null {
  * page hydrates without a mismatch and then switches to the stored choice.
  */
 export function useChosenPack(): PackShell {
-  const id = useSyncExternalStore(subscribe, currentPackId, () => DEFAULT_PACK_ID);
+  const id = useSyncExternalStore(
+    subscribe,
+    currentPackId,
+    () => DEFAULT_PACK_ID,
+  );
+
   // Show the page once it shows the chosen pack (see PACK_PENDING_ATTR).
   useLayoutEffect(() => {
-    if (id === currentPackId()) document.documentElement.removeAttribute(PACK_PENDING_ATTR);
+    if (id === currentPackId()) {
+      document.documentElement.removeAttribute(PACK_PENDING_ATTR);
+    }
   }, [id]);
+
   return getPackShell(id);
 }
 
@@ -97,8 +127,18 @@ if (typeof window !== "undefined") {
   // A language page's PLAY links to `/?pack=<id>`: choose that pack and open
   // the hub, so it works when PLAY was clicked before that page hydrated, or
   // opened in a new tab.
-  const linked = window.location.pathname === "/" ? linkedPack(window.location.search, listPacks().map((p) => p.id)) : null;
-  if (linked) enterHub(linked);
+  const linked =
+    window.location.pathname === "/"
+      ? linkedPack(
+          window.location.search,
+          listPacks().map((p) => p.id),
+        )
+      : null;
+
+  if (linked) {
+    enterHub(linked);
+  }
+
   // Start fetching the chosen language's words and gaps as this script runs, a
   // beat before hydration would ask for them, so a screen that needs them waits less.
   void (async () => {

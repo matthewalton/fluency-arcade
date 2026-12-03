@@ -2,12 +2,19 @@ import u from "./ui.module.css";
 
 const GRID = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
 const CELLS: Array<[number, number]> = GRID.flatMap((row, y) =>
-  Array.from(row).flatMap((c, x) => (c === "1" ? [[x, y] as [number, number]] : [])),
+  Array.from(row).flatMap((c, x) =>
+    c === "1" ? [[x, y] as [number, number]] : [],
+  ),
 );
 
 function HeartSvg({ fill, highlight }: { fill: string; highlight?: boolean }) {
   return (
-    <svg viewBox="0 0 7 6" className={u.heartSvg} shapeRendering="crispEdges" aria-hidden="true">
+    <svg
+      viewBox="0 0 7 6"
+      className={u.heartSvg}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
       {CELLS.map(([x, y]) => (
         <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={fill} />
       ))}
@@ -17,7 +24,15 @@ function HeartSvg({ fill, highlight }: { fill: string; highlight?: boolean }) {
 }
 
 /** One 7×6 pixel heart. `breaking` plays the flash-and-jolt break effect. */
-function PixelHeart({ full, color, breaking }: { full: boolean; color: string; breaking?: boolean }) {
+function PixelHeart({
+  full,
+  color,
+  breaking,
+}: {
+  full: boolean;
+  color: string;
+  breaking?: boolean;
+}) {
   return (
     <span className={`${u.heart} ${breaking ? u.heartBreaking : ""}`}>
       <HeartSvg fill={full ? color : "var(--heart-empty)"} highlight={full} />

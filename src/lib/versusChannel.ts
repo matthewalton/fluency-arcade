@@ -60,17 +60,22 @@ export function listenToRoom(
 
   const drop = () => {
     window.clearTimeout(idle);
+
     if (socket) {
       socket.onclose = socket.onmessage = socket.onerror = null;
       socket.close();
       socket = null;
     }
+
     handlers.onOpen(false);
   };
 
   const reconnect = () => {
     drop();
-    if (!stopped) retry = window.setTimeout(() => void connect(), RETRY_MS);
+
+    if (!stopped) {
+      retry = window.setTimeout(() => void connect(), RETRY_MS);
+    }
   };
 
   /** Any message proves the line is alive; silence past the idle interval means it isn't. */
@@ -84,27 +89,51 @@ export function listenToRoom(
   const onMessage = (m: ProtocolMessage, mine: string | null) => {
     switch (m.action) {
       case A.connected:
-        if (m.connectionDetails?.maxIdleInterval) idleMs = m.connectionDetails.maxIdleInterval;
+        if (m.connectionDetails?.maxIdleInterval) {
+          idleMs = m.connectionDetails.maxIdleInterval;
+        }
+
         send({ action: A.attach, channel });
         break;
       case A.attached:
-        if (m.channel !== channel) break;
-        send({ action: A.presence, channel, msgSerial: 0, presence: [{ action: P.enter }] });
+        if (m.channel !== channel) {
+          break;
+        }
+
+        send({
+          action: A.presence,
+          channel,
+          msgSerial: 0,
+          presence: [{ action: P.enter }],
+        });
         handlers.onOpen(true);
         break;
       case A.message:
         for (const msg of m.messages ?? []) {
-          if (msg.name !== "room") continue;
+          if (msg.name !== "room") {
+            continue;
+          }
+
           try {
-            handlers.onSnapshot((typeof msg.data === "string" ? JSON.parse(msg.data) : msg.data) as RoomSnapshot);
+            handlers.onSnapshot(
+              (typeof msg.data === "string"
+                ? JSON.parse(msg.data)
+                : msg.data) as RoomSnapshot,
+            );
           } catch {
             // Not a snapshot; ignore it.
           }
         }
+
         break;
       case A.presence:
       case A.sync:
-        if (m.presence?.some((p) => p.action === P.leave && p.clientId !== mine)) handlers.onLeave();
+        if (
+          m.presence?.some((p) => p.action === P.leave && p.clientId !== mine)
+        ) {
+          handlers.onLeave();
+        }
+
         break;
       case A.disconnected:
       case A.closed:
@@ -117,37 +146,57 @@ export function listenToRoom(
 
   async function connect() {
     let token: string | null;
+
     try {
       token = await getToken();
     } catch {
       token = null;
     }
-    if (stopped) return;
-    if (!token) {
-      retry = window.setTimeout(() => void connect(), RETRY_MS);
+
+    if (stopped) {
       return;
     }
+
+    if (!token) {
+      retry = window.setTimeout(() => void connect(), RETRY_MS);
+
+      return;
+    }
+
     const url = `${REALTIME}?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
+
     socket = ws;
     // This seat's own presence id, so its own comings and goings are ignored.
     let mine: string | null = null;
+
     ws.onmessage = (e) => {
       alive();
+
       try {
-        const m = JSON.parse(e.data as string) as ProtocolMessage & { connectionDetails?: { clientId?: string } };
-        if (m.action === A.connected) mine = m.connectionDetails?.clientId ?? null;
-        if (m.action !== A.heartbeat) onMessage(m, mine);
+        const m = JSON.parse(e.data as string) as ProtocolMessage & {
+          connectionDetails?: { clientId?: string };
+        };
+
+        if (m.action === A.connected) {
+          mine = m.connectionDetails?.clientId ?? null;
+        }
+
+        if (m.action !== A.heartbeat) {
+          onMessage(m, mine);
+        }
       } catch {
         // Not JSON; ignore it.
       }
     };
+
     ws.onclose = reconnect;
     ws.onerror = reconnect;
     alive();
   }
 
   void connect();
+
   return () => {
     stopped = true;
     window.clearTimeout(retry);

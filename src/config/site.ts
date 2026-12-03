@@ -1,8 +1,10 @@
-import "server-only";
 import { operatorFrom } from "@/lib/operator";
 import { seoCopy } from "@/lib/seo";
 import { listPacks } from "@/packs";
+
 import { GAME_NAME } from "./game";
+
+import "server-only";
 
 /**
  * The site's production address, which canonical URLs, the sitemap and
@@ -12,6 +14,7 @@ import { GAME_NAME } from "./game";
  */
 export function siteUrl(): URL {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
   return new URL(host ? `https://${host}` : "http://localhost:3000");
 }
 
@@ -19,7 +22,11 @@ export function siteUrl(): URL {
 export const isProductionSite = () => process.env.VERCEL_ENV === "production";
 
 /** The SEO texts for this build: the game's name and every pack's target language. */
-export const siteCopy = () => seoCopy(GAME_NAME, listPacks().map((p) => p.target.name));
+export const siteCopy = () =>
+  seoCopy(
+    GAME_NAME,
+    listPacks().map((p) => p.target.name),
+  );
 
 /** Who runs the site and how to reach them, as the Privacy Policy and Terms of Service name them. */
 export const OPERATOR = operatorFrom(process.env);

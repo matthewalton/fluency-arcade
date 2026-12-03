@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { listPacks, loadPack } from "../../packs/index.ts";
@@ -12,26 +13,40 @@ import type { GapPrompt } from "../../packs/types.ts";
 import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
 import {
   buildableGaps,
-  builtSentence,
   buildSentenceRound,
+  builtSentence,
   fullSentence,
   isBuildable,
   sentencePool,
+  sentencesByItem,
   sentenceWords,
   shuffleTiles,
   startSentenceDraw,
   startSentencePracticeDraw,
-  sentencesByItem,
 } from "./sentenceBuildingRounds.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
-const gap = (sentence: string, answer: string): GapPrompt => ({ id: "g", tests: packs[0].words[0].id, sentence, answer, translation: "t", options: [answer] }) as GapPrompt;
+const gap = (sentence: string, answer: string): GapPrompt =>
+  ({
+    id: "g",
+    tests: packs[0].words[0].id,
+    sentence,
+    answer,
+    translation: "t",
+    options: [answer],
+  }) as GapPrompt;
 
 describe("splitting a sentence", () => {
   it("fills the blank with the answer and splits on spaces, punctuation staying on its word", () => {
     const g = gap("El perro ___ negro.", "es");
+
     assert.equal(fullSentence(g), "El perro es negro.");
-    assert.deepEqual(sentenceWords(fullSentence(g)), ["El", "perro", "es", "negro."]);
+    assert.deepEqual(sentenceWords(fullSentence(g)), [
+      "El",
+      "perro",
+      "es",
+      "negro.",
+    ]);
   });
 
   it("ignores doubled spaces", () => {
@@ -40,20 +55,37 @@ describe("splitting a sentence", () => {
 });
 
 describe("the length filter", () => {
-  const words = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
+  const words = (n: number) =>
+    Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
+
   it("keeps 3 to 8 words and skips the rest", () => {
-    for (const [n, ok] of [[2, false], [3, true], [8, true], [9, false]] as const) {
-      assert.equal(isBuildable(gap(`${words(n - 1)} ___`, "x")), ok, `${n} words`);
+    for (const [n, ok] of [
+      [2, false],
+      [3, true],
+      [8, true],
+      [9, false],
+    ] as const) {
+      assert.equal(
+        isBuildable(gap(`${words(n - 1)} ___`, "x")),
+        ok,
+        `${n} words`,
+      );
     }
   });
 
   for (const pack of packs) {
     it(`${pack.meta.id}: has sentences, all within ${RULES.sentenceWords.min} to ${RULES.sentenceWords.max} words`, () => {
       const gaps = buildableGaps(pack);
+
       assert.ok(gaps.length > 0);
+
       for (const g of gaps) {
         const n = sentenceWords(fullSentence(g)).length;
-        assert.ok(n >= RULES.sentenceWords.min && n <= RULES.sentenceWords.max, g.id);
+
+        assert.ok(
+          n >= RULES.sentenceWords.min && n <= RULES.sentenceWords.max,
+          g.id,
+        );
       }
     });
   }
@@ -62,16 +94,35 @@ describe("the length filter", () => {
 describe("the order check", () => {
   for (const pack of packs) {
     const { matching, meta } = pack;
+
     it(`${pack.meta.id}: the sentence's own order is right, a swap of different words is wrong`, () => {
       for (const g of buildableGaps(pack)) {
         const round = buildSentenceRound(pack, g, false);
         const tiles = round.options as string[];
         const inOrder = tiles.map((_, i) => i);
-        assert.ok(isAcceptedAnswer(builtSentence(tiles, inOrder), round.accepted, matching, meta.target.code), g.id);
+
+        assert.ok(
+          isAcceptedAnswer(
+            builtSentence(tiles, inOrder),
+            round.accepted,
+            matching,
+            meta.target.code,
+          ),
+          g.id,
+        );
         const swapped = [inOrder[1], inOrder[0], ...inOrder.slice(2)];
+
         // Words that differ only by case read the same to the matching, so swapping them is no mistake.
         if (tiles[0].toLowerCase() !== tiles[1].toLowerCase()) {
-          assert.ok(!isAcceptedAnswer(builtSentence(tiles, swapped), round.accepted, matching, meta.target.code), g.id);
+          assert.ok(
+            !isAcceptedAnswer(
+              builtSentence(tiles, swapped),
+              round.accepted,
+              matching,
+              meta.target.code,
+            ),
+            g.id,
+          );
         }
       }
     });
@@ -79,51 +130,105 @@ describe("the order check", () => {
 
   it("identical duplicate words are interchangeable", () => {
     const pack = packs[0];
-    const round = buildSentenceRound(pack, gap("la casa y la ___ azul", "luz"), false);
+    const round = buildSentenceRound(
+      pack,
+      gap("la casa y la ___ azul", "luz"),
+      false,
+    );
     const tiles = round.options as string[];
+
     assert.deepEqual(tiles, ["la", "casa", "y", "la", "luz", "azul"]);
     // The second "la" placed before the first reads the same sentence.
     const given = builtSentence(tiles, [3, 1, 2, 0, 4, 5]);
+
     assert.equal(given, "la casa y la luz azul");
-    assert.ok(isAcceptedAnswer(given, round.accepted, pack.matching, pack.meta.target.code));
+    assert.ok(
+      isAcceptedAnswer(
+        given,
+        round.accepted,
+        pack.matching,
+        pack.meta.target.code,
+      ),
+    );
   });
 
   it("an unfinished or reordered sentence is wrong", () => {
     const pack = packs[0];
-    const round = buildSentenceRound(pack, gap("El perro ___ negro.", "es"), false);
+    const round = buildSentenceRound(
+      pack,
+      gap("El perro ___ negro.", "es"),
+      false,
+    );
     const tiles = round.options as string[];
-    assert.ok(!isAcceptedAnswer(builtSentence(tiles, [0, 1, 2]), round.accepted, pack.matching, pack.meta.target.code));
-    assert.ok(!isAcceptedAnswer(builtSentence(tiles, [1, 0, 2, 3]), round.accepted, pack.matching, pack.meta.target.code));
+
+    assert.ok(
+      !isAcceptedAnswer(
+        builtSentence(tiles, [0, 1, 2]),
+        round.accepted,
+        pack.matching,
+        pack.meta.target.code,
+      ),
+    );
+    assert.ok(
+      !isAcceptedAnswer(
+        builtSentence(tiles, [1, 0, 2, 3]),
+        round.accepted,
+        pack.matching,
+        pack.meta.target.code,
+      ),
+    );
   });
 });
 
 describe("a round", () => {
   for (const pack of packs) {
     it(`${pack.meta.id}: the base line is the prompt, tiles are the shuffled words, the reveal is the sentence`, () => {
-      const draw = startSentenceDraw(pack, { direction: "toTarget", difficulty: "hard" });
+      const draw = startSentenceDraw(pack, {
+        direction: "toTarget",
+        difficulty: "hard",
+      });
+
       for (let i = 0; i < 20; i++) {
         const round = draw.next();
         const tiles = round.options as string[];
+
         assert.equal(round.prompt.lang, pack.meta.base.code);
         assert.equal(round.reveal.lang, pack.meta.target.code);
         assert.equal(round.promptKind, "gap");
-        assert.equal(tiles.join(" ").split(" ").sort().join(" "), round.reveal.text.split(" ").sort().join(" "));
+        assert.equal(
+          tiles.join(" ").split(" ").sort().join(" "),
+          round.reveal.text.split(" ").sort().join(" "),
+        );
         const sorted = new Set(tiles).size > 1;
-        assert.ok(!sorted || tiles.join(" ") !== round.reveal.text, "tiles start out of order");
+
+        assert.ok(
+          !sorted || tiles.join(" ") !== round.reveal.text,
+          "tiles start out of order",
+        );
       }
     });
 
     it(`${pack.meta.id}: only sentences within the difficulty's tiers`, () => {
       for (const difficulty of ["easy", "normal", "hard"] as const) {
-        const draw = startSentenceDraw(pack, { direction: "toTarget", difficulty });
-        for (let i = 0; i < 20; i++) assert.ok(draw.next().tier <= MAX_TIER[difficulty]);
+        const draw = startSentenceDraw(pack, {
+          direction: "toTarget",
+          difficulty,
+        });
+
+        for (let i = 0; i < 20; i++) {
+          assert.ok(draw.next().tier <= MAX_TIER[difficulty]);
+        }
+
         assert.ok(sentencePool(pack, difficulty).every((g) => isBuildable(g)));
       }
     });
   }
 
   it("shuffleTiles never returns the sentence order unless all words are alike", () => {
-    for (let i = 0; i < 50; i++) assert.notDeepEqual(shuffleTiles(["a", "b", "c"]), ["a", "b", "c"]);
+    for (let i = 0; i < 50; i++) {
+      assert.notDeepEqual(shuffleTiles(["a", "b", "c"]), ["a", "b", "c"]);
+    }
+
     assert.deepEqual(shuffleTiles(["a", "a", "a"]), ["a", "a", "a"]);
   });
 });
@@ -134,7 +239,11 @@ describe("a practice duel", () => {
       const byItem = sentencesByItem(pack);
       const ids = [...byItem.keys()].slice(0, 5);
       const draw = startSentencePracticeDraw(pack, ids);
-      const dealt = Array.from({ length: ids.length }, () => draw.next().itemId);
+      const dealt = Array.from(
+        { length: ids.length },
+        () => draw.next().itemId,
+      );
+
       assert.deepEqual([...dealt].sort(), [...ids].sort());
     });
   }

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ciRefusal, deploySkip, pendingMigrations, readJournal } from "./migrate.mts";
+
+import {
+  ciRefusal,
+  deploySkip,
+  pendingMigrations,
+  readJournal,
+} from "./migrate.mts";
 
 const BRANCH = "ep-ci-branch.eu-west-2.aws.neon.tech";
 const PROD = "ep-prod.eu-west-2.aws.neon.tech";
@@ -10,7 +16,10 @@ test("outside CI, db:migrate may run against any host", () => {
 });
 
 test("in CI, db:migrate runs only against this run's throwaway branch", () => {
-  assert.equal(ciRefusal(BRANCH, { CI: "1", CI_DB_HOST: BRANCH, NEON_PROD_HOST: PROD }), null);
+  assert.equal(
+    ciRefusal(BRANCH, { CI: "1", CI_DB_HOST: BRANCH, NEON_PROD_HOST: PROD }),
+    null,
+  );
   assert.equal(
     ciRefusal("other.example", { CI: "1", CI_DB_HOST: BRANCH }),
     "Refusing to migrate other.example from CI: it isn't this run's throwaway branch",
@@ -22,7 +31,10 @@ test("in CI, db:migrate refuses when no throwaway branch was set", () => {
 });
 
 test("in CI, db:migrate refuses prod's host even when the workflow names it as the branch", () => {
-  assert.notEqual(ciRefusal(PROD, { CI: "1", CI_DB_HOST: PROD, NEON_PROD_HOST: PROD }), null);
+  assert.notEqual(
+    ciRefusal(PROD, { CI: "1", CI_DB_HOST: PROD, NEON_PROD_HOST: PROD }),
+    null,
+  );
 });
 
 const journal = [
@@ -45,6 +57,7 @@ test("only migrations newer than the last one run are pending", () => {
 
 test("the journal in drizzle/ reads, oldest first", () => {
   const entries = readJournal();
+
   assert.equal(entries[0]?.tag, "0000_init");
   assert.deepEqual(
     entries.map((entry) => entry.when),
@@ -57,8 +70,17 @@ test("only a Vercel production build migrates at deploy time", () => {
 });
 
 test("previews, development, Checks and local builds skip the deploy-time migration", () => {
-  assert.equal(deploySkip({ VERCEL_ENV: "preview" }), "Skipping migrations: VERCEL_ENV is preview; only production builds migrate");
+  assert.equal(
+    deploySkip({ VERCEL_ENV: "preview" }),
+    "Skipping migrations: VERCEL_ENV is preview; only production builds migrate",
+  );
   assert.notEqual(deploySkip({ VERCEL_ENV: "development" }), null);
-  assert.equal(deploySkip({}), "Skipping migrations: VERCEL_ENV is unset; only production builds migrate");
-  assert.equal(deploySkip({ VERCEL_ENV: "" }), "Skipping migrations: VERCEL_ENV is unset; only production builds migrate");
+  assert.equal(
+    deploySkip({}),
+    "Skipping migrations: VERCEL_ENV is unset; only production builds migrate",
+  );
+  assert.equal(
+    deploySkip({ VERCEL_ENV: "" }),
+    "Skipping migrations: VERCEL_ENV is unset; only production builds migrate",
+  );
 });

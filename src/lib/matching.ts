@@ -15,21 +15,38 @@ function listFor(lists: WordLists, lang: string): readonly string[] {
 }
 
 /** Drops the first of `words` (longest first, so "to be" wins over "to") that starts `s`, if anything is left after it. */
-function stripLeading(s: string, words: readonly string[], form: string, lang: string): string {
+function stripLeading(
+  s: string,
+  words: readonly string[],
+  form: string,
+  lang: string,
+): string {
   const candidates = words
     .map((w) => w.normalize(form).toLocaleLowerCase(lang))
     .sort((a, b) => b.length - a.length);
+
   for (const w of candidates) {
-    if (s.startsWith(w + " ") && s.length > w.length + 1) return s.slice(w.length + 1);
+    if (s.startsWith(w + " ") && s.length > w.length + 1) {
+      return s.slice(w.length + 1);
+    }
   }
+
   return s;
 }
 
 /** Splits the first of `words` ("l'") off the start of `s` ("l'eau"), if anything is left after it. */
-function splitElided(s: string, words: readonly string[], form: string, lang: string): [string, string] | null {
+function splitElided(
+  s: string,
+  words: readonly string[],
+  form: string,
+  lang: string,
+): [string, string] | null {
   for (const w of words.map((w) => w.normalize(form).toLocaleLowerCase(lang))) {
-    if (s.startsWith(w) && s.length > w.length) return [w, s.slice(w.length).trimStart()];
+    if (s.startsWith(w) && s.length > w.length) {
+      return [w, s.slice(w.length).trimStart()];
+    }
   }
+
   return null;
 }
 
@@ -43,8 +60,14 @@ function clean(raw: string, settings: MatchingSettings, lang: string): string {
     // not marks, so this is safe for Korean too.
     s = s.normalize("NFD").replace(COMBINING, "").normalize(form);
   }
-  if (settings.ignorePunctuation) s = s.replace(PUNCTUATION, "");
-  if (settings.caseInsensitive ?? true) s = s.toLocaleLowerCase(lang);
+
+  if (settings.ignorePunctuation) {
+    s = s.replace(PUNCTUATION, "");
+  }
+
+  if (settings.caseInsensitive ?? true) {
+    s = s.toLocaleLowerCase(lang);
+  }
 
   return s.replace(/\s+/g, " ").trim();
 }
@@ -58,10 +81,27 @@ function normalizeParts(
 ): { elided: string | null; rest: string } {
   const form = settings.normalization ?? "NFC";
   let s = clean(raw, settings, lang);
-  if (!keepWordClassMarkers) s = stripLeading(s, listFor(settings.ignoreWordClassMarkers, lang), form, lang);
+
+  if (!keepWordClassMarkers) {
+    s = stripLeading(
+      s,
+      listFor(settings.ignoreWordClassMarkers, lang),
+      form,
+      lang,
+    );
+  }
+
   s = stripLeading(s, listFor(settings.ignoreLeadingWords, lang), form, lang);
-  const split = splitElided(s, listFor(settings.ignoreElidedWords, lang), form, lang);
-  return split ? { elided: split[0], rest: split[1] } : { elided: null, rest: s };
+  const split = splitElided(
+    s,
+    listFor(settings.ignoreElidedWords, lang),
+    form,
+    lang,
+  );
+
+  return split
+    ? { elided: split[0], rest: split[1] }
+    : { elided: null, rest: s };
 }
 
 /** A meaning without its clarifier: "to lose (an item)" is "to lose". */
@@ -75,8 +115,16 @@ export function withoutClarifier(text: string): string {
  * "to be (a state)" is "be (a state)", never "(a state)".
  */
 function splitClarifier(raw: string, settings: MatchingSettings, lang: string) {
-  const clarifier = clean((raw.match(CLARIFIER) ?? []).join(" "), settings, lang);
-  return { plain: withoutClarifier(raw), suffix: clarifier ? ` ${clarifier}` : "" };
+  const clarifier = clean(
+    (raw.match(CLARIFIER) ?? []).join(" "),
+    settings,
+    lang,
+  );
+
+  return {
+    plain: withoutClarifier(raw),
+    suffix: clarifier ? ` ${clarifier}` : "",
+  };
 }
 
 /**
@@ -99,10 +147,15 @@ export function normalizeAnswer(
  * apostrophe ("l'eau" also matches "leau"). A clarifier is optional, so
  * "to lose (an item)" also matches "lose".
  */
-function acceptedForms(answer: string, settings: MatchingSettings, lang: string): string[] {
+function acceptedForms(
+  answer: string,
+  settings: MatchingSettings,
+  lang: string,
+): string[] {
   const { plain, suffix } = splitClarifier(answer, settings, lang);
   const { elided, rest } = normalizeParts(plain, settings, lang, false);
   const forms = elided ? [rest, elided.replace("'", "") + rest] : [rest];
+
   return suffix ? [...forms, ...forms.map((f) => f + suffix)] : forms;
 }
 
@@ -115,6 +168,12 @@ export function isAcceptedAnswer(
 ): boolean {
   const { plain, suffix } = splitClarifier(input, settings, lang);
   const given = normalizeAnswer(plain, settings, lang);
-  if (!given) return false;
-  return accepted.some((a) => acceptedForms(a, settings, lang).includes(given + suffix));
+
+  if (!given) {
+    return false;
+  }
+
+  return accepted.some((a) =>
+    acceptedForms(a, settings, lang).includes(given + suffix),
+  );
 }

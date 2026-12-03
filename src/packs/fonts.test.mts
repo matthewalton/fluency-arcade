@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { fallbackFaceCss, fontStack } from "./index.ts";
 
 const face = {
@@ -14,7 +15,12 @@ const face = {
   descentOverride: "16.92%",
   lineGapOverride: "21.15%",
 };
-const withFace = { family: "Round", google: "Round", fallback: "sans-serif", fallbackFace: face };
+const withFace = {
+  family: "Round",
+  google: "Round",
+  fallback: "sans-serif",
+  fallbackFace: face,
+};
 const plain = { family: "Round", fallback: "sans-serif" };
 
 describe("fontStack", () => {
@@ -30,6 +36,7 @@ describe("fontStack", () => {
 describe("fallbackFaceCss", () => {
   it("declares the fallback family the stack names, over the local font, with every descriptor", () => {
     const css = fallbackFaceCss(withFace);
+
     assert.ok(css);
     assert.match(css, /^@font-face\{/);
     assert.match(css, /font-family:"Round Fallback"/);

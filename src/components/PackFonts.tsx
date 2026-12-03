@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { preconnect, preload } from "react-dom";
+
 import { fallbackFaceCss, packFontsHref } from "@/packs";
 import type { PackShell } from "@/packs/types";
 
@@ -25,10 +26,12 @@ export function PackFonts({ pack }: { pack: PackShell }) {
   const spec = pack.meta.fonts.words;
   const face = fallbackFaceCss(spec);
   const href = packFontsHref(pack);
+
   if (href) {
     preconnect("https://fonts.gstatic.com", { crossOrigin: "" });
     preload(href, { as: "style" });
   }
+
   return (
     <>
       {face && (
@@ -36,7 +39,9 @@ export function PackFonts({ pack }: { pack: PackShell }) {
           {face}
         </style>
       )}
-      {href && hydrated && <link rel="stylesheet" href={href} precedence="default" />}
+      {href && hydrated && (
+        <link rel="stylesheet" href={href} precedence="default" />
+      )}
     </>
   );
 }

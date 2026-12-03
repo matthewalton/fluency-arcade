@@ -8,9 +8,19 @@ import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { drawOrder, shuffle } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
-import { langText, type Direction, type MinigameOptions, type Round, type RoundDraw } from "../types.ts";
+import {
+  type Direction,
+  langText,
+  type MinigameOptions,
+  type Round,
+  type RoundDraw,
+} from "../types.ts";
 import { sameAnswer } from "./sameAnswer.ts";
-import { acceptedBases, acceptedTargets, practiceWords } from "./wordStrikeRounds.ts";
+import {
+  acceptedBases,
+  acceptedTargets,
+  practiceWords,
+} from "./wordStrikeRounds.ts";
 
 /**
  * The wrong options for a word: other words of the pack whose shown text is
@@ -27,13 +37,26 @@ export function distractors(
   shown: (w: WordItem) => string,
   isRight: (text: string) => boolean,
 ): WordItem[] {
-  const pool = askableWords(pack).filter((w) => w.id !== word.id && !isRight(shown(w)));
-  const near = (random ? shuffle(pool) : pool).sort((a, b) => Math.abs(a.tier - word.tier) - Math.abs(b.tier - word.tier));
+  const pool = askableWords(pack).filter(
+    (w) => w.id !== word.id && !isRight(shown(w)),
+  );
+  const near = (random ? shuffle(pool) : pool).sort(
+    (a, b) => Math.abs(a.tier - word.tier) - Math.abs(b.tier - word.tier),
+  );
   const picked: WordItem[] = [];
+
   for (const candidate of near) {
-    if (picked.length === count) break;
-    if (![word, ...picked].some((other) => sameAnswer(pack, candidate, other))) picked.push(candidate);
+    if (picked.length === count) {
+      break;
+    }
+
+    if (
+      ![word, ...picked].some((other) => sameAnswer(pack, candidate, other))
+    ) {
+      picked.push(candidate);
+    }
   }
+
   return picked;
 }
 
@@ -41,22 +64,40 @@ export function distractors(
  * A word as a round asked in one direction, with the right option and the
  * wrong ones; shuffled for a duel, in a fixed order for the preview.
  */
-export function buildChoiceRound(pack: LanguagePack, word: WordItem, direction: Direction, random: boolean): Round {
+export function buildChoiceRound(
+  pack: LanguagePack,
+  word: WordItem,
+  direction: Direction,
+  random: boolean,
+): Round {
   const { target, base } = pack.meta;
   const toTarget = direction === "toTarget";
   const shown = (w: WordItem) => (toTarget ? w.target : w.base[0]);
   const answer = toTarget ? target : base;
-  const accepted = toTarget ? acceptedTargets(pack, word.base[0]) : acceptedBases(pack, word);
-  const isRight = (text: string) => isAcceptedAnswer(text, accepted, pack.matching, answer.code);
-  const wrong = distractors(pack, word, RULES.choiceOptions - 1, random, shown, isRight);
+  const accepted = toTarget
+    ? acceptedTargets(pack, word.base[0])
+    : acceptedBases(pack, word);
+  const isRight = (text: string) =>
+    isAcceptedAnswer(text, accepted, pack.matching, answer.code);
+  const wrong = distractors(
+    pack,
+    word,
+    RULES.choiceOptions - 1,
+    random,
+    shown,
+    isRight,
+  );
   const options = [word, ...wrong].map(shown);
+
   return {
     itemId: word.id,
     promptId: word.id,
     promptKind: direction,
     tier: word.tier,
     hint: strings.hintPickAnswer,
-    prompt: toTarget ? langText(base, word.base[0]) : langText(target, word.target),
+    prompt: toTarget
+      ? langText(base, word.base[0])
+      : langText(target, word.target),
     accepted,
     reveal: langText(answer, shown(word)),
     answerLang: { code: answer.code, dir: answer.dir },
@@ -65,23 +106,33 @@ export function buildChoiceRound(pack: LanguagePack, word: WordItem, direction: 
 }
 
 /** Which way round a round asks, picked at random per round. */
-const randomDirection = (): Direction => (Math.random() < 0.5 ? "toTarget" : "toBase");
+const randomDirection = (): Direction =>
+  Math.random() < 0.5 ? "toTarget" : "toBase";
 
 /** The words in the difficulty's tiers, in a shuffled draw order, each asked a random way round. */
-export function startChoiceDraw(pack: LanguagePack, opts: MinigameOptions): RoundDraw {
+export function startChoiceDraw(
+  pack: LanguagePack,
+  opts: MinigameOptions,
+): RoundDraw {
   const draw = drawOrder(wordsUpToTier(pack, MAX_TIER[opts.difficulty]));
+
   return {
     next: () => buildChoiceRound(pack, draw.next(), randomDirection(), true),
     workIn: (missedItemIds) => {
       const missed = new Set(missedItemIds);
+
       draw.workIn((word) => missed.has(word.id));
     },
   };
 }
 
 /** A practice duel deals the missed words themselves, each its own round. */
-export function startChoicePracticeDraw(pack: LanguagePack, itemIds: readonly string[]): RoundDraw {
+export function startChoicePracticeDraw(
+  pack: LanguagePack,
+  itemIds: readonly string[],
+): RoundDraw {
   const draw = drawOrder(practiceWords(pack, itemIds));
+
   return {
     next: () => buildChoiceRound(pack, draw.next(), randomDirection(), true),
     workIn: () => {},

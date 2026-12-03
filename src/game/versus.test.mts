@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { hasForfeitedMatch, roomChannel, seatClientId } from "./versus.ts";
 
 describe("roomChannel", () => {
@@ -27,6 +28,7 @@ describe("roomChannel", () => {
 
 describe("hasForfeitedMatch", () => {
   const round = { n: 1 };
+
   it("is false while nobody has left", () => {
     assert.equal(hasForfeitedMatch({ forfeit: null, rounds: [round] }), false);
   });

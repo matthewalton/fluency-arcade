@@ -1,8 +1,10 @@
 import type { DuelState } from "@/game/duel";
 import type { Minigame } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
-import styles from "./game.module.css";
+
 import { PromptBoard } from "./PromptBoard";
+
+import styles from "./game.module.css";
 
 /**
  * A solo duel's board under the header, from the ready screen to the last
@@ -25,8 +27,16 @@ export function DuelBoard({
 }) {
   // No strip until a play area's first round: the board holds START and the countdown alone.
   const waiting = state.phase === "idle" || state.phase === "countdown";
+
   if (minigame.PlayArea && !waiting) {
-    return <minigame.PlayArea state={state} pack={pack} fuseLit={fuseLit} onSubmit={onSubmit} />;
+    return (
+      <minigame.PlayArea
+        state={state}
+        pack={pack}
+        fuseLit={fuseLit}
+        onSubmit={onSubmit}
+      />
+    );
   }
 
   const controls = minigame.Controls && (
@@ -41,10 +51,19 @@ export function DuelBoard({
   );
   // Matching pairs' tiles sit on the board under its fuse, with no strip.
   const onBoard = state.round.board != null;
+
   return (
     <>
-      <PromptBoard state={state} pack={pack} fuseLit={fuseLit} onStart={onStart} grid={onBoard ? controls : undefined} />
-      {!onBoard && controls && <div className={styles.controlStrip}>{controls}</div>}
+      <PromptBoard
+        state={state}
+        pack={pack}
+        fuseLit={fuseLit}
+        onStart={onStart}
+        grid={onBoard ? controls : undefined}
+      />
+      {!onBoard && controls && (
+        <div className={styles.controlStrip}>{controls}</div>
+      )}
     </>
   );
 }

@@ -13,8 +13,12 @@ export function entryFor(packStored: boolean): Entry {
 export const PACK_PARAM = "pack";
 
 /** The pack named in `/`'s query string, if it is one of `packIds`; else null. */
-export function linkedPack(search: string, packIds: readonly string[]): string | null {
+export function linkedPack(
+  search: string,
+  packIds: readonly string[],
+): string | null {
   const id = new URLSearchParams(search).get(PACK_PARAM);
+
   return id != null && packIds.includes(id) ? id : null;
 }
 

@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
-import { isAcceptedAnswer } from "@/lib/matching";
 import { promptKindsOf } from "@/game/minigames";
-import { keepOnly } from "@/lib/wordbookFilter";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
+import { isAcceptedAnswer } from "@/lib/matching";
 import { getBest, recordBest } from "@/lib/progress";
+import { keepOnly } from "@/lib/wordbookFilter";
 import type { LanguagePack } from "@/packs/types";
+
 import { type BoardClock, clockFor } from "./boardClock";
 import { dailyDraw, dailyWords } from "./daily";
 import { duelReducer, initialDuel } from "./duel";
@@ -31,7 +33,10 @@ export interface DailyRun {
  * after the last item; it keeps no best score either, and its rounds go into
  * word history.
  */
-export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOptions,
+export function useDuel(
+  pack: LanguagePack,
+  minigame: Minigame,
+  opts: MinigameOptions,
   practice = false,
   daily: DailyRun | null = null,
   practiceOnly: readonly string[] | null = null,
@@ -48,13 +53,17 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const [settled, setSettled] = useState(false);
 
   const roundRef = useRef(state.round);
+
   useEffect(() => {
     roundRef.current = state.round;
   }, [state.round]);
 
   // Best score for this pack + minigame; a practice duel has none.
   useEffect(() => {
-    dispatch({ type: "loadBest", best: practice || daily ? null : getBest(pack.meta.id, minigame.id) });
+    dispatch({
+      type: "loadBest",
+      best: practice || daily ? null : getBest(pack.meta.id, minigame.id),
+    });
   }, [pack.meta.id, minigame.id, practice, daily]);
 
   // The duel's draw order; each duel, play again included, starts a fresh one.
@@ -67,22 +76,40 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   // instead of reloading. If it arrives after the first round, the draw
   // works the missed items in from then on.
   const { direction } = opts;
+
   useEffect(() => {
     let live = true;
     // A minigame that picks its direction per round works in what was missed either way.
     const load = async () => {
       try {
-        const lists = await Promise.all(promptKindsOf(minigame, direction).map((kind) => loadMissed(pack.meta.id, kind)));
-        if (!live) return;
-        const itemIds = lists.some((list) => list == null) ? null : [...new Set(lists.flatMap((list) => list ?? []))];
+        const lists = await Promise.all(
+          promptKindsOf(minigame, direction).map((kind) =>
+            loadMissed(pack.meta.id, kind),
+          ),
+        );
+
+        if (!live) {
+          return;
+        }
+
+        const itemIds = lists.some((list) => list == null)
+          ? null
+          : [...new Set(lists.flatMap((list) => list ?? []))];
+
         loadedMissedRef.current = itemIds;
-        if (itemIds?.length) drawRef.current?.workIn(itemIds);
+
+        if (itemIds?.length) {
+          drawRef.current?.workIn(itemIds);
+        }
+
         dispatch({ type: "loadLastMissed", itemIds });
       } catch {
         // Offline: no comebacks this time.
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -92,19 +119,32 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
     if (state.phase === "gameOver" && state.newBest && !practice && !daily) {
       recordBest(pack.meta.id, minigame.id, state.score);
     }
-  }, [state.phase, state.newBest, state.score, pack.meta.id, minigame.id, practice, daily]);
+  }, [
+    state.phase,
+    state.newBest,
+    state.score,
+    pack.meta.id,
+    minigame.id,
+    practice,
+    daily,
+  ]);
 
   // Word history: each duel is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set when the first prompt shows and
   // cleared once sent.
   const duelIdRef = useRef<string | null>(null);
   const stateRef = useRef(state);
+
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
   const send = useCallback(() => {
     const id = duelIdRef.current;
-    if (!id) return;
+
+    if (!id) {
+      return;
+    }
+
     duelIdRef.current = null;
     const meta = {
       packId: pack.meta.id,
@@ -117,20 +157,25 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
       await sendDuel(id, meta, stateRef.current, performance.now());
       setSettled(true);
     };
+
     void settle();
   }, [pack.meta.id, minigame, opts.direction, daily]);
   const sendRef = useRef(send);
+
   useEffect(() => {
     sendRef.current = send;
   }, [send]);
 
   useEffect(() => {
-    if (state.phase === "gameOver") send();
+    if (state.phase === "gameOver") {
+      send();
+    }
   }, [state.phase, send]);
 
   // Leaving mid-duel (MENU) unmounts the duel; a closed tab loses it.
   useEffect(() => {
     const current = sendRef;
+
     return () => current.current();
   }, []);
 
@@ -140,21 +185,42 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
    * falls back to the usual draw rather than having nothing to ask.
    */
   const startDraw = useCallback(() => {
-    if (daily) return dailyDraw(pack, daily.day);
+    if (daily) {
+      return dailyDraw(pack, daily.day);
+    }
+
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
     const practiceItems =
-      practice && missed ? minigame.practiceItems(pack, practiceOnly ? keepOnly(missed, practiceOnly) : missed) : [];
-    if (practiceItems.length) return minigame.startPracticeDraw(pack, opts, practiceItems);
+      practice && missed
+        ? minigame.practiceItems(
+            pack,
+            practiceOnly ? keepOnly(missed, practiceOnly) : missed,
+          )
+        : [];
+
+    if (practiceItems.length) {
+      return minigame.startPracticeDraw(pack, opts, practiceItems);
+    }
+
     const draw = minigame.startDraw(pack, opts);
-    if (missed?.length) draw.workIn(missed);
+
+    if (missed?.length) {
+      draw.workIn(missed);
+    }
+
     return draw;
   }, [minigame, pack, opts, practice, daily, practiceOnly]);
 
   const advance = useCallback(() => {
     drawRef.current ??= startDraw();
     const last = stateRef.current.rounds.at(-1);
-    if (last) drawRef.current.settle?.(last.round, last.reason);
+
+    if (last) {
+      drawRef.current.settle?.(last.round, last.reason);
+    }
+
     const round = drawRef.current.next();
+
     setFuseLit(FUSE_SEGMENTS);
     dispatch({ type: "next", round, at: performance.now() });
   }, [startDraw]);
@@ -165,54 +231,97 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
 
   // Fuse timer while a prompt is live.
   const { board } = state.round;
+
   useEffect(() => {
-    if (state.phase !== "playing") return;
-    const total = board ? boardFuseMs(state.fuseMs, board.pairs.length) : state.fuseMs;
+    if (state.phase !== "playing") {
+      return;
+    }
+
+    const total = board
+      ? boardFuseMs(state.fuseMs, board.pairs.length)
+      : state.fuseMs;
     let deadline = performance.now() + total;
+
     if (board) {
-      boardClockRef.current = clockFor(boardClockRef.current, board.id, performance.now(), total);
+      boardClockRef.current = clockFor(
+        boardClockRef.current,
+        board.id,
+        performance.now(),
+        total,
+      );
       deadline = boardClockRef.current.deadline;
     }
+
     const id = window.setInterval(() => {
       const left = (deadline - performance.now()) / total;
+
       if (left <= 0) {
         window.clearInterval(id);
         setFuseLit(0);
-        dispatch({ type: "resolve", loser: "you", reason: "timeout", at: performance.now() });
+        dispatch({
+          type: "resolve",
+          loser: "you",
+          reason: "timeout",
+          at: performance.now(),
+        });
       } else {
         setFuseLit(Math.ceil(left * FUSE_SEGMENTS));
       }
     }, 50);
+
     return () => window.clearInterval(id);
   }, [state.phase, state.round, state.fuseMs, board]);
 
   // Matching pairs: each pair's animation ends on its own time, however many are running.
   const { animating } = state;
+
   useEffect(() => {
     const timers = animating.map((a) =>
-      window.setTimeout(() => dispatch({ type: "pairDone", key: a.key }), Math.max(0, a.doneAt - performance.now())),
+      window.setTimeout(
+        () => dispatch({ type: "pairDone", key: a.key }),
+        Math.max(0, a.doneAt - performance.now()),
+      ),
     );
+
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [animating]);
 
   // After an outcome: hold it on screen, then the next prompt or game over.
   const { phase, outcome, fxKey } = state;
+
   useEffect(() => {
-    if (phase !== "resolving" || !outcome) return;
+    if (phase !== "resolving" || !outcome) {
+      return;
+    }
+
     // A wrong Matching pairs pair has no answer to reveal: its tiles just shake.
-    const reveal = outcome.reason === "timeout" || (outcome.reason === "wrong" && !state.round.board);
-    const delay = reveal ? RULES.revealMs : outcome.stageCleared ? RULES.stageClearMs : RULES.hitPauseMs;
+    const reveal =
+      outcome.reason === "timeout" ||
+      (outcome.reason === "wrong" && !state.round.board);
+    const delay = reveal
+      ? RULES.revealMs
+      : outcome.stageCleared
+        ? RULES.stageClearMs
+        : RULES.hitPauseMs;
     const t = window.setTimeout(() => {
-      if (outcome.gameOver) dispatch({ type: "gameOver" });
-      else advance();
+      if (outcome.gameOver) {
+        dispatch({ type: "gameOver" });
+      } else {
+        advance();
+      }
     }, delay);
+
     return () => window.clearTimeout(t);
   }, [phase, outcome, fxKey, advance, state.round.board]);
 
   // Countdown: one beat per number, a shorter one on GO, then the first round.
   const { count } = state;
+
   useEffect(() => {
-    if (phase !== "countdown") return;
+    if (phase !== "countdown") {
+      return;
+    }
+
     const t = window.setTimeout(
       () => {
         if (count > 0) {
@@ -223,11 +332,16 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
           setSettled(false);
           boardClockRef.current = null;
           drawRef.current = startDraw();
-          dispatch({ type: "start", round: drawRef.current.next(), at: performance.now() });
+          dispatch({
+            type: "start",
+            round: drawRef.current.next(),
+            at: performance.now(),
+          });
         }
       },
       count > 0 ? RULES.countdownBeatMs : RULES.countdownGoMs,
     );
+
     return () => window.clearTimeout(t);
   }, [phase, count, startDraw]);
 
@@ -237,8 +351,17 @@ export function useDuel(pack: LanguagePack, minigame: Minigame, opts: MinigameOp
   const submit = useCallback(
     (answer: string, itemId?: string) => {
       // A minigame that lets the player choose the item judges the pair they made.
-      const round = itemId && minigame.pickRound ? minigame.pickRound(roundRef.current, itemId) : roundRef.current;
-      const correct = isAcceptedAnswer(answer, round.accepted, pack.matching, round.answerLang.code);
+      const round =
+        itemId && minigame.pickRound
+          ? minigame.pickRound(roundRef.current, itemId)
+          : roundRef.current;
+      const correct = isAcceptedAnswer(
+        answer,
+        round.accepted,
+        pack.matching,
+        round.answerLang.code,
+      );
+
       dispatch({
         type: "resolve",
         round,

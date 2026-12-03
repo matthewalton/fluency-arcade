@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useAccount, type Account } from "@/lib/useAccount";
+import { type ReactNode, useState } from "react";
+
 import { useChosenPack } from "@/lib/packChoice";
+import { type Account, useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
 import type { LanguagePack, PackShell } from "@/packs/types";
-import styles from "./game.module.css";
-import n from "./nav.module.css";
+
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { SignInDialog } from "./SignInDialog";
 import { PortalRoot } from "./ui/PortalRoot";
+
+import styles from "./game.module.css";
+import n from "./nav.module.css";
 
 /** What a menu screen's top bar and contents get from the screen around them. */
 export interface AreaProps {
@@ -46,16 +49,28 @@ export function MenuScreen({
   const content = usePackContent(pack.meta.id);
   const account = useAccount(pack.meta.id);
   const [signInOpen, setSignInOpen] = useState(false);
-  const props: AreaProps = { pack, account, openSignIn: () => setSignInOpen(true) };
+  const props: AreaProps = {
+    pack,
+    account,
+    openSignIn: () => setSignInOpen(true),
+  };
 
   return (
-    <PortalRoot className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
+    <PortalRoot
+      className={`${styles.page} ${n.menuScale}`}
+      style={packVars(pack)}
+    >
       <PackFonts pack={pack} />
       <div className={`${n.screen} ${frameClassName ?? ""}`}>
         {bar(props)}
         {children({ ...props, content })}
       </div>
-      {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}
+      {signInOpen && (
+        <SignInDialog
+          onClose={() => setSignInOpen(false)}
+          onSignIn={account.signIn}
+        />
+      )}
     </PortalRoot>
   );
 }

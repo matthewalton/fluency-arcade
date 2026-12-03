@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+
 import { dailyWords, utcDay } from "@/game/daily";
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
 import type { LanguagePack } from "@/packs/types";
-import { DailyCard } from "./DailyCard";
-import { MenuScreen } from "./MenuScreen";
+
 import { BookIcon } from "./BookIcon";
 import { Brand } from "./Brand";
+import { DailyCard } from "./DailyCard";
 import { LegalLinks } from "./LegalLinks";
+import { MenuScreen } from "./MenuScreen";
 import { HEART_PATH } from "./pixelHeart";
-import n from "./nav.module.css";
 import { TopBar } from "./TopBar";
+
+import n from "./nav.module.css";
 
 const s = strings.nav;
 
@@ -26,12 +29,22 @@ export function HubScreen() {
   return (
     <MenuScreen
       bar={({ pack, account, openSignIn }) => (
-        <TopBar lead={<Brand place="topBar" />} pack={pack} account={account} onOpenSignIn={openSignIn} />
+        <TopBar
+          lead={<Brand place="topBar" />}
+          pack={pack}
+          account={account}
+          onOpenSignIn={openSignIn}
+        />
       )}
     >
       {({ content, pack, account, openSignIn }) => (
         <>
-          <Hub content={content} packId={pack.meta.id} account={account} onOpenSignIn={openSignIn} />
+          <Hub
+            content={content}
+            packId={pack.meta.id}
+            account={account}
+            onOpenSignIn={openSignIn}
+          />
           <LegalLinks />
         </>
       )}
@@ -58,12 +71,29 @@ function Hub({
   // V opens the Versus area, unless typing or a dialog or a menu is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "v" || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-      if (e.target instanceof Element && e.target.closest('input, textarea, [role="dialog"], [role="menu"]')) return;
+      if (
+        e.key.toLowerCase() !== "v" ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.repeat
+      ) {
+        return;
+      }
+
+      if (
+        e.target instanceof Element &&
+        e.target.closest('input, textarea, [role="dialog"], [role="menu"]')
+      ) {
+        return;
+      }
+
       e.preventDefault();
       router.push("/versus");
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
@@ -75,7 +105,12 @@ function Hub({
         name={s.single}
         line={s.singleLine}
         icon={
-          <svg viewBox="0 0 8 8" className={n.cardIcon} shapeRendering="crispEdges" aria-hidden="true">
+          <svg
+            viewBox="0 0 8 8"
+            className={n.cardIcon}
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
             <path fill="currentColor" d={PLAY_PATH} />
           </svg>
         }
@@ -86,7 +121,12 @@ function Hub({
         name={s.versus}
         line={s.versusLine}
         icon={
-          <svg viewBox="0 0 7 6" className={n.cardIcon} shapeRendering="crispEdges" aria-hidden="true">
+          <svg
+            viewBox="0 0 7 6"
+            className={n.cardIcon}
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
             <path fill="currentColor" d={HEART_PATH} />
           </svg>
         }
@@ -100,7 +140,11 @@ function Hub({
       />
       {/* A pack with no daily set has no card. */}
       {(!content || dailyWords(content, utcDay(new Date())).length > 0) && (
-        <DailyCard packId={packId} account={account} onOpenSignIn={onOpenSignIn} />
+        <DailyCard
+          packId={packId}
+          account={account}
+          onOpenSignIn={onOpenSignIn}
+        />
       )}
     </nav>
   );
@@ -127,8 +171,16 @@ function HubCard({
         <span className={n.cardName}>{name}</span>
         <span className={n.cardLine}>{line}</span>
       </span>
-      <svg viewBox="0 0 3 5" className={n.cardChevron} shapeRendering="crispEdges" aria-hidden="true">
-        <path fill="currentColor" d="M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1z" />
+      <svg
+        viewBox="0 0 3 5"
+        className={n.cardChevron}
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path
+          fill="currentColor"
+          d="M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1z"
+        />
       </svg>
     </Link>
   );
