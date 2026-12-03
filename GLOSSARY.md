@@ -81,11 +81,11 @@ Two players racing each other on the same Word Strike, Gap Guard or Multiple cho
 _Avoid_: Multiplayer, PvP, online mode
 
 **Room**:
-Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction. A Multiple choice room picks each round's way round itself, the same for both players. PLAYER 1 may CHANGE the minigame, difficulty and direction in the room settings dialog until PLAYER 2 joins, and again at game over while both players are in; each change deals the room's draw again. The language pack never changes. A room nobody joins expires after 30 minutes.
+Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction. A Multiple choice room picks each round's way round itself, the same for both players. A RANDOM room has ticked games (at least two) instead of one minigame, and draws a new game from those that can deal for each match: the first when the room is made, the next as soon as a match ends, never the one just played. PLAYER 1 may CHANGE the minigame, difficulty and direction in the room settings dialog until PLAYER 2 joins, and again at game over while both players are in; each change deals the room's draw again. The language pack never changes. A room nobody joins expires after 30 minutes.
 _Avoid_: Lobby, match, game
 
 **Rematch**:
-The next versus duel in the same room, with the room's settings as the NEXT line at game over shows them, started from REMATCH once both players have pressed it (a settings change cancels both presses): fresh hearts, a fresh shuffle and the countdown again. A room closes when both players have left it, or 10 minutes after its last duel ended.
+The next versus duel in the same room, with the room's settings as the NEXT line at game over shows them, started from REMATCH once both players have pressed it (a settings change cancels both presses): fresh hearts, a fresh shuffle and the countdown again. In a RANDOM room it plays the game drawn when the last match ended, which the NEXT line shows. A room closes when both players have left it, or 10 minutes after its last duel ended.
 _Avoid_: Play again (that is solo), replay
 
 **Leaving**:
