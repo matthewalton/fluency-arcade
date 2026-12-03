@@ -652,6 +652,7 @@
 
   .cardName {
     grid-row: 2;
+    font-size: calc(28px * var(--s));
   }
 
   .cardLine {
@@ -664,10 +665,6 @@
 
   .cardChevron {
     grid-column: 3;
-  }
-
-  .cardName {
-    font-size: calc(28px * var(--s));
   }
 }
 

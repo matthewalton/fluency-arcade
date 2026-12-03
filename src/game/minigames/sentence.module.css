@@ -296,6 +296,6 @@
   }
 }
 
-/* Nothing here animates (the band and sparks stop in game.module.css); any motion added later stops here. */
 @media (prefers-reduced-motion: reduce) {
+  /* Nothing here animates (the band and sparks stop in game.module.css); any motion added later stops here. */
 }

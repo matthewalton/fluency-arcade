@@ -589,6 +589,6 @@
   }
 }
 
-/* Nothing here moves; any motion added later stops here. */
 @media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves; any motion added later stops here. */
 }

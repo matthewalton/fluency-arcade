@@ -120,19 +120,16 @@
 }
 
 .search {
+  flex: 1 1 calc(180px * var(--s));
+  min-width: 0;
   min-height: 40px;
   padding: 0 10px;
+  font-family: var(--font-words);
   font-size: calc(16px * var(--s));
   color: var(--ink);
   background: var(--board);
   border: 3px solid var(--ink);
   border-radius: 0;
-}
-
-.search {
-  flex: 1 1 calc(180px * var(--s));
-  min-width: 0;
-  font-family: var(--font-words);
 }
 
 .filterRow {

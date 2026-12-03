@@ -137,10 +137,8 @@
   padding-block: calc(14px * var(--s));
   overflow-wrap: anywhere;
   border-block-start: 4px solid var(--track);
-}
 
-/* The icons' column; what was asked lines up with the text beside them. */
-.row {
+  /* The icons' column; what was asked lines up with the text beside them. */
   --icon: calc(14px * var(--s));
   --icon-gap: 8px;
 }
