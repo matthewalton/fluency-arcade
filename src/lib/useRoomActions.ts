@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useRef } from "react";
+import { useLayoutEffect, useReducer, useRef } from "react";
 
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import type { Difficulty, Direction } from "@/game/types";
@@ -42,7 +42,9 @@ export function useRoomActions({
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
   const live = useRef(true);
 
-  useEffect(() => {
+  // A layout effect, as the preserving-UI-state guide does it: the reset
+  // runs before the screen hides, so the way back never flashes a busy button.
+  useLayoutEffect(() => {
     live.current = true;
 
     return () => {
