@@ -116,9 +116,15 @@
 }
 
 /* Shrinks with the panel, so a typed code never widens the screen. */
+
+/* Holds the code input for its focus corners. */
+.codeField {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .codeInput {
   box-sizing: border-box;
-  flex: 1 1 0;
   width: 100%;
   min-width: 0;
   min-height: calc(56px * var(--s));
@@ -131,7 +137,6 @@
   color: var(--ink);
   text-transform: uppercase;
   letter-spacing: calc(8px * var(--s));
-  outline: none;
   background: #fff;
   border: 4px solid var(--ink);
   border-radius: 0;
@@ -139,11 +144,6 @@
 
 .codeInput::placeholder {
   color: #8a7fa6;
-}
-
-.codeInput:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
 }
 
 /* The ink version of the primary button. */
@@ -418,6 +418,8 @@
 
 .openWordbook,
 .practise {
+  --focus-shadow: 4px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -494,12 +496,6 @@
 .openWordbook:disabled {
   background: var(--muted);
   box-shadow: none;
-}
-
-.openWordbook:focus-visible,
-.practise:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
 }
 
 /* ---------- One column: a phone, and a tablet in portrait ---------- */

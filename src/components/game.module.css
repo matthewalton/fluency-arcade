@@ -381,6 +381,8 @@
 }
 
 .ready .startButton {
+  --focus-shadow: 6px;
+
   min-width: calc(260px * var(--s));
   padding: calc(16px * var(--s)) calc(36px * var(--s));
   font-size: calc(44px * var(--s));
@@ -807,8 +809,13 @@
   gap: calc(10px * var(--s));
 }
 
-.answerInput {
+/* Holds the answer input for its focus corners. */
+.answerField {
   flex: 1;
+  min-width: 0;
+}
+
+.answerInput {
   min-width: 0;
   padding: calc(10px * var(--s)) calc(14px * var(--s));
   font-size: calc(24px * var(--s));
@@ -927,6 +934,7 @@
     letter-spacing: 3px;
 
     --btn-shadow: 5px 5px 0 var(--ink);
+    --focus-shadow: 5px;
   }
 
   .choiceButton {
@@ -1196,6 +1204,8 @@
 
 /* Every tile is the same white; words and meanings are told apart by the player. */
 .matchTile {
+  --focus-shadow: 4px;
+
   padding: calc(6px * var(--s)) calc(10px * var(--s));
   font-family: var(--font-words);
   font-size: calc(24px * var(--s));
@@ -1213,6 +1223,8 @@
 
 .matchSelected,
 .matchSelected:hover:not([aria-disabled="true"]) {
+  --focus-shadow: 6px;
+
   background: var(--accent);
   box-shadow: 6px 6px 0 var(--ink);
   transform: translate(-2px, -2px);

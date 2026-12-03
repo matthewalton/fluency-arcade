@@ -81,23 +81,20 @@
 /* ---------- Brand ---------- */
 
 /* The hub's logo as a link (board LangHomeC): no underline or hint, only a
-   brighter logo on hover with a hand pointer, and the focus ring BACK uses. */
+   brighter logo on hover with a hand pointer, and the shared focus corners. */
 .brandHeading {
   margin: 0;
 }
 
 .brandLink {
+  --focus-border: 0px;
+
   display: block;
   cursor: pointer;
 }
 
 .brandLink:hover .logoBar {
   filter: brightness(1.15);
-}
-
-.brandLink:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 4px;
 }
 
 /* The logo is pixel art drawn at a whole number of screen pixels per art
@@ -247,11 +244,6 @@
 
 .back:hover {
   border-color: var(--accent);
-}
-
-.back:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
 }
 
 /* An area's heading: its name on a strip of the area's colour, beside BACK. */
@@ -414,6 +406,8 @@
 }
 
 .tile[data-state="on"] {
+  --focus-shadow: calc(var(--lift) * var(--s));
+
   color: var(--ink);
   background: var(--board);
   border-color: var(--accent);
@@ -522,6 +516,8 @@
 }
 
 .card {
+  --focus-shadow: calc(10px * var(--s));
+
   display: grid;
   grid-template-rows: subgrid;
   grid-row: span 6;
@@ -538,11 +534,6 @@
 
 .card:hover {
   background: #3b335a;
-}
-
-.card:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
 }
 
 /* SINGLE PLAYER is the light card; VERSUS and STUDY are dark, edged in their area's colour. */
@@ -845,14 +836,10 @@
 }
 
 .legalText a {
+  --focus-border: 0px;
+
   color: var(--player);
   text-underline-offset: 3px;
-}
-
-.legalText a:focus-visible,
-.legalLinks a:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
 }
 
 /* A credit's usage line, under its source. */
@@ -876,6 +863,8 @@
 }
 
 .legalLinks a {
+  --focus-border: 0px;
+
   display: inline-flex;
   align-items: center;
   min-height: 24px;

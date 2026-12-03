@@ -27,17 +27,19 @@ export function OrderSelect({
   return (
     <label className={w.order}>
       <span className={w.orderLabel}>{s.order}</span>
-      <select
-        className={w.orderSelect}
-        value={value}
-        onChange={(e) => onChange(pickOrder(e.target.value))}
-      >
-        {ORDERS.map((o) => (
-          <option key={o} value={o}>
-            {ORDER_NAMES[o]}
-          </option>
-        ))}
-      </select>
+      <span data-focus-field>
+        <select
+          className={w.orderSelect}
+          value={value}
+          onChange={(e) => onChange(pickOrder(e.target.value))}
+        >
+          {ORDERS.map((o) => (
+            <option key={o} value={o}>
+              {ORDER_NAMES[o]}
+            </option>
+          ))}
+        </select>
+      </span>
     </label>
   );
 }

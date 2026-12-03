@@ -35,16 +35,18 @@ export function Filters({
 
   return (
     <aside className={w.side} aria-label={s.toolsLabel}>
-      <input
-        type="search"
-        className={w.search}
-        aria-label={s.search}
-        autoComplete="off"
-        spellCheck={false}
-        maxLength={WORDBOOK.searchMax}
-        value={filters.text}
-        onChange={(e) => nav.refine({ ...filters, text: e.target.value })}
-      />
+      <span data-focus-field>
+        <input
+          type="search"
+          className={w.search}
+          aria-label={s.search}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={WORDBOOK.searchMax}
+          value={filters.text}
+          onChange={(e) => nav.refine({ ...filters, text: e.target.value })}
+        />
+      </span>
       {/* Hidden on a phone; unmounted while the dialog has the same fields, so a change plays its toggle sound once. */}
       {!open && (
         <div className={w.sideFields}>
