@@ -16,6 +16,8 @@ export const SETTING_KEYS = {
   randomGames: "word-duel:random-games",
   /** Sound effects on or off (ADR 0016). */
   sound: "word-duel:sound",
+  /** The Gauntlet mode last picked: NORMAL or ULTRA. */
+  gauntletMode: "word-duel:gauntlet-mode",
 } as const;
 
 /** Solo duel rules. */
@@ -94,6 +96,26 @@ export const COUNTDOWN_MS =
 export const DIFFICULTIES = ["easy", "normal", "hard"] as const;
 export const DEFAULT_DIFFICULTY = "normal";
 export const MAX_TIER = { easy: 1, normal: 2, hard: 3 } as const;
+
+/** Gauntlet's modes in switch order: NORMAL first, the one a first visit gets. */
+export const GAUNTLET_MODES = ["normal", "ultra"] as const;
+
+/**
+ * Gauntlet runs: a random minigame each round until the hearts run out.
+ * Everyone climbs the same difficulty ladder in the same direction, so runs
+ * compare fairly.
+ */
+export const GAUNTLET = {
+  /** Hearts a run starts with; none come back. */
+  hearts: { normal: 3, ultra: 1 },
+  /** Rounds played at Easy, and up to the end of Normal; Difficult after that. */
+  easyRounds: 10,
+  normalRounds: 20,
+  /** How long a round's start band (its number and game) shows before the round. */
+  introMs: 1_300,
+  /** Every round asks this way: Word Strike's solo default. */
+  direction: "toTarget",
+} as const;
 
 /** Matching pairs boards. */
 export const MATCH = {
