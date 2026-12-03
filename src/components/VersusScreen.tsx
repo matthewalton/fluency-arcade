@@ -200,7 +200,7 @@ function VersusDuel({
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
-  own: OwnPairs | null;
+  own: readonly OwnPairs[];
   pack: LanguagePack;
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;

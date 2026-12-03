@@ -115,27 +115,26 @@ export async function answer(
 }
 
 /**
- * This seat's own pairs locked in on the newest round, if it is a Matching
- * pairs board: for its browser only, never in the snapshot both get.
+ * This seat's own pairs locked in on the newest two rounds that are Matching
+ * pairs boards (the board just ended stays on screen while the next is
+ * dealt): for its browser only, never in the snapshot both get.
  */
-export async function ownPairsOf(
-  room: Room,
-  seat: Seat,
-): Promise<OwnPairs | null> {
-  const row = (await loadRounds(room.id)).at(-1);
+export async function ownPairsOf(room: Room, seat: Seat): Promise<OwnPairs[]> {
+  const rows = (await loadRounds(room.id)).slice(-2);
+  const pack = await loadPack(room.packId);
 
-  if (!row) {
-    return null;
-  }
-
-  const round = roundFor(await loadPack(room.packId), room, row);
-  const locked = (seat === "p1" ? row.p1Pairs : row.p2Pairs) ?? [];
-
-  return round.board
-    ? {
-        match: room.match,
-        n: row.n,
-        keys: lockedKeys(rankOf(room, row.n), locked),
-      }
-    : null;
+  return rows.flatMap((row) =>
+    roundFor(pack, room, row).board
+      ? [
+          {
+            match: room.match,
+            n: row.n,
+            keys: lockedKeys(
+              rankOf(room, row.n),
+              (seat === "p1" ? row.p1Pairs : row.p2Pairs) ?? [],
+            ),
+          },
+        ]
+      : [],
+  );
 }

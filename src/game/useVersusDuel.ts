@@ -48,8 +48,8 @@ export function useVersusDuel({
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
-  /** This seat's locked pairs on the newest Matching pairs board, as its replies last said. */
-  own: OwnPairs | null;
+  /** This seat's locked pairs on the newest Matching pairs boards, as its replies last said. */
+  own: readonly OwnPairs[];
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
@@ -249,7 +249,8 @@ export function useVersusDuel({
 
   /** This seat's tiles locked in on the board on screen. */
   const ownKeys =
-    own?.match === snapshot.match && own.n === current?.n ? own.keys : NO_KEYS;
+    own.find((o) => o.match === snapshot.match && o.n === current?.n)?.keys ??
+    NO_KEYS;
 
   return { state, fuseLit, current, locked, ownKeys, onSubmit };
 }

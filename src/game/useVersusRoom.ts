@@ -106,7 +106,7 @@ export function useVersusRoom(code: string) {
   const seatRef = useRef<Seat | null>(null);
   const [live, setLive] = useState(false);
   /** This seat's pairs locked in on the newest Matching pairs board: only this seat's replies carry them, never Ably's snapshots. */
-  const [own, setOwn] = useState<OwnPairs | null>(null);
+  const [own, setOwn] = useState<readonly OwnPairs[]>([]);
 
   const apply = useCallback((view: RoomView) => {
     if (!view.ok) {

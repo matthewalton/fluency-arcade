@@ -119,8 +119,8 @@ export type RoomView =
       ok: true;
       seat: Seat;
       snapshot: RoomSnapshot;
-      /** Matching pairs: this seat's locked pairs on the newest board; null when it isn't a board, absent when not told. */
-      own?: OwnPairs | null;
+      /** Matching pairs: this seat's locked pairs on the newest boards (the one just ended stays on screen); absent when not told. */
+      own?: OwnPairs[];
     }
   | { ok: false; error: RoomError };
 
@@ -256,27 +256,29 @@ export function snapshotSeq(room: {
 }
 
 /**
- * A seat's locked pairs once a reply says them: absent keeps what it has, a
- * later board or match replaces it, and on the same board more pairs win,
- * since replies to two pairs sent together can arrive either way round.
+ * A seat's locked pairs once a reply says them, by board: absent keeps what
+ * it has; on the same board more pairs win, since replies to two pairs sent
+ * together can arrive either way round; a board just ended stays beside the
+ * next one; a later match replaces the lot.
  */
 export function newerOwn(
-  prev: OwnPairs | null,
-  next: OwnPairs | null | undefined,
-): OwnPairs | null {
-  if (next === undefined) {
+  prev: readonly OwnPairs[],
+  next: readonly OwnPairs[] | undefined,
+): readonly OwnPairs[] {
+  if (!next) {
     return prev;
   }
 
-  if (!prev || !next) {
-    return next;
+  const match = Math.max(...[...prev, ...next].map((o) => o.match));
+  const merged = new Map<number, OwnPairs>();
+
+  for (const o of [...prev, ...next]) {
+    const had = merged.get(o.n);
+
+    if (o.match === match && (!had || o.keys.length >= had.keys.length)) {
+      merged.set(o.n, o);
+    }
   }
 
-  const order = next.match - prev.match || next.n - prev.n;
-
-  if (order !== 0) {
-    return order > 0 ? next : prev;
-  }
-
-  return next.keys.length >= prev.keys.length ? next : prev;
+  return [...merged.values()].sort((a, b) => a.n - b.n);
 }
