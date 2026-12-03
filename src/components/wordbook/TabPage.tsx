@@ -1,11 +1,11 @@
-import { type RefObject, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { wordbookRows } from "@/lib/wordbookRows";
-import type { WordbookPlace } from "@/lib/wordbookUrl";
+import { wordbookHref, type WordbookPlace } from "@/lib/wordbookUrl";
 import type { WordbookEntry } from "@/server/data/wordbookTotals";
 import type { Wordbook } from "@/server/wordbook";
 
@@ -57,7 +57,8 @@ function NoMatches({ nav }: { nav: WordbookNav }) {
  * A tab's panel: the search, ORDER and filters (`Filters`; a side column on a
  * desktop, one row on a phone) beside the practice and export line
  * (`TabTools`), a page of rows and the pager; or the line saying the tab is
- * empty.
+ * empty. The rows scroll in their own box under the line, the pager stays
+ * under them.
  */
 export function TabPage({
   book,
@@ -65,7 +66,6 @@ export function TabPage({
   rows,
   matches,
   nav,
-  listRef,
 }: {
   book: Wordbook;
   /** The URL the server loaded the book for. */
@@ -73,15 +73,28 @@ export function TabPage({
   rows: ReturnType<typeof wordbookRows<WordbookEntry>>;
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
-  listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
   const id = useId();
   const { asked } = nav;
   const empty = emptyTab(book, loaded.query.tab);
+  const listRef = useRef<HTMLOListElement>(null);
+  // The list asked for: a new page, ORDER, search or filter changes it.
+  const listed = wordbookHref(asked);
 
   // ↑ ↓ move between the rows' links (an open row's details are skipped).
   useArrowFocus(listRef, `.${w.head}`);
+
+  const shownList = useRef(listed);
+
+  // The list scrolls in its own box (the page doesn't); a new list starts at
+  // its top. Not on the first render, which may have just revealed an open row.
+  useEffect(() => {
+    if (shownList.current !== listed) {
+      shownList.current = listed;
+      listRef.current?.scrollTo({ top: 0 });
+    }
+  }, [listed]);
 
   if (empty) {
     return empty;

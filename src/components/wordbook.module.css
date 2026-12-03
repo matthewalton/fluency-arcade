@@ -6,7 +6,9 @@
 
 /* The Wordbook under the top bar (board LayoutSetWordbook*): the tabs, then
    one light panel edged in the Study area's teal. The frame caps its width
-   (nav.module.css). Breakpoints from src/config/layout.ts (600px). */
+   and is the screen's height (nav.module.css): everything down to the list
+   gives up `min-height: 0` so only the list scrolls. Breakpoints from
+   src/config/layout.ts (600px). */
 .body {
   display: flex;
   flex: 1;
@@ -23,6 +25,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
   color: var(--ink);
   background: var(--board);
   border: 4px solid var(--player);
@@ -45,6 +48,7 @@
   flex: 1;
   flex-direction: column;
   gap: calc(16px * var(--s));
+  min-height: 0;
 }
 
 /* MISSED and BEST: two halves of one line box on the dark grid, the shown one teal. */
@@ -84,11 +88,14 @@
   --tool-h: calc(40px * var(--s));
 }
 
-/* A tab's panel: the tools column on the left, the list filling the rest. */
+/* A tab's panel: the tools column on the left, the list filling the rest.
+   Its floor keeps a few rows in sight; a shorter window scrolls the page. */
 .page {
   display: grid;
   flex: 1;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: calc(288px * var(--s)) minmax(0, 1fr);
+  min-height: calc(260px * var(--s));
 }
 
 .side {
@@ -96,6 +103,7 @@
   flex-direction: column;
   gap: calc(18px * var(--s));
   padding: calc(20px * var(--s));
+  overflow-y: auto;
   background: var(--track);
   border-right: 3px solid var(--line);
 }
@@ -110,6 +118,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 /* The search box, with a pixel magnifier inside its left edge. */
@@ -244,6 +253,18 @@
   width: min(calc(480px * var(--s)), calc(100% - 32px));
   padding: 22px;
   color: var(--ink);
+}
+
+/* Its options, under the title: they scroll when taller than the dialog.
+   The padding, taken back by the margin, leaves room for the focus corners. */
+.filterBody {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 12px;
+  margin: -12px;
+  overflow-y: auto;
 }
 
 .filterDialog h2 {
@@ -398,12 +419,16 @@ a.way:hover {
 
 /* ---------- Rows ---------- */
 
-/* The rows run edge to edge in the panel, a line between each. */
+/* The rows run edge to edge in the panel, a line between each. They scroll
+   in this box, as tall as the rows up to the room left above the pager. */
 .list {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
+  min-height: 0;
   padding: 0;
   margin: calc(10px * var(--s)) 0 0;
+  overflow-y: auto;
   list-style: none;
   border-top: 3px solid var(--track);
 }
@@ -456,8 +481,10 @@ a.way:hover {
   letter-spacing: 1px;
 }
 
+/* Its focus corners sit just inside the row: the list's scroll box would clip them outside. */
 .head {
-  --focus-border: 0px;
+  --focus-border: -12px;
+  --focus-shadow: 0px;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto calc(28px * var(--s));
@@ -805,10 +832,17 @@ a.way:hover {
     flex-direction: column;
   }
 
+  .main {
+    flex: 1;
+  }
+
   .side {
     flex-direction: row;
     gap: 8px;
     padding: calc(16px * var(--s)) calc(16px * var(--s)) 0;
+
+    /* One short row here: no scroll box to clip its focus corners. */
+    overflow: visible;
     background: none;
     border: 0;
   }

@@ -55,6 +55,14 @@
   }
 }
 
+/* The Wordbook's frame is the screen's height, so the page stays put and its
+   list scrolls inside (wordbook.module.css). A window too short for its
+   floor scrolls instead of clipping. */
+.screen.wordbookFrame {
+  height: 100dvh;
+  min-height: 0;
+}
+
 /* The Wordbook's frame on a desktop, wide enough for its tools column (board WbTidyC2Desk). */
 @media (width >= 1200px) {
   .wordbookFrame {

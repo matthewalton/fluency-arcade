@@ -15,6 +15,7 @@ import { LangSpan } from "../LangSpan";
 import { Button } from "../ui/Button";
 import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
+import { useRevealOpen } from "./useRevealOpen";
 
 import w from "../wordbook.module.css";
 
@@ -43,6 +44,7 @@ export function Row({
 }) {
   const queryClient = useQueryClient();
   const item = findItem(pack, entry.itemId);
+  const reveal = useRevealOpen(open);
 
   if (!item) {
     return null;
@@ -61,7 +63,7 @@ export function Row({
   };
 
   return (
-    <li className={`${w.row} ${open ? w.rowOpen : ""}`}>
+    <li {...reveal} className={`${w.row} ${open ? w.rowOpen : ""}`}>
       <Button
         className={w.head}
         onClick={onToggle}

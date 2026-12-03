@@ -1,7 +1,6 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   type MouseEvent,
-  type RefObject,
   useMemo,
   useOptimistic,
   useState,
@@ -54,11 +53,9 @@ function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
 export function useWordbookNav({
   loaded,
   book,
-  listRef,
 }: {
   loaded: WordbookPlace;
   book: Wordbook | null;
-  listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
   const router = useRouter();
@@ -136,22 +133,13 @@ export function useWordbookNav({
     /** Following CLEAR FILTERS forgets the tab's search, filters and ORDER. */
     forget: () => writeMemory(id, asked.query.tab, null),
     pageHref,
-    /**
-     * A page link's press: the list scrolls back into view, and a filtered
-     * list's pages, all in the browser already, change only the URL.
-     */
+    /** A page link's press: a filtered list's pages, all in the browser already, change only the URL. */
     onPage: (e: MouseEvent, to: number) => {
       const next = { ...asked, query: { ...asked.query, page: to } };
 
       if (local(next)) {
         e.preventDefault();
         window.history.pushState(null, "", pageHref(to));
-      }
-
-      const list = listRef.current;
-
-      if (list && list.getBoundingClientRect().top < 0) {
-        list.scrollIntoView({ block: "start" });
       }
     },
     /** The item whose row is open, or null. */

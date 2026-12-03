@@ -26,13 +26,16 @@ export function FilterDialog({
       onClose={onClose}
       className={w.filterDialog}
     >
-      <FilterFields
-        nav={nav}
-        tab={tab}
-        showOrder={showOrder}
-        wide
-        onClear={onClose}
-      />
+      {/* Scrolls when the options are taller than the dialog; the title and × stay put. */}
+      <div className={w.filterBody}>
+        <FilterFields
+          nav={nav}
+          tab={tab}
+          showOrder={showOrder}
+          wide
+          onClear={onClose}
+        />
+      </div>
     </Dialog>
   );
 }
