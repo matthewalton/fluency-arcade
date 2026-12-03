@@ -18,6 +18,7 @@ import {
   otherSeat,
   type RoomSnapshot,
   type Seat,
+  sincePlayed,
   type VersusRound,
 } from "@/game/versus";
 import type { RoomSettings } from "@/game/versusRounds";
@@ -263,17 +264,10 @@ function VersusDuel({
   });
   const rivalName = seatName(snapshot, otherSeat(seat));
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
-  // The match's own game and settings count: PLAYER 1 may change the room's for the rematch at game over.
-  const [played] = useState(() => ({
-    minigame: snapshot.minigame,
-    settingsChanges: snapshot.settingsChanges,
-  }));
-  const changed =
-    snapshot.settingsChanges === played.settingsChanges
-      ? null
-      : snapshot.minigame === played.minigame
-        ? "settings"
-        : "game";
+  // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
+  const [seenChanges] = useState(snapshot.settingsChanges);
+  const changed = sincePlayed(snapshot, seenChanges);
+  const played = snapshot.played;
   const { Controls } = getVersusMinigame(played.minigame);
 
   return (

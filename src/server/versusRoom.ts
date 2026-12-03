@@ -137,6 +137,16 @@ function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
   );
 }
 
+/** The game and direction the match shown plays: its first round's, or the room's before it is dealt. */
+function playedOf(room: Room, first: RoundRow | undefined) {
+  const { minigame, direction } = dealtSettings(
+    settingsOf(room),
+    first ?? dealtWith(room),
+  );
+
+  return { minigame, direction };
+}
+
 const loadRounds = (roomId: string) =>
   getDb()
     .select()
@@ -370,6 +380,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     minigame: room.minigame,
     direction: room.direction,
     difficulty: room.difficulty,
+    played: playedOf(room, rows.at(0)),
     players: {
       p1: { name: room.p1Name },
       p2: room.p2Token ? { name: room.p2Name } : null,

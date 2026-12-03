@@ -47,6 +47,8 @@ export interface RoomSnapshot {
   /** Word Strike only. */
   direction: Direction;
   difficulty: Difficulty;
+  /** The game and direction the rounds shown were dealt with; the room's before the first round. */
+  played: { minigame: VersusMinigameId; direction: Direction };
   /** An account's name, or null for a guest. PLAYER 2 is absent until someone joins. */
   players: { p1: { name: string | null }; p2: { name: string | null } | null };
   /** Every round dealt so far, oldest first; the newest may not have started yet. */
@@ -68,6 +70,29 @@ export interface RoomSnapshot {
   seq: number;
   /** The server's clock when this snapshot was made. */
   serverNow: number;
+}
+
+/**
+ * What PLAYER 1 changed since the match shown was played, if anything. The
+ * game and direction are told from the rounds' own, so they survive a reload;
+ * a difficulty change only from `seenChanges`, the room's change count when
+ * this browser first saw the match.
+ */
+export function sincePlayed(
+  snapshot: Pick<
+    RoomSnapshot,
+    "minigame" | "direction" | "played" | "settingsChanges"
+  >,
+  seenChanges: number,
+): "game" | "settings" | null {
+  if (snapshot.minigame !== snapshot.played.minigame) {
+    return "game";
+  }
+
+  return snapshot.direction !== snapshot.played.direction ||
+    snapshot.settingsChanges !== seenChanges
+    ? "settings"
+    : null;
 }
 
 /** Why a room can't be opened. `left`: this seat left (or dropped out of) the room. */
