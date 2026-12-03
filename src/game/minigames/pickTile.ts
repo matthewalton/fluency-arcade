@@ -2,7 +2,6 @@ import type { TileSide } from "../matchBoard.ts";
 
 /** A tile picked first, waiting for its other half. */
 export interface PickedTile {
-  id: string;
   itemId: string;
   side: TileSide;
 }
@@ -19,12 +18,10 @@ export function pickTile(
   itemId: string,
   side: TileSide,
 ): PickResult {
-  const id = tileId(itemId, side);
-
   if (!selected || selected.side === side) {
     return {
       kind: "pick",
-      picked: selected?.id === id ? null : { id, itemId, side },
+      picked: selected?.itemId === itemId ? null : { itemId, side },
     };
   }
 

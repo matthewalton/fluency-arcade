@@ -63,6 +63,7 @@ export function MatchingPairsControls({
     (PickedTile & { tiles: MatchBoard["tiles"] }) | null
   >(null);
   const selected = picked && picked.tiles === board?.tiles ? picked : null;
+  const selectedId = selected && tileId(selected.itemId, selected.side);
   const live = phase === "playing";
   // The ready screen and countdown show no tiles, so they don't give the board away.
   const waiting = phase === "idle" || phase === "countdown";
@@ -130,7 +131,7 @@ export function MatchingPairsControls({
             key={id}
             text={side === "word" ? pair.word : pair.meaning}
             state={state}
-            selected={selected?.id === id}
+            selected={selectedId === id}
             pickable={live && state === "free"}
             onPick={() => pick(itemId, side)}
           />

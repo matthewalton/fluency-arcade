@@ -12,12 +12,12 @@ describe("picking a tile", () => {
   it("picks a first tile", () => {
     assert.deepEqual(pickTile(null, "w1", "word"), {
       kind: "pick",
-      picked: { id: "w1:word", itemId: "w1", side: "word" },
+      picked: { itemId: "w1", side: "word" },
     });
   });
 
-  const word = { id: "w1:word", itemId: "w1", side: "word" } as const;
-  const meaning = { id: "w2:meaning", itemId: "w2", side: "meaning" } as const;
+  const word = { itemId: "w1", side: "word" } as const;
+  const meaning = { itemId: "w2", side: "meaning" } as const;
 
   it("drops the pick when the picked tile is clicked again", () => {
     assert.deepEqual(pickTile(word, "w1", "word"), {
@@ -29,7 +29,7 @@ describe("picking a tile", () => {
   it("moves the pick to another tile on the same side", () => {
     assert.deepEqual(pickTile(word, "w3", "word"), {
       kind: "pick",
-      picked: { id: "w3:word", itemId: "w3", side: "word" },
+      picked: { itemId: "w3", side: "word" },
     });
   });
 
