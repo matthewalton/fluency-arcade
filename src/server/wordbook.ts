@@ -1,18 +1,27 @@
 "use server";
 
 import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { WORDBOOK } from "@/config/game";
 import type { PromptKind } from "@/game/types";
 import { pageWindow } from "@/lib/paging";
+import { rightRun } from "@/lib/wordbookRun";
 import { ORDERS, WORDBOOK_TABS, type WordbookOrder, type WordbookTab } from "@/lib/wordbookFilter";
 import { listPacks, loadPack } from "@/packs";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS, roundResult } from "./schema";
 
-/** One item's totals for one prompt kind. */
-type WordbookKind = { kind: PromptKind; right: number; wrong: number; timeouts: number };
+/** One item's totals for one prompt kind, and its run there. */
+type WordbookKind = {
+  kind: PromptKind;
+  right: number;
+  wrong: number;
+  timeouts: number;
+  /** Misses in a row ending at the latest answer; a right answer resets it to 0. */
+  run: number;
+};
 
 /** One item in the wordbook, from its item stats across prompt kinds. */
 export type WordbookEntry = {
@@ -50,7 +59,7 @@ export type Wordbook = {
 /** What the round log adds when a wordbook row opens. */
 export type WordbookDetail = {
   /** Right answers in a row, newest first, across prompt kinds. */
-  run: number;
+  rightInARow: number;
   /** Mean time to answer over every round, timeouts left out; null if never answered. */
   averageMs: number | null;
   /** Distinct wrong answers, most often given first. */
@@ -96,9 +105,30 @@ const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
 const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(itemStat.firstSeenAt);
 const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(itemStat.lastMissedAt);
-/** The item's per-prompt-kind totals, as one JSON array, so a page needs no second query. */
+const miss = alias(roundResult, "miss");
+const lastRight = alias(roundResult, "last_right");
+/** The round log of the item stat row's item and prompt kind, for a round-log alias. */
+const sameItem = (r: typeof miss | typeof lastRight) => sql`${r.userId} = ${itemStat.userId} and ${r.packId} = ${itemStat.packId}
+  and ${r.itemId} = ${itemStat.itemId} and ${r.promptKind} = ${itemStat.promptKind}`;
+/**
+ * The item stat row's run, `missRun` in SQL: the misses after its latest
+ * right answer (newest first by time, then id, as the log is read), or all of
+ * them if it was never right. A last outcome that was right needs no lookup.
+ */
+const run = sql<number>`case when ${itemStat.lastOutcome} = 'correct' then 0 else (
+  select count(*)::int from ${roundResult} ${miss}
+  left join lateral (
+    select ${lastRight.at}, ${lastRight.id} from ${roundResult} ${lastRight}
+    where ${sameItem(lastRight)} and ${lastRight.outcome} = 'correct'
+    order by ${lastRight.at} desc, ${lastRight.id} desc limit 1
+  ) ${sql.identifier("last")} on true
+  where ${sameItem(miss)} and ${miss.outcome} <> 'correct'
+    and ("last"."id" is null or (${miss.at}, ${miss.id}) > ("last"."at", "last"."id"))
+) end`;
+/** The item's per-prompt-kind totals and runs, as one JSON array, so a page needs no second query. */
 const kinds = sql<WordbookKind[]>`json_agg(json_build_object(
-  'kind', ${itemStat.promptKind}, 'right', ${itemStat.right}, 'wrong', ${itemStat.wrong}, 'timeouts', ${itemStat.timeouts}
+  'kind', ${itemStat.promptKind}, 'right', ${itemStat.right}, 'wrong', ${itemStat.wrong}, 'timeouts', ${itemStat.timeouts},
+  'run', ${run}
 ))`;
 /**
  * An item's mean answer time over its whole round log (answered rounds only:
@@ -221,7 +251,7 @@ export async function countMissed(packId: unknown): Promise<number | null> {
 }
 
 /**
- * One item's details from the round log: its current run, average answer
+ * One item's details from the round log: its right answers in a row, average answer
  * time and the wrong answers given. Null for a guest or an unknown item.
  */
 export async function loadWordbookItem(packId: unknown, itemId: unknown): Promise<WordbookDetail | null> {
@@ -247,8 +277,7 @@ export async function loadWordbookItem(packId: unknown, itemId: unknown): Promis
       .limit(1),
   ]);
 
-  const firstMiss = rounds.findIndex((r) => r.outcome !== "correct");
-  const run = firstMiss === -1 ? rounds.length : firstMiss;
+  const rightInARow = rightRun(rounds.map((r) => r.outcome));
 
   const averageMs = stats.at(0)?.averageMs ?? null;
 
@@ -266,5 +295,5 @@ export async function loadWordbookItem(packId: unknown, itemId: unknown): Promis
     .sort((a, b) => b.count - a.count)
     .slice(0, WORDBOOK.wrongAnswersShown);
 
-  return { run, averageMs, wrongAnswers };
+  return { rightInARow, averageMs, wrongAnswers };
 }

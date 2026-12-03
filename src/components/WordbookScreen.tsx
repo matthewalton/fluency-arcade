@@ -24,11 +24,14 @@ import {
   filterEntries,
   GAME_MINIGAME,
   isFiltering,
+  longestRun,
   ORDERS,
+  RUNS,
   WHENS,
   WORDBOOK_TABS as TABS,
   type GameFilter,
   type ItemFacts,
+  type RunFilter,
   type WhenFilter,
   type WordbookFilters,
   type WordbookOrder,
@@ -71,6 +74,7 @@ const ORDER_NAMES: Record<WordbookOrder, string> = {
 /** The ORDER the select's value names (it only ever holds one of the options). */
 const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "newest";
 const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
+const RUN_NAMES: Record<RunFilter, string> = { any: s.runAny, "2": s.run2, "3": s.run3 };
 const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
 
 /** Who and which pack the Wordbook page streamed in from the server is for. */
@@ -453,6 +457,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
               entry={e}
               tab={query.tab}
               order={query.order}
+              game={filters.game}
               open={openId === e.itemId}
               detail={details[e.itemId]}
               onToggle={() => toggle(e.itemId)}
@@ -497,7 +502,7 @@ const TIER_NAMES: Partial<Record<number, string>> = Object.fromEntries(DIFFICULT
 /**
  * The search box (named by an aria label) and a FILTER button above a tab's
  * list. The button opens a panel of labelled Game, Difficulty and (MISSED
- * only) When toggles (the Difficulty toggles list the tiers the pack has) and
+ * only) When and Run toggles (the Difficulty toggles list the tiers the pack has) and
  * shows how many are on;
  * each one on also shows as a small chip under the row, with a × to remove it.
  */
@@ -535,6 +540,9 @@ function Filters({
     ...(filters.when === "all"
       ? []
       : [{ key: "when", text: WHEN_NAMES[filters.when], clear: { ...filters, when: "all" as const } }]),
+    ...(filters.run === "any"
+      ? []
+      : [{ key: "run", text: fill(s.chipRun, { n: RUN_NAMES[filters.run] }), clear: { ...filters, run: "any" as const } }]),
   ];
   return (
     <div className={w.filters}>
@@ -585,6 +593,16 @@ function Filters({
                 value={filters.when}
                 onValueChange={(when) => onChange({ ...filters, when })}
                 renderOption={(v) => WHEN_NAMES[v]}
+              />
+              <span className={w.filterLabel} aria-hidden="true">{s.runFilter.toUpperCase()}</span>
+              <ToggleGroup
+                label={s.runFilter}
+                className={w.filterToggles}
+                orientation="vertical"
+                options={RUNS}
+                value={filters.run}
+                onValueChange={(run) => onChange({ ...filters, run })}
+                renderOption={(v) => RUN_NAMES[v]}
               />
             </>
           )}
@@ -732,6 +750,7 @@ function Row({
   entry,
   tab,
   order,
+  game,
   open,
   detail,
   onToggle,
@@ -741,6 +760,8 @@ function Row({
   entry: WordbookEntry;
   tab: WordbookTab;
   order: WordbookOrder;
+  /** The Game filter, so the opened row's run is the one RUN filtered by. */
+  game: GameFilter;
   open: boolean;
   detail: WordbookDetail | "failed" | undefined;
   onToggle: () => void;
@@ -795,7 +816,7 @@ function Row({
           </svg>
         </span>
       </Button>
-      {open && <Details id={`${id}-details`} pack={pack} entry={entry} detail={detail} />}
+      {open && <Details id={`${id}-details`} pack={pack} entry={entry} game={game} detail={detail} />}
     </li>
   );
 }
@@ -804,11 +825,13 @@ function Details({
   id,
   pack,
   entry,
+  game,
   detail,
 }: {
   id: string;
   pack: LanguagePack;
   entry: WordbookEntry;
+  game: GameFilter;
   detail: WordbookDetail | "failed" | undefined;
 }) {
   const { target, base } = pack.meta;
@@ -832,7 +855,8 @@ function Details({
   const placeholderChips = loading ? Math.min(wrongs, 3) : 0;
 
   const stats: { label: string; value: ReactNode }[] = [
-    { label: s.run, value: ready ? String(ready.run) : pending },
+    { label: s.missedInARow, value: String(longestRun(entry.kinds, game)) },
+    { label: s.rightInARow, value: ready ? String(ready.rightInARow) : pending },
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
