@@ -81,3 +81,40 @@ describe("versusBand", () => {
     );
   });
 });
+
+describe("versusBand on a Matching pairs board", () => {
+  const onBoard = (o: Pick<Outcome, "loser" | "reason">) =>
+    versusBand({
+      phase: "resolving",
+      outcome: outcome(o),
+      out: false,
+      rivalName: rival,
+      board: true,
+    });
+
+  it("cheers when this player cleared the board first", () => {
+    assert.deepEqual(onBoard({ loser: "rival", reason: "correct" }), {
+      tone: "right",
+      label: fill(strings.versus.youFirst, { rival }),
+      word: "cheer",
+    });
+  });
+
+  it("names the rival when they cleared it first, with no single answer to show", () => {
+    assert.deepEqual(onBoard({ loser: "you", reason: "correct" }), {
+      tone: "wrong",
+      label: fill(strings.versus.rivalCleared, { rival }),
+      word: null,
+    });
+  });
+
+  it("says TIME UP when nobody cleared it, both locked out or the fuse ran out", () => {
+    for (const reason of ["wrong", "timeout"] as const) {
+      assert.deepEqual(onBoard({ loser: null, reason }), {
+        tone: "none",
+        label: strings.timeUp,
+        word: null,
+      });
+    }
+  });
+});

@@ -3,7 +3,14 @@
  * functions over the pack, shared by the server referee, the Versus area and
  * the tests. Relative imports keep it loadable by `node --test`.
  */
-import { LISTENING, MAX_TIER, VERSUS } from "../config/game.ts";
+import {
+  boardFuseMs,
+  LISTENING,
+  MATCH,
+  MAX_TIER,
+  VERSUS,
+  versusFuse,
+} from "../config/game.ts";
 import { isAcceptedAnswer } from "../lib/matching.ts";
 import { drawOrder, rankOrder } from "../lib/random.ts";
 import { wordsUpToTier } from "../packs/index.ts";
@@ -12,6 +19,7 @@ import { HAS_CONTENT } from "./minigames/content.ts";
 import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
 import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "./minigames/ids.ts";
 import { seededListeningRound } from "./minigames/listeningRounds.ts";
+import { matchPool, nextBoardWords } from "./minigames/matchingPairsRounds.ts";
 import { seededChoiceRound } from "./minigames/multipleChoiceRounds.ts";
 import {
   rankedSentenceRound,
@@ -19,8 +27,9 @@ import {
 } from "./minigames/sentenceBuildingRounds.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
+import { BOARD_SEPARATOR, rankedBoardRound } from "./versusPairs.ts";
 
-/** A room's settings. Direction applies to Word Strike only: Multiple choice picks one per round. */
+/** A room's settings. Direction applies to Word Strike only: Multiple choice picks one per round, and the rest have none. */
 export interface RoomSettings {
   minigame: VersusMinigameId;
   direction: Direction;
@@ -36,6 +45,11 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
       return gapPool(pack, settings.difficulty).length > 0;
     case "sentence-building":
       return sentencePool(pack, settings.difficulty).length > 0;
+    case "matching-pairs":
+      return (
+        HAS_CONTENT["matching-pairs"](pack) &&
+        matchPool(pack, settings).length >= MATCH.pairsPerBoard
+      );
     case "multiple-choice":
     case "listening":
       return (
@@ -186,6 +200,8 @@ const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
  * the difficulty, as solo deals it. Word Strike deals one word of each prompt
  * card (its prompt is the word itself); Gap Guard deals gap sentences, and
  * Sentence building buildable ones; Multiple choice and Listening deal words.
+ * Matching pairs deals boards: a board's word ids, joined, picked as solo
+ * picks them (never two words with the same answer on one board).
  */
 export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
   const deal = (next: () => string) =>
@@ -212,6 +228,17 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
       const draw = drawOrder(sentencePool(pack, settings.difficulty));
 
       return deal(() => draw.next().id);
+    }
+
+    case "matching-pairs": {
+      const pool = matchPool(pack, settings);
+      const draw = drawOrder(pool);
+
+      return deal(() =>
+        nextBoardWords(pack, draw, pool.length)
+          .map((w) => w.id)
+          .join(BOARD_SEPARATOR),
+      );
     }
 
     case "multiple-choice":
@@ -275,7 +302,8 @@ export const dealtSettings = (
  * is fixed by the server per round, so both players see the same round: a
  * gap's options and a sentence's tiles are sorted by it, a Multiple choice
  * word's rank seeds its way round, wrong options and option order, and a
- * Listening word's its wrong options and their order.
+ * Listening word's its wrong options and their order, and a board's tiles
+ * are sorted by their keys (see `tileKey`).
  */
 export function roomRound(
   pack: LanguagePack,
@@ -318,6 +346,8 @@ export function roomRound(
 
     case "sentence-building":
       return rankedSentenceRound(pack, gapOf(promptId), rank);
+    case "matching-pairs":
+      return rankedBoardRound(pack, promptId, rank);
 
     default: {
       const unhandled: never = settings.minigame;
@@ -326,6 +356,18 @@ export function roomRound(
     }
   }
 }
+
+/**
+ * A round's fuse after this many hearts broken: the versus fuse, or for a
+ * Matching pairs board, one fuse for the whole board built from it, as solo's.
+ */
+export const roundFuseMs = (
+  minigame: VersusMinigameId,
+  heartsBroken: number,
+): number =>
+  minigame === "matching-pairs"
+    ? boardFuseMs(versusFuse(heartsBroken), MATCH.pairsPerBoard)
+    : versusFuse(heartsBroken);
 
 /**
  * When a round's fuse runs out (server clock, ms): `fuseMs` after its prompt

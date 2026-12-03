@@ -54,6 +54,20 @@ A Word Strike round asks a word item directly; a gap tests the one item named by
 
 `pnpm check:packs` validates every pack against `src/packs/schema.ts`: no unknown fields, ids unique across the pack, every `tests` pointing to an item, the answer among the options, exactly one `___` per sentence, and a flag whose rectangles lie on its grid.
 
+### Word notes
+
+A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "<text>" }`, one entry per line. When Stik names a word the player keeps missing (the hub's missed-words tip, and the game over and daily result tips that name a word), its note follows as a second sentence in the same bubble. Notes are optional, on word items only; a pack that adds the file also adds its loader in `src/server/data/notes.ts` (notes load on the server with the tip, never in the pack shell). `pnpm check:packs` checks every `itemId` is a word item in the pack, no item has two notes, each note is 1 to 90 characters, no note has a `{` placeholder, and the loader is there.
+
+- A note must help the player **recall the meaning** or **tell the word apart** from one it is confused with. No note is better than a filler note ("This is a common word").
+- Kinds of note, in order of usefulness:
+  1. **Same spelling, other meaning** (a homograph in the pack): "Not 눈 (eye): this 눈 is snow."
+  2. **Confusable pair** (a word in the pack that looks, sounds or means nearly the same): "이기다 is to win; to lose is 지다."
+  3. **Build-up hook** (the parts the word is made of, when real): "학교: 학 (learning, as in 학생) + 교 (school)."
+  4. **False friend** (looks like an English word with another meaning): "Actuellement means currently, not actually."
+  5. **Usage**: when the word is used, if that is what trips players up: "Used for cooked rice and for a meal, not raw rice (쌀)."
+- At most 90 characters, plain English, one or two short clauses. Target-language words are written in the pack's script, as the pack shows them. Every form or meaning quoted must be correct; the reviewer checks each one.
+- Never contradict the item's accepted answers (`base`), and never give away a different item's answer as this item's meaning.
+
 ## Adding a language pack
 
 1. Copy `src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).

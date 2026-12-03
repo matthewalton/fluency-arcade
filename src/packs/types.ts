@@ -16,6 +16,7 @@ import type {
   matchingSettingsSchema,
   packMetaSchema,
   wordItemSchema,
+  wordNotesSchema,
 } from "./schema";
 
 /** Marker used inside gap sentences to show where the blank goes. */
@@ -41,5 +42,7 @@ export type LanguagePack = z.infer<typeof languagePackSchema>;
  * settings and grammar points. Words and gaps are the big files, so they load
  * apart (`PackContent`) for the chosen language only.
  */
+export type WordNote = z.infer<typeof wordNotesSchema>[number];
+
 export type PackShell = Omit<LanguagePack, "words" | "gaps">;
 export type PackContent = Pick<LanguagePack, "words" | "gaps">;

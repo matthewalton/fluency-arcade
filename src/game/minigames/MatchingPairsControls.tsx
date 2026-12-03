@@ -28,16 +28,18 @@ const MARK_CLASS: Partial<Record<TileState, string>> = {
 /** No pair animating; one array for every render, so the focus effect keyed on it doesn't re-run each time. */
 const NO_PAIRS: readonly AnimatingPair[] = [];
 
-/** One tile on the board: a pair's word or its meaning. */
-function MatchTile({
+/** One tile on the board: a pair's word or its meaning. Versus boards mark it with their own `mark` class. */
+export function MatchTile({
   text,
-  state,
+  state = "free",
+  mark = MARK_CLASS[state] ?? "",
   selected,
   pickable,
   onPick,
 }: {
   text: LangText;
-  state: TileState;
+  state?: TileState;
+  mark?: string;
   selected: boolean;
   pickable: boolean;
   onPick: () => void;
@@ -45,7 +47,7 @@ function MatchTile({
   return (
     <Button
       silent
-      className={`${styles.matchTile} ${selected ? styles.matchSelected : ""} ${MARK_CLASS[state] ?? ""}`}
+      className={`${styles.matchTile} ${selected ? styles.matchSelected : ""} ${mark}`}
       lang={text.lang}
       dir={text.dir}
       style={wordBreakStyle(text)}

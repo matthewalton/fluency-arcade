@@ -37,13 +37,13 @@ export function PromptBoard({
   grid?: ReactNode;
 }) {
   const { round, phase } = state;
+  // Matching pairs: solo's board, or a versus board's tiles.
+  const onBoard = round.board != null || round.tiles != null;
   const waiting = phase === "idle" || phase === "countdown";
   const fuseActive = phase === "playing" || phase === "resolving";
 
   return (
-    <div
-      className={`${styles.promptArea} ${round.board ? styles.boardArea : ""}`}
-    >
+    <div className={`${styles.promptArea} ${onBoard ? styles.boardArea : ""}`}>
       {phase === "idle" && <ReadyStart onStart={onStart} />}
 
       <div className={styles.countdownLive} role="status" aria-live="assertive">
@@ -58,13 +58,13 @@ export function PromptBoard({
       </div>
 
       {/* Matching pairs: the board's fuse is there from the ready screen on, full and unlit. */}
-      {waiting && round.board && (
+      {waiting && onBoard && (
         <FuseBar lit={FUSE_SEGMENTS} active={false} edge />
       )}
 
       {!waiting && (
         <>
-          {round.board ? (
+          {onBoard ? (
             // Matching pairs: the board's fuse along the top, then the tiles, in place of a prompt.
             <>
               <FuseBar
