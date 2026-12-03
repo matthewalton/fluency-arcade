@@ -186,6 +186,20 @@ describe("weekLine", () => {
     assert.ok(parts.some((p) => typeof p !== "string" && p.lang === "xx"));
   });
 
+  it("marks the most improved word as one the player has got down", () => {
+    const words = weekLine(week({ missed: "a", improved: "b" }), word).filter(
+      (p) => typeof p !== "string",
+    );
+
+    assert.deepEqual(
+      words.map((p) => [p.text, p.good ?? false]),
+      [
+        ["A", false],
+        ["B", true],
+      ],
+    );
+  });
+
   it("leaves out the most improved word when there is none", () => {
     assert.equal(
       said(week({ missed: "a", streak: 2 })),

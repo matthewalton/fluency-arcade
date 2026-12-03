@@ -106,15 +106,15 @@ export function weekTip(stats: WeekStats, today: string): WeekTip {
   };
 }
 
-/** A piece of the summary: interface copy, or a pack word tagged with its language. */
-type Part = string | LangText;
+/** A piece of the summary: interface copy, or a pack word tagged with its language (`good` for the most improved). */
+type Part = string | (LangText & { good?: boolean });
 
 const s = strings.coach;
 
 /** `copy` with its `{missed}` and `{improved}` replaced by the pack words. */
 function withWords(
   copy: string,
-  words: { missed?: LangText; improved?: LangText },
+  words: { missed?: Part; improved?: Part },
 ): Part[] {
   return copy
     .split(/(\{missed\}|\{improved\})/)
@@ -129,8 +129,8 @@ function withWords(
 /** The first sentence: the week's words, or praise for a week without misses. */
 function wordsSentence(
   tip: Extract<WeekTip, { kind: "week" }>,
-  missed: LangText | null,
-  improved: LangText | null,
+  missed: Part | null,
+  improved: Part | null,
 ): Part[] {
   if (missed && improved) {
     return withWords(s.weekBoth, { missed, improved });
@@ -165,10 +165,11 @@ export function weekLine(
     return [s.welcome];
   }
 
+  const improved = tip.improved === null ? null : word(tip.improved);
   const first = wordsSentence(
     tip,
     tip.missed === null ? null : word(tip.missed),
-    tip.improved === null ? null : word(tip.improved),
+    improved && { ...improved, good: true },
   );
   const streak =
     tip.streak === null
