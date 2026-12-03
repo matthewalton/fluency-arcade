@@ -14,6 +14,7 @@ import { voiceForWord } from "@/lib/voices";
 import type { LanguageInfo } from "@/packs/types";
 
 import type { LangText } from "../types";
+import { startFirstSaying } from "./firstSaying";
 
 /**
  * Says Listening's word with the browser's own speech, once as the round
@@ -47,7 +48,7 @@ export function useSpokenWord(
   const voice =
     voices && voiceForWord(voices, word.lang, preferred ?? [], () => coin);
 
-  /** Starts a saying, cutting off any still going. */
+  /** Starts a saying; a replay cuts off any still going first. */
   const speak = useCallback(() => {
     if (typeof speechSynthesis === "undefined") {
       firstSaid.current();
@@ -71,12 +72,16 @@ export function useSpokenWord(
     utterance.addEventListener("end", ended);
     utterance.addEventListener("error", ended);
     current.current = utterance;
-    speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
   }, [word.text, word.lang, voice]);
 
   const say = useCallback(() => {
     setSpeaking(true);
+
+    if (typeof speechSynthesis !== "undefined") {
+      speechSynthesis.cancel();
+    }
+
     speak();
   }, [speak]);
 
@@ -84,7 +89,16 @@ export function useSpokenWord(
   const sayFirst = useEffectEvent(() => speak());
 
   useEffect(() => {
-    sayFirst();
+    const endFirstSaying = startFirstSaying({
+      say: sayFirst,
+      stop: () => {
+        current.current = null;
+
+        if (typeof speechSynthesis !== "undefined") {
+          speechSynthesis.cancel();
+        }
+      },
+    });
     const latest = window.setTimeout(
       () => firstSaid.current(),
       LISTENING.firstSayingMaxMs,
@@ -92,11 +106,7 @@ export function useSpokenWord(
 
     return () => {
       window.clearTimeout(latest);
-      current.current = null;
-
-      if (typeof speechSynthesis !== "undefined") {
-        speechSynthesis.cancel();
-      }
+      endFirstSaying();
     };
   }, []);
 
