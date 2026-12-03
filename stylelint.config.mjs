@@ -1,4 +1,4 @@
-/** Stylelint for the CSS modules (docs/standards.md, Formatting). */
+/** Stylelint for the CSS modules (docs/standards.md section 8). */
 const config = {
   extends: ["stylelint-config-standard", "stylelint-config-recess-order"],
   rules: {

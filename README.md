@@ -3,11 +3,11 @@
 Fluency Arcade (the repo is still called word-duel) is a small pixel-art word duel for vocabulary practice. Everything works as a guest; signing in (OAuth) keeps best scores in an account. See ADR 0006.
 
 ```bash
-pnpm install  # also enables the repo's git hooks (.githooks/)
+pnpm install  # also installs the git hooks (.husky/): format and lint-fix on commit
 pnpm dev      # http://localhost:3000
 ```
 
-CI (`.github/workflows/checks.yml`, **Checks**) runs on every pull request and push to `main`: pack check, eslint, tsc, `pnpm test` and `pnpm build`, on the Node version in `.nvmrc`.
+CI (`.github/workflows/checks.yml`, **Checks**) runs on every pull request and push to `main`: Prettier check, pack check, ESLint, Stylelint, knip, tsc, `pnpm test` and `pnpm build`, on the Node version in `.nvmrc`.
 
 Rename the game in `src/config/game.ts` (`GAME_NAME`).
 

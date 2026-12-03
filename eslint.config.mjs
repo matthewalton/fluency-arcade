@@ -203,7 +203,7 @@ const eslintConfig = defineConfig([
     ],
     rules: { "max-lines-per-function": "off" },
   },
-  // Consistency (docs/standards.md, Formatting): one way to write each thing.
+  // Consistency (docs/standards.md section 8): one way to write each thing.
   {
     plugins: { "simple-import-sort": simpleImportSort },
     rules: {
@@ -275,7 +275,7 @@ const eslintConfig = defineConfig([
     files: ["scripts/**/*.{ts,mts}"],
     rules: { "no-console": "off" },
   },
-  // File names (docs/standards.md, Formatting): components PascalCase.tsx, other modules camelCase.ts,
+  // File names (docs/standards.md section 8): components PascalCase.tsx, other modules camelCase.ts,
   // Next.js route files as Next.js names them.
   {
     files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
