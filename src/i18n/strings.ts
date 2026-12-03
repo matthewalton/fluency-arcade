@@ -355,6 +355,11 @@ export const strings = {
   versus: {
     panelTitle: "VERSUS",
     createTitle: "CREATE A ROOM",
+    /** The game switch's last option: the room draws a new game from the ticked ones for each match. */
+    random: "RANDOM",
+    /** Over RANDOM's game chips. */
+    games: "GAMES",
+    gamesAria: "Games RANDOM draws from",
     /** Under the minigame switch when the pack has no gap sentences at the saved difficulty. */
     noGaps: "No gap sentences at {difficulty} in this language yet.",
     createButton: "CREATE ROOM",

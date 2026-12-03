@@ -10,7 +10,7 @@ import {
   type RoomSnapshot,
   type Seat,
 } from "@/game/versus";
-import type { RoomSettings } from "@/game/versusRounds";
+import type { RoomChoice } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import { playSound } from "@/lib/sound";
 import type { LanguagePack, PackShell } from "@/packs/types";
@@ -58,7 +58,7 @@ export function VersusWaiting({
   seat: Seat;
   pack: PackShell;
   content: LanguagePack | null;
-  onChange: (settings: RoomSettings) => Promise<void>;
+  onChange: (settings: RoomChoice) => Promise<void>;
   onLeave: () => void;
 }) {
   const rival = otherSeat(seat);

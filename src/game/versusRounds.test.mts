@@ -29,6 +29,7 @@ import {
   type RoomSettings,
   settingsChange,
   settleChoice,
+  shownTicks,
 } from "./versusRounds.ts";
 
 const packs = new Map(
@@ -572,5 +573,36 @@ describe("settleChoice: the room a maker's choice makes", () => {
       ),
       null,
     );
+  });
+});
+
+describe("shownTicks: the game chips a RANDOM picker shows ticked", () => {
+  const pack = getPack("ko-en");
+  const room = { direction: "toTarget", difficulty: "easy" } as const;
+  const all = ["word-strike", "gap-guard", "multiple-choice"] as const;
+
+  it("shows the remembered ticks", () => {
+    assert.deepEqual(shownTicks(pack, room, ["word-strike", "gap-guard"]), [
+      "word-strike",
+      "gap-guard",
+    ]);
+  });
+
+  it("unticks a game with nothing to deal", () => {
+    assert.deepEqual(shownTicks(withoutGaps(pack), room, all), [
+      "word-strike",
+      "multiple-choice",
+    ]);
+  });
+
+  it("ticks every dealable game when fewer than two remembered ones can deal", () => {
+    assert.deepEqual(
+      shownTicks(withoutGaps(pack), room, ["word-strike", "gap-guard"]),
+      ["word-strike", "multiple-choice"],
+    );
+  });
+
+  it("ticks every dealable game while the pack hasn't loaded", () => {
+    assert.deepEqual(shownTicks(null, room, ["gap-guard"]), all);
   });
 });

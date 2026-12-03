@@ -1,29 +1,24 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useState } from "react";
 
-import {
-  VERSUS_MINIGAME_IDS,
-  type VersusMinigameId,
-} from "@/game/minigames/ids";
-import { canDeal, type RoomSettings } from "@/game/versusRounds";
+import { canDeal, type RoomChoice } from "@/game/versusRounds";
 import { strings } from "@/i18n/strings";
-import { useSoloSettings } from "@/lib/soloSettings";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "./DirectionLabel";
+import { GamePicker } from "./GamePicker";
 import { DifficultySwitch, DirectionSwitch } from "./SettingsSwitches";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
-import { ToggleGroup } from "./ui/ToggleGroup";
+import { useRoomChoice } from "./useRoomChoice";
 
-import ar from "./area.module.css";
 import t from "./title.module.css";
 import v from "./versus.module.css";
 
 /**
- * The room's settings in one line: game · direction (Word Strike only) ·
- * difficulty, under an optional label (NEXT at game over). When `onChange`
+ * The room's settings in one line: RANDOM (when the game is drawn) · game ·
+ * direction (Word Strike only) · difficulty, under an optional label (NEXT at game over). When `onChange`
  * is given (PLAYER 1, while a change is allowed), CHANGE beside it opens the
  * room settings dialog.
  */
@@ -34,12 +29,12 @@ export function RoomSettingsLine({
   label,
   onChange,
 }: {
-  settings: RoomSettings;
+  settings: RoomChoice;
   pack: PackShell;
   /** The pack with its words and gaps; until it loads, every game is taken to be dealable. */
   content: LanguagePack | null;
   label?: string;
-  onChange?: (settings: RoomSettings) => Promise<void>;
+  onChange?: (settings: RoomChoice) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const { base, target } = pack.meta;
@@ -50,6 +45,7 @@ export function RoomSettingsLine({
     <div className={v.settingsRow}>
       <span className={v.settings}>
         {label && <span className={v.settingsLabel}>{label}</span>}
+        {settings.random && `${strings.versus.random} · `}
         {strings.modes[settings.minigame].toUpperCase()} ·{" "}
         {settings.minigame === "word-strike" && (
           <>
@@ -84,9 +80,11 @@ export function RoomSettingsLine({
 
 /**
  * The room settings dialog (laid out like LayoutSetDialog*, without the
- * how-to): the game, difficulty and direction switches, and DONE. Each change
- * goes to the server at once and shows straight away; the difficulty and
- * direction also become the remembered ones, as in the Versus area.
+ * how-to): the game switch with RANDOM and its game chips, the difficulty and
+ * direction switches, and DONE. Each change goes to the server at once and
+ * shows straight away (RANDOM's drawn game once the server replies); the
+ * difficulty, direction and ticks also become the remembered ones, as in the
+ * Versus area.
  */
 function RoomSettingsDialog({
   settings,
@@ -95,45 +93,17 @@ function RoomSettingsDialog({
   onChange,
   onClose,
 }: {
-  settings: RoomSettings;
+  settings: RoomChoice;
   pack: PackShell;
   content: LanguagePack | null;
-  onChange: (settings: RoomSettings) => Promise<void>;
+  onChange: (settings: RoomChoice) => Promise<void>;
   onClose: () => void;
 }) {
-  const solo = useSoloSettings();
-  const [shown, show] = useOptimistic(settings);
-  const [, startTransition] = useTransition();
-  const dealable = (s: RoomSettings) => !content || canDeal(content, s);
-
-  const pick = (change: Partial<RoomSettings>) => {
-    // Only the three settings go to the server, never the rest of the snapshot.
-    const next: RoomSettings = {
-      minigame: change.minigame ?? shown.minigame,
-      difficulty: change.difficulty ?? shown.difficulty,
-      direction: change.direction ?? shown.direction,
-    };
-
-    if (
-      next.minigame === shown.minigame &&
-      next.difficulty === shown.difficulty &&
-      next.direction === shown.direction
-    ) {
-      return;
-    }
-
-    // A game with nothing to deal at the new difficulty falls back to Word Strike, as in the Versus area.
-    const settled: RoomSettings = dealable(next)
-      ? next
-      : { ...next, minigame: "word-strike" };
-
-    solo.setDifficulty(settled.difficulty);
-    solo.setDirection(settled.direction);
-    startTransition(async () => {
-      show(settled);
-      await onChange(settled);
-    });
-  };
+  const { shown, picked, ticks, send, pick, tick } = useRoomChoice(
+    settings,
+    content,
+    onChange,
+  );
 
   return (
     <Dialog
@@ -143,25 +113,30 @@ function RoomSettingsDialog({
       className={t.settingsDialogFrame}
     >
       <div className={`${t.settings} ${t.settingsDialog}`}>
-        <ToggleGroup
-          label={strings.modesLabel}
-          options={VERSUS_MINIGAME_IDS}
-          value={shown.minigame}
-          onValueChange={(minigame: VersusMinigameId) => pick({ minigame })}
-          isDisabled={(minigame) => !dealable({ ...shown, minigame })}
-          className={ar.minigameGrid}
-          optionClassName={() => ar.minigameOption}
-          renderOption={(m) => strings.modes[m].toUpperCase()}
+        <GamePicker
+          value={picked}
+          ticked={ticks(shown)}
+          dealable={(m) =>
+            !content || canDeal(content, { ...shown, minigame: m })
+          }
+          onPick={pick}
+          onTick={tick}
         />
         <DifficultySwitch
           value={shown.difficulty}
-          onChange={(difficulty) => pick({ difficulty })}
+          onChange={(difficulty) => {
+            send({ ...shown, difficulty });
+          }}
         />
-        {shown.minigame === "word-strike" && (
+        {(shown.random
+          ? ticks(shown).includes("word-strike")
+          : shown.minigame === "word-strike") && (
           <DirectionSwitch
             pack={pack}
             value={shown.direction}
-            onChange={(direction) => pick({ direction })}
+            onChange={(direction) => {
+              send({ ...shown, direction });
+            }}
           />
         )}
         <Button variant="primary" className={v.doneButton} onClick={onClose}>

@@ -16,7 +16,8 @@ type Busy = "create" | "join" | null;
 
 /**
  * CREATE ROOM and JOIN, shared by the hub's VERSUS panel and the Versus
- * area. A room runs the given minigame with the saved difficulty and
+ * area. A room runs the given minigame (or draws one for each match from
+ * RANDOM's ticked games) with the saved difficulty and
  * direction (the direction only counts for Word Strike) and the language
  * picker's pack; joining by code shows "no room" and "full" before
  * leaving the screen. A reply that comes back after the screen has gone
@@ -26,11 +27,14 @@ type Busy = "create" | "join" | null;
 export function useRoomActions({
   pack,
   minigame,
+  random,
   direction,
   difficulty,
 }: {
   pack: PackShell;
   minigame: VersusMinigameId;
+  /** RANDOM's ticked games; null for one fixed game. */
+  random: readonly VersusMinigameId[] | null;
   direction: Direction;
   difficulty: Difficulty;
 }) {
@@ -61,6 +65,7 @@ export function useRoomActions({
       made = await createRoom({
         packId: pack.meta.id,
         minigame,
+        random,
         direction,
         difficulty,
       });

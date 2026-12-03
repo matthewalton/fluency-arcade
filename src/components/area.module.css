@@ -94,6 +94,28 @@
   gap: calc(12px * var(--s));
 }
 
+/* RANDOM's game chips under the game switch; hidden, not removed, so the panel keeps its size. */
+.gameChips {
+  display: flex;
+  gap: calc(10px * var(--s));
+  align-items: center;
+}
+
+.gameChipsIdle {
+  visibility: hidden;
+}
+
+.gameChipsLabel {
+  font-size: calc(13px * var(--s));
+  color: var(--muted);
+}
+
+.gameChipGroup {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(12px * var(--s));
+}
+
 .note {
   margin: 0;
   font-family: var(--font-words);

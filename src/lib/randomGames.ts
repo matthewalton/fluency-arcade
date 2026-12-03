@@ -1,0 +1,47 @@
+"use client";
+
+import { SETTING_KEYS } from "@/config/game";
+import {
+  VERSUS_MINIGAME_IDS,
+  type VersusMinigameId,
+} from "@/game/minigames/ids";
+
+import { storedSetting } from "./storedSetting";
+
+/** Ticked games as stored: their ids in the game switch's order, joined by commas. */
+const asStored = (ticked: readonly VersusMinigameId[]) =>
+  VERSUS_MINIGAME_IDS.filter((id) => ticked.includes(id)).join(",");
+
+/**
+ * Every set of two or more versus games, as stored. `storedSetting` keeps one
+ * of a list of values, so each set is one value; a stored set that is no
+ * longer on the list (a game left versus) falls back to all games.
+ */
+const TICK_SETS = VERSUS_MINIGAME_IDS.reduce<VersusMinigameId[][]>(
+  (sets, id) => [...sets, ...sets.map((set) => [...set, id])],
+  [[]],
+)
+  .filter((set) => set.length >= 2)
+  .map(asStored);
+
+/** The games a RANDOM room draws from, kept in this browser (ADR 0011); a first visit ticks them all. */
+const ticksSetting = storedSetting(
+  SETTING_KEYS.randomGames,
+  TICK_SETS,
+  asStored(VERSUS_MINIGAME_IDS),
+);
+
+/** The remembered ticks, and a way to remember new ones. */
+export function useRandomGames(): {
+  remembered: VersusMinigameId[];
+  remember: (ticked: readonly VersusMinigameId[]) => void;
+} {
+  const stored = ticksSetting.use().split(",");
+
+  return {
+    remembered: VERSUS_MINIGAME_IDS.filter((id) => stored.includes(id)),
+    remember: (ticked) => {
+      ticksSetting.set(asStored(ticked));
+    },
+  };
+}

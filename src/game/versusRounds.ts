@@ -10,7 +10,7 @@ import { wordsUpToTier } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import { HAS_CONTENT } from "./minigames/content.ts";
 import { buildGapRound, gapPool } from "./minigames/gapGuardRounds.ts";
-import type { VersusMinigameId } from "./minigames/ids.ts";
+import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "./minigames/ids.ts";
 import { seededChoiceRound } from "./minigames/multipleChoiceRounds.ts";
 import { buildRound, promptCards } from "./minigames/wordStrikeRounds.ts";
 import type { Difficulty, Direction, Round } from "./types.ts";
@@ -86,6 +86,25 @@ export function drawGame(
   const pool = fresh.length > 0 ? fresh : dealable;
 
   return pool.at(Math.floor(random() * pool.length)) ?? null;
+}
+
+/**
+ * The game chips a RANDOM picker shows ticked, in the game switch's order: the
+ * remembered ticks that can deal, or every dealable game when fewer than two
+ * of those can. Until the pack's content loads (`pack` null), every game is
+ * taken to be dealable.
+ */
+export function shownTicks(
+  pack: LanguagePack | null,
+  settings: DrawSettings,
+  remembered: readonly VersusMinigameId[],
+): VersusMinigameId[] {
+  const dealable = pack
+    ? dealableGames(pack, settings, VERSUS_MINIGAME_IDS)
+    : [...VERSUS_MINIGAME_IDS];
+  const ticked = dealable.filter((m) => remembered.includes(m));
+
+  return ticked.length >= 2 ? ticked : dealable;
 }
 
 /** What the room maker picks: the settings, and RANDOM's ticked games (null or absent for one fixed game). */
