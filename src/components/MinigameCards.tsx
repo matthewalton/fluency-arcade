@@ -5,10 +5,10 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { DIFFICULTIES } from "@/config/game";
 import type { Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
+import { activeCardIndex } from "@/lib/singlePlayerCards";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
-import { activeCardIndex } from "@/lib/voices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { CreditsLink } from "./CreditsLink";

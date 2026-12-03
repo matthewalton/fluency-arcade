@@ -18,13 +18,13 @@ import { type DailyRun, useDuel } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
 import { useChosenPack } from "@/lib/packChoice";
 import { takePractice } from "@/lib/practiceLink";
+import { singlePlayerCards } from "@/lib/singlePlayerCards";
 import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
 import { type Account, useAccount } from "@/lib/useAccount";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
-import { singlePlayerCards } from "@/lib/voices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { BookIcon } from "./BookIcon";
