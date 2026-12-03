@@ -133,6 +133,35 @@ describe("Spanish answers", () => {
   });
 });
 
+describe("letters typed as another letter", () => {
+  const folded: MatchingSettings = {
+    caseInsensitive: false,
+    ignoreDiacritics: true,
+    foldLetters: { pl: { ł: "l" } },
+  };
+
+  it("accepts the plain letter for the folded one, in either case", () => {
+    assert.ok(accepts(folded, "pl", ["chłopiec"], "chlopiec"));
+    assert.ok(accepts(folded, "pl", ["Łódź"], "Lodz"));
+    assert.ok(accepts(folded, "pl", ["chlopiec"], "chłopiec"));
+  });
+
+  it("only folds when diacritics are optional", () => {
+    const strict = { ...folded, ignoreDiacritics: false };
+
+    assert.ok(!accepts(strict, "pl", ["chłopiec"], "chlopiec"));
+    assert.ok(accepts(strict, "pl", ["chłopiec"], "chłopiec"));
+  });
+
+  it("only applies in the language it is set for", () => {
+    assert.ok(!accepts(folded, "en", ["chłopiec"], "chlopiec"));
+  });
+
+  it("follows the pack's case setting", () => {
+    assert.ok(!accepts(folded, "pl", ["Łódź"], "lodz"));
+  });
+});
+
 describe("clarifiers", () => {
   it("accepts the answer with or without its clarifier", () => {
     for (const given of [

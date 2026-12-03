@@ -175,6 +175,15 @@ export const matchingSettingsSchema = z
     caseInsensitive: z.boolean().optional(),
     /** Strip combining accents (é → e). Default false. */
     ignoreDiacritics: z.boolean().optional(),
+    /**
+     * Letters typed as another letter when diacritics are optional, keyed by
+     * BCP-47 code of the answer language, e.g. { "pl": { "ł": "l" } } so
+     * "chlopiec" matches "chłopiec". For letters with no combining mark to
+     * strip; ignored unless `ignoreDiacritics` is on. The upper case folds too.
+     */
+    foldLetters: z
+      .record(z.string(), z.record(z.string().length(1), z.string().min(1)))
+      .optional(),
     /** Ignore punctuation characters. Default false. */
     ignorePunctuation: z.boolean().optional(),
     /**
