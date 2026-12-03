@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { fill, strings } from "@/i18n/strings";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/authClient";
 import { type ProviderId, PROVIDERS } from "@/lib/providers";
 import type { Account, LinkResult } from "@/lib/useAccount";
 import { countMissed } from "@/server/wordbook";

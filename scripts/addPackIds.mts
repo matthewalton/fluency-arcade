@@ -14,7 +14,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PACKS_DIR, readJson, writeEntries } from "./pack-json.mts";
+import { PACKS_DIR, readJson, writeEntries } from "./packJson.mts";
 
 type Entry = Record<string, unknown>;
 

@@ -40,7 +40,7 @@ import {
   user,
 } from "../src/server/schema.ts";
 import { hostOf } from "./migrate.mts";
-import { PACKS_DIR, readJson } from "./pack-json.mts";
+import { PACKS_DIR, readJson } from "./packJson.mts";
 
 /** The dev branch's Neon endpoint (README: Accounts); every other host is refused. */
 const DEV_ENDPOINT = "ep-solitary-river-bjkvvvl2";

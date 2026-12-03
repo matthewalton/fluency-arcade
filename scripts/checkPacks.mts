@@ -20,7 +20,7 @@ import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
 import { languagePackSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
-import { PACKS_DIR, readJson } from "./pack-json.mts";
+import { PACKS_DIR, readJson } from "./packJson.mts";
 
 const FILES = [
   "meta",

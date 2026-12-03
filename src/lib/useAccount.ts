@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { loadAccountBests } from "@/server/progress";
 
-import { authClient } from "./auth-client";
+import { authClient } from "./authClient";
 import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
 import { setAccountProgress, setGuestProgress } from "./progress";
 import { type ProviderId, PROVIDERS } from "./providers";
