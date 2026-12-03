@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-import { loadWordbook, loadWordbookItem, type WordbookQuery } from "./wordbook";
+import { loadWordbookItem } from "./data/wordbookDetail";
+import { loadWordbook, type WordbookQuery } from "./wordbook";
 
 import "server-only";
 

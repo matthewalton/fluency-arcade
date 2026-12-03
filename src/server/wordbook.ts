@@ -13,7 +13,6 @@ import {
 import { listPacks } from "@/packs";
 
 import { currentUserId } from "./auth";
-import { loadItemDetail, type WordbookDetail } from "./data/wordbookDetail";
 import { loadItemIds } from "./data/wordbookItems";
 import {
   countItems,
@@ -149,26 +148,4 @@ export async function loadWordbookList(
   const ids = await loadItemIds(packId);
 
   return loadTabEntries({ userId, packId, ids, ...parsed.data });
-}
-
-/**
- * One item's details from the round log: its right answers in a row, average answer
- * time and the wrong answers given. Null for a guest or an unknown item.
- */
-export async function loadWordbookItem(
-  packId: unknown,
-  itemId: unknown,
-): Promise<WordbookDetail | null> {
-  const userId = await currentUserId();
-
-  if (
-    !userId ||
-    !isPackId(packId) ||
-    typeof itemId !== "string" ||
-    !(await loadItemIds(packId)).has(itemId)
-  ) {
-    return null;
-  }
-
-  return loadItemDetail(userId, packId, itemId);
 }
