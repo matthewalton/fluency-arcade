@@ -654,14 +654,10 @@ a.way:focus-visible {
   border: 3px solid var(--ink);
 }
 
-.given del {
-  color: var(--wrong-ink);
-  text-decoration-thickness: 3px;
-}
-
 .givenText {
   font-family: var(--font-words);
   font-size: calc(20px * var(--s));
+  color: var(--wrong-ink);
 }
 
 .givenCount {
