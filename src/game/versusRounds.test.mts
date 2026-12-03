@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAX_TIER, VERSUS } from "../config/game.ts";
+import { MAX_TIER, RULES, VERSUS } from "../config/game.ts";
+import { normalizeAnswer } from "../lib/matching.ts";
 import {
   askableGaps,
   askableWords,
@@ -16,6 +17,7 @@ import {
   loadPack,
 } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
+import { sameAnswer } from "./minigames/sameAnswer.ts";
 import {
   canDeal,
   dealDraw,
@@ -50,6 +52,11 @@ const gapRoom: RoomSettings = {
 };
 const wordRoom: RoomSettings = {
   minigame: "word-strike",
+  direction: "toTarget",
+  difficulty: "easy",
+};
+const choiceRoom: RoomSettings = {
+  minigame: "multiple-choice",
   direction: "toTarget",
   difficulty: "easy",
 };
@@ -256,5 +263,142 @@ describe("settingsChange: what PLAYER 1's change writes to the room", () => {
 
     assert.equal(change.p1Rematch, false);
     assert.equal(change.p2Rematch, false);
+  });
+});
+
+describe("a Multiple choice room", () => {
+  const pack = getPack("ko-en");
+  const words = askableWords(pack);
+  const word = words[0];
+  /** A rank per round, as the server makes one from the room id, match and round. */
+  const rankFor =
+    (round: number) =>
+    (key: string): string =>
+      `${String(round)}:${key}`;
+
+  it("deals askable words within the difficulty, one per round", () => {
+    const askable = new Map(words.map((w) => [w.id, w]));
+
+    for (const difficulty of ["easy", "normal", "hard"] as const) {
+      const draw = dealDraw(pack, { ...choiceRoom, difficulty });
+
+      assert.equal(draw.length, VERSUS.maxRounds);
+
+      for (const id of draw) {
+        const dealt = askable.get(id);
+
+        assert.ok(dealt, `${id} is an askable word`);
+        assert.ok(dealt.tier <= MAX_TIER[difficulty], `${id} in ${difficulty}`);
+      }
+    }
+  });
+
+  it("can deal with enough words for four options, and not with fewer", () => {
+    const keep = new Set(
+      words.slice(0, RULES.choiceOptions - 1).map((w) => w.id),
+    );
+    const few = {
+      ...pack,
+      words: pack.words.map((w) =>
+        keep.has(w.id) ? w : { ...w, retired: true },
+      ),
+    };
+
+    assert.equal(canDeal(pack, choiceRoom), true);
+    assert.equal(canDeal(few, choiceRoom), false);
+    assert.equal(canDeal(few, wordRoom), true);
+  });
+
+  it("gives both players the same round for the same room, match and round", () => {
+    for (let n = 0; n < 20; n++) {
+      assert.deepEqual(
+        roomRound(pack, choiceRoom, word.id, rankFor(n)),
+        roomRound(pack, choiceRoom, word.id, rankFor(n)),
+      );
+    }
+  });
+
+  it("asks both ways round and orders the options differently across rounds", () => {
+    const rounds = Array.from({ length: 40 }, (_, n) =>
+      roomRound(pack, choiceRoom, word.id, rankFor(n)),
+    );
+
+    assert.deepEqual(
+      new Set(rounds.map((r) => r.promptKind)),
+      new Set(["toTarget", "toBase"]),
+    );
+    assert.ok(
+      new Set(rounds.map((r) => r.options?.indexOf(r.reveal.text))).size > 1,
+      "the right option moves",
+    );
+  });
+
+  it("ignores the room's stored direction", () => {
+    assert.deepEqual(
+      roomRound(
+        pack,
+        { ...choiceRoom, direction: "toBase" },
+        word.id,
+        rankFor(1),
+      ),
+      roomRound(pack, choiceRoom, word.id, rankFor(1)),
+    );
+  });
+
+  for (const meta of listPacks()) {
+    const each = getPack(meta.id);
+
+    it(`${meta.id}: four options, one right, never two with the same meaning`, () => {
+      const byText = (round: ReturnType<typeof roomRound>, text: string) =>
+        askableWords(each).find((w) =>
+          round.promptKind === "toTarget"
+            ? w.target === text
+            : w.base[0] === text,
+        );
+
+      for (const [n, w] of askableWords(each).slice(0, 60).entries()) {
+        const round = roomRound(each, choiceRoom, w.id, rankFor(n));
+        const options = round.options ?? [];
+        const lang = round.answerLang.code;
+
+        assert.equal(round.itemId, w.id);
+        assert.equal(options.length, RULES.choiceOptions);
+        assert.equal(
+          new Set(options.map((o) => normalizeAnswer(o, each.matching, lang)))
+            .size,
+          options.length,
+        );
+        assert.deepEqual(
+          options.filter((o) => isRightAnswer(each, round, o)),
+          [round.reveal.text],
+        );
+
+        const optionWords = options.map((o) => byText(round, o));
+
+        for (const [i, a] of optionWords.entries()) {
+          for (const b of optionWords.slice(i + 1)) {
+            assert.ok(
+              a && b && !sameAnswer(each, a, b),
+              `${w.id}: same meaning`,
+            );
+          }
+        }
+      }
+    });
+  }
+
+  it("still resolves a retired word, and throws on an unknown one", () => {
+    const retired = {
+      ...pack,
+      words: pack.words.map((w) => ({ ...w, retired: true })),
+    };
+
+    assert.equal(
+      roomRound(retired, choiceRoom, word.id, rankFor(1)).itemId,
+      word.id,
+    );
+    assert.throws(() =>
+      roomRound(pack, choiceRoom, "no-such-word", rankFor(1)),
+    );
   });
 });

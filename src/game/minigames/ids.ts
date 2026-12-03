@@ -28,10 +28,11 @@ const FIXED_DIRECTION_MINIGAMES: readonly MinigameId[] = [
   "matching-pairs",
 ];
 
-/** What a versus room can run, Word Strike first as its default. Matching pairs, Multiple choice and Sentence building are solo only for now. */
+/** What a versus room can run, Word Strike first as its default. Matching pairs, Sentence building and Listening are solo only for now. */
 export const VERSUS_MINIGAME_IDS = [
   "word-strike",
   "gap-guard",
+  "multiple-choice",
 ] as const satisfies readonly MinigameId[];
 
 export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];

@@ -5,7 +5,7 @@ import { wordBreakStyle } from "@/components/LangSpan";
 import { strings } from "@/i18n/strings";
 import { askableWords } from "@/packs";
 
-import type { Minigame, ShowcaseProps } from "../types";
+import type { ShowcaseProps, StripMinigame } from "../types";
 import { ChoiceControls } from "./ChoiceControls";
 import { HAS_CONTENT } from "./content";
 import {
@@ -90,7 +90,7 @@ function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
   );
 }
 
-export const multipleChoice: Minigame = {
+export const multipleChoice: StripMinigame = {
   id: "multiple-choice",
   // Each round picks its own direction, so there is no switch.
   usesDirection: false,
