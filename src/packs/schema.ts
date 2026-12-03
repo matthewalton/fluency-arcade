@@ -75,9 +75,9 @@ export const gapPromptSchema = z
     options: z.array(text).length(3),
     /**
      * Other word orders Sentence building also accepts: full sentences (the
-     * gap filled) with exactly the same words, capitals and final punctuation
-     * following the main sentence. Listed by hand; `pnpm check:packs` checks
-     * them (`orderProblems`).
+     * gap filled) with exactly the same words, capitals and opening and
+     * final punctuation following the main sentence. Listed by hand; `pnpm
+     * check:packs` checks them (`orderProblems`).
      */
     orders: z.array(text).optional(),
   })

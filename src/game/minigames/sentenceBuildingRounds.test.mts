@@ -303,6 +303,18 @@ describe("other word orders", () => {
     assert.equal(writtenOrder(birds, "śpiewają Rano ptaki."), undefined);
   });
 
+  it("keeps opening punctuation on its tile, as the final one", () => {
+    const g = gap("¿Hay un hotel en la ___?", "ciudad", [
+      "¿En la ciudad hay un hotel?",
+    ]);
+
+    assert.ok(isRight(g, "en la ciudad? ¿Hay un hotel"));
+    assert.equal(
+      writtenOrder(g, "en la ciudad? ¿Hay un hotel"),
+      "¿En la ciudad hay un hotel?",
+    );
+  });
+
   it("keeps a word's inner punctuation on it", () => {
     const g = gap("Tak, on ___ dziś.", "pracuje", ["Tak, dziś on pracuje."]);
 
@@ -336,6 +348,15 @@ describe("checking a sentence's orders", () => {
       check(["Ptaki śpiewają rano.", "Ptaki śpiewają rano."]).length,
       1,
     );
+  });
+
+  it("flags an order with other opening punctuation", () => {
+    const g = (orders: string[]) =>
+      orderProblems(gap("¿Hay un hotel en la ___?", "ciudad", orders));
+
+    assert.deepEqual(g(["¿En la ciudad hay un hotel?"]), []);
+    assert.equal(g(["En la ciudad hay un hotel?"]).length, 1);
+    assert.equal(g(["¡En la ciudad hay un hotel?"]).length, 1);
   });
 
   it("flags an order with other final punctuation", () => {

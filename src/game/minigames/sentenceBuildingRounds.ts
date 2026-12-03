@@ -32,26 +32,44 @@ export const sentenceWords = (sentence: string): string[] =>
 export const fullSentence = (gap: GapPrompt): string =>
   gap.sentence.replace(GAP_MARKER, gap.answer);
 
-/** The punctuation that ends a sentence, e.g. "." or "?!"; empty if none. */
-const finalPunctuation = (sentence: string): string =>
-  /\p{P}*$/u.exec(sentence.trimEnd())?.[0] ?? "";
+/** The punctuation that opens and ends a sentence, e.g. "¿" and "?"; empty where there is none. */
+function edgePunctuation(sentence: string): { start: string; end: string } {
+  const trimmed = sentence.trim();
+  const start = /^\p{P}*/u.exec(trimmed)?.[0] ?? "";
+  const end = /\p{P}*$/u.exec(trimmed.slice(start.length))?.[0] ?? "";
 
-/** A sentence's words compared without case and without the final punctuation, so an order's words line up with the main sentence's tiles. */
+  return { start, end };
+}
+
+/** Whether two sentences open and end with the same punctuation. */
+function sameEdges(a: string, b: string): boolean {
+  const [x, y] = [edgePunctuation(a), edgePunctuation(b)];
+
+  return x.start === y.start && x.end === y.end;
+}
+
+/**
+ * A sentence's words compared without case and without the opening and final
+ * punctuation, so an order's words line up with the main sentence's tiles.
+ */
 function bareWords(sentence: string): string[] {
   const words = sentenceWords(sentence);
-  const end = finalPunctuation(sentence);
+  const { start, end } = edgePunctuation(sentence);
   const last = words.length - 1;
 
-  return words.map((w, i) =>
-    (i === last ? w.slice(0, w.length - end.length) : w).toLowerCase(),
-  );
+  return words.map((w, i) => {
+    const from = i === 0 ? start.length : 0;
+    const to = i === last ? w.length - end.length : w.length;
+
+    return w.slice(from, Math.max(from, to)).toLowerCase();
+  });
 }
 
 /**
  * An `orders` entry as the main sentence's tiles spell it: each of its words
- * swapped for the tile it is, so the final punctuation stays on its tile
- * ("Ptaki śpiewają rano." for "Rano śpiewają ptaki." is "ptaki. śpiewają
- * Rano"). Undefined if the entry's words aren't exactly the tiles.
+ * swapped for the tile it is, so opening and final punctuation stay on their
+ * tiles ("Ptaki śpiewają rano." for "Rano śpiewają ptaki." is "ptaki.
+ * śpiewają Rano"). Undefined if the entry's words aren't exactly the tiles.
  */
 function spelledByTiles(gap: GapPrompt, entry: string): string | undefined {
   const sentence = fullSentence(gap);
@@ -102,8 +120,8 @@ export function orderProblems(gap: GapPrompt): string[] {
       problems.push(
         `order "${entry}" doesn't use exactly the words of "${sentence}"`,
       );
-    } else if (finalPunctuation(entry) !== finalPunctuation(sentence)) {
-      problems.push(`order "${entry}" doesn't end like "${sentence}"`);
+    } else if (!sameEdges(entry, sentence)) {
+      problems.push(`order "${entry}" doesn't open and end like "${sentence}"`);
     } else if (seen.has(built)) {
       problems.push(`order "${entry}" repeats the sentence or another order`);
     }
@@ -163,7 +181,8 @@ export function shuffleTiles(words: readonly string[]): string[] {
  * A gap sentence as a round: the base-language line as the prompt, the target
  * sentence's words as tiles in `options`, and the sentence and its other
  * listed orders as the accepted answers, as the tiles spell them. Any order
- * of tiles that spells one is right, so identical words are interchangeable. A duel shuffles the tiles; the preview keeps them in order.
+ * of tiles that spells one is right, so identical words are interchangeable.
+ * A duel shuffles the tiles; the preview keeps them in order.
  */
 export function buildSentenceRound(
   pack: LanguagePack,
