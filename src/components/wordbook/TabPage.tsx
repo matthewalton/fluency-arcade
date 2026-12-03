@@ -6,7 +6,6 @@ import { useArrowFocus } from "@/lib/useArrowFocus";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { wordbookRows } from "@/lib/wordbookRows";
 import type { WordbookPlace } from "@/lib/wordbookUrl";
-import type { WordbookDetail } from "@/server/data/wordbookDetail";
 import type { WordbookEntry } from "@/server/data/wordbookTotals";
 import type { Wordbook } from "@/server/wordbook";
 
@@ -66,7 +65,6 @@ export function TabPage({
   rows,
   matches,
   nav,
-  detail,
   listRef,
 }: {
   book: Wordbook;
@@ -75,7 +73,6 @@ export function TabPage({
   rows: ReturnType<typeof wordbookRows<WordbookEntry>>;
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
-  detail: Promise<WordbookDetail | null> | null;
   listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
@@ -116,9 +113,10 @@ export function TabPage({
                 tab={loaded.query.tab}
                 order={loaded.query.order}
                 game={asked.filters.game}
-                open={asked.open === e.itemId}
-                detail={loaded.open === e.itemId ? detail : null}
-                href={nav.rowHref(e.itemId)}
+                open={nav.open === e.itemId}
+                onToggle={() => {
+                  nav.toggle(e.itemId);
+                }}
               />
             ))}
           </ol>

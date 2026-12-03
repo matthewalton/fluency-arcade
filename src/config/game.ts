@@ -138,6 +138,8 @@ export const WORDBOOK = {
   roundsRead: 2_000,
   /** Longest search the Wordbook's search box and URL take. */
   searchMax: 100,
+  /** How long the browser keeps an opened row's stats before asking again. */
+  statsFreshMs: 5 * 60_000,
 } as const;
 
 /** Caps on a duel sent to word history; the server rejects anything larger. */

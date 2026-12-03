@@ -4,6 +4,7 @@ import {
   type RefObject,
   useMemo,
   useOptimistic,
+  useState,
   useTransition,
 } from "react";
 
@@ -15,7 +16,6 @@ import {
 } from "@/lib/wordbookFilter";
 import { NO_MEMORY, packTiers, writeMemory } from "@/lib/wordbookMemory";
 import {
-  escapePlace,
   readWordbookUrl,
   wordbookHref,
   type WordbookPlace,
@@ -26,7 +26,7 @@ import { useBook } from "./useBook";
 
 /** The URL's place, with a Difficulty the pack doesn't have read as ALL. */
 function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
-  const { query, filters, open } = readWordbookUrl(Object.fromEntries(params));
+  const { query, filters } = readWordbookUrl(Object.fromEntries(params));
   const { tier } = filters;
 
   return {
@@ -35,13 +35,12 @@ function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
       tier === "all" || tiers.includes(tier)
         ? filters
         : { ...filters, tier: "all" },
-    open,
   };
 }
 
 /**
- * The Wordbook's URL (`wordbookHref`): the tab, ORDER, page, search, filters
- * and open row. Tabs, pages, rows and CLEAR FILTERS are links to their URL,
+ * The Wordbook's URL (`wordbookHref`): the tab, ORDER, page, search and
+ * filters. Tabs, pages, rows and CLEAR FILTERS are links to their URL,
  * which the router prefetches and caches like any link. The ORDER select and
  * the search box can't be links, so they navigate from here: what they ask
  * for shows at once (`asked`) while `book`, what the server sent for
@@ -49,7 +48,8 @@ function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
  * sends the tab's whole list once, and the search, filters and their pages
  * change only the URL (Next keeps `useSearchParams` in step), with no server
  * call each key. Each tab keeps its search, filters and ORDER in this
- * browser. Escape closes an open row.
+ * browser. The open row is the browser's alone, never in the URL: opening one
+ * renders nothing on the server, and Escape closes it.
  */
 export function useWordbookNav({
   loaded,
@@ -72,19 +72,20 @@ export function useWordbookNav({
     p.query.tab === loaded.query.tab &&
     p.query.order === loaded.query.order;
   /** Whether a change to this place stays in the browser: its filtered list is here already. */
-  const local = (p: WordbookPlace) =>
-    p.open === null && isFiltering(p.filters) && listed(p);
+  const local = (p: WordbookPlace) => isFiltering(p.filters) && listed(p);
+  const here = wordbookHref(asked);
+  const [opened, setOpened] = useState<{ itemId: string; at: string } | null>(
+    null,
+  );
+  /** The open row, only at the place it opened in: a new tab, page, ORDER, search or filter closes it. */
+  const open = opened?.at === here ? opened.itemId : null;
 
   // Escape closes an open row before the top bar's Escape would leave the page.
-  const closed = escapePlace(asked);
-
   useEscape(
     () => {
-      if (closed) {
-        router.replace(wordbookHref(closed), { scroll: false });
-      }
+      setOpened(null);
     },
-    { enabled: closed !== null, inner: true },
+    { enabled: open !== null, inner: true },
   );
 
   const go = (next: WordbookPlace, history: "push" | "replace") => {
@@ -106,14 +107,13 @@ export function useWordbookNav({
     });
   };
 
-  /** The first page of the list asked for, in a new ORDER or filters; any open row closes. */
+  /** The first page of the list asked for, in a new ORDER or filters. */
   const firstPage = (order: WordbookOrder, filters: WordbookFilters) => ({
     query: { ...asked.query, order, page: 1 },
     filters,
-    open: null,
   });
   const pageHref = (to: number) =>
-    wordbookHref({ ...asked, query: { ...asked.query, page: to }, open: null });
+    wordbookHref({ ...asked, query: { ...asked.query, page: to } });
 
   return {
     asked,
@@ -143,7 +143,7 @@ export function useWordbookNav({
     onPage: (e: MouseEvent, to: number) => {
       const next = { ...asked, query: { ...asked.query, page: to } };
 
-      if (local({ ...next, open: null })) {
+      if (local(next)) {
         e.preventDefault();
         window.history.pushState(null, "", pageHref(to));
       }
@@ -154,9 +154,12 @@ export function useWordbookNav({
         list.scrollIntoView({ block: "start" });
       }
     },
-    /** A row's link: opens it, or closes it when it is the open one. */
-    rowHref: (itemId: string) =>
-      wordbookHref({ ...asked, open: asked.open === itemId ? null : itemId }),
+    /** The item whose row is open, or null. */
+    open,
+    /** A row's press: opens it, or closes it when it is the open one. */
+    toggle: (itemId: string) => {
+      setOpened(open === itemId ? null : { itemId, at: here });
+    },
   };
 }
 

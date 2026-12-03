@@ -13,7 +13,6 @@ import {
 } from "@/lib/wordbookFilter";
 import { wordbookRows } from "@/lib/wordbookRows";
 import type { WordbookPlace } from "@/lib/wordbookUrl";
-import type { WordbookDetail } from "@/server/data/wordbookDetail";
 import type { WordbookEntry } from "@/server/data/wordbookTotals";
 import type { Wordbook } from "@/server/wordbook";
 
@@ -109,15 +108,12 @@ function NoWords({ summary }: { summary: WeekTip | null }) {
 export function Book({
   loaded,
   book,
-  detail,
   summary,
 }: {
-  /** The URL the server loaded `book` and `detail` for. */
+  /** The URL the server loaded `book` for. */
   loaded: WordbookPlace;
   /** Null for a failed read. */
   book: Wordbook | null;
-  /** The open row's details, streaming in; null when no row is open. */
-  detail: Promise<WordbookDetail | null> | null;
   /** Stik's weekly summary; null for a failed read. */
   summary: WeekTip | null;
 }) {
@@ -182,7 +178,6 @@ export function Book({
             rows={rows}
             matches={matches}
             nav={nav}
-            detail={detail}
             listRef={listRef}
           />
         </TabPanel>
