@@ -3,13 +3,17 @@ import { type RefObject, useRef } from "react";
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
+import { useArrowFocus } from "@/lib/useArrowFocus";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Round } from "../types";
 
 import styles from "./sentence.module.css";
 
-/** The words still to place. A placed word leaves a dashed space of its own width, so nothing moves. */
+/**
+ * The words still to place, moved between by the arrow keys. A placed word
+ * leaves a dashed space of its own width, so nothing moves.
+ */
 export function WordBank({
   round,
   placed,
@@ -26,6 +30,7 @@ export function WordBank({
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [round]);
+  useArrowFocus(ref);
 
   return (
     <div
