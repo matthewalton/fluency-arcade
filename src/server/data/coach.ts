@@ -18,7 +18,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { COACH } from "@/config/game";
 import { utcDay } from "@/game/daily";
 import { HAS_CONTENT } from "@/game/minigames/content";
-import { VERSUS_MINIGAME_IDS } from "@/game/minigames/ids";
+import type { MinigameId } from "@/game/minigames/ids";
 import { type CoachTip, type HubStats, hubTip } from "@/lib/coachTip";
 import { gotDown, slowWord, untried, weakerDirection } from "@/lib/hubRules";
 import { loadPack } from "@/packs";
@@ -42,8 +42,11 @@ import "server-only";
 /** The time this many days back. */
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
 
-/** The minigames whose rounds count toward the weaker direction: those that ask a word either way. */
-const DIRECTION_MINIGAMES = ["word-strike", "multiple-choice"];
+/** The minigames whose rounds count toward the weaker direction and slow word: those that ask a word either way, the player answering at once. */
+const DIRECTION_MINIGAMES = [
+  "word-strike",
+  "multiple-choice",
+] as const satisfies readonly MinigameId[];
 
 /** Who played, in which pack: every query's filter on the round log. */
 const roundsOf = (userId: string, packId: string) =>
@@ -114,7 +117,10 @@ async function directionTally(userId: string, packId: string) {
   return { toTarget: of("toTarget"), toBase: of("toBase") };
 }
 
-/** Each word's right answers over the last `COACH.slowDays` days, in rounds that ask a word either way. */
+/**
+ * Each word's right answers over the last `COACH.slowDays` days, in Word
+ * Strike and Multiple choice (Listening's time includes hearing the word).
+ */
 function speedRows(userId: string, packId: string) {
   return getDb()
     .select({
@@ -127,11 +133,13 @@ function speedRows(userId: string, packId: string) {
       lastAt: sql`max(${roundResult.at})`.mapWith(roundResult.at),
     })
     .from(roundResult)
+    .innerJoin(duel, eq(roundResult.duelId, duel.id))
     .where(
       and(
         roundsOf(userId, packId),
         eq(roundResult.outcome, "correct"),
         inArray(roundResult.promptKind, DIRECTIONS),
+        inArray(duel.minigameId, DIRECTION_MINIGAMES),
         isNotNull(roundResult.answerMs),
         gt(roundResult.at, daysAgo(COACH.slowDays)),
       ),
@@ -139,11 +147,13 @@ function speedRows(userId: string, packId: string) {
     .groupBy(roundResult.itemId);
 }
 
-/** The minigames this pack can deal, in the minigame list's order (every minigame is in the versus list, in that order). */
+/** The minigames this pack can deal, in the minigame list's order. */
 async function dealable(packId: string): Promise<string[]> {
   const pack = await loadPack(packId);
 
-  return VERSUS_MINIGAME_IDS.filter((id) => HAS_CONTENT[id](pack));
+  return Object.entries(HAS_CONTENT)
+    .filter(([, hasContent]) => hasContent(pack))
+    .map(([id]) => id);
 }
 
 /** The signed-in account's stats in one pack that the hub coach reads. */
