@@ -7,14 +7,15 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { FUSE_SEGMENTS, RULES } from "../config/game.ts";
 import {
   DUEL_SOUND_NAMES,
   SOUND_NAMES,
-  SOUNDS,
   soundLength,
-  UI_SOUND_NAMES,
   type SoundName,
+  SOUNDS,
+  UI_SOUND_NAMES,
   type UiSoundName,
 } from "./soundBank.ts";
 
@@ -37,10 +38,16 @@ const LIMITS: Record<DuelSoundName, number> = {
 };
 
 /** The longest each UI sound may last: one note, or a two-note blip. */
-const UI_LIMITS: Record<UiSoundName, number> = { click: 40, toggle: 40, open: 80, close: 80 };
+const UI_LIMITS: Record<UiSoundName, number> = {
+  click: 40,
+  toggle: 40,
+  open: 80,
+  close: 80,
+};
 const UI_MAX_LEVEL = 0.2;
 
-const levels = (names: readonly SoundName[]) => names.flatMap((n) => SOUNDS[n].map((v) => v.level));
+const levels = (names: readonly SoundName[]) =>
+  names.flatMap((n) => SOUNDS[n].map((v) => v.level));
 const quietestDuelVoice = Math.min(...levels(DUEL_SOUND_NAMES));
 const shortestDuelSound = Math.min(...DUEL_SOUND_NAMES.map(soundLength));
 
@@ -53,7 +60,9 @@ describe("SOUNDS", () => {
         assert.ok(["square", "triangle", "noise"].includes(v.wave));
         if (v.wave !== "noise") {
           assert.ok(v.freq > 0);
-          if (v.slideTo != null) assert.ok(v.slideTo > 0);
+          if (v.slideTo != null) {
+            assert.ok(v.slideTo > 0);
+          }
         }
         assert.ok(v.start >= 0);
         assert.ok(v.length > 0);

@@ -10,7 +10,9 @@ import { useSyncExternalStore } from "react";
  */
 function subscribe(onChange: () => void) {
   const vv = window.visualViewport;
-  if (!vv) return () => {};
+  if (!vv) {
+    return () => {};
+  }
   vv.addEventListener("resize", onChange);
   vv.addEventListener("scroll", onChange);
   return () => {

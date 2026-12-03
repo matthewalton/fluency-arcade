@@ -96,11 +96,15 @@ export const VERSUS = {
 
 /** The versus fuse: the solo start, 1 s shorter for every heart broken so far, down to the solo floor. */
 export function versusFuse(heartsBroken: number): number {
-  return Math.max(RULES.fuseMinMs, RULES.fuseStartMs - heartsBroken * RULES.fuseStepMs);
+  return Math.max(
+    RULES.fuseMinMs,
+    RULES.fuseStartMs - heartsBroken * RULES.fuseStepMs,
+  );
 }
 
 /** The countdown's length, 3, 2, 1 and GO. */
-export const COUNTDOWN_MS = RULES.countdownFrom * RULES.countdownBeatMs + RULES.countdownGoMs;
+export const COUNTDOWN_MS =
+  RULES.countdownFrom * RULES.countdownBeatMs + RULES.countdownGoMs;
 
 /** Difficulties in switch order, and the highest item tier each draws (ADR 0009). */
 export const DIFFICULTIES = ["easy", "normal", "hard"] as const;
@@ -124,7 +128,10 @@ export function boardFuseMs(roundFuseMs: number, pairs: number): number {
 export const PRACTICE_MIN_MISSED = 5;
 
 export function fuseForStage(stage: number): number {
-  return Math.max(RULES.fuseMinMs, RULES.fuseStartMs - (stage - 1) * RULES.fuseStepMs);
+  return Math.max(
+    RULES.fuseMinMs,
+    RULES.fuseStartMs - (stage - 1) * RULES.fuseStepMs,
+  );
 }
 
 /** The wordbook page. */

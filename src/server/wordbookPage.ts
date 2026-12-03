@@ -1,6 +1,8 @@
-import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+
 import { loadWordbook, type WordbookQuery } from "./wordbook";
+
+import "server-only";
 
 /** The tag on every Wordbook page; a duel recorded updates it. */
 export const WORDBOOK_TAG = "wordbook";

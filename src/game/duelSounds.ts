@@ -39,7 +39,11 @@ function outcomeSound(versus: boolean, outcome: Outcome): SoundName | null {
   }
   switch (outcome.reason) {
     case "correct":
-      return outcome.stageCleared ? "stageClear" : outcome.comeback ? "comeback" : "right";
+      return outcome.stageCleared
+        ? "stageClear"
+        : outcome.comeback
+          ? "comeback"
+          : "right";
     case "wrong":
     case "timeout":
       return "heartBreak";
@@ -51,28 +55,47 @@ function outcomeSound(versus: boolean, outcome: Outcome): SoundName | null {
  * once per event. A first view (`prev` null) plays nothing, so opening a
  * screen mid-duel is silent.
  */
-export function duelSounds(prev: SoundView | null, next: SoundView): SoundName[] {
-  if (!prev) return [];
+export function duelSounds(
+  prev: SoundView | null,
+  next: SoundView,
+): SoundName[] {
+  if (!prev) {
+    return [];
+  }
   const sounds: SoundName[] = [];
 
-  if (next.phase === "countdown" && (prev.phase !== "countdown" || prev.count !== next.count)) {
+  if (
+    next.phase === "countdown" &&
+    (prev.phase !== "countdown" || prev.count !== next.count)
+  ) {
     sounds.push(next.count > 0 ? "count" : "go");
   }
 
   // A Matching pairs pair has its outcome while the board plays on.
   if (next.outcome && next.fxKey !== prev.fxKey) {
     const sound = outcomeSound(next.versus, next.outcome);
-    if (sound) sounds.push(sound);
+    if (sound) {
+      sounds.push(sound);
+    }
   }
 
-  if (next.versus && next.lockedOut && !prev.lockedOut) sounds.push("wrong");
+  if (next.versus && next.lockedOut && !prev.lockedOut) {
+    sounds.push("wrong");
+  }
 
   // A refill for the next round goes up, so it never ticks.
-  if (next.phase === "playing" && next.fuseLit < prev.fuseLit && next.fuseLit >= 1 && next.fuseLit <= FUSE_TICK_FROM) {
+  if (
+    next.phase === "playing" &&
+    next.fuseLit < prev.fuseLit &&
+    next.fuseLit >= 1 &&
+    next.fuseLit <= FUSE_TICK_FROM
+  ) {
     sounds.push("tick");
   }
 
-  if (next.phase === "gameOver" && prev.phase !== "gameOver" && next.result) sounds.push(next.result);
+  if (next.phase === "gameOver" && prev.phase !== "gameOver" && next.result) {
+    sounds.push(next.result);
+  }
 
   return sounds;
 }

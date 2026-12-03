@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
+
 import { startPractice, takePractice } from "./practiceLink.ts";
 
 describe("practice way", () => {

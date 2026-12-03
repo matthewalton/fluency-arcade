@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { stikPose } from "./stik.ts";
 import type { Outcome } from "./types.ts";
 
@@ -29,11 +30,20 @@ describe("stikPose", () => {
   });
 
   it("winces when one of your hearts breaks, wrong or timed out", () => {
-    assert.equal(stikPose(outcome({ loser: "you", reason: "wrong", points: 0 })), "miss");
-    assert.equal(stikPose(outcome({ loser: "you", reason: "timeout", points: 0 })), "miss");
+    assert.equal(
+      stikPose(outcome({ loser: "you", reason: "wrong", points: 0 })),
+      "miss",
+    );
+    assert.equal(
+      stikPose(outcome({ loser: "you", reason: "timeout", points: 0 })),
+      "miss",
+    );
   });
 
   it("idles when no heart broke", () => {
-    assert.equal(stikPose(outcome({ loser: null, reason: "timeout", points: 0 })), "idle");
+    assert.equal(
+      stikPose(outcome({ loser: null, reason: "timeout", points: 0 })),
+      "idle",
+    );
   });
 });

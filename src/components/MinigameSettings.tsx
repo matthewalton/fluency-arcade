@@ -1,16 +1,19 @@
 "use client";
 
 import { useId } from "react";
+
 import { DIFFICULTIES, RULES } from "@/config/game";
 import type { Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { playPressSound } from "@/lib/sound";
 import type { LanguagePack, PackShell } from "@/packs/types";
+
 import { DirectionLabel } from "./DirectionLabel";
-import t from "./title.module.css";
 import { Button } from "./ui/Button";
 import { ToggleGroup } from "./ui/ToggleGroup";
+
+import t from "./title.module.css";
 
 /**
  * One minigame's settings and how-to panel: the difficulty switch, the
@@ -42,7 +45,11 @@ export function MinigameSettings({
   const info = strings.minigameInfo[minigame.id];
   const rules = [
     ...strings.sharedRules.map((r) =>
-      fill(r, { cap: RULES.comboCap, hearts: RULES.startHearts, step: RULES.fuseStepMs / 1000 }),
+      fill(r, {
+        cap: RULES.comboCap,
+        hearts: RULES.startHearts,
+        step: RULES.fuseStepMs / 1000,
+      }),
     ),
     ...info.rules,
   ];
@@ -50,7 +57,9 @@ export function MinigameSettings({
   const Heading = place === "side" ? "h2" : "h3";
 
   return (
-    <div className={`${t.settings} ${place === "side" ? t.settingsSide : t.settingsDialog}`}>
+    <div
+      className={`${t.settings} ${place === "side" ? t.settingsSide : t.settingsDialog}`}
+    >
       {minigame.usesDifficulty && (
         <div className={t.difficulty}>
           {place === "side" && (
@@ -64,12 +73,17 @@ export function MinigameSettings({
             value={difficulty}
             onValueChange={setDifficulty}
             className={t.difficultySwitch}
-            optionClassName={(d) => `${t.difficultyOption} ${t[`difficulty_${d}`]}`}
+            optionClassName={(d) =>
+              `${t.difficultyOption} ${t[`difficulty_${d}`]}`
+            }
             renderOption={(d, level) => (
               <>
                 <span className={t.difficultyBars} aria-hidden="true">
                   {DIFFICULTIES.map((b, n) => (
-                    <span key={b} className={`${t.difficultyBar} ${n <= level ? t.difficultyBarOn : ""}`} />
+                    <span
+                      key={b}
+                      className={`${t.difficultyBar} ${n <= level ? t.difficultyBarOn : ""}`}
+                    />
                   ))}
                 </span>
                 {strings.difficulty.names[d]}

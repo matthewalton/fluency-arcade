@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
+
 import t from "./title.module.css";
 
 /** One numbered, illustrated step in the how-to panel. */
-export function HowToStep({ n, visual, text }: { n: number; visual: ReactNode; text: string }) {
+export function HowToStep({
+  n,
+  visual,
+  text,
+}: {
+  n: number;
+  visual: ReactNode;
+  text: string;
+}) {
   return (
     <li className={t.step}>
       <span className={t.stepNumber}>{n}</span>

@@ -1,4 +1,5 @@
 import { Button, type ButtonProps } from "./Button";
+
 import u from "./ui.module.css";
 
 /** How a choice was judged once the round resolved; none while it is open. */
@@ -23,7 +24,11 @@ export function ChoiceButton({
   ...props
 }: Omit<ButtonProps, "variant"> & { keyNumber: number; mark?: ChoiceMark }) {
   return (
-    <Button silent className={`${u.choice} ${mark ? MARK_CLASS[mark] : ""} ${className ?? ""}`} {...props}>
+    <Button
+      silent
+      className={`${u.choice} ${mark ? MARK_CLASS[mark] : ""} ${className ?? ""}`}
+      {...props}
+    >
       <span className={u.choiceKey} aria-hidden="true">
         {keyNumber}
       </span>

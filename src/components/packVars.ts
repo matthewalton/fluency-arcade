@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+
 import { fontStack } from "@/packs";
 import type { PackShell } from "@/packs/types";
 

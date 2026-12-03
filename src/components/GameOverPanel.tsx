@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
-import { isDailyDone, missesOf, type DuelState } from "@/game/duel";
+
+import { type DuelState, isDailyDone, missesOf } from "@/game/duel";
 import { fill, strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
-import game from "./game.module.css";
-import styles from "./gameOver.module.css";
+
 import { ReviewList } from "./ReviewList";
 import { Button } from "./ui/Button";
+
+import game from "./game.module.css";
+import styles from "./gameOver.module.css";
 
 /**
  * A solo duel's game over, in the board's place (design canvas, review option
@@ -30,21 +33,37 @@ export function GameOverPanel({
 }) {
   const target = pack.meta.target;
   const misses = missesOf(state.rounds);
-  const tag = state.practice ? strings.practice.tag : state.dailyTotal != null ? strings.daily.tag : null;
+  const tag = state.practice
+    ? strings.practice.tag
+    : state.dailyTotal != null
+      ? strings.daily.tag
+      : null;
 
   return (
     <div className={styles.panel} role="status">
       <div className={styles.column}>
-        <div className={`${styles.header} ${misses.length === 0 ? styles.alone : ""}`}>
+        <div
+          className={`${styles.header} ${misses.length === 0 ? styles.alone : ""}`}
+        >
           <span className={styles.title}>{strings.gameOver}</span>
           <span className={styles.summary}>
             <span className={styles.score}>
               {fill(strings.finalScore, { score: state.score })}
-              {tag ? <span className={styles.tag}>{tag}</span> : state.newBest && <span className={styles.newBest}>{strings.newBest}</span>}
+              {tag ? (
+                <span className={styles.tag}>{tag}</span>
+              ) : (
+                state.newBest && (
+                  <span className={styles.newBest}>{strings.newBest}</span>
+                )
+              )}
             </span>
             {daily ??
               (pack.feedback.gameOver && (
-                <span className={styles.phrase} lang={target.code} dir={target.dir}>
+                <span
+                  className={styles.phrase}
+                  lang={target.code}
+                  dir={target.dir}
+                >
                   {pack.feedback.gameOver}
                 </span>
               ))}
@@ -52,11 +71,21 @@ export function GameOverPanel({
           <span className={styles.action}>
             {/* A finished daily challenge has nothing to play again. */}
             {isDailyDone(state) ? (
-              <Button variant="outlined" className={styles.back} autoFocus onClick={onBack}>
+              <Button
+                variant="outlined"
+                className={styles.back}
+                autoFocus
+                onClick={onBack}
+              >
                 &lt; {strings.nav.back}
               </Button>
             ) : (
-              <Button variant="primary" className={`${game.goldButton} ${styles.start}`} autoFocus onClick={onStart}>
+              <Button
+                variant="primary"
+                className={`${game.goldButton} ${styles.start}`}
+                autoFocus
+                onClick={onStart}
+              >
                 {strings.start}
               </Button>
             )}

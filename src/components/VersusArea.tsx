@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { VERSUS } from "@/config/game";
-import { VERSUS_MINIGAME_IDS, type VersusMinigameId } from "@/game/minigames/ids";
+import {
+  VERSUS_MINIGAME_IDS,
+  type VersusMinigameId,
+} from "@/game/minigames/ids";
 import { cleanCode } from "@/game/versus";
 import { canDeal } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
@@ -11,15 +15,17 @@ import { useSoloSettings } from "@/lib/soloSettings";
 import { useRoomActions } from "@/lib/useRoomActions";
 import type { VersusRecord } from "@/lib/versusRecord";
 import { loadVersusRecord } from "@/server/versusRecord";
-import ar from "./area.module.css";
+
 import { AreaScreen } from "./AreaScreen";
-import type { MenuProps } from "./MenuScreen";
 import { DirectionLabel } from "./DirectionLabel";
-import styles from "./game.module.css";
+import type { MenuProps } from "./MenuScreen";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
 import { ToggleGroup } from "./ui/ToggleGroup";
 import { VersusRecordDialog } from "./VersusRecordDialog";
+
+import ar from "./area.module.css";
+import styles from "./game.module.css";
 
 const s = strings.versusArea;
 
@@ -28,7 +34,11 @@ const RECENT_SHOWN = 3;
 
 /** `/versus`: the Versus area. */
 export function VersusAreaScreen() {
-  return <AreaScreen screen="versus">{(props) => <VersusArea {...props} />}</AreaScreen>;
+  return (
+    <AreaScreen screen="versus">
+      {(props) => <VersusArea {...props} />}
+    </AreaScreen>
+  );
 }
 
 /**
@@ -44,11 +54,17 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
   const [code, setCode] = useState("");
 
   // Until the pack's words and gaps have loaded, every minigame is taken to be dealable.
-  const dealable = (m: VersusMinigameId) => !content || canDeal(content, { minigame: m, direction, difficulty });
+  const dealable = (m: VersusMinigameId) =>
+    !content || canDeal(content, { minigame: m, direction, difficulty });
   const minigame = dealable(picked) ? picked : "word-strike";
   // Word Strike always has words at every difficulty; a pack may lack gap sentences.
   const noGaps = !dealable("gap-guard");
-  const { busy, error, clearError, create, join } = useRoomActions({ pack, minigame, direction, difficulty });
+  const { busy, error, clearError, create, join } = useRoomActions({
+    pack,
+    minigame,
+    direction,
+    difficulty,
+  });
 
   const { base, target } = pack.meta;
   const [from, to] = direction === "toTarget" ? [base, target] : [target, base];
@@ -78,7 +94,11 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           <span>{strings.difficulty.names[difficulty]}</span>
         </p>
         {noGaps && (
-          <p className={ar.note}>{fill(strings.versus.noGaps, { difficulty: strings.difficulty.names[difficulty] })}</p>
+          <p className={ar.note}>
+            {fill(strings.versus.noGaps, {
+              difficulty: strings.difficulty.names[difficulty],
+            })}
+          </p>
         )}
         <Button
           variant="primary"
@@ -87,7 +107,9 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           aria-busy={busy === "create" || undefined}
           onClick={() => void create()}
         >
-          {busy === "create" ? strings.versus.working : strings.versus.createButton}
+          {busy === "create"
+            ? strings.versus.working
+            : strings.versus.createButton}
         </Button>
       </Panel>
 
@@ -122,8 +144,13 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
             enterKeyHint="go"
             onKeyDown={(e) => {
               // Never submit while an IME composition is in progress.
-              // eslint-disable-next-line @typescript-eslint/no-deprecated -- keyCode 229 is the only IME signal Safari gives on the committing Enter.
-              if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
+
+              if (
+                e.key === "Enter" &&
+                (e.nativeEvent.isComposing || e.keyCode === 229)
+              ) {
+                e.preventDefault();
+              }
             }}
           />
           <Button
@@ -132,7 +159,9 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
             disabled={busy != null || code.length === 0}
             aria-busy={busy === "join" || undefined}
           >
-            {busy === "join" ? strings.versus.working : strings.versus.joinButton}
+            {busy === "join"
+              ? strings.versus.working
+              : strings.versus.joinButton}
           </Button>
         </form>
       </Panel>
@@ -143,7 +172,10 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
         </p>
       )}
 
-      <section className={`${ar.dark} ${ar.record}`} aria-labelledby="versus-record">
+      <section
+        className={`${ar.dark} ${ar.record}`}
+        aria-labelledby="versus-record"
+      >
         {account.pending ? (
           <h2 id="versus-record" className={ar.darkTitle}>
             {strings.versusRecord.title}
@@ -156,7 +188,11 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
               {strings.versusRecord.title}
             </h2>
             <p className={ar.darkBody}>{s.recordGuest}</p>
-            <Button variant="outlined" className={ar.signIn} onClick={openSignIn}>
+            <Button
+              variant="outlined"
+              className={ar.signIn}
+              onClick={openSignIn}
+            >
               {strings.account.signIn}
             </Button>
           </div>
@@ -167,7 +203,10 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
 }
 
 /** A ready record is null for a guest; the slot only loads for an account, so it reads as no matches. */
-type Load = { status: "loading" } | { status: "failed" } | { status: "ready"; record: VersusRecord | null };
+type Load =
+  | { status: "loading" }
+  | { status: "failed" }
+  | { status: "ready"; record: VersusRecord | null };
 
 /**
  * The account's versus record in short: won and lost, and the latest
@@ -183,9 +222,13 @@ function RecordSlot() {
     const load = async () => {
       try {
         const record = await loadVersusRecord();
-        if (live) setLoad({ status: "ready", record });
+        if (live) {
+          setLoad({ status: "ready", record });
+        }
       } catch {
-        if (live) setLoad({ status: "failed" });
+        if (live) {
+          setLoad({ status: "failed" });
+        }
       }
     };
     void load();
@@ -194,7 +237,10 @@ function RecordSlot() {
     };
   }, []);
 
-  const record = load.status === "ready" && load.record && load.record.played > 0 ? load.record : null;
+  const record =
+    load.status === "ready" && load.record && load.record.played > 0
+      ? load.record
+      : null;
   return (
     <>
       <div className={ar.darkHead}>
@@ -205,25 +251,35 @@ function RecordSlot() {
           <span className={ar.tally}>
             <span className={ar.won}>{fill(s.wins, { n: record.won })}</span>
             {" · "}
-            <span className={ar.lost}>{fill(s.losses, { n: record.lost })}</span>
+            <span className={ar.lost}>
+              {fill(s.losses, { n: record.lost })}
+            </span>
           </span>
         )}
       </div>
-      {load.status === "loading" && <p className={ar.status}>{strings.versusRecord.loading}</p>}
+      {load.status === "loading" && (
+        <p className={ar.status}>{strings.versusRecord.loading}</p>
+      )}
       {load.status === "failed" && (
         <p className={ar.darkBody} role="alert">
           {s.recordFailed}
         </p>
       )}
-      {load.status === "ready" && !record && <p className={ar.darkBody}>{strings.versusRecord.empty}</p>}
+      {load.status === "ready" && !record && (
+        <p className={ar.darkBody}>{strings.versusRecord.empty}</p>
+      )}
       {record && (
         <ol className={ar.recent} aria-label={strings.versusRecord.recent}>
           {record.recent.slice(0, RECENT_SHOWN).map((m, i) => (
             // Fixed while shown, so the index is a stable key.
             <li key={i} className={ar.match}>
-              <span className={m.won ? ar.won : ar.lost}>{m.won ? strings.versusRecord.won : strings.versusRecord.lost}</span>
+              <span className={m.won ? ar.won : ar.lost}>
+                {m.won ? strings.versusRecord.won : strings.versusRecord.lost}
+              </span>
               <span className={ar.rival}>
-                {fill(s.versusRival, { name: (m.rival ?? strings.versus.guest).toUpperCase() })}
+                {fill(s.versusRival, {
+                  name: (m.rival ?? strings.versus.guest).toUpperCase(),
+                })}
               </span>
               <span className={ar.when}>{dateText(m.endedAt)}</span>
             </li>
@@ -231,7 +287,12 @@ function RecordSlot() {
         </ol>
       )}
       {record && (
-        <Button variant="outlined" className={ar.fullRecord} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Button
+          variant="outlined"
+          className={ar.fullRecord}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           {s.fullRecord}
         </Button>
       )}

@@ -1,4 +1,5 @@
 import type { SqlJsStatic } from "sql.js";
+
 import type { LanguagePack } from "../packs/types.ts";
 import { ankiFileName, type ExportEntry } from "./ankiExport.ts";
 import type { WordbookTab } from "./wordbookFilter.ts";
@@ -13,7 +14,9 @@ export const SQL_WASM_URL = "/vendor/sql.js/sql-wasm-1.17.0.wasm";
 let sqlLoad: Promise<SqlJsStatic> | null = null;
 
 function loadSql(): Promise<SqlJsStatic> {
-  if (sqlLoad) return sqlLoad;
+  if (sqlLoad) {
+    return sqlLoad;
+  }
   // The wasm is fetched here rather than by sql.js, which keeps a failed
   // load for the rest of the visit: initSqlJs only runs once the bytes are in.
   sqlLoad = initSql();
@@ -22,7 +25,10 @@ function loadSql(): Promise<SqlJsStatic> {
 
 async function initSql(): Promise<SqlJsStatic> {
   try {
-    const [{ default: initSqlJs }, wasmBinary] = await Promise.all([import("sql.js"), fetchWasm()]);
+    const [{ default: initSqlJs }, wasmBinary] = await Promise.all([
+      import("sql.js"),
+      fetchWasm(),
+    ]);
     return await initSqlJs({ wasmBinary });
   } catch (error) {
     // While this load runs, loadSql hands out this one, so nothing newer can be in sqlLoad.
@@ -33,7 +39,9 @@ async function initSql(): Promise<SqlJsStatic> {
 
 async function fetchWasm(): Promise<ArrayBuffer> {
   const response = await fetch(SQL_WASM_URL);
-  if (!response.ok) throw new Error(`${SQL_WASM_URL}: HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`${SQL_WASM_URL}: HTTP ${response.status}`);
+  }
   return response.arrayBuffer();
 }
 
@@ -48,10 +56,15 @@ export async function exportAnkiDeck(
   tab: WordbookTab,
   now: Date,
 ) {
-  const [{ buildApkg }, SQL] = await Promise.all([import("./ankiPackage.ts"), loadSql()]);
+  const [{ buildApkg }, SQL] = await Promise.all([
+    import("./ankiPackage.ts"),
+    loadSql(),
+  ]);
   const bytes = await buildApkg(pack, entries, tab, now, SQL);
   // Copied into a plain ArrayBuffer, which is what a Blob takes.
-  const blob = new Blob([new Uint8Array(bytes)], { type: "application/octet-stream" });
+  const blob = new Blob([new Uint8Array(bytes)], {
+    type: "application/octet-stream",
+  });
   download({ fileName: ankiFileName(pack, tab, now), blob });
 }
 

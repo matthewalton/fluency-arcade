@@ -1,8 +1,16 @@
 import type { Minigame } from "../types";
-import { sampleSentenceRound, sentencesByItem, startSentenceDraw, startSentencePracticeDraw } from "./sentenceBuildingRounds";
-import { SentencePlayArea } from "./SentencePlayArea";
-import { SentenceBuildingHowTo, SentenceBuildingPreview } from "./SentenceShowcase";
 import { HAS_CONTENT } from "./content";
+import {
+  sampleSentenceRound,
+  sentencesByItem,
+  startSentenceDraw,
+  startSentencePracticeDraw,
+} from "./sentenceBuildingRounds";
+import { SentencePlayArea } from "./SentencePlayArea";
+import {
+  SentenceBuildingHowTo,
+  SentenceBuildingPreview,
+} from "./SentenceShowcase";
 
 export const sentenceBuilding: Minigame = {
   id: "sentence-building",
@@ -15,7 +23,8 @@ export const sentenceBuilding: Minigame = {
     const byItem = sentencesByItem(pack);
     return missedItemIds.filter((id) => byItem.has(id));
   },
-  startPracticeDraw: (pack, _opts, itemIds) => startSentencePracticeDraw(pack, itemIds),
+  startPracticeDraw: (pack, _opts, itemIds) =>
+    startSentencePracticeDraw(pack, itemIds),
   PlayArea: SentencePlayArea,
   Preview: SentenceBuildingPreview,
   HowTo: SentenceBuildingHowTo,

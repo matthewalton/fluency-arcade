@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
+
 import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
+
 import type { DuelState } from "./duel";
 import type { AnimatingPair } from "./matchBoard";
 import type { MinigameId } from "./minigames/ids";
@@ -201,12 +203,19 @@ interface MinigameRules {
    */
   startDraw: (pack: LanguagePack, opts: MinigameOptions) => RoundDraw;
   /** The missed items (ids) this minigame can ask, any tier: a practice duel's pool. */
-  practiceItems: (pack: LanguagePack, missedItemIds: readonly string[]) => string[];
+  practiceItems: (
+    pack: LanguagePack,
+    missedItemIds: readonly string[],
+  ) => string[];
   /**
    * Starts a practice duel's draw order: only these items (from
    * `practiceItems`), any tier, shuffled with no repeat until all are dealt.
    */
-  startPracticeDraw: (pack: LanguagePack, opts: MinigameOptions, itemIds: readonly string[]) => RoundDraw;
+  startPracticeDraw: (
+    pack: LanguagePack,
+    opts: MinigameOptions,
+    itemIds: readonly string[],
+  ) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
   pickRound?: (round: Round, itemId: string) => Round;
   /** Static picture of a round, shown on its minigame card and the hub. */

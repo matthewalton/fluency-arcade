@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { preconnect, preload } from "react-dom";
+
 import { fallbackFaceCss, packFontsHref } from "@/packs";
 import type { PackShell } from "@/packs/types";
 
@@ -36,7 +37,9 @@ export function PackFonts({ pack }: { pack: PackShell }) {
           {face}
         </style>
       )}
-      {href && hydrated && <link rel="stylesheet" href={href} precedence="default" />}
+      {href && hydrated && (
+        <link rel="stylesheet" href={href} precedence="default" />
+      )}
     </>
   );
 }

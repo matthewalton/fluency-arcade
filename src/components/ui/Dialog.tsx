@@ -1,10 +1,13 @@
 "use client";
 
 import { Dialog as Radix } from "radix-ui";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+
 import { playSound } from "@/lib/sound";
+
 import { Button } from "./Button";
 import { usePortalContainer } from "./PortalRoot";
+
 import u from "./ui.module.css";
 
 /**
@@ -43,7 +46,9 @@ export function Dialog({
     <Radix.Root
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) {
+          onClose();
+        }
       }}
     >
       <Radix.Portal container={container}>
@@ -53,7 +58,10 @@ export function Dialog({
             aria-describedby={undefined}
             onOpenAutoFocus={() => {
               // Runs before focus moves in, so this is still the opener.
-              opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+              opener.current =
+                document.activeElement instanceof HTMLElement
+                  ? document.activeElement
+                  : null;
             }}
             onCloseAutoFocus={(e) => {
               e.preventDefault();
@@ -64,7 +72,11 @@ export function Dialog({
               <Radix.Title className={u.dialogTitle}>{title}</Radix.Title>
               {lead}
               <Radix.Close asChild>
-                <Button variant="icon" className={u.dialogClose} aria-label={closeLabel}>
+                <Button
+                  variant="icon"
+                  className={u.dialogClose}
+                  aria-label={closeLabel}
+                >
                   ×
                 </Button>
               </Radix.Close>

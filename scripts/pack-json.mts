@@ -12,7 +12,9 @@ export function readJson(file: string): unknown {
 const FIRST = ["id", "kind", "tests"];
 
 function inline(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(inline).join(", ")}]`;
+  if (Array.isArray(value)) {
+    return `[${value.map(inline).join(", ")}]`;
+  }
   return JSON.stringify(value);
 }
 
@@ -27,6 +29,12 @@ function line(entry: Record<string, unknown>): string {
 }
 
 /** Writes an array of entries with one entry per line, so diffs stay readable. */
-export function writeEntries(file: string, entries: Record<string, unknown>[]): void {
-  writeFileSync(file, `[\n${entries.map((e) => `  ${line(e)}`).join(",\n")}\n]\n`);
+export function writeEntries(
+  file: string,
+  entries: Record<string, unknown>[],
+): void {
+  writeFileSync(
+    file,
+    `[\n${entries.map((e) => `  ${line(e)}`).join(",\n")}\n]\n`,
+  );
 }

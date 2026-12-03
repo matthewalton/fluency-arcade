@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useEffectEvent,
@@ -13,8 +14,8 @@ import {
   useRef,
   useState,
   useTransition,
-  type ReactNode,
 } from "react";
+
 import { DIFFICULTIES, MAX_TIER, WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
@@ -23,16 +24,16 @@ import { pageWindow } from "@/lib/paging";
 import {
   filterEntries,
   GAME_MINIGAME,
+  type GameFilter,
   isFiltering,
+  type ItemFacts,
   longestRun,
   ORDERS,
+  type RunFilter,
   RUNS,
+  type WhenFilter,
   WHENS,
   WORDBOOK_TABS as TABS,
-  type GameFilter,
-  type ItemFacts,
-  type RunFilter,
-  type WhenFilter,
   type WordbookFilters,
   type WordbookOrder,
   type WordbookTab,
@@ -42,25 +43,26 @@ import { neighbourPages, wordbookHref } from "@/lib/wordbookUrl";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 import {
-  loadWordbookList,
   loadWordbookItem,
+  loadWordbookList,
   type Wordbook,
   type WordbookDetail,
   type WordbookEntry,
   type WordbookQuery,
 } from "@/server/wordbook";
+
 import { AreaScreen } from "./AreaScreen";
-import type { ContentAreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
-import styles from "./game.module.css";
 import { LangSpan } from "./LangSpan";
+import type { ContentAreaProps } from "./MenuScreen";
 import { PracticeMissed } from "./PracticeMissed";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import { Tab, TabList, TabPanel, Tabs } from "./ui/Tabs";
 import { ToggleGroup } from "./ui/ToggleGroup";
-import w from "./wordbook.module.css";
 
+import styles from "./game.module.css";
+import w from "./wordbook.module.css";
 
 const s = strings.wordbook;
 const METER_SQUARES = 5;
@@ -72,17 +74,38 @@ const ORDER_NAMES: Record<WordbookOrder, string> = {
   tooSlow: s.tooSlowOrder,
 };
 /** The ORDER the select's value names (it only ever holds one of the options). */
-const pickOrder = (v: string): WordbookOrder => ORDERS.find((o) => o === v) ?? "newest";
-const WHEN_NAMES: Record<WhenFilter, string> = { all: s.filterAll, "7": s.when7, "30": s.when30 };
-const RUN_NAMES: Record<RunFilter, string> = { any: s.runAny, "2": s.run2, "3": s.run3 };
-const GAMES = ["all", "word-strike", "gap", "match"] as const satisfies readonly GameFilter[];
+const pickOrder = (v: string): WordbookOrder =>
+  ORDERS.find((o) => o === v) ?? "newest";
+const WHEN_NAMES: Record<WhenFilter, string> = {
+  all: s.filterAll,
+  "7": s.when7,
+  "30": s.when30,
+};
+const RUN_NAMES: Record<RunFilter, string> = {
+  any: s.runAny,
+  "2": s.run2,
+  "3": s.run3,
+};
+const GAMES = [
+  "all",
+  "word-strike",
+  "gap",
+  "match",
+] as const satisfies readonly GameFilter[];
 
 /** Who and which pack the Wordbook page streamed in from the server is for. */
-const BookContext = createContext<{ pack: LanguagePack; userId: string } | null>(null);
+const BookContext = createContext<{
+  pack: LanguagePack;
+  userId: string;
+} | null>(null);
 
 function useBook() {
   const book = useContext(BookContext);
-  if (!book) throw new Error("A Wordbook page renders inside WordbookScreen, which gives it the pack and account.");
+  if (!book) {
+    throw new Error(
+      "A Wordbook page renders inside WordbookScreen, which gives it the pack and account.",
+    );
+  }
   return book;
 }
 
@@ -93,7 +116,13 @@ function useBook() {
 export function WordbookScreen({ children }: { children: ReactNode }) {
   return (
     <AreaScreen screen="wordbook">
-      {({ content, ...props }) => content && <WordbookContents {...props} pack={content}>{children}</WordbookContents>}
+      {({ content, ...props }) =>
+        content && (
+          <WordbookContents {...props} pack={content}>
+            {children}
+          </WordbookContents>
+        )
+      }
     </AreaScreen>
   );
 }
@@ -103,17 +132,29 @@ export function WordbookScreen({ children }: { children: ReactNode }) {
  * item at a time, in MISSED and BEST tabs over one panel. A guest is asked to
  * sign in. A new account or language pack starts again on MISSED, page 1.
  */
-function WordbookContents({ pack, account, openSignIn, children }: ContentAreaProps & { children: ReactNode }) {
+function WordbookContents({
+  pack,
+  account,
+  openSignIn,
+  children,
+}: ContentAreaProps & { children: ReactNode }) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
-  if (account.pending) body = <WordbookLoading />;
-  else if (!userId) body = <div className={w.panel}><GuestPrompt onSignIn={openSignIn} /></div>;
-  else
+  if (account.pending) {
+    body = <WordbookLoading />;
+  } else if (!userId) {
+    body = (
+      <div className={w.panel}>
+        <GuestPrompt onSignIn={openSignIn} />
+      </div>
+    );
+  } else {
     body = (
       <BookContext key={`${userId}:${pack.meta.id}`} value={{ pack, userId }}>
         {children}
       </BookContext>
     );
+  }
   return <main className={w.body}>{body}</main>;
 }
 
@@ -126,7 +167,15 @@ export function WordbookLoading() {
   );
 }
 
-function Message({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
+function Message({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children?: ReactNode;
+}) {
   return (
     <div className={w.message}>
       <BookIcon className={w.messageIcon} />
@@ -164,7 +213,9 @@ function Empty() {
 function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const retryRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (document.activeElement === document.body) retryRef.current?.focus();
+    if (document.activeElement === document.body) {
+      retryRef.current?.focus();
+    }
   }, []);
   return (
     <div className={w.message} role="alert">
@@ -180,18 +231,27 @@ function LoadFailed({ onRetry }: { onRetry: () => void }) {
 
 /** The tiers a pack has, easiest first. */
 const tiersOf = (pack: LanguagePack): number[] =>
-  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort((a, b) => a - b);
+  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort(
+    (a, b) => a - b,
+  );
 
 /** Which load of a tab's whole list the filtered view belongs to. */
-const listKeyOf = (tab: WordbookTab, order: WordbookOrder, attempt: number) => `${tab}:${order}:${attempt}`;
+const listKeyOf = (tab: WordbookTab, order: WordbookOrder, attempt: number) =>
+  `${tab}:${order}:${attempt}`;
 
 /** What the search and filters read from an item: its tier and every word that names it. */
-function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefined {
+function itemFacts(
+  pack: LanguagePack,
+): (itemId: string) => ItemFacts | undefined {
   return (itemId) => {
     const item = findItem(pack, itemId);
-    if (!item) return undefined;
+    if (!item) {
+      return undefined;
+    }
     const words =
-      item.kind === "word" ? [item.target, ...(item.targetAlt ?? []), ...item.base] : [item.target, item.base];
+      item.kind === "word"
+        ? [item.target, ...(item.targetAlt ?? []), ...item.base]
+        : [item.target, item.base];
     return { tier: item.tier, words };
   };
 }
@@ -206,7 +266,15 @@ function itemFacts(pack: LanguagePack): (itemId: string) => ItemFacts | undefine
  * whole list is loaded once and filtered here, and the matches are paged in
  * the browser; the Anki export and practice use those matches too.
  */
-export function Book({ packId, query, book }: { packId: string | null; query: WordbookQuery; book: Wordbook | null | undefined }) {
+export function Book({
+  packId,
+  query,
+  book,
+}: {
+  packId: string | null;
+  query: WordbookQuery;
+  book: Wordbook | null | undefined;
+}) {
   const { pack, userId } = useBook();
   const router = useRouter();
   const id = useId();
@@ -216,15 +284,26 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // The tab and ORDER asked for show at once; `query` is what the rows were loaded for.
   const [asked, setAsked] = useOptimistic(query);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [details, setDetails] = useState<Partial<Record<string, WordbookDetail | "failed">>>({});
+  const [details, setDetails] = useState<
+    Partial<Record<string, WordbookDetail | "failed">>
+  >({});
   // The tab whose export failed, so a late failure never shows on the other one.
-  const [exportFailedTab, setExportFailedTab] = useState<WordbookTab | null>(null);
-  const [filters, setFilters] = useState(() => readMemory(pack.meta.id, query.tab, tiers).filters);
+  const [exportFailedTab, setExportFailedTab] = useState<WordbookTab | null>(
+    null,
+  );
+  const [filters, setFilters] = useState(
+    () => readMemory(pack.meta.id, query.tab, tiers).filters,
+  );
   const [filterPage, setFilterPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
   // The tab's whole list, with the load it came from, while filtering.
-  const [everything, setEverything] = useState<{ key: string; entries: WordbookEntry[] } | null>(null);
-  const [everythingFailedKey, setEverythingFailedKey] = useState<string | null>(null);
+  const [everything, setEverything] = useState<{
+    key: string;
+    entries: WordbookEntry[];
+  } | null>(null);
+  const [everythingFailedKey, setEverythingFailedKey] = useState<string | null>(
+    null,
+  );
   // Each tab keeps its own search and filters in this browser. They follow
   // the tab on screen however it changed: a tab, Back or Forward, a new pack.
   const [filtersTab, setFiltersTab] = useState(asked.tab);
@@ -242,24 +321,45 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // MISSED, page 1, in the ORDER this browser remembers.
   const wrongPack = packId !== pack.meta.id;
   const openMissed = useEffectEvent(() =>
-    router.replace(hrefOf({ tab: "missed", order: readMemory(pack.meta.id, "missed", tiers).order, page: 1 })),
+    router.replace(
+      hrefOf({
+        tab: "missed",
+        order: readMemory(pack.meta.id, "missed", tiers).order,
+        page: 1,
+      }),
+    ),
   );
   useEffect(() => {
-    if (wrongPack) openMissed();
+    if (wrongPack) {
+      openMissed();
+    }
   }, [wrongPack, pack.meta.id]);
 
   useEffect(() => {
-    if (!filtering || wrongPack) return;
+    if (!filtering || wrongPack) {
+      return;
+    }
     let live = true;
     const key = listKeyOf(query.tab, query.order, attempt);
     const load = async () => {
       try {
-        const entries = await loadWordbookList(pack.meta.id, query.tab, query.order);
-        if (!live) return;
-        if (entries) setEverything({ key, entries });
-        else setEverythingFailedKey(key);
+        const entries = await loadWordbookList(
+          pack.meta.id,
+          query.tab,
+          query.order,
+        );
+        if (!live) {
+          return;
+        }
+        if (entries) {
+          setEverything({ key, entries });
+        } else {
+          setEverythingFailedKey(key);
+        }
       } catch {
-        if (live) setEverythingFailedKey(key);
+        if (live) {
+          setEverythingFailedKey(key);
+        }
       }
     };
     void load();
@@ -271,30 +371,44 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // Once a page is on screen, the router fetches the pages either side of it.
   const pageCount = book?.pageCount ?? 0;
   const page = book?.page ?? 0;
-  const prefetchPage = useEffectEvent((at: number) => router.prefetch(hrefOf({ ...query, page: at })));
+  const prefetchPage = useEffectEvent((at: number) =>
+    router.prefetch(hrefOf({ ...query, page: at })),
+  );
   useEffect(() => {
-    for (const at of neighbourPages(page, pageCount)) prefetchPage(at);
+    for (const at of neighbourPages(page, pageCount)) {
+      prefetchPage(at);
+    }
   }, [page, pageCount, query.tab, query.order]);
 
   const listKey = listKeyOf(query.tab, query.order, attempt);
   // The whole list for these filters, once it has arrived; null while it loads or when not filtering.
   const factsOf = useMemo(() => itemFacts(pack), [pack]);
   const filtered =
-    filtering && everything?.key === listKey ? filterEntries(everything.entries, filters, factsOf) : null;
-  const matchPage = filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
+    filtering && everything?.key === listKey
+      ? filterEntries(everything.entries, filters, factsOf)
+      : null;
+  const matchPage =
+    filtered && pageWindow(filterPage, filtered.length, WORDBOOK.pageSize);
   const everythingFailed = filtering && everythingFailedKey === listKey;
   // What the export and practice are cut to: null when not filtering, "loading"
   // until the matches arrive. The filters follow the tab and ORDER asked for,
   // the rows the ones loaded, so nothing is matched while those differ.
-  const turning = asked.tab !== query.tab || (filtering && asked.order !== query.order);
-  const matches = turning ? "loading" : filtering ? (filtered ?? "loading") : null;
+  const turning =
+    asked.tab !== query.tab || (filtering && asked.order !== query.order);
+  const matches = turning
+    ? "loading"
+    : filtering
+      ? (filtered ?? "loading")
+      : null;
   const retry = () => {
     setAttempt((n) => n + 1);
     router.refresh();
   };
 
   const ask = (next: WordbookQuery) => {
-    if (next.page === 1) setFilterPage(1);
+    if (next.page === 1) {
+      setFilterPage(1);
+    }
     setOpenId(null);
     startLoading(() => {
       setAsked(next);
@@ -303,13 +417,25 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   };
 
   // Hovering or focusing a tab or the ORDER select fetches what it leads to.
-  const prefetchTab = (tab: WordbookTab) => router.prefetch(hrefOf({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 }));
+  const prefetchTab = (tab: WordbookTab) =>
+    router.prefetch(
+      hrefOf({
+        tab,
+        order: readMemory(pack.meta.id, tab, tiers).order,
+        page: 1,
+      }),
+    );
   const prefetchOrders = () => {
-    for (const order of ORDERS) if (order !== query.order) router.prefetch(hrefOf({ ...query, order, page: 1 }));
+    for (const order of ORDERS) {
+      if (order !== query.order) {
+        router.prefetch(hrefOf({ ...query, order, page: 1 }));
+      }
+    }
   };
 
   // Each tab opens in the ORDER this browser remembers for it; its filters follow (above).
-  const pick = (tab: WordbookTab) => ask({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 });
+  const pick = (tab: WordbookTab) =>
+    ask({ tab, order: readMemory(pack.meta.id, tab, tiers).order, page: 1 });
 
   const refine = (next: WordbookFilters) => {
     setFilters(next);
@@ -335,17 +461,25 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   };
 
   const turn = (to: number) => {
-    if (loading || !book || to < 1) return;
+    if (loading || !book || to < 1) {
+      return;
+    }
     if (matchPage) {
-      if (to > matchPage.pageCount) return;
+      if (to > matchPage.pageCount) {
+        return;
+      }
       setFilterPage(to);
       setOpenId(null);
     } else {
-      if (to > book.pageCount) return;
+      if (to > book.pageCount) {
+        return;
+      }
       ask({ ...query, page: to });
     }
     const list = listRef.current;
-    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start" });
+    if (list && list.getBoundingClientRect().top < 0) {
+      list.scrollIntoView({ block: "start" });
+    }
   };
 
   const toggle = (itemId: string) => {
@@ -354,7 +488,9 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
       return;
     }
     setOpenId(itemId);
-    if (details[itemId] && details[itemId] !== "failed") return;
+    if (details[itemId] && details[itemId] !== "failed") {
+      return;
+    }
     void loadDetail(itemId);
   };
 
@@ -368,45 +504,74 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     setDetails((all) => ({ ...all, [itemId]: detail }));
   };
 
-  if (wrongPack || book === undefined) return <WordbookLoading />;
-  if (!book)
+  if (wrongPack || book === undefined) {
+    return <WordbookLoading />;
+  }
+  if (!book) {
     return (
       <div className={w.panel}>
         <LoadFailed onRetry={retry} />
       </div>
     );
-  if (book.seen === 0)
+  }
+  if (book.seen === 0) {
     return (
       <div className={w.panel}>
         <Empty />
       </div>
     );
+  }
 
   // Matches, a page of them, while filtering; otherwise the page the server sent.
   const waiting = loading || (filtering && !filtered);
-  const shownEntries = filtered && matchPage ? filtered.slice(matchPage.offset, matchPage.offset + WORDBOOK.pageSize) : book.entries;
+  const shownEntries =
+    filtered && matchPage
+      ? filtered.slice(matchPage.offset, matchPage.offset + WORDBOOK.pageSize)
+      : book.entries;
   const pageNumber = matchPage?.page ?? book.page;
   const pagerCount = matchPage?.pageCount ?? book.pageCount;
 
   let contents: ReactNode;
-  if (everythingFailed)
+  if (everythingFailed) {
     contents = (
       <>
-        <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
+        <Filters
+          tiers={tiers}
+          tab={asked.tab}
+          filters={filters}
+          onChange={(f) => remember(f, asked.order)}
+        />
         <LoadFailed onRetry={retry} />
       </>
     );
-    else if (query.tab === "missed" && book.missedCount === 0)
+  } else if (query.tab === "missed" && book.missedCount === 0) {
     contents = <Message title={s.noMissesTitle} text={s.noMissesBody} />;
-  else if (query.tab === "best" && book.bestCount === 0)
-    contents = <Message title={s.noBestTitle} text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })} />;
-  else
+  } else if (query.tab === "best" && book.bestCount === 0) {
+    contents = (
+      <Message
+        title={s.noBestTitle}
+        text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })}
+      />
+    );
+  } else {
     contents = (
       <>
         {query.tab === "missed" && (
-          <PracticeMissed pack={pack} userId={userId} only={matches === "loading" || !matches ? matches : matches.map((e) => e.itemId)} />
+          <PracticeMissed
+            pack={pack}
+            userId={userId}
+            only={
+              matches === "loading" || !matches
+                ? matches
+                : matches.map((e) => e.itemId)
+            }
+          />
         )}
-        {query.tab === "best" && <p className={w.intro}>{fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}</p>}
+        {query.tab === "best" && (
+          <p className={w.intro}>
+            {fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}
+          </p>
+        )}
         <div className={w.tools}>
           {query.tab === "missed" && book.missedCount > 1 && (
             <label className={w.order}>
@@ -416,7 +581,8 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
                 value={asked.order}
                 onPointerEnter={prefetchOrders}
                 onFocus={prefetchOrders}
-                onChange={(e) => reorder(pickOrder(e.target.value))}>
+                onChange={(e) => reorder(pickOrder(e.target.value))}
+              >
                 {ORDERS.map((o) => (
                   <option key={o} value={o}>
                     {ORDER_NAMES[o]}
@@ -440,7 +606,12 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
             {s.ankiExportError}
           </p>
         )}
-        <Filters tiers={tiers} tab={asked.tab} filters={filters} onChange={(f) => remember(f, asked.order)} />
+        <Filters
+          tiers={tiers}
+          tab={asked.tab}
+          filters={filters}
+          onChange={(f) => remember(f, asked.order)}
+        />
         {filtered?.length === 0 ? (
           <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
             <Button className={w.plain} onClick={clear}>
@@ -448,36 +619,57 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
             </Button>
           </Message>
         ) : (
-        <ol ref={listRef} className={`${w.list} ${waiting ? w.busy : ""}`} aria-busy={waiting}>
-          {shownEntries.map((e) => (
-            <Row
-              key={e.itemId}
-              id={`${id}-${e.itemId}`}
-              pack={pack}
-              entry={e}
-              tab={query.tab}
-              order={query.order}
-              game={filters.game}
-              open={openId === e.itemId}
-              detail={details[e.itemId]}
-              onToggle={() => toggle(e.itemId)}
-            />
-          ))}
-        </ol>
+          <ol
+            ref={listRef}
+            className={`${w.list} ${waiting ? w.busy : ""}`}
+            aria-busy={waiting}
+          >
+            {shownEntries.map((e) => (
+              <Row
+                key={e.itemId}
+                id={`${id}-${e.itemId}`}
+                pack={pack}
+                entry={e}
+                tab={query.tab}
+                order={query.order}
+                game={filters.game}
+                open={openId === e.itemId}
+                detail={details[e.itemId]}
+                onToggle={() => toggle(e.itemId)}
+              />
+            ))}
+          </ol>
         )}
-        {pagerCount > 1 && <Pager page={pageNumber} pageCount={pagerCount} busy={waiting} onTurn={turn} />}
+        {pagerCount > 1 && (
+          <Pager
+            page={pageNumber}
+            pageCount={pagerCount}
+            busy={waiting}
+            onTurn={turn}
+          />
+        )}
       </>
     );
+  }
 
   return (
     <Tabs tabs={TABS} value={asked.tab} onValueChange={pick} className={w.book}>
       <TabList label={s.tabsLabel} className={w.tabs}>
         {TABS.map((t) => (
-          <Tab key={t} value={t} className={w.tab} onPointerEnter={() => prefetchTab(t)} onFocus={() => prefetchTab(t)}>
+          <Tab
+            key={t}
+            value={t}
+            className={w.tab}
+            onPointerEnter={() => prefetchTab(t)}
+            onFocus={() => prefetchTab(t)}
+          >
             {t === "missed" ? s.missed : s.best}
             <span className={w.tabCount}>
               {filtered && t === query.tab
-                ? fill(s.filteredCount, { n: filtered.length, total: t === "missed" ? book.missedCount : book.bestCount })
+                ? fill(s.filteredCount, {
+                    n: filtered.length,
+                    total: t === "missed" ? book.missedCount : book.bestCount,
+                  })
                 : t === "missed"
                   ? book.missedCount
                   : book.bestCount}
@@ -494,10 +686,16 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
 }
 
 /** The chip text for a Game filter other than ALL. */
-const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap, match: s.chipMatch } as const;
+const GAME_CHIPS = {
+  "word-strike": s.chipWordStrike,
+  gap: s.chipGap,
+  match: s.chipMatch,
+} as const;
 
 /** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
-const TIER_NAMES: Partial<Record<number, string>> = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
+const TIER_NAMES: Partial<Record<number, string>> = Object.fromEntries(
+  DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]),
+);
 
 /**
  * The search box (named by an aria label) and a FILTER button above a tab's
@@ -517,7 +715,8 @@ function Filters({
   filters: WordbookFilters;
   onChange: (next: WordbookFilters) => void;
 }) {
-  const gameName = (g: GameFilter) => (g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase());
+  const gameName = (g: GameFilter) =>
+    g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase();
   const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
   const filterButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -525,7 +724,9 @@ function Filters({
   // The × that removes a chip is gone afterwards, so focus moves on first: to
   // the other chip's ×, or to FILTER when it was the last one.
   const removeChip = (clicked: HTMLButtonElement, next: WordbookFilters) => {
-    const other = [...(chipList.current?.querySelectorAll("button") ?? [])].find((b) => b !== clicked);
+    const other = [
+      ...(chipList.current?.querySelectorAll("button") ?? []),
+    ].find((b) => b !== clicked);
     (other ?? filterButton.current)?.focus();
     onChange(next);
   };
@@ -533,16 +734,40 @@ function Filters({
   const chips = [
     ...(filters.game === "all"
       ? []
-      : [{ key: "game", text: GAME_CHIPS[filters.game], clear: { ...filters, game: "all" as const } }]),
+      : [
+          {
+            key: "game",
+            text: GAME_CHIPS[filters.game],
+            clear: { ...filters, game: "all" as const },
+          },
+        ]),
     ...(filters.tier === "all"
       ? []
-      : [{ key: "tier", text: tierName(filters.tier), clear: { ...filters, tier: "all" as const } }]),
+      : [
+          {
+            key: "tier",
+            text: tierName(filters.tier),
+            clear: { ...filters, tier: "all" as const },
+          },
+        ]),
     ...(filters.when === "all"
       ? []
-      : [{ key: "when", text: WHEN_NAMES[filters.when], clear: { ...filters, when: "all" as const } }]),
+      : [
+          {
+            key: "when",
+            text: WHEN_NAMES[filters.when],
+            clear: { ...filters, when: "all" as const },
+          },
+        ]),
     ...(filters.run === "any"
       ? []
-      : [{ key: "run", text: fill(s.chipRun, { n: RUN_NAMES[filters.run] }), clear: { ...filters, run: "any" as const } }]),
+      : [
+          {
+            key: "run",
+            text: fill(s.chipRun, { n: RUN_NAMES[filters.run] }),
+            clear: { ...filters, run: "any" as const },
+          },
+        ]),
   ];
   return (
     <div className={w.filters}>
@@ -556,13 +781,27 @@ function Filters({
           value={filters.text}
           onChange={(e) => onChange({ ...filters, text: e.target.value })}
         />
-        <Button ref={filterButton} className={w.plain} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          {chips.length > 0 ? fill(s.filterCount, { n: chips.length }) : s.filterButton}
+        <Button
+          ref={filterButton}
+          className={w.plain}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          {chips.length > 0
+            ? fill(s.filterCount, { n: chips.length })
+            : s.filterButton}
         </Button>
       </div>
       {open && (
-        <Dialog title={s.filtersTitle} closeLabel={strings.title.close} onClose={() => setOpen(false)} className={w.filterDialog}>
-          <span className={w.filterLabel} aria-hidden="true">{s.gameFilter.toUpperCase()}</span>
+        <Dialog
+          title={s.filtersTitle}
+          closeLabel={strings.title.close}
+          onClose={() => setOpen(false)}
+          className={w.filterDialog}
+        >
+          <span className={w.filterLabel} aria-hidden="true">
+            {s.gameFilter.toUpperCase()}
+          </span>
           <ToggleGroup
             label={s.gameFilter}
             className={w.filterToggles}
@@ -572,19 +811,30 @@ function Filters({
             onValueChange={(game) => onChange({ ...filters, game })}
             renderOption={gameName}
           />
-          <span className={w.filterLabel} aria-hidden="true">{s.difficultyFilter.toUpperCase()}</span>
+          <span className={w.filterLabel} aria-hidden="true">
+            {s.difficultyFilter.toUpperCase()}
+          </span>
           <ToggleGroup
             label={s.difficultyFilter}
             className={w.filterToggles}
             orientation="vertical"
             options={tierOptions}
             value={String(filters.tier)}
-            onValueChange={(v) => onChange({ ...filters, tier: tiers.find((n) => String(n) === v) ?? "all" })}
-            renderOption={(v) => (v === "all" ? s.filterAll : tierName(Number(v)))}
+            onValueChange={(v) =>
+              onChange({
+                ...filters,
+                tier: tiers.find((n) => String(n) === v) ?? "all",
+              })
+            }
+            renderOption={(v) =>
+              v === "all" ? s.filterAll : tierName(Number(v))
+            }
           />
           {tab === "missed" && (
             <>
-              <span className={w.filterLabel} aria-hidden="true">{s.whenFilter.toUpperCase()}</span>
+              <span className={w.filterLabel} aria-hidden="true">
+                {s.whenFilter.toUpperCase()}
+              </span>
               <ToggleGroup
                 label={s.whenFilter}
                 className={w.filterToggles}
@@ -594,7 +844,9 @@ function Filters({
                 onValueChange={(when) => onChange({ ...filters, when })}
                 renderOption={(v) => WHEN_NAMES[v]}
               />
-              <span className={w.filterLabel} aria-hidden="true">{s.runFilter.toUpperCase()}</span>
+              <span className={w.filterLabel} aria-hidden="true">
+                {s.runFilter.toUpperCase()}
+              </span>
               <ToggleGroup
                 label={s.runFilter}
                 className={w.filterToggles}
@@ -656,9 +908,17 @@ function Pager({
         {s.previous}
       </Button>
       {/* A status, so the new page is read out when it arrives while focus stays on the arrow. */}
-      <span className={w.pageNumber} role="status" aria-label={fill(s.pageAria, { page, count: pageCount })}>
-        <span aria-hidden="true">{fill(s.pageNumber, { page, count: pageCount })}</span>
-        <span className={styles.srOnly}>{fill(s.pageAria, { page, count: pageCount })}</span>
+      <span
+        className={w.pageNumber}
+        role="status"
+        aria-label={fill(s.pageAria, { page, count: pageCount })}
+      >
+        <span aria-hidden="true">
+          {fill(s.pageNumber, { page, count: pageCount })}
+        </span>
+        <span className={styles.srOnly}>
+          {fill(s.pageAria, { page, count: pageCount })}
+        </span>
       </span>
       <Button
         className={`${w.plain} ${w.pageButton}`}
@@ -698,7 +958,9 @@ function AnkiExportButton({
   const [busy, setBusy] = useState(false);
 
   const exportDeck = async () => {
-    if (busy || filtered === "loading") return;
+    if (busy || filtered === "loading") {
+      return;
+    }
     setBusy(true);
     onFail(false);
     try {
@@ -706,7 +968,9 @@ function AnkiExportButton({
         filtered ?? loadWordbookList(pack.meta.id, tab, order),
         import("@/lib/ankiDownload"),
       ]);
-      if (!entries) throw new Error("The Wordbook list didn't load for the Anki export.");
+      if (!entries) {
+        throw new Error("The Wordbook list didn't load for the Anki export.");
+      }
       await exportAnkiDeck(pack, entries, tab, new Date());
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
@@ -729,20 +993,30 @@ function AnkiExportButton({
     >
       {/* Both labels share one grid cell, so the button keeps the wider one's width. */}
       <span className={busy ? w.exportHidden : undefined}>{s.ankiExport}</span>
-      <span className={busy ? undefined : w.exportHidden}>{s.ankiExporting}</span>
+      <span className={busy ? undefined : w.exportHidden}>
+        {s.ankiExporting}
+      </span>
     </Button>
   );
 }
 
 function whenText(d: Date | null): string {
-  if (!d) return s.none;
+  if (!d) {
+    return s.none;
+  }
   const n = daysSince(d);
-  return n === 0 ? strings.dates.today : n === 1 ? strings.dates.yesterday : fill(strings.dates.daysAgo, { n });
+  return n === 0
+    ? strings.dates.today
+    : n === 1
+      ? strings.dates.yesterday
+      : fill(strings.dates.daysAgo, { n });
 }
 
-const secondsText = (ms: number | null) => (ms == null ? s.none : fill(s.seconds, { n: (ms / 1000).toFixed(1) }));
+const secondsText = (ms: number | null) =>
+  ms == null ? s.none : fill(s.seconds, { n: (ms / 1000).toFixed(1) });
 const missesText = (n: number) => (n === 1 ? s.oneMiss : fill(s.misses, { n }));
-const percent = (right: number, total: number) => Math.round((100 * right) / Math.max(total, 1));
+const percent = (right: number, total: number) =>
+  Math.round((100 * right) / Math.max(total, 1));
 
 function Row({
   id,
@@ -767,7 +1041,9 @@ function Row({
   onToggle: () => void;
 }) {
   const item = findItem(pack, entry.itemId);
-  if (!item) return null;
+  if (!item) {
+    return null;
+  }
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
   const total = entry.right + entry.misses;
@@ -798,7 +1074,12 @@ function Row({
 
   return (
     <li className={`${w.row} ${open ? w.rowOpen : ""}`}>
-      <Button className={w.head} aria-expanded={open} aria-controls={`${id}-details`} onClick={onToggle}>
+      <Button
+        className={w.head}
+        aria-expanded={open}
+        aria-controls={`${id}-details`}
+        onClick={onToggle}
+      >
         <span className={w.words}>
           <LangSpan t={langText(target, item.target)} className={w.target} />
           <LangSpan t={langText(base, baseWord)} className={w.base} />
@@ -816,7 +1097,15 @@ function Row({
           </svg>
         </span>
       </Button>
-      {open && <Details id={`${id}-details`} pack={pack} entry={entry} game={game} detail={detail} />}
+      {open && (
+        <Details
+          id={`${id}-details`}
+          pack={pack}
+          entry={entry}
+          game={game}
+          detail={detail}
+        />
+      )}
     </li>
   );
 }
@@ -835,7 +1124,8 @@ function Details({
   detail: WordbookDetail | "failed" | undefined;
 }) {
   const { target, base } = pack.meta;
-  const languageOf = (kind: PromptKind) => (kind === "toBase" || kind === "matchToBase" ? base : target);
+  const languageOf = (kind: PromptKind) =>
+    kind === "toBase" || kind === "matchToBase" ? base : target;
   const ready = detail && detail !== "failed" ? detail : null;
   const loading = detail === undefined;
   // Placeholder for a value the round log hasn't returned yet: the same height
@@ -856,11 +1146,14 @@ function Details({
 
   const stats: { label: string; value: ReactNode }[] = [
     { label: s.missedInARow, value: String(longestRun(entry.kinds, game)) },
-    { label: s.rightInARow, value: ready ? String(ready.rightInARow) : pending },
+    {
+      label: s.rightInARow,
+      value: ready ? String(ready.rightInARow) : pending,
+    },
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
-      value: ready ? (secondsText(ready.averageMs)) : pending,
+      value: ready ? secondsText(ready.averageMs) : pending,
     },
     { label: s.firstSeen, value: dateText(entry.firstSeenAt) },
   ];
@@ -874,18 +1167,31 @@ function Details({
             {entry.kinds.map((k) => {
               const total = k.right + k.wrong + k.timeouts;
               const pct = percent(k.right, total);
-              const filled = Math.round((METER_SQUARES * k.right) / Math.max(total, 1));
+              const filled = Math.round(
+                (METER_SQUARES * k.right) / Math.max(total, 1),
+              );
               return (
                 <li key={k.kind} className={w.kind}>
                   <span className={w.kindName}>
-                    {fill(s.promptKinds[k.kind], { language: languageOf(k.kind).name })}
+                    {fill(s.promptKinds[k.kind], {
+                      language: languageOf(k.kind).name,
+                    })}
                   </span>
-                  <span className={w.meter} role="img" aria-label={fill(s.meterAria, { n: pct })}>
+                  <span
+                    className={w.meter}
+                    role="img"
+                    aria-label={fill(s.meterAria, { n: pct })}
+                  >
                     {Array.from({ length: METER_SQUARES }, (_, i) => (
-                      <span key={i} className={i < filled ? w.meterOn : w.meterOff} />
+                      <span
+                        key={i}
+                        className={i < filled ? w.meterOn : w.meterOff}
+                      />
                     ))}
                   </span>
-                  <span className={w.kindCount}>{fill(s.rightOf, { right: k.right, total })}</span>
+                  <span className={w.kindCount}>
+                    {fill(s.rightOf, { right: k.right, total })}
+                  </span>
                 </li>
               );
             })}
@@ -908,10 +1214,16 @@ function Details({
               {ready.wrongAnswers.map((g) => (
                 <li key={`${g.kind}:${g.given}`} className={w.given}>
                   <del>
-                    <LangSpan t={langText(languageOf(g.kind), g.given)} className={w.givenText} />
+                    <LangSpan
+                      t={langText(languageOf(g.kind), g.given)}
+                      className={w.givenText}
+                    />
                   </del>
                   {g.count > 1 && (
-                    <span className={w.givenCount} aria-label={fill(s.timesAria, { n: g.count })}>
+                    <span
+                      className={w.givenCount}
+                      aria-label={fill(s.timesAria, { n: g.count })}
+                    >
                       {fill(s.times, { n: g.count })}
                     </span>
                   )}

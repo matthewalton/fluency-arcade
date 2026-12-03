@@ -5,18 +5,31 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { boardFuseMs, fuseForStage, MATCH, MAX_TIER } from "../../config/game.ts";
+
+import {
+  boardFuseMs,
+  fuseForStage,
+  MATCH,
+  MAX_TIER,
+} from "../../config/game.ts";
 import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { listPacks, loadPack } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
+import { pickRound } from "../matchBoard.ts";
 import type { MatchBoard, MinigameOptions, RoundDraw } from "../types.ts";
 import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
-import { pickRound } from "../matchBoard.ts";
-import { matchPool, sampleBoard, startMatchDraw } from "./matchingPairsRounds.ts";
+import {
+  matchPool,
+  sampleBoard,
+  startMatchDraw,
+} from "./matchingPairsRounds.ts";
 import { sameAnswer } from "./sameAnswer.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
-const optsOf = (direction: MinigameOptions["direction"], difficulty: MinigameOptions["difficulty"] = "normal"): MinigameOptions => ({
+const optsOf = (
+  direction: MinigameOptions["direction"],
+  difficulty: MinigameOptions["difficulty"] = "normal",
+): MinigameOptions => ({
   direction,
   difficulty,
 });
@@ -31,15 +44,27 @@ describe("a Matching pairs board", () => {
         assert.ok(board);
         assert.equal(board.pairs.length, MATCH.pairsPerBoard);
         assert.equal(board.tiles.length, 2 * MATCH.pairsPerBoard);
-        assert.equal(new Set(board.pairs.map((p) => p.itemId)).size, MATCH.pairsPerBoard);
-        assert.equal(new Set(board.pairs.map((p) => p.meaning.text)).size, MATCH.pairsPerBoard);
-        const [word, meaning] = direction === "toBase" ? [pack.meta.target, pack.meta.base] : [pack.meta.base, pack.meta.target];
+        assert.equal(
+          new Set(board.pairs.map((p) => p.itemId)).size,
+          MATCH.pairsPerBoard,
+        );
+        assert.equal(
+          new Set(board.pairs.map((p) => p.meaning.text)).size,
+          MATCH.pairsPerBoard,
+        );
+        const [word, meaning] =
+          direction === "toBase"
+            ? [pack.meta.target, pack.meta.base]
+            : [pack.meta.base, pack.meta.target];
         for (const pair of board.pairs) {
           assert.equal(pair.word.lang, word.code);
           assert.equal(pair.meaning.lang, meaning.code);
         }
         assert.equal(round.answerLang.code, meaning.code);
-        assert.equal(round.promptKind, promptKindFor("matching-pairs", direction));
+        assert.equal(
+          round.promptKind,
+          promptKindFor("matching-pairs", direction),
+        );
       });
     }
 
@@ -58,16 +83,25 @@ describe("a Matching pairs board", () => {
 
 /** No two words of the board are the same answer, in meaning or in target form. */
 function assertNoClash(pack: LanguagePack, board: MatchBoard) {
-  const words = board.pairs.map((p) => pack.words.find((w) => w.id === p.itemId) as WordItem);
+  const words = board.pairs.map(
+    (p) => pack.words.find((w) => w.id === p.itemId) as WordItem,
+  );
   words.forEach((a, i) => {
-    for (const b of words.slice(i + 1)) assert.ok(!sameAnswer(pack, a, b), `${a.target} and ${b.target} on one board`);
+    for (const b of words.slice(i + 1)) {
+      assert.ok(
+        !sameAnswer(pack, a, b),
+        `${a.target} and ${b.target} on one board`,
+      );
+    }
   });
 }
 
 /** Clears the board the draw is on and returns it. */
 function clearBoard(draw: RoundDraw): MatchBoard {
   const board = draw.next().board as MatchBoard;
-  for (let i = 0; i < board.pairs.length; i++) draw.settle?.(draw.next(), "correct");
+  for (let i = 0; i < board.pairs.length; i++) {
+    draw.settle?.(draw.next(), "correct");
+  }
   return board;
 }
 
@@ -93,17 +127,23 @@ describe("words that are the same answer", () => {
   }
 
   const es = packs.find((p) => p.meta.id === "es-en") as LanguagePack;
-  const word = (target: string) => es.words.find((w) => w.target === target) as WordItem;
+  const word = (target: string) =>
+    es.words.find((w) => w.target === target) as WordItem;
   const camino = word("el camino");
   const forma = word("la forma");
   /** `count` words that clash neither with each other nor with el camino or la forma. */
   const others = (count: number) =>
     es.words.reduce<WordItem[]>(
-      (picked, w) => (picked.length < count && ![camino, forma, ...picked].some((o) => sameAnswer(es, o, w)) ? [...picked, w] : picked),
+      (picked, w) =>
+        picked.length < count &&
+        ![camino, forma, ...picked].some((o) => sameAnswer(es, o, w))
+          ? [...picked, w]
+          : picked,
       [],
     );
   const opts = optsOf("toBase", "hard");
-  const has = (board: MatchBoard, w: WordItem) => board.pairs.some((p) => p.itemId === w.id);
+  const has = (board: MatchBoard, w: WordItem) =>
+    board.pairs.some((p) => p.itemId === w.id);
 
   it("el camino also means way, so the ready-screen board never holds it with la forma", () => {
     assert.ok(sameAnswer(es, camino, forma));
@@ -140,11 +180,18 @@ describe("judging a pairing", () => {
   const [a, b] = round.board?.pairs ?? [];
   const judge = (wordItem: string, answer: string) => {
     const asked = pickRound(round, wordItem);
-    return isAcceptedAnswer(answer, asked.accepted, pack.matching, asked.answerLang.code);
+    return isAcceptedAnswer(
+      answer,
+      asked.accepted,
+      pack.matching,
+      asked.answerLang.code,
+    );
   };
 
-  it("a word with its own meaning is right", () => assert.ok(judge(a.itemId, a.meaning.text)));
-  it("a word with another pair's meaning is wrong", () => assert.ok(!judge(a.itemId, b.meaning.text)));
+  it("a word with its own meaning is right", () =>
+    assert.ok(judge(a.itemId, a.meaning.text)));
+  it("a word with another pair's meaning is wrong", () =>
+    assert.ok(!judge(a.itemId, b.meaning.text)));
   it("the picked round is for the word the player started from", () => {
     const asked = pickRound(round, b.itemId);
     assert.equal(asked.itemId, b.itemId);
@@ -216,11 +263,17 @@ describe("the draw", () => {
 
 describe("prompt kinds", () => {
   it("promptKindFor and wayOf agree", () => {
-    for (const minigame of ["word-strike", "gap-guard", "matching-pairs"] as const) {
+    for (const minigame of [
+      "word-strike",
+      "gap-guard",
+      "matching-pairs",
+    ] as const) {
       for (const direction of ["toTarget", "toBase"] as const) {
         const way = wayOf(promptKindFor(minigame, direction));
         assert.equal(way.minigame, minigame);
-        if (minigame !== "gap-guard") assert.equal(way.direction, direction);
+        if (minigame !== "gap-guard") {
+          assert.equal(way.direction, direction);
+        }
       }
     }
   });
@@ -248,7 +301,10 @@ describe("isKindOf (the server's check of a duel's rounds)", () => {
 describe("a board's fuse", () => {
   it("is one fuse for the whole board, shorter each stage down to the floor", () => {
     assert.equal(boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard), 30_000);
-    assert.ok(boardFuseMs(fuseForStage(4), MATCH.pairsPerBoard) < boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard));
+    assert.ok(
+      boardFuseMs(fuseForStage(4), MATCH.pairsPerBoard) <
+        boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard),
+    );
     assert.equal(boardFuseMs(fuseForStage(99), MATCH.pairsPerBoard), 12_000);
   });
 });

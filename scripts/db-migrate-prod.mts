@@ -8,6 +8,7 @@
  *   pnpm db:migrate:prod
  */
 import { createInterface } from "node:readline/promises";
+
 import { BAD_URL, hostOf, migrate } from "./migrate.mts";
 
 const fail = (message: string): never => {
@@ -38,8 +39,11 @@ function askHidden(prompt: string) {
           resolve(line);
           return;
         }
-        if (char === "\u007f" || char === "\b") line = line.slice(0, -1);
-        else line += char;
+        if (char === "\u007f" || char === "\b") {
+          line = line.slice(0, -1);
+        } else {
+          line += char;
+        }
       }
     };
     process.stdin.on("data", onData);
@@ -52,7 +56,9 @@ console.log(`pnpm db:migrate:prod applies drizzle/ migrations to the PRODUCTION 
   2. check the production host and type "yes"
   3. the pending migrations are applied while holding the migration lock
 `);
-if (!process.stdin.isTTY) fail("run it yourself in a terminal; it asks before touching prod.");
+if (!process.stdin.isTTY) {
+  fail("run it yourself in a terminal; it asks before touching prod.");
+}
 
 const url = (await askHidden("Prod connection string: ")).trim();
 const host = hostOf(url) ?? fail(`${BAD_URL}; nothing was migrated.`);
@@ -67,6 +73,8 @@ try {
   answer = "";
 }
 rl.close();
-if (answer.trim() !== "yes") fail("not confirmed; nothing was migrated.");
+if (answer.trim() !== "yes") {
+  fail("not confirmed; nothing was migrated.");
+}
 
 process.exit(await migrate(url, "PRODUCTION"));

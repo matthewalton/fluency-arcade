@@ -1,18 +1,30 @@
 "use client";
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import t from "@/components/title.module.css";
+import { strings } from "@/i18n/strings";
 import { shuffle } from "@/lib/random";
 import { askableGaps } from "@/packs";
 import type { GapPrompt, LanguagePack } from "@/packs/types";
-import { strings } from "@/i18n/strings";
+
 import type { Round, ShowcaseProps, StripMinigame } from "../types";
 import { ChoiceControls } from "./ChoiceControls";
-import { buildGapRound, gapPool, gapsByItem, startGapDraw, startGapPracticeDraw } from "./gapGuardRounds";
 import { HAS_CONTENT } from "./content";
+import {
+  buildGapRound,
+  gapPool,
+  gapsByItem,
+  startGapDraw,
+  startGapPracticeDraw,
+} from "./gapGuardRounds";
+
+import t from "@/components/title.module.css";
 
 /** A solo round shuffles its options; the preview and how-to keep the pack's order. */
-const buildRound = (pack: LanguagePack, gap: GapPrompt, shuffleOptions: boolean): Round =>
+const buildRound = (
+  pack: LanguagePack,
+  gap: GapPrompt,
+  shuffleOptions: boolean,
+): Round =>
   buildGapRound(pack, gap, shuffleOptions ? shuffle(gap.options) : gap.options);
 
 function GapGuardPreview({ pack }: ShowcaseProps) {
@@ -20,14 +32,24 @@ function GapGuardPreview({ pack }: ShowcaseProps) {
   const { lang, dir } = round.prompt;
   return (
     <span className={t.preview}>
-      <span className={`${t.pvPrompt} ${t.pvSentence}`} lang={lang} dir={dir} style={{ wordBreak: round.prompt.wordBreak ?? "normal" }}>
+      <span
+        className={`${t.pvPrompt} ${t.pvSentence}`}
+        lang={lang}
+        dir={dir}
+        style={{ wordBreak: round.prompt.wordBreak ?? "normal" }}
+      >
         {round.gap?.before}
         <span className={t.pvBlank}>{round.reveal.text}</span>
         {round.gap?.after}
       </span>
       <span className={t.pvChips}>
         {(round.options ?? []).map((o) => (
-          <span key={o} lang={lang} dir={dir} className={`${t.pvChip} ${o === round.reveal.text ? t.pvChipOn : ""}`}>
+          <span
+            key={o}
+            lang={lang}
+            dir={dir}
+            className={`${t.pvChip} ${o === round.reveal.text ? t.pvChipOn : ""}`}
+          >
             {o}
           </span>
         ))}
@@ -46,7 +68,11 @@ function GapGuardHowTo({ pack }: ShowcaseProps) {
         n={1}
         text={steps[0]}
         visual={
-          <span className={`${t.stepPrompt} ${t.stepSentence}`} lang={lang} dir={dir}>
+          <span
+            className={`${t.stepPrompt} ${t.stepSentence}`}
+            lang={lang}
+            dir={dir}
+          >
             {round.gap?.before}
             <span className={t.stepBlank}>{"\u00A0"}</span>
             {round.gap?.after}
@@ -57,7 +83,12 @@ function GapGuardHowTo({ pack }: ShowcaseProps) {
         n={2}
         text={steps[1]}
         visual={(round.options ?? []).map((o) => (
-          <span key={o} lang={lang} dir={dir} className={`${t.stepChip} ${o === round.reveal.text ? t.stepChipOn : ""}`}>
+          <span
+            key={o}
+            lang={lang}
+            dir={dir}
+            className={`${t.stepChip} ${o === round.reveal.text ? t.stepChipOn : ""}`}
+          >
             {o}
           </span>
         ))}
@@ -74,13 +105,18 @@ export const gapGuard: StripMinigame = {
   hasContent: HAS_CONTENT["gap-guard"],
   sampleRound: (pack) => buildRound(pack, askableGaps(pack)[0], false),
   /** Deals the gaps whose tested item is within the difficulty. */
-  startDraw: (pack, opts) => startGapDraw(gapPool(pack, opts.difficulty), (gap) => buildRound(pack, gap, true)),
+  startDraw: (pack, opts) =>
+    startGapDraw(gapPool(pack, opts.difficulty), (gap) =>
+      buildRound(pack, gap, true),
+    ),
   practiceItems: (pack, missedItemIds) => {
     const byItem = gapsByItem(askableGaps(pack));
     return missedItemIds.filter((id) => byItem.has(id));
   },
   startPracticeDraw: (pack, _opts, itemIds) =>
-    startGapPracticeDraw(gapsByItem(askableGaps(pack)), itemIds, (gap) => buildRound(pack, gap, true)),
+    startGapPracticeDraw(gapsByItem(askableGaps(pack)), itemIds, (gap) =>
+      buildRound(pack, gap, true),
+    ),
   Controls: ChoiceControls,
   Preview: GapGuardPreview,
   HowTo: GapGuardHowTo,

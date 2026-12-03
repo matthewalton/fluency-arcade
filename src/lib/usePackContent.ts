@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+
 import { loadedPack, loadPack, onPackLoaded } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -17,7 +18,9 @@ export function usePackContent(id: string | null): LanguagePack | null {
     () => null,
   );
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     const load = async () => {
       try {
         await loadPack(id);

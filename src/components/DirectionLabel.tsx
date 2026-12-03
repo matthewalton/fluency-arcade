@@ -20,7 +20,13 @@ function Arrow() {
 }
 
 /** "English → 한국어": each language's own name, tagged with its language. */
-export function DirectionLabel({ from, to }: { from: LanguageInfo; to: LanguageInfo }) {
+export function DirectionLabel({
+  from,
+  to,
+}: {
+  from: LanguageInfo;
+  to: LanguageInfo;
+}) {
   return (
     <>
       <span lang={from.code} dir={from.dir}>

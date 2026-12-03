@@ -1,15 +1,18 @@
 import Link from "next/link";
+
 import type { Difficulty } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
-import { learnPath, type GameSample, type LearnContent } from "@/lib/learnPage";
+import { type GameSample, type LearnContent, learnPath } from "@/lib/learnPage";
 import { languageList } from "@/lib/seo";
 import { listPacks } from "@/packs";
 import type { PackShell } from "@/packs/types";
+
 import { Brand } from "./Brand";
 import { LangSpan } from "./LangSpan";
 import { LearnPlay } from "./LearnPlay";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
+
 import l from "./learn.module.css";
 
 const s = strings.learn;
@@ -33,12 +36,22 @@ const BAR_TOPS = [5, 3, 0];
  * minigame with a real item, words by difficulty, grammar points, and PLAY.
  * Rendered on the server; everything on it comes from the pack.
  */
-export function LearnScreen({ packId, pack, content }: { packId: string; pack: PackShell; content: LearnContent }) {
+export function LearnScreen({
+  packId,
+  pack,
+  content,
+}: {
+  packId: string;
+  pack: PackShell;
+  content: LearnContent;
+}) {
   const { target, base } = pack.meta;
   const { counts } = content;
   const parts = [
     fill(s.words, { n: counts.words, language: target.name }),
-    ...(counts.sentences > 0 ? [fill(s.sentences, { n: counts.sentences })] : []),
+    ...(counts.sentences > 0
+      ? [fill(s.sentences, { n: counts.sentences })]
+      : []),
     ...(counts.grammar > 0 ? [fill(s.grammar, { n: counts.grammar })] : []),
   ];
   const others = listPacks().filter((p) => p.id !== packId);
@@ -55,24 +68,37 @@ export function LearnScreen({ packId, pack, content }: { packId: string; pack: P
       <main className={l.main}>
         <section className={l.hero}>
           <span className={l.eyebrow}>
-            {fill(s.eyebrow, { language: target.name.toUpperCase(), base: base.name.toUpperCase() })}
+            {fill(s.eyebrow, {
+              language: target.name.toUpperCase(),
+              base: base.name.toUpperCase(),
+            })}
           </span>
           <h1 className={l.name} lang={target.code} dir={target.dir}>
             {target.nativeName}
           </h1>
-          <p className={l.lead}>{fill(s.lead, { counts: languageList(parts) })}</p>
+          <p className={l.lead}>
+            {fill(s.lead, { counts: languageList(parts) })}
+          </p>
           <LearnPlay packId={packId} size="hero" />
         </section>
 
-        <section className={`${l.section} ${l.gamesSection}`} aria-labelledby="learn-games">
+        <section
+          className={`${l.section} ${l.gamesSection}`}
+          aria-labelledby="learn-games"
+        >
           <h2 id="learn-games" className={l.heading}>
             {fill(s.games, { n: content.games.length })}
           </h2>
           <ul className={l.games}>
             {content.games.map((game, i) => (
-              <li key={game.id} className={`${l.game} ${CARD_TONES[i % CARD_TONES.length]}`}>
+              <li
+                key={game.id}
+                className={`${l.game} ${CARD_TONES[i % CARD_TONES.length]}`}
+              >
                 <span className={l.gameText}>
-                  <span className={l.gameName}>{strings.modes[game.id].toUpperCase()}</span>
+                  <span className={l.gameName}>
+                    {strings.modes[game.id].toUpperCase()}
+                  </span>
                   <span className={l.gameLine}>{s.gameLines[game.id]}</span>
                 </span>
                 <GameSampleView sample={game} />
@@ -81,7 +107,10 @@ export function LearnScreen({ packId, pack, content }: { packId: string; pack: P
           </ul>
         </section>
 
-        <section className={`${l.section} ${l.wordsSection}`} aria-labelledby="learn-words">
+        <section
+          className={`${l.section} ${l.wordsSection}`}
+          aria-labelledby="learn-words"
+        >
           <h2 id="learn-words" className={l.heading}>
             {s.wordsHeading}
           </h2>
@@ -92,7 +121,12 @@ export function LearnScreen({ packId, pack, content }: { packId: string; pack: P
                 <div key={difficulty} className={`${l.tier} ${look.tone}`}>
                   <div className={l.tierHead}>
                     <h3 className={l.tierName}>
-                      <svg className={l.bars} viewBox="0 0 9 8" shapeRendering="crispEdges" aria-hidden="true">
+                      <svg
+                        className={l.bars}
+                        viewBox="0 0 9 8"
+                        shapeRendering="crispEdges"
+                        aria-hidden="true"
+                      >
                         {[0, 1, 2].map((b) => (
                           <rect
                             key={b}
@@ -106,7 +140,10 @@ export function LearnScreen({ packId, pack, content }: { packId: string; pack: P
                       </svg>
                       {strings.difficulty.names[difficulty]}
                     </h3>
-                    <span className={l.tierCount} aria-label={fill(s.wordsCount, { n: count })}>
+                    <span
+                      className={l.tierCount}
+                      aria-label={fill(s.wordsCount, { n: count })}
+                    >
                       {count}
                     </span>
                   </div>
@@ -162,7 +199,12 @@ export function LearnScreen({ packId, pack, content }: { packId: string; pack: P
         )}
         <nav className={l.languages} aria-label={s.otherLanguages}>
           {others.map((p) => (
-            <Link key={p.id} href={learnPath(p.target.name)} lang={p.target.code} dir={p.target.dir}>
+            <Link
+              key={p.id}
+              href={learnPath(p.target.name)}
+              lang={p.target.code}
+              dir={p.target.dir}
+            >
               {p.target.nativeName.toLocaleUpperCase(p.target.code)}
             </Link>
           ))}
@@ -187,7 +229,11 @@ function GameSampleView({ sample }: { sample: GameSample }) {
       );
     case "gap-guard":
       return (
-        <span className={`${l.sample} ${l.sampleGap}`} lang={sample.answer.lang} dir={sample.answer.dir}>
+        <span
+          className={`${l.sample} ${l.sampleGap}`}
+          lang={sample.answer.lang}
+          dir={sample.answer.dir}
+        >
           {sample.before.text}
           <span className={l.sampleBlank}>{sample.answer.text}</span>
           {sample.after.text}
@@ -197,7 +243,11 @@ function GameSampleView({ sample }: { sample: GameSample }) {
       return (
         <span className={l.sampleChoices}>
           {sample.options.map((o, i) => (
-            <LangSpan key={o.text} t={o} className={i === 0 ? l.choiceRight : l.choice} />
+            <LangSpan
+              key={o.text}
+              t={o}
+              className={i === 0 ? l.choiceRight : l.choice}
+            />
           ))}
         </span>
       );
@@ -220,7 +270,9 @@ function GameSampleView({ sample }: { sample: GameSample }) {
             <LangSpan
               key={`${i}:${w.text}`}
               t={w}
-              className={i === sample.words.length - 1 ? l.wordToPlace : l.wordPlaced}
+              className={
+                i === sample.words.length - 1 ? l.wordToPlace : l.wordPlaced
+              }
             />
           ))}
         </span>

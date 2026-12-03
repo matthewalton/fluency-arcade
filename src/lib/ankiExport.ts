@@ -8,7 +8,12 @@ import type { WordbookTab } from "./wordbookFilter.ts";
 export type ExportEntry = Pick<WordbookEntry, "itemId" | "kinds">;
 
 /** An item card: the item's target on the front, its accepted answers or grammar description on the back. */
-export type ItemCard = { guid: string; front: string; back: string; tags: string[] };
+export type ItemCard = {
+  guid: string;
+  front: string;
+  back: string;
+  tags: string[];
+};
 
 /**
  * A gap card: a gap sentence (still holding its blank) and the answer that
@@ -40,7 +45,9 @@ export function localDate(d: Date): string {
  * it was asked in).
  */
 const getsGapCards = (e: ExportEntry, tab: WordbookTab) =>
-  e.kinds.some((k) => k.kind === "gap" && (tab === "best" || k.wrong + k.timeouts > 0));
+  e.kinds.some(
+    (k) => k.kind === "gap" && (tab === "best" || k.wrong + k.timeouts > 0),
+  );
 
 /**
  * An answer Anki can't cloze: `::` or `{{` would end the cloze marker early,
@@ -62,18 +69,32 @@ export function ankiCards(
 ): { items: ItemCard[]; gaps: GapCard[] } {
   const packId = pack.meta.id;
   const guid = (id: string) => `wd:${packId}:${id}`;
-  const tagsFor = (tier: number) => [`${gameSlug}::${packId}`, `${gameSlug}::tier-${tier}`];
+  const tagsFor = (tier: number) => [
+    `${gameSlug}::${packId}`,
+    `${gameSlug}::tier-${tier}`,
+  ];
 
   const items: ItemCard[] = [];
   const gaps: GapCard[] = [];
   for (const entry of entries) {
     const item = findItem(pack, entry.itemId);
-    if (!item) continue;
+    if (!item) {
+      continue;
+    }
     const back = item.kind === "word" ? item.base.join("; ") : item.base;
-    items.push({ guid: guid(item.id), front: item.target, back, tags: tagsFor(item.tier) });
-    if (!getsGapCards(entry, tab)) continue;
+    items.push({
+      guid: guid(item.id),
+      front: item.target,
+      back,
+      tags: tagsFor(item.tier),
+    });
+    if (!getsGapCards(entry, tab)) {
+      continue;
+    }
     for (const gap of pack.gaps) {
-      if (gap.retired || gap.tests !== item.id || unclozable(gap.answer)) continue;
+      if (gap.retired || gap.tests !== item.id || unclozable(gap.answer)) {
+        continue;
+      }
       gaps.push({
         guid: guid(gap.id),
         sentence: gap.sentence,
@@ -88,7 +109,8 @@ export function ankiCards(
 }
 
 /** The deck the export lands in: one subdeck per pack under the game's name. */
-export const ankiDeckName = (pack: LanguagePack) => `${GAME_NAME}::${pack.meta.target.name}`;
+export const ankiDeckName = (pack: LanguagePack) =>
+  `${GAME_NAME}::${pack.meta.target.name}`;
 
 /** `fluency-arcade-<pack id>-<tab>-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
 export const ankiFileName = (pack: LanguagePack, tab: WordbookTab, now: Date) =>

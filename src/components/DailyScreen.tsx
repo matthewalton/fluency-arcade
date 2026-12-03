@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+
 import { DAILY_OPTS, dailyWords } from "@/game/daily";
 import { wordStrike } from "@/game/minigames/WordStrike";
 import { loadDailyStatus } from "@/lib/history";
@@ -9,11 +10,13 @@ import { useChosenPack } from "@/lib/packChoice";
 import { useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
-import styles from "./game.module.css";
+
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { Duel } from "./SoloScreen";
 import { PortalRoot } from "./ui/PortalRoot";
+
+import styles from "./game.module.css";
 
 /**
  * `/daily`: the daily challenge, a solo Word Strike duel over the day's set.
@@ -30,10 +33,14 @@ export function DailyScreen() {
 
   // The day to play is the server's, read once on arrival: finishing the
   // challenge here must not send the player away from its game over.
-  const [arrival, setArrival] = useState<{ key: string; day: string } | null>(null);
+  const [arrival, setArrival] = useState<{ key: string; day: string } | null>(
+    null,
+  );
   const key = `${userId}:${shell.meta.id}`;
   useEffect(() => {
-    if (account.pending) return;
+    if (account.pending) {
+      return;
+    }
     if (!userId) {
       router.replace("/");
       return;
@@ -42,12 +49,19 @@ export function DailyScreen() {
     const load = async () => {
       try {
         const status = await loadDailyStatus(shell.meta.id);
-        if (!live) return;
-        if (!status || status.doneToday) router.replace("/");
-        else setArrival({ key, day: status.day });
+        if (!live) {
+          return;
+        }
+        if (!status || status.doneToday) {
+          router.replace("/");
+        } else {
+          setArrival({ key, day: status.day });
+        }
       } catch {
         // Offline: back to the hub, where the card says nothing.
-        if (live) router.replace("/");
+        if (live) {
+          router.replace("/");
+        }
       }
     };
     void load();
@@ -58,15 +72,21 @@ export function DailyScreen() {
 
   const day = arrival?.key === key ? arrival.day : null;
   const run = useMemo(() => (day ? { day } : null), [day]);
-  const empty = pack != null && run != null && dailyWords(pack, run.day).length === 0;
+  const empty =
+    pack != null && run != null && dailyWords(pack, run.day).length === 0;
   const ready = pack != null && run != null && !empty;
   // A pack with nothing to ask has no daily challenge: back to the hub.
   useEffect(() => {
-    if (empty) router.replace("/");
+    if (empty) {
+      router.replace("/");
+    }
   }, [empty, router]);
 
   return (
-    <PortalRoot className={styles.page} style={{ ...packVars(shell), ...viewportHeightVar(viewportHeight) }}>
+    <PortalRoot
+      className={styles.page}
+      style={{ ...packVars(shell), ...viewportHeightVar(viewportHeight) }}
+    >
       <PackFonts pack={shell} />
       {ready && (
         <Duel

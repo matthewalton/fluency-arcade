@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+
 import { isProductionSite, siteUrl } from "@/config/site";
 
 /**
@@ -8,7 +9,9 @@ import { isProductionSite, siteUrl } from "@/config/site";
  * which a crawler can only read on a page it may fetch.
  */
 export default function robots(): MetadataRoute.Robots {
-  if (!isProductionSite()) return { rules: { userAgent: "*", disallow: "/" } };
+  if (!isProductionSite()) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
   return {
     rules: { userAgent: "*", allow: "/", disallow: "/api/" },
     sitemap: new URL("/sitemap.xml", siteUrl()).href,

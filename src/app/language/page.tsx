@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+
 import { LanguageStep } from "@/components/LanguageStep";
 import { strings } from "@/i18n/strings";
 

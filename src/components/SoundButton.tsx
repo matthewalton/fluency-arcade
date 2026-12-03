@@ -3,9 +3,11 @@
 import { strings } from "@/i18n/strings";
 import { setSoundOn } from "@/lib/sound";
 import { useSoundOn } from "@/lib/soundSetting";
+
 import { SpeakerIcon } from "./SpeakerIcon";
-import n from "./nav.module.css";
 import { Button } from "./ui/Button";
+
+import n from "./nav.module.css";
 
 /**
  * The sound button: turns sound effects and UI sounds on or off in this

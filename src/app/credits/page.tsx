@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+
 import { Template } from "@/components/LangSpan";
 import { LegalScreen } from "@/components/LegalScreen";
-import n from "@/components/nav.module.css";
 import { FONT_CREDITS } from "@/config/credits";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
@@ -10,9 +10,15 @@ import { libraryCredits } from "@/lib/credits";
 import { indexedMetadata } from "@/lib/seo";
 import { listPacks } from "@/packs";
 
+import n from "@/components/nav.module.css";
+
 const s = strings.legal;
 
-export const metadata: Metadata = indexedMetadata(siteCopy(), "/credits", s.creditsTitle);
+export const metadata: Metadata = indexedMetadata(
+  siteCopy(),
+  "/credits",
+  s.creditsTitle,
+);
 
 /**
  * The Credits: every pack's sources from the registry, the runtime
@@ -33,7 +39,11 @@ export default function CreditsPage() {
               <li key={c.url}>
                 <Template
                   text={s.creditSource}
-                  values={{ author: c.author, name: <a href={c.url}>{c.name}</a>, licence: c.licence }}
+                  values={{
+                    author: c.author,
+                    name: <a href={c.url}>{c.name}</a>,
+                    licence: c.licence,
+                  }}
                 />
                 <span className={n.creditUsage}>{c.usage}</span>
               </li>
@@ -48,7 +58,10 @@ export default function CreditsPage() {
           <li key={lib.name}>
             <Template
               text={s.creditItem}
-              values={{ name: lib.url ? <a href={lib.url}>{lib.name}</a> : lib.name, licence: lib.licence }}
+              values={{
+                name: lib.url ? <a href={lib.url}>{lib.name}</a> : lib.name,
+                licence: lib.licence,
+              }}
             />
           </li>
         ))}
@@ -58,7 +71,13 @@ export default function CreditsPage() {
       <ul>
         {FONT_CREDITS.map((font) => (
           <li key={font.family}>
-            <Template text={s.creditItem} values={{ name: <a href={font.url}>{font.family}</a>, licence: font.licence }} />
+            <Template
+              text={s.creditItem}
+              values={{
+                name: <a href={font.url}>{font.family}</a>,
+                licence: font.licence,
+              }}
+            />
           </li>
         ))}
       </ul>

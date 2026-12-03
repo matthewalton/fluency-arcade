@@ -39,7 +39,8 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
  * card (its prompt is the word itself); Gap Guard deals gap sentences.
  */
 export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
-  const deal = (next: () => string) => Array.from({ length: VERSUS.maxRounds }, next);
+  const deal = (next: () => string) =>
+    Array.from({ length: VERSUS.maxRounds }, next);
   switch (settings.minigame) {
     case "word-strike": {
       const draw = drawOrder(promptCards(pack, settings));
@@ -73,13 +74,20 @@ export function roomRound(
   switch (settings.minigame) {
     case "word-strike": {
       const word = pack.words.find((w) => w.id === promptId);
-      if (!word) throw new Error(`Unknown word ${promptId} in ${pack.meta.id}`);
+      if (!word) {
+        throw new Error(`Unknown word ${promptId} in ${pack.meta.id}`);
+      }
       return buildRound(pack, settings, word);
     }
     case "gap-guard": {
       const gap = pack.gaps.find((g) => g.id === promptId);
-      if (!gap) throw new Error(`Unknown gap ${promptId} in ${pack.meta.id}`);
-      const keyed = gap.options.map((option) => ({ option, key: rank(option) }));
+      if (!gap) {
+        throw new Error(`Unknown gap ${promptId} in ${pack.meta.id}`);
+      }
+      const keyed = gap.options.map((option) => ({
+        option,
+        key: rank(option),
+      }));
       keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
       return buildGapRound(
         pack,
@@ -95,5 +103,9 @@ export function roomRound(
 }
 
 /** Whether an answer (typed, or a picked option) is right for the round, by the pack's matching settings. */
-export const isRightAnswer = (pack: LanguagePack, round: Round, given: string): boolean =>
+export const isRightAnswer = (
+  pack: LanguagePack,
+  round: Round,
+  given: string,
+): boolean =>
   isAcceptedAnswer(given, round.accepted, pack.matching, round.answerLang.code);

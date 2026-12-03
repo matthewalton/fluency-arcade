@@ -20,12 +20,27 @@ export const EDGE_GUARD = 20;
  * (finger moved right to left), -1 for the previous, 0 when it is not a swipe.
  * `dx`/`dy` are the finger's movement in px, `ms` how long it took.
  */
-export function swipeStep({ dx, dy, ms }: { dx: number; dy: number; ms: number }): -1 | 0 | 1 {
+export function swipeStep({
+  dx,
+  dy,
+  ms,
+}: {
+  dx: number;
+  dy: number;
+  ms: number;
+}): -1 | 0 | 1 {
   const distance = Math.abs(dx);
-  if (distance < HORIZONTAL_RATIO * Math.abs(dy)) return 0;
+  if (distance < HORIZONTAL_RATIO * Math.abs(dy)) {
+    return 0;
+  }
   const long = distance >= SWIPE_MIN_DISTANCE;
-  const flick = distance >= FLICK_MIN_DISTANCE && ms > 0 && distance / ms >= FLICK_MIN_SPEED;
-  if (!long && !flick) return 0;
+  const flick =
+    distance >= FLICK_MIN_DISTANCE &&
+    ms > 0 &&
+    distance / ms >= FLICK_MIN_SPEED;
+  if (!long && !flick) {
+    return 0;
+  }
   return dx < 0 ? 1 : -1;
 }
 

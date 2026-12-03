@@ -1,5 +1,7 @@
 import type { ComponentProps } from "react";
+
 import { playPressSound } from "@/lib/sound";
+
 import u from "./ui.module.css";
 
 type Variant =
@@ -23,7 +25,10 @@ export type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
  * A button's classes, for a link that looks like one (a way back to the
  * title screen next to real buttons) and for Button itself.
  */
-export function buttonClass(className?: string, variant?: ButtonProps["variant"]) {
+export function buttonClass(
+  className?: string,
+  variant?: ButtonProps["variant"],
+) {
   return `${u.button} ${variant ? u[variant] : ""} ${className ?? ""}`;
 }
 
@@ -32,15 +37,25 @@ export function buttonClass(className?: string, variant?: ButtonProps["variant"]
  * class. A press plays the click UI sound, unless it is silent or
  * aria-disabled (a disabled button gets no click event at all).
  */
-export function Button({ variant, type = "button", className, silent, onClick, ...props }: ButtonProps) {
-  const disabled = props["aria-disabled"] === true || props["aria-disabled"] === "true";
+export function Button({
+  variant,
+  type = "button",
+  className,
+  silent,
+  onClick,
+  ...props
+}: ButtonProps) {
+  const disabled =
+    props["aria-disabled"] === true || props["aria-disabled"] === "true";
   return (
     <button
       type={type}
       className={buttonClass(className, variant)}
       onClick={(e) => {
         onClick?.(e);
-        if (!silent && !disabled) playPressSound("click");
+        if (!silent && !disabled) {
+          playPressSound("click");
+        }
       }}
       {...props}
     />

@@ -2,26 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
+
+import { isDailyDone } from "@/game/duel";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { practiceWayOf } from "@/game/minigames/ids";
-import type { Difficulty, Direction, Minigame, MinigameOptions } from "@/game/types";
-import { isDailyDone } from "@/game/duel";
 import { stikPose } from "@/game/stik";
-import { useDuel, type DailyRun } from "@/game/useDuel";
+import type {
+  Difficulty,
+  Direction,
+  Minigame,
+  MinigameOptions,
+} from "@/game/types";
+import { type DailyRun, useDuel } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
-import { useAccount, type Account } from "@/lib/useAccount";
 import { useChosenPack } from "@/lib/packChoice";
 import { takePractice } from "@/lib/practiceLink";
-import { useSoloSettings, type SoloSettings } from "@/lib/soloSettings";
+import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
+import { type Account, useAccount } from "@/lib/useAccount";
 import { useDuelSounds } from "@/lib/useDuelSounds";
-import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { usePackContent } from "@/lib/usePackContent";
+import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import type { LanguagePack, PackShell } from "@/packs/types";
-import a from "./account.module.css";
+
 import { BookIcon } from "./BookIcon";
-import styles from "./game.module.css";
-import n from "./nav.module.css";
 import { DailyResult } from "./DailyResult";
 import { DuelBoard } from "./DuelBoard";
 import { GameOverPanel } from "./GameOverPanel";
@@ -33,6 +37,10 @@ import { SoundButton } from "./SoundButton";
 import { Stik } from "./Stik";
 import { Button } from "./ui/Button";
 import { PortalRoot } from "./ui/PortalRoot";
+
+import a from "./account.module.css";
+import styles from "./game.module.css";
+import n from "./nav.module.css";
 
 /** What the Single player area gets from the solo screen around it. */
 export interface SoloMenuProps {
@@ -54,14 +62,24 @@ export interface SoloMenuProps {
  * (the filtered ones, when the Wordbook was filtered) and keeps no best; it is
  * asked in the way the Wordbook picked, without changing the saved direction.
  */
-type View = { name: "menu" } | { name: "duel"; run: number; practice?: { direction: Direction; itemIds: readonly string[] | null } };
+type View =
+  | { name: "menu" }
+  | {
+      name: "duel";
+      run: number;
+      practice?: { direction: Direction; itemIds: readonly string[] | null };
+    };
 
 /**
  * The screen that starts solo duels: loads the chosen pack and the session,
  * shows its menu (the Single player area), and swaps it for the duel until
  * MENU brings the menu back. The Wordbook's practice links land here too.
  */
-export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode }) {
+export function SoloScreen({
+  menu,
+}: {
+  menu: (props: SoloMenuProps) => ReactNode;
+}) {
   const shell = useChosenPack();
   const pack = usePackContent(shell.meta.id);
   // Until the pack's content has loaded, every minigame is taken to have content.
@@ -81,7 +99,9 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
   const [visit, setVisit] = useState(bfcacheId);
   if (visit !== bfcacheId) {
     setVisit(bfcacheId);
-    if (view.name === "duel" && view.practice) setView({ name: "menu" });
+    if (view.name === "duel" && view.practice) {
+      setView({ name: "menu" });
+    }
   }
 
   // Arriving from a Wordbook practice link: that way's duel, set to practise,
@@ -92,36 +112,60 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
   const { direction } = settings;
   useLayoutEffect(() => {
     // Nothing is taken before the pack's content is there; this runs again when it lands.
-    if (!pack) return;
+    if (!pack) {
+      return;
+    }
     const taken = takePractice();
     const found = taken && practiceWayOf(taken.kind);
     const minigame = found && getMinigame(found.minigame);
-    if (!found || !minigame?.hasContent(pack)) return;
+    if (!found || !minigame?.hasContent(pack)) {
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
     setMinigameId(minigame.id);
     setView((v) => ({
       name: "duel",
       run: (v.name === "duel" ? v.run : 0) + 1,
-      practice: { direction: found.direction ?? direction, itemIds: taken.itemIds },
+      practice: {
+        direction: found.direction ?? direction,
+        itemIds: taken.itemIds,
+      },
     }));
   }, [pack, direction]);
 
   const inDuel = view.name === "duel" && pack != null;
   const play = (id: string) => {
     // Not before the pack's content is there: it says whether this minigame has anything to ask.
-    if (!pack || !getMinigame(id).hasContent(pack)) return;
+    if (!pack || !getMinigame(id).hasContent(pack)) {
+      return;
+    }
     setMinigameId(id);
-    setView((v) => ({ name: "duel", run: (v.name === "duel" ? v.run : 0) + 1 }));
+    setView((v) => ({
+      name: "duel",
+      run: (v.name === "duel" ? v.run : 0) + 1,
+    }));
   };
 
   return (
     <PortalRoot
       className={inDuel ? styles.page : `${styles.page} ${n.singleScale}`}
-      style={{ ...packVars(shell), ...(inDuel ? viewportHeightVar(viewportHeight) : {}) }}
+      style={{
+        ...packVars(shell),
+        ...(inDuel ? viewportHeightVar(viewportHeight) : {}),
+      }}
     >
       <PackFonts pack={shell} />
       {!inDuel ? (
-        menu({ pack: shell, content: pack, minigames, account, settings, lastId: minigameId, play, openSignIn })
+        menu({
+          pack: shell,
+          content: pack,
+          minigames,
+          account,
+          settings,
+          lastId: minigameId,
+          play,
+          openSignIn,
+        })
       ) : (
         <Duel
           key={view.run}
@@ -144,7 +188,11 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
             ) : (
               <div className={a.nudge}>
                 <p className={a.nudgeText}>{strings.account.gameOverNudge}</p>
-                <Button variant="outlined" className={a.nudgeButton} onClick={openSignIn}>
+                <Button
+                  variant="outlined"
+                  className={a.nudgeButton}
+                  onClick={openSignIn}
+                >
                   {strings.account.signIn}
                 </Button>
               </div>
@@ -152,7 +200,12 @@ export function SoloScreen({ menu }: { menu: (props: SoloMenuProps) => ReactNode
           }
         />
       )}
-      {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} onSignIn={account.signIn} />}
+      {signInOpen && (
+        <SignInDialog
+          onClose={() => setSignInOpen(false)}
+          onSignIn={account.signIn}
+        />
+      )}
     </PortalRoot>
   );
 }
@@ -182,8 +235,18 @@ export function Duel({
   /** Not used by a daily challenge, which shows its streak instead. */
   gameOverExtra?: ReactNode;
 }) {
-  const opts: MinigameOptions = useMemo(() => ({ direction, difficulty }), [direction, difficulty]);
-  const { state, fuseLit, settled, start, submit } = useDuel(pack, minigame, opts, practice, daily, practiceOnly);
+  const opts: MinigameOptions = useMemo(
+    () => ({ direction, difficulty }),
+    [direction, difficulty],
+  );
+  const { state, fuseLit, settled, start, submit } = useDuel(
+    pack,
+    minigame,
+    opts,
+    practice,
+    daily,
+    practiceOnly,
+  );
   useDuelSounds({
     versus: false,
     phase: state.phase,
@@ -193,25 +256,46 @@ export function Duel({
     fuseLit,
     lockedOut: false,
     // A guest or practice duel never has a new best, so it always ends on lose.
-    result: state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
+    result:
+      state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
   });
   const lost = state.hurtKey > 0;
   return (
     <main className={styles.screen}>
-      {lost && <div key={state.hurtKey} className={styles.hurtFlash} aria-hidden="true" />}
+      {lost && (
+        <div
+          key={state.hurtKey}
+          className={styles.hurtFlash}
+          aria-hidden="true"
+        />
+      )}
       <div className={styles.modeBar}>
-        <Button className={styles.modeButton} aria-label={strings.menuAria} onClick={onMenu}>
+        <Button
+          className={styles.modeButton}
+          aria-label={strings.menuAria}
+          onClick={onMenu}
+        >
           &lt; {strings.nav.back}
         </Button>
-        <span className={styles.duelName}>{daily ? strings.daily.tag : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}</span>
+        <span className={styles.duelName}>
+          {daily
+            ? strings.daily.tag
+            : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}
+        </span>
         {/* Stik stands on the board's top edge, in a slot that keeps its room in the bar. */}
         <span className={styles.stikSlot}>
-          <Stik key={state.fxKey} pose={stikPose(state.outcome)} className={styles.ledgeStik} />
+          <Stik
+            key={state.fxKey}
+            pose={stikPose(state.outcome)}
+            className={styles.ledgeStik}
+          />
         </span>
         <SoundButton className={styles.modeSound} />
       </div>
       {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
-      <div className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}>
+      <div
+        className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
+      >
         <Hud state={state} />
         {state.phase === "gameOver" ? (
           <GameOverPanel
@@ -219,11 +303,26 @@ export function Duel({
             pack={pack}
             onStart={start}
             onBack={onMenu}
-            daily={daily && <DailyResult packId={pack.meta.id} ready={settled} asked={isDailyDone(state)} />}
+            daily={
+              daily && (
+                <DailyResult
+                  packId={pack.meta.id}
+                  ready={settled}
+                  asked={isDailyDone(state)}
+                />
+              )
+            }
             extra={daily ? null : gameOverExtra}
           />
         ) : (
-          <DuelBoard state={state} pack={pack} minigame={minigame} fuseLit={fuseLit} onStart={start} onSubmit={submit} />
+          <DuelBoard
+            state={state}
+            pack={pack}
+            minigame={minigame}
+            fuseLit={fuseLit}
+            onStart={start}
+            onSubmit={submit}
+          />
         )}
       </div>
     </main>

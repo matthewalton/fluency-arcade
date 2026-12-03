@@ -1,16 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+
 import { loadAccountBests } from "@/server/progress";
+
 import { authClient } from "./auth-client";
-import { deleteFailureOf, type DeleteFailure } from "./deleteAccount";
+import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
 import { setAccountProgress, setGuestProgress } from "./progress";
-import { PROVIDERS, type ProviderId } from "./providers";
+import { type ProviderId, PROVIDERS } from "./providers";
 
 type AccountUser = { id: string; name: string };
 
 /** How a provider link went, read from the URL the link redirect returns to. */
-export type LinkResult = { provider: ProviderId; error: "taken" | "failed" | null };
+export type LinkResult = {
+  provider: ProviderId;
+  error: "taken" | "failed" | null;
+};
 
 /** Query parameter the link redirect returns with; Better Auth adds `error` on failure. */
 const LINK_PARAM = "link";
@@ -25,22 +30,37 @@ let linkReturn: LinkResult | null | undefined;
  * server (the pages are static) and when there is none.
  */
 function readLinkResult(): LinkResult | null {
-  if (typeof window === "undefined") return null;
-  if (linkReturn !== undefined) return linkReturn;
+  if (typeof window === "undefined") {
+    return null;
+  }
+  if (linkReturn !== undefined) {
+    return linkReturn;
+  }
   const params = new URLSearchParams(window.location.search);
   const provider = params.get(LINK_PARAM);
   const error = params.get("error");
   linkReturn = !isProvider(provider)
     ? null
-    : { provider, error: !error ? null : error === "account_already_linked_to_different_user" ? "taken" : "failed" };
+    : {
+        provider,
+        error: !error
+          ? null
+          : error === "account_already_linked_to_different_user"
+            ? "taken"
+            : "failed",
+      };
   return linkReturn;
 }
 
 /** Take the link result's parameters out of the address bar. */
 function stripLinkParams() {
   const url = new URL(window.location.href);
-  if (!url.searchParams.has(LINK_PARAM)) return;
-  for (const key of [LINK_PARAM, "error", "error_description"]) url.searchParams.delete(key);
+  if (!url.searchParams.has(LINK_PARAM)) {
+    return;
+  }
+  for (const key of [LINK_PARAM, "error", "error_description"]) {
+    url.searchParams.delete(key);
+  }
   window.history.replaceState(window.history.state, "", url);
 }
 
@@ -70,11 +90,15 @@ export function useAccount(packId: string): Account {
   // Coming back from a provider link: the account menu says how it went.
   // Safe to read on the first render: the menu only shows once the session
   // has loaded, after hydration.
-  const [linkResult, setLinkResult] = useState<LinkResult | null>(readLinkResult);
+  const [linkResult, setLinkResult] = useState<LinkResult | null>(
+    readLinkResult,
+  );
   useEffect(stripLinkParams, []);
 
   useEffect(() => {
-    if (isPending) return;
+    if (isPending) {
+      return;
+    }
     if (!userId) {
       setGuestProgress();
       return;
@@ -83,7 +107,9 @@ export function useAccount(packId: string): Account {
     const load = async () => {
       try {
         const bests = await loadAccountBests(packId);
-        if (live && bests) setAccountProgress(packId, bests);
+        if (live && bests) {
+          setAccountProgress(packId, bests);
+        }
       } catch {
         // Server unreachable: no best scores show until a reload.
       }
@@ -96,7 +122,10 @@ export function useAccount(packId: string): Account {
 
   const signIn = useCallback(async (provider: ProviderId) => {
     // Back to the page the player signed in from (the hub, an area screen or the wordbook).
-    const { error } = await authClient.signIn.social({ provider, callbackURL: window.location.pathname });
+    const { error } = await authClient.signIn.social({
+      provider,
+      callbackURL: window.location.pathname,
+    });
     return !error;
   }, []);
 
@@ -104,8 +133,14 @@ export function useAccount(packId: string): Account {
     setLinkResult(null);
     const back = `/?${LINK_PARAM}=${provider}`;
     try {
-      const { error } = await authClient.linkSocial({ provider, callbackURL: back, errorCallbackURL: back });
-      if (error) setLinkResult({ provider, error: "failed" });
+      const { error } = await authClient.linkSocial({
+        provider,
+        callbackURL: back,
+        errorCallbackURL: back,
+      });
+      if (error) {
+        setLinkResult({ provider, error: "failed" });
+      }
       return !error;
     } catch {
       // Network failure: the same line as a refused link.

@@ -16,7 +16,9 @@ if (skip) {
 // Only the direct connection: the advisory lock doesn't hold through the pooler (DATABASE_URL).
 const url = process.env.DATABASE_URL_UNPOOLED;
 if (!url) {
-  console.error("✗ The production build has no DATABASE_URL_UNPOOLED; nothing was migrated.");
+  console.error(
+    "✗ The production build has no DATABASE_URL_UNPOOLED; nothing was migrated.",
+  );
   process.exit(1);
 }
 process.exit(await migrate(url, "production"));

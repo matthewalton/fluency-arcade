@@ -16,9 +16,17 @@ const OFL = "SIL Open Font License 1.1";
 
 /** The app font first, then every pack font. */
 export const FONT_CREDITS: readonly FontCredit[] = [
-  { family: "Pixelify Sans", licence: OFL, url: "https://fonts.google.com/specimen/Pixelify+Sans" },
+  {
+    family: "Pixelify Sans",
+    licence: OFL,
+    url: "https://fonts.google.com/specimen/Pixelify+Sans",
+  },
   { family: "Jua", licence: OFL, url: "https://fonts.google.com/specimen/Jua" },
-  { family: "Fredoka", licence: OFL, url: "https://fonts.google.com/specimen/Fredoka" },
+  {
+    family: "Fredoka",
+    licence: OFL,
+    url: "https://fonts.google.com/specimen/Fredoka",
+  },
 ];
 
 /** The licence we use, by package name, where a library offers a choice. */

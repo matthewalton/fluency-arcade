@@ -17,14 +17,27 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+
 import { DIFFICULTIES } from "../config/game.ts";
 import { VERSUS_MINIGAME_IDS } from "../game/minigames/ids.ts";
 import type { Direction, PromptKind, Reason } from "../game/types";
 
-export const DIRECTIONS = ["toTarget", "toBase"] as const satisfies readonly Direction[];
-export const PROMPT_KINDS = [...DIRECTIONS, "gap", "matchToTarget", "matchToBase"] as const satisfies readonly PromptKind[];
+export const DIRECTIONS = [
+  "toTarget",
+  "toBase",
+] as const satisfies readonly Direction[];
+export const PROMPT_KINDS = [
+  ...DIRECTIONS,
+  "gap",
+  "matchToTarget",
+  "matchToBase",
+] as const satisfies readonly PromptKind[];
 /** A round's outcome for the player: the duel's reason (correct, wrong, timeout). */
-export const OUTCOMES = ["correct", "wrong", "timeout"] as const satisfies readonly Reason[];
+export const OUTCOMES = [
+  "correct",
+  "wrong",
+  "timeout",
+] as const satisfies readonly Reason[];
 /** A versus room's two seats: PLAYER 1 made the room, PLAYER 2 joined it. */
 export const SEATS = ["p1", "p2"] as const;
 /** How a versus match was won: the loser ran out of hearts, or left before it was won. */
@@ -202,11 +215,14 @@ export const itemStat = pgTable(
     lastSeenAt: timestamp("last_seen_at").notNull(),
     lastMissedAt: timestamp("last_missed_at"),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.packId, t.itemId, t.promptKind] })],
+  (t) => [
+    primaryKey({ columns: [t.userId, t.packId, t.itemId, t.promptKind] }),
+  ],
 );
 
 /** A seat's account. Deleting the account clears it, so the other player's record keeps the match. */
-const seatUserId = (name: string) => text(name).references(() => user.id, { onDelete: "set null" });
+const seatUserId = (name: string) =>
+  text(name).references(() => user.id, { onDelete: "set null" });
 
 /**
  * A versus room: two players racing one minigame with the room maker's pack
@@ -221,7 +237,9 @@ export const versusRoom = pgTable(
     code: text("code").notNull(),
     packId: text("pack_id").notNull(),
     /** Every match and rematch in the room plays this minigame. Rooms made before Gap Guard rooms are Word Strike. */
-    minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS }).notNull().default("word-strike"),
+    minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS })
+      .notNull()
+      .default("word-strike"),
     /** Word Strike only; a Gap Guard room keeps the maker's but ignores it. */
     direction: text("direction", { enum: DIRECTIONS }).notNull(),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull(),

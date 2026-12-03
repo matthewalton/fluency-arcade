@@ -1,10 +1,13 @@
-import { useRef, type ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+
 import type { DuelState } from "@/game/duel";
 import { fill, strings } from "@/i18n/strings";
 import { FIT_STEPS_BAND_WORD, useFitText } from "@/lib/useFitText";
 import type { PackShell } from "@/packs/types";
-import styles from "./game.module.css";
+
 import { LangSpan, wordBreakStyle } from "./LangSpan";
+
+import styles from "./game.module.css";
 
 /**
  * The band over the bottom of the prompt after an outcome: one pixel label
@@ -33,11 +36,18 @@ export function FeedbackBand({
     () => {
       const bandEl = bandRef.current;
       const labelEl = labelRef.current;
-      if (!bandEl || !labelEl) return 0;
+      if (!bandEl || !labelEl) {
+        return 0;
+      }
       const cs = getComputedStyle(bandEl);
       const paddingX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
       const gap = parseFloat(cs.columnGap) || 0;
-      return bandEl.clientWidth - paddingX - labelEl.getBoundingClientRect().width - gap;
+      return (
+        bandEl.clientWidth -
+        paddingX -
+        labelEl.getBoundingClientRect().width -
+        gap
+      );
     },
     [phase, fxKey],
     FIT_STEPS_BAND_WORD,
@@ -58,8 +68,11 @@ export function FeedbackBand({
   if (phase === "resolving" && outcome) {
     if (round.board) {
       // Matching pairs: a pair's result stays on its tiles; a band only when the board ends.
-      if (outcome.reason === "timeout") band = { tone: styles.bandWrong, label: strings.timeUp, word: null };
-      else if (outcome.stageCleared) band = stageBand;
+      if (outcome.reason === "timeout") {
+        band = { tone: styles.bandWrong, label: strings.timeUp, word: null };
+      } else if (outcome.stageCleared) {
+        band = stageBand;
+      }
     } else if (outcome.reason !== "correct") {
       band = {
         tone: styles.bandWrong,
@@ -99,8 +112,14 @@ export function FeedbackBand({
       aria-live="polite"
     >
       {band && (
-        <div ref={bandRef} key={`${phase}-${fxKey}`} className={`${styles.band} ${band.tone}`}>
-          <span ref={labelRef} className={styles.bandLabel}>{band.label}</span>
+        <div
+          ref={bandRef}
+          key={`${phase}-${fxKey}`}
+          className={`${styles.band} ${band.tone}`}
+        >
+          <span ref={labelRef} className={styles.bandLabel}>
+            {band.label}
+          </span>
           {band.word && (
             <span ref={wordRef} className={styles.bandWord}>
               {band.word}

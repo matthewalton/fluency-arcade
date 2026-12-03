@@ -6,7 +6,14 @@
  *   pnpm db:migrate
  */
 import nextEnv from "@next/env";
-import { BAD_URL, ciRefusal, hostOf, migrate, migrationUrl } from "./migrate.mts";
+
+import {
+  BAD_URL,
+  ciRefusal,
+  hostOf,
+  migrate,
+  migrationUrl,
+} from "./migrate.mts";
 
 const fail = (message: string): never => {
   console.error(`✗ ${message}`);
@@ -17,8 +24,14 @@ const fail = (message: string): never => {
 nextEnv.loadEnvConfig(process.cwd(), true);
 
 const url = migrationUrl(process.env);
-if (!url) fail("DATABASE_URL is not set: copy .env.example to .env.local and fill in the dev branch (README: Accounts).");
+if (!url) {
+  fail(
+    "DATABASE_URL is not set: copy .env.example to .env.local and fill in the dev branch (README: Accounts).",
+  );
+}
 const host = hostOf(url) ?? fail(`${BAD_URL}; nothing was migrated.`);
 const refusal = ciRefusal(host, process.env);
-if (refusal) fail(refusal);
+if (refusal) {
+  fail(refusal);
+}
 process.exit(await migrate(url, process.env.CI ? "throwaway branch" : "dev"));

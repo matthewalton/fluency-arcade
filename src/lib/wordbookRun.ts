@@ -1,7 +1,10 @@
 import type { Reason } from "../game/types.ts";
 
 /** How many outcomes from the newest match, up to the first that doesn't. */
-const leading = (outcomes: readonly Reason[], match: (o: Reason) => boolean): number => {
+const leading = (
+  outcomes: readonly Reason[],
+  match: (o: Reason) => boolean,
+): number => {
   const end = outcomes.findIndex((o) => !match(o));
   return end === -1 ? outcomes.length : end;
 };

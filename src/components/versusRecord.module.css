@@ -5,16 +5,16 @@
  */
 
 .dialog {
-  width: min(calc(600px * var(--s)), calc(100% - 32px));
   gap: calc(20px * var(--s));
+  width: min(calc(600px * var(--s)), calc(100% - 32px));
   color: var(--ink);
 }
 
 .status {
   margin: 0;
   font-size: calc(16px * var(--s));
-  letter-spacing: 2px;
   color: var(--muted);
+  letter-spacing: 2px;
 }
 
 .sentence {
@@ -28,17 +28,17 @@
 /* ---------- Totals ---------- */
 
 .totals {
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(100px * var(--s)), 1fr));
   gap: calc(12px * var(--s));
+  margin: 0;
 }
 
 .total {
-  padding: calc(10px * var(--s)) calc(12px * var(--s));
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: calc(10px * var(--s)) calc(12px * var(--s));
   background: #fff;
   border: 4px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
@@ -46,8 +46,8 @@
 
 .totalLabel {
   font-size: calc(13px * var(--s));
-  letter-spacing: 2px;
   color: var(--muted);
+  letter-spacing: 2px;
 }
 
 .totalValue {
@@ -59,10 +59,10 @@
 /* ---------- Head-to-head and recent matches ---------- */
 
 .section {
-  padding-top: calc(16px * var(--s));
   display: flex;
   flex-direction: column;
   gap: calc(10px * var(--s));
+  padding-top: calc(16px * var(--s));
   border-top: 4px solid var(--track);
 }
 
@@ -70,24 +70,24 @@
   margin: 0;
   font-size: calc(14px * var(--s));
   font-weight: 400;
-  letter-spacing: 2px;
   color: var(--muted);
+  letter-spacing: 2px;
 }
 
 .rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .row {
+  display: flex;
+  gap: calc(14px * var(--s));
+  align-items: center;
   min-height: 44px;
   padding: 6px 0;
-  display: flex;
-  align-items: center;
-  gap: calc(14px * var(--s));
   font-size: calc(16px * var(--s));
   letter-spacing: 1px;
 }
@@ -138,9 +138,9 @@
   min-width: calc(58px * var(--s));
   padding: 2px 6px;
   font-size: calc(13px * var(--s));
-  letter-spacing: 1px;
-  text-align: center;
   color: #fff;
+  text-align: center;
+  letter-spacing: 1px;
 }
 
 .won {
@@ -152,12 +152,12 @@
 }
 
 .hearts {
-  flex: none;
-  min-width: calc(64px * var(--s));
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  flex: none;
   gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: calc(64px * var(--s));
   font-size: calc(16px * var(--s));
   font-weight: 700;
 }
@@ -172,8 +172,8 @@
   .dialog {
     width: 100%;
     max-width: 100%;
-    margin: auto 0 0;
     padding-inline: 16px;
+    margin: auto 0 0;
     border-width: 4px 0 0;
     border-top-color: var(--accent);
     box-shadow: none;

@@ -5,18 +5,30 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { neighbourPages, readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
 
-const paramsOf = (href: string) => Object.fromEntries(new URL(href, "http://x").searchParams);
+import {
+  neighbourPages,
+  readWordbookUrl,
+  wordbookHref,
+} from "./wordbookUrl.ts";
+
+const paramsOf = (href: string) =>
+  Object.fromEntries(new URL(href, "http://x").searchParams);
 
 describe("wordbookHref", () => {
   it("leaves out MISSED, NEWEST and page 1", () => {
-    assert.equal(wordbookHref("ko", { tab: "missed", order: "newest", page: 1 }), "/wordbook?pack=ko");
+    assert.equal(
+      wordbookHref("ko", { tab: "missed", order: "newest", page: 1 }),
+      "/wordbook?pack=ko",
+    );
   });
 
   it("reads back as the page it names", () => {
     const query = { tab: "best", order: "slowest", page: 3 } as const;
-    assert.deepEqual(readWordbookUrl(paramsOf(wordbookHref("es", query))), { packId: "es", query });
+    assert.deepEqual(readWordbookUrl(paramsOf(wordbookHref("es", query))), {
+      packId: "es",
+      query,
+    });
   });
 });
 

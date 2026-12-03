@@ -1,8 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+
 import { fill, strings } from "@/i18n/strings";
+
 import { AreaScreen } from "./AreaScreen";
+
 import n from "./nav.module.css";
 
 /**
@@ -20,13 +23,20 @@ export function LegalScreen({
       /** When the text last changed, as it reads ("2 December 2026"). */
       updated: string;
     }
-  | { screen: "credits"; /** None: the Credits are generated. */ updated?: never }
+  | {
+      screen: "credits";
+      /** None: the Credits are generated. */ updated?: never;
+    }
 ) & { children: ReactNode }) {
   return (
     <AreaScreen screen={screen}>
       {() => (
         <article className={n.legalText}>
-          {updated && <p className={n.legalUpdated}>{fill(strings.legal.lastUpdated, { date: updated })}</p>}
+          {updated && (
+            <p className={n.legalUpdated}>
+              {fill(strings.legal.lastUpdated, { date: updated })}
+            </p>
+          )}
           {children}
         </article>
       )}

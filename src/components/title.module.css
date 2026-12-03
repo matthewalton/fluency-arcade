@@ -13,11 +13,12 @@
 .single {
   --card-w: calc(500px * var(--s));
   --gap: calc(16px * var(--s));
-  flex: 1;
+
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: center;
   gap: calc(22px * var(--s));
+  align-items: center;
 }
 
 .side {
@@ -25,22 +26,22 @@
 }
 
 .settingsButton {
+  display: flex;
   flex: none;
-  margin-block-start: auto;
+  gap: calc(12px * var(--s));
+  align-items: center;
   width: var(--card-w);
   max-width: 100%;
   height: calc(52px * var(--s));
   padding: 0 calc(16px * var(--s));
-  display: flex;
-  align-items: center;
-  gap: calc(12px * var(--s));
+  margin-block-start: auto;
   font-size: calc(17px * var(--s));
   font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
   color: var(--board);
+  letter-spacing: calc(3px * var(--s));
+  cursor: pointer;
   background: transparent;
   border: 4px solid var(--line);
-  cursor: pointer;
 }
 
 .settingsButton:hover {
@@ -56,8 +57,8 @@
 .settingsValue {
   margin-inline-start: auto;
   font-size: calc(14px * var(--s));
-  letter-spacing: 1px;
   color: var(--line);
+  letter-spacing: 1px;
 }
 
 /* Reaches into the screen's side gutters and clips there, so the peeking
@@ -66,6 +67,7 @@
   align-self: stretch;
   margin-inline: calc(-1 * var(--frame-pad-x) * var(--s));
   overflow-x: clip;
+
   /* Vertical scroll and pinch-zoom stay with the browser; horizontal
      movement comes to the page as a swipe (useSwipe). */
   touch-action: pan-y pinch-zoom;
@@ -77,10 +79,15 @@
 .track {
   display: flex;
   gap: var(--gap);
-  padding-inline-start: calc(50% - var(--card-w) / 2);
+
   /* Room for the active card's shadow. */
   padding-block-end: calc(8px * var(--s));
-  transform: translateX(calc(var(--index) * (var(--card-w) + var(--gap)) * -1 + var(--swipe-dx, 0px)));
+  padding-inline-start: calc(50% - var(--card-w) / 2);
+  transform: translateX(
+    calc(
+      var(--index) * (var(--card-w) + var(--gap)) * -1 + var(--swipe-dx, 0px)
+    )
+  );
   transition: transform 240ms steps(6, end);
 }
 
@@ -89,28 +96,28 @@
 }
 
 .card {
+  display: flex;
   flex: none;
+  flex-direction: column;
+  gap: calc(14px * var(--s));
   width: var(--card-w);
   min-width: 0;
   padding: calc(18px * var(--s));
-  display: flex;
-  flex-direction: column;
-  gap: calc(14px * var(--s));
   border-color: var(--accent);
   box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) 0 var(--accent);
 }
 
 /* A neighbouring minigame, dark, its name written down the edge that peeks out. */
 .peek {
-  flex: none;
-  width: var(--card-w);
-  margin-block-end: calc(8px * var(--s));
-  padding: 0 calc(10px * var(--s));
   display: flex;
+  flex: none;
   align-items: center;
+  width: var(--card-w);
+  padding: 0 calc(10px * var(--s));
+  margin-block-end: calc(8px * var(--s));
+  cursor: pointer;
   background: #332c4e;
   border: 4px solid #4e4670;
-  cursor: pointer;
 }
 
 .peek:hover {
@@ -126,24 +133,25 @@
 }
 
 .peekName {
-  writing-mode: vertical-rl;
   font-size: calc(20px * var(--s));
   font-weight: 700;
-  letter-spacing: calc(4px * var(--s));
   color: #8a7fa6;
+  letter-spacing: calc(4px * var(--s));
+  writing-mode: vertical-rl;
 }
 
 .previewBox {
-  flex: none;
-  height: calc(170px * var(--s));
-  padding: calc(12px * var(--s));
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  color: var(--ink);
-  background: var(--strip);
+  height: calc(170px * var(--s));
+  padding: calc(12px * var(--s));
+
   /* Previews size to the box, so the card's text never pushes them out. */
   container-type: size;
+  color: var(--ink);
+  background: var(--strip);
 }
 
 .cardName {
@@ -172,9 +180,9 @@
 /* Dots, with < and > beside them only for a mouse (below). */
 .carouselBar {
   display: flex;
+  gap: 12px;
   align-items: center;
   justify-content: center;
-  gap: 12px;
 }
 
 .dots {
@@ -199,15 +207,15 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
   white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 /* At the first or last card: dimmed, and pressing does nothing. */
 .navButton[aria-disabled="true"] {
   color: var(--muted);
-  border-color: var(--muted);
   cursor: default;
+  border-color: var(--muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -216,9 +224,9 @@
     width: 44px;
     height: 44px;
     overflow: visible;
-    clip-path: none;
     font-size: 20px;
     font-weight: 400;
+    clip-path: none;
   }
 }
 
@@ -232,9 +240,9 @@
   font-size: calc(13px * var(--s));
   color: var(--line);
   text-decoration: underline;
+  cursor: pointer;
   background: none;
   border: 0;
-  cursor: pointer;
 }
 
 /* Phone: a narrower card with no preview. */
@@ -246,6 +254,7 @@
 
   .single {
     --card-w: calc(280px * var(--s));
+
     gap: 16px;
   }
 
@@ -263,22 +272,20 @@
 @media (width >= 1200px) {
   .single {
     display: grid;
-    grid-template-columns: calc(330px * var(--s)) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    grid-template-areas:
-      "side card"
-      "credits card";
-    column-gap: calc(28px * var(--s));
-    row-gap: calc(12px * var(--s));
+    grid-template:
+      "side card" 1fr "credits card" auto / calc(330px * var(--s))
+      minmax(0, 1fr);
+    gap: calc(12px * var(--s)) calc(28px * var(--s));
     align-items: stretch;
+
     /* Room for the card's shadow. */
     padding: 0 calc(10px * var(--s)) calc(10px * var(--s)) 0;
   }
 
   .side {
-    grid-area: side;
     display: flex;
     flex-direction: column;
+    grid-area: side;
     gap: calc(12px * var(--s));
   }
 
@@ -289,10 +296,10 @@
   }
 
   .carousel {
+    display: flex;
     grid-area: card;
     margin: 0;
     overflow: visible;
-    display: flex;
   }
 
   .track {
@@ -344,15 +351,15 @@
 
 .minigameButton {
   padding: calc(12px * var(--s)) calc(16px * var(--s));
-  text-align: start;
   font-size: calc(20px * var(--s));
   font-weight: 700;
+  color: var(--board);
+  text-align: start;
   letter-spacing: calc(3px * var(--s));
   white-space: nowrap;
-  color: var(--board);
+  cursor: pointer;
   background: transparent;
   border: 4px solid #6b5f7d;
-  cursor: pointer;
 }
 
 .minigameButton:hover {
@@ -374,6 +381,7 @@
   --set-sub: #4a4060;
   --set-line: var(--ink);
   --switch-track: var(--line);
+
   display: flex;
   flex-direction: column;
   gap: calc(16px * var(--s));
@@ -384,6 +392,7 @@
   --set-sub: var(--line);
   --set-line: var(--line);
   --switch-track: #4e4670;
+
   gap: calc(12px * var(--s));
 }
 
@@ -396,8 +405,8 @@
 .difficultyLabel {
   margin-block-start: calc(4px * var(--s));
   font-size: calc(14px * var(--s));
-  letter-spacing: calc(3px * var(--s));
   color: var(--line);
+  letter-spacing: calc(3px * var(--s));
 }
 
 .settingsSide .difficultySwitch {
@@ -406,9 +415,9 @@
 
 /* Three joined buttons, the chosen one lit in its colour. */
 .difficultyOption {
+  gap: calc(8px * var(--s));
   min-width: 0;
   min-height: calc(44px * var(--s));
-  gap: calc(8px * var(--s));
   font-size: calc(15px * var(--s));
   letter-spacing: 1px;
 }
@@ -427,10 +436,10 @@
 
 /* Signal bars: one lit per tier the difficulty draws. */
 .difficultyBars {
-  height: calc(12px * var(--s));
   display: flex;
-  align-items: flex-end;
   gap: 2px;
+  align-items: flex-end;
+  height: calc(12px * var(--s));
 }
 
 .difficultyBar {
@@ -438,16 +447,24 @@
   background: var(--line);
 }
 
-.difficultyBar:nth-child(1) { height: 34%; }
-.difficultyBar:nth-child(2) { height: 67%; }
-.difficultyBar:nth-child(3) { height: 100%; }
+.difficultyBar:nth-child(1) {
+  height: 34%;
+}
+
+.difficultyBar:nth-child(2) {
+  height: 67%;
+}
+
+.difficultyBar:nth-child(3) {
+  height: 100%;
+}
 
 .difficultyBarOn {
   background: var(--muted);
 }
 
 [data-state="on"] .difficultyBar {
-  background: rgb(42 36 64 / 0.25);
+  background: rgb(42 36 64 / 25%);
 }
 
 [data-state="on"] .difficultyBarOn {
@@ -457,32 +474,32 @@
 /* A small switch: the direction rounds are asked in, then a track and knob;
    on (reversed) moves the knob across and lights the track. */
 .directionSwitch {
+  display: flex;
+  gap: calc(12px * var(--s));
+  align-items: center;
   align-self: flex-start;
   min-height: calc(40px * var(--s));
   padding: 0 calc(10px * var(--s)) 0 calc(12px * var(--s));
-  display: flex;
-  align-items: center;
-  gap: calc(12px * var(--s));
   font-family: var(--font-words);
   font-size: calc(15px * var(--s));
   color: var(--set-fg);
+  cursor: pointer;
   background: transparent;
   border: 3px solid var(--set-line);
-  cursor: pointer;
 }
 
 .directionLabel {
   display: flex;
-  align-items: center;
   gap: calc(6px * var(--s));
+  align-items: center;
 }
 
 .switchTrack {
+  display: flex;
   flex: none;
   width: calc(32px * var(--s));
   height: calc(18px * var(--s));
   padding: 2px;
-  display: flex;
   background: var(--switch-track);
   border: 2px solid var(--set-line);
 }
@@ -512,36 +529,37 @@
   margin: 0;
   font-size: calc(14px * var(--s));
   font-weight: 700;
-  letter-spacing: calc(3px * var(--s));
   color: var(--set-sub);
+  letter-spacing: calc(3px * var(--s));
 }
 
 /* ---------- How-to steps (built by minigame modules) ---------- */
 
 .steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
   gap: calc(10px * var(--s));
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 /* A number, a small picture and its line, in a row. */
 .step {
   --heart-empty: var(--line);
+
   display: flex;
-  align-items: center;
   gap: calc(10px * var(--s));
+  align-items: center;
 }
 
 .stepNumber {
-  flex: none;
-  width: calc(26px * var(--s));
-  height: calc(26px * var(--s));
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
+  width: calc(26px * var(--s));
+  height: calc(26px * var(--s));
   font-size: calc(14px * var(--s));
   font-weight: 700;
   color: var(--ink);
@@ -550,14 +568,14 @@
 }
 
 .stepVisual {
+  display: flex;
   flex: none;
+  gap: calc(4px * var(--s));
+  align-items: center;
+  justify-content: center;
   width: calc(84px * var(--s));
   height: calc(40px * var(--s));
   padding: 0 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(4px * var(--s));
   overflow: hidden;
   color: var(--ink);
   background: var(--board);
@@ -625,8 +643,8 @@
 .stepTiles {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: calc(2px * var(--s));
+  justify-content: center;
 }
 
 .stepTiles .stepChip {
@@ -635,11 +653,11 @@
 }
 
 .stepChip {
-  min-width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
   font-family: var(--font-words);
   font-size: calc(12px * var(--s));
   white-space: nowrap;
@@ -660,13 +678,13 @@
 }
 
 .stepProgress > span {
-  background: var(--track);
   outline: 2px solid var(--line);
+  background: var(--track);
 }
 
 .stepProgress > .stepProgressOn {
-  background: var(--accent);
   outline: 0;
+  background: var(--accent);
 }
 
 .stepBlank {
@@ -676,16 +694,16 @@
 }
 
 .rules {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
   gap: calc(6px * var(--s));
+  padding: 0;
+  margin: 0;
   font-family: var(--font-words);
   font-size: calc(15px * var(--s));
   line-height: 1.4;
   color: var(--set-fg);
+  list-style: none;
 }
 
 .settingsSide .rules {
@@ -699,11 +717,11 @@
 
 /* A small square bullet. */
 .rules li::before {
-  content: "";
   flex: none;
   width: 6px;
   height: 6px;
   margin-block-start: 0.5em;
+  content: "";
   background: var(--set-sub);
 }
 
@@ -711,9 +729,9 @@
 
 .settingsDialogFrame,
 .creditsDialog {
+  gap: calc(16px * var(--s));
   width: min(calc(520px * var(--s)), calc(100% - 32px));
   padding: calc(20px * var(--s));
-  gap: calc(16px * var(--s));
   box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 #000;
 }
 
@@ -726,21 +744,21 @@
 .creditsLead {
   margin: 0;
   font-size: calc(14px * var(--s));
-  letter-spacing: 1px;
   color: #4a4060;
+  letter-spacing: 1px;
 }
 
 .creditsList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
   gap: calc(10px * var(--s));
+  padding: 0;
+  margin: 0;
   font-family: var(--font-words);
   font-size: calc(15px * var(--s));
   line-height: 1.45;
   color: #4a4060;
+  list-style: none;
 }
 
 .creditsList a {
@@ -759,11 +777,11 @@
 /* ---------- Minigame previews (built by minigame modules) ---------- */
 
 .preview {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: min(calc(20px * var(--s)), 6cqh);
+  align-items: center;
+  width: 100%;
 }
 
 .pvPrompt {
@@ -780,11 +798,11 @@
 }
 
 .pvInput {
-  display: flex;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
   width: 72%;
   padding: calc(8px * var(--s)) calc(14px * var(--s));
-  align-items: center;
   font-family: var(--font-words);
   font-size: min(calc(34px * var(--s)), 14cqh);
   background: var(--board);
@@ -800,12 +818,12 @@
 
 .pvFuse {
   box-sizing: border-box;
-  width: 72%;
-  height: calc(14px * var(--s));
-  padding: 3px;
   display: grid;
   grid-template-columns: repeat(14, 1fr);
   gap: 3px;
+  width: 72%;
+  height: calc(14px * var(--s));
+  padding: 3px;
   background: var(--ink);
 }
 
@@ -822,10 +840,10 @@
 }
 
 .pvChips {
-  width: 82%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: calc(10px * var(--s));
+  width: 82%;
 }
 
 /* Four options (Multiple choice) in one row. */
@@ -836,20 +854,20 @@
 
 .pvChip {
   padding-block: calc(8px * var(--s));
-  text-align: center;
   font-family: var(--font-words);
   font-size: min(calc(26px * var(--s)), 12cqh);
+  text-align: center;
   background: var(--board);
   border: 4px solid var(--ink);
 }
 
 /* Sentence building's tiles, wrapping as many as the sentence has. */
 .pvTiles {
-  width: 90%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: calc(6px * var(--s));
+  justify-content: center;
+  width: 90%;
 }
 
 .pvTiles .pvChip {
@@ -871,23 +889,25 @@
 @media (prefers-reduced-motion: reduce) and (width < 1200px) {
   /* ...nor follow the finger. */
   .track {
-    transform: translateX(calc(var(--index) * (var(--card-w) + var(--gap)) * -1));
+    transform: translateX(
+      calc(var(--index) * (var(--card-w) + var(--gap)) * -1)
+    );
   }
 }
 
 /* Matching pairs: a mini board on the card, and a chip in the how-to steps. */
 .pvMatch {
-  width: 82%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: calc(10px * var(--s));
+  width: 82%;
 }
 
 .pvTile {
   padding-block: calc(8px * var(--s));
-  text-align: center;
   font-family: var(--font-words);
   font-size: min(calc(26px * var(--s)), 12cqh);
+  text-align: center;
   background: var(--board);
   border: 4px solid var(--ink);
 }
@@ -895,4 +915,3 @@
 .pvTileOn {
   background: var(--player);
 }
-

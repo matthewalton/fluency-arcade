@@ -1,5 +1,7 @@
 import Link from "next/link";
+
 import { strings } from "@/i18n/strings";
+
 import n from "./nav.module.css";
 
 const s = strings.legal;

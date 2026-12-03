@@ -2,7 +2,9 @@
 
 import { Tabs as Radix } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
+
 import { playPressSound } from "@/lib/sound";
+
 import u from "./ui.module.css";
 
 /**
@@ -30,7 +32,9 @@ export function Tabs<T extends string>({
       value={value}
       onValueChange={(v) => {
         const picked = tabs.find((t) => t === v);
-        if (!picked || picked === value) return;
+        if (!picked || picked === value) {
+          return;
+        }
         playPressSound("toggle");
         onValueChange(picked);
       }}
@@ -42,20 +46,39 @@ export function Tabs<T extends string>({
 }
 
 /** The row of tabs; label is its accessible name. */
-export function TabList({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+export function TabList({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <Radix.List aria-label={label} className={`${u.tabList} ${className ?? ""}`}>
+    <Radix.List
+      aria-label={label}
+      className={`${u.tabList} ${className ?? ""}`}
+    >
       {children}
     </Radix.List>
   );
 }
 
 /** One tab, named by its value; yellow while its panel shows. */
-export function Tab({ className, ...props }: ComponentProps<typeof Radix.Trigger>) {
+export function Tab({
+  className,
+  ...props
+}: ComponentProps<typeof Radix.Trigger>) {
   return <Radix.Trigger className={`${u.tab} ${className ?? ""}`} {...props} />;
 }
 
 /** What one tab shows; only the current tab's panel is rendered. */
-export function TabPanel({ className, ...props }: ComponentProps<typeof Radix.Content>) {
-  return <Radix.Content className={`${u.tabPanel} ${className ?? ""}`} {...props} />;
+export function TabPanel({
+  className,
+  ...props
+}: ComponentProps<typeof Radix.Content>) {
+  return (
+    <Radix.Content className={`${u.tabPanel} ${className ?? ""}`} {...props} />
+  );
 }

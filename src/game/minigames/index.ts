@@ -1,22 +1,37 @@
 import type { LanguagePack } from "@/packs/types";
+
 import type { Direction, Minigame, PromptKind, StripMinigame } from "../types";
-import { MINIGAME_PROMPT_KINDS, promptKindFor, type VersusMinigameId } from "./ids";
 import { gapGuard } from "./GapGuard";
+import {
+  MINIGAME_PROMPT_KINDS,
+  promptKindFor,
+  type VersusMinigameId,
+} from "./ids";
 import { matchingPairs } from "./MatchingPairs";
 import { multipleChoice } from "./MultipleChoice";
 import { sentenceBuilding } from "./SentenceBuilding";
 import { wordStrike } from "./WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
-export const MINIGAMES: Minigame[] = [wordStrike, gapGuard, multipleChoice, sentenceBuilding, matchingPairs];
+export const MINIGAMES: Minigame[] = [
+  wordStrike,
+  gapGuard,
+  multipleChoice,
+  sentenceBuilding,
+  matchingPairs,
+];
 
 export function getMinigame(id: string): Minigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
 }
 
-const VERSUS_MINIGAMES: Record<VersusMinigameId, StripMinigame> = { "word-strike": wordStrike, "gap-guard": gapGuard };
+const VERSUS_MINIGAMES: Record<VersusMinigameId, StripMinigame> = {
+  "word-strike": wordStrike,
+  "gap-guard": gapGuard,
+};
 
-export const getVersusMinigame = (id: VersusMinigameId): StripMinigame => VERSUS_MINIGAMES[id];
+export const getVersusMinigame = (id: VersusMinigameId): StripMinigame =>
+  VERSUS_MINIGAMES[id];
 
 /** The minigames the pack has content for, in registry order. */
 export function minigamesFor(pack: LanguagePack): Minigame[] {
@@ -27,8 +42,13 @@ export function minigamesFor(pack: LanguagePack): Minigame[] {
  * The prompt kinds a duel of this minigame asks, so the missed items it works
  * in come from them: its one direction's kind, or every kind it may ask.
  */
-export function promptKindsOf(minigame: Minigame, direction: Direction): readonly PromptKind[] {
-  return minigame.usesDirection ? [promptKindFor(minigame.id, direction)] : MINIGAME_PROMPT_KINDS[minigame.id];
+export function promptKindsOf(
+  minigame: Minigame,
+  direction: Direction,
+): readonly PromptKind[] {
+  return minigame.usesDirection
+    ? [promptKindFor(minigame.id, direction)]
+    : MINIGAME_PROMPT_KINDS[minigame.id];
 }
 
 /**
@@ -41,8 +61,12 @@ export function practiceCount(
   missed: Partial<Record<PromptKind, readonly string[]>> | null,
   direction: Direction,
 ): number | null {
-  const lists = promptKindsOf(minigame, direction).map((kind) => missed?.[kind]);
-  if (lists.some((list) => !list)) return null;
+  const lists = promptKindsOf(minigame, direction).map(
+    (kind) => missed?.[kind],
+  );
+  if (lists.some((list) => !list)) {
+    return null;
+  }
   const ids = new Set(lists.flatMap((list) => list ?? []));
   return minigame.practiceItems(pack, [...ids]).length;
 }

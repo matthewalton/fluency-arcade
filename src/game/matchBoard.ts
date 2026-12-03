@@ -25,9 +25,18 @@ export interface AnimatingPair {
 export type TileState = "free" | "right" | "wrong" | "dead" | "gone";
 
 /** Whether this tile is one of the two that made the animating pair. */
-function inPair(board: MatchBoard, pair: AnimatingPair, itemId: string, side: TileSide): boolean {
-  if (side === "word" || pair.reason === "correct") return pair.itemId === itemId;
-  return board.pairs.find((p) => p.itemId === itemId)?.meaning.text === pair.given;
+function inPair(
+  board: MatchBoard,
+  pair: AnimatingPair,
+  itemId: string,
+  side: TileSide,
+): boolean {
+  if (side === "word" || pair.reason === "correct") {
+    return pair.itemId === itemId;
+  }
+  return (
+    board.pairs.find((p) => p.itemId === itemId)?.meaning.text === pair.given
+  );
 }
 
 /** How a tile stands. Only a "free" tile can be picked. */
@@ -39,14 +48,25 @@ export function tileState(
   side: TileSide,
 ): TileState {
   const pair = animating.find((a) => inPair(board, a, itemId, side));
-  if (pair?.reason === "correct") return "right";
-  if (board.locked.includes(itemId)) return "gone";
-  if (timedOut) return "dead";
+  if (pair?.reason === "correct") {
+    return "right";
+  }
+  if (board.locked.includes(itemId)) {
+    return "gone";
+  }
+  if (timedOut) {
+    return "dead";
+  }
   return pair ? "wrong" : "free";
 }
 
 /** The round's fields that belong to one pair of its board. */
-export const pairFields = (pair: MatchPair): Pick<Round, "itemId" | "promptId" | "tier" | "prompt" | "accepted" | "reveal"> => ({
+export const pairFields = (
+  pair: MatchPair,
+): Pick<
+  Round,
+  "itemId" | "promptId" | "tier" | "prompt" | "accepted" | "reveal"
+> => ({
   itemId: pair.itemId,
   promptId: pair.itemId,
   tier: pair.tier,
@@ -62,13 +82,21 @@ export function pickRound(round: Round, itemId: string): Round {
 }
 
 /** The first pair not yet locked in, which the board's next round asks. */
-export const leadPair = (board: MatchBoard): MatchPair => board.pairs.find((p) => !board.locked.includes(p.itemId)) ?? board.pairs[0];
+export const leadPair = (board: MatchBoard): MatchPair =>
+  board.pairs.find((p) => !board.locked.includes(p.itemId)) ?? board.pairs[0];
 
 /** The board once this round's pair is locked in. */
-export const lockPair = (board: MatchBoard, itemId: string): MatchBoard => ({ ...board, locked: [...board.locked, itemId] });
+export const lockPair = (board: MatchBoard, itemId: string): MatchBoard => ({
+  ...board,
+  locked: [...board.locked, itemId],
+});
 
 /** The round that follows a pairing on a board that goes on: a right pair is locked in, and the lead pair is asked. */
-export function afterPairing(round: Round, board: MatchBoard, reason: AnimatingPair["reason"]): Round {
+export function afterPairing(
+  round: Round,
+  board: MatchBoard,
+  reason: AnimatingPair["reason"],
+): Round {
   const next = reason === "correct" ? lockPair(board, round.itemId) : board;
   return { ...round, ...pairFields(leadPair(next)), board: next };
 }

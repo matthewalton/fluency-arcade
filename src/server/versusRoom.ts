@@ -1,17 +1,38 @@
-import "server-only";
-import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  randomInt,
+  timingSafeEqual,
+} from "node:crypto";
+
 import { and, asc, desc, eq, gt, isNull, lte, sql } from "drizzle-orm";
+
 import { COUNTDOWN_MS, RULES, VERSUS, versusFuse } from "@/config/game";
 import type { Round } from "@/game/types";
-import type { LanguagePack } from "@/packs/types";
-import { otherSeat, roomChannel, seatClientId, type RoomSnapshot, type Seat, type VersusRound } from "@/game/versus";
-import { dealDraw, isRightAnswer, roomRound, type RoomSettings } from "@/game/versusRounds";
+import {
+  otherSeat,
+  roomChannel,
+  type RoomSnapshot,
+  type Seat,
+  seatClientId,
+  type VersusRound,
+} from "@/game/versus";
+import {
+  dealDraw,
+  isRightAnswer,
+  roomRound,
+  type RoomSettings,
+} from "@/game/versusRounds";
 import { matchRowOf } from "@/lib/versusRecord";
 import { loadPack } from "@/packs";
+import type { LanguagePack } from "@/packs/types";
+
 import { presentClients, publish } from "./ably";
 import { getDb } from "./db";
 import { versusMatch, versusRoom, versusRound } from "./schema";
 import { seatNameClears } from "./seatNames";
+
+import "server-only";
 
 /**
  * The versus referee (ADR 0012): rooms, the draw, checking answers and
@@ -22,19 +43,22 @@ import { seatNameClears } from "./seatNames";
 export type Room = typeof versusRoom.$inferSelect;
 type RoundRow = typeof versusRound.$inferSelect;
 
-const sha256Hex = (text: string) => createHash("sha256").update(text).digest("hex");
+const sha256Hex = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
 /** A seat token as the room stores it. */
 export const hashToken = sha256Hex;
 export const newToken = () => randomBytes(24).toString("base64url");
 
 export function randomCode(): string {
-  return Array.from({ length: VERSUS.codeLength }, () => VERSUS.codeLetters[randomInt(VERSUS.codeLetters.length)]).join(
-    "",
-  );
+  return Array.from(
+    { length: VERSUS.codeLength },
+    () => VERSUS.codeLetters[randomInt(VERSUS.codeLetters.length)],
+  ).join("");
 }
 
 /** A timestamp for raw SQL on our `timestamp` (UTC, no time zone) columns. */
-const utc = (d: Date) => sql`(${d.toISOString()}::timestamptz at time zone 'UTC')`;
+const utc = (d: Date) =>
+  sql`(${d.toISOString()}::timestamptz at time zone 'UTC')`;
 
 const settingsOf = (room: Room): RoomSettings => ({
   minigame: room.minigame,
@@ -44,12 +68,14 @@ const settingsOf = (room: Room): RoomSettings => ({
 
 /** The live room with this code, if any. */
 export async function findRoom(code: string, now: Date): Promise<Room | null> {
-  const room = (await getDb()
-    .select()
-    .from(versusRoom)
-    .where(and(eq(versusRoom.code, code), gt(versusRoom.expiresAt, now)))
-    .orderBy(desc(versusRoom.createdAt))
-    .limit(1)).at(0);
+  const room = (
+    await getDb()
+      .select()
+      .from(versusRoom)
+      .where(and(eq(versusRoom.code, code), gt(versusRoom.expiresAt, now)))
+      .orderBy(desc(versusRoom.createdAt))
+      .limit(1)
+  ).at(0);
   return room ?? null;
 }
 
@@ -57,9 +83,15 @@ export async function findRoom(code: string, now: Date): Promise<Room | null> {
 export function seatOf(room: Room, token: string): Seat | null {
   const hash = Buffer.from(hashToken(token));
   const same = (stored: string | null) =>
-    stored != null && stored.length === hash.length && timingSafeEqual(Buffer.from(stored), hash);
-  if (same(room.p1Token)) return "p1";
-  if (same(room.p2Token)) return "p2";
+    stored != null &&
+    stored.length === hash.length &&
+    timingSafeEqual(Buffer.from(stored), hash);
+  if (same(room.p1Token)) {
+    return "p1";
+  }
+  if (same(room.p2Token)) {
+    return "p2";
+  }
   return null;
 }
 
@@ -69,23 +101,35 @@ export function seatOf(room: Room, token: string): Seat | null {
  * players see the same order and it can't be worked out ahead.
  */
 function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
-  const rank = (option: string) => sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
+  const rank = (option: string) =>
+    sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
   return roomRound(pack, settingsOf(room), row.promptId, rank);
 }
 
 const loadRounds = (roomId: string) =>
-  getDb().select().from(versusRound).where(eq(versusRound.roomId, roomId)).orderBy(asc(versusRound.n));
+  getDb()
+    .select()
+    .from(versusRound)
+    .where(eq(versusRound.roomId, roomId))
+    .orderBy(asc(versusRound.n));
 
 function heartsOf(rounds: RoundRow[]): Record<Seat, number> {
   const hearts = { p1: RULES.startHearts, p2: RULES.startHearts };
-  for (const r of rounds) if (r.winner) hearts[otherSeat(r.winner)] -= 1;
+  for (const r of rounds) {
+    if (r.winner) {
+      hearts[otherSeat(r.winner)] -= 1;
+    }
+  }
   return hearts;
 }
 
 const heartsWinner = (hearts: Record<Seat, number>): Seat | null =>
   hearts.p1 <= 0 ? "p2" : hearts.p2 <= 0 ? "p1" : null;
 
-const leftOf = (room: Room): Seat[] => [...(room.p1Left ? ["p1" as const] : []), ...(room.p2Left ? ["p2" as const] : [])];
+const leftOf = (room: Room): Seat[] => [
+  ...(room.p1Left ? ["p1" as const] : []),
+  ...(room.p2Left ? ["p2" as const] : []),
+];
 
 /** The seat that lost the match by leaving before it was won: the one who left, while the other stays. */
 function forfeitOf(room: Room, hearts: Record<Seat, number>): Seat | null {
@@ -100,8 +144,15 @@ function winnerOf(room: Room, hearts: Record<Seat, number>): Seat | null {
 }
 
 /** Starts round `n`, unless it already exists. `startsAt` is when its prompt shows. */
-async function dealRound(room: Room, n: number, startsAt: Date, heartsBroken: number) {
-  if (n > room.draw.length) return;
+async function dealRound(
+  room: Room,
+  n: number,
+  startsAt: Date,
+  heartsBroken: number,
+) {
+  if (n > room.draw.length) {
+    return;
+  }
   const fuseMs = versusFuse(heartsBroken);
   await getDb()
     .insert(versusRound)
@@ -118,7 +169,12 @@ async function dealRound(room: Room, n: number, startsAt: Date, heartsBroken: nu
 
 /** Deals the first round once PLAYER 2 is in: the joined card shows, then the countdown runs. */
 export function dealFirstRound(room: Room, now: Date) {
-  return dealRound(room, 1, new Date(now.getTime() + VERSUS.getReadyMs + COUNTDOWN_MS), 0);
+  return dealRound(
+    room,
+    1,
+    new Date(now.getTime() + VERSUS.getReadyMs + COUNTDOWN_MS),
+    0,
+  );
 }
 
 /**
@@ -130,32 +186,60 @@ export async function advance(room: Room, now: Date): Promise<void> {
   const db = getDb();
   let rounds = await loadRounds(room.id);
   const last = rounds.at(-1);
-  if (!last) return;
+  if (!last) {
+    return;
+  }
   if (!last.outcome && last.deadline <= now) {
     await db
       .update(versusRound)
       .set({ outcome: "timeout", resolvedAt: last.deadline })
-      .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, last.n), isNull(versusRound.outcome)));
+      .where(
+        and(
+          eq(versusRound.roomId, room.id),
+          eq(versusRound.n, last.n),
+          isNull(versusRound.outcome),
+        ),
+      );
     rounds = await loadRounds(room.id);
   }
   const latest = rounds.at(-1);
-  if (!latest?.outcome || leftOf(room).length > 0 || heartsWinner(heartsOf(rounds))) return;
+  if (
+    !latest?.outcome ||
+    leftOf(room).length > 0 ||
+    heartsWinner(heartsOf(rounds))
+  ) {
+    return;
+  }
   const resolvedAt = latest.resolvedAt ?? now;
   // If the next prompt is late being dealt, it still gets its full pause from now.
-  const startsAt = Math.max(resolvedAt.getTime(), now.getTime() - VERSUS.roundPauseMs / 2) + VERSUS.roundPauseMs;
+  const startsAt =
+    Math.max(resolvedAt.getTime(), now.getTime() - VERSUS.roundPauseMs / 2) +
+    VERSUS.roundPauseMs;
   const broken = rounds.filter((r) => r.winner).length;
   await dealRound(room, latest.n + 1, new Date(startsAt), broken);
 }
 
 /** Checks a player's answer and, if it is the first right one, decides the round. */
-export async function answer(room: Room, seat: Seat, n: number, given: string, now: Date): Promise<boolean> {
-  if (leftOf(room).length > 0) return false;
+export async function answer(
+  room: Room,
+  seat: Seat,
+  n: number,
+  given: string,
+  now: Date,
+): Promise<boolean> {
+  if (leftOf(room).length > 0) {
+    return false;
+  }
   const db = getDb();
-  const row = (await db
-    .select()
-    .from(versusRound)
-    .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)))).at(0);
-  if (!row || row.outcome) return false;
+  const row = (
+    await db
+      .select()
+      .from(versusRound)
+      .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)))
+  ).at(0);
+  if (!row || row.outcome) {
+    return false;
+  }
   const pack = await loadPack(room.packId);
   const right = isRightAnswer(pack, roundFor(pack, room, row), given);
 
@@ -174,7 +258,12 @@ export async function answer(room: Room, seat: Seat, n: number, given: string, n
     .update(versusRound)
     .set(
       right
-        ? { [givenKey]: given, outcome: "correct", winner: seat, resolvedAt: now }
+        ? {
+            [givenKey]: given,
+            outcome: "correct",
+            winner: seat,
+            resolvedAt: now,
+          }
         : {
             [givenKey]: given,
             // Both wrong: nobody is left to answer, so the round ends now.
@@ -189,7 +278,10 @@ export async function answer(room: Room, seat: Seat, n: number, given: string, n
 
 /** The room as both browsers may see it. */
 export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
-  const [rows, pack] = await Promise.all([loadRounds(room.id), loadPack(room.packId)]);
+  const [rows, pack] = await Promise.all([
+    loadRounds(room.id),
+    loadPack(room.packId),
+  ]);
   const hearts = heartsOf(rows);
   const rounds: VersusRound[] = rows.map((r) => {
     const { accepted, reveal, ...prompt } = roundFor(pack, room, r);
@@ -199,13 +291,17 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
       fuseMs: r.fuseMs,
       startsAt: r.startsAt.getTime(),
       deadline: r.deadline.getTime(),
-      answered: (["p1", "p2"] as const).filter((s) => (s === "p1" ? r.p1Given : r.p2Given) != null),
+      answered: (["p1", "p2"] as const).filter(
+        (s) => (s === "p1" ? r.p1Given : r.p2Given) != null,
+      ),
       result: r.outcome
         ? { winner: r.winner, reason: r.outcome, accepted, reveal }
         : null,
     };
   });
-  const rematch = (["p1", "p2"] as const).filter((s) => (s === "p1" ? room.p1Rematch : room.p2Rematch));
+  const rematch = (["p1", "p2"] as const).filter((s) =>
+    s === "p1" ? room.p1Rematch : room.p2Rematch,
+  );
   const left = leftOf(room);
   // Each match starts a fresh count, far above anything the last one could reach.
   const seq =
@@ -213,14 +309,20 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     (room.p2Token ? 1 : 0) +
     rematch.length +
     left.length +
-    rounds.reduce((sum, r) => sum + 1 + r.answered.length + (r.result ? 1 : 0), 0);
+    rounds.reduce(
+      (sum, r) => sum + 1 + r.answered.length + (r.result ? 1 : 0),
+      0,
+    );
   return {
     code: room.code,
     packId: room.packId,
     minigame: room.minigame,
     direction: room.direction,
     difficulty: room.difficulty,
-    players: { p1: { name: room.p1Name }, p2: room.p2Token ? { name: room.p2Name } : null },
+    players: {
+      p1: { name: room.p1Name },
+      p2: room.p2Token ? { name: room.p2Name } : null,
+    },
     rounds,
     hearts,
     winner: winnerOf(room, hearts),
@@ -248,9 +350,15 @@ export async function broadcast(snapshot: RoomSnapshot): Promise<void> {
  * write lands. A failed write is logged, not thrown, so the room still
  * plays on; the next catch-up for this room tries again.
  */
-export async function recordMatch(room: Room, snapshot: RoomSnapshot, now: Date): Promise<void> {
+export async function recordMatch(
+  room: Room,
+  snapshot: RoomSnapshot,
+  now: Date,
+): Promise<void> {
   const row = matchRowOf(room, snapshot, now);
-  if (!row) return;
+  if (!row) {
+    return;
+  }
   try {
     await getDb().insert(versusMatch).values(row).onConflictDoNothing();
   } catch (e) {
@@ -260,7 +368,9 @@ export async function recordMatch(room: Room, snapshot: RoomSnapshot, now: Date)
 
 /** The room as stored now, after a change made by this request. */
 export async function reload(room: Room): Promise<Room> {
-  const fresh = (await getDb().select().from(versusRoom).where(eq(versusRoom.id, room.id))).at(0);
+  const fresh = (
+    await getDb().select().from(versusRoom).where(eq(versusRoom.id, room.id))
+  ).at(0);
   return fresh ?? room;
 }
 
@@ -277,19 +387,31 @@ export async function closeLater(room: Room, now: Date): Promise<void> {
  * closes at once when nobody is left in it, and otherwise VERSUS.closeMs
  * after the match ended. Returns false if the seat had already left.
  */
-export async function leave(room: Room, seat: Seat, now: Date): Promise<boolean> {
+export async function leave(
+  room: Room,
+  seat: Seat,
+  now: Date,
+): Promise<boolean> {
   const db = getDb();
   const mine = seat === "p1" ? versusRoom.p1Left : versusRoom.p2Left;
-  const after = (await db
-    .update(versusRoom)
-    .set(seat === "p1" ? { p1Left: true } : { p2Left: true })
-    .where(and(eq(versusRoom.id, room.id), eq(mine, false)))
-    .returning()).at(0);
-  if (!after) return false;
+  const after = (
+    await db
+      .update(versusRoom)
+      .set(seat === "p1" ? { p1Left: true } : { p2Left: true })
+      .where(and(eq(versusRoom.id, room.id), eq(mine, false)))
+      .returning()
+  ).at(0);
+  if (!after) {
+    return false;
+  }
   const empty = !after.p2Token || (after.p1Left && after.p2Left);
-  const midMatch = after.p2Token && !heartsWinner(heartsOf(await loadRounds(room.id)));
+  const midMatch =
+    after.p2Token && !heartsWinner(heartsOf(await loadRounds(room.id)));
   if (empty) {
-    await db.update(versusRoom).set({ expiresAt: now }).where(eq(versusRoom.id, room.id));
+    await db
+      .update(versusRoom)
+      .set({ expiresAt: now })
+      .where(eq(versusRoom.id, room.id));
   } else if (midMatch) {
     await closeLater(after, now);
   }
@@ -303,9 +425,13 @@ export async function leave(room: Room, seat: Seat, now: Date): Promise<boolean>
  * browser still connecting isn't taken for gone. Returns true if anyone left.
  */
 export async function checkPresence(room: Room, now: Date): Promise<boolean> {
-  if (!room.p2Token || room.p1Left || room.p2Left) return false;
+  if (!room.p2Token || room.p1Left || room.p2Left) {
+    return false;
+  }
   const first = (await loadRounds(room.id)).at(0);
-  if (!first || first.startsAt > now) return false;
+  if (!first || first.startsAt > now) {
+    return false;
+  }
   let present: Set<string>;
   try {
     present = await presentClients(roomChannel(room.code));
@@ -315,7 +441,9 @@ export async function checkPresence(room: Room, now: Date): Promise<boolean> {
   }
   let changed = false;
   for (const seat of ["p1", "p2"] as const) {
-    if (!present.has(seatClientId(room.code, seat))) changed = (await leave(await reload(room), seat, now)) || changed;
+    if (!present.has(seatClientId(room.code, seat))) {
+      changed = (await leave(await reload(room), seat, now)) || changed;
+    }
   }
   return changed;
 }
@@ -326,32 +454,48 @@ export async function checkPresence(room: Room, now: Date): Promise<boolean> {
  * match: the last rounds go, a fresh draw is dealt and the countdown runs
  * again, all in one transaction. Returns true if anything changed.
  */
-export async function askRematch(room: Room, seat: Seat, now: Date): Promise<boolean> {
-  if (!room.p2Token || leftOf(room).length > 0) return false;
+export async function askRematch(
+  room: Room,
+  seat: Seat,
+  now: Date,
+): Promise<boolean> {
+  if (!room.p2Token || leftOf(room).length > 0) {
+    return false;
+  }
   const rounds = await loadRounds(room.id);
-  if (!heartsWinner(heartsOf(rounds))) return false;
+  if (!heartsWinner(heartsOf(rounds))) {
+    return false;
+  }
   const db = getDb();
   const mine = seat === "p1" ? versusRoom.p1Rematch : versusRoom.p2Rematch;
-  const asked = (await db
-    .update(versusRoom)
-    .set(seat === "p1" ? { p1Rematch: true } : { p2Rematch: true })
-    .where(
-      and(
-        eq(versusRoom.id, room.id),
-        eq(versusRoom.match, room.match),
-        eq(mine, false),
-        eq(versusRoom.p1Left, false),
-        eq(versusRoom.p2Left, false),
-      ),
-    )
-    .returning()).at(0);
-  if (!asked) return false;
+  const asked = (
+    await db
+      .update(versusRoom)
+      .set(seat === "p1" ? { p1Rematch: true } : { p2Rematch: true })
+      .where(
+        and(
+          eq(versusRoom.id, room.id),
+          eq(versusRoom.match, room.match),
+          eq(mine, false),
+          eq(versusRoom.p1Left, false),
+          eq(versusRoom.p2Left, false),
+        ),
+      )
+      .returning()
+  ).at(0);
+  if (!asked) {
+    return false;
+  }
   // Row locks make exactly one press see both: the second one, which starts the match.
-  if (!asked.p1Rematch || !asked.p2Rematch) return true;
+  if (!asked.p1Rematch || !asked.p2Rematch) {
+    return true;
+  }
 
   const draw = dealDraw(await loadPack(room.packId), settingsOf(room));
   const fuseMs = versusFuse(0);
-  const startsAt = new Date(now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS);
+  const startsAt = new Date(
+    now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS,
+  );
   await db.batch([
     db.delete(versusRound).where(eq(versusRound.roomId, room.id)),
     db

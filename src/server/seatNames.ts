@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
-import { versusMatch, versusRoom } from "./schema.ts";
+
 import type * as schema from "./schema.ts";
+import { versusMatch, versusRoom } from "./schema.ts";
 
 /**
  * The updates that clear an account's name from every room and match seat it
@@ -9,11 +10,26 @@ import type * as schema from "./schema.ts";
  * the seats' user ids, and the name goes with it, so other players' records
  * show the seat as a guest. Takes the database so it builds without one.
  */
-export function seatNameClears(db: NeonHttpDatabase<typeof schema>, userId: string) {
+export function seatNameClears(
+  db: NeonHttpDatabase<typeof schema>,
+  userId: string,
+) {
   return [
-    db.update(versusRoom).set({ p1Name: null }).where(eq(versusRoom.p1UserId, userId)),
-    db.update(versusRoom).set({ p2Name: null }).where(eq(versusRoom.p2UserId, userId)),
-    db.update(versusMatch).set({ p1Name: null }).where(eq(versusMatch.p1UserId, userId)),
-    db.update(versusMatch).set({ p2Name: null }).where(eq(versusMatch.p2UserId, userId)),
+    db
+      .update(versusRoom)
+      .set({ p1Name: null })
+      .where(eq(versusRoom.p1UserId, userId)),
+    db
+      .update(versusRoom)
+      .set({ p2Name: null })
+      .where(eq(versusRoom.p2UserId, userId)),
+    db
+      .update(versusMatch)
+      .set({ p1Name: null })
+      .where(eq(versusMatch.p1UserId, userId)),
+    db
+      .update(versusMatch)
+      .set({ p2Name: null })
+      .where(eq(versusMatch.p2UserId, userId)),
   ] as const;
 }

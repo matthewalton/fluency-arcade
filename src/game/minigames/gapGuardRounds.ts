@@ -7,11 +7,24 @@ import { MAX_TIER } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
 import { drawOrder } from "../../lib/random.ts";
 import { gapsUpToTier, itemTier } from "../../packs/index.ts";
-import { GAP_MARKER, type GapPrompt, type LanguagePack } from "../../packs/types.ts";
-import { langText, type Difficulty, type Round, type RoundDraw } from "../types.ts";
+import {
+  GAP_MARKER,
+  type GapPrompt,
+  type LanguagePack,
+} from "../../packs/types.ts";
+import {
+  type Difficulty,
+  langText,
+  type Round,
+  type RoundDraw,
+} from "../types.ts";
 
 /** A gap sentence as a round, with its options shown in the order given. */
-export function buildGapRound(pack: LanguagePack, gap: GapPrompt, options: readonly string[]): Round {
+export function buildGapRound(
+  pack: LanguagePack,
+  gap: GapPrompt,
+  options: readonly string[],
+): Round {
   const { target, base } = pack.meta;
   const [before, after = ""] = gap.sentence.split(GAP_MARKER);
   return {
@@ -31,18 +44,27 @@ export function buildGapRound(pack: LanguagePack, gap: GapPrompt, options: reado
 }
 
 /** The askable gap sentences whose tested item is within the difficulty. */
-export const gapPool = (pack: LanguagePack, difficulty: Difficulty): GapPrompt[] =>
-  gapsUpToTier(pack, MAX_TIER[difficulty]);
+export const gapPool = (
+  pack: LanguagePack,
+  difficulty: Difficulty,
+): GapPrompt[] => gapsUpToTier(pack, MAX_TIER[difficulty]);
 
 /** These gap sentences for each item they test. */
-export function gapsByItem(gaps: readonly GapPrompt[]): Map<string, GapPrompt[]> {
+export function gapsByItem(
+  gaps: readonly GapPrompt[],
+): Map<string, GapPrompt[]> {
   const byItem = new Map<string, GapPrompt[]>();
-  for (const gap of gaps) byItem.set(gap.tests, [...(byItem.get(gap.tests) ?? []), gap]);
+  for (const gap of gaps) {
+    byItem.set(gap.tests, [...(byItem.get(gap.tests) ?? []), gap]);
+  }
   return byItem;
 }
 
 /** A duel over these gap sentences in a shuffled draw order; missed items are worked in early. */
-export function startGapDraw(pool: readonly GapPrompt[], build: (gap: GapPrompt) => Round): RoundDraw {
+export function startGapDraw(
+  pool: readonly GapPrompt[],
+  build: (gap: GapPrompt) => Round,
+): RoundDraw {
   const draw = drawOrder(pool);
   return {
     next: () => build(draw.next()),

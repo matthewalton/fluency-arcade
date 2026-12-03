@@ -2,18 +2,33 @@
 
 import { AreaBar } from "./AreaBar";
 import { MinigameCards } from "./MinigameCards";
+import { type SoloMenuProps, SoloScreen } from "./SoloScreen";
+
 import n from "./nav.module.css";
-import { SoloScreen, type SoloMenuProps } from "./SoloScreen";
 
 /**
  * The Single player area at `/play` (board LayoutSet): BACK to the hub, the
  * yellow title strip, and the minigame cards with their settings and how-to
  * panel. Escape goes back too.
  */
-function SingleArea({ pack, content, minigames, account, settings, lastId, play, openSignIn }: SoloMenuProps) {
+function SingleArea({
+  pack,
+  content,
+  minigames,
+  account,
+  settings,
+  lastId,
+  play,
+  openSignIn,
+}: SoloMenuProps) {
   return (
     <div className={n.screen}>
-      <AreaBar screen="single" pack={pack} account={account} onOpenSignIn={openSignIn} />
+      <AreaBar
+        screen="single"
+        pack={pack}
+        account={account}
+        onOpenSignIn={openSignIn}
+      />
       <MinigameCards
         key={pack.meta.id}
         pack={pack}

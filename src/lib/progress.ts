@@ -14,20 +14,34 @@ export function setGuestProgress() {
   account = null;
 }
 
-export function setAccountProgress(packId: string, bests: Record<string, number>) {
+export function setAccountProgress(
+  packId: string,
+  bests: Record<string, number>,
+) {
   account = { packId, bests };
 }
 
 /** The account's best score, or null for a guest (no best score is tracked). */
 export function getBest(packId: string, minigameId: string): number | null {
-  if (!account || account.packId !== packId) return null;
+  if (!account || account.packId !== packId) {
+    return null;
+  }
   return account.bests[minigameId] ?? 0;
 }
 
 export function recordBest(packId: string, minigameId: string, score: number) {
-  if (!account) return;
-  if (account.packId === packId)
-    account = { ...account, bests: { ...account.bests, [minigameId]: Math.max(score, account.bests[minigameId] ?? 0) } };
+  if (!account) {
+    return;
+  }
+  if (account.packId === packId) {
+    account = {
+      ...account,
+      bests: {
+        ...account.bests,
+        [minigameId]: Math.max(score, account.bests[minigameId] ?? 0),
+      },
+    };
+  }
   const save = async () => {
     try {
       await saveAccountBest({ packId, minigameId, score });

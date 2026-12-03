@@ -4,8 +4,14 @@ import type { ProviderId } from "@/lib/providers";
  * Each provider's own mark, unaltered, as their brand rules require. These are
  * the only non-pixel graphics in the game.
  */
-export function ProviderMark({ provider, className }: { provider: ProviderId; className?: string }) {
-  if (provider === "google")
+export function ProviderMark({
+  provider,
+  className,
+}: {
+  provider: ProviderId;
+  className?: string;
+}) {
+  if (provider === "google") {
     return (
       <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
         <path
@@ -26,7 +32,8 @@ export function ProviderMark({ provider, className }: { provider: ProviderId; cl
         />
       </svg>
     );
-  if (provider === "github")
+  }
+  if (provider === "github") {
     return (
       <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
         <path
@@ -35,6 +42,7 @@ export function ProviderMark({ provider, className }: { provider: ProviderId; cl
         />
       </svg>
     );
+  }
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path

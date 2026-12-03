@@ -6,6 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { createSoundPlayer, type SoundContext } from "./sound.ts";
 
 class FakeParam {
@@ -105,7 +106,9 @@ async function setUp({ on = true, hidden = false, locked = false } = {}) {
     hidden: () => hidden,
     now: () => clock.ms,
   });
-  if (!locked) assert.equal(await player.unlock(), true);
+  if (!locked) {
+    assert.equal(await player.unlock(), true);
+  }
   // Only the unlock's silent sample so far.
   ctx.bufferSources.length = 0;
   return { ctx, clock, player };
@@ -130,7 +133,9 @@ describe("createSoundPlayer", () => {
     assert.equal(voiceGains.length, 2);
     assert.deepEqual(low.to, [voiceGains[0]]);
     assert.deepEqual(high.to, [voiceGains[1]]);
-    for (const g of voiceGains) assert.deepEqual(g.to, [master]);
+    for (const g of voiceGains) {
+      assert.deepEqual(g.to, [master]);
+    }
   });
 
   it("shapes each voice: 5 ms up to its level, 30 ms down at the end, stopped 10 ms later", async () => {
@@ -191,7 +196,12 @@ describe("createSoundPlayer", () => {
   });
 
   it("does nothing, and doesn't throw, without Web Audio", async () => {
-    const player = createSoundPlayer({ createContext: null, enabled: () => true, hidden: () => false, now: () => 0 });
+    const player = createSoundPlayer({
+      createContext: null,
+      enabled: () => true,
+      hidden: () => false,
+      now: () => 0,
+    });
     assert.equal(await player.unlock(), false);
     player.play("right");
   });
@@ -250,7 +260,11 @@ describe("createSoundPlayer", () => {
     player.playPress("click");
     player.playPress("click");
     await tick();
-    assert.equal(ctx.oscillators.length, 4, "two press sounds in one press play once");
+    assert.equal(
+      ctx.oscillators.length,
+      4,
+      "two press sounds in one press play once",
+    );
   });
 
   it("lets different sounds overlap", async () => {

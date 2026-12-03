@@ -31,10 +31,16 @@
  */
 import JSZip from "jszip";
 import type { SqlJsStatic } from "sql.js";
+
 import { GAME_NAME } from "../config/game.ts";
 import { fill, strings } from "../i18n/strings.ts";
 import { GAP_MARKER, type LanguagePack } from "../packs/types.ts";
-import { ankiCards, ankiDeckName, localDate, type ExportEntry } from "./ankiExport.ts";
+import {
+  ankiCards,
+  ankiDeckName,
+  type ExportEntry,
+  localDate,
+} from "./ankiExport.ts";
 import type { WordbookTab } from "./wordbookFilter.ts";
 
 /**
@@ -53,7 +59,9 @@ export const GAP_NOTE_TYPE_ID = 1734062918;
 export function ankiDeckId(pack: LanguagePack): number {
   // FNV-1a, 32-bit, over the UTF-8 bytes.
   let hash = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(`word-duel:deck:${pack.meta.id}`)) {
+  for (const byte of new TextEncoder().encode(
+    `word-duel:deck:${pack.meta.id}`,
+  )) {
     hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
   }
   return 2 ** 30 + (hash % 2 ** 30);
@@ -124,9 +132,25 @@ const DECK_OPTIONS = {
     maxTaken: 60,
     mod: 0,
     name: "Default",
-    new: { bury: true, delays: [1, 10], initialFactor: 2500, ints: [1, 4, 7], order: 1, perDay: 20, separate: true },
+    new: {
+      bury: true,
+      delays: [1, 10],
+      initialFactor: 2500,
+      ints: [1, 4, 7],
+      order: 1,
+      perDay: 20,
+      separate: true,
+    },
     replayq: true,
-    rev: { bury: true, ease4: 1.3, fuzz: 0.05, ivlFct: 1, maxIvl: 36500, minSpace: 1, perDay: 100 },
+    rev: {
+      bury: true,
+      ease4: 1.3,
+      fuzz: 0.05,
+      ivlFct: 1,
+      maxIvl: 36500,
+      minSpace: 1,
+      perDay: 100,
+    },
     timer: 0,
     usn: 0,
   },
@@ -147,11 +171,20 @@ const CSS = `.card { font-family: system-ui, -apple-system, "Segoe UI", Roboto, 
 .cloze { font-weight: bold; color: blue; }
 .nightMode .cloze { color: lightblue; }`;
 
-const CLOZE_FRONT = "<div class=text>{{cloze:Text}}</div><div class=translation>{{Translation}}</div>";
+const CLOZE_FRONT =
+  "<div class=text>{{cloze:Text}}</div><div class=translation>{{Translation}}</div>";
 
 type Template = { name: string; qfmt: string; afmt: string };
 
-function noteType(id: number, name: string, type: 0 | 1, fields: string[], tmpl: Template, mod: number, did: number) {
+function noteType(
+  id: number,
+  name: string,
+  type: 0 | 1,
+  fields: string[],
+  tmpl: Template,
+  mod: number,
+  did: number,
+) {
   return {
     id,
     name,
@@ -161,7 +194,15 @@ function noteType(id: number, name: string, type: 0 | 1, fields: string[], tmpl:
     sortf: 0,
     did,
     tmpls: [{ ...tmpl, ord: 0, bqfmt: "", bafmt: "", did: null }],
-    flds: fields.map((f, ord) => ({ name: f, ord, font: "Liberation Sans", size: 20, rtl: false, sticky: false, media: [] })),
+    flds: fields.map((f, ord) => ({
+      name: f,
+      ord,
+      font: "Liberation Sans",
+      size: 20,
+      rtl: false,
+      sticky: false,
+      media: [],
+    })),
     css: CSS,
     latexPre: LATEX_PRE,
     latexPost: LATEX_POST,
@@ -200,14 +241,22 @@ function plain(field: string): string {
 
 /** Anki's duplicate-check checksum: the first 8 hex digits of the field's SHA-1, as a number. */
 async function checksum(field: string): Promise<number> {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(field)));
-  return ((digest[0] << 24) | (digest[1] << 16) | (digest[2] << 8) | digest[3]) >>> 0;
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-1", new TextEncoder().encode(field)),
+  );
+  return (
+    ((digest[0] << 24) | (digest[1] << 16) | (digest[2] << 8) | digest[3]) >>> 0
+  );
 }
 
 /** The card ords a cloze note makes: one per distinct cloze number (c1 → 0), as genanki's `_cloze_cards`. */
 function clozeOrds(text: string): number[] {
   const ords = new Set<number>();
-  for (const [, n] of text.matchAll(/\{\{c(\d+)::[\s\S]+?\}\}/g)) if (Number(n) > 0) ords.add(Number(n) - 1);
+  for (const [, n] of text.matchAll(/\{\{c(\d+)::[\s\S]+?\}\}/g)) {
+    if (Number(n) > 0) {
+      ords.add(Number(n) - 1);
+    }
+  }
   return ords.size ? [...ords].sort((a, b) => a - b) : [0];
 }
 
@@ -230,11 +279,19 @@ export async function buildApkg(
   const deckId = ankiDeckId(pack);
 
   const notes = [
-    ...items.map((c) => ({ ...c, mid: ITEM_NOTE_TYPE_ID, fields: [html(c.front), html(c.back)] })),
+    ...items.map((c) => ({
+      ...c,
+      mid: ITEM_NOTE_TYPE_ID,
+      fields: [html(c.front), html(c.back)],
+    })),
     ...gaps.map((c) => {
       const [before, ...after] = flat(c.sentence).split(GAP_MARKER);
       const text = `${escape(before)}{{c1::${html(c.answer)}}}${escape(after.join(GAP_MARKER))}`;
-      return { ...c, mid: GAP_NOTE_TYPE_ID, fields: [text, html(c.translation), html(c.backExtra)] };
+      return {
+        ...c,
+        mid: GAP_NOTE_TYPE_ID,
+        fields: [text, html(c.translation), html(c.backExtra)],
+      };
     }),
   ];
 
@@ -244,7 +301,11 @@ export async function buildApkg(
       GAME_NAME,
       0,
       ["Front", "Back"],
-      { name: "Card 1", qfmt: "<div class=front>{{Front}}</div>", afmt: "{{FrontSide}}<hr id=answer>{{Back}}" },
+      {
+        name: "Card 1",
+        qfmt: "<div class=front>{{Front}}</div>",
+        afmt: "{{FrontSide}}<hr id=answer>{{Back}}",
+      },
       secs,
       deckId,
     ),
@@ -253,7 +314,11 @@ export async function buildApkg(
       fill(strings.wordbook.ankiClozeType, { game: GAME_NAME }),
       1,
       ["Text", "Translation", "Back Extra"],
-      { name: "Cloze", qfmt: CLOZE_FRONT, afmt: `${CLOZE_FRONT}<hr id=answer><div class=extra>{{Back Extra}}</div>` },
+      {
+        name: "Cloze",
+        qfmt: CLOZE_FRONT,
+        afmt: `${CLOZE_FRONT}<hr id=answer><div class=extra>{{Back Extra}}</div>`,
+      },
       secs,
       deckId,
     ),
@@ -263,7 +328,10 @@ export async function buildApkg(
     [deckId]: {
       id: deckId,
       name: ankiDeckName(pack),
-      desc: fill(strings.wordbook.ankiDeckDesc[tab], { game: GAME_NAME, date: localDate(now) }),
+      desc: fill(strings.wordbook.ankiDeckDesc[tab], {
+        game: GAME_NAME,
+        date: localDate(now),
+      }),
       mod: secs,
       usn: -1,
       dyn: 0,
@@ -281,15 +349,18 @@ export async function buildApkg(
   const db = new SQL.Database();
   try {
     db.run(SCHEMA);
-    db.run("INSERT INTO col VALUES (1, ?, ?, ?, 11, 0, 0, 0, ?, ?, ?, ?, '{}')", [
-      secs,
-      ms,
-      ms,
-      JSON.stringify(COLLECTION_CONF),
-      JSON.stringify(models),
-      JSON.stringify(decks),
-      JSON.stringify(DECK_OPTIONS),
-    ]);
+    db.run(
+      "INSERT INTO col VALUES (1, ?, ?, ?, 11, 0, 0, 0, ?, ?, ?, ?, '{}')",
+      [
+        secs,
+        ms,
+        ms,
+        JSON.stringify(COLLECTION_CONF),
+        JSON.stringify(models),
+        JSON.stringify(decks),
+        JSON.stringify(DECK_OPTIONS),
+      ],
+    );
     // Note and card ids only need to be unique in the file: Anki matches notes by guid.
     let cardId = ms + notes.length;
     for (const [i, note] of notes.entries()) {
@@ -305,23 +376,23 @@ export async function buildApkg(
         sortField,
         await checksum(sortField),
       ]);
-      const ords = note.mid === GAP_NOTE_TYPE_ID ? clozeOrds(note.fields[0]) : [0];
+      const ords =
+        note.mid === GAP_NOTE_TYPE_ID ? clozeOrds(note.fields[0]) : [0];
       for (const ord of ords) {
         // New cards, due in ORDER.
-        db.run("INSERT INTO cards VALUES (?, ?, ?, ?, ?, -1, 0, 0, ?, 0, 0, 0, 0, 0, 0, 0, 0, '')", [
-          cardId++,
-          noteId,
-          deckId,
-          ord,
-          secs,
-          i + 1,
-        ]);
+        db.run(
+          "INSERT INTO cards VALUES (?, ?, ?, ?, ?, -1, 0, 0, ?, 0, 0, 0, 0, 0, 0, 0, 0, '')",
+          [cardId++, noteId, deckId, ord, secs, i + 1],
+        );
       }
     }
     const zip = new JSZip();
     zip.file("collection.anki2", db.export());
     zip.file("media", "{}");
-    return await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+    return await zip.generateAsync({
+      type: "uint8array",
+      compression: "DEFLATE",
+    });
   } finally {
     db.close();
   }

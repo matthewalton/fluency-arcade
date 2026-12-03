@@ -6,20 +6,47 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { MAX_TIER, VERSUS } from "../config/game.ts";
-import { askableGaps, askableWords, itemTier, listPacks, loadPack } from "../packs/index.ts";
-import type { LanguagePack } from "../packs/types.ts";
-import { canDeal, dealDraw, isRightAnswer, roomRound, type RoomSettings } from "./versusRounds.ts";
 
-const packs = new Map(await Promise.all(listPacks().map(async (m) => [m.id, await loadPack(m.id)] as const)));
+import { MAX_TIER, VERSUS } from "../config/game.ts";
+import {
+  askableGaps,
+  askableWords,
+  itemTier,
+  listPacks,
+  loadPack,
+} from "../packs/index.ts";
+import type { LanguagePack } from "../packs/types.ts";
+import {
+  canDeal,
+  dealDraw,
+  isRightAnswer,
+  roomRound,
+  type RoomSettings,
+} from "./versusRounds.ts";
+
+const packs = new Map(
+  await Promise.all(
+    listPacks().map(async (m) => [m.id, await loadPack(m.id)] as const),
+  ),
+);
 const getPack = (id: string): LanguagePack => {
   const pack = packs.get(id);
-  if (!pack) throw new Error(`Unknown pack: ${id}`);
+  if (!pack) {
+    throw new Error(`Unknown pack: ${id}`);
+  }
   return pack;
 };
 
-const gapRoom: RoomSettings = { minigame: "gap-guard", direction: "toTarget", difficulty: "easy" };
-const wordRoom: RoomSettings = { minigame: "word-strike", direction: "toTarget", difficulty: "easy" };
+const gapRoom: RoomSettings = {
+  minigame: "gap-guard",
+  direction: "toTarget",
+  difficulty: "easy",
+};
+const wordRoom: RoomSettings = {
+  minigame: "word-strike",
+  direction: "toTarget",
+  difficulty: "easy",
+};
 const byOption = (option: string) => option;
 const reversed = (option: string) => Array.from(option).reverse().join("");
 
@@ -40,7 +67,10 @@ describe("dealDraw for a Gap Guard room", () => {
         for (const id of draw) {
           const gap = askable.get(id);
           assert.ok(gap, `${id} is an askable gap`);
-          assert.ok(itemTier(pack, gap.tests) <= MAX_TIER[difficulty], `${id} is within ${difficulty}`);
+          assert.ok(
+            itemTier(pack, gap.tests) <= MAX_TIER[difficulty],
+            `${id} is within ${difficulty}`,
+          );
         }
       }
     });
@@ -54,9 +84,16 @@ describe("dealDraw for a Gap Guard room", () => {
 
   it("deals the whole pool before repeating a gap sentence", () => {
     const full = getPack("ko-en");
-    const pool = askableGaps(full).filter((g) => itemTier(full, g.tests) <= MAX_TIER.easy);
+    const pool = askableGaps(full).filter(
+      (g) => itemTier(full, g.tests) <= MAX_TIER.easy,
+    );
     const keep = new Set(pool.slice(0, 30).map((g) => g.id));
-    const pack = { ...full, gaps: full.gaps.map((g) => (keep.has(g.id) ? g : { ...g, retired: true })) };
+    const pack = {
+      ...full,
+      gaps: full.gaps.map((g) =>
+        keep.has(g.id) ? g : { ...g, retired: true },
+      ),
+    };
     const draw = dealDraw(pack, gapRoom);
     assert.equal(new Set(draw.slice(0, keep.size)).size, keep.size);
   });
@@ -87,7 +124,11 @@ describe("roomRound for a Gap Guard room", () => {
   it("shows the gap sentence's options in the order the rank fixes", () => {
     const round = roomRound(pack, gapRoom, gap.id, byOption);
     assert.deepEqual(round.options, gap.options.slice().sort());
-    assert.deepEqual(roomRound(pack, gapRoom, gap.id, byOption).options, round.options, "same rank, same order");
+    assert.deepEqual(
+      roomRound(pack, gapRoom, gap.id, byOption).options,
+      round.options,
+      "same rank, same order",
+    );
     assert.deepEqual(
       new Set(roomRound(pack, gapRoom, gap.id, reversed).options),
       new Set(gap.options),
@@ -103,7 +144,10 @@ describe("roomRound for a Gap Guard room", () => {
   });
 
   it("still resolves a retired gap sentence", () => {
-    assert.equal(roomRound(withoutGaps(pack), gapRoom, gap.id, byOption).promptId, gap.id);
+    assert.equal(
+      roomRound(withoutGaps(pack), gapRoom, gap.id, byOption).promptId,
+      gap.id,
+    );
   });
 
   it("throws on an id that isn't a gap sentence", () => {
@@ -118,7 +162,11 @@ describe("isRightAnswer on a Gap Guard pick", () => {
       for (const gap of askableGaps(pack).slice(0, 20)) {
         const round = roomRound(pack, gapRoom, gap.id, byOption);
         for (const option of round.options ?? []) {
-          assert.equal(isRightAnswer(pack, round, option), option === gap.answer, `${gap.id}: ${option}`);
+          assert.equal(
+            isRightAnswer(pack, round, option),
+            option === gap.answer,
+            `${gap.id}: ${option}`,
+          );
         }
       }
     });

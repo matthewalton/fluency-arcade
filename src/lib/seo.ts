@@ -1,17 +1,30 @@
 import type { Metadata } from "next";
+
 import { DIFFICULTIES, VERSUS } from "../config/game.ts";
 import { fill, strings } from "../i18n/strings.ts";
 
 const s = strings.seo;
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
-export const INDEXED_PATHS = ["/", "/play", "/versus", "/study", "/privacy", "/terms", "/credits"] as const;
+export const INDEXED_PATHS = [
+  "/",
+  "/play",
+  "/versus",
+  "/study",
+  "/privacy",
+  "/terms",
+  "/credits",
+] as const;
 export type IndexedPath = (typeof INDEXED_PATHS)[number];
 
 /** "Korean, Spanish and French". */
 export function languageList(names: readonly string[]): string {
-  if (names.length < 2) return names.join("");
-  return names.slice(0, -1).join(s.listComma) + s.listAnd + names[names.length - 1];
+  if (names.length < 2) {
+    return names.join("");
+  }
+  return (
+    names.slice(0, -1).join(s.listComma) + s.listAnd + names[names.length - 1]
+  );
 }
 
 /**
@@ -42,7 +55,11 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
     /** A language's public page (`/learn/korean`), by the target language's English name. */
     learn: (language: string) => ({
       title: fill(s.learnTitle, { language }),
-      description: fill(s.learnDescription, { game, language, difficulties: DIFFICULTIES.length }),
+      description: fill(s.learnDescription, {
+        game,
+        language,
+        difficulties: DIFFICULTIES.length,
+      }),
     }),
   };
 }
@@ -50,7 +67,12 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
 export type SeoCopy = ReturnType<typeof seoCopy>;
 
 /** The share card's size (`src/app/opengraph-image.tsx`), which link previews read from the tags. */
-export const SHARE_CARD = { url: "/opengraph-image", width: 1200, height: 630, type: "image/png" } as const;
+export const SHARE_CARD = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+} as const;
 
 /**
  * An indexed page's metadata: its title, description and canonical path.
@@ -59,25 +81,56 @@ export const SHARE_CARD = { url: "/opengraph-image", width: 1200, height: 630, t
  * Twitter are given in full, share card included, because a page's object
  * replaces the layout's.
  */
-export function indexedMetadata(copy: SeoCopy, path: IndexedPath, title: string): Metadata {
-  return pageMetadata(copy, path, path === "/" ? { absolute: title } : title, copy.descriptions[path]);
+export function indexedMetadata(
+  copy: SeoCopy,
+  path: IndexedPath,
+  title: string,
+): Metadata {
+  return pageMetadata(
+    copy,
+    path,
+    path === "/" ? { absolute: title } : title,
+    copy.descriptions[path],
+  );
 }
 
 /** A language's public page's metadata (`/learn/korean`), titled like an area page. */
-export function learnMetadata(copy: SeoCopy, language: string, path: string): Metadata {
+export function learnMetadata(
+  copy: SeoCopy,
+  language: string,
+  path: string,
+): Metadata {
   const { title, description } = copy.learn(language);
   return pageMetadata(copy, path, title, description);
 }
 
-function pageMetadata(copy: SeoCopy, path: string, title: string | { absolute: string }, description: string): Metadata {
+function pageMetadata(
+  copy: SeoCopy,
+  path: string,
+  title: string | { absolute: string },
+  description: string,
+): Metadata {
   const { game } = copy;
-  const fullTitle = typeof title === "string" ? `${title} · ${game}` : title.absolute;
+  const fullTitle =
+    typeof title === "string" ? `${title} · ${game}` : title.absolute;
   const images = [{ ...SHARE_CARD, alt: copy.cardAlt }];
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type: "website", siteName: game, title: fullTitle, description, url: path, images },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images },
+    openGraph: {
+      type: "website",
+      siteName: game,
+      title: fullTitle,
+      description,
+      url: path,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images,
+    },
   };
 }

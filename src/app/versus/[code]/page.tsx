@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+
 import { VersusScreen } from "@/components/VersusScreen";
 import { cleanCode } from "@/game/versus";
 import { strings } from "@/i18n/strings";

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans } from "next/font/google";
+
 import {
   DEFAULT_PACK_ID,
   GAME_NAME,
@@ -8,10 +9,11 @@ import {
   PACK_STORAGE_KEY,
 } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
+import { UI_LANG } from "@/i18n/strings";
 import { PACK_PARAM } from "@/lib/entry";
 import { SHARE_CARD } from "@/lib/seo";
 import { listPacks } from "@/packs";
-import { UI_LANG } from "@/i18n/strings";
+
 import "./globals.css";
 
 const pixel = Pixelify_Sans({
@@ -29,7 +31,12 @@ export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: { default: copy.homeTitle, template: `%s · ${GAME_NAME}` },
   description: copy.descriptions["/"],
-  openGraph: { type: "website", siteName: GAME_NAME, title: copy.homeTitle, description: copy.descriptions["/"] },
+  openGraph: {
+    type: "website",
+    siteName: GAME_NAME,
+    title: copy.homeTitle,
+    description: copy.descriptions["/"],
+  },
   twitter: {
     card: "summary_large_image",
     title: copy.homeTitle,

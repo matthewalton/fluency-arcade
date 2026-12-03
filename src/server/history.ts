@@ -3,15 +3,29 @@
 import { and, eq, ne, sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { z } from "zod";
+
 import { HISTORY_LIMITS } from "@/config/game";
 import { completedDay, isDailyRun, utcDay } from "@/game/daily";
-import { isKindOf, MINIGAME_PROMPT_KINDS, type MinigameId } from "@/game/minigames/ids";
+import {
+  isKindOf,
+  MINIGAME_PROMPT_KINDS,
+  type MinigameId,
+} from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
+
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
-import { DIRECTIONS, dailyStreak, duel, itemStat, OUTCOMES, PROMPT_KINDS, roundResult } from "./schema";
+import {
+  dailyStreak,
+  DIRECTIONS,
+  duel,
+  itemStat,
+  OUTCOMES,
+  PROMPT_KINDS,
+  roundResult,
+} from "./schema";
 import { WORDBOOK_TAG } from "./wordbookPage";
 
 const MAX_SCORE = 10_000_000;
@@ -40,7 +54,9 @@ const duelSchema = z.strictObject({
   /** Made by the browser, so a duel sent twice is only kept once. */
   id: z.uuid(),
   packId: id,
-  minigameId: z.enum(Object.keys(MINIGAME_PROMPT_KINDS) as [MinigameId, ...MinigameId[]]),
+  minigameId: z.enum(
+    Object.keys(MINIGAME_PROMPT_KINDS) as [MinigameId, ...MinigameId[]],
+  ),
   direction: z.enum(DIRECTIONS).nullable(),
   score: z.int().min(0).max(MAX_SCORE),
   stageReached: z.int().min(1).max(MAX_STAGE),
@@ -55,7 +71,10 @@ const duelSchema = z.strictObject({
 export type DuelRecord = z.infer<typeof duelSchema>;
 type RoundRecord = DuelRecord["rounds"][number];
 
-const lookups = new WeakMap<LanguagePack, { words: Set<string>; gapTests: Map<string, string> }>();
+const lookups = new WeakMap<
+  LanguagePack,
+  { words: Set<string>; gapTests: Map<string, string> }
+>();
 
 /** Word ids, and the item each gap prompt tests, retired ones included (ids are never reused). */
 function lookup(pack: LanguagePack) {
@@ -71,13 +90,25 @@ function lookup(pack: LanguagePack) {
 }
 
 /** Whether the round names a real item and prompt of the pack that this minigame can ask. */
-function isValidRound(d: DuelRecord, pack: LanguagePack, r: RoundRecord): boolean {
+function isValidRound(
+  d: DuelRecord,
+  pack: LanguagePack,
+  r: RoundRecord,
+): boolean {
   const kinds: readonly string[] = MINIGAME_PROMPT_KINDS[d.minigameId];
-  if (!kinds.includes(r.promptKind)) return false;
+  if (!kinds.includes(r.promptKind)) {
+    return false;
+  }
   // A minigame with a direction asks every round that way; one without never does.
-  if (!isKindOf(d.minigameId, d.direction, r.promptKind)) return false;
-  if (r.atMs > d.durationMs || r.stage > d.stageReached) return false;
-  if ((r.outcome === "timeout") !== (r.given === null && r.answerMs === null)) return false;
+  if (!isKindOf(d.minigameId, d.direction, r.promptKind)) {
+    return false;
+  }
+  if (r.atMs > d.durationMs || r.stage > d.stageReached) {
+    return false;
+  }
+  if ((r.outcome === "timeout") !== (r.given === null && r.answerMs === null)) {
+    return false;
+  }
   const { words, gapTests } = lookup(pack);
   // Matching pairs asks words, like Word Strike.
   return r.promptKind === "gap"
@@ -94,18 +125,30 @@ const runOf = (d: DuelRecord) => ({
 
 async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   const parsed = duelSchema.safeParse(input);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const d = parsed.data;
-  if (!listPacks().some((p) => p.id === d.packId)) return null;
+  if (!listPacks().some((p) => p.id === d.packId)) {
+    return null;
+  }
   const pack = await loadPack(d.packId);
-  if (!d.rounds.every((r) => isValidRound(d, pack, r))) return null;
+  if (!d.rounds.every((r) => isValidRound(d, pack, r))) {
+    return null;
+  }
   return !d.daily || isDailyRun(runOf(d), pack, d.daily.day) ? d : null;
 }
 
 /** Postgres unique violation, possibly wrapped by drizzle. */
 function isDuplicate(error: unknown): boolean {
-  for (let e = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
-    if ((e as { code?: unknown }).code === "23505") return true;
+  for (
+    let e = error;
+    e && typeof e === "object";
+    e = (e as { cause?: unknown }).cause
+  ) {
+    if ((e as { code?: unknown }).code === "23505") {
+      return true;
+    }
   }
   return false;
 }
@@ -124,7 +167,11 @@ function keepStreak(userId: string, packId: string, day: string) {
     .values({ userId, packId, lastDay: day, current: 1, best: 1 })
     .onConflictDoUpdate({
       target: [dailyStreak.userId, dailyStreak.packId],
-      set: { lastDay: day, current: next, best: sql`greatest(${dailyStreak.best}, ${next})` },
+      set: {
+        lastDay: day,
+        current: next,
+        best: sql`greatest(${dailyStreak.best}, ${next})`,
+      },
     });
 }
 
@@ -135,19 +182,32 @@ function keepStreak(userId: string, packId: string, day: string) {
  */
 export async function recordDuel(input: unknown): Promise<void> {
   const userId = await currentUserId();
-  if (!userId) return;
+  if (!userId) {
+    return;
+  }
   const d = await parseDuel(input);
-  if (!d) return;
+  if (!d) {
+    return;
+  }
 
   // Times come from the server's clock; the browser only sends offsets.
   const endedAt = new Date();
   const startedAt = new Date(endedAt.getTime() - d.durationMs);
-  const rounds = d.rounds.map((r) => ({ r, at: new Date(startedAt.getTime() + r.atMs) }));
+  const rounds = d.rounds.map((r) => ({
+    r,
+    at: new Date(startedAt.getTime() + r.atMs),
+  }));
   const db = getDb();
   // A daily challenge counts once all of its items were asked, win or lose,
   // and only on the day it was dealt (a run that crossed midnight is kept as plain history).
   const today = utcDay(endedAt);
-  const countedDay = d.daily ? completedDay({ ...runOf(d), day: d.daily.day }, await loadPack(d.packId), today) : null;
+  const countedDay = d.daily
+    ? completedDay(
+        { ...runOf(d), day: d.daily.day },
+        await loadPack(d.packId),
+        today,
+      )
+    : null;
 
   try {
     // neon-http runs a batch as one transaction. A duel id sent before fails
@@ -182,9 +242,16 @@ export async function recordDuel(input: unknown): Promise<void> {
       ),
       db
         .insert(itemStat)
-        .values(totalsByItem(rounds).map((t) => ({ userId, packId: d.packId, ...t })))
+        .values(
+          totalsByItem(rounds).map((t) => ({ userId, packId: d.packId, ...t })),
+        )
         .onConflictDoUpdate({
-          target: [itemStat.userId, itemStat.packId, itemStat.itemId, itemStat.promptKind],
+          target: [
+            itemStat.userId,
+            itemStat.packId,
+            itemStat.itemId,
+            itemStat.promptKind,
+          ],
           set: {
             right: sql`${itemStat.right} + excluded.right`,
             wrong: sql`${itemStat.wrong} + excluded.wrong`,
@@ -196,10 +263,12 @@ export async function recordDuel(input: unknown): Promise<void> {
             lastMissedAt: sql`coalesce(excluded.last_missed_at, ${itemStat.lastMissedAt})`,
           },
         }),
-    ...(countedDay ? [keepStreak(userId, d.packId, countedDay)] : []),
+      ...(countedDay ? [keepStreak(userId, d.packId, countedDay)] : []),
     ]);
   } catch (error) {
-    if (isDuplicate(error)) return;
+    if (isDuplicate(error)) {
+      return;
+    }
     throw error;
   }
   // New answers change the Wordbook; this also clears the browser's cached pages.
@@ -210,11 +279,22 @@ export async function recordDuel(input: unknown): Promise<void> {
  * Ids of the signed-in account's items whose last outcome for this prompt
  * kind wasn't right, for comebacks. Null for a guest.
  */
-export async function loadLastMissed(packId: unknown, promptKind: unknown): Promise<string[] | null> {
+export async function loadLastMissed(
+  packId: unknown,
+  promptKind: unknown,
+): Promise<string[] | null> {
   const userId = await currentUserId();
-  if (!userId) return null;
+  if (!userId) {
+    return null;
+  }
   const kind = z.enum(PROMPT_KINDS).safeParse(promptKind);
-  if (!kind.success || typeof packId !== "string" || !listPacks().some((p) => p.id === packId)) return [];
+  if (
+    !kind.success ||
+    typeof packId !== "string" ||
+    !listPacks().some((p) => p.id === packId)
+  ) {
+    return [];
+  }
   const rows = await getDb()
     .select({ itemId: itemStat.itemId })
     .from(itemStat)

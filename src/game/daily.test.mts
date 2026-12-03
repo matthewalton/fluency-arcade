@@ -5,12 +5,22 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { DAILY_ITEMS } from "../config/game.ts";
 import { seededShuffle } from "../lib/random.ts";
-import { completedDay, dailyWords, dayBefore, isDailyRun, msUntilNextDay, shownStreak, streakAfter, utcDay } from "./daily.ts";
+import type { LanguagePack } from "../packs/types.ts";
+import {
+  completedDay,
+  dailyWords,
+  dayBefore,
+  isDailyRun,
+  msUntilNextDay,
+  shownStreak,
+  streakAfter,
+  utcDay,
+} from "./daily.ts";
 import { duelReducer, initialDuel, isDailyDone } from "./duel.ts";
 import type { Round } from "./types.ts";
-import type { LanguagePack } from "../packs/types.ts";
 
 const words = Array.from({ length: 40 }, (_, i) => ({
   id: `w${i}`,
@@ -18,7 +28,13 @@ const words = Array.from({ length: 40 }, (_, i) => ({
   base: [`b${i}`],
   tier: 1 + (i % 3),
 }));
-const pack = { meta: { id: "xx", target: { code: "xx" }, base: { code: "en" } }, matching: {}, words, gaps: [], grammar: [] } as unknown as LanguagePack;
+const pack = {
+  meta: { id: "xx", target: { code: "xx" }, base: { code: "en" } },
+  matching: {},
+  words,
+  gaps: [],
+  grammar: [],
+} as unknown as LanguagePack;
 
 describe("utcDay", () => {
   it("changes at 00:00 UTC, whatever the local zone", () => {
@@ -27,15 +43,24 @@ describe("utcDay", () => {
     assert.equal(dayBefore("2026-03-01"), "2026-02-28");
   });
   it("counts down to the next midnight", () => {
-    assert.equal(msUntilNextDay(new Date("2026-12-01T18:48:00Z")), (5 * 60 + 12) * 60_000);
-    assert.equal(msUntilNextDay(new Date("2026-12-01T00:00:00Z")), 24 * 60 * 60_000);
+    assert.equal(
+      msUntilNextDay(new Date("2026-12-01T18:48:00Z")),
+      (5 * 60 + 12) * 60_000,
+    );
+    assert.equal(
+      msUntilNextDay(new Date("2026-12-01T00:00:00Z")),
+      24 * 60 * 60_000,
+    );
   });
 });
 
 describe("dailyWords", () => {
   it("is the same for everyone on a day, in the same order", () => {
     const a = dailyWords(pack, "2026-12-01").map((w) => w.id);
-    assert.deepEqual(a, dailyWords(pack, "2026-12-01").map((w) => w.id));
+    assert.deepEqual(
+      a,
+      dailyWords(pack, "2026-12-01").map((w) => w.id),
+    );
     assert.equal(a.length, DAILY_ITEMS);
     assert.equal(new Set(a).size, DAILY_ITEMS);
   });
@@ -47,7 +72,10 @@ describe("dailyWords", () => {
     assert.notDeepEqual(day, dailyWords(other, "2026-12-01"));
   });
   it("seeded shuffle keeps every item", () => {
-    assert.deepEqual([...seededShuffle([1, 2, 3, 4, 5], "s")].sort(), [1, 2, 3, 4, 5]);
+    assert.deepEqual(
+      [...seededShuffle([1, 2, 3, 4, 5], "s")].sort(),
+      [1, 2, 3, 4, 5],
+    );
   });
 });
 
@@ -60,14 +88,23 @@ describe("daily run checks", () => {
     assert.ok(isDailyRun({ ...run, itemIds: ids.slice(0, 4) }, pack, day));
   });
   it("rejects another order, too many rounds, another minigame or direction", () => {
-    assert.ok(!isDailyRun({ ...run, itemIds: [ids[1], ids[0], ...ids.slice(2)] }, pack, day));
+    assert.ok(
+      !isDailyRun(
+        { ...run, itemIds: [ids[1], ids[0], ...ids.slice(2)] },
+        pack,
+        day,
+      ),
+    );
     assert.ok(!isDailyRun({ ...run, itemIds: [...ids, ids[0]] }, pack, day));
     assert.ok(!isDailyRun({ ...run, minigameId: "gap-guard" }, pack, day));
     assert.ok(!isDailyRun({ ...run, direction: "toTarget" }, pack, day));
   });
   it("counts only a full run dealt today", () => {
     assert.equal(completedDay({ ...run, day }, pack, day), day);
-    assert.equal(completedDay({ ...run, day, itemIds: ids.slice(0, 9) }, pack, day), null);
+    assert.equal(
+      completedDay({ ...run, day, itemIds: ids.slice(0, 9) }, pack, day),
+      null,
+    );
     assert.equal(completedDay({ ...run, day }, pack, "2026-12-02"), null);
   });
 });
@@ -75,17 +112,35 @@ describe("daily run checks", () => {
 describe("streak", () => {
   it("starts at 1, continues after yesterday, resets after a gap, holds on a repeat", () => {
     assert.equal(streakAfter(null, "2026-12-01"), 1);
-    assert.equal(streakAfter({ lastDay: "2026-11-30", current: 4 }, "2026-12-01"), 5);
-    assert.equal(streakAfter({ lastDay: "2026-11-29", current: 4 }, "2026-12-01"), 1);
-    assert.equal(streakAfter({ lastDay: "2026-12-01", current: 4 }, "2026-12-01"), 4);
+    assert.equal(
+      streakAfter({ lastDay: "2026-11-30", current: 4 }, "2026-12-01"),
+      5,
+    );
+    assert.equal(
+      streakAfter({ lastDay: "2026-11-29", current: 4 }, "2026-12-01"),
+      1,
+    );
+    assert.equal(
+      streakAfter({ lastDay: "2026-12-01", current: 4 }, "2026-12-01"),
+      4,
+    );
   });
   it("shows a streak that is still alive, and 0 once a day was missed", () => {
     assert.equal(shownStreak(null, "2026-12-01"), 0);
-    assert.equal(shownStreak({ lastDay: "2026-11-30", current: 4 }, "2026-12-01"), 4);
-    assert.equal(shownStreak({ lastDay: "2026-11-29", current: 4 }, "2026-12-01"), 0);
+    assert.equal(
+      shownStreak({ lastDay: "2026-11-30", current: 4 }, "2026-12-01"),
+      4,
+    );
+    assert.equal(
+      shownStreak({ lastDay: "2026-11-29", current: 4 }, "2026-12-01"),
+      0,
+    );
   });
   it("the day changing at UTC midnight continues the run", () => {
-    const row = { lastDay: utcDay(new Date("2026-12-01T23:59:59Z")), current: 2 };
+    const row = {
+      lastDay: utcDay(new Date("2026-12-01T23:59:59Z")),
+      current: 2,
+    };
     assert.equal(streakAfter(row, utcDay(new Date("2026-12-02T00:00:00Z"))), 3);
   });
 });
@@ -103,11 +158,20 @@ describe("a daily duel", () => {
     answerLang: { code: "en", dir: "ltr" },
   };
   const play = (answers: ("rival" | "you")[], dailyTotal = 3) => {
-    let s = duelReducer(initialDuel(round, { dailyTotal }), { type: "countdown" });
+    let s = duelReducer(initialDuel(round, { dailyTotal }), {
+      type: "countdown",
+    });
     s = duelReducer(s, { type: "start", round, at: 0 });
     return answers.reduce((st, loser, i) => {
-      const next = duelReducer(st, { type: "resolve", loser, reason: loser === "rival" ? "correct" : "wrong", at: i });
-      return next.outcome?.gameOver ? duelReducer(next, { type: "gameOver" }) : duelReducer(next, { type: "next", round, at: i });
+      const next = duelReducer(st, {
+        type: "resolve",
+        loser,
+        reason: loser === "rival" ? "correct" : "wrong",
+        at: i,
+      });
+      return next.outcome?.gameOver
+        ? duelReducer(next, { type: "gameOver" })
+        : duelReducer(next, { type: "next", round, at: i });
     }, s);
   };
 

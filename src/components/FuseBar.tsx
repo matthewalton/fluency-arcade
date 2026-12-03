@@ -1,12 +1,21 @@
 import { FUSE_SEGMENTS } from "@/config/game";
 import { strings } from "@/i18n/strings";
+
 import styles from "./game.module.css";
 
 /**
  * The fuse under the prompt. It burns in from both ends toward the middle.
  * `edge`: Matching pairs' board fuse, running edge to edge along the top of the board.
  */
-export function FuseBar({ lit, active, edge = false }: { lit: number; active: boolean; edge?: boolean }) {
+export function FuseBar({
+  lit,
+  active,
+  edge = false,
+}: {
+  lit: number;
+  active: boolean;
+  edge?: boolean;
+}) {
   const mid = (FUSE_SEGMENTS - 1) / 2;
   return (
     <div
@@ -18,7 +27,10 @@ export function FuseBar({ lit, active, edge = false }: { lit: number; active: bo
       aria-valuenow={lit}
     >
       {Array.from({ length: FUSE_SEGMENTS }, (_, i) => (
-        <span key={i} className={Math.abs(i - mid) < lit / 2 ? styles.fuseOn : undefined} />
+        <span
+          key={i}
+          className={Math.abs(i - mid) < lit / 2 ? styles.fuseOn : undefined}
+        />
       ))}
     </div>
   );

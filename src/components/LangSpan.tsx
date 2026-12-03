@@ -1,8 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
+
 import type { LangText } from "@/game/types";
 
 /** Inline text tagged with its language and direction. */
-export function LangSpan({ t, className }: { t: LangText; className?: string }) {
+export function LangSpan({
+  t,
+  className,
+}: {
+  t: LangText;
+  className?: string;
+}) {
   return (
     <span lang={t.lang} dir={t.dir} className={className}>
       {t.text}
@@ -15,7 +22,13 @@ export function wordBreakStyle(t: LangText): CSSProperties {
 }
 
 /** Render a strings template, substituting {name} with React nodes. */
-export function Template({ text, values }: { text: string; values: Record<string, ReactNode> }) {
+export function Template({
+  text,
+  values,
+}: {
+  text: string;
+  values: Record<string, ReactNode>;
+}) {
   const parts = text.split(/(\{\w+\})/g);
   return (
     <>

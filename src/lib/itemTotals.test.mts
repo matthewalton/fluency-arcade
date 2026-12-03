@@ -5,10 +5,15 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { totalsByItem, type TotalsRound } from "./itemTotals.ts";
 
 const at = (s: number) => new Date(Date.UTC(2026, 10, 27, 12, 0, s));
-const round = (itemId: string, outcome: TotalsRound["outcome"], promptKind: TotalsRound["promptKind"] = "toTarget") => ({
+const round = (
+  itemId: string,
+  outcome: TotalsRound["outcome"],
+  promptKind: TotalsRound["promptKind"] = "toTarget",
+) => ({
   itemId,
   promptKind,
   outcome,

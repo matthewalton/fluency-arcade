@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
 import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
@@ -9,17 +10,28 @@ import { startPractice } from "@/lib/practiceLink";
 import { useLastMissed } from "@/lib/useLastMissed";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
-import { loadWordbook, type Wordbook, type WordbookQuery } from "@/server/wordbook";
-import ar from "./area.module.css";
+import {
+  loadWordbook,
+  type Wordbook,
+  type WordbookQuery,
+} from "@/server/wordbook";
+
 import { AreaScreen } from "./AreaScreen";
-import type { ContentAreaProps } from "./MenuScreen";
 import { BookIcon } from "./BookIcon";
-import { HEART_PATH } from "./pixelHeart";
 import { DirectionLabel } from "./DirectionLabel";
 import { LangSpan } from "./LangSpan";
-import { minigameName, practiceWays, wayName, type PracticeWay } from "./PracticeMissed";
+import type { ContentAreaProps } from "./MenuScreen";
+import { HEART_PATH } from "./pixelHeart";
+import {
+  minigameName,
+  type PracticeWay,
+  practiceWays,
+  wayName,
+} from "./PracticeMissed";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
+
+import ar from "./area.module.css";
 
 const s = strings.studyArea;
 
@@ -31,7 +43,13 @@ const FIRST_MISSED: WordbookQuery = { tab: "missed", order: "newest", page: 1 };
 
 /** `/study`: the Study area. */
 export function StudyAreaScreen() {
-  return <AreaScreen screen="study">{({ content, ...props }) => content && <StudyArea {...props} pack={content} />}</AreaScreen>;
+  return (
+    <AreaScreen screen="study">
+      {({ content, ...props }) =>
+        content && <StudyArea {...props} pack={content} />
+      }
+    </AreaScreen>
+  );
 }
 
 /**
@@ -56,14 +74,20 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
             </h2>
             <p className={ar.panelBody}>{s.guestBody}</p>
           </span>
-          <Button variant="primary" className={ar.bannerButton} onClick={openSignIn}>
+          <Button
+            variant="primary"
+            className={ar.bannerButton}
+            onClick={openSignIn}
+          >
             {strings.account.signIn}
           </Button>
         </Panel>
       )}
 
       {/* Unseen until the session is known, so neither a guest's banner nor its absence moves them. */}
-      <div className={`${ar.studyPanels} ${guest ? ar.locked : ""} ${account.pending ? ar.studyPending : ""}`}>
+      <div
+        className={`${ar.studyPanels} ${guest ? ar.locked : ""} ${account.pending ? ar.studyPending : ""}`}
+      >
         <section className={ar.dark} aria-labelledby="study-wordbook">
           <div className={ar.darkHead}>
             <BookIcon className={ar.darkIcon} />
@@ -71,9 +95,18 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
               {strings.wordbook.title}
             </h2>
           </div>
-          {book && book.missedCount > 0 && <MissedList pack={pack} book={book} />}
+          {book && book.missedCount > 0 && (
+            <MissedList pack={pack} book={book} />
+          )}
           <div className={ar.wordbookFoot}>
-            {book && <span className={ar.counts}>{fill(s.counts, { missed: book.missedCount, best: book.bestCount })}</span>}
+            {book && (
+              <span className={ar.counts}>
+                {fill(s.counts, {
+                  missed: book.missedCount,
+                  best: book.bestCount,
+                })}
+              </span>
+            )}
             {userId ? (
               <Link href="/wordbook" className={ar.openWordbook}>
                 {s.openWordbook}
@@ -88,7 +121,12 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
 
         <section className={ar.dark} aria-labelledby="study-practise">
           <div className={ar.darkHead}>
-            <svg viewBox="0 0 7 6" className={ar.darkIcon} shapeRendering="crispEdges" aria-hidden="true">
+            <svg
+              viewBox="0 0 7 6"
+              className={ar.darkIcon}
+              shapeRendering="crispEdges"
+              aria-hidden="true"
+            >
               <path fill="var(--player)" d={HEART_PATH} />
             </svg>
             <h2 id="study-practise" className={ar.darkTitle}>
@@ -108,7 +146,8 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
 
 /** One way to practise: its name, how many missed items it has, and PRACTISE once it has enough. */
 function Way({ way }: { way: PracticeWay }) {
-  const ready = typeof way.count === "number" && way.count >= PRACTICE_MIN_MISSED;
+  const ready =
+    typeof way.count === "number" && way.count >= PRACTICE_MIN_MISSED;
   const note =
     way.count == null
       ? s.nothingKept
@@ -118,7 +157,11 @@ function Way({ way }: { way: PracticeWay }) {
           ? fill(s.missed, { n: way.count })
           : fill(s.needs, { n: way.count, min: PRACTICE_MIN_MISSED });
   const name = minigameName(way.minigame);
-  const aria = fill(s.practiseAria, { way: way.languages ? fill(s.minigameWay, { minigame: name, way: wayName(way) }) : name });
+  const aria = fill(s.practiseAria, {
+    way: way.languages
+      ? fill(s.minigameWay, { minigame: name, way: wayName(way) })
+      : name,
+  });
   return (
     <li className={ar.way}>
       <span className={ar.wayText}>
@@ -133,7 +176,12 @@ function Way({ way }: { way: PracticeWay }) {
         <span className={ar.wayNote}>{note}</span>
       </span>
       {ready ? (
-        <Link href="/play" onNavigate={() => startPractice(way.kind)} className={ar.practise} aria-label={aria}>
+        <Link
+          href="/play"
+          onNavigate={() => startPractice(way.kind)}
+          className={ar.practise}
+          aria-label={aria}
+        >
           {s.practise}
         </Link>
       ) : (
@@ -151,13 +199,20 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
     <ul className={ar.missedList} aria-label={s.latestMissed}>
       {book.entries.slice(0, MISSED_SHOWN).map((entry) => {
         const item = findItem(pack, entry.itemId);
-        if (!item) return null;
+        if (!item) {
+          return null;
+        }
         const baseWord = item.kind === "word" ? item.base[0] : item.base;
         return (
           <li key={entry.itemId} className={ar.missedRow}>
-            <LangSpan t={langText(target, item.target)} className={ar.missedTarget} />
+            <LangSpan
+              t={langText(target, item.target)}
+              className={ar.missedTarget}
+            />
             <LangSpan t={langText(base, baseWord)} className={ar.missedBase} />
-            <span className={ar.missedCount}>{fill(s.missedTimes, { n: entry.misses })}</span>
+            <span className={ar.missedCount}>
+              {fill(s.missedTimes, { n: entry.misses })}
+            </span>
           </li>
         );
       })}
@@ -173,15 +228,22 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
  */
 function useWordbook(packId: string, userId: string | null): Wordbook | null {
   const key = `${userId}\u0000${packId}`;
-  const [loaded, setLoaded] = useState<{ key: string; book: Wordbook | null } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    book: Wordbook | null;
+  } | null>(null);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      return;
+    }
     let live = true;
     const load = async () => {
       try {
         const book = await loadWordbook(packId, FIRST_MISSED);
-        if (live) setLoaded({ key, book });
+        if (live) {
+          setLoaded({ key, book });
+        }
       } catch {
         // Offline: the panel shows no list or counts, and the Wordbook page retries.
       }

@@ -1,11 +1,15 @@
 import { useRef } from "react";
+
 import { ComebackSparks } from "@/components/ComebackSparks";
-import game from "@/components/game.module.css";
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
+
 import type { Outcome, Round } from "../types";
+
+import game from "@/components/game.module.css";
+
 import styles from "./sentence.module.css";
 
 /** The sentence as built so far, in a box of fixed height; a word taps back out. */
@@ -24,7 +28,11 @@ export function BuiltSentence({
   const ref = useRef<HTMLDivElement>(null);
   useFitHeight(ref, [placed.length]);
   const tiles = round.options ?? [];
-  const mark = outcome ? (outcome.reason === "correct" ? styles.right : styles.wrong) : "";
+  const mark = outcome
+    ? outcome.reason === "correct"
+      ? styles.right
+      : styles.wrong
+    : "";
 
   return (
     <div
@@ -37,11 +45,19 @@ export function BuiltSentence({
       style={wordBreakStyle(round.reveal)}
     >
       {placed.map((i) => (
-        <Button key={i} silent className={styles.word} aria-disabled={outcome != null} onClick={() => onTakeBack(i)}>
+        <Button
+          key={i}
+          silent
+          className={styles.word}
+          aria-disabled={outcome != null}
+          onClick={() => onTakeBack(i)}
+        >
           {tiles[i]}
         </Button>
       ))}
-      {!outcome && placed.length < tiles.length && <span className={styles.cursor} aria-hidden="true" />}
+      {!outcome && placed.length < tiles.length && (
+        <span className={styles.cursor} aria-hidden="true" />
+      )}
       {outcome?.comeback && <ComebackSparks />}
     </div>
   );

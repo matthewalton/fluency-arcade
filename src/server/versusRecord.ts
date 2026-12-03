@@ -2,7 +2,9 @@
 
 import { desc, eq, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { versusRecordOf, type VersusRecord } from "@/lib/versusRecord";
+
+import { type VersusRecord, versusRecordOf } from "@/lib/versusRecord";
+
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { user, versusMatch } from "./schema";
@@ -14,7 +16,9 @@ import { user, versusMatch } from "./schema";
  */
 export async function loadVersusRecord(): Promise<VersusRecord | null> {
   const userId = await currentUserId();
-  if (!userId) return null;
+  if (!userId) {
+    return null;
+  }
   const p1 = alias(user, "p1_user");
   const p2 = alias(user, "p2_user");
   const m = versusMatch;

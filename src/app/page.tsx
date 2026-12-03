@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+
 import { HomeScreen } from "@/components/HomeScreen";
 import { siteCopy } from "@/config/site";
 import { indexedMetadata } from "@/lib/seo";

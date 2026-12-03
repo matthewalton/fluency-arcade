@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+
 import { fill, strings } from "@/i18n/strings";
 import { authClient } from "@/lib/auth-client";
-import { PROVIDERS, type ProviderId } from "@/lib/providers";
+import { type ProviderId, PROVIDERS } from "@/lib/providers";
 import type { Account, LinkResult } from "@/lib/useAccount";
 import { countMissed } from "@/server/wordbook";
-import a from "./account.module.css";
+
 import { BookIcon } from "./BookIcon";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { PersonIcon } from "./PersonIcon";
@@ -18,7 +19,10 @@ import { Button } from "./ui/Button";
 import { Menu, MenuGroup, MenuItem, MenuLabel } from "./ui/Menu";
 import { VersusRecordDialog } from "./VersusRecordDialog";
 
-const isProvider = (id: string): id is ProviderId => (PROVIDERS as readonly string[]).includes(id);
+import a from "./account.module.css";
+
+const isProvider = (id: string): id is ProviderId =>
+  (PROVIDERS as readonly string[]).includes(id);
 
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
@@ -49,15 +53,23 @@ export function AccountCorner({
     clearLinkResult();
   }, [clearLinkResult]);
 
-  if (account.pending) return null;
+  if (account.pending) {
+    return null;
+  }
 
-  if (!user)
+  if (!user) {
     return (
-      <Button variant="outlined" className={a.signIn} aria-label={strings.account.signInAria} onClick={onOpenSignIn}>
+      <Button
+        variant="outlined"
+        className={a.signIn}
+        aria-label={strings.account.signInAria}
+        onClick={onOpenSignIn}
+      >
         <PersonIcon className={a.person} />
         <span className={a.signInLabel}>{strings.account.signIn}</span>
       </Button>
     );
+  }
 
   const accountAria = fill(strings.account.accountAria, { name: user.name });
   return (
@@ -70,11 +82,24 @@ export function AccountCorner({
         onOpenChange={(open) => (open ? setMenuOpen(true) : closeMenu())}
         className={a.menu}
         trigger={
-          <Button ref={chip} variant="outlined" className={a.chip} aria-label={accountAria}>
+          <Button
+            ref={chip}
+            variant="outlined"
+            className={a.chip}
+            aria-label={accountAria}
+          >
             <Initial name={user.name} />
             <span className={a.chipName}>{user.name.toUpperCase()}</span>
-            <svg className={a.caret} viewBox="0 0 5 3" shapeRendering="crispEdges" aria-hidden="true">
-              <path fill="currentColor" d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z" />
+            <svg
+              className={a.caret}
+              viewBox="0 0 5 3"
+              shapeRendering="crispEdges"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                d="M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z"
+              />
             </svg>
           </Button>
         }
@@ -98,7 +123,9 @@ export function AccountCorner({
           }}
         />
       </Menu>
-      {recordOpen && <VersusRecordDialog onClose={() => setRecordOpen(false)} />}
+      {recordOpen && (
+        <VersusRecordDialog onClose={() => setRecordOpen(false)} />
+      )}
       {deleteOpen && (
         <DeleteAccountDialog
           onClose={() => setDeleteOpen(false)}
@@ -120,7 +147,10 @@ export function AccountCorner({
 function Initial({ name, large }: { name: string; large?: boolean }) {
   const initial = Array.from(name.trim())[0]?.toUpperCase() ?? "?";
   return (
-    <span className={`${a.initial} ${large ? a.initialLarge : ""}`} aria-hidden="true">
+    <span
+      className={`${a.initial} ${large ? a.initialLarge : ""}`}
+      aria-hidden="true"
+    >
       {initial}
     </span>
   );
@@ -157,7 +187,9 @@ function AccountMenu({
     const load = async () => {
       try {
         const n = await countMissed(packId);
-        if (live) setMissed(n);
+        if (live) {
+          setMissed(n);
+        }
       } catch {
         // Offline: the Wordbook row shows no count.
       }
@@ -174,7 +206,9 @@ function AccountMenu({
     const load = async () => {
       try {
         const { data } = await authClient.listAccounts();
-        if (live && data) setLinked(data.map((acc) => acc.providerId).filter(isProvider));
+        if (live && data) {
+          setLinked(data.map((acc) => acc.providerId).filter(isProvider));
+        }
       } catch {
         // Offline: the sign-in methods list shows what it knew before.
       }
@@ -189,7 +223,9 @@ function AccountMenu({
     setLinking(provider);
     try {
       // On success the page redirects to the provider; stay busy until then.
-      if (await onLink(provider)) return;
+      if (await onLink(provider)) {
+        return;
+      }
     } catch (error) {
       // onLink shows its own failure line; anything else lands here.
       console.error(error);
@@ -211,14 +247,12 @@ function AccountMenu({
         <span className={a.menuName}>{name.toUpperCase()}</span>
       </div>
       <MenuItem asChild>
-        <Link
-          href="/wordbook"
-          className={a.menuRow}
-          aria-label={wordbookAria}
-        >
+        <Link href="/wordbook" className={a.menuRow} aria-label={wordbookAria}>
           <BookIcon className={a.wordbookIcon} />
           <span className={a.menuRowName}>{strings.wordbook.title}</span>
-          {missed ? <span className={a.menuWordbookCount}>{missed}</span> : null}
+          {missed ? (
+            <span className={a.menuWordbookCount}>{missed}</span>
+          ) : null}
           <span aria-hidden="true">&gt;</span>
         </Link>
       </MenuItem>
@@ -243,7 +277,9 @@ function AccountMenu({
               const row = (
                 <>
                   <ProviderMark provider={p} className={a.mark} />
-                  <span className={a.methodName}>{providerName.toUpperCase()}</span>
+                  <span className={a.methodName}>
+                    {providerName.toUpperCase()}
+                  </span>
                 </>
               );
               // A linked method is a disabled item, so a screen reader still reads it
@@ -253,11 +289,17 @@ function AccountMenu({
                   key={p}
                   disabled
                   className={a.method}
-                  aria-label={fill(strings.account.linkedAria, { provider: providerName })}
+                  aria-label={fill(strings.account.linkedAria, {
+                    provider: providerName,
+                  })}
                 >
                   {row}
                   <span className={a.linked}>
-                    <svg viewBox="0 0 6 5" shapeRendering="crispEdges" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 6 5"
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
                       <path
                         fill="currentColor"
                         d="M5 0h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM1 3h2v1h-2zM2 4h1v1h-1z"
@@ -280,7 +322,9 @@ function AccountMenu({
                   >
                     <Button
                       className={a.linkButton}
-                      aria-label={fill(strings.account.linkAria, { provider: providerName })}
+                      aria-label={fill(strings.account.linkAria, {
+                        provider: providerName,
+                      })}
                       aria-busy={linking === p}
                     >
                       {strings.account.link}
@@ -294,9 +338,14 @@ function AccountMenu({
       )}
       {linkResult?.error && (
         <p className={a.linkError} role="alert">
-          {fill(linkResult.error === "taken" ? strings.account.linkTaken : strings.account.linkFailed, {
-            provider: strings.account.providers[linkResult.provider],
-          })}
+          {fill(
+            linkResult.error === "taken"
+              ? strings.account.linkTaken
+              : strings.account.linkFailed,
+            {
+              provider: strings.account.providers[linkResult.provider],
+            },
+          )}
         </p>
       )}
       <MenuItem asChild onSelect={onSignOut}>
@@ -305,7 +354,9 @@ function AccountMenu({
         </Button>
       </MenuItem>
       <MenuItem asChild onSelect={onOpenDelete}>
-        <Button className={a.deleteItem}>{strings.account.delete.menuItem}</Button>
+        <Button className={a.deleteItem}>
+          {strings.account.delete.menuItem}
+        </Button>
       </MenuItem>
     </>
   );

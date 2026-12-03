@@ -5,14 +5,15 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import {
   clearOfEdges,
   EDGE_GUARD,
   FLICK_MIN_DISTANCE,
   FLICK_MIN_SPEED,
   HORIZONTAL_RATIO,
-  SWIPE_MIN_DISTANCE,
   stepIndex,
+  SWIPE_MIN_DISTANCE,
   swipeStep,
 } from "./swipe.ts";
 
@@ -48,7 +49,10 @@ describe("swipeStep", () => {
 
   it("counts a drag exactly at the distance threshold", () => {
     assert.equal(swipeStep({ dx: -SWIPE_MIN_DISTANCE, dy: 0, ms: SLOW }), 1);
-    assert.equal(swipeStep({ dx: -(SWIPE_MIN_DISTANCE - 1), dy: 0, ms: SLOW }), 0);
+    assert.equal(
+      swipeStep({ dx: -(SWIPE_MIN_DISTANCE - 1), dy: 0, ms: SLOW }),
+      0,
+    );
   });
 
   it("counts a flick exactly at the flick distance and speed", () => {
@@ -60,7 +64,10 @@ describe("swipeStep", () => {
 
   it("counts a drag exactly at the horizontal ratio", () => {
     assert.equal(swipeStep({ dx: -HORIZONTAL_RATIO * 60, dy: 60, ms: 150 }), 1);
-    assert.equal(swipeStep({ dx: -HORIZONTAL_RATIO * 60 + 1, dy: 60, ms: 150 }), 0);
+    assert.equal(
+      swipeStep({ dx: -HORIZONTAL_RATIO * 60 + 1, dy: 60, ms: 150 }),
+      0,
+    );
   });
 });
 

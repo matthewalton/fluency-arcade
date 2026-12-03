@@ -10,6 +10,13 @@ export interface BoardClock {
 }
 
 /** The clock for this board: the one already running, or a fresh one started `now`. */
-export function clockFor(clock: BoardClock | null, boardId: string, now: number, totalMs: number): BoardClock {
-  return clock?.boardId === boardId ? clock : { boardId, deadline: now + totalMs };
+export function clockFor(
+  clock: BoardClock | null,
+  boardId: string,
+  now: number,
+  totalMs: number,
+): BoardClock {
+  return clock?.boardId === boardId
+    ? clock
+    : { boardId, deadline: now + totalMs };
 }

@@ -9,7 +9,9 @@ const held = new Map<string, string>();
 
 export function readSeat(code: string): string | null {
   const kept = held.get(code);
-  if (kept !== undefined) return kept;
+  if (kept !== undefined) {
+    return kept;
+  }
   try {
     return window.sessionStorage.getItem(KEY(code));
   } catch {

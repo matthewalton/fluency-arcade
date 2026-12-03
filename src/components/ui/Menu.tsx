@@ -2,8 +2,11 @@
 
 import { DropdownMenu as Radix } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
+
 import { playPressSound } from "@/lib/sound";
+
 import { usePortalContainer } from "./PortalRoot";
+
 import u from "./ui.module.css";
 
 /**
@@ -44,7 +47,9 @@ export function Menu({
         // Radix opens on these keys and cancels the button's click, so the
         // trigger Button can't click for them; a pointer press clicks through it.
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") playPressSound("click");
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+            playPressSound("click");
+          }
         }}
       >
         {trigger}
@@ -74,8 +79,18 @@ function clickOnSelect(onSelect: ((e: Event) => void) | undefined) {
 }
 
 /** One thing to pick. With asChild, it styles a Link or Button as the item. */
-export function MenuItem({ className, onSelect, ...props }: ComponentProps<typeof Radix.Item>) {
-  return <Radix.Item className={`${u.menuItem} ${className ?? ""}`} onSelect={clickOnSelect(onSelect)} {...props} />;
+export function MenuItem({
+  className,
+  onSelect,
+  ...props
+}: ComponentProps<typeof Radix.Item>) {
+  return (
+    <Radix.Item
+      className={`${u.menuItem} ${className ?? ""}`}
+      onSelect={clickOnSelect(onSelect)}
+      {...props}
+    />
+  );
 }
 
 /** Items that belong together, named by a MenuLabel's id (aria-labelledby). */

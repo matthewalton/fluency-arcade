@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { getPackShell, loadedPack, loadPack, onPackLoaded } from "./index.ts";
 
 describe("loadPack", () => {
