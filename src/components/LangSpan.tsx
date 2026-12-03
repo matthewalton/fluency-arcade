@@ -30,10 +30,12 @@ export function Template({
   values: Record<string, ReactNode>;
 }) {
   const parts = text.split(/(\{\w+\})/g);
+
   return (
     <>
       {parts.map((part, i) => {
         const m = /^\{(\w+)\}$/.exec(part);
+
         return <span key={i}>{m && m[1] in values ? values[m[1]] : part}</span>;
       })}
     </>

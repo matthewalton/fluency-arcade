@@ -60,6 +60,7 @@ const files: { name: string; kind: string; makeId: (e: Entry) => string }[] = [
     makeId: (e) => {
       const words =
         (e.translation as string).toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+
       return `gap.${slug(words.filter((w) => !STOPWORDS.has(w)))}`;
     },
   },
@@ -76,21 +77,27 @@ for (const pack of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
   const taken = new Set(
     loaded.flatMap((f) => f.entries.map((e) => e.id).filter(Boolean)),
   );
+
   for (const f of loaded) {
     let added = 0;
     const entries = f.entries.map((e) => {
       if (e.id) {
         return e;
       }
+
       const base = f.makeId(e);
       let id = base;
+
       for (let n = 2; taken.has(id); n++) {
         id = `${base}-${n}`;
       }
+
       taken.add(id);
       added++;
+
       return { id, kind: f.kind, ...e };
     });
+
     if (added) {
       writeEntries(f.path, entries);
       console.log(`${pack.name}/${f.name}: added ${added} id(s)`);

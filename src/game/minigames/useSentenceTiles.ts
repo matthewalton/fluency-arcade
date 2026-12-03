@@ -29,8 +29,10 @@ export function useSentenceTiles(
     if (!live || placed.includes(i)) {
       return;
     }
+
     const next = [...placed, i];
     const free = [...tiles.keys()].filter((j) => !next.includes(j));
+
     move(next, free.find((j) => j > i) ?? free[0]);
   };
   const takeBack = (i: number) => {
@@ -55,7 +57,9 @@ export function useSentenceTiles(
     if (!live || e.repeat) {
       return;
     }
+
     const last = placed.at(-1);
+
     if (e.key === "Backspace" && last !== undefined) {
       e.preventDefault();
       takeBack(last);
@@ -67,9 +71,12 @@ export function useSentenceTiles(
       check();
     }
   });
+
   useEffect(() => {
     const listen = (e: KeyboardEvent) => onKey(e);
+
     window.addEventListener("keydown", listen);
+
     return () => window.removeEventListener("keydown", listen);
   }, []);
 

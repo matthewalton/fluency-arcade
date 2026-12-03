@@ -26,6 +26,7 @@ export function getBest(packId: string, minigameId: string): number | null {
   if (!account || account.packId !== packId) {
     return null;
   }
+
   return account.bests[minigameId] ?? 0;
 }
 
@@ -33,6 +34,7 @@ export function recordBest(packId: string, minigameId: string, score: number) {
   if (!account) {
     return;
   }
+
   if (account.packId === packId) {
     account = {
       ...account,
@@ -42,6 +44,7 @@ export function recordBest(packId: string, minigameId: string, score: number) {
       },
     };
   }
+
   const save = async () => {
     try {
       await saveAccountBest({ packId, minigameId, score });
@@ -49,6 +52,7 @@ export function recordBest(packId: string, minigameId: string, score: number) {
       // Offline or signed out elsewhere: the score shows this session only.
     }
   };
+
   void save();
 }
 

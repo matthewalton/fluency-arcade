@@ -33,12 +33,15 @@ function readLinkResult(): LinkResult | null {
   if (typeof window === "undefined") {
     return null;
   }
+
   if (linkReturn !== undefined) {
     return linkReturn;
   }
+
   const params = new URLSearchParams(window.location.search);
   const provider = params.get(LINK_PARAM);
   const error = params.get("error");
+
   linkReturn = !isProvider(provider)
     ? null
     : {
@@ -49,18 +52,22 @@ function readLinkResult(): LinkResult | null {
             ? "taken"
             : "failed",
       };
+
   return linkReturn;
 }
 
 /** Take the link result's parameters out of the address bar. */
 function stripLinkParams() {
   const url = new URL(window.location.href);
+
   if (!url.searchParams.has(LINK_PARAM)) {
     return;
   }
+
   for (const key of [LINK_PARAM, "error", "error_description"]) {
     url.searchParams.delete(key);
   }
+
   window.history.replaceState(window.history.state, "", url);
 }
 
@@ -93,20 +100,25 @@ export function useAccount(packId: string): Account {
   const [linkResult, setLinkResult] = useState<LinkResult | null>(
     readLinkResult,
   );
+
   useEffect(stripLinkParams, []);
 
   useEffect(() => {
     if (isPending) {
       return;
     }
+
     if (!userId) {
       setGuestProgress();
+
       return;
     }
+
     let live = true;
     const load = async () => {
       try {
         const bests = await loadAccountBests(packId);
+
         if (live && bests) {
           setAccountProgress(packId, bests);
         }
@@ -114,7 +126,9 @@ export function useAccount(packId: string): Account {
         // Server unreachable: no best scores show until a reload.
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -126,25 +140,30 @@ export function useAccount(packId: string): Account {
       provider,
       callbackURL: window.location.pathname,
     });
+
     return !error;
   }, []);
 
   const linkProvider = useCallback(async (provider: ProviderId) => {
     setLinkResult(null);
     const back = `/?${LINK_PARAM}=${provider}`;
+
     try {
       const { error } = await authClient.linkSocial({
         provider,
         callbackURL: back,
         errorCallbackURL: back,
       });
+
       if (error) {
         setLinkResult({ provider, error: "failed" });
       }
+
       return !error;
     } catch {
       // Network failure: the same line as a refused link.
       setLinkResult({ provider, error: "failed" });
+
       return false;
     }
   }, []);
@@ -157,13 +176,16 @@ export function useAccount(packId: string): Account {
     } catch (error) {
       // Network failure: still signed in, and there is no sign-out error line to show.
       console.error(error);
+
       return;
     }
+
     setLinkResult(null);
   }, []);
 
   const deleteAccount = useCallback(async () => {
     const { error } = await authClient.deleteUser();
+
     return error ? deleteFailureOf(error.code) : null;
   }, []);
 

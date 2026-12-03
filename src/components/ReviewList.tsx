@@ -69,6 +69,7 @@ function Answer({ round }: { round: Round }) {
   if (!round.gap) {
     return <LangSpan t={round.reveal} />;
   }
+
   return (
     <span
       lang={round.prompt.lang}

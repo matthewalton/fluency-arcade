@@ -26,6 +26,7 @@ describe("SQL_WASM_URL", () => {
     const { version } = z
       .object({ version: z.string() })
       .parse(JSON.parse(installed("package.json").toString()));
+
     assert.equal(SQL_WASM_URL, `/vendor/sql.js/sql-wasm-${version}.wasm`);
   });
 
@@ -33,6 +34,7 @@ describe("SQL_WASM_URL", () => {
     const committed = readFileSync(
       new URL(`../../public${SQL_WASM_URL}`, import.meta.url),
     );
+
     assert.ok(committed.equals(installed("dist/sql-wasm-browser.wasm")));
   });
 });

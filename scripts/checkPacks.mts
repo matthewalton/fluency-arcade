@@ -43,8 +43,10 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
 )) {
   const name = dir.name;
   const raw: Record<string, unknown> = {};
+
   for (const file of FILES) {
     const path = join(PACKS_DIR, name, `${file}.json`);
+
     if (existsSync(path)) {
       raw[file] = readJson(path);
     } else {
@@ -53,6 +55,7 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
   }
 
   const parsed = languagePackSchema.safeParse(raw);
+
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       // A short path leaves `index` undefined.
@@ -70,12 +73,15 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
       ]
         .filter((p) => p !== undefined)
         .join(" ");
+
       fail(name, `${where}: ${issue.message}`);
     }
+
     continue;
   }
 
   const pack = parsed.data;
+
   if (pack.meta.id !== name) {
     fail(name, `meta.json id "${pack.meta.id}" doesn't match the folder name`);
   }
@@ -86,8 +92,10 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
     ...pack.grammar.map((e) => ["grammar", e] as const),
     ...pack.gaps.map((e) => ["gaps", e] as const),
   ];
+
   for (const [file, e] of entries) {
     const first = seen.get(e.id);
+
     if (first) {
       fail(name, `duplicate id "${e.id}" in ${first}.json and ${file}.json`);
     } else {
@@ -96,8 +104,10 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
   }
 
   const items = new Map([...pack.words, ...pack.grammar].map((i) => [i.id, i]));
+
   for (const gap of pack.gaps) {
     const item = items.get(gap.tests);
+
     if (!item) {
       fail(
         name,
@@ -116,8 +126,10 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
   const isBare = (w: WordItem) => withoutClarifier(w.base[0]) === w.base[0];
   const words = askableWords(pack);
   const bare = new Map(words.filter(isBare).map((w) => [key(w.base[0]), w]));
+
   for (const w of words.filter((w) => !isBare(w))) {
     const other = bare.get(key(withoutClarifier(w.base[0])));
+
     if (other) {
       fail(
         name,
@@ -128,6 +140,7 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
 
   const [first] = askableWords(pack);
   const { sample } = pack.meta;
+
   if (sample.target !== first.target || sample.base !== first.base[0]) {
     fail(
       name,

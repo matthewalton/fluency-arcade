@@ -91,11 +91,14 @@ const itemIds = new Map<string, Set<string>>();
 /** Every item id in the pack, retired ones included (ids are never reused). Loads the pack on first use. */
 async function loadItemIds(packId: string): Promise<Set<string>> {
   let ids = itemIds.get(packId);
+
   if (!ids) {
     const pack = await loadPack(packId);
+
     ids = new Set([...pack.words, ...pack.grammar].map((i) => i.id));
     itemIds.set(packId, ids);
   }
+
   return ids;
 }
 
@@ -182,6 +185,7 @@ function orderOf(
           slowest: [sql`${averageMs} desc nulls last`],
           tooSlow: [desc(timeouts), desc(lastMissedAt)],
         }[order];
+
   return [...by, asc(itemStat.itemId)];
 }
 
@@ -194,6 +198,7 @@ function tabTotals(
   order: WordbookOrder,
 ) {
   const averageMs = averageOf(userId, packId, sql`${itemStat.itemId}`);
+
   return getDb()
     .select({
       itemId: itemStat.itemId,
@@ -234,6 +239,7 @@ async function countItems(userId: string, packId: string, ids: Set<string>) {
       best: sql<number>`(count(*) filter (where ${totals.answered} >= ${WORDBOOK.bestMinAnswers}))::int`,
     })
     .from(totals);
+
   return counts;
 }
 
@@ -248,9 +254,11 @@ export async function loadWordbook(
 ): Promise<Wordbook | null> {
   const userId = await currentUserId();
   const parsed = querySchema.safeParse(query);
+
   if (!userId || !isPackId(packId) || !parsed.success) {
     return null;
   }
+
   const ids = await loadItemIds(packId);
   const { tab, order, page: asked } = parsed.data;
   const size = WORDBOOK.pageSize;
@@ -273,6 +281,7 @@ export async function loadWordbook(
   const rows = page === asked ? askedRows : await pageAt(page);
 
   const entries = rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
+
   return {
     seen: counts.seen,
     missedCount: counts.missed,
@@ -297,9 +306,11 @@ export async function loadWordbookList(
   const parsed = querySchema
     .pick({ tab: true, order: true })
     .safeParse({ tab, order });
+
   if (!userId || !isPackId(packId) || !parsed.success) {
     return null;
   }
+
   const ids = await loadItemIds(packId);
   const rows = await tabTotals(
     userId,
@@ -308,15 +319,18 @@ export async function loadWordbookList(
     parsed.data.tab,
     parsed.data.order,
   );
+
   return rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
 }
 
 /** How many items the signed-in account has missed in one pack; null for a guest. */
 export async function countMissed(packId: unknown): Promise<number | null> {
   const userId = await currentUserId();
+
   if (!userId || !isPackId(packId)) {
     return null;
   }
+
   const ids = await loadItemIds(packId);
   // An item is missed once any of its prompt kinds has a miss.
   const [{ n }] = await getDb()
@@ -328,6 +342,7 @@ export async function countMissed(packId: unknown): Promise<number | null> {
         sql`${itemStat.wrong} + ${itemStat.timeouts} > 0`,
       ),
     );
+
   return n;
 }
 
@@ -340,6 +355,7 @@ export async function loadWordbookItem(
   itemId: unknown,
 ): Promise<WordbookDetail | null> {
   const userId = await currentUserId();
+
   if (
     !userId ||
     !isPackId(packId) ||
@@ -348,6 +364,7 @@ export async function loadWordbookItem(
   ) {
     return null;
   }
+
   // The round log and the item's average don't depend on each other.
   const [rounds, stats] = await Promise.all([
     getDb()
@@ -386,19 +403,24 @@ export async function loadWordbookItem(
 
   // Newest first, so on equal counts the more recent wrong answer leads.
   const wrong = new Map<string, WordbookDetail["wrongAnswers"][number]>();
+
   for (const r of rounds) {
     const given = r.given?.trim();
+
     if (r.outcome !== "wrong" || !given) {
       continue;
     }
+
     const key = `${r.kind}\u0000${given}`;
     const w = wrong.get(key);
+
     if (w) {
       w.count += 1;
     } else {
       wrong.set(key, { given, kind: r.kind, count: 1 });
     }
   }
+
   const wrongAnswers = [...wrong.values()]
     .sort((a, b) => b.count - a.count)
     .slice(0, WORDBOOK.wrongAnswersShown);

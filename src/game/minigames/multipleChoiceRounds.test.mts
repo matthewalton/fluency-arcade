@@ -31,8 +31,10 @@ function checkRound(
   const options = round.options ?? [];
   const lang = round.answerLang.code;
   const label = `${pack.meta.id} ${word.id} ${direction}`;
+
   assert.equal(options.length, RULES.choiceOptions, label);
   const keys = options.map((o) => normalizeAnswer(o, pack.matching, lang));
+
   assert.equal(
     new Set(keys).size,
     options.length,
@@ -41,6 +43,7 @@ function checkRound(
   const right = options.filter((o) =>
     isAcceptedAnswer(o, round.accepted, pack.matching, lang),
   );
+
   assert.deepEqual(
     right,
     [round.reveal.text],
@@ -65,10 +68,12 @@ describe("buildChoiceRound", () => {
     const pack = packs[0];
     const word = askableWords(pack)[0];
     const toTarget = buildChoiceRound(pack, word, "toTarget", false);
+
     assert.equal(toTarget.promptKind, "toTarget");
     assert.equal(toTarget.prompt.text, word.base[0]);
     assert.equal(toTarget.reveal.text, word.target);
     const toBase = buildChoiceRound(pack, word, "toBase", false);
+
     assert.equal(toBase.promptKind, "toBase");
     assert.equal(toBase.prompt.text, word.target);
     assert.equal(toBase.reveal.text, word.base[0]);
@@ -83,6 +88,7 @@ describe("buildChoiceRound", () => {
       "toTarget",
       false,
     );
+
     assert.equal(round.options?.[0], round.reveal.text);
   });
 });
@@ -91,11 +97,14 @@ describe("distractors", () => {
   it("stay in the word's tier where the pack has enough", () => {
     for (const pack of packs) {
       const word = askableWords(pack).find((w) => w.tier === 1);
+
       assert.ok(word);
       const sameTier = askableWords(pack).filter((w) => w.tier === 1).length;
+
       if (sameTier < 40) {
         continue;
       }
+
       assert.ok(
         distractors(
           pack,
@@ -128,6 +137,7 @@ describe("distractors", () => {
       (w) => w.target,
       () => false,
     );
+
     assert.equal(found.length, 3);
     assert.ok(found.some((d) => d.tier === 2));
   });
@@ -142,6 +152,7 @@ describe("draws", () => {
       difficulty: "easy",
     });
     const dealt = Array.from({ length: 40 }, () => draw.next());
+
     assert.equal(new Set(dealt.slice(0, 40).map((r) => r.itemId)).size, 40);
     assert.equal(new Set(dealt.map((r) => r.promptKind)).size, 2);
     assert.ok(dealt.every((r) => r.tier === 1));
@@ -154,8 +165,10 @@ describe("draws", () => {
       direction: "toTarget",
       difficulty: "easy",
     });
+
     draw.workIn(missed);
     const first = Array.from({ length: 9 }, () => draw.next().itemId);
+
     assert.ok(missed.every((id) => first.includes(id)));
   });
 
@@ -165,6 +178,7 @@ describe("draws", () => {
       .map((w) => w.id);
     const draw = startChoicePracticeDraw(pack, ids);
     const dealt = Array.from({ length: 5 }, () => draw.next().itemId);
+
     assert.deepEqual([...dealt].sort(), [...ids].sort());
   });
 });

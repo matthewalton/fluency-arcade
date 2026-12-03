@@ -24,11 +24,13 @@ function stripLeading(
   const candidates = words
     .map((w) => w.normalize(form).toLocaleLowerCase(lang))
     .sort((a, b) => b.length - a.length);
+
   for (const w of candidates) {
     if (s.startsWith(w + " ") && s.length > w.length + 1) {
       return s.slice(w.length + 1);
     }
   }
+
   return s;
 }
 
@@ -44,6 +46,7 @@ function splitElided(
       return [w, s.slice(w.length).trimStart()];
     }
   }
+
   return null;
 }
 
@@ -57,9 +60,11 @@ function clean(raw: string, settings: MatchingSettings, lang: string): string {
     // not marks, so this is safe for Korean too.
     s = s.normalize("NFD").replace(COMBINING, "").normalize(form);
   }
+
   if (settings.ignorePunctuation) {
     s = s.replace(PUNCTUATION, "");
   }
+
   if (settings.caseInsensitive ?? true) {
     s = s.toLocaleLowerCase(lang);
   }
@@ -76,6 +81,7 @@ function normalizeParts(
 ): { elided: string | null; rest: string } {
   const form = settings.normalization ?? "NFC";
   let s = clean(raw, settings, lang);
+
   if (!keepWordClassMarkers) {
     s = stripLeading(
       s,
@@ -84,6 +90,7 @@ function normalizeParts(
       lang,
     );
   }
+
   s = stripLeading(s, listFor(settings.ignoreLeadingWords, lang), form, lang);
   const split = splitElided(
     s,
@@ -91,6 +98,7 @@ function normalizeParts(
     form,
     lang,
   );
+
   return split
     ? { elided: split[0], rest: split[1] }
     : { elided: null, rest: s };
@@ -112,6 +120,7 @@ function splitClarifier(raw: string, settings: MatchingSettings, lang: string) {
     settings,
     lang,
   );
+
   return {
     plain: withoutClarifier(raw),
     suffix: clarifier ? ` ${clarifier}` : "",
@@ -146,6 +155,7 @@ function acceptedForms(
   const { plain, suffix } = splitClarifier(answer, settings, lang);
   const { elided, rest } = normalizeParts(plain, settings, lang, false);
   const forms = elided ? [rest, elided.replace("'", "") + rest] : [rest];
+
   return suffix ? [...forms, ...forms.map((f) => f + suffix)] : forms;
 }
 
@@ -158,9 +168,11 @@ export function isAcceptedAnswer(
 ): boolean {
   const { plain, suffix } = splitClarifier(input, settings, lang);
   const given = normalizeAnswer(plain, settings, lang);
+
   if (!given) {
     return false;
   }
+
   return accepted.some((a) =>
     acceptedForms(a, settings, lang).includes(given + suffix),
   );

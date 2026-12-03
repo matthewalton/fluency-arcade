@@ -82,6 +82,7 @@ describe("matchRowOf", () => {
       snapshot({ winner: "p2", forfeit: "p1", hearts: { p1: 3, p2: 1 } }),
       at,
     );
+
     assert.equal(row?.winner, "p2");
     assert.equal(row.reason, "left");
     assert.deepEqual([row.p1Hearts, row.p2Hearts], [3, 1]);
@@ -91,6 +92,7 @@ describe("matchRowOf", () => {
     const won = snapshot({ winner: "p1", hearts: { p1: 1, p2: 0 } });
     const first = matchRowOf(room, won, at);
     const again = matchRowOf(room, won, new Date(at.getTime() + 5000));
+
     assert.deepEqual(
       [first?.roomId, first?.match],
       [again?.roomId, again?.match],
@@ -132,6 +134,7 @@ describe("versusRecordOf", () => {
 
   it("counts guests in the totals but gives them no head-to-head row", () => {
     const record = versusRecordOf([match(null, true)], "me");
+
     assert.deepEqual([record.played, record.won, record.lost], [1, 1, 0]);
     assert.deepEqual(record.headToHead, []);
     assert.equal(record.recent[0].rival, null);
@@ -157,6 +160,7 @@ describe("versusRecordOf", () => {
       ],
       "me",
     );
+
     assert.deepEqual(record.headToHead, [
       { name: "cy now", won: 1, lost: 2 },
       { name: "bo now", won: 1, lost: 1 },
@@ -177,6 +181,7 @@ describe("versusRecordOf", () => {
       ],
       "me",
     );
+
     assert.deepEqual(
       record.headToHead.map((h) => h.name),
       ["bo now", "cy now"],
@@ -194,6 +199,7 @@ describe("versusRecordOf", () => {
       p2Hearts: 3,
     });
     const record = versusRecordOf([asP2], "me");
+
     assert.deepEqual(record.headToHead, [{ name: "Bo", won: 1, lost: 0 }]);
     assert.deepEqual(
       [
@@ -224,6 +230,7 @@ describe("versusRecordOf", () => {
 
   it("keeps a deleted rival's match in the totals as a guest, with no head-to-head row", () => {
     const record = versusRecordOf([match(null, true)], "me");
+
     assert.equal(record.played, 1);
     assert.deepEqual(record.headToHead, []);
     assert.equal(record.recent[0].rival, null);
@@ -238,6 +245,7 @@ describe("versusRecordOf", () => {
       match(`r${i}`, i % 2 === 0, { p2Current: `R${i}` }),
     );
     const record = versusRecordOf(many, "me");
+
     assert.equal(record.recent.length, 10);
     assert.equal(record.recent[0].rival, "R0");
     assert.equal(record.headToHead.length, 10);

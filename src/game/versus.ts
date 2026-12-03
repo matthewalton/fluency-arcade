@@ -104,6 +104,7 @@ export function loserSide(winner: Seat | null, me: Seat): Side | null {
   if (!winner) {
     return null;
   }
+
   return winner === me ? "rival" : "you";
 }
 
@@ -122,10 +123,12 @@ export function hasForfeitedMatch(snapshot: {
 
 export function roundsWon(snapshot: RoomSnapshot): Record<Seat, number> {
   const won = { p1: 0, p2: 0 };
+
   for (const r of snapshot.rounds) {
     if (r.result?.winner) {
       won[r.result.winner] += 1;
     }
   }
+
   return won;
 }

@@ -91,15 +91,19 @@ before(async () => {
 async function open(bytes: Uint8Array) {
   const zip = await JSZip.loadAsync(bytes);
   const collection = await zip.file("collection.anki2")?.async("uint8array");
+
   assert.ok(collection, "collection.anki2 is in the zip");
+
   return { zip, db: new SQL.Database(collection) };
 }
 
 function rows(db: Database, sql: string): Record<string, SqlValue>[] {
   const result = db.exec(sql).at(0);
+
   if (!result) {
     return [];
   }
+
   return result.values.map((v) =>
     Object.fromEntries(result.columns.map((c, i) => [c, v[i]])),
   );
@@ -123,6 +127,7 @@ const decksSchema = z.record(
 
 function col(db: Database) {
   const [row] = rows(db, "SELECT * FROM col");
+
   return {
     ver: row.ver,
     models: modelsSchema.parse(JSON.parse(String(row.models))),
@@ -135,6 +140,7 @@ describe("buildApkg", () => {
     const { zip, db } = await open(
       await buildApkg(pack, entries, "missed", now, SQL),
     );
+
     assert.deepEqual(Object.keys(zip.files).sort(), [
       "collection.anki2",
       "media",
@@ -152,6 +158,7 @@ describe("buildApkg", () => {
       db,
       "SELECT guid, mid, flds, tags FROM notes ORDER BY id",
     );
+
     assert.deepEqual(notes, [
       {
         guid: "wd:ko-en:grammar.subject",
@@ -187,14 +194,18 @@ describe("buildApkg", () => {
     );
     const expected = ["이/가", "불", "<b> 가&나", "고양이{{c1::가}} 자요."];
     const notes = rows(db, "SELECT sfld, csum FROM notes ORDER BY id");
+
     assert.deepEqual(
       notes.map((n) => n.sfld),
       expected,
     );
+
     for (const [i, n] of notes.entries()) {
       const sha1 = createHash("sha1").update(expected[i], "utf8").digest("hex");
+
       assert.equal(n.csum, parseInt(sha1.slice(0, 8), 16));
     }
+
     db.close();
   });
 
@@ -207,6 +218,7 @@ describe("buildApkg", () => {
       "SELECT c.ord, c.did, c.type, c.queue, c.due FROM cards c JOIN notes n ON n.id = c.nid ORDER BY n.id",
     );
     const deckId = ankiDeckId(pack);
+
     assert.deepEqual(
       cards,
       [1, 2, 3, 4].map((due) => ({
@@ -222,6 +234,7 @@ describe("buildApkg", () => {
       "SELECT (SELECT count(DISTINCT id) FROM notes) + (SELECT count(DISTINCT id) FROM cards) AS ids, " +
         "(SELECT count(*) FROM (SELECT id FROM notes UNION SELECT id FROM cards)) AS distinctIds",
     );
+
     assert.equal(counts.ids, 8);
     assert.equal(counts.distinctIds, 8);
     db.close();
@@ -232,12 +245,14 @@ describe("buildApkg", () => {
       await buildApkg(pack, entries, "missed", now, SQL),
     );
     const { models, decks } = col(db);
+
     assert.deepEqual(
       Object.keys(models).sort(),
       [String(ITEM_NOTE_TYPE_ID), String(GAP_NOTE_TYPE_ID)].sort(),
     );
     const item = models[ITEM_NOTE_TYPE_ID];
     const gap = models[GAP_NOTE_TYPE_ID];
+
     assert.deepEqual(
       [item.id, item.name, item.type],
       [ITEM_NOTE_TYPE_ID, "Fluency Arcade", 0],
@@ -257,6 +272,7 @@ describe("buildApkg", () => {
     assert.match(gap.tmpls[0].qfmt, /\{\{cloze:Text\}\}/);
 
     const deckId = ankiDeckId(pack);
+
     assert.ok(deckId >= 2 ** 30 && deckId < 2 ** 31);
     assert.deepEqual(Object.keys(decks).sort(), ["1", String(deckId)].sort());
     assert.equal(decks[deckId].id, deckId);
@@ -280,6 +296,7 @@ describe("buildApkg", () => {
       db,
       `SELECT c.ord FROM cards c JOIN notes n ON n.id = c.nid WHERE n.mid = ${GAP_NOTE_TYPE_ID}`,
     );
+
     assert.deepEqual(
       ords.map((r) => r.ord),
       [0, 1],
@@ -290,6 +307,7 @@ describe("buildApkg", () => {
   it("exports BEST into the same deck, described as best words", async () => {
     const { db } = await open(await buildApkg(pack, entries, "best", now, SQL));
     const deck = col(db).decks[ankiDeckId(pack)];
+
     assert.deepEqual(
       [deck.name, deck.desc],
       [
@@ -315,9 +333,12 @@ describe("buildApkg", () => {
         models: Object.keys(models).sort(),
         decks: Object.keys(decks).sort(),
       };
+
       db.close();
+
       return result;
     };
+
     assert.deepEqual(await ids(now), await ids(new Date(2027, 2, 3, 9, 15)));
   });
 });

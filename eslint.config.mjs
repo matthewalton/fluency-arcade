@@ -23,11 +23,13 @@ const noReExport = {
       if (node.parent.source) {
         return;
       } // `export { a } from` is caught by no-restricted-syntax.
+
       const renamed = node.local.name !== node.exported.name;
       const variable = context.sourceCode
         .getScope(node)
         .set.get(node.local.name);
       const imported = variable?.defs[0]?.type === "ImportBinding";
+
       if (renamed || imported) {
         context.report({ node, message: reExportRule });
       }

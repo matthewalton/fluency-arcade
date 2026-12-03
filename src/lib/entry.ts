@@ -18,6 +18,7 @@ export function linkedPack(
   packIds: readonly string[],
 ): string | null {
   const id = new URLSearchParams(search).get(PACK_PARAM);
+
   return id != null && packIds.includes(id) ? id : null;
 }
 

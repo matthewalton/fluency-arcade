@@ -46,6 +46,7 @@ export function dailyWords(pack: LanguagePack, day: string): WordItem[] {
 export function dailyDraw(pack: LanguagePack, day: string): RoundDraw {
   const words = dailyWords(pack, day);
   let i = 0;
+
   return {
     next: () => buildRound(pack, DAILY_OPTS, words[i++ % words.length]),
     workIn: () => {
@@ -68,6 +69,7 @@ export function isDailyRun(
   day: string,
 ): boolean {
   const set = dailyWords(pack, day);
+
   return (
     run.minigameId === "word-strike" &&
     run.direction === DAILY_OPTS.direction &&
@@ -106,9 +108,11 @@ export function streakAfter(row: StreakRow | null, today: string): number {
   if (!row) {
     return 1;
   }
+
   if (row.lastDay === today) {
     return row.current;
   }
+
   return row.lastDay === dayBefore(today) ? row.current + 1 : 1;
 }
 

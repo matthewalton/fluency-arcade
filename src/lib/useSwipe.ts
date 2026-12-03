@@ -14,6 +14,7 @@ function release(el: EventTarget) {
   if (!(el instanceof HTMLElement)) {
     return;
   }
+
   delete el.dataset.swiping;
   el.style.removeProperty("--swipe-dx");
 }
@@ -49,41 +50,53 @@ export function useSwipe(
       // A click from the last swipe comes right after its release, so a new
       // press means it has come or never will: a quick tap is never eaten.
       swipedAt.current = -Infinity;
+
       if (e.pointerType !== "touch") {
         return;
       }
+
       if (!e.isPrimary) {
         start.current = null;
+
         return;
       }
+
       const ignored =
         e.target instanceof Element &&
         e.target.closest('input, textarea, [role="dialog"], [role="menu"]');
+
       start.current =
         enabled && !ignored && clearOfEdges(e.clientX, window.innerWidth)
           ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }
           : null;
+
       if (!start.current) {
         release(e.currentTarget);
       }
     },
     onPointerMove(e: PointerEvent) {
       const s = start.current;
+
       if (!s || e.pointerId !== s.id) {
         return;
       }
+
       const el = e.currentTarget;
+
       if (!(el instanceof HTMLElement)) {
         return;
       }
+
       el.dataset.swiping = "";
       el.style.setProperty("--swipe-dx", `${e.clientX - s.x}px`);
     },
     onPointerUp(e: PointerEvent) {
       const s = start.current;
+
       if (!s || e.pointerId !== s.id) {
         return;
       }
+
       start.current = null;
       release(e.currentTarget);
       const dx = e.clientX - s.x;
@@ -92,9 +105,11 @@ export function useSwipe(
         dy: e.clientY - s.y,
         ms: e.timeStamp - s.at,
       });
+
       if (delta === 0) {
         return;
       }
+
       swipedAt.current = e.timeStamp;
       onStep(delta, dx);
     },
@@ -102,6 +117,7 @@ export function useSwipe(
       if (e.pointerId !== start.current?.id) {
         return;
       }
+
       start.current = null;
       release(e.currentTarget);
     },
@@ -109,6 +125,7 @@ export function useSwipe(
       if (e.timeStamp - swipedAt.current > CLICK_AFTER_SWIPE) {
         return;
       }
+
       swipedAt.current = -Infinity;
       e.preventDefault();
       e.stopPropagation();

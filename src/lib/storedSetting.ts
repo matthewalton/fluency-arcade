@@ -30,6 +30,7 @@ export function storedSetting<T extends string>(
     if (chosen) {
       return chosen;
     }
+
     try {
       return pickSetting(window.localStorage.getItem(key), values, fallback);
     } catch {
@@ -39,14 +40,18 @@ export function storedSetting<T extends string>(
 
   const subscribe = (onChange: () => void) => {
     listeners.add(onChange);
+
     const onStorage = (e: StorageEvent) => {
       if (e.key !== key) {
         return;
       }
+
       chosen = null;
       onChange();
     };
+
     window.addEventListener("storage", onStorage);
+
     return () => {
       listeners.delete(onChange);
       window.removeEventListener("storage", onStorage);
@@ -55,11 +60,13 @@ export function storedSetting<T extends string>(
 
   const set = (value: T) => {
     chosen = value;
+
     try {
       window.localStorage.setItem(key, value);
     } catch {
       // Private window or blocked storage: the setting lasts until the page closes.
     }
+
     for (const l of listeners) {
       l();
     }

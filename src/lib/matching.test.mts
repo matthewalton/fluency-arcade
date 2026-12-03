@@ -43,6 +43,7 @@ describe("elided leading words", () => {
 
   it("can't be combined with ignorePunctuation, which would strip the apostrophe first", () => {
     const both = { ignorePunctuation: true, ignoreElidedWords: { fr: ["l'"] } };
+
     assert.ok(!matchingSettingsSchema.safeParse(both).success);
   });
 
@@ -68,9 +69,11 @@ describe("French answers", () => {
     for (const given of ["le chat", "chat", "un chat", "Le Chat"]) {
       assert.ok(accepts(fr, "fr", ["le chat"], given), given);
     }
+
     for (const given of ["la maison", "maison", "une maison"]) {
       assert.ok(accepts(fr, "fr", ["la maison"], given), given);
     }
+
     for (const given of ["les yeux", "yeux", "des yeux"]) {
       assert.ok(accepts(fr, "fr", ["les yeux"], given), given);
     }
@@ -84,9 +87,11 @@ describe("French answers", () => {
     for (const given of ["l'été", "l'ete", "lete", "ete"]) {
       assert.ok(accepts(fr, "fr", ["l'été"], given), given);
     }
+
     for (const given of ["le café", "cafe", "CAFÉ"]) {
       assert.ok(accepts(fr, "fr", ["le café"], given), given);
     }
+
     assert.ok(!accepts(fr, "fr", ["le café"], "caf"));
   });
 
@@ -103,9 +108,11 @@ describe("French answers", () => {
     for (const given of ["water", "the water", "The Water"]) {
       assert.ok(accepts(fr, "en", ["water"], given), given);
     }
+
     for (const given of ["an apple", "apple", "a apple"]) {
       assert.ok(accepts(fr, "en", ["apple"], given), given);
     }
+
     for (const given of ["eat", "to eat"]) {
       assert.ok(accepts(fr, "en", ["to eat"], given), given);
     }
@@ -121,6 +128,7 @@ describe("Spanish answers", () => {
     for (const given of ["el agua", "agua", "un agua"]) {
       assert.ok(accepts(es, "es", ["el agua"], given), given);
     }
+
     assert.ok(accepts(es, "es", ["el día"], "dia"));
   });
 });
@@ -136,6 +144,7 @@ describe("clarifiers", () => {
     ]) {
       assert.ok(accepts(ko, "en", ["to lose (an item)"], given), given);
     }
+
     for (const given of ["heart", "the heart", "heart (organ)"]) {
       assert.ok(accepts(ko, "en", ["heart (organ)"], given), given);
     }
@@ -150,6 +159,7 @@ describe("clarifiers", () => {
     ]) {
       assert.ok(!accepts(ko, "en", ["to lose (an item)"], given), given);
     }
+
     for (const given of [
       "(what something is)",
       "what something is",
@@ -167,6 +177,7 @@ describe("clarifiers", () => {
       ignorePunctuation: true,
       ignoreWordClassMarkers: { en: ["to be", "to", "be"] },
     };
+
     for (const given of [
       "be",
       "to be",
@@ -175,6 +186,7 @@ describe("clarifiers", () => {
     ]) {
       assert.ok(accepts(loose, "en", ["to be (permanent)"], given), given);
     }
+
     for (const given of ["permanent", "(permanent)"]) {
       assert.ok(!accepts(loose, "en", ["to be (permanent)"], given), given);
     }

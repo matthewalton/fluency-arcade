@@ -31,17 +31,21 @@ export function FeedbackBand({
   const bandRef = useRef<HTMLDivElement | null>(null);
   const labelRef = useRef<HTMLSpanElement | null>(null);
   const wordRef = useRef<HTMLSpanElement | null>(null);
+
   useFitText(
     () => (wordRef.current && !cover ? [wordRef.current] : []),
     () => {
       const bandEl = bandRef.current;
       const labelEl = labelRef.current;
+
       if (!bandEl || !labelEl) {
         return 0;
       }
+
       const cs = getComputedStyle(bandEl);
       const paddingX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
       const gap = parseFloat(cs.columnGap) || 0;
+
       return (
         bandEl.clientWidth -
         paddingX -
@@ -65,6 +69,7 @@ export function FeedbackBand({
   };
 
   let band: { tone: string; label: string; word: ReactNode } | null = null;
+
   if (phase === "resolving" && outcome) {
     if (round.board) {
       // Matching pairs: a pair's result stays on its tiles; a band only when the board ends.

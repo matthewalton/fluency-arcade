@@ -1,9 +1,12 @@
 export function shuffle<T>(items: readonly T[]): T[] {
   const out = items.slice();
+
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
+
     [out[i], out[j]] = [out[j], out[i]];
   }
+
   return out;
 }
 
@@ -23,8 +26,10 @@ export function weave<T>(
   const missed = shuffle(items.filter(isMissed));
   const rest = shuffle(items.filter((item) => !isMissed(item)));
   const out: T[] = [];
+
   while (missed.length > 0 && rest.length > 0) {
     const block = rest.splice(0, MISSED_EVERY - 1);
+
     block.splice(
       Math.floor(Math.random() * (block.length + 1)),
       0,
@@ -32,6 +37,7 @@ export function weave<T>(
     );
     out.push(...block);
   }
+
   return [...out, ...missed, ...rest];
 }
 
@@ -63,15 +69,18 @@ export function drawOrder<T>(
   if (pool.length === 0) {
     throw new Error("drawOrder needs a non-empty pool");
   }
+
   let missed = isMissed;
   let order: T[] = [];
   // Put back and not yet dealt again: held apart from the order, so a re-weave leaves them in front.
   let back: T[] = [];
   let last: T | undefined;
+
   return {
     next: () => {
       if (back.length === 0 && order.length === 0) {
         order = weave(pool, missed);
+
         // No back-to-back repeat across a reshuffle. Swap with one of the
         // same kind (missed or not) where possible, to keep the weave.
         if (order.length > 1 && order[0] === last) {
@@ -81,15 +90,20 @@ export function drawOrder<T>(
           );
           const from = alike.length > 0 ? alike : others;
           const swap = from[Math.floor(Math.random() * from.length)];
+
           [order[0], order[swap]] = [order[swap], order[0]];
         }
       }
+
       const dealt = (back.length > 0 ? back : order).shift();
+
       // The pool is never empty, so a fresh pass always has an item to deal.
       if (dealt === undefined) {
         throw new Error("drawOrder ran out of items to deal");
       }
+
       last = dealt;
+
       return dealt;
     },
     workIn: (isMissedNow) => {
@@ -107,14 +121,19 @@ export function drawOrder<T>(
 /** A seeded generator (mulberry32) over a text seed hashed with FNV-1a; the same seed always gives the same numbers. */
 function seededRandom(seed: string): () => number {
   let h = 0x811c9dc5;
+
   for (let i = 0; i < seed.length; i++) {
     h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193);
   }
+
   let a = h >>> 0;
+
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
+
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
@@ -123,9 +142,12 @@ function seededRandom(seed: string): () => number {
 export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
   const random = seededRandom(seed);
   const out = items.slice();
+
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
+
     [out[i], out[j]] = [out[j], out[i]];
   }
+
   return out;
 }

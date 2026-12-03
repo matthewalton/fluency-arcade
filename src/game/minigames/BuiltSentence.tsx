@@ -26,6 +26,7 @@ export function BuiltSentence({
   onTakeBack: (tile: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+
   useFitHeight(ref, [placed.length]);
   const tiles = round.options ?? [];
   const mark = outcome

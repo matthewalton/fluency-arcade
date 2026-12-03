@@ -17,9 +17,11 @@ function loadSql(): Promise<SqlJsStatic> {
   if (sqlLoad) {
     return sqlLoad;
   }
+
   // The wasm is fetched here rather than by sql.js, which keeps a failed
   // load for the rest of the visit: initSqlJs only runs once the bytes are in.
   sqlLoad = initSql();
+
   return sqlLoad;
 }
 
@@ -29,6 +31,7 @@ async function initSql(): Promise<SqlJsStatic> {
       import("sql.js"),
       fetchWasm(),
     ]);
+
     return await initSqlJs({ wasmBinary });
   } catch (error) {
     // While this load runs, loadSql hands out this one, so nothing newer can be in sqlLoad.
@@ -39,9 +42,11 @@ async function initSql(): Promise<SqlJsStatic> {
 
 async function fetchWasm(): Promise<ArrayBuffer> {
   const response = await fetch(SQL_WASM_URL);
+
   if (!response.ok) {
     throw new Error(`${SQL_WASM_URL}: HTTP ${response.status}`);
   }
+
   return response.arrayBuffer();
 }
 
@@ -65,6 +70,7 @@ export async function exportAnkiDeck(
   const blob = new Blob([new Uint8Array(bytes)], {
     type: "application/octet-stream",
   });
+
   download({ fileName: ankiFileName(pack, tab, now), blob });
 }
 
@@ -72,6 +78,7 @@ export async function exportAnkiDeck(
 function download({ fileName, blob }: { fileName: string; blob: Blob }) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
+
   a.href = url;
   a.download = fileName;
   a.click();

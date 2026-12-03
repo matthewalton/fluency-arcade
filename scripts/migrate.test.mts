@@ -57,6 +57,7 @@ test("only migrations newer than the last one run are pending", () => {
 
 test("the journal in drizzle/ reads, oldest first", () => {
   const entries = readJournal();
+
   assert.equal(entries[0]?.tag, "0000_init");
   assert.deepEqual(
     entries.map((entry) => entry.when),

@@ -101,11 +101,13 @@ const BookContext = createContext<{
 
 function useBook() {
   const book = useContext(BookContext);
+
   if (!book) {
     throw new Error(
       "A Wordbook page renders inside WordbookScreen, which gives it the pack and account.",
     );
   }
+
   return book;
 }
 
@@ -140,6 +142,7 @@ function WordbookContents({
 }: ContentAreaProps & { children: ReactNode }) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
+
   if (account.pending) {
     body = <WordbookLoading />;
   } else if (!userId) {
@@ -155,6 +158,7 @@ function WordbookContents({
       </BookContext>
     );
   }
+
   return <main className={w.body}>{body}</main>;
 }
 
@@ -212,11 +216,13 @@ function Empty() {
  */
 function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const retryRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (document.activeElement === document.body) {
       retryRef.current?.focus();
     }
   }, []);
+
   return (
     <div className={w.message} role="alert">
       <p className={w.messageText}>{s.loadFailed}</p>
@@ -245,13 +251,16 @@ function itemFacts(
 ): (itemId: string) => ItemFacts | undefined {
   return (itemId) => {
     const item = findItem(pack, itemId);
+
     if (!item) {
       return undefined;
     }
+
     const words =
       item.kind === "word"
         ? [item.target, ...(item.targetAlt ?? []), ...item.base]
         : [item.target, item.base];
+
     return { tier: item.tier, words };
   };
 }
@@ -307,6 +316,7 @@ export function Book({
   // Each tab keeps its own search and filters in this browser. They follow
   // the tab on screen however it changed: a tab, Back or Forward, a new pack.
   const [filtersTab, setFiltersTab] = useState(asked.tab);
+
   if (filtersTab !== asked.tab) {
     setFiltersTab(asked.tab);
     setFilters(readMemory(pack.meta.id, asked.tab, tiers).filters);
@@ -314,6 +324,7 @@ export function Book({
     setOpenId(null);
     setExportFailedTab(null);
   }
+
   const filtering = isFiltering(filters);
   const hrefOf = (q: WordbookQuery) => wordbookHref(pack.meta.id, q);
 
@@ -329,6 +340,7 @@ export function Book({
       }),
     ),
   );
+
   useEffect(() => {
     if (wrongPack) {
       openMissed();
@@ -339,6 +351,7 @@ export function Book({
     if (!filtering || wrongPack) {
       return;
     }
+
     let live = true;
     const key = listKeyOf(query.tab, query.order, attempt);
     const load = async () => {
@@ -348,9 +361,11 @@ export function Book({
           query.tab,
           query.order,
         );
+
         if (!live) {
           return;
         }
+
         if (entries) {
           setEverything({ key, entries });
         } else {
@@ -362,7 +377,9 @@ export function Book({
         }
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -374,6 +391,7 @@ export function Book({
   const prefetchPage = useEffectEvent((at: number) =>
     router.prefetch(hrefOf({ ...query, page: at })),
   );
+
   useEffect(() => {
     for (const at of neighbourPages(page, pageCount)) {
       prefetchPage(at);
@@ -409,6 +427,7 @@ export function Book({
     if (next.page === 1) {
       setFilterPage(1);
     }
+
     setOpenId(null);
     startLoading(() => {
       setAsked(next);
@@ -464,19 +483,24 @@ export function Book({
     if (loading || !book || to < 1) {
       return;
     }
+
     if (matchPage) {
       if (to > matchPage.pageCount) {
         return;
       }
+
       setFilterPage(to);
       setOpenId(null);
     } else {
       if (to > book.pageCount) {
         return;
       }
+
       ask({ ...query, page: to });
     }
+
     const list = listRef.current;
+
     if (list && list.getBoundingClientRect().top < 0) {
       list.scrollIntoView({ block: "start" });
     }
@@ -485,28 +509,35 @@ export function Book({
   const toggle = (itemId: string) => {
     if (openId === itemId) {
       setOpenId(null);
+
       return;
     }
+
     setOpenId(itemId);
+
     if (details[itemId] && details[itemId] !== "failed") {
       return;
     }
+
     void loadDetail(itemId);
   };
 
   const loadDetail = async (itemId: string) => {
     let detail: WordbookDetail | "failed";
+
     try {
       detail = (await loadWordbookItem(pack.meta.id, itemId)) ?? "failed";
     } catch {
       detail = "failed";
     }
+
     setDetails((all) => ({ ...all, [itemId]: detail }));
   };
 
   if (wrongPack || book === undefined) {
     return <WordbookLoading />;
   }
+
   if (!book) {
     return (
       <div className={w.panel}>
@@ -514,6 +545,7 @@ export function Book({
       </div>
     );
   }
+
   if (book.seen === 0) {
     return (
       <div className={w.panel}>
@@ -532,6 +564,7 @@ export function Book({
   const pagerCount = matchPage?.pageCount ?? book.pageCount;
 
   let contents: ReactNode;
+
   if (everythingFailed) {
     contents = (
       <>
@@ -727,6 +760,7 @@ function Filters({
     const other = [
       ...(chipList.current?.querySelectorAll("button") ?? []),
     ].find((b) => b !== clicked);
+
     (other ?? filterButton.current)?.focus();
     onChange(next);
   };
@@ -769,6 +803,7 @@ function Filters({
           },
         ]),
   ];
+
   return (
     <div className={w.filters}>
       <div className={w.filterRow}>
@@ -961,16 +996,20 @@ function AnkiExportButton({
     if (busy || filtered === "loading") {
       return;
     }
+
     setBusy(true);
     onFail(false);
+
     try {
       const [entries, { exportAnkiDeck }] = await Promise.all([
         filtered ?? loadWordbookList(pack.meta.id, tab, order),
         import("@/lib/ankiDownload"),
       ]);
+
       if (!entries) {
         throw new Error("The Wordbook list didn't load for the Anki export.");
       }
+
       await exportAnkiDeck(pack, entries, tab, new Date());
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
@@ -982,6 +1021,7 @@ function AnkiExportButton({
   };
 
   const none = Array.isArray(filtered) && filtered.length === 0;
+
   return (
     <Button
       className={`${w.plain} ${w.export}`}
@@ -1004,7 +1044,9 @@ function whenText(d: Date | null): string {
   if (!d) {
     return s.none;
   }
+
   const n = daysSince(d);
+
   return n === 0
     ? strings.dates.today
     : n === 1
@@ -1041,9 +1083,11 @@ function Row({
   onToggle: () => void;
 }) {
   const item = findItem(pack, entry.itemId);
+
   if (!item) {
     return null;
   }
+
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
   const total = entry.right + entry.misses;
@@ -1051,6 +1095,7 @@ function Row({
   let main: string;
   let sub: string;
   let mainClass = "";
+
   if (tab === "best") {
     main = fill(s.percent, { n: percent(entry.right, total) });
     sub = fill(s.rightOf, { right: entry.right, total });
@@ -1170,6 +1215,7 @@ function Details({
               const filled = Math.round(
                 (METER_SQUARES * k.right) / Math.max(total, 1),
               );
+
               return (
                 <li key={k.kind} className={w.kind}>
                   <span className={w.kindName}>

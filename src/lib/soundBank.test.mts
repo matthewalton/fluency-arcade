@@ -55,15 +55,20 @@ describe("SOUNDS", () => {
   for (const name of SOUND_NAMES) {
     it(`${name} has well-formed voices`, () => {
       const voices = SOUNDS[name];
+
       assert.ok(voices.length > 0);
+
       for (const v of voices) {
         assert.ok(["square", "triangle", "noise"].includes(v.wave));
+
         if (v.wave !== "noise") {
           assert.ok(v.freq > 0);
+
           if (v.slideTo != null) {
             assert.ok(v.slideTo > 0);
           }
         }
+
         assert.ok(v.start >= 0);
         assert.ok(v.length > 0);
         assert.ok(v.level > 0 && v.level <= 1);

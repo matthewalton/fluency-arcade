@@ -22,6 +22,7 @@ import styles from "./sentence.module.css";
  */
 export function SentencePlayArea(props: PlayAreaProps) {
   const { rounds, outcome } = props.state;
+
   // Keyed by the round's number, so each round starts with nothing placed.
   return <SentenceRound key={rounds.length - (outcome ? 1 : 0)} {...props} />;
 }

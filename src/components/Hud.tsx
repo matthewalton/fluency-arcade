@@ -94,6 +94,7 @@ function StageProgress({ state, stage }: { state: DuelState; stage: number }) {
   // On a comeback the chunk that just broke glints before it settles.
   const glint =
     state.phase === "resolving" && state.outcome?.comeback ? done - 1 : -1;
+
   return (
     <div
       className={styles.stageProgress}

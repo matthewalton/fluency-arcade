@@ -45,6 +45,7 @@ export function TextInput({
     if (freshKey == null || !ref.current) {
       return;
     }
+
     ref.current.value = "";
     ref.current.focus();
   }, [freshKey, ref]);
@@ -53,11 +54,13 @@ export function TextInput({
     if (e.key !== "Enter") {
       return;
     }
+
     // keyCode 229 covers Safari, which fires the committing Enter after compositionend.
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- keyCode 229 is the only IME signal Safari gives on the committing Enter.
     if (e.nativeEvent.isComposing || composing.current || e.keyCode === 229) {
       return;
     }
+
     e.preventDefault();
     onEnter();
   };

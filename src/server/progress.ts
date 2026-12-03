@@ -18,7 +18,9 @@ function isBestEntry(e: unknown): e is BestEntry {
   if (!e || typeof e !== "object") {
     return false;
   }
+
   const { packId, minigameId, score } = e as Record<string, unknown>;
+
   return (
     typeof packId === "string" &&
     listPacks().some((p) => p.id === packId) &&
@@ -52,6 +54,7 @@ async function bestsFor(
     .select({ minigameId: bestScore.minigameId, score: bestScore.score })
     .from(bestScore)
     .where(and(eq(bestScore.userId, userId), eq(bestScore.packId, packId)));
+
   return Object.fromEntries(rows.map((r) => [r.minigameId, r.score]));
 }
 
@@ -60,17 +63,21 @@ export async function loadAccountBests(
   packId: string,
 ): Promise<Record<string, number> | null> {
   const userId = await currentUserId();
+
   if (!userId) {
     return null;
   }
+
   return bestsFor(userId, packId);
 }
 
 /** Save a best score to the signed-in account. Does nothing for a guest. */
 export async function saveAccountBest(entry: unknown): Promise<void> {
   const userId = await currentUserId();
+
   if (!userId || !isBestEntry(entry)) {
     return;
   }
+
   await keepHigher(userId, entry);
 }

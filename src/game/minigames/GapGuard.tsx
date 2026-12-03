@@ -30,6 +30,7 @@ const buildRound = (
 function GapGuardPreview({ pack }: ShowcaseProps) {
   const round = buildRound(pack, askableGaps(pack)[0], false);
   const { lang, dir } = round.prompt;
+
   return (
     <span className={t.preview}>
       <span
@@ -62,6 +63,7 @@ function GapGuardHowTo({ pack }: ShowcaseProps) {
   const round = buildRound(pack, askableGaps(pack)[0], false);
   const { lang, dir } = round.prompt;
   const steps = strings.minigameInfo["gap-guard"].steps;
+
   return (
     <>
       <HowToStep
@@ -111,6 +113,7 @@ export const gapGuard: StripMinigame = {
     ),
   practiceItems: (pack, missedItemIds) => {
     const byItem = gapsByItem(askableGaps(pack));
+
     return missedItemIds.filter((id) => byItem.has(id));
   },
   startPracticeDraw: (pack, _opts, itemIds) =>

@@ -117,6 +117,7 @@ export function LearnScreen({
           <div className={l.tiers}>
             {content.difficulties.map(({ difficulty, count, samples }) => {
               const look = DIFFICULTY_LOOK[difficulty];
+
               return (
                 <div key={difficulty} className={`${l.tier} ${look.tone}`}>
                   <div className={l.tierHead}>

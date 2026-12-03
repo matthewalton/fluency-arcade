@@ -44,16 +44,19 @@ export function distractors(
     (a, b) => Math.abs(a.tier - word.tier) - Math.abs(b.tier - word.tier),
   );
   const picked: WordItem[] = [];
+
   for (const candidate of near) {
     if (picked.length === count) {
       break;
     }
+
     if (
       ![word, ...picked].some((other) => sameAnswer(pack, candidate, other))
     ) {
       picked.push(candidate);
     }
   }
+
   return picked;
 }
 
@@ -85,6 +88,7 @@ export function buildChoiceRound(
     isRight,
   );
   const options = [word, ...wrong].map(shown);
+
   return {
     itemId: word.id,
     promptId: word.id,
@@ -111,10 +115,12 @@ export function startChoiceDraw(
   opts: MinigameOptions,
 ): RoundDraw {
   const draw = drawOrder(wordsUpToTier(pack, MAX_TIER[opts.difficulty]));
+
   return {
     next: () => buildChoiceRound(pack, draw.next(), randomDirection(), true),
     workIn: (missedItemIds) => {
       const missed = new Set(missedItemIds);
+
       draw.workIn((word) => missed.has(word.id));
     },
   };
@@ -126,6 +132,7 @@ export function startChoicePracticeDraw(
   itemIds: readonly string[],
 ): RoundDraw {
   const draw = drawOrder(practiceWords(pack, itemIds));
+
   return {
     next: () => buildChoiceRound(pack, draw.next(), randomDirection(), true),
     workIn: () => {},

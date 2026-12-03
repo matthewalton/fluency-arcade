@@ -13,6 +13,7 @@ const handle = (request: Request) => {
       ),
     );
   }
+
   return getAuth().handler(request);
 };
 

@@ -32,11 +32,13 @@ export function DeleteAccountDialog({
     setBusy(true);
     setFailure(null);
     let result: DeleteFailure | null;
+
     try {
       result = await onDelete();
     } catch {
       result = "failed";
     }
+
     // On success the account menu, and this dialog with it, unmounts.
     if (result) {
       setBusy(false);

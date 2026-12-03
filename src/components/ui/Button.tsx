@@ -47,12 +47,14 @@ export function Button({
 }: ButtonProps) {
   const disabled =
     props["aria-disabled"] === true || props["aria-disabled"] === "true";
+
   return (
     <button
       type={type}
       className={buttonClass(className, variant)}
       onClick={(e) => {
         onClick?.(e);
+
         if (!silent && !disabled) {
           playPressSound("click");
         }

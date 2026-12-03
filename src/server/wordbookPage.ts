@@ -17,5 +17,6 @@ export async function loadWordbookPage(packId: string, query: WordbookQuery) {
   "use cache: private";
   cacheLife("minutes");
   cacheTag(WORDBOOK_TAG);
+
   return loadWordbook(packId, query);
 }

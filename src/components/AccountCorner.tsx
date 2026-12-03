@@ -72,6 +72,7 @@ export function AccountCorner({
   }
 
   const accountAria = fill(strings.account.accountAria, { name: user.name });
+
   return (
     <>
       <Menu
@@ -131,11 +132,13 @@ export function AccountCorner({
           onClose={() => setDeleteOpen(false)}
           onDelete={async () => {
             const failure = await account.deleteAccount();
+
             if (!failure) {
               // Signed out now, so this corner shows SIGN IN; the player lands on the hub.
               setDeleteOpen(false);
               router.push("/");
             }
+
             return failure;
           }}
         />
@@ -146,6 +149,7 @@ export function AccountCorner({
 
 function Initial({ name, large }: { name: string; large?: boolean }) {
   const initial = Array.from(name.trim())[0]?.toUpperCase() ?? "?";
+
   return (
     <span
       className={`${a.initial} ${large ? a.initialLarge : ""}`}
@@ -187,6 +191,7 @@ function AccountMenu({
     const load = async () => {
       try {
         const n = await countMissed(packId);
+
         if (live) {
           setMissed(n);
         }
@@ -194,7 +199,9 @@ function AccountMenu({
         // Offline: the Wordbook row shows no count.
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -206,6 +213,7 @@ function AccountMenu({
     const load = async () => {
       try {
         const { data } = await authClient.listAccounts();
+
         if (live && data) {
           setLinked(data.map((acc) => acc.providerId).filter(isProvider));
         }
@@ -213,7 +221,9 @@ function AccountMenu({
         // Offline: the sign-in methods list shows what it knew before.
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -221,6 +231,7 @@ function AccountMenu({
 
   const link = async (provider: ProviderId) => {
     setLinking(provider);
+
     try {
       // On success the page redirects to the provider; stay busy until then.
       if (await onLink(provider)) {
@@ -230,6 +241,7 @@ function AccountMenu({
       // onLink shows its own failure line; anything else lands here.
       console.error(error);
     }
+
     setLinking(null);
   };
 
@@ -282,6 +294,7 @@ function AccountMenu({
                   </span>
                 </>
               );
+
               // A linked method is a disabled item, so a screen reader still reads it
               // while the arrow keys pass over it; an unlinked one's LINK is the item.
               return linked.includes(p) ? (

@@ -69,6 +69,7 @@ function MatchingPairsControls({
       ?.querySelector<HTMLButtonElement>("button:not([aria-disabled])")
       ?.focus({ preventScroll: true });
   const tiles = board?.tiles;
+
   useEffect(() => {
     if (
       phase === "playing" &&
@@ -87,6 +88,7 @@ function MatchingPairsControls({
   if (!board || waiting) {
     return null;
   }
+
   const pairOf = (itemId: string) =>
     board.pairs.find((p) => p.itemId === itemId);
 
@@ -97,17 +99,23 @@ function MatchingPairsControls({
     if (!live || stateOf(itemId, side) !== "free") {
       return;
     }
+
     const id = tileId(itemId, side);
+
     if (!selected || selected.side === side) {
       setPicked(
         selected?.id === id ? null : { tiles: board.tiles, id, itemId, side },
       );
+
       return;
     }
+
     const [wordItem, meaningItem] =
       side === "word" ? [itemId, selected.itemId] : [selected.itemId, itemId];
     const meaning = pairOf(meaningItem)?.meaning;
+
     setPicked(null);
+
     if (meaning) {
       onSubmit(meaning.text, wordItem);
     }
@@ -116,16 +124,20 @@ function MatchingPairsControls({
   // Arrow keys move between the tiles still on the board, by the grid as laid out.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+
     if (!keys.includes(e.key)) {
       return;
     }
+
     const buttons = board.tiles.flatMap(
       (x) => tileRefs.current.get(tileId(x.itemId, x.side)) ?? [],
     );
     const here = buttons.find((b) => b === document.activeElement);
+
     if (!here) {
       return;
     }
+
     e.preventDefault();
     // Next tile in the key's direction among those left, by position on screen.
     const step =
@@ -150,6 +162,7 @@ function MatchingPairsControls({
       )
       .sort((a, c) => Math.hypot(a.dx, a.dy) - Math.hypot(c.dx, c.dy))
       .at(0);
+
     best?.b.focus();
   };
 
@@ -165,17 +178,22 @@ function MatchingPairsControls({
       {board.tiles.map(({ itemId, side }) => {
         const id = tileId(itemId, side);
         const state = stateOf(itemId, side);
+
         if (state === "gone") {
           return (
             <span key={id} className={styles.matchGap} aria-hidden="true" />
           );
         }
+
         const pair = pairOf(itemId);
+
         if (!pair) {
           return null;
         }
+
         const text = side === "word" ? pair.word : pair.meaning;
         const pickable = live && state === "free";
+
         return (
           <Button
             key={id}
@@ -214,6 +232,7 @@ function sampleOf(
 function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
   const { pairs } = sampleOf(pack, opts);
   const shown = pairs.slice(0, 3);
+
   return (
     <span className={t.preview}>
       <span className={t.pvMatch}>
@@ -248,6 +267,7 @@ function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
 function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
   const [a, b] = sampleOf(pack, opts).pairs;
   const steps = strings.minigameInfo["matching-pairs"].steps;
+
   return (
     <>
       <HowToStep

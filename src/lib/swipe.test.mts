@@ -57,6 +57,7 @@ describe("swipeStep", () => {
 
   it("counts a flick exactly at the flick distance and speed", () => {
     const ms = FLICK_MIN_DISTANCE / FLICK_MIN_SPEED;
+
     assert.equal(swipeStep({ dx: FLICK_MIN_DISTANCE, dy: 0, ms }), -1);
     assert.equal(swipeStep({ dx: FLICK_MIN_DISTANCE, dy: 0, ms: ms + 1 }), 0);
     assert.equal(swipeStep({ dx: FLICK_MIN_DISTANCE - 1, dy: 0, ms: 1 }), 0);

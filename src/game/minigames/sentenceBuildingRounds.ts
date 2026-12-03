@@ -36,6 +36,7 @@ export const fullSentence = (gap: GapPrompt): string =>
 export function isBuildable(gap: GapPrompt): boolean {
   const { min, max } = RULES.sentenceWords;
   const count = sentenceWords(fullSentence(gap)).length;
+
   return count >= min && count <= max;
 }
 
@@ -64,10 +65,13 @@ export function shuffleTiles(words: readonly string[]): string[] {
   if (new Set(words).size < 2) {
     return words.slice();
   }
+
   let tiles = shuffle(words);
+
   while (tiles.every((word, i) => word === words[i])) {
     tiles = shuffle(words);
   }
+
   return tiles;
 }
 
@@ -85,6 +89,7 @@ export function buildSentenceRound(
   const { target, base } = pack.meta;
   const sentence = fullSentence(gap);
   const words = sentenceWords(sentence);
+
   return {
     itemId: gap.tests,
     promptId: gap.id,

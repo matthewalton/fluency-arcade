@@ -15,6 +15,7 @@ function inline(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map(inline).join(", ")}]`;
   }
+
   return JSON.stringify(value);
 }
 
@@ -25,6 +26,7 @@ function line(entry: Record<string, unknown>): string {
     ...keys.filter((k) => !FIRST.includes(k) && k !== "retired"),
     ...(keys.includes("retired") ? ["retired"] : []),
   ];
+
   return `{ ${ordered.map((k) => `${JSON.stringify(k)}: ${inline(entry[k])}`).join(", ")} }`;
 }
 

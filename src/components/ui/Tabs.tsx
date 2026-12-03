@@ -32,9 +32,11 @@ export function Tabs<T extends string>({
       value={value}
       onValueChange={(v) => {
         const picked = tabs.find((t) => t === v);
+
         if (!picked || picked === value) {
           return;
         }
+
         playPressSound("toggle");
         onValueChange(picked);
       }}

@@ -74,6 +74,7 @@ export function AreaBar({
       if (e.key !== "Escape" || e.defaultPrevented) {
         return;
       }
+
       if (
         e.target instanceof Element &&
         e.target.closest(
@@ -82,9 +83,12 @@ export function AreaBar({
       ) {
         return;
       }
+
       router.push(back);
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [router, back]);
 

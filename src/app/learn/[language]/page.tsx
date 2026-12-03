@@ -20,9 +20,11 @@ export function generateStaticParams() {
 /** The pack this page's slug names; a 404 for none. */
 async function packFor(params: PageProps<"/learn/[language]">["params"]) {
   const id = packIdForSlug((await params).language);
+
   if (!id) {
     notFound();
   }
+
   return id;
 }
 
@@ -30,6 +32,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/learn/[language]">): Promise<Metadata> {
   const { name } = getPackShell(await packFor(params)).meta.target;
+
   return learnMetadata(siteCopy(), name, learnPath(name));
 }
 
@@ -42,6 +45,7 @@ export default async function LearnPage({
 }: PageProps<"/learn/[language]">) {
   const id = await packFor(params);
   const pack = await loadPack(id);
+
   return (
     <LearnScreen
       packId={id}

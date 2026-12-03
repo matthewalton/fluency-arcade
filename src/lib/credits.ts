@@ -18,6 +18,7 @@ export function missingCredits(
   fonts: readonly FontCredit[],
 ): string[] {
   const credited = new Set(fonts.map((f) => f.family));
+
   return packs.flatMap((p) => [
     ...(p.credits?.length ? [] : [`${p.id} has no credits`]),
     ...(credited.has(p.fonts.words.family)
@@ -48,6 +49,7 @@ export function libraryCredit(manifest: unknown): LibraryCredit {
   const { name, license, homepage, repository } =
     manifestSchema.parse(manifest);
   const repo = typeof repository === "string" ? repository : repository?.url;
+
   return {
     name,
     licence: CHOSEN_LICENCES[name] ?? license,
@@ -60,6 +62,7 @@ function repoUrl(repo: string): string {
   if (/^[\w.-]+\/[\w.-]+$/.test(repo)) {
     return `https://github.com/${repo}`;
   }
+
   return repo.replace(/^git\+/, "").replace(/\.git$/, "");
 }
 
@@ -71,6 +74,7 @@ export function libraryCredits(root: string): LibraryCredit[] {
   const { dependencies } = z
     .object({ dependencies: z.record(z.string(), z.string()) })
     .parse(readJson(join(root, "package.json")));
+
   return Object.keys(dependencies)
     .sort()
     .map((name) =>

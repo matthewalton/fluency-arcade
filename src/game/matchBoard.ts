@@ -34,6 +34,7 @@ function inPair(
   if (side === "word" || pair.reason === "correct") {
     return pair.itemId === itemId;
   }
+
   return (
     board.pairs.find((p) => p.itemId === itemId)?.meaning.text === pair.given
   );
@@ -48,15 +49,19 @@ export function tileState(
   side: TileSide,
 ): TileState {
   const pair = animating.find((a) => inPair(board, a, itemId, side));
+
   if (pair?.reason === "correct") {
     return "right";
   }
+
   if (board.locked.includes(itemId)) {
     return "gone";
   }
+
   if (timedOut) {
     return "dead";
   }
+
   return pair ? "wrong" : "free";
 }
 
@@ -78,6 +83,7 @@ export const pairFields = (
 /** The same round asking the pair the player chose; a wrong pairing is a miss for the word they started from. */
 export function pickRound(round: Round, itemId: string): Round {
   const pair = round.board?.pairs.find((p) => p.itemId === itemId);
+
   return pair ? { ...round, ...pairFields(pair) } : round;
 }
 
@@ -98,5 +104,6 @@ export function afterPairing(
   reason: AnimatingPair["reason"],
 ): Round {
   const next = reason === "correct" ? lockPair(board, round.itemId) : board;
+
   return { ...round, ...pairFields(leadPair(next)), board: next };
 }

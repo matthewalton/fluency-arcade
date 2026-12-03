@@ -17,10 +17,12 @@ export function usePackContent(id: string | null): LanguagePack | null {
     () => (id ? loadedPack(id) : null),
     () => null,
   );
+
   useEffect(() => {
     if (!id) {
       return;
     }
+
     const load = async () => {
       try {
         await loadPack(id);
@@ -28,7 +30,9 @@ export function usePackContent(id: string | null): LanguagePack | null {
         // Offline: stays null; the next visit asks again.
       }
     };
+
     void load();
   }, [id]);
+
   return pack;
 }

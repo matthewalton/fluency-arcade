@@ -35,6 +35,7 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
     const load = async () => {
       try {
         const record = await loadVersusRecord();
+
         // Null is a guest, who can't open this menu; show it as no matches.
         if (live) {
           setLoad({ status: "ready", record: record ?? emptyRecord });
@@ -45,7 +46,9 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
         }
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -94,6 +97,7 @@ function Record({ record }: { record: VersusRecord }) {
       ? []
       : [{ label: s.winRate, value: fill(s.percent, { n: record.winRate }) }]),
   ];
+
   return (
     <>
       <dl className={r.totals}>

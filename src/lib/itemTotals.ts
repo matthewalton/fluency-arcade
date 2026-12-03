@@ -30,9 +30,11 @@ export function totalsByItem(
   rounds: readonly { r: TotalsRound; at: Date }[],
 ): ItemTotals[] {
   const totals = new Map<string, ItemTotals>();
+
   for (const { r, at } of rounds) {
     const key = `${r.itemId}\u0000${r.promptKind}`;
     let t = totals.get(key);
+
     if (!t) {
       t = {
         itemId: r.itemId,
@@ -48,6 +50,7 @@ export function totalsByItem(
       };
       totals.set(key, t);
     }
+
     if (r.outcome === "correct") {
       t.right += 1;
       t.streak += 1;
@@ -57,11 +60,14 @@ export function totalsByItem(
       } else {
         t.timeouts += 1;
       }
+
       t.streak = 0;
       t.lastMissedAt = at;
     }
+
     t.lastOutcome = r.outcome;
     t.lastSeenAt = at;
   }
+
   return [...totals.values()];
 }

@@ -27,6 +27,7 @@ export function buildGapRound(
 ): Round {
   const { target, base } = pack.meta;
   const [before, after = ""] = gap.sentence.split(GAP_MARKER);
+
   return {
     itemId: gap.tests,
     promptId: gap.id,
@@ -54,9 +55,11 @@ export function gapsByItem(
   gaps: readonly GapPrompt[],
 ): Map<string, GapPrompt[]> {
   const byItem = new Map<string, GapPrompt[]>();
+
   for (const gap of gaps) {
     byItem.set(gap.tests, [...(byItem.get(gap.tests) ?? []), gap]);
   }
+
   return byItem;
 }
 
@@ -66,10 +69,12 @@ export function startGapDraw(
   build: (gap: GapPrompt) => Round,
 ): RoundDraw {
   const draw = drawOrder(pool);
+
   return {
     next: () => build(draw.next()),
     workIn: (missedItemIds) => {
       const missed = new Set(missedItemIds);
+
       draw.workIn((gap) => missed.has(gap.tests));
     },
   };
@@ -84,12 +89,15 @@ export function startGapPracticeDraw(
   const draw = drawOrder(
     itemIds.flatMap((id) => {
       const gaps = byItem.get(id);
+
       return gaps ? [gaps] : [];
     }),
   );
+
   return {
     next: () => {
       const gaps = draw.next();
+
       return build(gaps[Math.floor(Math.random() * gaps.length)]);
     },
     workIn: () => {},

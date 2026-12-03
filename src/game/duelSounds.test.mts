@@ -56,6 +56,7 @@ describe("duelSounds", () => {
       outcome: outcome(),
       fuseLit: 3,
     });
+
     assert.deepEqual(duelSounds(v, v), []);
   });
 
@@ -138,6 +139,7 @@ describe("duelSounds", () => {
         fxKey: 1,
         outcome: outcome(),
       });
+
       assert.deepEqual(duelSounds(showing, { ...showing, fuseLit: 20 }), []);
     });
   });
@@ -262,6 +264,7 @@ describe("duelSounds", () => {
 
     it("plays once", () => {
       const v = view({ phase: "gameOver", result: "lose" });
+
       assert.deepEqual(duelSounds(v, v), []);
     });
   });

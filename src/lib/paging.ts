@@ -19,5 +19,6 @@ export function pageWindow(
 ): PageWindow {
   const pageCount = Math.max(1, Math.ceil(total / size));
   const page = Math.min(Math.max(1, Math.floor(asked)), pageCount);
+
   return { page, pageCount, offset: (page - 1) * size };
 }

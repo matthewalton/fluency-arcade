@@ -94,9 +94,11 @@ function warn(error: unknown) {
 /** Fixed-seed noise (mulberry32), so every page load and test run cracks the same. */
 function fillNoise(data: Float32Array) {
   let seed = 0x5eed;
+
   for (let i = 0; i < data.length; i++) {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     data[i] = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
   }
@@ -144,6 +146,7 @@ export function createSoundPlayer({
       );
       fillNoise(noise.getChannelData(0));
     }
+
     return noise;
   };
 
@@ -153,6 +156,7 @@ export function createSoundPlayer({
       master.gain.value = MASTER_LEVEL;
       master.connect(context.destination);
     }
+
     return master;
   };
 
@@ -165,6 +169,7 @@ export function createSoundPlayer({
     const start = at + voice.start / 1000;
     const end = start + voice.length / 1000;
     const gain = context.createGain();
+
     gain.gain.setValueAtTime(0, start);
     gain.gain.linearRampToValueAtTime(voice.level, start + ATTACK_S);
     gain.gain.setValueAtTime(
@@ -175,19 +180,25 @@ export function createSoundPlayer({
     gain.connect(out);
 
     let source: SoundSource;
+
     if (voice.wave === "noise") {
       const burst = context.createBufferSource();
+
       burst.buffer = noiseBuffer(context);
       source = burst;
     } else {
       const osc = context.createOscillator();
+
       osc.type = voice.wave;
       osc.frequency.setValueAtTime(voice.freq, start);
+
       if (voice.slideTo != null) {
         osc.frequency.linearRampToValueAtTime(voice.slideTo, end);
       }
+
       source = osc;
     }
+
     source.connect(gain);
     source.start(start);
     source.stop(end + STOP_AFTER_S);
@@ -197,16 +208,20 @@ export function createSoundPlayer({
     if (!enabled()) {
       return "muted";
     }
+
     if (hidden()) {
       return "hidden";
     }
+
     if (!createContext) {
       return "unsupported";
     }
+
     // Not unlocked by a gesture yet, or suspended since (an iPhone call, a sleeping background tab).
     if (ctx?.state !== "running") {
       return "locked";
     }
+
     return "played";
   };
 
@@ -214,6 +229,7 @@ export function createSoundPlayer({
     const at = now();
     const last = lastPlayed.get(name);
     const ui = isUiSound(name);
+
     if (
       (last != null && at - last < DEDUPE_MS) ||
       (ui && lastUi != null && at - lastUi < UI_GAP_MS)
@@ -222,12 +238,16 @@ export function createSoundPlayer({
         // eslint-disable-next-line no-console -- dev-only log of which sounds play.
         console.debug(`[sound] ${name} (dropped)`);
       }
+
       return;
     }
+
     lastPlayed.set(name, at);
+
     if (ui) {
       lastUi = at;
     }
+
     // A dialog's sound stands for the whole press that opened or closed it.
     if ((name === "open" || name === "close") && pendingPress != null) {
       clearTimeout(pendingPress);
@@ -235,10 +255,12 @@ export function createSoundPlayer({
     }
 
     let outcome = result();
+
     if (outcome === "played" && ctx) {
       try {
         const out = masterGain(ctx);
         const startAt = ctx.currentTime + LEAD_S;
+
         for (const voice of SOUNDS[name]) {
           playVoice(ctx, out, voice, startAt);
         }
@@ -248,6 +270,7 @@ export function createSoundPlayer({
         outcome = "unsupported";
       }
     }
+
     if (isDev) {
       // eslint-disable-next-line no-console -- dev-only log of which sounds play.
       console.debug(`[sound] ${name} (${outcome})`);
@@ -258,6 +281,7 @@ export function createSoundPlayer({
     if (pendingPress != null) {
       clearTimeout(pendingPress);
     }
+
     // A macrotask: React has committed the press (and run a dialog's mount or
     // unmount effect) by the time it fires.
     pendingPress = setTimeout(() => {
@@ -270,19 +294,23 @@ export function createSoundPlayer({
     if (!createContext) {
       return false;
     }
+
     try {
       const context = (ctx ??= createContext());
       const resumed = context.resume();
       // One silent sample: the old iOS Safari unlock, harmless elsewhere.
       const silence = context.createBufferSource();
+
       silence.buffer = context.createBuffer(1, 1, context.sampleRate);
       silence.connect(context.destination);
       silence.start(0);
       await resumed;
+
       return context.state === "running";
     } catch (error) {
       // No audio on this device: the duel plays silently.
       warn(error);
+
       return false;
     }
   };
@@ -297,7 +325,9 @@ function hasAudioSession(
   if (!("audioSession" in nav)) {
     return false;
   }
+
   const session = nav.audioSession;
+
   return typeof session === "object" && session !== null && "type" in session;
 }
 
@@ -306,13 +336,16 @@ function createBrowserContext(): SoundContext {
   if (hasAudioSession(navigator)) {
     navigator.audioSession.type = "ambient";
   }
+
   const context = new AudioContext();
+
   // Suspended again (an iPhone call, a sleeping background tab): the next gesture resumes it.
   context.addEventListener("statechange", () => {
     if (context.state !== "running") {
       armUnlock();
     }
   });
+
   return context;
 }
 
@@ -346,6 +379,7 @@ function onGesture() {
 
 function disarmUnlock() {
   armed = false;
+
   for (const g of GESTURES) {
     window.removeEventListener(g, onGesture, { capture: true });
   }
@@ -356,7 +390,9 @@ function armUnlock() {
   if (armed) {
     return;
   }
+
   armed = true;
+
   for (const g of GESTURES) {
     window.addEventListener(g, onGesture, { capture: true });
   }
@@ -373,14 +409,18 @@ export const playPressSound = (name: "click" | "toggle") =>
 /** The sound button: turning sound on unlocks audio inside the click and beeps, so the player hears it works. */
 export function setSoundOn(on: boolean) {
   storeSoundOn(on);
+
   if (!on) {
     return;
   }
+
   const beep = async () => {
     if (await player.unlock()) {
       disarmUnlock();
     }
+
     player.play("count");
   };
+
   void beep();
 }

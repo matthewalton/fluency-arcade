@@ -58,6 +58,7 @@ export function useVersusDuel({
   const [started, setStarted] = useState(0);
 
   const snapRef = useRef(snapshot);
+
   useEffect(() => {
     snapRef.current = snapshot;
   }, [snapshot]);
@@ -78,6 +79,7 @@ export function useVersusDuel({
       const d = done.current;
       const t = now();
       const first = s.rounds.at(0);
+
       if (!first) {
         return;
       }
@@ -88,6 +90,7 @@ export function useVersusDuel({
           dispatch({ type: "gameOver", forfeit: true });
           d.over = true;
         }
+
         return;
       }
 
@@ -95,6 +98,7 @@ export function useVersusDuel({
         dispatch({ type: "countdown" });
         d.countdown = true;
       }
+
       if (d.started === 0) {
         const left = first.startsAt - t;
         const target =
@@ -104,6 +108,7 @@ export function useVersusDuel({
                 Math.ceil((left - RULES.countdownGoMs) / RULES.countdownBeatMs),
               )
             : 0;
+
         while (d.count > target) {
           dispatch({ type: "tick" });
           d.count -= 1;
@@ -113,8 +118,10 @@ export function useVersusDuel({
       // Outcomes and prompts in order, as far as the server's clock has got.
       for (;;) {
         const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
+
         if (current?.result && d.resolved < d.started) {
           const { winner, reason } = current.result;
+
           dispatch({
             type: "resolve",
             loser: loserSide(winner, seat),
@@ -127,13 +134,16 @@ export function useVersusDuel({
           d.resolvedAt = performance.now();
           continue;
         }
+
         const next = s.rounds.at(d.started);
+
         if (next && t >= next.startsAt && d.resolved === d.started) {
           const action = {
             round: toRound(next),
             at: performance.now(),
             fuseMs: next.fuseMs,
           };
+
           dispatch(
             d.started === 0
               ? { type: "start", ...action }
@@ -144,15 +154,19 @@ export function useVersusDuel({
           setFuseLit(FUSE_SEGMENTS);
           continue;
         }
+
         break;
       }
 
       const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
+
       if (current && !current.result) {
         const left = (current.deadline - t) / current.fuseMs;
+
         setFuseLit(
           Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))),
         );
+
         // Time's up: ask the server to end the round.
         if (left <= 0) {
           nudge();
@@ -174,8 +188,10 @@ export function useVersusDuel({
         d.over = true;
       }
     };
+
     frame();
     const id = window.setInterval(frame, FRAME_MS);
+
     return () => window.clearInterval(id);
   }, [now, nudge, seat]);
 
@@ -186,12 +202,15 @@ export function useVersusDuel({
     (answer: string) => {
       const { started: n } = done.current;
       const r = n > 0 ? snapRef.current.rounds.at(n - 1) : undefined;
+
       // Answers before the prompt shows or after it is decided aren't sent.
       if (!r || r.result) {
         return;
       }
+
       setPending(r.n);
       given.current.set(r.n, answer);
+
       const send = async () => {
         try {
           await submit(r.n, answer);
@@ -199,6 +218,7 @@ export function useVersusDuel({
           setPending(null);
         }
       };
+
       void send();
     },
     [submit],

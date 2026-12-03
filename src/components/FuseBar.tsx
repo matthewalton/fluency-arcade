@@ -17,6 +17,7 @@ export function FuseBar({
   edge?: boolean;
 }) {
   const mid = (FUSE_SEGMENTS - 1) / 2;
+
   return (
     <div
       className={`${styles.fuse} ${edge ? styles.fuseEdge : ""} ${active ? "" : styles.fuseIdle}`}

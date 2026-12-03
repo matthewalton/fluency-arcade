@@ -31,6 +31,7 @@ describe("languageList", () => {
 describe("seoCopy", () => {
   it("names every language in the home title and description", () => {
     const copy = seoCopy("Pixel Quiz", [...languages, "Japanese"]);
+
     assert.equal(
       copy.homeTitle,
       "Pixel Quiz · Vocabulary duels in Korean, Spanish, French and Japanese",
@@ -43,6 +44,7 @@ describe("seoCopy", () => {
 
   it("takes the game's name from its argument, so a rename changes every text", () => {
     const copy = seoCopy("Glyph Fight", languages);
+
     assert.match(copy.homeTitle, /^Glyph Fight · /);
     assert.match(copy.descriptions["/"], /^Glyph Fight /);
     assert.match(copy.cardAlt, /^Glyph Fight: /);
@@ -51,9 +53,11 @@ describe("seoCopy", () => {
 
   it("keeps every description to 150 characters or less, and each one different", () => {
     const copy = seoCopy("Pixel Quiz", languages);
+
     for (const path of INDEXED_PATHS) {
       assert.ok(copy.descriptions[path].length <= 150, path);
     }
+
     assert.equal(
       new Set(Object.values(copy.descriptions)).size,
       INDEXED_PATHS.length,
@@ -74,6 +78,7 @@ describe("indexedMetadata", () => {
 
   it("gives an area page its area name and canonical path, and the full title to previews", () => {
     const meta = indexedMetadata(copy, "/play", "Single player");
+
     assert.equal(meta.title, "Single player");
     assert.deepEqual(meta.alternates, { canonical: "/play" });
     assert.equal(meta.openGraph?.title, "Single player · Pixel Quiz");
@@ -82,6 +87,7 @@ describe("indexedMetadata", () => {
 
   it("gives / its whole title, untouched by the template", () => {
     const meta = indexedMetadata(copy, "/", copy.homeTitle);
+
     assert.deepEqual(meta.title, { absolute: copy.homeTitle });
     assert.equal(meta.openGraph?.title, copy.homeTitle);
   });
@@ -93,6 +99,7 @@ describe("learnMetadata", () => {
   it("gives each language page its own title, description and canonical path", () => {
     const korean = learnMetadata(copy, "Korean", "/learn/korean");
     const spanish = learnMetadata(copy, "Spanish", "/learn/spanish");
+
     assert.equal(
       korean.title,
       "Learn Korean vocabulary with arcade word games",

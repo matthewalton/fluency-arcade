@@ -36,6 +36,7 @@ const gameSlug = GAME_NAME.toLowerCase()
 /** YYYY-MM-DD in the player's local time. */
 export function localDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
+
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
@@ -76,25 +77,32 @@ export function ankiCards(
 
   const items: ItemCard[] = [];
   const gaps: GapCard[] = [];
+
   for (const entry of entries) {
     const item = findItem(pack, entry.itemId);
+
     if (!item) {
       continue;
     }
+
     const back = item.kind === "word" ? item.base.join("; ") : item.base;
+
     items.push({
       guid: guid(item.id),
       front: item.target,
       back,
       tags: tagsFor(item.tier),
     });
+
     if (!getsGapCards(entry, tab)) {
       continue;
     }
+
     for (const gap of pack.gaps) {
       if (gap.retired || gap.tests !== item.id || unclozable(gap.answer)) {
         continue;
       }
+
       gaps.push({
         guid: guid(gap.id),
         sentence: gap.sentence,
@@ -105,6 +113,7 @@ export function ankiCards(
       });
     }
   }
+
   return { items, gaps };
 }
 

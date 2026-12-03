@@ -115,24 +115,32 @@ export function filterEntries<
 ): E[] {
   const needle = fold(f.text.trim());
   const since = f.when === "all" ? null : whenSince(Number(f.when), now);
+
   return entries.filter((e) => {
     const item = facts(e.itemId);
+
     if (!item) {
       return false;
     }
+
     if (since && !(e.lastMissedAt && e.lastMissedAt >= since)) {
       return false;
     }
+
     if (f.tier !== "all" && item.tier !== f.tier) {
       return false;
     }
+
     const game = f.game;
+
     if (game !== "all" && !e.kinds.some((k) => inGame(k.kind, game))) {
       return false;
     }
+
     if (f.run !== "any" && longestRun(e.kinds, game) < Number(f.run)) {
       return false;
     }
+
     return needle === "" || item.words.some((w) => fold(w).includes(needle));
   });
 }
@@ -143,6 +151,7 @@ export const keepOnly = (
   only: readonly string[],
 ): string[] => {
   const keep = new Set(only);
+
   return ids.filter((id) => keep.has(id));
 };
 
@@ -167,12 +176,16 @@ export function narrowMissed(
   if (!only) {
     return missed;
   }
+
   const narrowed: Partial<Record<PromptKind, string[]>> = {};
+
   for (const kind of MISSED_KINDS) {
     const ids = missed[kind];
+
     if (ids) {
       narrowed[kind] = keepOnly(ids, only);
     }
   }
+
   return narrowed;
 }

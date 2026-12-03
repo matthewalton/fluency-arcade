@@ -24,6 +24,7 @@ const sampleOf = (pack: ShowcaseProps["pack"]) =>
 function MultipleChoicePreview({ pack }: ShowcaseProps) {
   const round = sampleOf(pack);
   const { prompt } = round;
+
   return (
     <span className={t.preview}>
       <span
@@ -54,6 +55,7 @@ function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
   const round = sampleOf(pack);
   const { prompt } = round;
   const steps = strings.minigameInfo["multiple-choice"].steps;
+
   return (
     <>
       <HowToStep

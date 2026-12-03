@@ -22,6 +22,7 @@ export function languageList(names: readonly string[]): string {
   if (names.length < 2) {
     return names.join("");
   }
+
   return (
     names.slice(0, -1).join(s.listComma) + s.listAnd + names[names.length - 1]
   );
@@ -34,6 +35,7 @@ export function languageList(names: readonly string[]): string {
  */
 export function seoCopy(game: string, languageNames: readonly string[]) {
   const languages = languageList(languageNames);
+
   return {
     game,
     homeTitle: fill(s.homeTitle, { game, languages }),
@@ -101,6 +103,7 @@ export function learnMetadata(
   path: string,
 ): Metadata {
   const { title, description } = copy.learn(language);
+
   return pageMetadata(copy, path, title, description);
 }
 
@@ -114,6 +117,7 @@ function pageMetadata(
   const fullTitle =
     typeof title === "string" ? `${title} · ${game}` : title.absolute;
   const images = [{ ...SHARE_CARD, alt: copy.cardAlt }];
+
   return {
     title,
     description,

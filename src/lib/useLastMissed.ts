@@ -28,13 +28,16 @@ export function useLastMissed(
     if (!userId) {
       return;
     }
+
     let live = true;
     const load = async (kind: (typeof MISSED_KINDS)[number]) => {
       try {
         const itemIds = await loadMissed(packId, kind);
+
         if (!live || !itemIds) {
           return;
         }
+
         setLoaded((prev) => ({
           key,
           lists: { ...(prev.key === key ? prev.lists : {}), [kind]: itemIds },
@@ -43,9 +46,11 @@ export function useLastMissed(
         // Offline: the count stays hidden and practice stays off.
       }
     };
+
     for (const kind of MISSED_KINDS) {
       void load(kind);
     }
+
     return () => {
       live = false;
     };
@@ -54,5 +59,6 @@ export function useLastMissed(
   if (!userId) {
     return null;
   }
+
   return loaded.key === key ? loaded.lists : {};
 }

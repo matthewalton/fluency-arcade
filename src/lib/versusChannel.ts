@@ -60,16 +60,19 @@ export function listenToRoom(
 
   const drop = () => {
     window.clearTimeout(idle);
+
     if (socket) {
       socket.onclose = socket.onmessage = socket.onerror = null;
       socket.close();
       socket = null;
     }
+
     handlers.onOpen(false);
   };
 
   const reconnect = () => {
     drop();
+
     if (!stopped) {
       retry = window.setTimeout(() => void connect(), RETRY_MS);
     }
@@ -89,12 +92,14 @@ export function listenToRoom(
         if (m.connectionDetails?.maxIdleInterval) {
           idleMs = m.connectionDetails.maxIdleInterval;
         }
+
         send({ action: A.attach, channel });
         break;
       case A.attached:
         if (m.channel !== channel) {
           break;
         }
+
         send({
           action: A.presence,
           channel,
@@ -108,6 +113,7 @@ export function listenToRoom(
           if (msg.name !== "room") {
             continue;
           }
+
           try {
             handlers.onSnapshot(
               (typeof msg.data === "string"
@@ -118,6 +124,7 @@ export function listenToRoom(
             // Not a snapshot; ignore it.
           }
         }
+
         break;
       case A.presence:
       case A.sync:
@@ -126,6 +133,7 @@ export function listenToRoom(
         ) {
           handlers.onLeave();
         }
+
         break;
       case A.disconnected:
       case A.closed:
@@ -138,32 +146,42 @@ export function listenToRoom(
 
   async function connect() {
     let token: string | null;
+
     try {
       token = await getToken();
     } catch {
       token = null;
     }
+
     if (stopped) {
       return;
     }
+
     if (!token) {
       retry = window.setTimeout(() => void connect(), RETRY_MS);
+
       return;
     }
+
     const url = `${REALTIME}?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
+
     socket = ws;
     // This seat's own presence id, so its own comings and goings are ignored.
     let mine: string | null = null;
+
     ws.onmessage = (e) => {
       alive();
+
       try {
         const m = JSON.parse(e.data as string) as ProtocolMessage & {
           connectionDetails?: { clientId?: string };
         };
+
         if (m.action === A.connected) {
           mine = m.connectionDetails?.clientId ?? null;
         }
+
         if (m.action !== A.heartbeat) {
           onMessage(m, mine);
         }
@@ -171,12 +189,14 @@ export function listenToRoom(
         // Not JSON; ignore it.
       }
     };
+
     ws.onclose = reconnect;
     ws.onerror = reconnect;
     alive();
   }
 
   void connect();
+
   return () => {
     stopped = true;
     window.clearTimeout(retry);

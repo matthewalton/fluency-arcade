@@ -32,20 +32,28 @@ async function seatToken(
   code: string,
 ): Promise<{ token: string } | { error: RoomError }> {
   const held = readSeat(code);
+
   if (held) {
     return { token: held };
   }
+
   let join = joins.get(code);
+
   if (!join) {
     join = joinRoom(code);
     joins.set(code, join);
   }
+
   const result = await join;
+
   if (!result.ok) {
     joins.delete(code);
+
     return { error: result.error };
   }
+
   keepSeat(code, result.token);
+
   return { token: result.token };
 }
 
@@ -67,11 +75,14 @@ export function useVersusRoom(code: string) {
   const apply = useCallback((view: RoomView) => {
     if (!view.ok) {
       setState({ status: "error", error: view.error });
+
       return;
     }
+
     if (view.snapshot.seq < seqRef.current) {
       return;
     }
+
     seqRef.current = view.snapshot.seq;
     seatRef.current = view.seat;
     offsetRef.current = view.snapshot.serverNow - Date.now();
@@ -80,9 +91,11 @@ export function useVersusRoom(code: string) {
 
   const refresh = useCallback(async () => {
     const token = tokenRef.current;
+
     if (!token) {
       return;
     }
+
     try {
       apply(await roomState(code, token));
     } catch {
@@ -96,6 +109,7 @@ export function useVersusRoom(code: string) {
     // Two steps, so each checks `current` after its own wait.
     const show = async (token: string) => {
       const view = await roomState(code, token);
+
       if (current) {
         apply(view);
       }
@@ -103,13 +117,17 @@ export function useVersusRoom(code: string) {
     const enter = async () => {
       try {
         const seat = await seatToken(code);
+
         if (!current) {
           return;
         }
+
         if ("error" in seat) {
           setState({ status: "error", error: seat.error });
+
           return;
         }
+
         tokenRef.current = seat.token;
         await show(seat.token);
       } catch {
@@ -118,7 +136,9 @@ export function useVersusRoom(code: string) {
         }
       }
     };
+
     void enter();
+
     return () => {
       current = false;
     };
@@ -128,19 +148,23 @@ export function useVersusRoom(code: string) {
   /** Ask the server to catch up, e.g. a round's time is up. At most every NUDGE_MS. */
   const nudge = useCallback(() => {
     const t = Date.now();
+
     if (t - lastNudge.current < NUDGE_MS) {
       return;
     }
+
     lastNudge.current = t;
     void refresh();
   }, [refresh]);
 
   // Listen, and be present, once seated.
   const seated = state.status === "ready";
+
   useEffect(() => {
     if (!seated) {
       return;
     }
+
     return listenToRoom(
       code,
       () =>
@@ -168,16 +192,20 @@ export function useVersusRoom(code: string) {
     if (!seated || live) {
       return;
     }
+
     const id = window.setInterval(() => void refresh(), POLL_MS);
+
     return () => window.clearInterval(id);
   }, [seated, live, refresh]);
 
   const submit = useCallback(
     async (n: number, given: string) => {
       const token = tokenRef.current;
+
       if (!token) {
         return;
       }
+
       try {
         apply(await answerRound(code, token, n, given));
       } catch {
@@ -189,9 +217,11 @@ export function useVersusRoom(code: string) {
 
   const rematch = useCallback(async () => {
     const token = tokenRef.current;
+
     if (!token) {
       return;
     }
+
     try {
       apply(await requestRematch(code, token));
     } catch {
@@ -202,9 +232,11 @@ export function useVersusRoom(code: string) {
   /** Leaves the room for good (MENU): before the match is won, that loses it. */
   const leave = useCallback(() => {
     const token = tokenRef.current;
+
     if (!token) {
       return;
     }
+
     const send = async () => {
       try {
         await leaveRoom(code, token);
@@ -212,6 +244,7 @@ export function useVersusRoom(code: string) {
         // Offline: the rival's presence check finds this seat gone instead.
       }
     };
+
     void send();
   }, [code]);
 

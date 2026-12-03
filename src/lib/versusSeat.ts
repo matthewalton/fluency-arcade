@@ -9,9 +9,11 @@ const held = new Map<string, string>();
 
 export function readSeat(code: string): string | null {
   const kept = held.get(code);
+
   if (kept !== undefined) {
     return kept;
   }
+
   try {
     return window.sessionStorage.getItem(KEY(code));
   } catch {
@@ -21,6 +23,7 @@ export function readSeat(code: string): string | null {
 
 export function keepSeat(code: string, token: string) {
   held.set(code, token);
+
   try {
     window.sessionStorage.setItem(KEY(code), token);
   } catch {

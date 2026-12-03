@@ -162,6 +162,7 @@ function Way({ way }: { way: PracticeWay }) {
       ? fill(s.minigameWay, { minigame: name, way: wayName(way) })
       : name,
   });
+
   return (
     <li className={ar.way}>
       <span className={ar.wayText}>
@@ -195,14 +196,18 @@ function Way({ way }: { way: PracticeWay }) {
 
 function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
   const { target, base } = pack.meta;
+
   return (
     <ul className={ar.missedList} aria-label={s.latestMissed}>
       {book.entries.slice(0, MISSED_SHOWN).map((entry) => {
         const item = findItem(pack, entry.itemId);
+
         if (!item) {
           return null;
         }
+
         const baseWord = item.kind === "word" ? item.base[0] : item.base;
+
         return (
           <li key={entry.itemId} className={ar.missedRow}>
             <LangSpan
@@ -237,10 +242,12 @@ function useWordbook(packId: string, userId: string | null): Wordbook | null {
     if (!userId) {
       return;
     }
+
     let live = true;
     const load = async () => {
       try {
         const book = await loadWordbook(packId, FIRST_MISSED);
+
         if (live) {
           setLoaded({ key, book });
         }
@@ -248,7 +255,9 @@ function useWordbook(packId: string, userId: string | null): Wordbook | null {
         // Offline: the panel shows no list or counts, and the Wordbook page retries.
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };

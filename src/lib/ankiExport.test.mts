@@ -99,6 +99,7 @@ const gapMiss = (itemId: string) =>
   ]);
 const guids = (entries: ExportEntry[], p = pack) => {
   const { items, gaps } = ankiCards(p, entries, "missed");
+
   return [...items, ...gaps].map((c) => c.guid);
 };
 
@@ -160,6 +161,7 @@ describe("ankiCards", () => {
       [gapMiss("grammar.subject"), missed("불.fire")],
       "missed",
     );
+
     assert.deepEqual(
       items.map((c) => c.guid),
       ["wd:ko-en:grammar.subject", "wd:ko-en:불.fire"],
@@ -208,6 +210,7 @@ describe("ankiCards", () => {
       ],
     };
     const [gap] = ankiCards(withWordGap, [gapMiss("불.fire")], "missed").gaps;
+
     assert.equal(gap.backExtra, "불 — fire; light");
     assert.deepEqual(gap.tags, [
       "fluency-arcade::ko-en",
@@ -221,6 +224,7 @@ describe("ankiCards", () => {
       { kind: "toTarget", right: 0, wrong: 1, timeouts: 0, run: 0 },
       { kind: "gap", right: 3, wrong: 0, timeouts: 0, run: 0 },
     ]);
+
     assert.deepEqual(ankiCards(pack, [rightInGap], "missed").gaps, []);
   });
 
@@ -236,6 +240,7 @@ describe("ankiCards", () => {
       [neverInGap, answeredRight],
       "best",
     );
+
     assert.deepEqual(
       items.map((c) => c.guid),
       ["wd:ko-en:불.fire", "wd:ko-en:grammar.subject"],
@@ -248,6 +253,7 @@ describe("ankiCards", () => {
 
   it("gives an item the same notes from either tab", () => {
     const entries = [gapMiss("grammar.subject")];
+
     assert.deepEqual(
       ankiCards(pack, entries, "best"),
       ankiCards(pack, entries, "missed"),
@@ -259,6 +265,7 @@ describe("ankiCards", () => {
       ...pack,
       gaps: [{ ...pack.gaps[0], answer, options: [answer, "이", "를"] }],
     });
+
     for (const answer of ["a::b", "{{a", "a}}", "a}"]) {
       assert.deepEqual(
         ankiCards(unsafe(answer), [gapMiss("grammar.subject")], "missed").gaps,
@@ -266,6 +273,7 @@ describe("ankiCards", () => {
         answer,
       );
     }
+
     assert.equal(
       ankiCards(unsafe("a:b {c"), [gapMiss("grammar.subject")], "missed").gaps
         .length,
@@ -279,6 +287,7 @@ describe("ankiCards", () => {
       [gapMiss("grammar.subject"), missed("불.fire")],
       "missed",
     );
+
     for (const tag of [...items, ...gaps].flatMap((c) => c.tags)) {
       assert.match(tag, /^fluency-arcade::\S+$/);
     }

@@ -18,6 +18,7 @@ export function sameAnswer(
   const share = (x: readonly string[], y: readonly string[], lang: string) =>
     x.some((text) => isAcceptedAnswer(text, y, pack.matching, lang)) ||
     y.some((text) => isAcceptedAnswer(text, x, pack.matching, lang));
+
   return (
     share(forms(a), forms(b), target.code) || share(a.base, b.base, base.code)
   );

@@ -91,6 +91,7 @@ describe("When filter", () => {
         () => facts.cafe,
         NOW,
       ).map((e) => e.itemId);
+
     assert.ok(!f("30").includes("nodate"));
     assert.deepEqual(ids({ ...NO_FILTERS, when: "7", tier: 1 }), ["cafe"]);
     assert.deepEqual(ids({ ...NO_FILTERS, when: "7", text: "cat" }), ["gato"]);

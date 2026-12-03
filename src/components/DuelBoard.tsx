@@ -27,6 +27,7 @@ export function DuelBoard({
 }) {
   // No strip until a play area's first round: the board holds START and the countdown alone.
   const waiting = state.phase === "idle" || state.phase === "countdown";
+
   if (minigame.PlayArea && !waiting) {
     return (
       <minigame.PlayArea
@@ -50,6 +51,7 @@ export function DuelBoard({
   );
   // Matching pairs' tiles sit on the board under its fuse, with no strip.
   const onBoard = state.round.board != null;
+
   return (
     <>
       <PromptBoard

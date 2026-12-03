@@ -80,16 +80,20 @@ function Hub({
       ) {
         return;
       }
+
       if (
         e.target instanceof Element &&
         e.target.closest('input, textarea, [role="dialog"], [role="menu"]')
       ) {
         return;
       }
+
       e.preventDefault();
       router.push("/versus");
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 

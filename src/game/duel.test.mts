@@ -35,6 +35,7 @@ function playing(): DuelState {
   const countdown = duelReducer(initialDuel(dealt, { versus: true }), {
     type: "countdown",
   });
+
   return duelReducer(countdown, {
     type: "start",
     round: dealt,
@@ -53,6 +54,7 @@ describe("resolve in versus", () => {
       round: decided,
       at: 1,
     });
+
     assert.equal(after.round.reveal.text, "b");
     assert.deepEqual(after.rounds.at(-1)?.round.accepted, ["b"]);
     assert.equal(after.outcome?.given, "d");
@@ -65,6 +67,7 @@ describe("resolve in versus", () => {
       reason: "correct",
       at: 1,
     });
+
     assert.equal(after.round, dealt);
   });
 
@@ -77,6 +80,7 @@ describe("resolve in versus", () => {
       round: decided,
       at: 1,
     });
+
     assert.equal(rivalFirst.hearts.you, playing().hearts.you - 1);
     const nobody = duelReducer(playing(), {
       type: "resolve",
@@ -85,6 +89,7 @@ describe("resolve in versus", () => {
       round: decided,
       at: 1,
     });
+
     assert.deepEqual(nobody.hearts, playing().hearts);
   });
 });
@@ -95,6 +100,7 @@ describe("resolve in solo with a chosen pair (Matching pairs)", () => {
       { ...initialDuel(dealt), lastMissed: ["other"] },
       { type: "countdown" },
     );
+
     return duelReducer(countdown, { type: "start", round: dealt, at: 0 });
   };
   const chosen: Round = { ...dealt, itemId: "other", tier: 3 };
@@ -107,6 +113,7 @@ describe("resolve in solo with a chosen pair (Matching pairs)", () => {
       round: chosen,
       at: 1,
     });
+
     assert.equal(after.outcome?.points, 10 * 3);
     assert.equal(after.rounds.at(-1)?.round.itemId, "other");
   });
@@ -119,6 +126,7 @@ describe("resolve in solo with a chosen pair (Matching pairs)", () => {
       round: chosen,
       at: 1,
     });
+
     assert.equal(after.outcome?.comeback, true);
     assert.deepEqual(after.lastMissed, []);
   });
@@ -140,6 +148,7 @@ describe("a Matching pairs board is one stage", () => {
   const playingOn = (locked: string[]): DuelState => {
     const round: Round = { ...dealt, itemId: "c", board: board(locked) };
     const countdown = duelReducer(initialDuel(round), { type: "countdown" });
+
     return duelReducer(countdown, { type: "start", round, at: 0 });
   };
 
@@ -150,6 +159,7 @@ describe("a Matching pairs board is one stage", () => {
       reason: "correct",
       at: 1,
     });
+
     assert.equal(last.outcome?.stageCleared, true);
     assert.equal(
       duelReducer(last, { type: "next", round: dealt, at: 2 }).stage,
@@ -165,6 +175,7 @@ describe("a Matching pairs board is one stage", () => {
       reason: "correct",
       at: 1,
     });
+
     assert.equal(after.outcome?.stageCleared, false);
   });
 
@@ -175,6 +186,7 @@ describe("a Matching pairs board is one stage", () => {
       reason: "timeout",
       at: 1,
     });
+
     assert.equal(after.hearts.you, 2);
     assert.equal(after.outcome?.stageCleared, false);
   });

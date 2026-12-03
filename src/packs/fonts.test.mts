@@ -36,6 +36,7 @@ describe("fontStack", () => {
 describe("fallbackFaceCss", () => {
   it("declares the fallback family the stack names, over the local font, with every descriptor", () => {
     const css = fallbackFaceCss(withFace);
+
     assert.ok(css);
     assert.match(css, /^@font-face\{/);
     assert.match(css, /font-family:"Round Fallback"/);

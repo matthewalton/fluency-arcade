@@ -31,6 +31,7 @@ export function Brand({
       </h1>
     );
   }
+
   if (place === "publicPage") {
     return (
       <Link
@@ -42,5 +43,6 @@ export function Brand({
       </Link>
     );
   }
+
   return <span className={n.logoRise} role="img" aria-label={GAME_NAME} />;
 }

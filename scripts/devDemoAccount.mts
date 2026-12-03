@@ -61,18 +61,22 @@ nextEnv.loadEnvConfig(process.cwd(), true);
 const url = process.env.DATABASE_URL ?? "";
 const secret = process.env.BETTER_AUTH_SECRET ?? "";
 const host = hostOf(url);
+
 if (!host) {
   fail("DATABASE_URL isn't set to a postgresql:// URL (README: Accounts).");
 }
+
 if (
   !host?.startsWith(`${DEV_ENDPOINT}.`) &&
   !host?.startsWith(`${DEV_ENDPOINT}-pooler.`)
 ) {
   fail(`${host} isn't the dev branch (${DEV_ENDPOINT}); nothing was written.`);
 }
+
 if (!secret) {
   fail("BETTER_AUTH_SECRET isn't set, so no session cookie can be signed.");
 }
+
 console.log(`Writing the demo account to the dev database at ${host}`);
 
 // Words 16 on: 70 more missed items (the first 40 answered often enough for BEST), then 10
@@ -103,6 +107,7 @@ const gaps = z
   .array(gapPromptSchema)
   .parse(packFile("gaps"))
   .filter((g) => !g.retired);
+
 if (words.length < BULK_END) {
   fail(`${DEFAULT_PACK_ID} has too few words for the demo history.`);
 }
@@ -120,6 +125,7 @@ const right = (i: number, kind: Direction, ms: number): Round => ({
   given: accepted(i, kind).forms[0],
   answerMs: ms,
 });
+
 /** A wrong answer a player might give: the answer of a later word that doesn't count for word i. */
 function wrong(i: number, kind: Direction, skip: number): Round {
   const { forms, lang } = accepted(i, kind);
@@ -129,6 +135,7 @@ function wrong(i: number, kind: Direction, skip: number): Round {
   const given =
     others.find((o) => !isAcceptedAnswer(o, forms, matching, lang)) ??
     fail(`no wrong answer for ${words[i].id}`);
+
   return {
     itemId: words[i].id,
     promptId: words[i].id,
@@ -138,6 +145,7 @@ function wrong(i: number, kind: Direction, skip: number): Round {
     answerMs: 3100,
   };
 }
+
 const slow = (i: number, kind: Direction): Round => ({
   itemId: words[i].id,
   promptId: words[i].id,
@@ -156,32 +164,39 @@ const duels: {
   rounds: Round[];
 }[] = [];
 const RUNS_ONLY = process.argv.includes("--runs");
+
 if (RUNS_ONLY) {
   // Each day's outcome per run length; a right answer ends the misses before it.
   const PLAN = { 3: "RMMM", 2: "MRMM", 1: "MMRM" } as const;
   const gap = gaps.find(
     (g) => !words.slice(0, 15).some((w) => w.id === g.tests),
   );
+
   for (let d = 0; d < DAYS; d++) {
     const rounds = ([3, 2, 1] as const).flatMap((run, n) =>
       Array.from({ length: 5 }, (_, k): Round => {
         const i = 5 * n + k;
+
         if (PLAN[run][d] === "R") {
           return right(i, "toBase", 2000 + 100 * k);
         }
+
         return k === 0 && d === 2
           ? slow(i, "toBase")
           : wrong(i, "toBase", 10 + d);
       }),
     );
+
     duels.push({
       day: d,
       minigameId: "word-strike",
       direction: "toBase",
       rounds,
     });
+
     if (gap && d > 0) {
       const given = gap.options.find((o) => o !== gap.answer) ?? gap.answer;
+
       duels.push({
         day: d,
         minigameId: "gap-guard",
@@ -203,6 +218,7 @@ if (RUNS_ONLY) {
   for (let d = 0; d < DAYS; d++) {
     const toTarget: Round[] = [];
     const toBase: Round[] = [];
+
     // Words 0–7: right until their last missed day (one of the four), missed then, not asked after;
     // words 0 and 1 are missed once more on the last day.
     for (let i = 0; i < 8; i++) {
@@ -214,17 +230,21 @@ if (RUNS_ONLY) {
         );
       }
     }
+
     // Words 8–15: right every time, both ways, so they make BEST.
     for (let i = 8; i < 16; i++) {
       toTarget.push(right(i, "toTarget", 1800 + 90 * i));
+
       if (i % 2 === 0 || d % 2 === 0) {
         toBase.push(right(i, "toBase", 1500 + 70 * i));
       }
     }
+
     // Words 0–3 toBase: a miss among right answers.
     for (let i = 0; i < 4; i++) {
       toBase.push(d === i ? wrong(i, "toBase", 10) : right(i, "toBase", 2000));
     }
+
     duels.push({
       day: d,
       minigameId: "word-strike",
@@ -241,6 +261,7 @@ if (RUNS_ONLY) {
     const gapRounds = gaps.slice(0, 4).map((g, i): Round => {
       const missed = i < 2 && d === DAYS - 1;
       const given = g.options.find((o) => o !== g.answer) ?? g.answer;
+
       return {
         itemId: g.tests,
         promptId: g.id,
@@ -250,6 +271,7 @@ if (RUNS_ONLY) {
         answerMs: 2600,
       };
     });
+
     if (gapRounds.length) {
       duels.push({
         day: d,
@@ -258,9 +280,11 @@ if (RUNS_ONLY) {
         rounds: gapRounds,
       });
     }
+
     // Enough more history for several Wordbook pages: one more duel each way a day.
     const bulkTarget: Round[] = [];
     const bulkBase: Round[] = [];
+
     for (let i = BULK_START; i < BULK_END; i++) {
       if (i < MISSED_END) {
         // Missed on 1 to 3 days, the last of them varying, so NEWEST and MOST MISSED differ.
@@ -268,6 +292,7 @@ if (RUNS_ONLY) {
           d === i % DAYS ||
           (i % 3 === 0 && d === (i + 2) % DAYS) ||
           (i % 5 === 0 && d === (i + 1) % DAYS);
+
         if (i < BEST_MISSED_END) {
           // Six answers: toTarget every day, toBase on two; enough for BEST too.
           bulkTarget.push(
@@ -277,6 +302,7 @@ if (RUNS_ONLY) {
                 : wrong(i, "toTarget", 10 + d)
               : right(i, "toTarget", 2200 + 20 * (i % 30)),
           );
+
           if (d % 2 === 0) {
             bulkBase.push(right(i, "toBase", 1900 + 20 * (i % 30)));
           }
@@ -288,17 +314,20 @@ if (RUNS_ONLY) {
       } else {
         // Right every time, six answers: BEST only.
         bulkTarget.push(right(i, "toTarget", 1700 + 20 * (i % 30)));
+
         if (d % 2 === 0) {
           bulkBase.push(right(i, "toBase", 1600 + 20 * (i % 30)));
         }
       }
     }
+
     duels.push({
       day: d,
       minigameId: "word-strike",
       direction: "toTarget",
       rounds: bulkTarget,
     });
+
     if (bulkBase.length) {
       duels.push({
         day: d,
@@ -317,10 +346,12 @@ const first = now - (DAYS - 1) * DAY_MS - 2 * 60 * 60_000;
 
 const duelRows: (typeof duel.$inferInsert)[] = [];
 const played: { duelId: string; r: Round; at: Date }[] = [];
+
 duels.forEach((d, n) => {
   const id = randomUUID();
   const startedAt = new Date(first + d.day * DAY_MS + n * 10 * 60_000);
   const at = (i: number) => new Date(startedAt.getTime() + (i + 1) * 4000);
+
   duelRows.push({
     id,
     userId,
@@ -340,6 +371,7 @@ const stats = totalsByItem(played);
 
 const token = randomBytes(24).toString("base64url");
 const db = drizzle(neon(url));
+
 // One transaction: deleting the old demo user cascades to its sessions, duels, round log and item stats.
 await db.batch([
   db.delete(user).where(eq(user.email, EMAIL)),
@@ -386,28 +418,37 @@ const missed = new Set(
   stats.filter((t) => t.wrong + t.timeouts > 0).map((t) => t.itemId),
 ).size;
 const answers = new Map<string, number>();
+
 for (const t of stats) {
   answers.set(
     t.itemId,
     (answers.get(t.itemId) ?? 0) + t.right + t.wrong + t.timeouts,
   );
 }
+
 const best = [...answers.values()].filter(
   (n) => n >= WORDBOOK.bestMinAnswers,
 ).length;
 // Each item's longest run, so the Wordbook's RUN filter and counts can be checked against it.
 const logs = new Map<string, Reason[]>();
+
 for (const { r } of [...played].reverse()) {
   const key = `${r.itemId}\u0000${r.promptKind}`;
+
   logs.set(key, [...(logs.get(key) ?? []), r.outcome]);
 }
+
 const longest = new Map<string, number>();
+
 for (const [key, log] of logs) {
   const itemId = key.split("\u0000")[0];
+
   longest.set(itemId, Math.max(longest.get(itemId) ?? 0, missRun(log)));
 }
+
 const onRun = (n: number) =>
   [...longest.values()].filter((run) => run >= n).length;
+
 console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed and ${best} BEST items in ${DEFAULT_PACK_ID}; ${onRun(2)} on a run of 2+, ${onRun(3)} of 3+.
 
 Set this cookie for localhost in the demo browser (it lasts ${SESSION_DAYS} days):

@@ -57,9 +57,11 @@ function WordStrikeControls({
 
   const submitNow = () => {
     const value = inputRef.current?.value ?? "";
+
     if (phase !== "playing" || locked || !value.trim()) {
       return;
     }
+
     onSubmit(value);
   };
 
@@ -101,6 +103,7 @@ function sample(
 ): { prompt: LangText; answer: LangText; answerName: string } {
   const word = askableWords(pack)[0];
   const { target, base } = pack.meta;
+
   return opts.direction === "toTarget"
     ? {
         prompt: langText(base, word.base[0]),
@@ -116,6 +119,7 @@ function sample(
 
 function WordStrikePreview({ pack, opts }: ShowcaseProps) {
   const { prompt, answer } = sample(pack, opts);
+
   return (
     <span className={t.preview}>
       <span
@@ -140,6 +144,7 @@ function WordStrikePreview({ pack, opts }: ShowcaseProps) {
 function WordStrikeHowTo({ pack, opts }: ShowcaseProps) {
   const { prompt, answer, answerName } = sample(pack, opts);
   const steps = strings.minigameInfo["word-strike"].steps;
+
   return (
     <>
       <HowToStep

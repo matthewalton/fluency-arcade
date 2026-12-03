@@ -69,13 +69,16 @@ async function seatPlayer(): Promise<{
   let session: Awaited<
     ReturnType<ReturnType<typeof getAuth>["api"]["getSession"]>
   >;
+
   try {
     session = await getAuth().api.getSession({ headers: await headers() });
   } catch {
     // The session can't be read: seat a guest.
     session = null;
   }
+
   const name = session?.user.name.trim();
+
   return {
     userId: session?.user.id ?? null,
     name: name ? name.slice(0, VERSUS.maxNameLength) : null,
@@ -92,20 +95,27 @@ async function seated(
 ): Promise<Seated> {
   const c = code.safeParse(rawCode);
   const t = token.safeParse(rawToken);
+
   if (!c.success || !t.success) {
     return { error: "missing" };
   }
+
   const room = await findRoom(c.data, now);
+
   if (!room) {
     return { error: "missing" };
   }
+
   const seat = seatOf(room, t.data);
+
   if (!seat) {
     return { error: "missing" };
   }
+
   if (seat === "p1" ? room.p1Left : room.p2Left) {
     return { error: "left" };
   }
+
   return { room, seat };
 }
 
@@ -121,9 +131,11 @@ async function view(
   send: boolean,
 ): Promise<RoomView> {
   const snapshot = await snapshotOf(room, now);
+
   if (send) {
     await broadcast(snapshot);
   }
+
   return { ok: true, seat, snapshot };
 }
 
@@ -136,25 +148,33 @@ export async function createRoom(
   input: unknown,
 ): Promise<{ code: string; token: string } | null> {
   const parsed = settings.safeParse(input);
+
   if (!parsed.success) {
     return null;
   }
+
   const { packId, ...room } = parsed.data;
   const pack = await loadPack(packId);
+
   if (!canDeal(pack, room)) {
     return null;
   }
+
   const db = getDb();
   const now = new Date();
+
   // Expired rooms go, rounds and all: nothing is kept after a room is done.
   await db.delete(versusRoom).where(lt(versusRoom.expiresAt, now));
 
   let roomCode = randomCode();
+
   for (let i = 0; i < 10 && (await findRoom(roomCode, now)); i++) {
     roomCode = randomCode();
   }
+
   const secret = newToken();
   const player = await seatPlayer();
+
   await db.insert(versusRoom).values({
     code: roomCode,
     packId,
@@ -165,6 +185,7 @@ export async function createRoom(
     p1Token: hashToken(secret),
     expiresAt: new Date(now.getTime() + VERSUS.waitMs),
   });
+
   return { code: roomCode, token: secret };
 }
 
@@ -175,14 +196,18 @@ export async function joinRoom(
   { ok: true; token: string } | { ok: false; error: "missing" | "full" }
 > {
   const c = code.safeParse(rawCode);
+
   if (!c.success) {
     return { ok: false, error: "missing" };
   }
+
   const now = new Date();
   const room = await findRoom(c.data, now);
+
   if (!room) {
     return { ok: false, error: "missing" };
   }
+
   const secret = newToken();
   const player = await seatPlayer();
   const joined = (
@@ -198,11 +223,14 @@ export async function joinRoom(
       .where(and(eq(versusRoom.id, room.id), isNull(versusRoom.p2Token)))
       .returning()
   ).at(0);
+
   if (!joined) {
     return { ok: false, error: "full" };
   }
+
   await dealFirstRound(joined, now);
   await broadcast(await snapshotOf(joined, now));
+
   return { ok: true, token: secret };
 }
 
@@ -216,20 +244,26 @@ export async function roomState(
 ): Promise<RoomView> {
   const now = new Date();
   const found = await seated(rawCode, rawToken, now);
+
   if ("error" in found) {
     return refused(found);
   }
+
   const before = (await snapshotOf(found.room, now)).seq;
   const room = (await checkPresence(found.room, now))
     ? await reload(found.room)
     : found.room;
+
   await advance(room, now);
   const snapshot = await snapshotOf(room, now);
+
   if (snapshot.seq !== before) {
     await broadcast(snapshot);
   }
+
   // Also catches a rival who just left, and retries a write that failed before.
   await recordMatch(room, snapshot, now);
+
   return { ok: true, seat: found.seat, snapshot };
 }
 
@@ -242,14 +276,18 @@ export async function answerRound(
 ): Promise<RoomView> {
   const now = new Date();
   const found = await seated(rawCode, rawToken, now);
+
   if ("error" in found) {
     return refused(found);
   }
+
   const round = z.int().min(1).max(VERSUS.maxRounds).safeParse(n);
   const text = z.string().min(1).safeParse(given);
+
   if (!round.success || !text.success) {
     return view(found.room, found.seat, now, false);
   }
+
   const changed = await answer(
     found.room,
     found.seat,
@@ -257,16 +295,21 @@ export async function answerRound(
     text.data.slice(0, HISTORY_LIMITS.maxGivenLength),
     now,
   );
+
   if (!changed) {
     return view(found.room, found.seat, now, false);
   }
+
   await advance(found.room, now);
   const snapshot = await snapshotOf(found.room, now);
+
   if (snapshot.winner) {
     await closeLater(found.room, now);
   }
+
   await broadcast(snapshot);
   await recordMatch(found.room, snapshot, now);
+
   return { ok: true, seat: found.seat, snapshot };
 }
 
@@ -277,10 +320,13 @@ export async function requestRematch(
 ): Promise<RoomView> {
   const now = new Date();
   const found = await seated(rawCode, rawToken, now);
+
   if ("error" in found) {
     return refused(found);
   }
+
   const changed = await askRematch(found.room, found.seat, now);
+
   return view(
     changed ? await reload(found.room) : found.room,
     found.seat,
@@ -296,14 +342,18 @@ export async function leaveRoom(
 ): Promise<void> {
   const now = new Date();
   const found = await seated(rawCode, rawToken, now);
+
   if ("error" in found) {
     return;
   }
+
   if (!(await leave(found.room, found.seat, now))) {
     return;
   }
+
   const room = await reload(found.room);
   const snapshot = await snapshotOf(room, now);
+
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
 }
@@ -314,10 +364,13 @@ export async function listenToken(
   rawToken: unknown,
 ): Promise<string | null> {
   const found = await seated(rawCode, rawToken, new Date());
+
   if ("error" in found) {
     return null;
   }
+
   const { code: roomCode } = found.room;
+
   return (
     await subscribeToken(
       roomChannel(roomCode),

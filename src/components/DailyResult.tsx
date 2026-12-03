@@ -30,10 +30,12 @@ export function DailyResult({
     if (!ready) {
       return;
     }
+
     let live = true;
     const load = async () => {
       try {
         const s = await loadDailyStatus(packId);
+
         if (live) {
           setStatus(s);
         }
@@ -41,7 +43,9 @@ export function DailyResult({
         // Offline: the streak isn't shown this time.
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -50,6 +54,7 @@ export function DailyResult({
   if (!status) {
     return null;
   }
+
   return (
     <>
       <span className={styles.phrase}>

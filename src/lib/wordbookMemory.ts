@@ -42,16 +42,20 @@ export function parseMemory(
   tiers: readonly number[],
 ): WordbookMemory {
   let v: unknown;
+
   try {
     v = raw ? JSON.parse(raw) : null;
   } catch {
     return NO_MEMORY;
   }
+
   if (typeof v !== "object" || v === null) {
     return NO_MEMORY;
   }
+
   const r = v as Record<string, unknown>;
   const missed = tab === "missed";
+
   return {
     filters: {
       text: typeof r.text === "string" ? r.text : "",
@@ -90,6 +94,7 @@ export function writeMemory(
 ): void {
   try {
     const key = keyOf(packId, tab);
+
     if (
       !memory ||
       (!isFiltering(memory.filters) && memory.order === "newest")

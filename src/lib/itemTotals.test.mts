@@ -31,6 +31,7 @@ describe("totalsByItem", () => {
       { r: round("a", "timeout"), at: at(3) },
       { r: round("a", "correct"), at: at(4) },
     ]);
+
     assert.deepEqual(t, {
       itemId: "a",
       promptKind: "toTarget",
@@ -52,6 +53,7 @@ describe("totalsByItem", () => {
       { r: round("b", "correct"), at: at(3) },
       { r: round("b", "wrong"), at: at(4) },
     ]);
+
     assert.equal(totals.find((t) => t.itemId === "a")?.streak, 2);
     assert.equal(totals.find((t) => t.itemId === "a")?.lastMissedAt, null);
     assert.equal(totals.find((t) => t.itemId === "b")?.streak, 0);
@@ -63,6 +65,7 @@ describe("totalsByItem", () => {
       { r: round("a", "correct", "toTarget"), at: at(1) },
       { r: round("a", "wrong", "toBase"), at: at(2) },
     ]);
+
     assert.deepEqual(
       totals.map((t) => [t.promptKind, t.right, t.wrong]),
       [

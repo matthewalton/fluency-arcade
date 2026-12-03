@@ -17,6 +17,7 @@ function storing(value: string | null | Error) {
           if (value instanceof Error) {
             throw value;
           }
+
           return value;
         },
       },

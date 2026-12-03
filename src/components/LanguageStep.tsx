@@ -50,6 +50,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
 
   const go = () => {
     enterHub(value);
+
     if (withBack) {
       router.push("/");
     }

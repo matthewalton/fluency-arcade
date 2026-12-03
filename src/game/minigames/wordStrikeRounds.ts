@@ -33,6 +33,7 @@ const promptKey = (text: string, pack: LanguagePack, lang: string) =>
 export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
   const lang = pack.meta.base.code;
   const key = promptKey(prompt, pack, lang);
+
   return unique(
     askableWords(pack)
       .filter((w) => w.base.some((b) => promptKey(b, pack, lang) === key))
@@ -42,6 +43,7 @@ export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
 
 export function acceptedBases(pack: LanguagePack, word: WordItem): string[] {
   const forms = [word.target, ...(word.targetAlt ?? [])];
+
   return unique(
     askableWords(pack)
       .filter(
@@ -66,6 +68,7 @@ export function buildRound(
     promptKind: opts.direction,
     tier: word.tier,
   };
+
   if (opts.direction === "toTarget") {
     return {
       ...ids,
@@ -76,6 +79,7 @@ export function buildRound(
       answerLang: { code: target.code, dir: target.dir },
     };
   }
+
   return {
     ...ids,
     hint: fill(strings.hintTypeIn, { language: base.name }),
@@ -98,11 +102,14 @@ export function promptCards(
   const lang =
     opts.direction === "toTarget" ? pack.meta.base.code : pack.meta.target.code;
   const cards = new Map<string, WordItem[]>();
+
   for (const word of wordsUpToTier(pack, MAX_TIER[opts.difficulty])) {
     const text = opts.direction === "toTarget" ? word.base[0] : word.target;
     const key = promptKey(text, pack, lang);
+
     cards.set(key, [...(cards.get(key) ?? []), word]);
   }
+
   return [...cards.values()];
 }
 
@@ -115,9 +122,11 @@ export function startDraw(
   opts: MinigameOptions,
 ): RoundDraw {
   const draw = drawOrder(promptCards(pack, opts));
+
   return {
     next: () => {
       const card = draw.next();
+
       return buildRound(
         pack,
         opts,
@@ -126,6 +135,7 @@ export function startDraw(
     },
     workIn: (missedItemIds) => {
       const missed = new Set(missedItemIds);
+
       draw.workIn((card) => card.some((word) => missed.has(word.id)));
     },
   };
@@ -137,6 +147,7 @@ export function practiceWords(
   missedItemIds: readonly string[],
 ): WordItem[] {
   const missed = new Set(missedItemIds);
+
   return askableWords(pack).filter((w) => missed.has(w.id));
 }
 
@@ -147,6 +158,7 @@ export function startPracticeDraw(
   itemIds: readonly string[],
 ): RoundDraw {
   const draw = drawOrder(practiceWords(pack, itemIds));
+
   return {
     next: () => buildRound(pack, opts, draw.next()),
     workIn: () => {},

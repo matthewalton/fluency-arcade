@@ -18,15 +18,19 @@ export function wordbookHref(
   { tab, order, page }: WordbookQuery,
 ): string {
   const params = new URLSearchParams({ pack: packId });
+
   if (tab !== "missed") {
     params.set("tab", tab);
   }
+
   if (order !== "newest") {
     params.set("order", order);
   }
+
   if (page > 1) {
     params.set("page", String(page));
   }
+
   return `/wordbook?${params}`;
 }
 
@@ -41,6 +45,7 @@ export function readWordbookUrl(
   const tab = WORDBOOK_TABS.find((t) => t === first(params.tab)) ?? "missed";
   const order = ORDERS.find((o) => o === first(params.order)) ?? "newest";
   const page = Number(first(params.page));
+
   return {
     packId: first(params.pack) || null,
     query: { tab, order, page: Number.isInteger(page) && page >= 1 ? page : 1 },

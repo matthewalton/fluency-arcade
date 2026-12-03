@@ -89,9 +89,11 @@ export function MinigameCards({
     if (shownIndex.current === activeIndex) {
       return;
     }
+
     shownIndex.current = activeIndex;
     const focused = document.activeElement;
     const target = listButtons.current[activeIndex];
+
     if (
       target &&
       focused !== target &&
@@ -113,6 +115,7 @@ export function MinigameCards({
   // Up and down move along the switch and stop at its ends.
   const stepDifficulty = (delta: number) => {
     const i = DIFFICULTIES.indexOf(difficulty) + delta;
+
     if (i >= 0 && i < DIFFICULTIES.length) {
       setDifficulty(DIFFICULTIES[i]);
     }
@@ -127,18 +130,22 @@ export function MinigameCards({
     if (settingsOpen) {
       return;
     }
+
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) {
         return;
       }
+
       if (
         e.target instanceof Element &&
         e.target.closest('[role="menu"], [role="dialog"]')
       ) {
         return;
       }
+
       const onControl =
         e.target instanceof Element && e.target.closest("button, input, a");
+
       if (e.key === "ArrowRight") {
         step(1);
       } else if (e.key === "ArrowLeft") {
@@ -155,7 +162,9 @@ export function MinigameCards({
         setActiveIndex(Number(e.key) - 1);
       }
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   });
 
@@ -212,6 +221,7 @@ export function MinigameCards({
         >
           {minigames.map((m, i) => {
             const name = strings.modes[m.id] ?? m.id;
+
             if (i !== activeIndex) {
               return (
                 <Button
@@ -225,8 +235,10 @@ export function MinigameCards({
                 </Button>
               );
             }
+
             const info = strings.minigameInfo[m.id];
             const Preview = m.Preview;
+
             return (
               <Panel key={m.id} className={t.card} aria-label={name}>
                 <div className={t.previewBox}>

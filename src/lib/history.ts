@@ -15,10 +15,13 @@ export function newDuelId(): string {
   if (typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
+
   const b = crypto.getRandomValues(new Uint8Array(16));
+
   b[6] = (b[6] & 0x0f) | 0x40;
   b[8] = (b[8] & 0x3f) | 0x80;
   const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
@@ -34,6 +37,7 @@ export async function loadMissed(
   promptKind: PromptKind,
 ): Promise<string[] | null> {
   await Promise.all(sending);
+
   return loadLastMissed(packId, promptKind);
 }
 
@@ -42,6 +46,7 @@ export async function loadDailyStatus(
   packId: string,
 ): Promise<DailyStatus | null> {
   await Promise.all(sending);
+
   return loadDaily(packId);
 }
 
@@ -63,6 +68,7 @@ export function sendDuel(
   if (!hasAccount() || state.rounds.length === 0) {
     return Promise.resolve();
   }
+
   const { daily, ...rest } = meta;
   const record: DuelRecord = {
     id,
@@ -86,7 +92,9 @@ export function sendDuel(
     })),
   };
   const sent = deliver(record);
+
   void track(sent);
+
   return sent;
 }
 

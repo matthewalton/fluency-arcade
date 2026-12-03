@@ -50,6 +50,7 @@ export function PromptBoard({
   const fuseActive = phase === "playing" || phase === "resolving";
 
   const promptRef = useRef<HTMLParagraphElement | null>(null);
+
   useFitText(
     () => (promptRef.current ? [promptRef.current] : []),
     () => promptRef.current?.clientWidth ?? 0,
@@ -146,21 +147,26 @@ function ReadyStart({ onStart }: { onStart: () => void }) {
 
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
+
     // Enter also works when focus has wandered off the button.
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) {
         return;
       }
+
       if (
         e.target instanceof HTMLElement &&
         e.target.closest("button, input, a, textarea, select")
       ) {
         return;
       }
+
       e.preventDefault();
       onStart();
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [onStart]);
 

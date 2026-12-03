@@ -38,10 +38,13 @@ export function Dialog({
   // Radix only hands focus back to its own trigger; these dialogs are opened
   // by plain buttons (or the V key), so remember what had focus instead.
   const opener = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     playSound("open");
+
     return () => playSound("close");
   }, []);
+
   return (
     <Radix.Root
       open

@@ -23,5 +23,6 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   const { code } = await params;
+
   return <VersusScreen code={cleanCode(decodeURIComponent(code))} />;
 }

@@ -36,20 +36,25 @@ function readStored(): string | null {
 
 function currentPackId(): string {
   const id = chosen ?? readStored();
+
   return isPackId(id) ? id : DEFAULT_PACK_ID;
 }
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
+
   // Another tab picking a language changes this one too.
   const onStorage = (e: StorageEvent) => {
     if (e.key !== STORAGE_KEY) {
       return;
     }
+
     chosen = null;
     onChange();
   };
+
   window.addEventListener("storage", onStorage);
+
   return () => {
     listeners.delete(onChange);
     window.removeEventListener("storage", onStorage);
@@ -60,12 +65,15 @@ function choosePack(id: string) {
   if (!isPackId(id)) {
     return;
   }
+
   chosen = id;
+
   try {
     window.localStorage.setItem(STORAGE_KEY, id);
   } catch {
     // Private window or blocked storage: the choice lasts until the page closes.
   }
+
   for (const l of listeners) {
     l();
   }
@@ -79,6 +87,7 @@ let entry: Entry | null = null;
 
 function currentEntry(): Entry {
   entry ??= entryFor(isPackId(readStored()));
+
   return entry;
 }
 
@@ -103,12 +112,14 @@ export function useChosenPack(): PackShell {
     currentPackId,
     () => DEFAULT_PACK_ID,
   );
+
   // Show the page once it shows the chosen pack (see PACK_PENDING_ATTR).
   useLayoutEffect(() => {
     if (id === currentPackId()) {
       document.documentElement.removeAttribute(PACK_PENDING_ATTR);
     }
   }, [id]);
+
   return getPackShell(id);
 }
 
@@ -123,9 +134,11 @@ if (typeof window !== "undefined") {
           listPacks().map((p) => p.id),
         )
       : null;
+
   if (linked) {
     enterHub(linked);
   }
+
   // Start fetching the chosen language's words and gaps as this script runs, a
   // beat before hydration would ask for them, so a screen that needs them waits less.
   void (async () => {

@@ -42,16 +42,20 @@ export function ToggleGroup<T extends string>({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const shown = useRef(value);
+
   useEffect(() => {
     if (shown.current === value) {
       return;
     }
+
     shown.current = value;
     playPressSound("toggle");
     const focused = document.activeElement;
+
     if (!root.current?.contains(focused) || focused === root.current) {
       return;
     }
+
     root.current.querySelector<HTMLElement>('[data-state="on"]')?.focus();
   }, [value]);
 
@@ -66,6 +70,7 @@ export function ToggleGroup<T extends string>({
       // An empty value means the chosen option was clicked again: keep it.
       onValueChange={(v) => {
         const picked = options.find((o) => o === v);
+
         if (picked) {
           onValueChange(picked);
         }

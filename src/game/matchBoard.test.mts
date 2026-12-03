@@ -40,6 +40,7 @@ const dealt: Round = {
 
 function playing(): DuelState {
   const countdown = duelReducer(initialDuel(dealt), { type: "countdown" });
+
   return duelReducer(countdown, { type: "start", round: dealt, at: 0 });
 }
 
@@ -51,6 +52,7 @@ function make(
   at: number,
 ): DuelState {
   const right = word === meaning;
+
   return duelReducer(state, {
     type: "resolve",
     round: pickRound(state.round, word),
@@ -63,6 +65,7 @@ function make(
 
 const stateOf = (s: DuelState, itemId: string, side: TileSide) => {
   assert.ok(s.round.board, "the round has a board");
+
   return tileState(
     s.round.board,
     s.animating,
@@ -75,10 +78,12 @@ const stateOf = (s: DuelState, itemId: string, side: TileSide) => {
 describe("a pick made while a pair animates", () => {
   it("registers, and both pairs are scored and logged", () => {
     const first = make(playing(), "a", "a", 100);
+
     assert.equal(first.phase, "playing");
     assert.equal(stateOf(first, "a", "word"), "right");
     assert.equal(stateOf(first, "b", "word"), "free");
     const second = make(first, "b", "b", 150);
+
     assert.deepEqual(
       second.rounds.map((r) => r.round.itemId),
       ["a", "b"],
@@ -91,11 +96,13 @@ describe("a pick made while a pair animates", () => {
 
   it("a right pair straight after a wrong one keeps the broken heart showing", () => {
     const wrong = make(playing(), "a", "b", 100);
+
     assert.equal(wrong.hearts.you, 2);
     assert.equal(stateOf(wrong, "a", "word"), "wrong");
     assert.equal(stateOf(wrong, "b", "meaning"), "wrong");
     assert.equal(stateOf(wrong, "b", "word"), "free");
     const right = make(wrong, "c", "c", 150);
+
     assert.equal(right.score, 10);
     assert.equal(right.hurtKey, wrong.fxKey);
     assert.equal(stateOf(right, "a", "word"), "wrong");
@@ -103,9 +110,11 @@ describe("a pick made while a pair animates", () => {
 
   it("a tile still animating can't be counted again", () => {
     const wrong = make(playing(), "a", "b", 100);
+
     assert.equal(make(wrong, "a", "a", 150), wrong);
     assert.equal(make(wrong, "c", "b", 150), wrong);
     const right = make(playing(), "a", "a", 100);
+
     assert.equal(make(right, "a", "a", 150), right);
   });
 
@@ -119,11 +128,13 @@ describe("a pick made while a pair animates", () => {
       given: "b!",
       at: 150,
     });
+
     assert.deepEqual(second.round.board?.locked, ["a", "b"]);
   });
 
   it("each pair stops animating on its own", () => {
     const two = make(make(playing(), "a", "b", 100), "c", "c", 150);
+
     assert.deepEqual(
       two.animating.map((a) => a.doneAt),
       [100 + RULES.hitPauseMs, 150 + RULES.hitPauseMs],
@@ -132,12 +143,14 @@ describe("a pick made while a pair animates", () => {
       type: "pairDone",
       key: two.animating[0].key,
     });
+
     assert.equal(stateOf(one, "a", "word"), "free");
     assert.equal(stateOf(one, "c", "word"), "right");
     const none = duelReducer(one, {
       type: "pairDone",
       key: one.animating[0].key,
     });
+
     assert.equal(stateOf(none, "c", "word"), "gone");
     assert.equal(none.outcome, null);
   });
@@ -151,6 +164,7 @@ describe("the pair that ends a board", () => {
       "c",
       3,
     );
+
     assert.equal(cleared.phase, "resolving");
     assert.equal(cleared.outcome?.stageCleared, true);
     assert.equal(
@@ -161,6 +175,7 @@ describe("the pair that ends a board", () => {
       type: "pairDone",
       key: cleared.animating[0].key,
     });
+
     assert.equal(stateOf(earlier, "a", "word"), "gone");
     assert.equal(stateOf(earlier, "c", "word"), "right");
   });
@@ -172,6 +187,7 @@ describe("the pair that ends a board", () => {
       "b",
       1,
     );
+
     assert.equal(over.phase, "resolving");
     assert.equal(over.outcome?.gameOver, true);
   });
@@ -183,6 +199,7 @@ describe("the pair that ends a board", () => {
       reason: "timeout",
       at: 2,
     });
+
     assert.equal(over.phase, "resolving");
     assert.equal(stateOf(over, "a", "word"), "dead");
     assert.equal(stateOf(over, "c", "word"), "dead");

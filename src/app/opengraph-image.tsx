@@ -41,23 +41,28 @@ async function pixelFont(text: string): Promise<ArrayBuffer> {
   const url = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(
     css,
   )?.[1];
+
   if (!url) {
     throw new Error(
       "Share card: no TrueType Pixelify Sans in the Google Fonts response",
     );
   }
+
   const font = await download(url);
+
   return font.arrayBuffer();
 }
 
 /** A fetch that fails the build with a clear message when Google answers with an error. */
 async function download(url: string): Promise<Response> {
   const r = await fetch(url);
+
   if (!r.ok) {
     throw new Error(
       `Share card: Pixelify Sans download failed (${r.status} from ${url})`,
     );
   }
+
   return r;
 }
 
@@ -66,6 +71,7 @@ export default async function Image() {
   const logo = await readFile(
     join(process.cwd(), "public/brand/logo-card.png"),
   );
+
   return new ImageResponse(
     <div
       style={{

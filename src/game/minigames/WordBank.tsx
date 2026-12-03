@@ -24,6 +24,7 @@ export function WordBank({
   onPlace: (tile: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+
   useFitHeight(ref, [round]);
 
   return (

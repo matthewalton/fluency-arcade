@@ -64,9 +64,12 @@ export function practiceCount(
   const lists = promptKindsOf(minigame, direction).map(
     (kind) => missed?.[kind],
   );
+
   if (lists.some((list) => !list)) {
     return null;
   }
+
   const ids = new Set(lists.flatMap((list) => list ?? []));
+
   return minigame.practiceItems(pack, [...ids]).length;
 }

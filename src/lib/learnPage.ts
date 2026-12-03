@@ -95,12 +95,15 @@ function wordSample(pack: LanguagePack, w: WordItem): WordSample {
 function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
   const { target, base } = pack.meta;
   const words = askableWords(pack);
+
   switch (id) {
     case "word-strike":
       return { ...wordSample(pack, words[0]), id };
+
     case "gap-guard": {
       const gap = askableGaps(pack)[0];
       const [before, after = ""] = gap.sentence.split(GAP_MARKER);
+
       return {
         id,
         before: langText(target, before),
@@ -108,16 +111,20 @@ function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
         after: langText(target, after),
       };
     }
+
     case "multiple-choice": {
       const round = buildChoiceRound(pack, words[0], "toBase", false);
+
       return {
         id,
         options: (round.options ?? []).map((o) => langText(base, o)),
       };
     }
+
     case "matching-pairs": {
       const [a, b, c] = words.slice(0, 3).map((w) => wordSample(pack, w));
       const tile = (text: LangText, picked = false) => ({ text, picked });
+
       return {
         id,
         tiles: [
@@ -130,8 +137,10 @@ function gameSample(pack: LanguagePack, id: MinigameId): GameSample {
         ],
       };
     }
+
     case "sentence-building": {
       const sentence = sampleSentenceRound(pack).reveal.text;
+
       return {
         id,
         words: sentenceWords(sentence).map((w) => langText(target, w)),
@@ -147,6 +156,7 @@ export function learnContent(pack: LanguagePack) {
   const games = CARD_ORDER.filter((id) => HAS_CONTENT[id](pack)).map((id) =>
     gameSample(pack, id),
   );
+
   return {
     counts: {
       words: words.length,

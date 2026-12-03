@@ -34,6 +34,7 @@ export function matchRowOf(
   if (!snapshot.winner || !snapshot.players.p2) {
     return null;
   }
+
   return {
     roomId: room.id,
     match: snapshot.match,
@@ -98,34 +99,43 @@ export function versusRecordOf(
   let played = 0;
   const rivals = new Map<string, HeadToHead>();
   const recent: RecentMatch[] = [];
+
   for (const m of matches) {
     const seat: Seat | null =
       m.p1UserId === userId ? "p1" : m.p2UserId === userId ? "p2" : null;
+
     if (!seat || m.p1UserId === m.p2UserId) {
       continue;
     }
+
     const mine = seat === "p1";
     const rivalId = mine ? m.p2UserId : m.p1UserId;
     // A deleted account's seat has no user and no name left, so it reads as a guest.
     const rivalName = mine ? m.p2Current : m.p1Current;
     const win = m.winner === seat;
+
     played += 1;
+
     if (win) {
       won += 1;
     }
+
     if (rivalId) {
       const h = rivals.get(rivalId) ?? {
         name: rivalName ?? "",
         won: 0,
         lost: 0,
       };
+
       if (win) {
         h.won += 1;
       } else {
         h.lost += 1;
       }
+
       rivals.set(rivalId, h);
     }
+
     if (recent.length < VERSUS.recordRecent) {
       recent.push({
         rival: rivalName,
@@ -138,10 +148,12 @@ export function versusRecordOf(
       });
     }
   }
+
   // A stable sort, so rivals played as often keep the most recent first.
   const headToHead = [...rivals.values()]
     .sort((a, b) => b.won + b.lost - (a.won + a.lost))
     .slice(0, VERSUS.recordHeadToHead);
+
   return {
     played,
     won,

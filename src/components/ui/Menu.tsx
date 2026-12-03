@@ -40,6 +40,7 @@ export function Menu({
   children: ReactNode;
 }) {
   const container = usePortalContainer();
+
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <Radix.Trigger

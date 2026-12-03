@@ -26,6 +26,7 @@ export function CreditsLink({
 }) {
   const [open, setOpen] = useState(false);
   const credits = pack.meta.credits ?? [];
+
   if (credits.length === 0) {
     return null;
   }

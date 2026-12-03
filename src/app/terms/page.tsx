@@ -16,6 +16,7 @@ export const metadata: Metadata = indexedMetadata(
 /** The Terms of Service. Long prose, so it lives here rather than in `strings.ts`. */
 export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
+
   return (
     <LegalScreen screen="terms" updated="2 December 2026">
       <h2>Who runs {GAME_NAME}</h2>

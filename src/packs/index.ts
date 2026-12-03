@@ -85,9 +85,11 @@ export function listPacks(): PackMeta[] {
 
 function packEntry(id: string): PackEntry {
   const entry = Object.hasOwn(PACKS, id) ? PACKS[id] : undefined;
+
   if (!entry) {
     throw new Error(`Unknown language pack: ${id}`);
   }
+
   return entry;
 }
 
@@ -103,16 +105,21 @@ const loadedListeners = new Set<() => void>();
 /** The whole pack, words and gaps included. Fetched once per id; every caller shares the result. */
 export function loadPack(id: string): Promise<LanguagePack> {
   let pending = loading.get(id);
+
   if (!pending) {
     const entry = packEntry(id);
     const { shell } = entry;
+
     pending = (async () => {
       try {
         const pack: LanguagePack = { ...shell, ...(await entry.loadContent()) };
+
         loaded.set(id, pack);
+
         for (const l of loadedListeners) {
           l();
         }
+
         return pack;
       } catch (error) {
         // A failed fetch (offline) is dropped so the next ask tries again.
@@ -122,6 +129,7 @@ export function loadPack(id: string): Promise<LanguagePack> {
     })();
     loading.set(id, pending);
   }
+
   return pending;
 }
 
@@ -132,6 +140,7 @@ export const loadedPack = (id: string): LanguagePack | null =>
 /** Calls `onChange` whenever a pack's words and gaps arrive. Returns the unsubscribe. */
 export function onPackLoaded(onChange: () => void): () => void {
   loadedListeners.add(onChange);
+
   return () => void loadedListeners.delete(onChange);
 }
 
@@ -143,18 +152,21 @@ const askable = new WeakMap<
 /** Entries a minigame may ask: retired items, and prompts testing them, are left out. */
 function askableEntries(pack: LanguagePack) {
   let cached = askable.get(pack);
+
   if (!cached) {
     const retiredItems = new Set(
       [...pack.words, ...pack.grammar]
         .filter((i) => i.retired)
         .map((i) => i.id),
     );
+
     cached = {
       words: pack.words.filter((w) => !w.retired),
       gaps: pack.gaps.filter((g) => !g.retired && !retiredItems.has(g.tests)),
     };
     askable.set(pack, cached);
   }
+
   return cached;
 }
 
@@ -163,12 +175,14 @@ const itemsById = new WeakMap<LanguagePack, Map<string, Item>>();
 /** Any item in the pack by id, retired ones included (word history outlives content, ADR 0007). */
 export function findItem(pack: LanguagePack, itemId: string): Item | undefined {
   let byId = itemsById.get(pack);
+
   if (!byId) {
     byId = new Map<string, Item>(
       [...pack.words, ...pack.grammar].map((i) => [i.id, i]),
     );
     itemsById.set(pack, byId);
   }
+
   return byId.get(itemId);
 }
 
@@ -186,16 +200,21 @@ const tiers = new WeakMap<LanguagePack, Map<string, number>>();
 /** An item's tier, word or grammar point (ADR 0009). */
 export function itemTier(pack: LanguagePack, itemId: string): number {
   let byId = tiers.get(pack);
+
   if (!byId) {
     byId = new Map([...pack.words, ...pack.grammar].map((i) => [i.id, i.tier]));
     tiers.set(pack, byId);
   }
+
   const tier = byId.get(itemId);
+
   if (tier === undefined) {
     throw new Error(`Unknown item: ${itemId}`);
   }
+
   return tier;
 }
+
 export const askableGaps = (pack: LanguagePack): GapPrompt[] =>
   askableEntries(pack).gaps;
 
@@ -209,10 +228,13 @@ export const gapsUpToTier = (
 /** Google Fonts stylesheet URL for the pack's font, or null if it is local. */
 export function packFontsHref(pack: PackShell): string | null {
   const family = pack.meta.fonts.words.google;
+
   if (!family) {
     return null;
   }
+
   const query = `family=${encodeURIComponent(family).replace(/%20/g, "+")}`;
+
   return `https://fonts.googleapis.com/css2?${query}&display=swap`;
 }
 
@@ -223,14 +245,17 @@ const fallbackFamily = (spec: FontSpec) => `${spec.family} Fallback`;
 /** The font's CSS stack: the font, its resized local fallback if it has one, then the generic fallback. */
 export function fontStack(spec: FontSpec): string {
   const face = spec.fallbackFace ? `"${fallbackFamily(spec)}", ` : "";
+
   return `"${spec.family}", ${face}${spec.fallback}`;
 }
 
 /** The `@font-face` rule for the font's resized local fallback, or null if it has none. */
 export function fallbackFaceCss(spec: FontSpec): string | null {
   const face = spec.fallbackFace;
+
   if (!face) {
     return null;
   }
+
   return `@font-face{font-family:"${fallbackFamily(spec)}";src:local("${face.local}");size-adjust:${face.sizeAdjust};ascent-override:${face.ascentOverride};descent-override:${face.descentOverride};line-gap-override:${face.lineGapOverride}}`;
 }

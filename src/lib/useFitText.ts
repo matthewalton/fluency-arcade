@@ -27,12 +27,15 @@ export function useFitText(
 ): void {
   useFit(() => {
     const els = getElements();
+
     if (els.length === 0) {
       return;
     }
+
     // Measured before any element is mutated below, so the trial below
     // can't corrupt its own yardstick.
     const target = availableWidth();
+
     if (!Number.isFinite(target) || target <= 0) {
       return;
     }
@@ -42,10 +45,12 @@ export function useFitText(
     }
 
     let chosen = steps[steps.length - 1];
+
     for (const step of steps) {
       for (const el of els) {
         el.style.setProperty("--fit", String(step));
       }
+
       if (els.every((el) => el.scrollWidth <= target)) {
         chosen = step;
         break;
@@ -70,11 +75,14 @@ export function useFitHeight(
 ): void {
   useFit(() => {
     const el = ref.current;
+
     if (!el) {
       return;
     }
+
     for (const step of steps) {
       el.style.setProperty("--fit", String(step));
+
       if (el.scrollHeight <= el.clientHeight) {
         break;
       }
@@ -91,15 +99,19 @@ export function useFitHeight(
 function useFit(fit: () => void, deps: readonly unknown[]): void {
   useLayoutEffect(() => {
     let cancelled = false;
+
     fit();
     window.addEventListener("resize", fit);
+
     if (document.fonts.status !== "loaded") {
       const fitOnceLoaded = async () => {
         await document.fonts.ready;
+
         if (!cancelled) {
           fit();
         }
       };
+
       void fitOnceLoaded();
     }
 

@@ -31,6 +31,7 @@ function pairOf(
     opts.direction === "toTarget"
       ? [langText(base, word.base[0]), langText(target, word.target)]
       : [langText(target, word.target), langText(base, word.base[0])];
+
   return { itemId: word.id, tier: word.tier, word: wordText, meaning };
 }
 
@@ -43,6 +44,7 @@ export function boardRound(
   const lead = leadPair(board);
   const { target, base } = pack.meta;
   const answer = opts.direction === "toTarget" ? target : base;
+
   return {
     ...pairFields(lead),
     promptKind: opts.direction === "toTarget" ? "matchToTarget" : "matchToBase",
@@ -65,6 +67,7 @@ function dealPairs(
 ) {
   const words: WordItem[] = [];
   const skipped: WordItem[] = [];
+
   // A draw that reshuffles mid-board may need up to two passes to show every word.
   for (
     let tries = 0;
@@ -72,15 +75,18 @@ function dealPairs(
     tries++
   ) {
     const word = next();
+
     if (words.includes(word)) {
       continue;
     }
+
     if (words.some((other) => sameAnswer(pack, word, other))) {
       skipped.push(word);
     } else {
       words.push(word);
     }
   }
+
   return { pairs: words.map((word) => pairOf(pack, opts, word)), skipped };
 }
 
@@ -99,8 +105,10 @@ function dealBoard(
   id: string,
 ): MatchBoard {
   const { pairs, skipped } = dealPairs(pack, opts, draw.next, poolSize);
+
   // Not lost from the draw: they lead the next board, so a missed word still comes up early.
   draw.putBack(skipped);
+
   return { id, pairs, tiles: shuffle(tilesOf(pairs)), locked: [] };
 }
 
@@ -123,6 +131,7 @@ export function sampleBoard(
     () => words[i++ % words.length],
     words.length,
   );
+
   return { id: "sample", pairs, tiles: tilesOf(pairs), locked: [] };
 }
 
@@ -140,17 +149,20 @@ export function startMatchDraw(
   const draw = drawOrder(pool);
   let board: MatchBoard | null = null;
   let dealt = 0;
+
   return {
     next: () => {
       if (!board || board.locked.length >= board.pairs.length) {
         board = dealBoard(pack, opts, draw, pool.length, String(++dealt));
       }
+
       return boardRound(pack, opts, board);
     },
     settle: (round, reason) => {
       if (reason === "correct" && round.board) {
         board = lockPair(round.board, round.itemId);
       }
+
       // The fuse ran out: the board ends, whatever is left on it.
       if (reason === "timeout") {
         board = null;
@@ -158,6 +170,7 @@ export function startMatchDraw(
     },
     workIn: (missedItemIds) => {
       const ids = new Set(missedItemIds);
+
       draw.workIn((w) => ids.has(w.id));
     },
   };

@@ -59,11 +59,13 @@ export const GAP_NOTE_TYPE_ID = 1734062918;
 export function ankiDeckId(pack: LanguagePack): number {
   // FNV-1a, 32-bit, over the UTF-8 bytes.
   let hash = 0x811c9dc5;
+
   for (const byte of new TextEncoder().encode(
     `word-duel:deck:${pack.meta.id}`,
   )) {
     hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
   }
+
   return 2 ** 30 + (hash % 2 ** 30);
 }
 
@@ -244,6 +246,7 @@ async function checksum(field: string): Promise<number> {
   const digest = new Uint8Array(
     await crypto.subtle.digest("SHA-1", new TextEncoder().encode(field)),
   );
+
   return (
     ((digest[0] << 24) | (digest[1] << 16) | (digest[2] << 8) | digest[3]) >>> 0
   );
@@ -252,11 +255,13 @@ async function checksum(field: string): Promise<number> {
 /** The card ords a cloze note makes: one per distinct cloze number (c1 → 0), as genanki's `_cloze_cards`. */
 function clozeOrds(text: string): number[] {
   const ords = new Set<number>();
+
   for (const [, n] of text.matchAll(/\{\{c(\d+)::[\s\S]+?\}\}/g)) {
     if (Number(n) > 0) {
       ords.add(Number(n) - 1);
     }
   }
+
   return ords.size ? [...ords].sort((a, b) => a - b) : [0];
 }
 
@@ -287,6 +292,7 @@ export async function buildApkg(
     ...gaps.map((c) => {
       const [before, ...after] = flat(c.sentence).split(GAP_MARKER);
       const text = `${escape(before)}{{c1::${html(c.answer)}}}${escape(after.join(GAP_MARKER))}`;
+
       return {
         ...c,
         mid: GAP_NOTE_TYPE_ID,
@@ -347,6 +353,7 @@ export async function buildApkg(
   };
 
   const db = new SQL.Database();
+
   try {
     db.run(SCHEMA);
     db.run(
@@ -363,9 +370,11 @@ export async function buildApkg(
     );
     // Note and card ids only need to be unique in the file: Anki matches notes by guid.
     let cardId = ms + notes.length;
+
     for (const [i, note] of notes.entries()) {
       const noteId = ms + i;
       const sortField = plain(note.fields[0]);
+
       db.run("INSERT INTO notes VALUES (?, ?, ?, ?, -1, ?, ?, ?, ?, 0, '')", [
         noteId,
         note.guid,
@@ -378,6 +387,7 @@ export async function buildApkg(
       ]);
       const ords =
         note.mid === GAP_NOTE_TYPE_ID ? clozeOrds(note.fields[0]) : [0];
+
       for (const ord of ords) {
         // New cards, due in ORDER.
         db.run(
@@ -386,9 +396,12 @@ export async function buildApkg(
         );
       }
     }
+
     const zip = new JSZip();
+
     zip.file("collection.anki2", db.export());
     zip.file("media", "{}");
+
     return await zip.generateAsync({
       type: "uint8array",
       compression: "DEFLATE",

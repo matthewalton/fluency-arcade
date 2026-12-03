@@ -31,6 +31,8 @@ export function startPractice(
 /** The practice, once: later calls return null until the next startPractice. */
 export function takePractice(): Practice | null {
   const taken = practice;
+
   practice = null;
+
   return taken;
 }

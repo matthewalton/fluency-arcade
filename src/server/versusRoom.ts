@@ -45,6 +45,7 @@ type RoundRow = typeof versusRound.$inferSelect;
 
 const sha256Hex = (text: string) =>
   createHash("sha256").update(text).digest("hex");
+
 /** A seat token as the room stores it. */
 export const hashToken = sha256Hex;
 export const newToken = () => randomBytes(24).toString("base64url");
@@ -76,6 +77,7 @@ export async function findRoom(code: string, now: Date): Promise<Room | null> {
       .orderBy(desc(versusRoom.createdAt))
       .limit(1)
   ).at(0);
+
   return room ?? null;
 }
 
@@ -86,12 +88,15 @@ export function seatOf(room: Room, token: string): Seat | null {
     stored != null &&
     stored.length === hash.length &&
     timingSafeEqual(Buffer.from(stored), hash);
+
   if (same(room.p1Token)) {
     return "p1";
   }
+
   if (same(room.p2Token)) {
     return "p2";
   }
+
   return null;
 }
 
@@ -103,6 +108,7 @@ export function seatOf(room: Room, token: string): Seat | null {
 function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
   const rank = (option: string) =>
     sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
+
   return roomRound(pack, settingsOf(room), row.promptId, rank);
 }
 
@@ -115,11 +121,13 @@ const loadRounds = (roomId: string) =>
 
 function heartsOf(rounds: RoundRow[]): Record<Seat, number> {
   const hearts = { p1: RULES.startHearts, p2: RULES.startHearts };
+
   for (const r of rounds) {
     if (r.winner) {
       hearts[otherSeat(r.winner)] -= 1;
     }
   }
+
   return hearts;
 }
 
@@ -134,12 +142,14 @@ const leftOf = (room: Room): Seat[] => [
 /** The seat that lost the match by leaving before it was won: the one who left, while the other stays. */
 function forfeitOf(room: Room, hearts: Record<Seat, number>): Seat | null {
   const left = leftOf(room);
+
   return !heartsWinner(hearts) && left.length === 1 ? left[0] : null;
 }
 
 /** Who won the match: the last player with hearts, or the one who stayed when the other left. */
 function winnerOf(room: Room, hearts: Record<Seat, number>): Seat | null {
   const forfeit = forfeitOf(room, hearts);
+
   return heartsWinner(hearts) ?? (forfeit ? otherSeat(forfeit) : null);
 }
 
@@ -153,7 +163,9 @@ async function dealRound(
   if (n > room.draw.length) {
     return;
   }
+
   const fuseMs = versusFuse(heartsBroken);
+
   await getDb()
     .insert(versusRound)
     .values({
@@ -186,9 +198,11 @@ export async function advance(room: Room, now: Date): Promise<void> {
   const db = getDb();
   let rounds = await loadRounds(room.id);
   const last = rounds.at(-1);
+
   if (!last) {
     return;
   }
+
   if (!last.outcome && last.deadline <= now) {
     await db
       .update(versusRound)
@@ -202,7 +216,9 @@ export async function advance(room: Room, now: Date): Promise<void> {
       );
     rounds = await loadRounds(room.id);
   }
+
   const latest = rounds.at(-1);
+
   if (
     !latest?.outcome ||
     leftOf(room).length > 0 ||
@@ -210,12 +226,14 @@ export async function advance(room: Room, now: Date): Promise<void> {
   ) {
     return;
   }
+
   const resolvedAt = latest.resolvedAt ?? now;
   // If the next prompt is late being dealt, it still gets its full pause from now.
   const startsAt =
     Math.max(resolvedAt.getTime(), now.getTime() - VERSUS.roundPauseMs / 2) +
     VERSUS.roundPauseMs;
   const broken = rounds.filter((r) => r.winner).length;
+
   await dealRound(room, latest.n + 1, new Date(startsAt), broken);
 }
 
@@ -230,6 +248,7 @@ export async function answer(
   if (leftOf(room).length > 0) {
     return false;
   }
+
   const db = getDb();
   const row = (
     await db
@@ -237,9 +256,11 @@ export async function answer(
       .from(versusRound)
       .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)))
   ).at(0);
+
   if (!row || row.outcome) {
     return false;
   }
+
   const pack = await loadPack(room.packId);
   const right = isRightAnswer(pack, roundFor(pack, room, row), given);
 
@@ -273,6 +294,7 @@ export async function answer(
     )
     .where(open)
     .returning({ n: versusRound.n });
+
   return changed.length > 0;
 }
 
@@ -285,6 +307,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
   const hearts = heartsOf(rows);
   const rounds: VersusRound[] = rows.map((r) => {
     const { accepted, reveal, ...prompt } = roundFor(pack, room, r);
+
     return {
       n: r.n,
       round: prompt,
@@ -313,6 +336,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
       (sum, r) => sum + 1 + r.answered.length + (r.result ? 1 : 0),
       0,
     );
+
   return {
     code: room.code,
     packId: room.packId,
@@ -356,9 +380,11 @@ export async function recordMatch(
   now: Date,
 ): Promise<void> {
   const row = matchRowOf(room, snapshot, now);
+
   if (!row) {
     return;
   }
+
   try {
     await getDb().insert(versusMatch).values(row).onConflictDoNothing();
   } catch (e) {
@@ -371,6 +397,7 @@ export async function reload(room: Room): Promise<Room> {
   const fresh = (
     await getDb().select().from(versusRoom).where(eq(versusRoom.id, room.id))
   ).at(0);
+
   return fresh ?? room;
 }
 
@@ -401,12 +428,15 @@ export async function leave(
       .where(and(eq(versusRoom.id, room.id), eq(mine, false)))
       .returning()
   ).at(0);
+
   if (!after) {
     return false;
   }
+
   const empty = !after.p2Token || (after.p1Left && after.p2Left);
   const midMatch =
     after.p2Token && !heartsWinner(heartsOf(await loadRounds(room.id)));
+
   if (empty) {
     await db
       .update(versusRoom)
@@ -415,6 +445,7 @@ export async function leave(
   } else if (midMatch) {
     await closeLater(after, now);
   }
+
   return true;
 }
 
@@ -428,23 +459,31 @@ export async function checkPresence(room: Room, now: Date): Promise<boolean> {
   if (!room.p2Token || room.p1Left || room.p2Left) {
     return false;
   }
+
   const first = (await loadRounds(room.id)).at(0);
+
   if (!first || first.startsAt > now) {
     return false;
   }
+
   let present: Set<string>;
+
   try {
     present = await presentClients(roomChannel(room.code));
   } catch (e) {
     console.error("versus: presence check failed", e);
+
     return false;
   }
+
   let changed = false;
+
   for (const seat of ["p1", "p2"] as const) {
     if (!present.has(seatClientId(room.code, seat))) {
       changed = (await leave(await reload(room), seat, now)) || changed;
     }
   }
+
   return changed;
 }
 
@@ -462,10 +501,13 @@ export async function askRematch(
   if (!room.p2Token || leftOf(room).length > 0) {
     return false;
   }
+
   const rounds = await loadRounds(room.id);
+
   if (!heartsWinner(heartsOf(rounds))) {
     return false;
   }
+
   const db = getDb();
   const mine = seat === "p1" ? versusRoom.p1Rematch : versusRoom.p2Rematch;
   const asked = (
@@ -483,9 +525,11 @@ export async function askRematch(
       )
       .returning()
   ).at(0);
+
   if (!asked) {
     return false;
   }
+
   // Row locks make exactly one press see both: the second one, which starts the match.
   if (!asked.p1Rematch || !asked.p2Rematch) {
     return true;
@@ -496,6 +540,7 @@ export async function askRematch(
   const startsAt = new Date(
     now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS,
   );
+
   await db.batch([
     db.delete(versusRound).where(eq(versusRound.roomId, room.id)),
     db
@@ -517,11 +562,13 @@ export async function askRematch(
       deadline: new Date(startsAt.getTime() + fuseMs),
     }),
   ]);
+
   return true;
 }
 
 /** Clear an account's name from its versus seats, just before it is deleted (see `seatNameClears`). */
 export async function clearSeatNames(userId: string) {
   const db = getDb();
+
   await db.batch(seatNameClears(db, userId));
 }

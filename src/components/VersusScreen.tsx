@@ -84,22 +84,27 @@ export function VersusScreen({ code }: { code: string }) {
       : null;
   const forfeit = state.status === "ready" && hasForfeitedMatch(state.snapshot);
   const [inDuel, setInDuel] = useState(false);
+
   useEffect(() => {
     if (countdownAt == null || inDuel) {
       return;
     }
+
     const check = () => {
       if (now() >= countdownAt) {
         setInDuel(true);
       }
     };
+
     check();
     const id = window.setInterval(check, 50);
+
     return () => window.clearInterval(id);
   }, [countdownAt, inDuel, now]);
 
   let body: ReactNode;
   let waiting = false;
+
   if (state.status === "error" && state.error === "left") {
     body = (
       <RoomMessage
@@ -261,10 +266,12 @@ function Waiting({
 
   // The doorbell when the empty card fills; arriving to a room the rival is already in is silent.
   const wasJoined = useRef(joined);
+
   useEffect(() => {
     if (joined && !wasJoined.current) {
       playSound("rivalJoined");
     }
+
     wasJoined.current = joined;
   }, [joined]);
 
@@ -387,17 +394,20 @@ function CodeRow({ code }: { code: string }) {
 
   const send = async () => {
     const url = `${window.location.origin}/versus/${code}`;
+
     if (share) {
       try {
         await navigator.share({
           title: fill(strings.versus.shareTitle, { game: GAME_NAME }),
           url,
         });
+
         return;
       } catch {
         // Dismissed or refused: copy instead.
       }
     }
+
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -466,6 +476,7 @@ function VersusDuel({
     submit,
     nudge,
   });
+
   useDuelSounds({
     versus: true,
     phase: state.phase,
@@ -566,6 +577,7 @@ function VersusHud({
   const { hearts, maxHearts, outcome, fxKey, phase } = state;
   const breaking = (side: "you" | "rival") =>
     phase === "resolving" && outcome?.loser === side ? hearts[side] : null;
+
   return (
     <div className={`${styles.hud} ${v.hud}`}>
       <div className={styles.hudSide}>
@@ -619,8 +631,10 @@ function VersusBand({
   const target = pack.meta.target;
   let band: { tone: string; label: string; word: ReactNode } | null = null;
   const result = current?.result;
+
   if (state.phase === "resolving" && result && state.outcome) {
     const reveal = <LangSpan t={result.reveal} />;
+
     if (state.outcome.loser === "rival") {
       band = {
         tone: styles.bandRight,
@@ -758,6 +772,7 @@ function OverBar({
 
   const press = async () => {
     setSending(true);
+
     try {
       await rematch();
     } finally {
@@ -766,6 +781,7 @@ function OverBar({
   };
 
   let note: ReactNode;
+
   if (rivalGone) {
     note = (
       <Link

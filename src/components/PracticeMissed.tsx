@@ -43,12 +43,14 @@ export function practiceWays(
     missed == null
       ? null
       : (practiceCount(minigame, pack, missed, direction) ?? "loading");
+
   return minigamesFor(pack).flatMap((minigame): PracticeWay[] => {
     if (!minigame.usesDirection) {
       return [
         { kind: minigame.id, minigame, count: countOf(minigame, "toTarget") },
       ];
     }
+
     return (
       [
         ["toTarget", base, target],
@@ -85,6 +87,7 @@ function useWays(
     pack,
     missed && narrowMissed(missed, only === "loading" ? null : only),
   );
+
   return ways.every(
     (w): w is PracticeWay & { count: number } => typeof w.count === "number",
   )
@@ -113,12 +116,15 @@ export function PracticeMissed({
 }) {
   const ways = useWays(pack, userId, only);
   const [open, setOpen] = useState(false);
+
   // The Wordbook is kept (hidden) while its practice duel plays: come back to
   // it with the chooser closed.
   useLayoutEffect(() => () => setOpen(false), []);
+
   if (!ways) {
     return null;
   }
+
   if (only === "loading") {
     return (
       <div className={w.practice}>
@@ -128,6 +134,7 @@ export function PracticeMissed({
       </div>
     );
   }
+
   if (!ways.some((way) => way.count >= PRACTICE_MIN_MISSED)) {
     return only ? (
       <div className={w.practice}>
@@ -147,6 +154,7 @@ export function PracticeMissed({
       </div>
     ) : null;
   }
+
   return (
     <div className={w.practice}>
       <Button
@@ -206,6 +214,7 @@ function Chooser({
               <span className={w.wayCount}>{way.count}</span>
             </>
           );
+
           return (
             <li key={way.kind}>
               {way.count >= PRACTICE_MIN_MISSED ? (

@@ -15,6 +15,7 @@ import { seatNameClears } from "./seatNames.ts";
 describe("seatNameClears", () => {
   it("clears the name on each room and match seat the account held, and nothing else", () => {
     const db = drizzle.mock({ schema });
+
     assert.deepEqual(
       seatNameClears(db, "gone").map((q) => q.toSQL()),
       [

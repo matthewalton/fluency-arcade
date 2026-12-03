@@ -16,9 +16,11 @@ import { user, versusMatch } from "./schema";
  */
 export async function loadVersusRecord(): Promise<VersusRecord | null> {
   const userId = await currentUserId();
+
   if (!userId) {
     return null;
   }
+
   const p1 = alias(user, "p1_user");
   const p2 = alias(user, "p2_user");
   const m = versusMatch;
@@ -40,5 +42,6 @@ export async function loadVersusRecord(): Promise<VersusRecord | null> {
     .leftJoin(p2, eq(p2.id, m.p2UserId))
     .where(or(eq(m.p1UserId, userId), eq(m.p2UserId, userId)))
     .orderBy(desc(m.endedAt));
+
   return versusRecordOf(rows, userId);
 }

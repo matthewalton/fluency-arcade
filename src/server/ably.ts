@@ -14,9 +14,11 @@ const TOKEN_TTL_MS = 60 * 60_000;
 
 function apiKey(): string {
   const key = process.env.ABLY_API_KEY;
+
   if (!key) {
     throw new Error("ABLY_API_KEY is not set. See README: Accounts.");
   }
+
   return key;
 }
 
@@ -46,6 +48,7 @@ export async function publish(
       cache: "no-store",
     },
   );
+
   if (!res.ok) {
     throw new Error(`Ably publish failed: ${res.status}`);
   }
@@ -60,10 +63,13 @@ export async function presentClients(channel: string): Promise<Set<string>> {
       cache: "no-store",
     },
   );
+
   if (!res.ok) {
     throw new Error(`Ably presence failed: ${res.status}`);
   }
+
   const members = (await res.json()) as { clientId?: string }[];
+
   return new Set(members.flatMap((m) => (m.clientId ? [m.clientId] : [])));
 }
 
@@ -92,9 +98,12 @@ export async function subscribeToken(
       cache: "no-store",
     },
   );
+
   if (!res.ok) {
     throw new Error(`Ably token request failed: ${res.status}`);
   }
+
   const body = (await res.json()) as { token: string; expires: number };
+
   return { token: body.token, expires: body.expires };
 }

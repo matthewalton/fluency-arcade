@@ -37,6 +37,7 @@ function SampleTiles({
 export function SentenceBuildingPreview({ pack }: ShowcaseProps) {
   const round = sampleSentenceRound(pack);
   const { prompt } = round;
+
   return (
     <span className={t.preview}>
       <span
@@ -61,6 +62,7 @@ export function SentenceBuildingHowTo({ pack }: ShowcaseProps) {
   const round = sampleSentenceRound(pack);
   const { prompt } = round;
   const steps = strings.minigameInfo["sentence-building"].steps;
+
   return (
     <>
       <HowToStep

@@ -44,13 +44,17 @@ export function ChoiceControls({
     if (!live) {
       return;
     }
+
     const onKey = (e: globalThis.KeyboardEvent) => {
       const n = Number.parseInt(e.key, 10);
+
       if (n >= 1 && n <= options.length) {
         onSubmit(options[n - 1]);
       }
     };
+
     window.addEventListener("keydown", onKey);
+
     return () => window.removeEventListener("keydown", onKey);
   }, [live, options, onSubmit]);
 
@@ -60,12 +64,15 @@ export function ChoiceControls({
     if (!outcome) {
       return undefined;
     }
+
     if (option === outcome.given) {
       return option === round.reveal.text ? "right" : "wrong";
     }
+
     if (option === round.reveal.text) {
       return "reveal";
     }
+
     return undefined;
   };
 

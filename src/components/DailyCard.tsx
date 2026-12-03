@@ -104,6 +104,7 @@ export function DailyCard({
       </div>
     );
   }
+
   return (
     <Link href="/daily" className={`${n.card} ${n.cardDaily}`}>
       {icon}

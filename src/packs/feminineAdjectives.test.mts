@@ -150,6 +150,7 @@ for (const pack of packs) {
         const word = words.find(
           (w) => w.target === masculine || w.targetAlt?.includes(masculine),
         );
+
         assert.ok(word, `${masculine} is in the pack`);
         assert.notEqual(
           word.target,
@@ -177,6 +178,7 @@ for (const pack of packs) {
         (w) =>
           !/[\s']/.test(w.target) && !w.base.some((b) => b.startsWith("to ")),
       );
+
       for (const w of bare) {
         if (
           !pack.masculineEnding.test(w.target) ||
@@ -184,6 +186,7 @@ for (const pack of packs) {
         ) {
           continue;
         }
+
         assert.ok(
           w.target in pack.feminine,
           `${w.id}: add its feminine to targetAlt and to this test's list`,

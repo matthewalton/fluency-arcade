@@ -34,9 +34,11 @@ export function useDuelSounds({
       lockedOut,
       result,
     };
+
     for (const sound of duelSounds(prev.current, view)) {
       playSound(sound);
     }
+
     prev.current = view;
   }, [versus, phase, count, fxKey, outcome, fuseLit, lockedOut, result]);
 }

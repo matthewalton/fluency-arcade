@@ -37,21 +37,27 @@ export function DailyScreen() {
     null,
   );
   const key = `${userId}:${shell.meta.id}`;
+
   useEffect(() => {
     if (account.pending) {
       return;
     }
+
     if (!userId) {
       router.replace("/");
+
       return;
     }
+
     let live = true;
     const load = async () => {
       try {
         const status = await loadDailyStatus(shell.meta.id);
+
         if (!live) {
           return;
         }
+
         if (!status || status.doneToday) {
           router.replace("/");
         } else {
@@ -64,7 +70,9 @@ export function DailyScreen() {
         }
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -75,6 +83,7 @@ export function DailyScreen() {
   const empty =
     pack != null && run != null && dailyWords(pack, run.day).length === 0;
   const ready = pack != null && run != null && !empty;
+
   // A pack with nothing to ask has no daily challenge: back to the hub.
   useEffect(() => {
     if (empty) {

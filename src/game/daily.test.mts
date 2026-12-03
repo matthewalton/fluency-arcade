@@ -57,6 +57,7 @@ describe("utcDay", () => {
 describe("dailyWords", () => {
   it("is the same for everyone on a day, in the same order", () => {
     const a = dailyWords(pack, "2026-12-01").map((w) => w.id);
+
     assert.deepEqual(
       a,
       dailyWords(pack, "2026-12-01").map((w) => w.id),
@@ -66,9 +67,11 @@ describe("dailyWords", () => {
   });
   it("uses Normal tiers only, and differs by day and by pack", () => {
     const day = dailyWords(pack, "2026-12-01");
+
     assert.ok(day.every((w) => w.tier <= 2));
     assert.notDeepEqual(day, dailyWords(pack, "2026-12-02"));
     const other: LanguagePack = { ...pack, meta: { ...pack.meta, id: "yy" } };
+
     assert.notDeepEqual(day, dailyWords(other, "2026-12-01"));
   });
   it("seeded shuffle keeps every item", () => {
@@ -83,6 +86,7 @@ describe("daily run checks", () => {
   const day = "2026-12-01";
   const ids = dailyWords(pack, day).map((w) => w.id);
   const run = { minigameId: "word-strike", direction: "toBase", itemIds: ids };
+
   it("accepts the set in order, whole or as far as it got", () => {
     assert.ok(isDailyRun(run, pack, day));
     assert.ok(isDailyRun({ ...run, itemIds: ids.slice(0, 4) }, pack, day));
@@ -141,6 +145,7 @@ describe("streak", () => {
       lastDay: utcDay(new Date("2026-12-01T23:59:59Z")),
       current: 2,
     };
+
     assert.equal(streakAfter(row, utcDay(new Date("2026-12-02T00:00:00Z"))), 3);
   });
 });
@@ -161,7 +166,9 @@ describe("a daily duel", () => {
     let s = duelReducer(initialDuel(round, { dailyTotal }), {
       type: "countdown",
     });
+
     s = duelReducer(s, { type: "start", round, at: 0 });
+
     return answers.reduce((st, loser, i) => {
       const next = duelReducer(st, {
         type: "resolve",
@@ -169,6 +176,7 @@ describe("a daily duel", () => {
         reason: loser === "rival" ? "correct" : "wrong",
         at: i,
       });
+
       return next.outcome?.gameOver
         ? duelReducer(next, { type: "gameOver" })
         : duelReducer(next, { type: "next", round, at: i });
@@ -177,18 +185,22 @@ describe("a daily duel", () => {
 
   it("ends after the last item and is done, win or lose", () => {
     const won = play(["rival", "rival", "rival"]);
+
     assert.equal(won.phase, "gameOver");
     assert.ok(isDailyDone(won));
     const lostLast = play(["rival", "rival", "you"]);
+
     assert.ok(isDailyDone(lostLast));
   });
   it("ends early when all hearts break before the last item, and is not done", () => {
     const early = play(["you", "you", "you"], 10);
+
     assert.equal(early.phase, "gameOver");
     assert.ok(!isDailyDone(early));
   });
   it("is still being played before the last item, and never sets a best", () => {
     const mid = play(["rival", "you"], 10);
+
     assert.equal(mid.phase, "playing");
     assert.equal(play(["rival", "rival", "rival"]).newBest, false);
   });

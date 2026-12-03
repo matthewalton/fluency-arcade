@@ -43,9 +43,11 @@ export function ciRefusal(host: string, env: NodeJS.Dict<string>) {
   if (!env.CI) {
     return null;
   }
+
   if (host === env.CI_DB_HOST && host !== env.NEON_PROD_HOST) {
     return null;
   }
+
   return `Refusing to migrate ${host} from CI: it isn't this run's throwaway branch`;
 }
 
@@ -58,12 +60,14 @@ export function deploySkip(env: NodeJS.Dict<string>) {
   if (env.VERCEL_ENV === "production") {
     return null;
   }
+
   return `Skipping migrations: VERCEL_ENV is ${env.VERCEL_ENV || "unset"}; only production builds migrate`;
 }
 
 const journalSchema = z.object({
   entries: z.array(z.object({ tag: z.string(), when: z.number() })),
 });
+
 export type JournalEntry = z.infer<typeof journalSchema>["entries"][number];
 
 /** The migrations in `drizzle/`, oldest first, as drizzle-kit's journal lists them. */
@@ -93,12 +97,15 @@ async function lastAppliedAt(client: Client) {
   const table = await client.query<{ present: boolean }>(
     "SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present",
   );
+
   if (!table.rows[0]?.present) {
     return null;
   }
+
   const last = await client.query<{ created_at: string }>(
     "SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1",
   );
+
   return last.rows.length ? Number(last.rows[0].created_at) : null;
 }
 
@@ -110,23 +117,31 @@ async function lastAppliedAt(client: Client) {
  */
 export async function migrate(url: string, label: string) {
   const host = hostOf(url);
+
   if (!host) {
     console.error(`✗ ${BAD_URL}; nothing was migrated.`);
+
     return 1;
   }
+
   // A session lock taken through Neon's transaction pooler neither serializes runs nor reliably lets go.
   if (host.includes("-pooler.")) {
     console.error(
       `✗ ${host} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`,
     );
+
     return 1;
   }
+
   console.log(`Migrating the ${label} database at ${host}`);
   const client = new Client(url);
+
   await client.connect();
+
   try {
     console.log("Waiting for the migration lock…");
     await client.query(`SET lock_timeout = '${LOCK_TIMEOUT}'`);
+
     try {
       await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
     } catch (error) {
@@ -138,20 +153,26 @@ export async function migrate(url: string, label: string) {
       )) {
         throw error;
       }
+
       console.error(
         `✗ Another migration held the lock for over ${LOCK_TIMEOUT}; nothing was migrated.`,
       );
+
       return 1;
     }
+
     console.log("Holding the migration lock");
     const pending = pendingMigrations(
       readJournal(),
       await lastAppliedAt(client),
     );
+
     if (pending.length === 0) {
       console.log("No pending migrations");
+
       return 0;
     }
+
     console.log(
       `Pending migrations: ${pending.map((entry) => entry.tag).join(", ")}`,
     );
@@ -162,6 +183,7 @@ export async function migrate(url: string, label: string) {
     });
     const closed: unknown[] = await once(run, "close");
     const code = closed[0];
+
     return typeof code === "number" ? code : 1;
   } finally {
     // Closing the session releases the lock.

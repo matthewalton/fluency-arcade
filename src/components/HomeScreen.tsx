@@ -16,11 +16,13 @@ import { LanguageStep } from "./LanguageStep";
  */
 export function HomeScreen() {
   const entry = useEntry();
+
   // The browser says the language step it is: show it, should the pre-paint guess have hidden it.
   useLayoutEffect(() => {
     if (entry === "language") {
       document.documentElement.removeAttribute(HOME_HUB_ATTR);
     }
   }, [entry]);
+
   return entry === "hub" ? <HubScreen /> : <LanguageStep />;
 }

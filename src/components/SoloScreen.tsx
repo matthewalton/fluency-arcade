@@ -97,8 +97,10 @@ export function SoloScreen({
   // back or forward) never shows a practice duel from an earlier visit.
   const { bfcacheId } = useRouter();
   const [visit, setVisit] = useState(bfcacheId);
+
   if (visit !== bfcacheId) {
     setVisit(bfcacheId);
+
     if (view.name === "duel" && view.practice) {
       setView({ name: "menu" });
     }
@@ -110,17 +112,21 @@ export function SoloScreen({
   // renders before the browser paints, so the menu never shows. Only accounts
   // see practice links.
   const { direction } = settings;
+
   useLayoutEffect(() => {
     // Nothing is taken before the pack's content is there; this runs again when it lands.
     if (!pack) {
       return;
     }
+
     const taken = takePractice();
     const found = taken && practiceWayOf(taken.kind);
     const minigame = found && getMinigame(found.minigame);
+
     if (!found || !minigame?.hasContent(pack)) {
       return;
     }
+
     // eslint-disable-next-line react-hooks/set-state-in-effect -- taken once on show, see above.
     setMinigameId(minigame.id);
     setView((v) => ({
@@ -139,6 +145,7 @@ export function SoloScreen({
     if (!pack || !getMinigame(id).hasContent(pack)) {
       return;
     }
+
     setMinigameId(id);
     setView((v) => ({
       name: "duel",
@@ -247,6 +254,7 @@ export function Duel({
     daily,
     practiceOnly,
   );
+
   useDuelSounds({
     versus: false,
     phase: state.phase,
@@ -260,6 +268,7 @@ export function Duel({
       state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
   });
   const lost = state.hurtKey > 0;
+
   return (
     <main className={styles.screen}>
       {lost && (

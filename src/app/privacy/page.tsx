@@ -24,6 +24,7 @@ const ICO_COMPLAINTS = "https://ico.org.uk/make-a-complaint/";
  */
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
+
   return (
     <LegalScreen screen="privacy" updated="2 December 2026">
       <h2>Who runs {GAME_NAME}</h2>

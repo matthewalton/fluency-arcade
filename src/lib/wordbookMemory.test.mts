@@ -50,6 +50,7 @@ describe("parseMemory", () => {
       "missed",
       [1, 2],
     );
+
     assert.deepEqual(odd, NO_MEMORY);
   });
 });

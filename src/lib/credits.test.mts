@@ -85,6 +85,7 @@ describe("libraryCredit", () => {
     const url = (repository: unknown) =>
       libraryCredit({ name: "x", license: "MIT", homepage: null, repository })
         .url;
+
     assert.equal(
       url({ type: "git", url: "git+https://github.com/a/b.git" }),
       "https://github.com/a/b",
@@ -105,6 +106,7 @@ describe("libraryCredit", () => {
 describe("libraryCredits", () => {
   it("lists each runtime dependency in package.json, and no dev tool", () => {
     const names = libraryCredits(process.cwd()).map((c) => c.name);
+
     assert.ok(names.includes("next") && names.includes("jszip"));
     assert.ok(!names.includes("typescript"));
     assert.deepEqual(names, [...names].sort());

@@ -79,6 +79,7 @@ const lookups = new WeakMap<
 /** Word ids, and the item each gap prompt tests, retired ones included (ids are never reused). */
 function lookup(pack: LanguagePack) {
   let found = lookups.get(pack);
+
   if (!found) {
     found = {
       words: new Set(pack.words.map((w) => w.id)),
@@ -86,6 +87,7 @@ function lookup(pack: LanguagePack) {
     };
     lookups.set(pack, found);
   }
+
   return found;
 }
 
@@ -96,20 +98,26 @@ function isValidRound(
   r: RoundRecord,
 ): boolean {
   const kinds: readonly string[] = MINIGAME_PROMPT_KINDS[d.minigameId];
+
   if (!kinds.includes(r.promptKind)) {
     return false;
   }
+
   // A minigame with a direction asks every round that way; one without never does.
   if (!isKindOf(d.minigameId, d.direction, r.promptKind)) {
     return false;
   }
+
   if (r.atMs > d.durationMs || r.stage > d.stageReached) {
     return false;
   }
+
   if ((r.outcome === "timeout") !== (r.given === null && r.answerMs === null)) {
     return false;
   }
+
   const { words, gapTests } = lookup(pack);
+
   // Matching pairs asks words, like Word Strike.
   return r.promptKind === "gap"
     ? gapTests.get(r.promptId) === r.itemId
@@ -125,17 +133,23 @@ const runOf = (d: DuelRecord) => ({
 
 async function parseDuel(input: unknown): Promise<DuelRecord | null> {
   const parsed = duelSchema.safeParse(input);
+
   if (!parsed.success) {
     return null;
   }
+
   const d = parsed.data;
+
   if (!listPacks().some((p) => p.id === d.packId)) {
     return null;
   }
+
   const pack = await loadPack(d.packId);
+
   if (!d.rounds.every((r) => isValidRound(d, pack, r))) {
     return null;
   }
+
   return !d.daily || isDailyRun(runOf(d), pack, d.daily.day) ? d : null;
 }
 
@@ -150,6 +164,7 @@ function isDuplicate(error: unknown): boolean {
       return true;
     }
   }
+
   return false;
 }
 
@@ -162,6 +177,7 @@ function isDuplicate(error: unknown): boolean {
 function keepStreak(userId: string, packId: string, day: string) {
   const next = sql`case when ${dailyStreak.lastDay} = excluded.last_day then ${dailyStreak.current}
     when ${dailyStreak.lastDay} = excluded.last_day - 1 then ${dailyStreak.current} + 1 else 1 end`;
+
   return getDb()
     .insert(dailyStreak)
     .values({ userId, packId, lastDay: day, current: 1, best: 1 })
@@ -182,10 +198,13 @@ function keepStreak(userId: string, packId: string, day: string) {
  */
 export async function recordDuel(input: unknown): Promise<void> {
   const userId = await currentUserId();
+
   if (!userId) {
     return;
   }
+
   const d = await parseDuel(input);
+
   if (!d) {
     return;
   }
@@ -269,8 +288,10 @@ export async function recordDuel(input: unknown): Promise<void> {
     if (isDuplicate(error)) {
       return;
     }
+
     throw error;
   }
+
   // New answers change the Wordbook; this also clears the browser's cached pages.
   updateTag(WORDBOOK_TAG);
 }
@@ -284,10 +305,13 @@ export async function loadLastMissed(
   promptKind: unknown,
 ): Promise<string[] | null> {
   const userId = await currentUserId();
+
   if (!userId) {
     return null;
   }
+
   const kind = z.enum(PROMPT_KINDS).safeParse(promptKind);
+
   if (
     !kind.success ||
     typeof packId !== "string" ||
@@ -295,6 +319,7 @@ export async function loadLastMissed(
   ) {
     return [];
   }
+
   const rows = await getDb()
     .select({ itemId: itemStat.itemId })
     .from(itemStat)
@@ -306,5 +331,6 @@ export async function loadLastMissed(
         ne(itemStat.lastOutcome, "correct"),
       ),
     );
+
   return rows.map((r) => r.itemId);
 }

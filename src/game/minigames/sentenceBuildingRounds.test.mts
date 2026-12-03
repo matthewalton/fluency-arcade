@@ -39,6 +39,7 @@ const gap = (sentence: string, answer: string): GapPrompt =>
 describe("splitting a sentence", () => {
   it("fills the blank with the answer and splits on spaces, punctuation staying on its word", () => {
     const g = gap("El perro ___ negro.", "es");
+
     assert.equal(fullSentence(g), "El perro es negro.");
     assert.deepEqual(sentenceWords(fullSentence(g)), [
       "El",
@@ -56,6 +57,7 @@ describe("splitting a sentence", () => {
 describe("the length filter", () => {
   const words = (n: number) =>
     Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
+
   it("keeps 3 to 8 words and skips the rest", () => {
     for (const [n, ok] of [
       [2, false],
@@ -74,9 +76,12 @@ describe("the length filter", () => {
   for (const pack of packs) {
     it(`${pack.meta.id}: has sentences, all within ${RULES.sentenceWords.min} to ${RULES.sentenceWords.max} words`, () => {
       const gaps = buildableGaps(pack);
+
       assert.ok(gaps.length > 0);
+
       for (const g of gaps) {
         const n = sentenceWords(fullSentence(g)).length;
+
         assert.ok(
           n >= RULES.sentenceWords.min && n <= RULES.sentenceWords.max,
           g.id,
@@ -89,11 +94,13 @@ describe("the length filter", () => {
 describe("the order check", () => {
   for (const pack of packs) {
     const { matching, meta } = pack;
+
     it(`${pack.meta.id}: the sentence's own order is right, a swap of different words is wrong`, () => {
       for (const g of buildableGaps(pack)) {
         const round = buildSentenceRound(pack, g, false);
         const tiles = round.options as string[];
         const inOrder = tiles.map((_, i) => i);
+
         assert.ok(
           isAcceptedAnswer(
             builtSentence(tiles, inOrder),
@@ -104,6 +111,7 @@ describe("the order check", () => {
           g.id,
         );
         const swapped = [inOrder[1], inOrder[0], ...inOrder.slice(2)];
+
         // Words that differ only by case read the same to the matching, so swapping them is no mistake.
         if (tiles[0].toLowerCase() !== tiles[1].toLowerCase()) {
           assert.ok(
@@ -128,9 +136,11 @@ describe("the order check", () => {
       false,
     );
     const tiles = round.options as string[];
+
     assert.deepEqual(tiles, ["la", "casa", "y", "la", "luz", "azul"]);
     // The second "la" placed before the first reads the same sentence.
     const given = builtSentence(tiles, [3, 1, 2, 0, 4, 5]);
+
     assert.equal(given, "la casa y la luz azul");
     assert.ok(
       isAcceptedAnswer(
@@ -150,6 +160,7 @@ describe("the order check", () => {
       false,
     );
     const tiles = round.options as string[];
+
     assert.ok(
       !isAcceptedAnswer(
         builtSentence(tiles, [0, 1, 2]),
@@ -176,9 +187,11 @@ describe("a round", () => {
         direction: "toTarget",
         difficulty: "hard",
       });
+
       for (let i = 0; i < 20; i++) {
         const round = draw.next();
         const tiles = round.options as string[];
+
         assert.equal(round.prompt.lang, pack.meta.base.code);
         assert.equal(round.reveal.lang, pack.meta.target.code);
         assert.equal(round.promptKind, "gap");
@@ -187,6 +200,7 @@ describe("a round", () => {
           round.reveal.text.split(" ").sort().join(" "),
         );
         const sorted = new Set(tiles).size > 1;
+
         assert.ok(
           !sorted || tiles.join(" ") !== round.reveal.text,
           "tiles start out of order",
@@ -200,9 +214,11 @@ describe("a round", () => {
           direction: "toTarget",
           difficulty,
         });
+
         for (let i = 0; i < 20; i++) {
           assert.ok(draw.next().tier <= MAX_TIER[difficulty]);
         }
+
         assert.ok(sentencePool(pack, difficulty).every((g) => isBuildable(g)));
       }
     });
@@ -212,6 +228,7 @@ describe("a round", () => {
     for (let i = 0; i < 50; i++) {
       assert.notDeepEqual(shuffleTiles(["a", "b", "c"]), ["a", "b", "c"]);
     }
+
     assert.deepEqual(shuffleTiles(["a", "a", "a"]), ["a", "a", "a"]);
   });
 });
@@ -226,6 +243,7 @@ describe("a practice duel", () => {
         { length: ids.length },
         () => draw.next().itemId,
       );
+
       assert.deepEqual([...dealt].sort(), [...ids].sort());
     });
   }

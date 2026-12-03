@@ -222,6 +222,7 @@ function RecordSlot() {
     const load = async () => {
       try {
         const record = await loadVersusRecord();
+
         if (live) {
           setLoad({ status: "ready", record });
         }
@@ -231,7 +232,9 @@ function RecordSlot() {
         }
       }
     };
+
     void load();
+
     return () => {
       live = false;
     };
@@ -241,6 +244,7 @@ function RecordSlot() {
     load.status === "ready" && load.record && load.record.played > 0
       ? load.record
       : null;
+
   return (
     <>
       <div className={ar.darkHead}>

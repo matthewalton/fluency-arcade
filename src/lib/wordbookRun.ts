@@ -6,6 +6,7 @@ const leading = (
   match: (o: Reason) => boolean,
 ): number => {
   const end = outcomes.findIndex((o) => !match(o));
+
   return end === -1 ? outcomes.length : end;
 };
 

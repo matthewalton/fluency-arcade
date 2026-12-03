@@ -25,6 +25,7 @@ describe("wordbookHref", () => {
 
   it("reads back as the page it names", () => {
     const query = { tab: "best", order: "slowest", page: 3 } as const;
+
     assert.deepEqual(readWordbookUrl(paramsOf(wordbookHref("es", query))), {
       packId: "es",
       query,

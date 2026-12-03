@@ -26,10 +26,12 @@ export function PackFonts({ pack }: { pack: PackShell }) {
   const spec = pack.meta.fonts.words;
   const face = fallbackFaceCss(spec);
   const href = packFontsHref(pack);
+
   if (href) {
     preconnect("https://fonts.gstatic.com", { crossOrigin: "" });
     preload(href, { as: "style" });
   }
+
   return (
     <>
       {face && (

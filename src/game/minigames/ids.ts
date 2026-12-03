@@ -51,8 +51,10 @@ export function promptKindFor(
       return "gap";
     case "matching-pairs":
       return direction === "toTarget" ? "matchToTarget" : "matchToBase";
+
     default: {
       const unhandled: never = minigame;
+
       throw new Error(`Unknown minigame ${String(unhandled)}`);
     }
   }
@@ -69,12 +71,15 @@ export function isKindOf(
   kind: PromptKind,
 ): boolean {
   const fixed = FIXED_DIRECTION_MINIGAMES.includes(minigame);
+
   if (fixed !== (direction !== null)) {
     return false;
   }
+
   if (direction !== null) {
     return kind === promptKindFor(minigame, direction);
   }
+
   return (MINIGAME_PROMPT_KINDS[minigame] as readonly PromptKind[]).includes(
     kind,
   );
@@ -95,8 +100,10 @@ export function wayOf(kind: PromptKind): {
       return { minigame: "matching-pairs", direction: "toTarget" };
     case "matchToBase":
       return { minigame: "matching-pairs", direction: "toBase" };
+
     default: {
       const unhandled: never = kind;
+
       throw new Error(`Unknown prompt kind ${String(unhandled)}`);
     }
   }

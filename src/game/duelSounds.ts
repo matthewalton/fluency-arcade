@@ -37,6 +37,7 @@ function outcomeSound(versus: boolean, outcome: Outcome): SoundName | null {
         return null;
     }
   }
+
   switch (outcome.reason) {
     case "correct":
       return outcome.stageCleared
@@ -62,6 +63,7 @@ export function duelSounds(
   if (!prev) {
     return [];
   }
+
   const sounds: SoundName[] = [];
 
   if (
@@ -74,6 +76,7 @@ export function duelSounds(
   // A Matching pairs pair has its outcome while the board plays on.
   if (next.outcome && next.fxKey !== prev.fxKey) {
     const sound = outcomeSound(next.versus, next.outcome);
+
     if (sound) {
       sounds.push(sound);
     }
