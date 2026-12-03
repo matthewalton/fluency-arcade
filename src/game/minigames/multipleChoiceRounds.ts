@@ -5,7 +5,7 @@
 import { MAX_TIER, RULES } from "../../config/game.ts";
 import { strings } from "../../i18n/strings.ts";
 import { isAcceptedAnswer } from "../../lib/matching.ts";
-import { drawOrder, shuffle } from "../../lib/random.ts";
+import { drawOrder, seededRandom, shuffle } from "../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import {
@@ -27,20 +27,21 @@ import {
  * not accepted as the round's answer (`isRight`, so homographs, folded
  * accents and dropped articles count) and that share neither an answer nor a
  * meaning with the word or each other. Nearest tier first, random within a
- * tier. Fewer than asked only in a pack too small to have enough.
+ * tier by `random` (pack order when null). Fewer than asked only in a pack too
+ * small to have enough.
  */
 export function distractors(
   pack: LanguagePack,
   word: WordItem,
   count: number,
-  random: boolean,
+  random: (() => number) | null,
   shown: (w: WordItem) => string,
   isRight: (text: string) => boolean,
 ): WordItem[] {
   const pool = askableWords(pack).filter(
     (w) => w.id !== word.id && !isRight(shown(w)),
   );
-  const near = (random ? shuffle(pool) : pool).sort(
+  const near = (random ? shuffle(pool, random) : pool).sort(
     (a, b) => Math.abs(a.tier - word.tier) - Math.abs(b.tier - word.tier),
   );
   const picked: WordItem[] = [];
@@ -64,13 +65,37 @@ export function distractors(
  * A word as a round asked in one direction, with the right option and the
  * wrong ones; shuffled for a duel, in a fixed order for the preview.
  */
-export function buildChoiceRound(
+export const buildChoiceRound = (
   pack: LanguagePack,
   word: WordItem,
   direction: Direction,
   random: boolean,
   /** A sample on a card: only wrong options whose text fits its chips. */
   fits: (text: string) => boolean = () => true,
+): Round =>
+  choiceRound(pack, word, direction, random ? Math.random : null, fits);
+
+/**
+ * A word as a versus round: its way round, wrong options and option order all
+ * follow from `seed`, so every caller with the same seed gets the same round.
+ */
+export function seededChoiceRound(
+  pack: LanguagePack,
+  word: WordItem,
+  seed: string,
+): Round {
+  const random = seededRandom(seed);
+
+  return choiceRound(pack, word, randomDirection(random), random, () => true);
+}
+
+/** A word as a round asked in one direction, its wrong options and order by `random` (pack order, right first, when null). */
+function choiceRound(
+  pack: LanguagePack,
+  word: WordItem,
+  direction: Direction,
+  random: (() => number) | null,
+  fits: (text: string) => boolean,
 ): Round {
   const { target, base } = pack.meta;
   const toTarget = direction === "toTarget";
@@ -103,13 +128,14 @@ export function buildChoiceRound(
     accepted,
     reveal: langText(answer, shown(word)),
     answerLang: { code: answer.code, dir: answer.dir },
-    options: random ? shuffle(options) : options,
+    options: random ? shuffle(options, random) : options,
   };
 }
 
-/** Which way round a round asks, picked at random per round. */
-const randomDirection = (): Direction =>
-  Math.random() < 0.5 ? "toTarget" : "toBase";
+/** Which way round a round asks, picked at random per round (by `random`, `Math.random` unless seeded). */
+function randomDirection(random: () => number = Math.random): Direction {
+  return random() < 0.5 ? "toTarget" : "toBase";
+}
 
 /**
  * A draw order over these words, each dealt as `build` makes its round; an

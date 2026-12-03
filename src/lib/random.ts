@@ -1,8 +1,12 @@
-export function shuffle<T>(items: readonly T[]): T[] {
+/** A Fisher–Yates shuffle; `random` is `Math.random` unless a seeded generator is given. */
+export function shuffle<T>(
+  items: readonly T[],
+  random: () => number = Math.random,
+): T[] {
   const out = items.slice();
 
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
 
     [out[i], out[j]] = [out[j], out[i]];
   }
@@ -119,7 +123,7 @@ export function drawOrder<T>(
 }
 
 /** A seeded generator (mulberry32) over a text seed hashed with FNV-1a; the same seed always gives the same numbers. */
-function seededRandom(seed: string): () => number {
+export function seededRandom(seed: string): () => number {
   let h = 0x811c9dc5;
 
   for (let i = 0; i < seed.length; i++) {
@@ -139,15 +143,5 @@ function seededRandom(seed: string): () => number {
 }
 
 /** `shuffle` with a seed: every caller with the same seed and items gets the same order. */
-export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
-  const random = seededRandom(seed);
-  const out = items.slice();
-
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-
-  return out;
-}
+export const seededShuffle = <T>(items: readonly T[], seed: string): T[] =>
+  shuffle(items, seededRandom(seed));

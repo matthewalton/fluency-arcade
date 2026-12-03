@@ -77,11 +77,11 @@ _Avoid_: High score
 ## Versus
 
 **Versus**:
-Two players racing each other on the same Word Strike or Gap Guard prompts in a private room. The first right answer (or pick) the server receives breaks the other player's heart; a wrong one locks that player out of the round, and if nobody is right in time no heart breaks. The last player with hearts wins. Guests and accounts both play; only an account keeps a versus record (ADR 0012).
+Two players racing each other on the same Word Strike, Gap Guard or Multiple choice prompts in a private room. The first right answer (or pick) the server receives breaks the other player's heart; a wrong one locks that player out of the round, and if nobody is right in time no heart breaks. The last player with hearts wins. Guests and accounts both play; only an account keeps a versus record (ADR 0012).
 _Avoid_: Multiplayer, PvP, online mode
 
 **Room**:
-Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction. PLAYER 1 may CHANGE the minigame, difficulty and direction in the room settings dialog until PLAYER 2 joins, and again at game over while both players are in; each change deals the room's draw again. The language pack never changes. A room nobody joins expires after 30 minutes.
+Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction. A Multiple choice room picks each round's way round itself, the same for both players. PLAYER 1 may CHANGE the minigame, difficulty and direction in the room settings dialog until PLAYER 2 joins, and again at game over while both players are in; each change deals the room's draw again. The language pack never changes. A room nobody joins expires after 30 minutes.
 _Avoid_: Lobby, match, game
 
 **Rematch**:
@@ -232,7 +232,7 @@ _Avoid_: Options, settings page, menu
 The minigame in which the player picks the missing piece of a target-language sentence from three options.
 
 **Multiple choice**:
-The minigame in which the player is shown a word (or its meaning) and picks the right answer from four options, by tap or the keys 1 to 4. Which way round it asks is random per round, so it has no direction switch; the wrong options are other words of the pack, nearest tier first, never another accepted answer of the same item or a second option with the same meaning. Rounds count in word history under the existing prompt kinds (to target, to base). Solo and practice only; a versus room does not offer it yet.
+The minigame in which the player is shown a word (or its meaning) and picks the right answer from four options, by tap or the keys 1 to 4. Which way round it asks is random per round, so it has no direction switch; the wrong options are other words of the pack, nearest tier first, never another accepted answer of the same item or a second option with the same meaning. Rounds count in word history under the existing prompt kinds (to target, to base). In a versus room both players get the same way round and the same four options in the same order, fixed by the server; versus rounds stay out of word history.
 
 **Listening**:
 The minigame in which the browser speaks a target-language word (its own built-in speech: the best female or the best male voice the pack names for its target language, at random per word, and never a novelty voice when another speaks it) and the player picks its meaning from four options, dealt as Multiple choice deals them, by tap or the keys 1 to 4. The word is not written until the round is over, when the outcome shows it (and its meaning after a miss). REPLAY (or Space) says it again as often as the player likes; the fuse waits, drawn outlined, until the word has been said once. No direction switch: always hear the target word, pick the base meaning. Rounds count in word history under the to-base prompt kind. Its card is last in the Single player area and appears only once the browser's voices are known and one speaks the language; with none it never appears. Solo only: no practice duel, daily challenge or versus yet.

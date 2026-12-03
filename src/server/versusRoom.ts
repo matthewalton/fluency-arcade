@@ -121,9 +121,10 @@ export function seatOf(room: Room, token: string): Seat | null {
 }
 
 /**
- * Round `row.n` of the room's current match. A gap's option order is fixed by
- * the room's id (which browsers never learn), the match and the round, so both
- * players see the same order and it can't be worked out ahead.
+ * Round `row.n` of the room's current match. The rank is fixed by the room's id
+ * (which browsers never learn), the match and the round, so both players see
+ * the same round and it can't be worked out ahead: it orders a gap's options,
+ * and seeds a Multiple choice round's way round, wrong options and order.
  */
 function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
   const rank = (option: string) =>

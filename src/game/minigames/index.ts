@@ -31,6 +31,7 @@ export function getMinigame(id: string): Minigame {
 const VERSUS_MINIGAMES: Record<VersusMinigameId, StripMinigame> = {
   "word-strike": wordStrike,
   "gap-guard": gapGuard,
+  "multiple-choice": multipleChoice,
 };
 
 export const getVersusMinigame = (id: VersusMinigameId): StripMinigame =>
