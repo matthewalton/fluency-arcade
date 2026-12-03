@@ -86,11 +86,14 @@ function practiceOnly(
   return Array.isArray(matches) ? matches.map((e) => e.itemId) : matches;
 }
 
-/** No words yet: Stik's welcome, when it loaded, has the one PLAY. */
+/**
+ * No words yet: Stik's welcome, when the summary loaded, has the one PLAY.
+ * It is the welcome even if the summary saw rounds the Wordbook doesn't list.
+ */
 function NoWords({ summary }: { summary: WeekTip | null }) {
   return (
     <>
-      {summary && <WordbookCoach tip={summary} only={null} />}
+      {summary && <WordbookCoach tip={{ kind: "welcome" }} only={null} />}
       <div className={w.panel}>
         <Empty play={!summary} />
       </div>
