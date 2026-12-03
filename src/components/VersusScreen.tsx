@@ -327,7 +327,10 @@ function VersusDuel({
   );
 }
 
-/** Your hearts on the left, the other player's on the right (ADR 0005: solo draws stage progress there instead). */
+/**
+ * Your hearts pinned to the left edge, the other player's to the right, names on the inner side,
+ * so a long name truncates instead of moving the hearts (ADR 0005: solo draws stage progress there instead).
+ */
 function VersusHud({
   state,
   rivalName,
@@ -341,8 +344,7 @@ function VersusHud({
 
   return (
     <div className={`${styles.hud} ${v.hud}`}>
-      <div className={styles.hudSide}>
-        <span className={styles.hudLabel}>{strings.you}</span>
+      <div className={`${styles.hudSide} ${v.hudSide}`}>
         <HeartRow
           count={hearts.you}
           max={maxHearts}
@@ -355,8 +357,12 @@ function VersusHud({
             max: maxHearts,
           })}
         />
+        <span className={styles.hudLabel}>{strings.you}</span>
       </div>
-      <div className={`${styles.hudSide} ${v.rivalSide}`}>
+      <div className={`${styles.hudSide} ${v.hudSide} ${v.rivalSide}`}>
+        <span className={v.rivalName} title={rivalName}>
+          {rivalName}
+        </span>
         <HeartRow
           count={hearts.rival}
           max={maxHearts}
@@ -369,7 +375,6 @@ function VersusHud({
             max: maxHearts,
           })}
         />
-        <span className={v.rivalName}>{rivalName}</span>
       </div>
     </div>
   );

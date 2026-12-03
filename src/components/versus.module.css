@@ -503,9 +503,19 @@
   border-block-end: 4px solid var(--track);
 }
 
+/* Each side takes half the bar and the name never wraps, so hearts stay on the edges whatever the name. */
+.hudSide {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.hudSide > :not(.rivalName) {
+  flex-shrink: 0;
+}
+
 .rivalSide {
   justify-content: flex-end;
-  min-width: 0;
 }
 
 .rivalName {
@@ -728,6 +738,18 @@
     min-width: 0;
     min-height: 54px;
     font-size: 22px;
+  }
+}
+
+/* The HUD stacks at this width (game.module.css): hearts on top on both sides, the rival's against the right edge. */
+@media (width <= 520px) {
+  .rivalSide {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+
+  .rivalName {
+    max-width: 100%;
   }
 }
 
