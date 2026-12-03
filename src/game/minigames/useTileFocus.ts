@@ -22,7 +22,6 @@ export function useTileFocus(
 ) {
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // Tiles stay focusable (aria-disabled) between rounds, so focus isn't dropped to the page; picks are guarded instead.
   // A new board while playing: if focus has left the grid, it goes back to the first tile on the board.
   useEffect(() => {
     if (

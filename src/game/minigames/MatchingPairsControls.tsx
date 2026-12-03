@@ -41,6 +41,7 @@ function MatchTile({
       dir={text.dir}
       style={wordBreakStyle(text)}
       aria-pressed={pickable ? selected : undefined}
+      // Tiles stay focusable (aria-disabled) between rounds, so focus isn't dropped to the page; picks are guarded instead.
       aria-disabled={!pickable || undefined}
       onClick={onPick}
     >
