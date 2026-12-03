@@ -23,8 +23,6 @@ export const strings = {
   /** The practice duel: only the account's missed items, no best score. */
   practice: {
     button: "PRACTISE MISSED WORDS",
-    /** The Wordbook's quiet practice link, above MISSED's list; its name for screen readers is `button`. */
-    link: "PRACTISE",
     chooserTitle: "PRACTISE",
     chooserBody:
       "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
@@ -154,6 +152,19 @@ export const strings = {
     overGeneral: "Every round you play is saved in your Wordbook.",
     overGuestMissed:
       "{word} got away this time. Sign in and I'll keep it in your practice list.",
+    /**
+     * The Wordbook's weekly summary: {missed} is the item missed most this
+     * week, {improved} the one with the biggest drop in misses, {n} the streak.
+     */
+    weekBoth:
+      "This week {missed} tripped you up most, but you've got {improved} down.",
+    weekMissed: "This week {missed} tripped you up most.",
+    weekImproved: "This week you've got {improved} down.",
+    weekCleanImproved: "No misses this week, and you've got {improved} down.",
+    weekClean: "No misses this week: nice work!",
+    weekQuiet: "No rounds yet this week, so let's play!",
+    weekStreak: "{n} days on your streak!",
+    weekStreakOne: "Day 1 of your streak!",
   },
   /** The error page, when a page or an action fails (offline, or the server broke). */
   error: {

@@ -276,37 +276,6 @@
   color: #4a4060;
 }
 
-/* PRACTISE ▸: underlined like a link, quiet next to the list. */
-.practiseLink {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: calc(36px * var(--s));
-  padding: 0 4px;
-  margin-inline-start: -4px;
-  font-size: calc(14px * var(--s));
-  color: var(--ink);
-  letter-spacing: 2px;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.practiseLink:disabled {
-  color: var(--muted);
-  cursor: default;
-}
-
-.playArrow {
-  width: calc(8px * var(--s));
-  height: calc(14px * var(--s));
-  color: var(--player-ink);
-}
-
-.practiseLink:disabled .playArrow {
-  color: inherit;
-}
-
 /* The Anki export: a small square icon button at the line's end. */
 .export {
   --focus-border: 3px;

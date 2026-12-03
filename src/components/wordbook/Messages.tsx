@@ -6,19 +6,25 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { strings } from "@/i18n/strings";
 
 import { BookIcon } from "../BookIcon";
+import { CoachBubble } from "../CoachBubble";
 import { ErrorStik } from "../Stik";
 import { Button } from "../ui/Button";
 
+import c from "../coach.module.css";
 import w from "../wordbook.module.css";
 
 const s = strings.wordbook;
 
-/** The loading line; also the fallback while the page the URL names streams in. */
+/** The loading line under Stik's dots: the fallback while the page the URL names streams in. */
 export function WordbookLoading() {
   return (
-    <div className={w.panel}>
-      <p className={w.loading}>{s.loading}</p>
-    </div>
+    <>
+      {/* Stik's weekly summary loads with the page: its dots until then. */}
+      <CoachBubble line={null} className={c.week} />
+      <div className={w.panel}>
+        <p className={w.loading}>{s.loading}</p>
+      </div>
+    </>
   );
 }
 
@@ -52,12 +58,15 @@ export function GuestPrompt({ onSignIn }: { onSignIn: () => void }) {
   );
 }
 
-export function Empty() {
+/** No words yet; PLAY unless Stik's welcome above already offers it. */
+export function Empty({ play }: { play: boolean }) {
   return (
     <Message title={s.emptyTitle} text={s.emptyBody}>
-      <Link href="/play" className={w.gold}>
-        {s.play}
-      </Link>
+      {play && (
+        <Link href="/play" className={w.gold}>
+          {s.play}
+        </Link>
+      )}
     </Message>
   );
 }
