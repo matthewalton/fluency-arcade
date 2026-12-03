@@ -13,12 +13,14 @@ import localFont from "next/font/local";
  * draws a letter and nothing moves when the font loads. The unicode range is
  * the file's own codepoints (`fill` in `coverage.json`, which
  * `pnpm check:packs` reads), so the fill never draws a letter Jua has, even
- * while Jua is still loading.
+ * while Jua is still loading. Not preloaded: Korean pages never need it, and
+ * as it takes Jua's line metrics a late swap moves nothing.
  */
 export const fill = localFont({
   src: "./Nunito-ExtraBold-fill.woff2",
   variable: "--font-fill",
   adjustFontFallback: false,
+  preload: false,
   declarations: [
     { prop: "size-adjust", value: "95.4%" },
     { prop: "ascent-override", value: "83.86%" },
