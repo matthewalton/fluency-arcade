@@ -1,30 +1,23 @@
-import { type ComponentProps, Suspense, use } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { ComponentProps } from "react";
 
-import type { WordbookDetail } from "@/server/data/wordbookDetail";
+import { wordStatsQuery } from "@/lib/wordStats";
 
 import { Details } from "./Details";
 
-type Props = Omit<ComponentProps<typeof Details>, "detail"> & {
-  /** The details streaming in from the page whose URL opened the row; null until that page loads. */
-  detail: Promise<WordbookDetail | null> | null;
-};
-
-/** An opened row's stats, holding their place until its round-log details arrive. */
-export function OpenDetails({ detail, ...props }: Props) {
-  const waiting = <Details {...props} detail={undefined} />;
-
-  return detail ? (
-    <Suspense fallback={waiting}>
-      <Streamed {...props} detail={detail} />
-    </Suspense>
-  ) : (
-    waiting
+/**
+ * An opened row's stats: the round log's part comes from the word stats
+ * route through TanStack Query, holding its place until it arrives (at once
+ * when hovering or focusing the row fetched it, or it was opened before).
+ */
+export function OpenDetails(
+  props: Omit<ComponentProps<typeof Details>, "detail">,
+) {
+  const { data, isError } = useQuery(
+    wordStatsQuery(props.pack.meta.id, props.entry.itemId),
   );
-}
 
-function Streamed({
-  detail,
-  ...props
-}: Omit<Props, "detail"> & { detail: Promise<WordbookDetail | null> }) {
-  return <Details {...props} detail={use(detail) ?? "failed"} />;
+  return (
+    <Details {...props} detail={data ?? (isError ? "failed" : undefined)} />
+  );
 }
