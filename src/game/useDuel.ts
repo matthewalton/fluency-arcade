@@ -3,7 +3,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
-import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 import { promptKindsOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
 import { isAcceptedAnswer } from "@/lib/matching";
@@ -12,10 +11,10 @@ import { keepOnly } from "@/lib/wordbookFilter";
 import { WORD_STATS_KEY } from "@/lib/wordStats";
 import type { LanguagePack } from "@/packs/types";
 
-import { type BoardClock, clockFor } from "./boardClock";
 import { dailyDraw, dailyWords } from "./daily";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
+import { useRoundClock } from "./useRoundClock";
 
 /** The day's set a daily challenge asks (`dailyWords`). */
 export interface DailyRun {
@@ -50,7 +49,6 @@ export function useDuel(
       dailyTotal: daily && dailyWords(pack, daily.day).length,
     }),
   );
-  const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
   // Whether this duel's send to word history has finished (also true for a guest, which sends nothing).
   const [settled, setSettled] = useState(false);
 
@@ -216,131 +214,26 @@ export function useDuel(
       drawRef.current.settle?.(last.round, last.reason);
     }
 
-    const round = drawRef.current.next();
-
-    setFuseLit(FUSE_SEGMENTS);
-    dispatch({ type: "next", round, at: performance.now() });
+    dispatch({
+      type: "next",
+      round: drawRef.current.next(),
+      at: performance.now(),
+    });
   }, [startDraw]);
 
-  // A Matching pairs board has one fuse, started when the board is dealt. Each pair
-  // made moves on to a new round, so the deadline outlives the round.
-  const boardClockRef = useRef<BoardClock | null>(null);
+  // GO: a fresh draw order and duel id, and the first round.
+  const begin = useCallback(() => {
+    duelIdRef.current = newDuelId();
+    setSettled(false);
+    drawRef.current = startDraw();
+    dispatch({
+      type: "start",
+      round: drawRef.current.next(),
+      at: performance.now(),
+    });
+  }, [startDraw]);
 
-  // Fuse timer while a prompt is live; Listening's waits until its word has been said once.
-  const { board } = state.round;
-
-  useEffect(() => {
-    if (state.phase !== "playing" || !state.promptSpoken) {
-      return;
-    }
-
-    const total = board
-      ? boardFuseMs(state.fuseMs, board.pairs.length)
-      : state.fuseMs;
-    let deadline = performance.now() + total;
-
-    if (board) {
-      boardClockRef.current = clockFor(
-        boardClockRef.current,
-        board.id,
-        performance.now(),
-        total,
-      );
-      deadline = boardClockRef.current.deadline;
-    }
-
-    const id = window.setInterval(() => {
-      const left = (deadline - performance.now()) / total;
-
-      if (left <= 0) {
-        window.clearInterval(id);
-        setFuseLit(0);
-        dispatch({
-          type: "resolve",
-          loser: "you",
-          reason: "timeout",
-          at: performance.now(),
-        });
-      } else {
-        setFuseLit(Math.ceil(left * FUSE_SEGMENTS));
-      }
-    }, 50);
-
-    return () => window.clearInterval(id);
-  }, [state.phase, state.round, state.fuseMs, board, state.promptSpoken]);
-
-  // Matching pairs: each pair's animation ends on its own time, however many are running.
-  const { animating } = state;
-
-  useEffect(() => {
-    const timers = animating.map((a) =>
-      window.setTimeout(
-        () => dispatch({ type: "pairDone", key: a.key }),
-        Math.max(0, a.doneAt - performance.now()),
-      ),
-    );
-
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [animating]);
-
-  // After an outcome: hold it on screen, then the next prompt or game over.
-  const { phase, outcome, fxKey } = state;
-
-  useEffect(() => {
-    if (phase !== "resolving" || !outcome) {
-      return;
-    }
-
-    // A wrong Matching pairs pair has no answer to reveal: its tiles just shake.
-    const reveal =
-      outcome.reason === "timeout" ||
-      (outcome.reason === "wrong" && !state.round.board);
-    const delay = reveal
-      ? RULES.revealMs
-      : outcome.stageCleared
-        ? RULES.stageClearMs
-        : RULES.hitPauseMs;
-    const t = window.setTimeout(() => {
-      if (outcome.gameOver) {
-        dispatch({ type: "gameOver" });
-      } else {
-        advance();
-      }
-    }, delay);
-
-    return () => window.clearTimeout(t);
-  }, [phase, outcome, fxKey, advance, state.round.board]);
-
-  // Countdown: one beat per number, a shorter one on GO, then the first round.
-  const { count } = state;
-
-  useEffect(() => {
-    if (phase !== "countdown") {
-      return;
-    }
-
-    const t = window.setTimeout(
-      () => {
-        if (count > 0) {
-          dispatch({ type: "tick" });
-        } else {
-          setFuseLit(FUSE_SEGMENTS);
-          duelIdRef.current = newDuelId();
-          setSettled(false);
-          boardClockRef.current = null;
-          drawRef.current = startDraw();
-          dispatch({
-            type: "start",
-            round: drawRef.current.next(),
-            at: performance.now(),
-          });
-        }
-      },
-      count > 0 ? RULES.countdownBeatMs : RULES.countdownGoMs,
-    );
-
-    return () => window.clearTimeout(t);
-  }, [phase, count, startDraw]);
+  const fuseLit = useRoundClock({ state, dispatch, begin, advance });
 
   /** START on the ready screen, or play again after game over. */
   const start = useCallback(() => dispatch({ type: "countdown" }), []);
