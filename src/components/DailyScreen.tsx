@@ -11,9 +11,9 @@ import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 
 import { useChosenPack } from "./ChosenPack";
+import { Duel } from "./Duel";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
-import { Duel } from "./SoloScreen";
 import { PortalRoot } from "./ui/PortalRoot";
 
 import styles from "./game.module.css";
