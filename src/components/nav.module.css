@@ -1,7 +1,7 @@
 /*
  * Navigation: the page frame and the top bar of the menu screens (design
  * canvas round 25, LayoutSet and its boards), the language step
- * (LangPickC*, round 34; LangHomeC* for BACK) and the hub (LayoutCalmHub*).
+ * (LangPickC*, round 35; LangHomeC* for BACK) and the hub (LayoutCalmHub*).
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
  * Layout breakpoints (600 and 1200px) come from src/config/layout.ts.
  */

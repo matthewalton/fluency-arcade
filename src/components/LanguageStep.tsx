@@ -28,7 +28,7 @@ const s = strings.nav;
 const TILES_FULL_SIZE = 4;
 
 /**
- * The language step (boards LangPickC*, round 34): the first screen at `/`
+ * The language step (boards LangPickC*, round 35): the first screen at `/`
  * until a language is chosen, and the only place to choose another one
  * (`/language`, from the hub's logo, with `< BACK` to the hub; board
  * LangPickCBack*). One flag tile per pack; CONTINUE switches to the picked pack,
