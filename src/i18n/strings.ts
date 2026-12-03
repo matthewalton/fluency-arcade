@@ -59,7 +59,6 @@ export const strings = {
     replay: "REPLAY",
     replayAria: "Replay the word",
     meaningsLabel: "Meanings",
-    previewLabel: "A word is spoken; four meanings to pick from",
   },
   hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
