@@ -84,17 +84,15 @@ const PACKS: Record<string, PackEntry> = {
   "pl-en": {
     shell: {
       meta: plEnMeta as PackMeta,
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- empty until #208 adds grammar points; then the cast is needed, as for the other packs
-      grammar: plEnGrammar as GrammarItem[],
+      grammar: plEnGrammar,
       feedback: plEnFeedback,
       matching: plEnMatching as MatchingSettings,
     },
     loadContent: async () => ({
       words: (await import("./pl-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- empty until #208 adds gap sentences; then the cast is needed, as for the other packs
       gaps: (await import("./pl-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
+        .default,
     }),
   },
 };
