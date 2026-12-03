@@ -7,14 +7,14 @@ import { strings } from "@/i18n/strings";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "./DirectionLabel";
-import { GamePicker } from "./GamePicker";
-import { DifficultySwitch, DirectionSwitch } from "./SettingsSwitches";
+import { GameCards } from "./GameCards";
+import { PickSettings } from "./PickSettings";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import { useRoomChoice } from "./useRoomChoice";
 
-import t from "./title.module.css";
 import v from "./versus.module.css";
+import g from "./versusPick.module.css";
 
 /**
  * The room's settings in one line: RANDOM (when the game is drawn) · game ·
@@ -79,12 +79,11 @@ export function RoomSettingsLine({
 }
 
 /**
- * The room settings dialog (laid out like LayoutSetDialog*, without the
- * how-to): the game switch with RANDOM and its game chips, the difficulty and
- * direction switches, and DONE. Each change goes to the server at once and
- * shows straight away (RANDOM's drawn game once the server replies); the
- * difficulty, direction and ticks also become the remembered ones, as in the
- * Versus area.
+ * The room settings dialog (round 37, VsPickDDialogDesk): the Versus area's
+ * game grid and settings panel, with DONE in place of CREATE ROOM. Each change
+ * goes to the server at once and shows straight away (RANDOM's drawn game once
+ * the server replies); the difficulty, direction and ticks also become the
+ * remembered ones, as in the Versus area.
  */
 function RoomSettingsDialog({
   settings,
@@ -110,38 +109,46 @@ function RoomSettingsDialog({
       title={strings.versus.settingsTitle}
       closeLabel={strings.title.close}
       onClose={onClose}
-      className={t.settingsDialogFrame}
+      className={g.dialogFrame}
     >
-      <div className={`${t.settings} ${t.settingsDialog}`}>
-        <GamePicker
-          value={picked}
-          ticked={ticks(shown)}
-          dealable={(m) =>
-            !content || canDeal(content, { ...shown, minigame: m })
+      <div className={g.dialogBody}>
+        <section className={g.games} aria-labelledby="room-game">
+          <h3 id="room-game" className={g.gamesTitle}>
+            {strings.versus.game}
+          </h3>
+          <div className={g.scroll}>
+            <GameCards
+              light
+              value={picked}
+              ticked={ticks(shown)}
+              dealable={(m) =>
+                !content || canDeal(content, { ...shown, minigame: m })
+              }
+              onPick={pick}
+              onTick={tick}
+            />
+          </div>
+        </section>
+        <PickSettings
+          pack={pack}
+          difficulty={shown.difficulty}
+          direction={shown.direction}
+          showDirection={
+            shown.random
+              ? ticks(shown).includes("word-strike")
+              : shown.minigame === "word-strike"
           }
-          onPick={pick}
-          onTick={tick}
-        />
-        <DifficultySwitch
-          value={shown.difficulty}
-          onChange={(difficulty) => {
+          onDifficulty={(difficulty) => {
             send({ ...shown, difficulty });
           }}
-        />
-        {(shown.random
-          ? ticks(shown).includes("word-strike")
-          : shown.minigame === "word-strike") && (
-          <DirectionSwitch
-            pack={pack}
-            value={shown.direction}
-            onChange={(direction) => {
-              send({ ...shown, direction });
-            }}
-          />
-        )}
-        <Button variant="primary" className={v.doneButton} onClick={onClose}>
-          {strings.versus.done}
-        </Button>
+          onDirection={(direction) => {
+            send({ ...shown, direction });
+          }}
+        >
+          <Button variant="primary" className={g.go} onClick={onClose}>
+            {strings.versus.done}
+          </Button>
+        </PickSettings>
       </div>
     </Dialog>
   );

@@ -8,7 +8,7 @@ import {
 
 import { storedSetting } from "./storedSetting";
 
-/** Ticked games as stored: their ids in the game switch's order, joined by commas. */
+/** Ticked games as stored: their ids in the game grid's order, joined by commas. */
 const asStored = (ticked: readonly VersusMinigameId[]) =>
   VERSUS_MINIGAME_IDS.filter((id) => ticked.includes(id)).join(",");
 

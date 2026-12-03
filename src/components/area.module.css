@@ -1,7 +1,8 @@
 /*
  * The Versus and Study areas' contents (design canvas round 25,
  * LayoutSetVersus* and its round-23 phone and tablet-landscape boards; the
- * Study area has no board and follows the same grid). The frame and the top
+ * Study area has no board and follows the same grid). The Versus area's game
+ * grid and settings panel (round 37) are in versusPick.module.css. The frame and the top
  * bar are in nav.module.css. Breakpoints from src/config/layout.ts (600 and
  * 1200px).
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
@@ -18,38 +19,7 @@
   padding: 0 10px 10px 0;
 }
 
-/* Two columns on a tablet in landscape and a desktop; one on a phone and a
-   tablet in portrait (the query after the Study panels). */
-.versus {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-}
-
-.record,
-.error {
-  grid-column: 1 / -1;
-}
-
-/* ---------- Light panels: make and join a room, the guest banner ---------- */
-
-.create,
-.join {
-  display: flex;
-  flex-direction: column;
-  gap: calc(14px * var(--s));
-  min-width: 0;
-  padding: calc(20px * var(--s));
-}
-
-.create {
-  border-color: var(--rival);
-  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--rival);
-}
-
-.join {
-  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 #000;
-}
+/* ---------- Light panels: the guest banner ---------- */
 
 .panelTitle {
   margin: 0;
@@ -64,125 +34,6 @@
   font-size: calc(17px * var(--s));
   line-height: 1.4;
   color: #4a4060;
-}
-
-/* The game switch: joined boxes in a grid that wraps, at most three per row
-   (each option takes at least 30% of the row). Every box overlaps its
-   neighbours' borders; the padding gives back the overlap at the edges. */
-.minigameGrid {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(max(30%, calc(130px * var(--s))), 1fr)
-  );
-  padding: 0 0 4px 4px;
-}
-
-.minigameOption {
-  min-height: calc(46px * var(--s));
-  padding: 0 calc(8px * var(--s));
-  margin: 0 0 -4px -4px;
-  font-size: calc(15px * var(--s));
-}
-
-.minigameOption + .minigameOption {
-  margin-inline-start: -4px;
-}
-
-/* The room's difficulty and direction switches, dark on the light panel. */
-.roomSettings {
-  gap: calc(12px * var(--s));
-}
-
-/* RANDOM's game chips under the game switch; hidden, not removed, so the panel keeps its size. */
-.gameChips {
-  display: flex;
-  gap: calc(10px * var(--s));
-  align-items: center;
-}
-
-.gameChipsIdle {
-  visibility: hidden;
-}
-
-.gameChipsLabel {
-  font-size: calc(13px * var(--s));
-  color: var(--muted);
-}
-
-.gameChipGroup {
-  flex: 1;
-  min-width: 0;
-  font-size: calc(12px * var(--s));
-}
-
-.note {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(15px * var(--s));
-  color: var(--muted);
-}
-
-.createButton {
-  min-height: calc(56px * var(--s));
-  margin-top: auto;
-  font-size: calc(20px * var(--s));
-  letter-spacing: 3px;
-}
-
-/* The room code box and JOIN, at the foot of the panel. */
-.joinRow {
-  display: flex;
-  gap: calc(10px * var(--s));
-  margin-top: auto;
-}
-
-/* Shrinks with the panel, so a typed code never widens the screen. */
-
-/* Holds the code input for its focus corners. */
-.codeField {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.codeInput {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: calc(56px * var(--s));
-  padding: 0 calc(14px * var(--s));
-
-  /* A room code is read by eye, so it's in the read font, whose one weight is regular. */
-  font-family: var(--font-words);
-  font-size: calc(24px * var(--s));
-  font-weight: 400;
-  color: var(--ink);
-  text-transform: uppercase;
-  letter-spacing: calc(8px * var(--s));
-  background: #fff;
-  border: 4px solid var(--ink);
-  border-radius: 0;
-}
-
-.codeInput::placeholder {
-  color: #8a7fa6;
-}
-
-/* The ink version of the primary button. */
-.joinButton {
-  flex: none;
-  padding: 0 calc(22px * var(--s));
-  font-size: calc(18px * var(--s));
-  font-weight: 700;
-  color: var(--board);
-  letter-spacing: 2px;
-  background: var(--ink);
-  border: 4px solid var(--ink);
-}
-
-.joinButton:disabled {
-  color: var(--board);
-  background: #8a7fa6;
 }
 
 .error {
@@ -523,13 +374,9 @@
 /* ---------- One column: a phone, and a tablet in portrait ---------- */
 
 @media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
-  .versus,
-  .studyPanels {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .studyPanels {
     flex: none;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -547,26 +394,8 @@
     display: none;
   }
 
-  .create,
-  .join {
-    gap: 12px;
-    padding: 16px;
-  }
-
-  .create {
-    box-shadow: 8px 8px 0 var(--rival);
-  }
-
-  .join {
-    box-shadow: 8px 8px 0 #000;
-  }
-
   .panelTitle {
     font-size: 18px;
-  }
-
-  .joinButton {
-    padding: 0 16px;
   }
 
   .banner {
