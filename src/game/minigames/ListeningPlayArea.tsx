@@ -30,11 +30,21 @@ export function ListeningPlayArea(props: PlayAreaProps) {
   return <ListeningRound key={rounds.length - (outcome ? 1 : 0)} {...props} />;
 }
 
-function ListeningRound({ state, fuseLit, onSubmit, onSpoken }: PlayAreaProps) {
+function ListeningRound({
+  state,
+  pack,
+  fuseLit,
+  onSubmit,
+  onSpoken,
+}: PlayAreaProps) {
   const { round, phase, outcome, promptSpoken } = state;
   const live = phase === "playing";
   const options = round.options ?? NO_OPTIONS;
-  const { speaking, say } = useSpokenWord(round.prompt, onSpoken);
+  const { speaking, say } = useSpokenWord(
+    round.prompt,
+    pack.meta.target.voices,
+    onSpoken,
+  );
 
   useNumberKeys(live, options, onSubmit);
 

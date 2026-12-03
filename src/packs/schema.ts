@@ -95,6 +95,12 @@ const languageInfoSchema = z.strictObject({
    * (wrap at spaces); Japanese/Chinese want "normal". Defaults to "normal".
    */
   wordBreak: z.enum(["normal", "keep-all", "break-all"]).optional(),
+  /**
+   * Listening: the names of device voices that speak this language well, best
+   * first (Apple's "Yuna"; its Premium and Enhanced versions count as it).
+   * The game takes another voice of the language when none is installed.
+   */
+  voices: z.array(text).min(1).optional(),
 });
 
 /** A CSS percentage, e.g. "118.21%". */

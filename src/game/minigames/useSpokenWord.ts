@@ -21,7 +21,12 @@ import type { LangText } from "../types";
  * waits for slow voices. Speech plays even with the sound button off: it is
  * the prompt. Mount it once per round.
  */
-export function useSpokenWord(word: LangText, onFirstSaid: () => void) {
+export function useSpokenWord(
+  word: LangText,
+  /** The pack's preferred voice names for the language, best first. */
+  preferred: readonly string[] | undefined,
+  onFirstSaid: () => void,
+) {
   const voices = useVoices();
   // Each round mounts saying its word, so it starts out speaking (where the browser can speak).
   const [speaking, setSpeaking] = useState(
@@ -35,7 +40,7 @@ export function useSpokenWord(word: LangText, onFirstSaid: () => void) {
     firstSaid.current = onFirstSaid;
   }, [onFirstSaid]);
 
-  const voice = voices && voiceFor(voices, word.lang);
+  const voice = voices && voiceFor(voices, word.lang, preferred);
 
   /** Starts a saying, cutting off any still going. */
   const speak = useCallback(() => {

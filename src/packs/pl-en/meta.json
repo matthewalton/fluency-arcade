@@ -5,7 +5,8 @@
     "nativeName": "Polski",
     "code": "pl",
     "dir": "ltr",
-    "wordBreak": "normal"
+    "wordBreak": "normal",
+    "voices": ["Zosia"]
   },
   "base": {
     "name": "English",

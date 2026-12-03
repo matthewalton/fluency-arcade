@@ -5,7 +5,8 @@
     "nativeName": "Français",
     "code": "fr",
     "dir": "ltr",
-    "wordBreak": "normal"
+    "wordBreak": "normal",
+    "voices": ["Thomas", "Audrey", "Amélie"]
   },
   "base": {
     "name": "English",

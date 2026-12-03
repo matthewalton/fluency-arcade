@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 
 import { activeCardIndex, singlePlayerCards } from "./singlePlayerCards.ts";
 
-const voice = (lang: string) => ({ lang, localService: true });
+const voice = (lang: string) => ({ lang, localService: true, name: lang });
 
 describe("singlePlayerCards", () => {
   const minigames = [

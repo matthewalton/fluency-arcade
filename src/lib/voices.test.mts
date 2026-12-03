@@ -47,3 +47,71 @@ describe("voiceFor", () => {
     assert.equal(voiceFor([], "ko"), null);
   });
 });
+
+describe("voiceFor with the pack's preferred voices", () => {
+  const named = (name: string, lang: string, voiceURI = name) => ({
+    name,
+    lang,
+    localService: true,
+    voiceURI,
+  });
+
+  it("skips the novelty voices for the language's proper voice", () => {
+    const voices = [
+      named("Eddy (Korean (South Korea))", "ko-KR"),
+      named("Grandma (Korean (South Korea))", "ko-KR"),
+      named("Yuna", "ko-KR"),
+    ];
+
+    assert.equal(voiceFor(voices, "ko", ["Yuna"])?.name, "Yuna");
+  });
+
+  it("follows the pack's order of preferred voices", () => {
+    const voices = [
+      named("Amélie", "fr-CA"),
+      named("Jacques", "fr-FR"),
+      named("Thomas", "fr-FR"),
+    ];
+
+    assert.equal(
+      voiceFor(voices, "fr", ["Thomas", "Audrey", "Amélie"])?.name,
+      "Thomas",
+    );
+    assert.equal(
+      voiceFor(voices.slice(0, 2), "fr", ["Thomas", "Audrey", "Amélie"])?.name,
+      "Amélie",
+    );
+  });
+
+  it("prefers Premium, then Enhanced, then the default of a voice", () => {
+    const voices = [
+      named("Yuna", "ko-KR", "com.apple.voice.compact.ko-KR.Yuna"),
+      named("Yuna (Enhanced)", "ko-KR", "com.apple.voice.enhanced.ko-KR.Yuna"),
+      named("Yuna (Premium)", "ko-KR", "com.apple.voice.premium.ko-KR.Yuna"),
+    ];
+
+    assert.equal(voiceFor(voices, "ko", ["Yuna"])?.name, "Yuna (Premium)");
+    assert.equal(
+      voiceFor(voices.slice(0, 2), "ko", ["Yuna"])?.name,
+      "Yuna (Enhanced)",
+    );
+  });
+
+  it("takes any other proper voice before a novelty voice", () => {
+    const voices = [
+      named("Rocko (French (France))", "fr-FR"),
+      named("Jacques", "fr-FR"),
+    ];
+
+    assert.equal(voiceFor(voices, "fr", ["Thomas"])?.name, "Jacques");
+  });
+
+  it("falls back to a novelty voice only when the language has nothing else", () => {
+    const voices = [named("Eddy (Korean (South Korea))", "ko-KR")];
+
+    assert.equal(
+      voiceFor(voices, "ko", ["Yuna"])?.name,
+      "Eddy (Korean (South Korea))",
+    );
+  });
+});

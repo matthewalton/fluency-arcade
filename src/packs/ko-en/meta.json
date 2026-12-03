@@ -5,7 +5,8 @@
     "nativeName": "한국어",
     "code": "ko",
     "dir": "ltr",
-    "wordBreak": "keep-all"
+    "wordBreak": "keep-all",
+    "voices": ["Yuna"]
   },
   "base": {
     "name": "English",
