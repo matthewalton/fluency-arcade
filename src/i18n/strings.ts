@@ -157,6 +157,20 @@ export const strings = {
     playDaily: "PLAY DAILY",
     best: "Your best in {game} is {n}. Can you beat it?",
     nudge: "Play a few rounds and I'll find you something to work on.",
+    /** Got it down: {n} is how many words came off the missed list this week. */
+    gotDown:
+      "You've got {word} down. {n} words off your missed list this week!",
+    gotDownOne:
+      "You've got {word} down. That's off your missed list this week!",
+    untried: "You haven't tried {game} yet.",
+    tryIt: "TRY IT",
+    /** Weaker direction: {language} is the pack's target language. */
+    weakerToTarget:
+      "You read {language} well, but recalling it is harder. Try meaning → word.",
+    weakerToBase:
+      "You recall {language} well, but reading it is harder. Try word → meaning.",
+    /** Slow word: {n} is the median seconds the player takes to answer it right. */
+    slow: "You know {word}, but it takes you {n} seconds. Quick rounds will speed it up.",
     /** Game over: {n} is the most right answers in a row this game. */
     overBest: "Your best game yet, with {n} right in a row.",
     overBestShort: "Your best game yet!",

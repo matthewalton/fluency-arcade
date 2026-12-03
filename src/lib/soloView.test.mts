@@ -61,4 +61,14 @@ describe("soloView", () => {
     assert.equal(soloView(duel, { type: "newVisit" }), duel);
     assert.equal(soloView(menu, { type: "newVisit" }), menu);
   });
+
+  it("shows a minigame's card on the menu when a hub tip opens it", () => {
+    assert.deepEqual(
+      soloView(
+        { minigameId: "strike", duel: { run: 2 } },
+        { type: "show", minigameId: "listening" },
+      ),
+      { minigameId: "listening", duel: null },
+    );
+  });
 });
