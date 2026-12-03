@@ -43,6 +43,51 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
   }
 }
 
+/** A room's settings apart from its game: what a RANDOM room draws its games with. */
+type DrawSettings = Omit<RoomSettings, "minigame">;
+
+/** The ticked games that have something to deal with these settings. */
+const dealableGames = (
+  pack: LanguagePack,
+  settings: DrawSettings,
+  ticked: readonly VersusMinigameId[],
+) => ticked.filter((minigame) => canDeal(pack, { ...settings, minigame }));
+
+/**
+ * Whether ticked games make a RANDOM room: at least two (one ticked game is
+ * just that game), none twice, and every one with something to deal.
+ */
+export function canDealRandom(
+  pack: LanguagePack,
+  settings: DrawSettings,
+  ticked: readonly VersusMinigameId[],
+): boolean {
+  return (
+    ticked.length >= 2 &&
+    new Set(ticked).size === ticked.length &&
+    dealableGames(pack, settings, ticked).length === ticked.length
+  );
+}
+
+/**
+ * A RANDOM room's game for the next match: equal chances over the ticked
+ * games that can deal, never `previous` (the game just played) while another
+ * can. Null when none can deal.
+ */
+export function drawGame(
+  pack: LanguagePack,
+  settings: DrawSettings,
+  ticked: readonly VersusMinigameId[],
+  previous: VersusMinigameId | null,
+  random: () => number = Math.random,
+): VersusMinigameId | null {
+  const dealable = dealableGames(pack, settings, ticked);
+  const fresh = dealable.filter((m) => m !== previous);
+  const pool = fresh.length > 0 ? fresh : dealable;
+
+  return pool.at(Math.floor(random() * pool.length)) ?? null;
+}
+
 /** Multiple choice's words within the room's difficulty, as solo draws them. */
 const choicePool = (pack: LanguagePack, settings: RoomSettings) =>
   wordsUpToTier(pack, MAX_TIER[settings.difficulty]);
@@ -89,13 +134,19 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 }
 
 /**
- * What PLAYER 1's settings change writes to the room: the new settings, a
- * draw dealt again for them, and both REMATCH presses cancelled, so a
- * rematch only starts once both players have seen what it plays.
+ * What PLAYER 1's settings change writes to the room: the new settings and
+ * RANDOM's ticked games (null for one fixed game), a draw dealt again for
+ * them, and both REMATCH presses cancelled, so a rematch only starts once
+ * both players have seen what it plays.
  */
-export function settingsChange(pack: LanguagePack, settings: RoomSettings) {
+export function settingsChange(
+  pack: LanguagePack,
+  settings: RoomSettings,
+  randomGames: readonly VersusMinigameId[] | null,
+) {
   return {
     ...settings,
+    randomGames: randomGames && [...randomGames],
     draw: dealDraw(pack, settings),
     p1Rematch: false,
     p2Rematch: false,

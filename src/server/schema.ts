@@ -240,6 +240,8 @@ export const versusRoom = pgTable(
     minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS })
       .notNull()
       .default("word-strike"),
+    /** A RANDOM room's ticked games, which `minigame` is drawn from for each match; null for a room with one fixed game. */
+    randomGames: text("random_games", { enum: VERSUS_MINIGAME_IDS }).array(),
     /** Word Strike only; a Gap Guard room keeps the maker's but ignores it. */
     direction: text("direction", { enum: DIRECTIONS }).notNull(),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull(),
