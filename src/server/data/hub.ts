@@ -16,7 +16,7 @@ export type HubData = {
   /** Null for a guest, who has no streak (ADR 0008). */
   daily: DailyStatus | null;
   tip: CoachTip;
-  /** The server's clock (ms) as it rendered the hub, for the daily card's countdown. */
+  /** The server's clock (ms) as it rendered the hub: the daily card's countdown, and the coach's key for a new render. */
   now: number;
 };
 
