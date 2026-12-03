@@ -258,17 +258,8 @@ const eslintConfig = defineConfig([
   // Pushed over the limit by the one-off Prettier reformat (#253). Shrink only; remove a file once it fits.
   {
     // Files over the file limit.
-    files: [
-      "src/components/StudyArea.tsx",
-      "src/server/versusRoom.ts",
-      "src/server/wordbook.ts",
-    ],
+    files: ["src/server/versusRoom.ts"],
     rules: { "max-lines": "off" },
-  },
-  {
-    // Files with a component function over the function limit.
-    files: ["src/components/StudyArea.tsx"],
-    rules: { "max-lines-per-function": "off" },
   },
   // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
   {

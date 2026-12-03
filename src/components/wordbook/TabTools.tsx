@@ -3,7 +3,7 @@ import { useState } from "react";
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
 import type { WordbookTab } from "@/lib/wordbookFilter";
-import type { WordbookEntry } from "@/server/wordbook";
+import type { WordbookEntry } from "@/server/data/wordbookTotals";
 
 import { AnkiExportButton } from "./AnkiExportButton";
 import { useBook } from "./useBook";

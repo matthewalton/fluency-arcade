@@ -1,7 +1,7 @@
 import { GAME_NAME } from "../config/game.ts";
 import { findItem } from "../packs/index.ts";
 import type { LanguagePack } from "../packs/types.ts";
-import type { WordbookEntry } from "../server/wordbook.ts";
+import type { WordbookEntry } from "../server/data/wordbookTotals.ts";
 import type { WordbookTab } from "./wordbookFilter.ts";
 
 /** What the export needs from a Wordbook entry: the item, and its totals per prompt kind. */
