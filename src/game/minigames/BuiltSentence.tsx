@@ -7,6 +7,7 @@ import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../types";
+import { sentenceWords } from "./sentenceBuildingRounds";
 
 import game from "@/components/game.module.css";
 
@@ -17,18 +18,22 @@ export function BuiltSentence({
   round,
   placed,
   outcome,
+  written,
   onTakeBack,
 }: {
   round: Round;
   placed: readonly number[];
   /** Set once the round has resolved: the words take its colour. */
   outcome: Outcome | null;
+  /** A right answer in another listed order, as its entry writes it: shown in place of the tiles' own capitals and punctuation. */
+  written?: string;
   onTakeBack: (tile: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [placed.length]);
   const tiles = round.options ?? [];
+  const writtenWords = written === undefined ? [] : sentenceWords(written);
   const mark = outcome
     ? outcome.reason === "correct"
       ? styles.right
@@ -45,7 +50,7 @@ export function BuiltSentence({
       dir={round.answerLang.dir}
       style={wordBreakStyle(round.reveal)}
     >
-      {placed.map((i) => (
+      {placed.map((i, k) => (
         <Button
           key={i}
           silent
@@ -53,7 +58,7 @@ export function BuiltSentence({
           aria-disabled={outcome != null}
           onClick={() => onTakeBack(i)}
         >
-          {tiles[i]}
+          {writtenWords.at(k) ?? tiles[i]}
         </Button>
       ))}
       {!outcome && placed.length < tiles.length && (

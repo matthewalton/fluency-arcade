@@ -17,19 +17,21 @@ import {
   builtSentence,
   fullSentence,
   isBuildable,
+  orderProblems,
   sentencePool,
   sentencesByItem,
   sentenceWords,
   shuffleTiles,
   startSentenceDraw,
   startSentencePracticeDraw,
+  writtenOrder,
 } from "./sentenceBuildingRounds.ts";
 
 /** Packs with gap sentences: Sentence building isn't offered for one without (`Minigame.hasContent`). */
 const packs = (
   await Promise.all(listPacks().map((m) => loadPack(m.id)))
 ).filter((p) => p.gaps.length > 0);
-const gap = (sentence: string, answer: string): GapPrompt =>
+const gap = (sentence: string, answer: string, orders?: string[]): GapPrompt =>
   ({
     id: "g",
     tests: packs[0].words[0].id,
@@ -37,6 +39,7 @@ const gap = (sentence: string, answer: string): GapPrompt =>
     answer,
     translation: "t",
     options: [answer],
+    orders,
   }) as GapPrompt;
 
 describe("splitting a sentence", () => {
@@ -259,4 +262,113 @@ describe("history", () => {
     assert.ok(!isKindOf("sentence-building", "toTarget", "gap"));
     assert.equal(wayOf("gap").minigame, "gap-guard");
   });
+});
+
+describe("other word orders", () => {
+  const pack = packs[0];
+  const { matching, meta } = pack;
+  const birds = gap("Rano śpiewają ___.", "ptaki", ["Ptaki śpiewają rano."]);
+  const isRight = (g: GapPrompt, built: string) =>
+    isAcceptedAnswer(
+      built,
+      buildSentenceRound(pack, g, false).accepted,
+      matching,
+      meta.target.code,
+    );
+
+  it("accepts a listed order as the tiles spell it, punctuation staying on its tile", () => {
+    assert.ok(isRight(birds, "Rano śpiewają ptaki."));
+    assert.ok(isRight(birds, "ptaki. śpiewają Rano"));
+  });
+
+  it("rejects an order that isn't listed", () => {
+    assert.ok(!isRight(birds, "śpiewają Rano ptaki."));
+    assert.ok(!isRight(birds, "śpiewają ptaki. Rano"));
+  });
+
+  it("deals the same tiles as without orders", () => {
+    assert.deepEqual(
+      buildSentenceRound(pack, birds, false).options,
+      buildSentenceRound(pack, gap("Rano śpiewają ___.", "ptaki"), false)
+        .options,
+    );
+  });
+
+  it("writes a listed order the way its entry does, and nothing for the main order", () => {
+    assert.equal(
+      writtenOrder(birds, "ptaki. śpiewają Rano"),
+      "Ptaki śpiewają rano.",
+    );
+    assert.equal(writtenOrder(birds, "Rano śpiewają ptaki."), undefined);
+    assert.equal(writtenOrder(birds, "śpiewają Rano ptaki."), undefined);
+  });
+
+  it("keeps opening punctuation on its tile, as the final one", () => {
+    const g = gap("¿Hay un hotel en la ___?", "ciudad", [
+      "¿En la ciudad hay un hotel?",
+    ]);
+
+    assert.ok(isRight(g, "en la ciudad? ¿Hay un hotel"));
+    assert.equal(
+      writtenOrder(g, "en la ciudad? ¿Hay un hotel"),
+      "¿En la ciudad hay un hotel?",
+    );
+  });
+
+  it("keeps a word's inner punctuation on it", () => {
+    const g = gap("Tak, on ___ dziś.", "pracuje", ["Tak, dziś on pracuje."]);
+
+    assert.ok(!isRight(g, "Tak, dziś on pracuje."));
+    assert.ok(isRight(g, "Tak, dziś. on pracuje"));
+  });
+});
+
+describe("checking a sentence's orders", () => {
+  const check = (orders: string[]) =>
+    orderProblems(gap("Rano śpiewają ___.", "ptaki", orders));
+
+  it("passes orders of the same words, capitals and final punctuation following the main sentence", () => {
+    assert.deepEqual(check([]), []);
+    assert.deepEqual(
+      check(["Ptaki śpiewają rano.", "Ptaki rano śpiewają."]),
+      [],
+    );
+  });
+
+  it("flags an order with other words", () => {
+    assert.equal(check(["Ptak śpiewa rano."]).length, 1);
+    assert.equal(check(["Ptaki śpiewają rano rano."]).length, 1);
+    assert.equal(check(["Ptaki śpiewają."]).length, 1);
+  });
+
+  it("flags an order that is the main sentence or repeats another", () => {
+    assert.equal(check(["Rano śpiewają ptaki."]).length, 1);
+    assert.equal(check(["rano śpiewają ptaki."]).length, 1);
+    assert.equal(
+      check(["Ptaki śpiewają rano.", "Ptaki śpiewają rano."]).length,
+      1,
+    );
+  });
+
+  it("flags an order with other opening punctuation", () => {
+    const g = (orders: string[]) =>
+      orderProblems(gap("¿Hay un hotel en la ___?", "ciudad", orders));
+
+    assert.deepEqual(g(["¿En la ciudad hay un hotel?"]), []);
+    assert.equal(g(["En la ciudad hay un hotel?"]).length, 1);
+    assert.equal(g(["¡En la ciudad hay un hotel?"]).length, 1);
+  });
+
+  it("flags an order with other final punctuation", () => {
+    assert.equal(check(["Ptaki śpiewają rano!"]).length, 1);
+    assert.equal(check(["Ptaki śpiewają rano"]).length, 1);
+  });
+
+  for (const p of packs) {
+    it(`${p.meta.id}: every listed order passes`, () => {
+      for (const g of p.gaps) {
+        assert.deepEqual(orderProblems(g), [], g.id);
+      }
+    });
+  }
 });
