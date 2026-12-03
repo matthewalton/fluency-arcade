@@ -1,3 +1,7 @@
 # Pack fonts load from Google Fonts at runtime, not through next/font
 
 `next/font` needs a static import per font in code, which would put pack-specific font names (e.g. Jua, Gowun Dodum) into components and break ADR 0001. Pack fonts are therefore declared in each pack's `meta.json` and loaded with a Google Fonts stylesheet link built from that data. Only the pack-independent UI font (Pixelify Sans) uses `next/font`. The cost is a request to Google Fonts and no self-hosting for pack fonts, which is acceptable for a local-only app.
+
+## Update: one words font, with a fill font (#324)
+
+Every pack now uses the same words font, Jua. Jua has only ASCII, Hangul and a few symbols, so the letters it lacks (accented Latin, ¿ ¡, typographic quotes and dashes) are drawn by a fill font, Nunito ExtraBold, through the browser's per-glyph fallback. As the fill serves every pack it is not pack data, so it is self-hosted with `next/font/local` (`src/fonts/fill.ts`, its OFL licence beside it), subset to Google's latin and latin-ext ranges minus Jua's own glyphs. Self-hosting is what lets it carry `size-adjust` and Jua's ascent, descent and line gap, so a line is the same height whichever font draws a letter; Google's stylesheet can't carry them. Jua itself still loads from Google Fonts as pack data. `pnpm check:packs` fails when a pack uses a character neither font draws, from the codepoint lists in `src/fonts/coverage.json`.

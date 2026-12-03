@@ -14,7 +14,7 @@ export interface FontCredit {
 
 const OFL = "SIL Open Font License 1.1";
 
-/** The app font first, then every pack font. */
+/** The app font first, then every pack font, then the fill font (`src/fonts/fill.ts`). */
 export const FONT_CREDITS: readonly FontCredit[] = [
   {
     family: "Pixelify Sans",
@@ -23,9 +23,9 @@ export const FONT_CREDITS: readonly FontCredit[] = [
   },
   { family: "Jua", licence: OFL, url: "https://fonts.google.com/specimen/Jua" },
   {
-    family: "Fredoka",
+    family: "Nunito",
     licence: OFL,
-    url: "https://fonts.google.com/specimen/Fredoka",
+    url: "https://fonts.google.com/specimen/Nunito",
   },
 ];
 

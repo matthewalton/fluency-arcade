@@ -77,16 +77,26 @@
   ],
   "fonts": {
     "words": {
-      "family": "Fredoka",
-      "google": "Fredoka",
+      "family": "Jua",
+      "google": "Jua",
       "fallback": "sans-serif",
-      "fallbackFace": {
-        "local": "Arial",
-        "sizeAdjust": "101.84%",
-        "ascentOverride": "95.64%",
-        "descentOverride": "23.17%",
-        "lineGapOverride": "0.00%"
-      }
+      "fallbackFaces": [
+        {
+          "local": ["Arial"],
+          "sizeAdjust": "98.69%",
+          "ascentOverride": "81.06%",
+          "descentOverride": "20.27%",
+          "lineGapOverride": "25.33%"
+        },
+        {
+          "local": ["Apple SD Gothic Neo", "Malgun Gothic"],
+          "unicodeRange": "U+1100-11FF, U+3130-318F, U+AC00-D7AF",
+          "sizeAdjust": "101.18%",
+          "ascentOverride": "79.07%",
+          "descentOverride": "19.77%",
+          "lineGapOverride": "24.71%"
+        }
+      ]
     }
   },
   "credits": [
