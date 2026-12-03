@@ -67,21 +67,23 @@ function WordStrikeControls({
 
   return (
     <div className={styles.typeRow}>
-      <TextInput
-        ref={inputRef}
-        label={strings.inputLabel}
-        freshKey={freshKey}
-        onEnter={submitNow}
-        className={styles.answerInput}
-        lang={round.answerLang.code}
-        dir={round.answerLang.dir}
-        placeholder={round.hint}
-        // Locked out of a versus round, the input stays enabled (read-only) so
-        // it keeps focus and a phone keyboard stays open for the next round.
-        disabled={!inGame}
-        readOnly={!editable}
-        aria-disabled={locked || undefined}
-      />
+      <span data-focus-field className={styles.answerField}>
+        <TextInput
+          ref={inputRef}
+          label={strings.inputLabel}
+          freshKey={freshKey}
+          onEnter={submitNow}
+          className={styles.answerInput}
+          lang={round.answerLang.code}
+          dir={round.answerLang.dir}
+          placeholder={round.hint}
+          // Locked out of a versus round, the input stays enabled (read-only) so
+          // it keeps focus and a phone keyboard stays open for the next round.
+          disabled={!inGame}
+          readOnly={!editable}
+          aria-disabled={locked || undefined}
+        />
+      </span>
       {/* GO is an answer control: the answer's duel sound plays, not a click. */}
       <Button
         variant="primary"

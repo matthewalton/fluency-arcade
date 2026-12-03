@@ -105,12 +105,9 @@
   transform: translate(4px, 4px);
 }
 
-.play:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 4px;
-}
-
 .playHero {
+  --focus-shadow: calc(8px * var(--k));
+
   gap: calc(18px * var(--k));
   height: calc(84px * var(--k));
   padding: 0 calc(72px * var(--k));
@@ -121,6 +118,8 @@
 }
 
 .playClosing {
+  --focus-shadow: calc(6px * var(--k));
+
   gap: calc(16px * var(--k));
   height: calc(68px * var(--k));
   padding: 0 calc(56px * var(--k));
@@ -454,6 +453,8 @@
 }
 
 .footer a {
+  --focus-border: 0px;
+
   color: var(--player);
 }
 
@@ -506,6 +507,8 @@
   }
 
   .playHero {
+    --focus-shadow: 6px;
+
     gap: 14px;
     align-self: stretch;
     height: 68px;
@@ -517,6 +520,8 @@
   }
 
   .playClosing {
+    --focus-shadow: 6px;
+
     gap: 14px;
     align-self: stretch;
     height: 60px;

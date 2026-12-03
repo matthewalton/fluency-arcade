@@ -235,6 +235,8 @@
 }
 
 .creditsLink {
+  --focus-border: 0px;
+
   padding: 4px;
   font-family: var(--font-words);
   font-size: calc(13px * var(--s));
@@ -367,6 +369,8 @@
 }
 
 .minigameButton[aria-pressed="true"] {
+  --focus-shadow: calc(6px * var(--s));
+
   color: var(--ink);
   background: var(--accent);
   border-color: var(--ink);
@@ -474,6 +478,8 @@
 /* A small switch: the direction rounds are asked in, then a track and knob;
    on (reversed) moves the knob across and lights the track. */
 .directionSwitch {
+  --focus-border: 3px;
+
   display: flex;
   gap: calc(12px * var(--s));
   align-items: center;
@@ -764,6 +770,8 @@
 }
 
 .creditsList a {
+  --focus-border: 0px;
+
   color: var(--ink);
 }
 

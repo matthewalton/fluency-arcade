@@ -129,32 +129,34 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           <label htmlFor="versus-code" className={styles.srOnly}>
             {strings.versus.codeLabel}
           </label>
-          <input
-            id="versus-code"
-            className={ar.codeInput}
-            value={code}
-            onChange={(e) => {
-              setCode(cleanCode(e.target.value));
-              clearError();
-            }}
-            placeholder={strings.versus.codePlaceholder}
-            maxLength={VERSUS.codeLength}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            enterKeyHint="go"
-            onKeyDown={(e) => {
-              // Never submit while an IME composition is in progress.
-              if (
-                e.key === "Enter" &&
-                // eslint-disable-next-line @typescript-eslint/no-deprecated -- keyCode 229 is the only IME signal Safari gives on the committing Enter.
-                (e.nativeEvent.isComposing || e.keyCode === 229)
-              ) {
-                e.preventDefault();
-              }
-            }}
-          />
+          <span data-focus-field className={ar.codeField}>
+            <input
+              id="versus-code"
+              className={ar.codeInput}
+              value={code}
+              onChange={(e) => {
+                setCode(cleanCode(e.target.value));
+                clearError();
+              }}
+              placeholder={strings.versus.codePlaceholder}
+              maxLength={VERSUS.codeLength}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              enterKeyHint="go"
+              onKeyDown={(e) => {
+                // Never submit while an IME composition is in progress.
+                if (
+                  e.key === "Enter" &&
+                  // eslint-disable-next-line @typescript-eslint/no-deprecated -- keyCode 229 is the only IME signal Safari gives on the committing Enter.
+                  (e.nativeEvent.isComposing || e.keyCode === 229)
+                ) {
+                  e.preventDefault();
+                }
+              }}
+            />
+          </span>
           <Button
             type="submit"
             className={ar.joinButton}

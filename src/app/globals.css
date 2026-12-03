@@ -138,6 +138,21 @@ body {
    (src/components/ui/ui.module.css); unlayered screen styles beat both. */
 @layer base, ui;
 
+/* The focus corners' per-control settings (see Keyboard focus below). Not
+   inherited, so a container's value never reaches the controls inside it;
+   the corners' ::after takes its own control's value with `inherit`. */
+@property --focus-shadow {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --focus-border {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 4px;
+}
+
 @layer base {
   *,
   *::before,
@@ -151,6 +166,56 @@ body {
     font: inherit;
     color: inherit;
   }
+
+  /* Keyboard focus, the one style every control shares: four teal pixel
+     corners with an ink edge, 4px clear of the control and its shadow
+     (round 36, option C). Teal carries it on the dark grid, the ink edge on
+     the white board. Drawn on ::after, so focus never moves anything; it is
+     placed from inside the border, so a control without the usual 4px border
+     sets --focus-border, and one with an offset shadow sets --focus-shadow to
+     the offset. Fields can't draw ::after, so a field sits in a
+     [data-focus-field] wrapper that draws them for it. Screen rules that set
+     `position` win over the `relative` here (this layer is the lowest). */
+  :focus-visible {
+    position: relative;
+    outline: none;
+  }
+
+  :focus-visible:not(input, select, textarea, [tabindex="-1"])::after,
+  [data-focus-field]:has(> :focus-visible)::after {
+    --focus-shadow: inherit;
+    --focus-border: inherit;
+    --arm: max(12px, 30%);
+    --corner: linear-gradient(var(--player) 0 0);
+    --out: calc(var(--focus-border) + 8px);
+
+    position: absolute;
+    inset: calc(-1 * var(--out)) calc(-1 * (var(--out) + var(--focus-shadow)))
+      calc(-1 * (var(--out) + var(--focus-shadow))) calc(-1 * var(--out));
+    z-index: 2;
+    pointer-events: none;
+    content: "";
+    background:
+      var(--corner) 0 0 / var(--arm) 4px no-repeat,
+      var(--corner) 0 0 / 4px var(--arm) no-repeat,
+      var(--corner) 100% 0 / var(--arm) 4px no-repeat,
+      var(--corner) 100% 0 / 4px var(--arm) no-repeat,
+      var(--corner) 0 100% / var(--arm) 4px no-repeat,
+      var(--corner) 0 100% / 4px var(--arm) no-repeat,
+      var(--corner) 100% 100% / var(--arm) 4px no-repeat,
+      var(--corner) 100% 100% / 4px var(--arm) no-repeat;
+    filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink))
+      drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink));
+  }
+}
+
+/* Holds a field (input or select) so its focus corners can be drawn; the
+   field fills it. */
+[data-focus-field] {
+  --focus-border: 0px;
+
+  position: relative;
+  display: grid;
 }
 
 /* A stored language pack other than the default: the page waits for it to render (see PACK_PENDING_ATTR). */

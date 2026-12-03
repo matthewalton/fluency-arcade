@@ -146,6 +146,8 @@
 }
 
 .linkButton {
+  --focus-shadow: 3px;
+
   min-height: 36px;
   padding: 0 12px;
   font-size: calc(14px * var(--s));
@@ -265,6 +267,8 @@
 }
 
 .provider {
+  --focus-shadow: 4px;
+
   display: flex;
   gap: 16px;
   align-items: center;
@@ -310,16 +314,15 @@
 }
 
 .consent a {
+  --focus-border: 0px;
+
   color: inherit;
   text-underline-offset: 3px;
 }
 
-.consent a:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
-}
-
 .guest {
+  --focus-border: 0px;
+
   align-self: center;
   min-height: 44px;
   padding: 4px 8px;
@@ -350,11 +353,6 @@
   border-color: var(--ink);
 }
 
-.wordbookButton:focus-visible {
-  outline: 4px solid var(--player);
-  outline-offset: 2px;
-}
-
 .wordbookIcon {
   display: block;
   flex: none;
@@ -365,6 +363,8 @@
 
 /* The account menu's rows: WORDBOOK and VERSUS RECORD. */
 .menuRow {
+  --focus-shadow: 4px;
+
   display: flex;
   gap: 12px;
   align-items: center;

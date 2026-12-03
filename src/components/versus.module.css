@@ -474,6 +474,8 @@
 }
 
 .message .messageBody + a {
+  --focus-border: 0px;
+
   text-decoration: none;
 }
 
@@ -632,6 +634,8 @@
 }
 
 .overBar a {
+  --focus-border: 0px;
+
   text-decoration: none;
 }
 
