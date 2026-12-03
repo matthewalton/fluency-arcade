@@ -5,6 +5,7 @@ import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
 import type { DuelState } from "./duel";
 import type { AnimatingPair } from "./matchBoard";
 import type { MinigameId } from "./minigames/ids";
+import type { VersusBandView } from "./versusBand";
 
 /** A piece of text plus the language attributes it must be rendered with. */
 export interface LangText {
@@ -153,8 +154,12 @@ export interface PlayAreaProps {
   pack: LanguagePack;
   fuseLit: number;
   onSubmit: (answer: string) => void;
-  /** Listening: the round's word has been said once, so its fuse starts. */
+  /** Listening: the round's word has been said once, so its fuse starts. Versus starts it by the server's clock instead. */
   onSpoken: () => void;
+  /** Versus: this player answered and the options stay frozen until the round's result arrives. */
+  locked?: boolean;
+  /** Versus: the band shown in place of the play area's own outcome (who struck first, nobody right, or out of the round); null while there is none. */
+  band?: VersusBandView | null;
 }
 
 /**
@@ -189,7 +194,7 @@ export interface RoundDraw {
 export type Minigame =
   StripMinigame | (MinigameRules & PracticeRules & PlayAreaView);
 
-/** A minigame answered in the strip under the shared prompt; the only kind versus runs. */
+/** A minigame answered in the strip under the shared prompt. */
 export type StripMinigame = MinigameRules & Practised & StripView;
 
 /**

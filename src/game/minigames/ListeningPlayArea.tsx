@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { FuseBar } from "@/components/FuseBar";
+import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { strings } from "@/i18n/strings";
@@ -11,7 +12,7 @@ import { useFitHeight } from "@/lib/useFitText";
 import type { PlayAreaProps, Round } from "../types";
 import { choiceMark, useChoiceKeys } from "./ChoiceControls";
 import { ListenIcon } from "./ListenIcon";
-import { ListeningFeedback } from "./ListeningFeedback";
+import { ListeningFeedback, VERSUS_TONES } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";
 
 import styles from "./listening.module.css";
@@ -21,7 +22,8 @@ const NO_OPTIONS: string[] = [];
 /**
  * Listening's board while a round is on (design round 32, layout E): the
  * REPLAY column with the fuse under it beside the four meanings; on a portrait
- * screen the column sits on top. The outcome takes the column's place.
+ * screen the column sits on top. The outcome takes the column's place; in
+ * versus, so does the locked line once this player is out of the round.
  */
 export function ListeningPlayArea(props: PlayAreaProps) {
   const { rounds, outcome } = props.state;
@@ -36,12 +38,15 @@ function ListeningRound({
   fuseLit,
   onSubmit,
   onSpoken,
+  locked = false,
+  band,
 }: PlayAreaProps) {
   const { round, phase, outcome, promptSpoken } = state;
-  const live = phase === "playing";
+  // Versus: after a pick the meanings stay frozen until the round's result arrives.
+  const live = phase === "playing" && !locked;
   const options = round.options ?? NO_OPTIONS;
   const meaningsRef = useRef<HTMLDivElement>(null);
-  const { speaking, say } = useSpokenWord(
+  const { speaking, say, voiceless } = useSpokenWord(
     round.prompt,
     pack.meta.target.voices,
     onSpoken,
@@ -74,19 +79,42 @@ function ListeningRound({
     <div className={styles.play}>
       <div className={styles.side}>
         {outcome && phase === "resolving" ? (
-          <ListeningFeedback state={state} outcome={outcome} />
+          <ListeningFeedback state={state} outcome={outcome} band={band} />
         ) : (
           <>
-            <Button
-              silent
-              className={`${styles.replay} ${speaking ? styles.saying : ""}`}
-              aria-label={strings.listening.replayAria}
-              aria-disabled={!live}
-              onClick={live ? say : undefined}
-            >
-              <ListenIcon saying={speaking} className={styles.speaker} />
-              <span>{strings.listening.replay}</span>
-            </Button>
+            {band ? (
+              <div
+                role="status"
+                className={`${styles.feedback} ${VERSUS_TONES[band.tone]}`}
+              >
+                <span className={styles.feedbackLabel}>{band.label}</span>
+              </div>
+            ) : (
+              <Button
+                silent
+                className={`${styles.replay} ${speaking ? styles.saying : ""}`}
+                aria-label={
+                  voiceless ? undefined : strings.listening.replayAria
+                }
+                aria-disabled={!live}
+                onClick={live ? say : undefined}
+              >
+                {/* With no voice for the language, the word is written where the speaker was, so the round can still be played. */}
+                {voiceless ? (
+                  <span
+                    className={styles.writtenPrompt}
+                    lang={round.prompt.lang}
+                    dir={round.prompt.dir}
+                    style={wordBreakStyle(round.prompt)}
+                  >
+                    {round.prompt.text}
+                  </span>
+                ) : (
+                  <ListenIcon saying={speaking} className={styles.speaker} />
+                )}
+                <span>{strings.listening.replay}</span>
+              </Button>
+            )}
             <FuseBar
               lit={fuseLit}
               active

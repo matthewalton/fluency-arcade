@@ -111,5 +111,8 @@ export function useSpokenWord(
     };
   }, []);
 
-  return { speaking, say };
+  // The voices are known and none speaks the word's language: it can't be heard.
+  const voiceless = voices != null && voice == null;
+
+  return { speaking, say, voiceless };
 }

@@ -8,6 +8,7 @@ import { useFitHeight } from "@/lib/useFitText";
 
 import type { DuelState } from "../duel";
 import type { Outcome } from "../types";
+import type { VersusBandView } from "../versusBand";
 
 import styles from "./listening.module.css";
 
@@ -34,21 +35,34 @@ function bandOf(outcome: Outcome, stage: number) {
   };
 }
 
+/** The panel's colour for each versus band. */
+export const VERSUS_TONES: Record<VersusBandView["tone"], string> = {
+  right: styles.right,
+  wrong: styles.wrong,
+  none: styles.stage,
+  out: styles.out,
+};
+
 /**
  * Listening's outcome, in place of REPLAY and the fuse: the written word, so
- * the player links sound and spelling, and its meaning after a miss. Long
+ * the player links sound and spelling, and its meaning after a miss (any
+ * round this player didn't win). Versus labels it with its own `band`. Long
  * words and meanings step down to fit the panel.
  */
 export function ListeningFeedback({
   state,
   outcome,
+  band,
 }: {
   state: DuelState;
   outcome: Outcome;
+  band?: VersusBandView | null;
 }) {
   const { round } = state;
   const ref = useRef<HTMLDivElement | null>(null);
-  const { label, tone } = bandOf(outcome, state.stage);
+  const { label, tone } = band
+    ? { label: band.label, tone: VERSUS_TONES[band.tone] }
+    : bandOf(outcome, state.stage);
 
   useFitHeight(ref, [state.fxKey]);
 
@@ -63,7 +77,7 @@ export function ListeningFeedback({
       >
         {round.prompt.text}
       </span>
-      {outcome.reason !== "correct" && (
+      {outcome.loser !== "rival" && (
         <LangSpan t={round.reveal} className={styles.revealed} />
       )}
     </div>
