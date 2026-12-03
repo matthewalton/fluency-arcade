@@ -7,17 +7,18 @@ import { countMissed } from "@/server/wordbook";
 /**
  * How many items the signed-in account has missed in this pack, for the
  * account menu's Wordbook row. Loaded once per page for each account and
- * pack, not on every menu open. Null for a guest, while it loads, and offline.
+ * pack, not on every menu open. After a language pack switch the last count
+ * stays until the new one loads, so the open menu doesn't change size. Null
+ * for a guest, before the first count loads, and offline.
  */
 export function useMissedCount(
   packId: string,
   userId: string | null,
 ): number | null {
-  const key = `${userId}\u0000${packId}`;
-  const [loaded, setLoaded] = useState<{ key: string; n: number | null }>({
-    key,
-    n: null,
-  });
+  const [loaded, setLoaded] = useState<{
+    userId: string;
+    n: number | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!userId) {
@@ -30,7 +31,7 @@ export function useMissedCount(
         const n = await countMissed(packId);
 
         if (live) {
-          setLoaded({ key, n });
+          setLoaded({ userId, n });
         }
       } catch {
         // Offline: the Wordbook row shows no count.
@@ -42,7 +43,7 @@ export function useMissedCount(
     return () => {
       live = false;
     };
-  }, [packId, userId, key]);
+  }, [packId, userId]);
 
-  return userId && loaded.key === key ? loaded.n : null;
+  return userId && loaded?.userId === userId ? loaded.n : null;
 }
