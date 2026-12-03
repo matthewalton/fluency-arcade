@@ -59,7 +59,7 @@ export function AreaBar({
   account,
 }: {
   screen: BarScreen;
-  /** The `AccountCorner`; none in a page's fallback, before the pack is read. */
+  /** The `AccountCorner`; none in a page's fallback, before the account is read. */
   account?: ReactNode;
 }) {
   const router = useRouter();

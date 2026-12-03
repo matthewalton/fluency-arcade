@@ -19,14 +19,20 @@ export function TopBar({
   lead: ReactNode;
   /** An area screen's coloured title strip; on a phone it drops under the bar. */
   title?: ReactNode;
-  /** The `AccountCorner`; none in a page's fallback, before the pack is read. */
+  /**
+   * The `AccountCorner`; none in a page's fallback, before the account is
+   * read. The corner is then held empty, so the sound button and the account
+   * appear together and nothing in the bar moves.
+   */
   account?: ReactNode;
 }) {
   return (
     <header className={n.bar}>
       <div className={n.barLead}>{lead}</div>
       {title}
-      <div className={n.barCorner}>
+      <div
+        className={`${n.barCorner} ${account == null ? n.barCornerWaiting : ""}`}
+      >
         <SoundButton className={n.barSound} />
         {account}
       </div>

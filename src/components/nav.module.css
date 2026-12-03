@@ -222,6 +222,11 @@
   min-width: 0;
 }
 
+/* A page's fallback: the corner keeps its place in the bar, empty until the account is read. */
+.barCornerWaiting {
+  visibility: hidden;
+}
+
 .back {
   display: inline-flex;
   align-items: center;
