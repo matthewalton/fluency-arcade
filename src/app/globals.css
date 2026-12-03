@@ -211,6 +211,13 @@ body {
     filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink))
       drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink));
   }
+
+  /* Hidden while a fit hook measures (src/lib/fitStep.ts): the corners reach
+     past the control, and would read as text that doesn't fit. */
+  [data-fitting]:focus-visible::after,
+  [data-fitting] :focus-visible::after {
+    display: none;
+  }
 }
 
 /* Holds a field (input or select) so its focus corners can be drawn; the

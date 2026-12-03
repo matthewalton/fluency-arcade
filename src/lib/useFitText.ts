@@ -2,6 +2,8 @@
 
 import { type RefObject, useLayoutEffect } from "react";
 
+import { pickFitStep } from "./fitStep.ts";
+
 /** Multiplier steps tried largest to smallest; the last is the legibility floor. */
 export type FitSteps = readonly number[];
 
@@ -44,21 +46,9 @@ export function useFitText(
       el.style.whiteSpace = "nowrap";
     }
 
-    let chosen = steps[steps.length - 1];
-
-    for (const step of steps) {
-      for (const el of els) {
-        el.style.setProperty("--fit", String(step));
-      }
-
-      if (els.every((el) => el.scrollWidth <= target)) {
-        chosen = step;
-        break;
-      }
-    }
+    pickFitStep(els, steps, () => els.every((el) => el.scrollWidth <= target));
 
     for (const el of els) {
-      el.style.setProperty("--fit", String(chosen));
       el.style.whiteSpace = "";
     }
   }, deps);
@@ -80,13 +70,7 @@ export function useFitHeight(
       return;
     }
 
-    for (const step of steps) {
-      el.style.setProperty("--fit", String(step));
-
-      if (el.scrollHeight <= el.clientHeight) {
-        break;
-      }
-    }
+    pickFitStep([el], steps, () => el.scrollHeight <= el.clientHeight);
   }, deps);
 }
 
