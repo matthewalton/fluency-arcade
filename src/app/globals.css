@@ -1,4 +1,8 @@
 :root {
+  /* The words font until a pack sets its own (packVars): a plain smooth font
+     in normal case, so text set in it never falls back to the pixel UI font,
+     whose lowercase reads as capitals, before the pack is known. */
+  --font-words: sans-serif;
   --ink: #2a2440;
   --screen: #2a2440;
   --board: #fbf7fc;
