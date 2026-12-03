@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
+import type { DailyStatus } from "@/game/daily";
 import { fill, strings } from "@/i18n/strings";
 import { timeLeftText } from "@/lib/dates";
-import type { Account } from "@/lib/useAccount";
-import { useDaily, useUtcDay } from "@/lib/useDaily";
+import { useUtcDay } from "@/lib/useUtcDay";
 
 import { FlameIcon } from "./FlameIcon";
 import { Button } from "./ui/Button";
@@ -31,44 +33,55 @@ function Chevron() {
   );
 }
 
-/** The card's name and its one line; a non-breaking space holds the line's height until it loads. */
+/** The card's name and its one line. */
 const cardText = (line: string) => (
   <span className={n.cardText}>
     <span className={n.cardName}>{s.tag}</span>
-    <span className={n.cardLine}>{line || "\u00a0"}</span>
+    <span className={n.cardLine}>{line}</span>
   </span>
 );
 
 /**
- * The card before the session and the daily status are known, and in a
- * page's fallback: a plain box, so an account never sees the guest card first.
+ * The daily card's frame in the hub's fallback, with nothing in it: the card
+ * comes with its streak or nothing at all, so an account never sees it
+ * without its count, nor a guest's card first.
  */
-export function DailyCardIdle() {
+export function DailyCardFrame() {
   return (
-    <div className={`${n.card} ${n.cardDaily} ${n.cardIdle}`}>
-      <FlameIcon className={n.cardIcon} />
-      {cardText("")}
-      <Chevron />
-    </div>
+    <div
+      className={`${n.card} ${n.cardDaily} ${n.cardIdle}`}
+      aria-hidden="true"
+    />
   );
 }
 
-/** The hub's fourth card: the daily challenge, and its streak, or the wait for the next one once today's is done. */
+/**
+ * The hub's fourth card: the daily challenge, and its streak, or the wait for
+ * the next one once today's is done. `status` is read with the page, at
+ * `serverNow` by the server's clock; null for a guest.
+ */
 export function DailyCard({
-  packId,
-  account,
+  status,
+  serverNow,
   onOpenSignIn,
 }: {
-  packId: string;
-  account: Account;
+  status: DailyStatus | null;
+  serverNow: number;
   onOpenSignIn: () => void;
 }) {
-  const { day, msLeft } = useUtcDay();
-  const userId = account.user?.id ?? null;
-  const status = useDaily(userId, packId, day);
+  const { day, msLeft } = useUtcDay(serverNow);
+  const router = useRouter();
+  const stale = status != null && status.day !== day;
+
+  // A new UTC day started while the hub was open: read today's status.
+  useEffect(() => {
+    if (stale) {
+      router.refresh();
+    }
+  }, [stale, router]);
 
   // A guest sees the card with a sign-in prompt (ADR 0008).
-  if (!account.pending && !userId) {
+  if (!status) {
     return (
       <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
         <FlameIcon className={n.cardIcon} />
@@ -76,10 +89,6 @@ export function DailyCard({
         <Chevron />
       </Button>
     );
-  }
-
-  if (!status) {
-    return <DailyCardIdle />;
   }
 
   const streak =

@@ -60,8 +60,9 @@ async function seatPlayer(): Promise<{
 
   try {
     session = await getAuth().api.getSession({ headers: await headers() });
-  } catch {
-    // The session can't be read: seat a guest.
+  } catch (error) {
+    // The session can't be read: seat a guest, and log why.
+    console.error(error);
     session = null;
   }
 

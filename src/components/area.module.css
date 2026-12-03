@@ -228,10 +228,6 @@
 }
 
 /* The session is still loading: the panels wait, unseen and out of reach, for the banner (or none) above them. */
-.studyPending {
-  visibility: hidden;
-}
-
 .missedList,
 .ways {
   display: flex;

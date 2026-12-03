@@ -1,24 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
-import { loadAccountBests } from "@/server/progress";
+import { useScreenAccount } from "@/components/ScreenAccount";
+import type { AccountUser } from "@/server/data/user";
+import { forgetAccount } from "@/server/session";
 
 import { authClient } from "./authClient";
 import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
-import {
-  setAccountProgress,
-  setGuestProgress,
-  setSignedInProgress,
-} from "./progress";
 import { type ProviderId, PROVIDERS } from "./providers";
-
-type AccountUser = {
-  id: string;
-  name: string;
-  /** The sign-in methods linked to the account, in the sign-in panel's order. */
-  providers: ProviderId[];
-};
 
 /** How a provider link went, read from the URL the link redirect returns to. */
 export type LinkResult = {
@@ -35,8 +26,8 @@ const isProvider = (id: string | null): id is ProviderId =>
 let linkReturn: LinkResult | null | undefined;
 
 /**
- * The link result in the address bar, read once per page load. Null on the
- * server (the pages are static) and when there is none.
+ * The link result in the address bar, read once per page load. Null when
+ * there is none.
  */
 function readLinkResult(): LinkResult | null {
   if (typeof window === "undefined") {
@@ -65,6 +56,10 @@ function readLinkResult(): LinkResult | null {
   return linkReturn;
 }
 
+/** The address bar doesn't change while a page is open. */
+const noSubscribe = () => () => {};
+const noLink = () => null;
+
 /** Take the link result's parameters out of the address bar. */
 function stripLinkParams() {
   const url = new URL(window.location.href);
@@ -81,69 +76,49 @@ function stripLinkParams() {
 }
 
 export type Account = {
-  /** Null for a guest, and while the session is still loading. */
+  /** Null for a guest. */
   user: AccountUser | null;
-  pending: boolean;
   /** Set after returning from linking a provider, until the menu is closed. */
   linkResult: LinkResult | null;
   clearLinkResult: () => void;
   signIn: (provider: ProviderId) => Promise<boolean>;
   /** Link another provider to the signed-in account (redirects away on success). */
   linkProvider: (provider: ProviderId) => Promise<boolean>;
-  signOut: () => Promise<void>;
+  /** Sign out: false if it didn't work, and the player is still signed in. */
+  signOut: () => Promise<boolean>;
   /** Delete the signed-in account and all it keeps, which signs it out: null once gone, else why not. */
   deleteAccount: () => Promise<DeleteFailure | null>;
 };
 
 /**
- * The player's account: reads the session in the browser (the page stays
- * static), and loads the account's best scores while signed in; a guest has
- * none (ADR 0008).
+ * The player's account, as the page's Suspense hole read it on the server,
+ * and what the player can do with it. After signing out or deleting the
+ * account every page renders again on the server, as a guest's.
  */
-export function useAccount(packId: string): Account {
-  const { data, isPending } = authClient.useSession();
-  const userId = data?.user.id ?? null;
-  // Coming back from a provider link: the account menu says how it went.
-  // Safe to read on the first render: the menu only shows once the session
-  // has loaded, after hydration.
-  const [linkResult, setLinkResult] = useState<LinkResult | null>(
-    readLinkResult,
+export function useAccount(): Account {
+  const { user } = useScreenAccount();
+  const router = useRouter();
+  // Coming back from a provider link: the account menu opens and says how it
+  // went. The server has no address bar, so the menu opens once hydrated.
+  const returned = useSyncExternalStore(noSubscribe, readLinkResult, noLink);
+  // Undefined until the menu changes it: until then the link result is the URL's.
+  const [changed, setLinkResult] = useState<LinkResult | null | undefined>(
+    undefined,
   );
+  const linkResult = changed === undefined ? returned : changed;
 
   useEffect(stripLinkParams, []);
 
-  useEffect(() => {
-    if (isPending) {
-      return;
+  // Signed out: no page this browser keeps may show the account any more.
+  const forget = useCallback(async () => {
+    try {
+      await forgetAccount();
+    } catch (error) {
+      // Offline: at least this page renders again as a guest's.
+      console.error(error);
+      router.refresh();
     }
-
-    if (!userId) {
-      setGuestProgress();
-
-      return;
-    }
-
-    // Signed in: duels and bests are recorded whether or not the bests load.
-    setSignedInProgress();
-    let live = true;
-    const load = async () => {
-      try {
-        const bests = await loadAccountBests(packId);
-
-        if (live && bests) {
-          setAccountProgress(packId, bests);
-        }
-      } catch {
-        // Server unreachable: no best scores show until a reload.
-      }
-    };
-
-    void load();
-
-    return () => {
-      live = false;
-    };
-  }, [userId, isPending, packId]);
+  }, [router]);
 
   const signIn = useCallback(async (provider: ProviderId) => {
     // Back to the page the player signed in from (the hub, an area screen or the wordbook).
@@ -183,32 +158,41 @@ export function useAccount(packId: string): Account {
 
   const signOut = useCallback(async () => {
     try {
-      await authClient.signOut();
+      // Better Auth reports a refused sign-out in `error`, not by throwing.
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        console.error(error);
+
+        return false;
+      }
     } catch (error) {
-      // Network failure: still signed in, and there is no sign-out error line to show.
+      // Network failure: still signed in; the menu says so.
       console.error(error);
 
-      return;
+      return false;
     }
 
     setLinkResult(null);
-  }, []);
+    await forget();
+
+    return true;
+  }, [forget]);
 
   const deleteAccount = useCallback(async () => {
     const { error } = await authClient.deleteUser();
 
-    return error ? deleteFailureOf(error.code) : null;
-  }, []);
+    if (error) {
+      return deleteFailureOf(error.code);
+    }
+
+    await forget();
+
+    return null;
+  }, [forget]);
 
   return {
-    user: data?.user
-      ? {
-          id: data.user.id,
-          name: data.user.name,
-          providers: data.providers ?? [],
-        }
-      : null,
-    pending: isPending,
+    user,
     linkResult,
     clearLinkResult,
     signIn,

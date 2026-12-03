@@ -22,7 +22,7 @@ import { PickSettings } from "./PickSettings";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
 import { VersusJoin } from "./VersusJoin";
-import { RecordSlot } from "./VersusRecordSlot";
+import { RecordSlot, type SlotRecord } from "./VersusRecordSlot";
 
 import ar from "./area.module.css";
 import styles from "./game.module.css";
@@ -30,11 +30,11 @@ import g from "./versusPick.module.css";
 
 const s = strings.versusArea;
 
-/** `/versus`: the Versus area. */
-export function VersusAreaScreen() {
+/** `/versus`: the Versus area. `record`: the account's versus record, read with the page. */
+export function VersusAreaScreen({ record }: { record: SlotRecord }) {
   return (
     <AreaScreen screen="versus">
-      {(props) => <VersusArea {...props} />}
+      {(props) => <VersusArea {...props} record={record} />}
     </AreaScreen>
   );
 }
@@ -48,7 +48,13 @@ export function VersusAreaScreen() {
  * a guest, a line and SIGN IN). A minigame with nothing to deal at that
  * difficulty is greyed.
  */
-function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
+function VersusArea({
+  pack,
+  content,
+  account,
+  openSignIn,
+  record,
+}: MenuProps & { record: SlotRecord }) {
   const { direction, difficulty, setDirection, setDifficulty } =
     useSoloSettings();
   const { remembered, remember } = useRandomGames();
@@ -136,12 +142,8 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           className={`${ar.dark} ${ar.record} ${g.record}`}
           aria-labelledby="versus-record"
         >
-          {account.pending ? (
-            <h2 id="versus-record" className={ar.darkTitle}>
-              {strings.versusRecord.title}
-            </h2>
-          ) : account.user ? (
-            <RecordSlot key={account.user.id} />
+          {account.user ? (
+            <RecordSlot record={record} />
           ) : (
             <div className={ar.guestRow}>
               <h2 id="versus-record" className={ar.darkTitle}>

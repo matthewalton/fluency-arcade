@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
+import { InScreen } from "@/components/InScreen";
 import { LegalScreen } from "@/components/LegalScreen";
 import { AccountDataSection } from "@/components/privacy/AccountDataSection";
 import { ChangesSection } from "@/components/privacy/ChangesSection";
@@ -34,7 +34,7 @@ export const metadata: Metadata = indexedMetadata(
 export default function PrivacyPage() {
   return (
     <Suspense fallback={<AreaFallback screen="privacy" />}>
-      <InChosenPack>
+      <InScreen>
         <LegalScreen screen="privacy" updated="3 December 2026">
           <OperatorSection />
           <GuestSection />
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           <ChildrenSection />
           <ChangesSection />
         </LegalScreen>
-      </InChosenPack>
+      </InScreen>
     </Suspense>
   );
 }
