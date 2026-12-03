@@ -122,7 +122,12 @@ export function drawOrder<T>(
   };
 }
 
-/** A seeded generator (mulberry32) over a text seed hashed with FNV-1a; the same seed always gives the same numbers. */
+/**
+ * A seeded generator (mulberry32) over a text seed hashed with FNV-1a; the same
+ * seed always gives the same numbers. Hand-written: neither `Math.random` nor
+ * `crypto` can be seeded, and these few lines give the server and both
+ * browsers the same order without a dependency.
+ */
 export function seededRandom(seed: string): () => number {
   let h = 0x811c9dc5;
 
