@@ -10,6 +10,7 @@ import esEn from "../packs/es-en/matching.json" with { type: "json" };
 import frEn from "../packs/fr-en/matching.json" with { type: "json" };
 import koEn from "../packs/ko-en/matching.json" with { type: "json" };
 import plEn from "../packs/pl-en/matching.json" with { type: "json" };
+import plWords from "../packs/pl-en/words.json" with { type: "json" };
 import { matchingSettingsSchema } from "../packs/schema.ts";
 import type { MatchingSettings } from "../packs/types.ts";
 import { isAcceptedAnswer, normalizeAnswer } from "./matching.ts";
@@ -212,6 +213,17 @@ describe("clarifiers", () => {
 
     for (const given of ["heart", "the heart", "heart (organ)"]) {
       assert.ok(accepts(ko, "en", ["heart (organ)"], given), given);
+    }
+  });
+
+  it("accepts a Polish word's plain meaning, comma clarifier and all", () => {
+    const numer = plWords.find((w) => w.id === "numer.number");
+
+    assert.ok(numer);
+    assert.equal(numer.base[0], "number (phone, room)");
+
+    for (const given of ["number", "number (phone, room)"]) {
+      assert.ok(accepts(pl, "en", numer.base, given), given);
     }
   });
 
