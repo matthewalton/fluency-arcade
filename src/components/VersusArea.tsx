@@ -18,17 +18,12 @@ import { useRoomActions } from "@/lib/useRoomActions";
 import { AreaScreen } from "./AreaScreen";
 import { GameCards } from "./GameCards";
 import type { MenuProps } from "./MenuScreen";
-import { PickSettings } from "./PickSettings";
-import { Button } from "./ui/Button";
-import { Panel } from "./ui/Panel";
+import { VersusCreatePanel } from "./VersusCreatePanel";
 import { VersusJoin } from "./VersusJoin";
-import { RecordSlot } from "./VersusRecordSlot";
+import { VersusRecordPanel } from "./VersusRecordPanel";
 
 import ar from "./area.module.css";
-import styles from "./game.module.css";
 import g from "./versusPick.module.css";
-
-const s = strings.versusArea;
 
 /** `/versus`: the Versus area. */
 export function VersusAreaScreen() {
@@ -49,8 +44,8 @@ export function VersusAreaScreen() {
  * difficulty is greyed.
  */
 function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
-  const { direction, difficulty, setDirection, setDifficulty } =
-    useSoloSettings();
+  const settings = useSoloSettings();
+  const { direction, difficulty } = settings;
   const { remembered, remember } = useRandomGames();
   // The game picked last stays picked under RANDOM, for when RANDOM is pressed again.
   const [picked, setPicked] = useState<Picked>({
@@ -96,33 +91,15 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
       </section>
 
       <div className={g.side}>
-        <Panel className={g.panel} aria-labelledby="versus-create">
-          <h2 id="versus-create" className={styles.srOnly}>
-            {strings.versus.createTitle}
-          </h2>
-          <PickSettings
-            pack={pack}
-            difficulty={difficulty}
-            direction={direction}
-            showDirection={
-              random ? ticked.includes("word-strike") : game === "word-strike"
-            }
-            onDifficulty={setDifficulty}
-            onDirection={setDirection}
-          >
-            <Button
-              variant="primary"
-              className={g.go}
-              disabled={busy != null}
-              aria-busy={busy === "create" || undefined}
-              onClick={() => void create()}
-            >
-              {busy === "create"
-                ? strings.versus.working
-                : strings.versus.createButton}
-            </Button>
-          </PickSettings>
-        </Panel>
+        <VersusCreatePanel
+          pack={pack}
+          settings={settings}
+          showDirection={
+            random ? ticked.includes("word-strike") : game === "word-strike"
+          }
+          busy={busy}
+          create={create}
+        />
 
         <VersusJoin busy={busy} join={join} clearError={clearError} />
 
@@ -132,32 +109,7 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           </p>
         )}
 
-        <section
-          className={`${ar.dark} ${ar.record} ${g.record}`}
-          aria-labelledby="versus-record"
-        >
-          {account.pending ? (
-            <h2 id="versus-record" className={ar.darkTitle}>
-              {strings.versusRecord.title}
-            </h2>
-          ) : account.user ? (
-            <RecordSlot key={account.user.id} />
-          ) : (
-            <div className={ar.guestRow}>
-              <h2 id="versus-record" className={ar.darkTitle}>
-                {strings.versusRecord.title}
-              </h2>
-              <p className={ar.darkBody}>{s.recordGuest}</p>
-              <Button
-                variant="outlined"
-                className={ar.signIn}
-                onClick={openSignIn}
-              >
-                {strings.account.signIn}
-              </Button>
-            </div>
-          )}
-        </section>
+        <VersusRecordPanel account={account} openSignIn={openSignIn} />
       </div>
     </main>
   );
