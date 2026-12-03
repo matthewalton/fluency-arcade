@@ -15,6 +15,7 @@ import type {
 } from "@/game/types";
 import { type DailyRun, useDuel } from "@/game/useDuel";
 import { strings } from "@/i18n/strings";
+import { leavesOnEscape } from "@/lib/keys";
 import { useChosenPack } from "@/lib/packChoice";
 import { takePractice } from "@/lib/practiceLink";
 import { singlePlayerCards } from "@/lib/singlePlayerCards";
@@ -22,6 +23,7 @@ import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
 import { type Account, useAccount } from "@/lib/useAccount";
 import { useDailyStatus } from "@/lib/useDailyStatus";
 import { useDuelSounds } from "@/lib/useDuelSounds";
+import { useEscape } from "@/lib/useEscape";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
@@ -204,7 +206,7 @@ export function SoloScreen({
   );
 }
 
-/** One duel: the ready screen, the rounds and game over. A daily challenge is the day's fixed set. */
+/** One duel: the ready screen, the rounds and game over; Escape is BACK outside a live round. A daily challenge is the day's fixed set. */
 export function Duel({
   pack,
   minigame,
@@ -256,6 +258,7 @@ export function Duel({
     result:
       state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
   });
+  useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
   const lost = state.hurtKey > 0;
   const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
 
