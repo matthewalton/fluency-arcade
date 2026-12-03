@@ -26,7 +26,7 @@ import {
   PROMPT_KINDS,
   roundResult,
 } from "./schema";
-import { WORDBOOK_TAG } from "./wordbookPage";
+import { WORDBOOK_TAG } from "./wordbookTag";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;

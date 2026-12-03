@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import {
-  Book,
-  WordbookLoading,
-  WordbookScreen,
-} from "@/components/WordbookScreen";
+import { Book } from "@/components/wordbook/Book";
+import { WordbookLoading } from "@/components/wordbook/Messages";
+import { WordbookScreen } from "@/components/wordbook/WordbookScreen";
 import { strings } from "@/i18n/strings";
 import { readWordbookUrl } from "@/lib/wordbookUrl";
 import { loadWordbookPage } from "@/server/wordbookPage";
