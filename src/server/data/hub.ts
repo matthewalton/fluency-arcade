@@ -22,14 +22,15 @@ export type HubData = {
 
 /**
  * The server's clock, read in a cache scope (a prerender for a prefetch may
- * not read the time outside one) and kept as briefly as a prefetch allows;
- * the browser's clock takes over once the hub is up.
+ * not read the time outside one). Only hydration reads it, and a fresh page
+ * load reads it again, so it may live as long as the hub's other data: a
+ * shorter life would cut the browser's cache window for the whole hub (the
+ * route keeps its shortest). The browser's clock takes over once the hub is up.
  */
 // eslint-disable-next-line @typescript-eslint/require-await -- "use cache" needs an async function.
 async function readNow(): Promise<number> {
   "use cache: private";
-  // The shortest life a prefetch keeps (30 seconds in the browser).
-  cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
+  cacheLife("minutes");
 
   return Date.now();
 }
