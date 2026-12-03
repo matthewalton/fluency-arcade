@@ -245,6 +245,8 @@ interface MinigameRules {
   usesDirection: boolean;
   /** Whether the difficulty switch applies. */
   usesDifficulty: boolean;
+  /** The player types each answer, in the round's answer language: its keyboard matters (`src/lib/script.ts`). */
+  typesAnswers?: true;
   /** Whether the pack has anything for this minigame to ask; its card hides otherwise. */
   hasContent: (pack: LanguagePack) => boolean;
   /** Deterministic sample shown on the idle screen. */

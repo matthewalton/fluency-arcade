@@ -20,6 +20,8 @@ import { DuelBoard } from "./DuelBoard";
 import { DuelGameOver } from "./DuelGameOver";
 import { DuelModeBar } from "./DuelModeBar";
 import { Hud } from "./Hud";
+import { KeyboardTip } from "./KeyboardTip";
+import { useKeyboardTip } from "./useKeyboardTip";
 import { useSoloDuelSounds } from "./useSoloDuelSounds";
 
 import styles from "./game.module.css";
@@ -66,6 +68,8 @@ export function Duel({
     practiceOnly,
   );
 
+  const tip = useKeyboardTip(pack, minigame, opts, start);
+
   useSoloDuelSounds(state, fuseLit);
   useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
   const lost = state.hurtKey > 0;
@@ -102,7 +106,7 @@ export function Duel({
             signedIn={account.user != null}
             daily={daily != null}
             dailyLoad={dailyLoad}
-            onStart={start}
+            onStart={tip.onStart}
             onMenu={onMenu}
             onOpenSignIn={onOpenSignIn}
           />
@@ -112,12 +116,13 @@ export function Duel({
             pack={pack}
             minigame={minigame}
             fuseLit={fuseLit}
-            onStart={start}
+            onStart={tip.onStart}
             onSubmit={submit}
             onSpoken={spoken}
           />
         )}
       </div>
+      <KeyboardTip language={tip.language} onDone={tip.close} />
     </main>
   );
 }

@@ -109,6 +109,7 @@ export const wordStrike: StripMinigame = {
   id: "word-strike",
   usesDirection: true,
   usesDifficulty: true,
+  typesAnswers: true,
   hasContent: HAS_CONTENT["word-strike"],
   sampleRound: (pack, opts) => buildRound(pack, opts, askableWords(pack)[0]),
   startDraw,
