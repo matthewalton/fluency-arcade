@@ -11,14 +11,14 @@ export type DailyLoad = { status: DailyStatus | null };
 
 /**
  * A daily challenge's status at game over, loaded once `ready` (the run is
- * in word history). Null while it loads; `status` is null when offline or
- * for a guest, who has none.
+ * in word history). Undefined while it loads; `status` is null when offline
+ * or for a guest, who has none.
  */
 export function useDailyStatus(
   packId: string,
   ready: boolean,
-): DailyLoad | null {
-  const [loaded, setLoaded] = useState<DailyLoad | null>(null);
+): DailyLoad | undefined {
+  const [loaded, setLoaded] = useState<DailyLoad | undefined>(undefined);
 
   useEffect(() => {
     if (!ready) {
@@ -48,5 +48,5 @@ export function useDailyStatus(
     };
   }, [packId, ready]);
 
-  return ready ? loaded : null;
+  return ready ? loaded : undefined;
 }

@@ -98,8 +98,8 @@ export function GameOverCoach({
   settled: boolean;
   /** Null while the session loads. */
   signedIn: boolean | null;
-  /** A daily challenge's status, null while it loads; undefined for any other duel. */
-  daily?: DailyLoad | null;
+  /** A daily challenge's status, undefined while it loads; null for any other duel, where it doesn't apply. */
+  daily: DailyLoad | null | undefined;
   /** Opens the sign-in dialog; absent where guests never play (the daily challenge). */
   onOpenSignIn?: () => void;
 }) {
@@ -120,16 +120,22 @@ export function GameOverCoach({
       ? { total: state.dailyTotal ?? 0, streak: daily.status.streak }
       : null;
   const tip =
-    totals === undefined || daily === null
+    totals === undefined || daily === undefined
       ? null
       : gameOverTip({ rounds, newBest: state.newBest, daily: counted }, totals);
   const line = tip && lineFor(tip, pack, game);
+  // A good game's tip has no button, so its row is shorter on a phone. Known
+  // before the tip loads (an account's new best or finished daily), so the
+  // reserved box keeps its height when the tip arrives.
+  const quiet = tip
+    ? tip.kind === "best" || tip.kind === "daily"
+    : signedIn === true && (state.newBest || isDailyDone(state));
 
   return (
     <CoachBubble
       line={line}
       action={line && actionFor(line.tip, onOpenSignIn)}
-      className={c.over}
+      className={`${c.over} ${quiet ? c.overQuiet : ""}`}
     />
   );
 }

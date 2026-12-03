@@ -319,7 +319,7 @@ export function Duel({
                 pack={pack}
                 settled={settled}
                 signedIn={account.pending ? null : account.user != null}
-                daily={daily ? dailyLoad : undefined}
+                daily={daily ? dailyLoad : null}
                 onOpenSignIn={onOpenSignIn}
               />
             }
