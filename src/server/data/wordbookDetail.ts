@@ -1,3 +1,8 @@
+/**
+ * The Wordbook's queries for an opened row's details. Not a cached screen read like the
+ * rest of `data/`: only the server actions in `src/server/wordbook.ts` call
+ * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
+ */
 import { and, desc, eq } from "drizzle-orm";
 
 import { WORDBOOK } from "@/config/game";

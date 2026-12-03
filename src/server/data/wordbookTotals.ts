@@ -1,3 +1,8 @@
+/**
+ * The Wordbook's queries for each tab's list and counts. Not a cached screen read like the
+ * rest of `data/`: only the server actions in `src/server/wordbook.ts` call
+ * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
+ */
 import { asc, desc, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
