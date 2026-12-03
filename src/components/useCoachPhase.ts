@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { COACH } from "@/config/game";
 import { markShown, wasShown } from "@/lib/coachTip";
@@ -23,6 +23,9 @@ function sessionStore(): Storage | null {
   }
 }
 
+/** sessionStorage changes only through this tab's own `markShown`, after which the tip is already `done`. */
+const noSubscription = () => () => undefined;
+
 /** How long the tip takes to type in: a fixed rate per character, capped for a long tip. */
 export const charMs = (chars: number) =>
   Math.min(COACH.charMs, COACH.typeMaxMs / Math.max(1, chars));
@@ -40,24 +43,26 @@ export function useCoachPhase(
   key: string | null,
   chars: number,
 ): { phase: CoachPhase; skip: () => void } {
-  const arrived = (): CoachPhase =>
-    key && wasShown(sessionStore(), key) ? "done" : "hold";
+  // Already shown in this tab: read in the browser only, so the server
+  // render and hydration both start as not shown.
+  const seen = useSyncExternalStore(
+    noSubscription,
+    () => key !== null && wasShown(sessionStore(), key),
+    () => false,
+  );
   const [state, setState] = useState<{ key: string | null; phase: CoachPhase }>(
-    () => ({
-      key,
-      phase: !key ? "dots" : arrived() === "done" ? "done" : "open",
-    }),
+    () => ({ key, phase: key ? "open" : "dots" }),
   );
   const dotsSince = useRef(0);
   // A new tip (or loading again) restarts the arrival.
-  const current =
-    state.key === key ? state : { key, phase: key ? arrived() : "dots" };
+  const current: typeof state =
+    state.key === key ? state : { key, phase: key ? "hold" : "dots" };
 
   if (current !== state) {
     setState(current);
   }
 
-  const { phase } = current;
+  const phase: CoachPhase = seen ? "done" : current.phase;
 
   useEffect(() => {
     if (!key) {
