@@ -194,7 +194,6 @@ const eslintConfig = defineConfig([
       "src/components/SoloScreen.tsx",
       "src/components/StudyArea.tsx",
       "src/game/duel.ts",
-      "src/lib/ankiPackage.ts",
       "src/server/versusRoom.ts",
       "src/server/wordbook.ts",
     ],
