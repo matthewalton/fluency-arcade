@@ -8,6 +8,7 @@ import { duelReducer, initialDuel } from "./duel";
 import type { Round } from "./types";
 import {
   loserSide,
+  type OwnPairs,
   type RoomSnapshot,
   type Seat,
   type VersusRound,
@@ -17,6 +18,9 @@ import {
 const FRAME_MS = 50;
 /** Ask the server again if the next prompt hasn't come this long after its pause should have ended. */
 const LATE_MS = 1_000;
+
+/** No pairs locked in; one array for every render, so the board's focus effect keyed on it doesn't re-run. */
+const NO_KEYS: readonly string[] = [];
 
 /** A versus round as the duel reducer takes it; the answers stay empty until the round is decided. */
 function toRound(r: VersusRound): Round {
@@ -37,12 +41,15 @@ function toRound(r: VersusRound): Round {
 export function useVersusDuel({
   snapshot,
   seat,
+  own,
   now,
   submit,
   nudge,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
+  /** This seat's locked pairs on the newest Matching pairs board, as its replies last said. */
+  own: OwnPairs | null;
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
@@ -214,7 +221,11 @@ export function useVersusDuel({
         return;
       }
 
-      setPending(r.n);
+      // A board's pairs are each their own answer: the rest of the board stays pickable meanwhile.
+      if (!r.round.tiles) {
+        setPending(r.n);
+      }
+
       given.current.set(r.n, answer);
 
       const send = async () => {
@@ -236,5 +247,9 @@ export function useVersusDuel({
     !current.result &&
     (current.answered.includes(seat) || pending === current.n);
 
-  return { state, fuseLit, current, locked, onSubmit };
+  /** This seat's tiles locked in on the board on screen. */
+  const ownKeys =
+    own?.match === snapshot.match && own.n === current?.n ? own.keys : NO_KEYS;
+
+  return { state, fuseLit, current, locked, ownKeys, onSubmit };
 }

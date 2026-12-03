@@ -20,12 +20,15 @@ export function versusBand({
   outcome,
   out,
   rivalName,
+  board = false,
 }: {
   phase: Phase;
   outcome: Outcome | null;
   /** This player answered wrong and is out of the open round. */
   out: boolean;
   rivalName: string;
+  /** A Matching pairs board: a whole board, so no one answer to show, and nobody clearing it is TIME UP. */
+  board?: boolean;
 }): VersusBandView | null {
   if (phase === "resolving" && outcome) {
     if (outcome.loser === "rival") {
@@ -36,12 +39,24 @@ export function versusBand({
       };
     }
 
+    if (outcome.loser === "you" && board) {
+      return {
+        tone: "wrong",
+        label: fill(strings.versus.rivalCleared, { rival: rivalName }),
+        word: null,
+      };
+    }
+
     if (outcome.loser === "you") {
       return {
         tone: "wrong",
         label: fill(strings.versus.rivalFirst, { rival: rivalName }),
         word: "reveal",
       };
+    }
+
+    if (board) {
+      return { tone: "none", label: strings.timeUp, word: null };
     }
 
     return {

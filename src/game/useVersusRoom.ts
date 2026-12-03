@@ -15,6 +15,8 @@ import { changeRoomSettings } from "@/server/versusSettings";
 
 import {
   isRoomView,
+  newerOwn,
+  type OwnPairs,
   type RoomError,
   type RoomSnapshot,
   type RoomView,
@@ -103,6 +105,8 @@ export function useVersusRoom(code: string) {
   const offsetRef = useRef(0);
   const seatRef = useRef<Seat | null>(null);
   const [live, setLive] = useState(false);
+  /** This seat's pairs locked in on the newest Matching pairs board: only this seat's replies carry them, never Ably's snapshots. */
+  const [own, setOwn] = useState<OwnPairs | null>(null);
 
   const apply = useCallback((view: RoomView) => {
     if (!view.ok) {
@@ -110,6 +114,8 @@ export function useVersusRoom(code: string) {
 
       return;
     }
+
+    setOwn((prev) => newerOwn(prev, view.own));
 
     if (view.snapshot.seq < seqRef.current) {
       return;
@@ -300,5 +306,5 @@ export function useVersusRoom(code: string) {
 
   const now = useCallback(() => Date.now() + offsetRef.current, []);
 
-  return { state, now, submit, nudge, rematch, changeSettings, leave };
+  return { state, own, now, submit, nudge, rematch, changeSettings, leave };
 }
