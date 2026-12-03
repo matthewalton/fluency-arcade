@@ -503,9 +503,19 @@
   border-block-end: 4px solid var(--track);
 }
 
+/* Each side takes half the bar and keeps one line, so hearts stay on the edges whatever the name. */
+.hudSide {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.hudSide > :not(.rivalName) {
+  flex-shrink: 0;
+}
+
 .rivalSide {
   justify-content: flex-end;
-  min-width: 0;
 }
 
 .rivalName {
