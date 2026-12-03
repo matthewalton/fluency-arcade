@@ -82,19 +82,18 @@ export function useDuel(
     // A minigame that picks its direction per round works in what was missed either way.
     const load = async () => {
       try {
-        const lists = await Promise.all(
-          promptKindsOf(minigame, direction).map((kind) =>
-            loadMissed(pack.meta.id, kind),
-          ),
+        const lists = await loadMissed(
+          pack.meta.id,
+          promptKindsOf(minigame, direction),
         );
 
         if (!live) {
           return;
         }
 
-        const itemIds = lists.some((list) => list == null)
-          ? null
-          : [...new Set(lists.flatMap((list) => list ?? []))];
+        const itemIds = lists
+          ? [...new Set(Object.values(lists).flat())]
+          : null;
 
         loadedMissedRef.current = itemIds;
 

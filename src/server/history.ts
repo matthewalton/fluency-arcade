@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ import {
   type MinigameId,
 } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
+import { type MissedLists, missedListsOf } from "@/lib/missedLists";
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -297,40 +298,45 @@ export async function recordDuel(input: unknown): Promise<void> {
 }
 
 /**
- * Ids of the signed-in account's items whose last outcome for this prompt
- * kind wasn't right, for comebacks. Null for a guest.
+ * The signed-in account's missed items for each prompt kind asked for: ids
+ * whose last outcome in that kind wasn't right, for comebacks and practice.
+ * One read for every kind, so the action queue isn't held up. Null for a guest.
  */
-export async function loadLastMissed(
+export async function loadMissedLists(
   packId: unknown,
-  promptKind: unknown,
-): Promise<string[] | null> {
+  promptKinds: unknown,
+): Promise<MissedLists | null> {
   const userId = await currentUserId();
 
   if (!userId) {
     return null;
   }
 
-  const kind = z.enum(PROMPT_KINDS).safeParse(promptKind);
+  const kinds = z
+    .array(z.enum(PROMPT_KINDS))
+    .min(1)
+    .max(PROMPT_KINDS.length)
+    .safeParse(promptKinds);
 
   if (
-    !kind.success ||
+    !kinds.success ||
     typeof packId !== "string" ||
     !listPacks().some((p) => p.id === packId)
   ) {
-    return [];
+    return {};
   }
 
   const rows = await getDb()
-    .select({ itemId: itemStat.itemId })
+    .select({ itemId: itemStat.itemId, promptKind: itemStat.promptKind })
     .from(itemStat)
     .where(
       and(
         eq(itemStat.userId, userId),
         eq(itemStat.packId, packId),
-        eq(itemStat.promptKind, kind.data),
+        inArray(itemStat.promptKind, kinds.data),
         ne(itemStat.lastOutcome, "correct"),
       ),
     );
 
-  return rows.map((r) => r.itemId);
+  return missedListsOf(kinds.data, rows);
 }
