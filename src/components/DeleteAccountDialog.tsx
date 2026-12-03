@@ -59,10 +59,10 @@ export function DeleteAccountDialog({
           {failure === "signInAgain" ? s.signInAgain : s.failed}
         </p>
       )}
-      <div className={a.deleteActions}>
+      <div className={a.dialogActions}>
         <Button
           variant="outlined"
-          className={a.deleteCancel}
+          className={a.dialogCancel}
           disabled={busy}
           onClick={onClose}
         >

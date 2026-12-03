@@ -162,7 +162,7 @@ describe("a daily duel", () => {
     prompt: { text: "t", lang: "xx", dir: "ltr" },
     accepted: ["b"],
     reveal: { text: "b", lang: "en", dir: "ltr" },
-    answerLang: { code: "en", dir: "ltr" },
+    answerLang: { code: "en", dir: "ltr", name: "Test", script: "latin" },
   };
   const play = (answers: ("rival" | "you")[], dailyTotal = 3) => {
     let s = duelReducer(initialDuel(round, { dailyTotal }), {
