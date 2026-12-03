@@ -258,7 +258,6 @@ const eslintConfig = defineConfig([
     files: [
       "src/components/AccountCorner.tsx",
       "src/components/FeedbackBand.tsx",
-      "src/components/PromptBoard.tsx",
       "src/components/VersusScreen.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
