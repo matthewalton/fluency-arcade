@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
+import { InScreen } from "@/components/InScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { SinglePlayerScreen } from "@/components/SingleArea";
 import { siteCopy } from "@/config/site";
@@ -14,13 +14,13 @@ export const metadata: Metadata = indexedMetadata(
   strings.nav.singleTitle,
 );
 
-/** The shell is static; the screen streams in once the chosen pack is read (ADR 0011). */
+/** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function PlayPage() {
   return (
     <Suspense fallback={<AreaFallback screen="single" />}>
-      <InChosenPack>
+      <InScreen>
         <SinglePlayerScreen />
-      </InChosenPack>
+      </InScreen>
     </Suspense>
   );
 }

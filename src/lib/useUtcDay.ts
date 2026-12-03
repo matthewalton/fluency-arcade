@@ -1,68 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-import { type DailyStatus, msUntilNextDay, utcDay } from "@/game/daily";
+import { msUntilNextDay, utcDay } from "@/game/daily";
 
-import { loadDailyStatus } from "./history";
+/** How often the clock moves on: often enough for a countdown in whole minutes. */
+const TICK_MS = 15_000;
 
-/**
- * The account's daily challenge status for a pack, loaded again when the UTC
- * day changes. Undefined while loading; null for a guest. `userId` is null
- * for a guest and while the session loads.
- */
-export function useDaily(
-  userId: string | null,
-  packId: string,
-  today: string,
-): DailyStatus | null | undefined {
-  const key = `${userId}:${packId}:${today}`;
-  const [loaded, setLoaded] = useState<{
-    key: string;
-    status: DailyStatus | null;
-  } | null>(null);
+function subscribe(onTick: () => void) {
+  const id = window.setInterval(onTick, TICK_MS);
 
-  useEffect(() => {
-    if (!userId) {
-      return;
-    }
-
-    let live = true;
-    const load = async () => {
-      try {
-        const status = await loadDailyStatus(packId);
-
-        if (live) {
-          setLoaded({ key, status });
-        }
-      } catch {
-        // Offline: the card shows no streak until the next visit.
-      }
-    };
-
-    void load();
-
-    return () => {
-      live = false;
-    };
-  }, [userId, packId, key]);
-
-  if (!userId) {
-    return null;
-  }
-
-  return loaded?.key === key ? loaded.status : undefined;
+  return () => window.clearInterval(id);
 }
 
-/** The current UTC day, as a string that changes at 00:00 UTC while the page is open. */
-export function useUtcDay(): { day: string; msLeft: number } {
-  const [now, setNow] = useState(() => Date.now());
+/** The time, held still between ticks so React reads one value per tick. */
+const tickNow = () => Math.floor(Date.now() / TICK_MS) * TICK_MS;
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 15_000);
-
-    return () => window.clearInterval(id);
-  }, []);
+/**
+ * The current UTC day, as a string that changes at 00:00 UTC while the page
+ * is open, and the time left in it. `serverNow` is the server's clock when
+ * it rendered the page: the first render shows that, then the browser's.
+ */
+export function useUtcDay(serverNow: number): { day: string; msLeft: number } {
+  const now = useSyncExternalStore(subscribe, tickNow, () => serverNow);
 
   return { day: utcDay(new Date(now)), msLeft: msUntilNextDay(new Date(now)) };
 }

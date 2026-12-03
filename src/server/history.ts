@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 
@@ -12,11 +12,11 @@ import {
   type MinigameId,
 } from "@/game/minigames/ids";
 import { totalsByItem } from "@/lib/itemTotals";
-import { type MissedLists, missedListsOf } from "@/lib/missedLists";
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
 import { currentUserId } from "./auth";
+import { DAILY_TAG } from "./data/daily";
 import { getDb } from "./db";
 import {
   dailyStreak,
@@ -295,49 +295,9 @@ export async function recordDuel(input: unknown): Promise<void> {
 
   // New answers change the Wordbook; this also clears the browser's cached pages.
   updateTag(WORDBOOK_TAG);
-}
 
-/**
- * The signed-in account's missed items for each prompt kind asked for: ids
- * whose last outcome in that kind wasn't right, for comebacks and practice.
- * One read for every kind, so the action queue isn't held up. Null for a guest.
- */
-export async function loadMissedLists(
-  packId: unknown,
-  promptKinds: unknown,
-): Promise<MissedLists | null> {
-  const userId = await currentUserId();
-
-  if (!userId) {
-    return null;
+  // A daily run counted changes the streak: the hub shows it done at once.
+  if (countedDay) {
+    updateTag(DAILY_TAG);
   }
-
-  const kinds = z
-    .array(z.enum(PROMPT_KINDS))
-    .min(1)
-    .max(PROMPT_KINDS.length)
-    .safeParse(promptKinds);
-
-  if (!kinds.success) {
-    return {};
-  }
-
-  // Not a pack: nothing missed in it.
-  if (typeof packId !== "string" || !listPacks().some((p) => p.id === packId)) {
-    return missedListsOf(kinds.data, []);
-  }
-
-  const rows = await getDb()
-    .select({ itemId: itemStat.itemId, promptKind: itemStat.promptKind })
-    .from(itemStat)
-    .where(
-      and(
-        eq(itemStat.userId, userId),
-        eq(itemStat.packId, packId),
-        inArray(itemStat.promptKind, kinds.data),
-        ne(itemStat.lastOutcome, "correct"),
-      ),
-    );
-
-  return missedListsOf(kinds.data, rows);
 }

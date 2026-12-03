@@ -6,8 +6,6 @@ import { useLayoutEffect, useState } from "react";
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { CoachTip } from "@/lib/coachTip";
-import type { Account } from "@/lib/useAccount";
-import { useHubTip } from "@/lib/useHubTip";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -77,22 +75,23 @@ function lineFor(tip: CoachTip, pack: LanguagePack | null): CoachLine | null {
  */
 export function HubCoach({
   content,
-  packId,
-  account,
+  tip,
+  userId,
   onOpenSignIn,
 }: {
   content: LanguagePack | null;
-  packId: string;
-  account: Account;
+  /** Read with the page, from the account's stats (or the guest tip). */
+  tip: CoachTip;
+  /** Null for a guest. */
+  userId: string | null;
   onOpenSignIn: () => void;
 }) {
-  const tip = useHubTip(account, packId);
   const [practising, setPractising] = useState(false);
 
   // The hub is kept (hidden) while the practice duel it opened plays: come
   // back to it with the chooser closed.
   useLayoutEffect(() => () => setPractising(false), []);
-  const line = tip && lineFor(tip, content);
+  const line = lineFor(tip, content);
   const link = (href: string, label: string) => (
     <Link href={href} className={buttonClass(undefined, "primary")}>
       {label}
@@ -134,10 +133,10 @@ export function HubCoach({
   return (
     <>
       <CoachBubble line={line} action={action} />
-      {practising && content && account.user && (
+      {practising && content && userId && (
         <PracticeChooser
           pack={content}
-          userId={account.user.id}
+          userId={userId}
           onClose={() => setPractising(false)}
         />
       )}

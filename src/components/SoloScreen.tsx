@@ -96,7 +96,7 @@ export function SoloScreen({
   const [view, setView] = useState<View>({ name: "menu" });
   const [minigameId, setMinigameId] = useState<string>(MINIGAMES[0].id);
   const settings = useSoloSettings();
-  const account = useAccount(shell.meta.id);
+  const account = useAccount();
   const [signInOpen, setSignInOpen] = useState(false);
   const openSignIn = () => setSignInOpen(true);
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
@@ -321,7 +321,7 @@ export function Duel({
                 state={state}
                 pack={pack}
                 settled={settled}
-                signedIn={account.pending ? null : account.user != null}
+                signedIn={account.user != null}
                 daily={daily ? dailyLoad : null}
                 onOpenSignIn={onOpenSignIn}
               />

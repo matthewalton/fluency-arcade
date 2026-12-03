@@ -1,6 +1,6 @@
 "use client";
 
-import type { Account } from "@/lib/useAccount";
+import type { HubData } from "@/server/data/hub";
 
 import { AccountCorner } from "./AccountCorner";
 import { Brand } from "./Brand";
@@ -14,9 +14,16 @@ import { TopBar } from "./TopBar";
 /**
  * `/` once a language is chosen: the hub, Stik's coach strip over its cards,
  * and the Privacy, Terms and Credits links under them. `hasDaily`: whether
- * the pack has a daily set today, worked out on the server.
+ * the pack has a daily set today; `hub`: the account's daily status and
+ * Stik's tip; both read on the server, so the hub's first render has them.
  */
-export function HubScreen({ hasDaily }: { hasDaily: boolean }) {
+export function HubScreen({
+  hasDaily,
+  hub,
+}: {
+  hasDaily: boolean;
+  hub: HubData;
+}) {
   return (
     <MenuScreen
       bar={({ pack, account, openSignIn }) => (
@@ -32,50 +39,28 @@ export function HubScreen({ hasDaily }: { hasDaily: boolean }) {
         />
       )}
     >
-      {({ content, pack, account, openSignIn }) => (
+      {({ content, account, openSignIn }) => (
         <>
           <HubCoach
             content={content}
-            packId={pack.meta.id}
-            account={account}
+            tip={hub.tip}
+            userId={account.user?.id ?? null}
             onOpenSignIn={openSignIn}
           />
-          <Hub
-            hasDaily={hasDaily}
-            packId={pack.meta.id}
-            account={account}
-            onOpenSignIn={openSignIn}
+          <HubCards
+            daily={
+              hasDaily && (
+                <DailyCard
+                  status={hub.daily}
+                  serverNow={hub.now}
+                  onOpenSignIn={openSignIn}
+                />
+              )
+            }
           />
           <LegalLinks />
         </>
       )}
     </MenuScreen>
-  );
-}
-
-/** The hub's cards, and the daily challenge's card when the pack has a daily set. */
-function Hub({
-  hasDaily,
-  packId,
-  account,
-  onOpenSignIn,
-}: {
-  hasDaily: boolean;
-  packId: string;
-  account: Account;
-  onOpenSignIn: () => void;
-}) {
-  return (
-    <HubCards
-      daily={
-        hasDaily && (
-          <DailyCard
-            packId={packId}
-            account={account}
-            onOpenSignIn={onOpenSignIn}
-          />
-        )
-      }
-    />
   );
 }

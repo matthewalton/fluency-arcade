@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { fill, strings } from "@/i18n/strings";
 import { dateText } from "@/lib/dates";
 import type { VersusRecord } from "@/lib/versusRecord";
-import { loadVersusRecord } from "@/server/versusRecord";
+import { loadVersusRecord } from "@/server/reads";
 
 import { Dialog } from "./ui/Dialog";
 

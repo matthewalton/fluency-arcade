@@ -313,6 +313,7 @@ export const strings = {
     linkFailed: "Linking {provider} didn't work. Try again.",
     savedNote: "Your best scores and wordbook are saved to your account.",
     signOut: "SIGN OUT",
+    signOutFailed: "Signing out didn't work. Try again.",
     /** The account menu's last item, and the dialog it opens. */
     delete: {
       menuItem: "DELETE ACCOUNT",

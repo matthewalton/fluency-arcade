@@ -7,12 +7,12 @@ import { useCallback, useId, useRef, useState } from "react";
 import { fill, strings } from "@/i18n/strings";
 import { type ProviderId, PROVIDERS } from "@/lib/providers";
 import type { Account, LinkResult } from "@/lib/useAccount";
-import { useMissedCount } from "@/lib/useMissedCount";
 
 import { BookIcon } from "./BookIcon";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { PersonIcon } from "./PersonIcon";
 import { ProviderMark } from "./ProviderMark";
+import { useScreenAccount } from "./ScreenAccount";
 import { TrophyIcon } from "./TrophyIcon";
 import { Button } from "./ui/Button";
 import { Menu, MenuGroup, MenuItem, MenuLabel } from "./ui/Menu";
@@ -25,8 +25,8 @@ import a from "./account.module.css";
  * The top bar's corner: SIGN IN for a guest, or the account chip with a
  * menu to the wordbook and the versus record, to link sign-in methods, sign
  * out and delete the account. On a phone each is one square button: a
- * person icon, or the account's initial. Shows nothing while the session
- * loads. The menu opens by itself on return from linking a provider.
+ * person icon, or the account's initial. The menu opens by itself on return
+ * from linking a provider.
  */
 export function AccountCorner({
   account,
@@ -40,21 +40,19 @@ export function AccountCorner({
   const [menuOpenState, setMenuOpen] = useState(false);
   const [recordOpen, setRecordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const router = useRouter();
   const chip = useRef<HTMLButtonElement>(null);
   const { user, linkResult, clearLinkResult } = account;
   const menuOpen = menuOpenState || linkResult != null;
   const noteId = useId();
-  const missed = useMissedCount(packId, user?.id ?? null);
+  const { missedCount: missed } = useScreenAccount();
   const wordbookHref = useWordbookHref(packId);
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
+    setSignOutFailed(false);
     clearLinkResult();
   }, [clearLinkResult]);
-
-  if (account.pending) {
-    return null;
-  }
 
   if (!user) {
     return (
@@ -118,7 +116,11 @@ export function AccountCorner({
             chip.current?.focus();
             setRecordOpen(true);
           }}
-          onSignOut={() => void account.signOut()}
+          signOutFailed={signOutFailed}
+          onSignOut={async () => {
+            // Signed out, the page renders again as a guest's; otherwise the menu says so.
+            setSignOutFailed(!(await account.signOut()));
+          }}
           onOpenDelete={() => {
             chip.current?.focus();
             setDeleteOpen(true);
@@ -135,7 +137,7 @@ export function AccountCorner({
             const failure = await account.deleteAccount();
 
             if (!failure) {
-              // Signed out now, so this corner shows SIGN IN; the player lands on the hub.
+              // Signed out now: the page renders again with SIGN IN here, and the player lands on the hub.
               setDeleteOpen(false);
               router.push("/");
             }
@@ -170,6 +172,7 @@ function AccountMenu({
   linkResult,
   onLink,
   onOpenRecord,
+  signOutFailed,
   onSignOut,
   onOpenDelete,
 }: {
@@ -178,14 +181,16 @@ function AccountMenu({
   noteId: string;
   /** The account's linked sign-in methods, from the session. */
   linked: ProviderId[];
-  /** The Wordbook row's missed count; null while it loads or offline. */
+  /** The Wordbook row's missed count, read with the page. */
   missed: number | null;
   /** Where the Wordbook row leads (`useWordbookHref`). */
   wordbookHref: string;
   linkResult: LinkResult | null;
   onLink: (provider: ProviderId) => Promise<boolean>;
   onOpenRecord: () => void;
-  onSignOut: () => void;
+  /** The last sign-out didn't work: the player is still signed in. */
+  signOutFailed: boolean;
+  onSignOut: () => Promise<void>;
   onOpenDelete: () => void;
 }) {
   const [linking, setLinking] = useState<ProviderId | null>(null);
@@ -325,7 +330,19 @@ function AccountMenu({
           )}
         </p>
       )}
-      <MenuItem asChild onSelect={onSignOut}>
+      {signOutFailed && (
+        <p className={a.linkError} role="alert">
+          {strings.account.signOutFailed}
+        </p>
+      )}
+      <MenuItem
+        asChild
+        // Stay open, so a sign-out that didn't work can say so.
+        onSelect={(e) => {
+          e.preventDefault();
+          void onSignOut();
+        }}
+      >
         <Button variant="outlined" className={a.signOut}>
           {strings.account.signOut}
         </Button>

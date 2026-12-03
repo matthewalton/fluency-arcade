@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { loadMissTotals } from "@/server/coach";
+import { loadMissTotals } from "@/server/reads";
 
 type Totals = Partial<Record<string, number>>;
 
