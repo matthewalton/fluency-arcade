@@ -577,9 +577,12 @@ describe("roomRound for a Sentence building room", () => {
       .slice()
       .sort((a, b) => (reversed(a) < reversed(b) ? -1 : 1));
 
-    if (sorted.join(" ") !== inOrder(gap).join(" ")) {
-      assert.deepEqual(round.options, sorted);
-    }
+    assert.notDeepEqual(
+      sorted,
+      inOrder(gap),
+      "this rank doesn't sort the gap into order",
+    );
+    assert.deepEqual(round.options, sorted);
 
     assert.deepEqual(
       roomRound(pack, sentenceRoom, gap.id, reversed),
@@ -625,7 +628,7 @@ describe("isRightAnswer on a built sentence", () => {
   const pack = getPack("es-en");
   const round = roomRound(pack, sentenceRoom, "gap.cat-in-garden", byOption);
   const tiles = round.options ?? [];
-  /** Builds the words in this order from the round's tiles, each "el" taken by `nth`: which of the two tiles. */
+  /** Builds the words in this order from the round's tiles, the first "el" tile placed first when `elFirst`, else the second. */
   const build = (words: string[], elFirst: boolean) => {
     const els = tiles.flatMap((t, i) => (t === "el" ? [i] : []));
     const order = elFirst ? els : els.slice().reverse();
