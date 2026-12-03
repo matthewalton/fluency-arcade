@@ -84,7 +84,7 @@ const PACKS: Record<string, PackEntry> = {
   "pl-en": {
     shell: {
       meta: plEnMeta as PackMeta,
-      grammar: plEnGrammar,
+      grammar: plEnGrammar as GrammarItem[],
       feedback: plEnFeedback,
       matching: plEnMatching as MatchingSettings,
     },
@@ -92,7 +92,7 @@ const PACKS: Record<string, PackEntry> = {
       words: (await import("./pl-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
       gaps: (await import("./pl-en/gaps.json", { with: { type: "json" } }))
-        .default,
+        .default as GapPrompt[],
     }),
   },
 };
