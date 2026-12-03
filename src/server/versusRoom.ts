@@ -31,6 +31,7 @@ import {
 import {
   dealDraw,
   dealtSettings,
+  type DealtWith,
   isRightAnswer,
   roomRound,
   type RoomSettings,
@@ -80,6 +81,12 @@ const settingsOf = (room: Room): RoomSettings => ({
   difficulty: room.difficulty,
 });
 
+/** What a round dealt now keeps, so it is rebuilt as played after a settings change. */
+const dealtWith = (room: Room): DealtWith => ({
+  minigame: room.minigame,
+  direction: room.direction,
+});
+
 /** The live room with this code, if any. */
 export async function findRoom(code: string, now: Date): Promise<Room | null> {
   const room = (
@@ -124,7 +131,7 @@ function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
 
   return roomRound(
     pack,
-    dealtSettings(pack, settingsOf(room), row.promptId),
+    dealtSettings(settingsOf(room), row),
     row.promptId,
     rank,
   );
@@ -190,6 +197,7 @@ async function dealRound(
       roomId: room.id,
       n,
       promptId: room.draw[n - 1],
+      ...dealtWith(room),
       fuseMs,
       startsAt,
       deadline: new Date(startsAt.getTime() + fuseMs),
@@ -578,6 +586,7 @@ export async function askRematch(
       roomId: room.id,
       n: 1,
       promptId: draw[0],
+      ...dealtWith(asked),
       fuseMs,
       startsAt,
       deadline: new Date(startsAt.getTime() + fuseMs),

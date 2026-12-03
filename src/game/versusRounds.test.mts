@@ -192,28 +192,39 @@ describe("isRightAnswer on a Gap Guard pick", () => {
   }
 });
 
-describe("dealtSettings: a finished match's rounds after the game is changed", () => {
+describe("dealtSettings: a round keeps the game and direction it was dealt with", () => {
   const pack = getPack("es-en");
-  const gapId = askableGaps(pack)[0].id;
   const wordId = askableWords(pack)[0].id;
+  const flipped: RoomSettings = { ...gapRoom, direction: "toBase" };
 
-  it("keeps the room's settings for a round its own game dealt", () => {
-    assert.deepEqual(dealtSettings(pack, wordRoom, wordId), wordRoom);
-    assert.deepEqual(dealtSettings(pack, gapRoom, gapId), gapRoom);
+  it("keeps the round's own game and direction after PLAYER 1 changes the room's", () => {
+    const settings = dealtSettings(flipped, {
+      minigame: "word-strike",
+      direction: "toTarget",
+    });
+
+    assert.deepEqual(settings, wordRoom);
+    assert.deepEqual(
+      roomRound(pack, settings, wordId, byOption),
+      roomRound(pack, wordRoom, wordId, byOption),
+    );
   });
 
-  it("rebuilds a Gap Guard round in a room changed to Word Strike", () => {
-    const settings = dealtSettings(pack, wordRoom, gapId);
-
-    assert.equal(settings.minigame, "gap-guard");
-    assert.equal(roomRound(pack, settings, gapId, byOption).promptKind, "gap");
+  it("takes the room's settings for a round dealt before rounds kept their own", () => {
+    assert.deepEqual(
+      dealtSettings(flipped, { minigame: null, direction: null }),
+      flipped,
+    );
   });
 
-  it("rebuilds a Word Strike round in a room changed to Gap Guard", () => {
-    const settings = dealtSettings(pack, gapRoom, wordId);
+  it("keeps the room's difficulty, which only the draw uses", () => {
+    const hard: RoomSettings = { ...flipped, difficulty: "hard" };
 
-    assert.equal(settings.minigame, "word-strike");
-    assert.doesNotThrow(() => roomRound(pack, settings, wordId, byOption));
+    assert.equal(
+      dealtSettings(hard, { minigame: "word-strike", direction: "toTarget" })
+        .difficulty,
+      "hard",
+    );
   });
 });
 
