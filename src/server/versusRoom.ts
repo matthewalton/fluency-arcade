@@ -34,6 +34,7 @@ import {
   isRightAnswer,
   roomRound,
   type RoomSettings,
+  type settingsChange,
 } from "@/game/versusRounds";
 import { matchRowOf } from "@/lib/versusRecord";
 import { loadPack } from "@/packs";
@@ -151,7 +152,7 @@ function heartsOf(rounds: RoundRow[]): Record<Seat, number> {
 const heartsWinner = (hearts: Record<Seat, number>): Seat | null =>
   hearts.p1 <= 0 ? "p2" : hearts.p2 <= 0 ? "p1" : null;
 
-export const leftOf = (room: Room): Seat[] => [
+const leftOf = (room: Room): Seat[] => [
   ...(room.p1Left ? ["p1" as const] : []),
   ...(room.p2Left ? ["p2" as const] : []),
 ];
@@ -586,37 +587,28 @@ export async function askRematch(
   return true;
 }
 
-/** Whether the room's current match is won: a player is out of hearts, or left. */
-export async function isWon(room: Room): Promise<boolean> {
-  return winnerOf(room, heartsOf(await loadRounds(room.id))) != null;
-}
-
 /**
- * PLAYER 1 changes the room's settings, which re-deals its draw and cancels
- * any REMATCH presses. The caller has checked `mayChangeSettings` and that the
- * settings can deal; the UPDATE only lands if the room is still as checked:
- * nobody joined (or, at game over, the same match with both players in) and
- * no other change landed meanwhile. Returns false if it didn't land.
+ * PLAYER 1 changes the room's settings (`settingsChange`: a fresh draw, and
+ * any REMATCH presses cancelled). The caller has checked `mayChangeSettings`
+ * and that the settings can deal; the UPDATE only lands if the room is still
+ * in a state that allows it: nobody joined (or, at game over, the same match)
+ * and nobody left. Each change carries every setting, so the last one to
+ * land wins. Returns false if it didn't land.
  */
 export async function changeSettings(
   room: Room,
-  settings: RoomSettings,
-  draw: string[],
+  change: ReturnType<typeof settingsChange>,
 ): Promise<boolean> {
   const changed = await getDb()
     .update(versusRoom)
     .set({
-      ...settings,
-      draw,
-      p1Rematch: false,
-      p2Rematch: false,
-      settingsChanges: room.settingsChanges + 1,
+      ...change,
+      settingsChanges: sql`${versusRoom.settingsChanges} + 1`,
     })
     .where(
       and(
         eq(versusRoom.id, room.id),
         eq(versusRoom.match, room.match),
-        eq(versusRoom.settingsChanges, room.settingsChanges),
         eq(versusRoom.p1Left, false),
         eq(versusRoom.p2Left, false),
         room.p2Token

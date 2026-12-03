@@ -1,18 +1,11 @@
 "use server";
 
 import { mayChangeSettings, type RoomView } from "@/game/versus";
-import { canDeal, dealDraw } from "@/game/versusRounds";
+import { canDeal, settingsChange } from "@/game/versusRounds";
 import { loadPack } from "@/packs";
 
 import { refused, roomSettings, seated, view } from "./versusRequest";
-import {
-  changeSettings,
-  isWon,
-  leftOf,
-  recordMatch,
-  reload,
-  snapshotOf,
-} from "./versusRoom";
+import { changeSettings, recordMatch, reload, snapshotOf } from "./versusRoom";
 
 /**
  * PLAYER 1 changes the room's game, difficulty and direction: while nobody
@@ -34,34 +27,31 @@ export async function changeRoomSettings(
 
   const { room, seat } = found;
   const parsed = roomSettings.safeParse(input);
-  const won = room.p2Token != null && (await isWon(room));
+  const before = await snapshotOf(room, now);
   const allowed = mayChangeSettings({
     seat,
-    joined: room.p2Token != null,
-    won,
-    left: leftOf(room),
+    joined: before.players.p2 != null,
+    won: before.winner != null,
+    left: before.left,
   });
+  const unchanged: RoomView = { ok: true, seat, snapshot: before };
 
   if (!parsed.success || !allowed) {
-    return view(room, seat, now, false);
+    return unchanged;
   }
 
   const pack = await loadPack(room.packId);
 
   if (!canDeal(pack, parsed.data)) {
-    return view(room, seat, now, false);
+    return unchanged;
   }
 
   // The finished match goes into the versus record under the game it was played in.
-  if (won) {
-    await recordMatch(room, await snapshotOf(room, now), now);
+  await recordMatch(room, before, now);
+
+  if (!(await changeSettings(room, settingsChange(pack, parsed.data)))) {
+    return unchanged;
   }
 
-  const changed = await changeSettings(
-    room,
-    parsed.data,
-    dealDraw(pack, parsed.data),
-  );
-
-  return view(changed ? await reload(room) : room, seat, now, changed);
+  return view(await reload(room), seat, now, true);
 }

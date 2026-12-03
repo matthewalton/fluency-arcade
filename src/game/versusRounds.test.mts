@@ -23,6 +23,7 @@ import {
   isRightAnswer,
   roomRound,
   type RoomSettings,
+  settingsChange,
 } from "./versusRounds.ts";
 
 const packs = new Map(
@@ -211,5 +212,36 @@ describe("dealtSettings: a finished match's rounds after the game is changed", (
 
     assert.equal(settings.minigame, "word-strike");
     assert.doesNotThrow(() => roomRound(pack, settings, wordId, byOption));
+  });
+});
+
+describe("settingsChange: what PLAYER 1's change writes to the room", () => {
+  const pack = getPack("ko-en");
+  const hardGaps = { ...gapRoom, difficulty: "hard" } as const;
+
+  it("takes the new settings", () => {
+    const change = settingsChange(pack, hardGaps);
+
+    assert.equal(change.minigame, "gap-guard");
+    assert.equal(change.difficulty, "hard");
+    assert.equal(change.direction, "toTarget");
+  });
+
+  it("deals the draw again for the new game and difficulty", () => {
+    const askable = new Set(askableGaps(pack).map((g) => g.id));
+    const { draw } = settingsChange(pack, hardGaps);
+
+    assert.equal(draw.length, VERSUS.maxRounds);
+    assert.ok(
+      draw.every((id) => askable.has(id)),
+      "every prompt is a gap sentence",
+    );
+  });
+
+  it("cancels both REMATCH presses", () => {
+    const change = settingsChange(pack, wordRoom);
+
+    assert.equal(change.p1Rematch, false);
+    assert.equal(change.p2Rematch, false);
   });
 });

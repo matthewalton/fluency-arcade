@@ -70,10 +70,27 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 }
 
 /**
+ * What PLAYER 1's settings change writes to the room: the new settings, a
+ * draw dealt again for them, and both REMATCH presses cancelled, so a
+ * rematch only starts once both players have seen what it plays.
+ */
+export function settingsChange(pack: LanguagePack, settings: RoomSettings) {
+  return {
+    ...settings,
+    draw: dealDraw(pack, settings),
+    p1Rematch: false,
+    p2Rematch: false,
+  };
+}
+
+/**
  * The settings a dealt prompt was dealt with. PLAYER 1 may change the room's
  * game at game over, while the finished match's rounds are still shown; such a
  * round is rebuilt in the game whose prompt it is (word and gap ids never
- * clash). Its direction is the room's current one.
+ * clash). Its direction is the room's current one: after a direction flip
+ * at game over, a finished Word Strike round is rebuilt the other way round.
+ * That is harmless while it lasts, as game over covers the board and the
+ * rematch replaces the rounds.
  */
 export function dealtSettings(
   pack: LanguagePack,
