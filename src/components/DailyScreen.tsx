@@ -6,11 +6,11 @@ import { useEffect, useMemo, useState } from "react";
 import { DAILY_OPTS, dailyWords } from "@/game/daily";
 import { wordStrike } from "@/game/minigames/WordStrike";
 import { loadDailyStatus } from "@/lib/history";
-import { useChosenPack } from "@/lib/packChoice";
 import { useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 
+import { useChosenPack } from "./ChosenPack";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { Duel } from "./SoloScreen";

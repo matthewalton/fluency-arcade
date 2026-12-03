@@ -12,8 +12,9 @@ import {
 } from "./wordbookFilter.ts";
 
 /**
- * What a Wordbook URL names, past its language pack: the page of a tab the
- * server loads, the search and filters the browser applies, and the row open.
+ * What a Wordbook URL names: the page of a tab the server loads, the search
+ * and filters the browser applies, and the row open. The language pack is not
+ * in it: the server reads the chosen one from its cookie (ADR 0011).
  */
 export type WordbookPlace = {
   query: WordbookQuery;
@@ -21,9 +22,6 @@ export type WordbookPlace = {
   /** The item whose row is open, or null. */
   open: string | null;
 };
-
-/** A whole Wordbook URL: the language pack (null if missing) and the place in it. */
-export type WordbookView = WordbookPlace & { packId: string | null };
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -44,16 +42,17 @@ const counting = (v: string | undefined): number | undefined => {
 };
 
 /**
- * The Wordbook's URL for one place: `/wordbook?pack=ko&tab=best&order=most&page=2&q=gato&tier=2&open=…`,
+ * The Wordbook's URL for one place: `/wordbook?tab=best&order=most&page=2&q=gato&tier=2&open=…`,
  * leaving out MISSED, NEWEST, page 1, every filter that is unset and no open
  * row. It is a URL so the router's own cache and prefetch serve pages
  * already seen or about to be asked for, and Back and reload keep them.
  */
-export function wordbookHref(
-  packId: string,
-  { query: { tab, order, page }, filters, open }: WordbookPlace,
-): string {
-  const params = new URLSearchParams({ pack: packId });
+export function wordbookHref({
+  query: { tab, order, page },
+  filters,
+  open,
+}: WordbookPlace): string {
+  const params = new URLSearchParams();
   const set = (key: string, value: string, unset: string) => {
     if (value !== unset) {
       params.set(key, value);
@@ -70,7 +69,9 @@ export function wordbookHref(
   set("run", filters.run, NO_FILTERS.run);
   set("open", open ?? "", "");
 
-  return `/wordbook?${params}`;
+  const search = params.toString();
+
+  return search ? `/wordbook?${search}` : "/wordbook";
 }
 
 /** The search and filters a URL names; When and RUN are MISSED only. */
@@ -88,11 +89,10 @@ function readFilters(params: Params, missed: boolean): WordbookFilters {
  * Reads a Wordbook URL's search params; anything missing or unknown falls
  * back to MISSED, NEWEST, page 1, no filters and no open row.
  */
-export function readWordbookUrl(params: Params): WordbookView {
+export function readWordbookUrl(params: Params): WordbookPlace {
   const tab = pick(first(params.tab), WORDBOOK_TABS, "missed");
 
   return {
-    packId: first(params.pack) || null,
     query: {
       tab,
       order: pick(first(params.order), ORDERS, "newest"),

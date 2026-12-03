@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { InChosenPack } from "@/components/InChosenPack";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Book } from "@/components/wordbook/Book";
 import { WordbookLoading } from "@/components/wordbook/Messages";
 import { WordbookScreen } from "@/components/wordbook/WordbookScreen";
 import { strings } from "@/i18n/strings";
 import { isFiltering } from "@/lib/wordbookFilter";
 import { readWordbookUrl } from "@/lib/wordbookUrl";
+import { readChosenPack } from "@/server/chosenPack";
 import { loadWordbookDetail, loadWordbookPage } from "@/server/wordbookPage";
 
 export const metadata: Metadata = {
@@ -16,16 +19,21 @@ export const metadata: Metadata = {
 };
 
 /**
- * The Wordbook: the shell (top bar, frame) is static; the page the URL names
- * streams in behind it, so the router caches and prefetches pages by URL.
+ * The Wordbook: the shell is static; the top bar and frame stream in once
+ * the chosen pack is read (ADR 0011), and the page the URL names streams in
+ * behind them, so the router caches and prefetches pages by URL.
  */
 export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
   return (
-    <WordbookScreen>
-      <Suspense fallback={<WordbookLoading />}>
-        <Page searchParams={searchParams} />
-      </Suspense>
-    </WordbookScreen>
+    <Suspense fallback={<PageSkeleton />}>
+      <InChosenPack>
+        <WordbookScreen>
+          <Suspense fallback={<WordbookLoading />}>
+            <Page searchParams={searchParams} />
+          </Suspense>
+        </WordbookScreen>
+      </InChosenPack>
+    </Suspense>
   );
 }
 
@@ -33,11 +41,12 @@ async function Page({
   searchParams,
 }: Pick<PageProps<"/wordbook">, "searchParams">) {
   const loaded = readWordbookUrl(await searchParams);
-  const { packId, query, open } = loaded;
+  const { query, open } = loaded;
+  const packId = await readChosenPack();
   // While the search or a filter is on, the browser filters the tab's whole
   // list (by its own clock, for When) and pages the matches itself.
   const whole = isFiltering(loaded.filters);
-  // Null for a failed read (a guest never sees the Book); undefined while the URL names no pack yet.
+  // Null for a failed read (a guest never sees the Book); undefined until a language is chosen.
   const book = packId
     ? await readBook(packId, whole ? { ...query, page: 1 } : query, whole)
     : undefined;

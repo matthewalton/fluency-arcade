@@ -1,0 +1,43 @@
+"use client";
+
+import { createContext, type ReactNode, use } from "react";
+
+import { DEFAULT_PACK_ID } from "@/config/game";
+import { getPackShell } from "@/packs";
+import type { PackShell } from "@/packs/types";
+
+import { PackMigration } from "./PackMigration";
+
+const ChosenPackContext = createContext<string | null>(null);
+
+/**
+ * The language pack the server read from the `wd-pack` cookie, for every
+ * screen under it (ADR 0011). Null `packId` is a browser that hasn't picked
+ * one: the screens show the default pack, and an older choice still in this
+ * browser's storage is carried over to the cookie.
+ */
+export function ChosenPackProvider({
+  packId,
+  children,
+}: {
+  packId: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <ChosenPackContext value={packId ?? DEFAULT_PACK_ID}>
+      {children}
+      {packId == null && <PackMigration />}
+    </ChosenPackContext>
+  );
+}
+
+/** The chosen pack's shell. Only under a `ChosenPackProvider`, inside a page's Suspense hole. */
+export function useChosenPack(): PackShell {
+  const id = use(ChosenPackContext);
+
+  if (id == null) {
+    throw new Error("useChosenPack needs a ChosenPackProvider");
+  }
+
+  return getPackShell(id);
+}

@@ -1,8 +1,8 @@
 "use client";
 
 import { strings } from "@/i18n/strings";
-import { useChosenPack } from "@/lib/packChoice";
 
+import { useChosenPack } from "./ChosenPack";
 import { ErrorMessage } from "./ErrorMessage";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";

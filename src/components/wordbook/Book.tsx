@@ -11,7 +11,7 @@ import {
   type WordbookTab,
 } from "@/lib/wordbookFilter";
 import { wordbookRows } from "@/lib/wordbookRows";
-import type { WordbookView } from "@/lib/wordbookUrl";
+import type { WordbookPlace } from "@/lib/wordbookUrl";
 import type { Wordbook, WordbookDetail } from "@/server/wordbook";
 
 import { TabList, TabPanel, Tabs } from "../ui/Tabs";
@@ -47,7 +47,7 @@ function tabCount(
  */
 function shownRows(
   book: Wordbook,
-  loaded: WordbookView,
+  loaded: WordbookPlace,
   nav: WordbookNav,
   facts: ReturnType<typeof itemFacts>,
 ) {
@@ -80,7 +80,7 @@ export function Book({
   detail,
 }: {
   /** The URL the server loaded `book` and `detail` for. */
-  loaded: WordbookView;
+  loaded: WordbookPlace;
   /** Null for a failed read; undefined while the URL names no pack yet. */
   book: Wordbook | null | undefined;
   /** The open row's details, streaming in; null when no row is open. */
@@ -92,7 +92,7 @@ export function Book({
   const nav = useWordbookNav({ loaded, book, listRef });
   const facts = useMemo(() => itemFacts(pack), [pack]);
 
-  if (nav.wrongPack || book === undefined) {
+  if (book === undefined) {
     return <WordbookLoading />;
   }
 

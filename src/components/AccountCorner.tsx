@@ -17,6 +17,7 @@ import { TrophyIcon } from "./TrophyIcon";
 import { Button } from "./ui/Button";
 import { Menu, MenuGroup, MenuItem, MenuLabel } from "./ui/Menu";
 import { VersusRecordDialog } from "./VersusRecordDialog";
+import { useWordbookHref } from "./wordbook/useWordbookHref";
 
 import a from "./account.module.css";
 
@@ -45,6 +46,7 @@ export function AccountCorner({
   const menuOpen = menuOpenState || linkResult != null;
   const noteId = useId();
   const missed = useMissedCount(packId, user?.id ?? null);
+  const wordbookHref = useWordbookHref(packId);
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
     clearLinkResult();
@@ -107,6 +109,7 @@ export function AccountCorner({
           noteId={noteId}
           linked={user.providers}
           missed={missed}
+          wordbookHref={wordbookHref}
           linkResult={linkResult}
           onLink={account.linkProvider}
           onOpenRecord={() => {
@@ -163,6 +166,7 @@ function AccountMenu({
   noteId,
   linked,
   missed,
+  wordbookHref,
   linkResult,
   onLink,
   onOpenRecord,
@@ -176,6 +180,8 @@ function AccountMenu({
   linked: ProviderId[];
   /** The Wordbook row's missed count; null while it loads or offline. */
   missed: number | null;
+  /** Where the Wordbook row leads (`useWordbookHref`). */
+  wordbookHref: string;
   linkResult: LinkResult | null;
   onLink: (provider: ProviderId) => Promise<boolean>;
   onOpenRecord: () => void;
@@ -215,7 +221,11 @@ function AccountMenu({
         <span className={a.menuName}>{name.toUpperCase()}</span>
       </div>
       <MenuItem asChild>
-        <Link href="/wordbook" className={a.menuRow} aria-label={wordbookAria}>
+        <Link
+          href={wordbookHref}
+          className={a.menuRow}
+          aria-label={wordbookAria}
+        >
           <BookIcon className={a.wordbookIcon} />
           <span className={a.menuRowName}>{strings.wordbook.title}</span>
           {missed ? (

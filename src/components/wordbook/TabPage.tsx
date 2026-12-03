@@ -5,7 +5,7 @@ import { fill, strings } from "@/i18n/strings";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { wordbookRows } from "@/lib/wordbookRows";
-import type { WordbookView } from "@/lib/wordbookUrl";
+import type { WordbookPlace } from "@/lib/wordbookUrl";
 import type {
   Wordbook,
   WordbookDetail,
@@ -73,7 +73,7 @@ export function TabPage({
 }: {
   book: Wordbook;
   /** The URL the server loaded the book for. */
-  loaded: WordbookView;
+  loaded: WordbookPlace;
   rows: ReturnType<typeof wordbookRows<WordbookEntry>>;
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;

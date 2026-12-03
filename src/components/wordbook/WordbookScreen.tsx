@@ -30,7 +30,7 @@ export function WordbookScreen({ children }: { children: ReactNode }) {
 /**
  * The Wordbook (boards LayoutSetWordbook*): an account's word history one
  * item at a time, in MISSED and BEST tabs over one panel. A guest is asked to
- * sign in. A new account or language pack starts again on MISSED, page 1.
+ * sign in.
  */
 function WordbookContents({
   pack,

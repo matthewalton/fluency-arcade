@@ -23,6 +23,7 @@ import { practiceWays } from "./PracticeMissed";
 import { PractiseWays } from "./PractiseWays";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
+import { useWordbookHref } from "./wordbook/useWordbookHref";
 
 import ar from "./area.module.css";
 
@@ -56,6 +57,7 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
   const guest = !account.pending && !userId;
   const book = useWordbook(pack.meta.id, userId);
   const ways = practiceWays(pack, useLastMissed(pack.meta.id, userId));
+  const wordbookHref = useWordbookHref(pack.meta.id);
 
   return (
     <main className={ar.body}>
@@ -101,7 +103,7 @@ function StudyArea({ pack, account, openSignIn }: ContentAreaProps) {
               </span>
             )}
             {userId ? (
-              <Link href="/wordbook" className={ar.openWordbook}>
+              <Link href={wordbookHref} className={ar.openWordbook}>
                 {s.openWordbook}
               </Link>
             ) : (

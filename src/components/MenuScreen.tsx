@@ -2,11 +2,11 @@
 
 import { type ReactNode, useState } from "react";
 
-import { useChosenPack } from "@/lib/packChoice";
 import { type Account, useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
+import { useChosenPack } from "./ChosenPack";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { SignInDialog } from "./SignInDialog";

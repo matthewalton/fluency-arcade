@@ -2,8 +2,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   type MouseEvent,
   type RefObject,
-  useEffect,
-  useEffectEvent,
   useMemo,
   useOptimistic,
   useTransition,
@@ -15,24 +13,16 @@ import {
   type WordbookFilters,
   type WordbookOrder,
 } from "@/lib/wordbookFilter";
-import { NO_MEMORY, readMemory, writeMemory } from "@/lib/wordbookMemory";
+import { NO_MEMORY, packTiers, writeMemory } from "@/lib/wordbookMemory";
 import {
   escapePlace,
   readWordbookUrl,
   wordbookHref,
   type WordbookPlace,
-  type WordbookView,
 } from "@/lib/wordbookUrl";
-import type { LanguagePack } from "@/packs/types";
 import type { Wordbook } from "@/server/wordbook";
 
 import { useBook } from "./useBook";
-
-/** The tiers a pack has, easiest first. */
-const tiersOf = (pack: LanguagePack): number[] =>
-  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort(
-    (a, b) => a - b,
-  );
 
 /** The URL's place, with a Difficulty the pack doesn't have read as ALL. */
 function placeOf(params: URLSearchParams, tiers: number[]): WordbookPlace {
@@ -66,17 +56,17 @@ export function useWordbookNav({
   book,
   listRef,
 }: {
-  loaded: WordbookView;
+  loaded: WordbookPlace;
   book: Wordbook | null | undefined;
   listRef: RefObject<HTMLOListElement | null>;
 }) {
   const { pack } = useBook();
   const router = useRouter();
-  const tiers = useMemo(() => tiersOf(pack), [pack]);
+  const tiers = useMemo(() => packTiers(pack), [pack]);
   const [loading, startLoading] = useTransition();
   const [asked, setAsked] = useOptimistic(placeOf(useSearchParams(), tiers));
   const id = pack.meta.id;
-  const hrefOf = (p: WordbookPlace) => wordbookHref(id, p);
+  const hrefOf = wordbookHref;
   /** Whether the server sent this place's whole list, so the browser filters and pages it. */
   const listed = (p: WordbookPlace) =>
     book?.list != null &&
@@ -85,23 +75,6 @@ export function useWordbookNav({
   /** Whether a change to this place stays in the browser: its filtered list is here already. */
   const local = (p: WordbookPlace) =>
     p.open === null && isFiltering(p.filters) && listed(p);
-
-  // A URL without this pack (first visit, or the language changed) opens on
-  // MISSED, page 1, as this browser remembers it.
-  const wrongPack = loaded.packId !== id;
-  const openMissed = useEffectEvent(() => {
-    const { filters, order } = readMemory(id, "missed", tiers);
-
-    router.replace(
-      hrefOf({ query: { tab: "missed", order, page: 1 }, filters, open: null }),
-    );
-  });
-
-  useEffect(() => {
-    if (wrongPack) {
-      openMissed();
-    }
-  }, [wrongPack, id]);
 
   // Escape closes an open row before the top bar's Escape would leave the page.
   const closed = escapePlace(asked);
@@ -147,7 +120,6 @@ export function useWordbookNav({
     asked,
     /** An ORDER or search change is loading (a link's own load dims the list through CSS). */
     loading,
-    wrongPack,
     tiers,
     hrefOf,
     /** Whether the rows on screen come from the whole list of the tab and ORDER asked for. */

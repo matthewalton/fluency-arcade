@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { type ReactNode, useRef } from "react";
 
-import { dailyWords, utcDay } from "@/game/daily";
 import { strings } from "@/i18n/strings";
 import type { Account } from "@/lib/useAccount";
-import type { LanguagePack } from "@/packs/types";
 
 import { BookIcon } from "./BookIcon";
 import { Brand } from "./Brand";
@@ -25,8 +23,12 @@ const s = strings.nav;
 /** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
 const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
-/** `/` once a language is chosen: the hub, Stik's coach strip over its cards, and the Privacy, Terms and Credits links under them. */
-export function HubScreen() {
+/**
+ * `/` once a language is chosen: the hub, Stik's coach strip over its cards,
+ * and the Privacy, Terms and Credits links under them. `hasDaily`: whether
+ * the pack has a daily set today, worked out on the server.
+ */
+export function HubScreen({ hasDaily }: { hasDaily: boolean }) {
   return (
     <MenuScreen
       bar={({ pack, account, openSignIn }) => (
@@ -47,7 +49,7 @@ export function HubScreen() {
             onOpenSignIn={openSignIn}
           />
           <Hub
-            content={content}
+            hasDaily={hasDaily}
             packId={pack.meta.id}
             account={account}
             onOpenSignIn={openSignIn}
@@ -64,12 +66,12 @@ export function HubScreen() {
  * Keys (`useHubKeys`): the arrow keys move between the cards, V opens the Versus area.
  */
 function Hub({
-  content,
+  hasDaily,
   packId,
   account,
   onOpenSignIn,
 }: {
-  content: LanguagePack | null;
+  hasDaily: boolean;
   packId: string;
   account: Account;
   onOpenSignIn: () => void;
@@ -120,7 +122,7 @@ function Hub({
         icon={<BookIcon className={n.cardIcon} />}
       />
       {/* A pack with no daily set has no card. */}
-      {(!content || dailyWords(content, utcDay(new Date())).length > 0) && (
+      {hasDaily && (
         <DailyCard
           packId={packId}
           account={account}
