@@ -255,12 +255,6 @@ const eslintConfig = defineConfig([
     files: ["src/components/VersusScreen.tsx"],
     rules: { "max-lines-per-function": "off" },
   },
-  // Pushed over the limit by the one-off Prettier reformat (#253). Shrink only; remove a file once it fits.
-  {
-    // Files over the file limit.
-    files: ["src/server/versusRoom.ts"],
-    rules: { "max-lines": "off" },
-  },
   // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
   {
     files: ["src/lib/**/*.{ts,tsx}", "src/**/use[A-Z]*.ts"],

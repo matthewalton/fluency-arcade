@@ -6,7 +6,9 @@ import { loadPack } from "@/packs";
 
 import { getDb } from "./db";
 import { versusRoom } from "./schema";
-import { reload, type Room, settingsOf, snapshotOf } from "./versusRoom";
+import { reload } from "./versusRoom";
+import { type Room, settingsOf } from "./versusRules";
+import { snapshotOf } from "./versusSnapshot";
 
 import "server-only";
 
