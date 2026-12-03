@@ -83,10 +83,10 @@
       "fallbackFaces": [
         {
           "local": ["Arial"],
-          "sizeAdjust": "98.69%",
-          "ascentOverride": "81.06%",
-          "descentOverride": "20.27%",
-          "lineGapOverride": "25.33%"
+          "sizeAdjust": "99.9%",
+          "ascentOverride": "80.08%",
+          "descentOverride": "20.02%",
+          "lineGapOverride": "25.03%"
         },
         {
           "local": ["Apple SD Gothic Neo", "Malgun Gothic"],
