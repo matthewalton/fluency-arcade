@@ -12,7 +12,8 @@ import styles from "./gameOver.module.css";
 
 /**
  * A solo duel's game over, in the board's place (design canvas, review option
- * 1): the score and play again, then every round lost as one list to review.
+ * 1): the score and play again, Stik's tip, then every round lost as one
+ * list to review.
  */
 export function GameOverPanel({
   state,
@@ -20,7 +21,7 @@ export function GameOverPanel({
   onStart,
   onBack,
   daily,
-  extra,
+  coach,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -28,8 +29,8 @@ export function GameOverPanel({
   onBack: () => void;
   /** A daily challenge's streak, in place of the pack's game-over phrase. */
   daily: ReactNode;
-  /** Shown under the review list, e.g. the sign-in nudge for guests. */
-  extra: ReactNode;
+  /** Stik's coach row, between the result and the review list. */
+  coach: ReactNode;
 }) {
   const target = pack.meta.target;
   const misses = missesOf(state.rounds);
@@ -93,8 +94,8 @@ export function GameOverPanel({
             )}
           </span>
         </div>
+        {coach}
         {misses.length > 0 && <ReviewList misses={misses} />}
-        {extra}
       </div>
     </div>
   );

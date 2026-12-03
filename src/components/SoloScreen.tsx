@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
 
@@ -21,15 +20,16 @@ import { takePractice } from "@/lib/practiceLink";
 import { singlePlayerCards } from "@/lib/singlePlayerCards";
 import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
 import { type Account, useAccount } from "@/lib/useAccount";
+import { useDailyStatus } from "@/lib/useDailyStatus";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { BookIcon } from "./BookIcon";
 import { DailyResult } from "./DailyResult";
 import { DuelBoard } from "./DuelBoard";
+import { GameOverCoach } from "./GameOverCoach";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { PackFonts } from "./PackFonts";
@@ -40,7 +40,6 @@ import { Stik } from "./Stik";
 import { Button } from "./ui/Button";
 import { PortalRoot } from "./ui/PortalRoot";
 
-import a from "./account.module.css";
 import styles from "./game.module.css";
 import n from "./nav.module.css";
 
@@ -191,28 +190,8 @@ export function SoloScreen({
           practice={view.practice != null}
           practiceOnly={view.practice?.itemIds ?? null}
           onMenu={() => setView({ name: "menu" })}
-          gameOverExtra={
-            account.pending ? null : account.user ? (
-              <div className={a.wordbookNudge}>
-                <Link href="/wordbook" className={a.wordbookButton}>
-                  <BookIcon className={a.wordbookIcon} />
-                  {strings.wordbook.gameOverLink}
-                </Link>
-                <p className={a.nudgeText}>{strings.wordbook.gameOverNote}</p>
-              </div>
-            ) : (
-              <div className={a.nudge}>
-                <p className={a.nudgeText}>{strings.account.gameOverNudge}</p>
-                <Button
-                  variant="outlined"
-                  className={a.nudgeButton}
-                  onClick={openSignIn}
-                >
-                  {strings.account.signIn}
-                </Button>
-              </div>
-            )
-          }
+          account={account}
+          onOpenSignIn={openSignIn}
         />
       )}
       {signInOpen && (
@@ -235,7 +214,8 @@ export function Duel({
   practiceOnly = null,
   daily = null,
   onMenu,
-  gameOverExtra,
+  account,
+  onOpenSignIn,
 }: {
   pack: LanguagePack;
   minigame: Minigame;
@@ -247,8 +227,9 @@ export function Duel({
   /** Set for the daily challenge: the day whose set is asked. Keep it stable between renders. */
   daily?: DailyRun | null;
   onMenu: () => void;
-  /** Not used by a daily challenge, which shows its streak instead. */
-  gameOverExtra?: ReactNode;
+  account: Account;
+  /** Opens the sign-in dialog for a guest's coach tip; absent where guests never play (the daily challenge). */
+  onOpenSignIn?: () => void;
 }) {
   const opts: MinigameOptions = useMemo(
     () => ({ direction, difficulty }),
@@ -276,6 +257,7 @@ export function Duel({
       state.phase === "gameOver" ? (state.newBest ? "win" : "lose") : null,
   });
   const lost = state.hurtKey > 0;
+  const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
 
   return (
     <main className={styles.screen}>
@@ -299,13 +281,16 @@ export function Duel({
             ? strings.daily.tag
             : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()}
         </span>
-        {/* Stik stands on the board's top edge, in a slot that keeps its room in the bar. */}
+        {/* Stik stands on the board's top edge, in a slot that keeps its room
+            in the bar; at game over Stik leaves it for the coach row. */}
         <span className={styles.stikSlot}>
-          <Stik
-            key={state.fxKey}
-            pose={stikPose(state.outcome)}
-            className={styles.ledgeStik}
-          />
+          {state.phase !== "gameOver" && (
+            <Stik
+              key={state.fxKey}
+              pose={stikPose(state.outcome)}
+              className={styles.ledgeStik}
+            />
+          )}
         </span>
         <SoundButton className={styles.modeSound} />
       </div>
@@ -323,13 +308,21 @@ export function Duel({
             daily={
               daily && (
                 <DailyResult
-                  packId={pack.meta.id}
-                  ready={settled}
+                  status={dailyLoad?.status ?? null}
                   asked={isDailyDone(state)}
                 />
               )
             }
-            extra={daily ? null : gameOverExtra}
+            coach={
+              <GameOverCoach
+                state={state}
+                pack={pack}
+                settled={settled}
+                signedIn={account.pending ? null : account.user != null}
+                daily={daily ? dailyLoad : null}
+                onOpenSignIn={onOpenSignIn}
+              />
+            }
           />
         ) : (
           <DuelBoard

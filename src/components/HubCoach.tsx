@@ -11,7 +11,7 @@ import { useHubTip } from "@/lib/useHubTip";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
-import { CoachBubble, type CoachLine } from "./CoachBubble";
+import { CoachBubble, type CoachLine, withWord } from "./CoachBubble";
 import { PracticeChooser } from "./PracticeMissed";
 import { Button, buttonClass } from "./ui/Button";
 
@@ -34,17 +34,16 @@ function lineFor(tip: CoachTip, pack: LanguagePack | null): CoachLine | null {
       }
 
       const item = findItem(pack, tip.itemId);
-      const [before = "", after = ""] = fill(
-        tip.count === 1 ? s.missedOnce : s.missed,
-        { n: tip.count },
-      ).split("{word}");
 
       // Item ids never go away (ADR 0007); if one did, Stik nudges instead.
       return item
         ? {
             tip,
             pose: "shrug",
-            text: [before, langText(pack.meta.target, item.target), after],
+            text: withWord(
+              fill(tip.count === 1 ? s.missedOnce : s.missed, { n: tip.count }),
+              langText(pack.meta.target, item.target),
+            ),
           }
         : lineFor({ kind: "nudge" }, pack);
     }
