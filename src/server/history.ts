@@ -318,12 +318,13 @@ export async function loadMissedLists(
     .max(PROMPT_KINDS.length)
     .safeParse(promptKinds);
 
-  if (
-    !kinds.success ||
-    typeof packId !== "string" ||
-    !listPacks().some((p) => p.id === packId)
-  ) {
+  if (!kinds.success) {
     return {};
+  }
+
+  // Not a pack: nothing missed in it.
+  if (typeof packId !== "string" || !listPacks().some((p) => p.id === packId)) {
+    return missedListsOf(kinds.data, []);
   }
 
   const rows = await getDb()
