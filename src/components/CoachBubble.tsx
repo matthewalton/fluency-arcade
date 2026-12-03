@@ -21,7 +21,7 @@ const TAIL_FILL = "M2 3h2v1h-2zM3 2h1v1h-1z";
 /** A piece of a tip's text: interface copy, or a pack word tagged with its language. */
 export type CoachPart = string | LangText;
 
-/** What Stik says: the tip (for the already-seen rule), its pose and its text. */
+/** What Stik says: the tip (a new one plays the arrival again), its pose and its text. */
 export type CoachLine<Tip extends object = CoachTip> = {
   tip: Tip;
   pose: StikPose;
