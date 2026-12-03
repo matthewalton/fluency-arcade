@@ -44,11 +44,13 @@ export function VersusBoard({
   /** Matching pairs: the board's pairs, once the round's result is in. */
   pairs: readonly (readonly [string, string])[] | undefined;
   band: VersusBandView | null;
-  onSubmit: (answer: string) => void;
+  /** Settles once the server has replied to the answer, or the send failed. */
+  onSubmit: (answer: string) => Promise<void>;
   gameOverPanel: ReactNode;
   overBar: ReactNode;
 }) {
   const { phase } = state;
+  const send = (answer: string) => void onSubmit(answer);
 
   if (minigame.PlayArea && (phase === "playing" || phase === "resolving")) {
     return (
@@ -56,7 +58,7 @@ export function VersusBoard({
         state={state}
         pack={pack}
         fuseLit={fuseLit}
-        onSubmit={onSubmit}
+        onSubmit={send}
         onSpoken={byServerClock}
         locked={locked}
         band={band}
@@ -68,8 +70,7 @@ export function VersusBoard({
   const grid = state.round.tiles && phase !== "gameOver" && (
     <VersusPairsGrid
       key={state.round.promptId}
-      round={state.round}
-      phase={phase}
+      state={state}
       own={own}
       out={locked}
       pairs={pairs}
@@ -86,7 +87,7 @@ export function VersusBoard({
             round={state.round}
             phase={phase}
             outcome={state.outcome}
-            onSubmit={onSubmit}
+            onSubmit={send}
             locked={locked}
           />
         );

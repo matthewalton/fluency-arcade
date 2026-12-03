@@ -1,12 +1,17 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import {
+  type CSSProperties,
+  type Dispatch,
+  type SetStateAction,
+  useState,
+} from "react";
 
 import { RULES } from "@/config/game";
 import { strings } from "@/i18n/strings";
 import { useEscape } from "@/lib/useEscape";
 
-import type { Phase, Round } from "../types";
+import type { DuelState } from "../duel";
 import { pairGiven } from "../versusPairs";
 import {
   type PairTileState,
@@ -36,6 +41,32 @@ interface Picks {
   /** The tile picked first, by key, waiting for its other half. */
   picked: PickedTile | null;
   sent: (readonly [string, string])[];
+  /** Sent pairs still waiting for the server's reply. */
+  flying: (readonly [string, string])[];
+}
+
+const NO_PICKS: Picks = { picked: null, sent: [], flying: [] };
+
+/**
+ * Sends a pair. Once the server has replied it shows as locked in or wrong;
+ * after a failed send its tiles are free to pick again.
+ */
+async function sendPair(
+  pair: readonly [string, string],
+  onSubmit: (answer: string) => Promise<void>,
+  setPicks: Dispatch<SetStateAction<Picks>>,
+) {
+  setPicks((p) => ({
+    picked: null,
+    sent: [...p.sent, pair],
+    flying: [...p.flying, pair],
+  }));
+
+  try {
+    await onSubmit(pairGiven(...pair));
+  } finally {
+    setPicks((p) => ({ ...p, flying: p.flying.filter((f) => f !== pair) }));
+  }
 }
 
 /**
@@ -45,32 +76,28 @@ interface Picks {
  * player out, and the result shows the board's pairs side by side.
  */
 export function VersusPairsGrid({
-  round,
-  phase,
+  state: { round, phase },
   own,
   out,
   pairs,
   onSubmit,
 }: {
-  round: Round;
-  phase: Phase;
+  state: Pick<DuelState, "round" | "phase">;
   /** Keys of this seat's tiles the server locked in. */
   own: readonly string[];
   out: boolean;
   /** The board's pairs, once the round's result is in. */
   pairs: readonly (readonly [string, string])[] | undefined;
-  onSubmit: (answer: string) => void;
+  /** Settles once the server has replied to the pair, or the send failed. */
+  onSubmit: (answer: string) => Promise<void>;
 }) {
-  const [{ picked, sent }, setPicks] = useState<Picks>({
-    picked: null,
-    sent: [],
-  });
+  const [{ picked, sent, flying }, setPicks] = useState<Picks>(NO_PICKS);
   // Pairs locked in before this board showed (a reload): gaps from the start, not leaving again.
   const [seenOwn] = useState(own);
   const ended = pairs !== undefined;
   const live = phase === "playing" && !out && !ended;
   const gridRef = useTileFocus(phase, round.tiles, own);
-  const board = { own, seenOwn, sent, out, ended };
+  const board = { own, seenOwn, sent, flying, out, ended };
 
   useEscape(() => setPicks((p) => ({ ...p, picked: null })), {
     enabled: live && picked !== null,
@@ -92,8 +119,7 @@ export function VersusPairsGrid({
 
     const pair = [result.wordItem, result.meaningItem] as const;
 
-    setPicks((p) => ({ picked: null, sent: [...p.sent, pair] }));
-    onSubmit(pairGiven(...pair));
+    void sendPair(pair, onSubmit, setPicks);
   };
 
   return (

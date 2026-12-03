@@ -211,8 +211,9 @@ export function useVersusDuel({
   /** The round on screen, as the server last described it. */
   const current = started > 0 ? (snapshot.rounds[started - 1] ?? null) : null;
 
+  /** Sends an answer; settles once the server has replied (or the send failed). */
   const onSubmit = useCallback(
-    (answer: string) => {
+    async (answer: string) => {
       const { started: n } = done.current;
       const r = n > 0 ? snapRef.current.rounds.at(n - 1) : undefined;
 
@@ -228,15 +229,11 @@ export function useVersusDuel({
 
       given.current.set(r.n, answer);
 
-      const send = async () => {
-        try {
-          await submit(r.n, answer);
-        } finally {
-          setPending(null);
-        }
-      };
-
-      void send();
+      try {
+        await submit(r.n, answer);
+      } finally {
+        setPending(null);
+      }
     },
     [submit],
   );

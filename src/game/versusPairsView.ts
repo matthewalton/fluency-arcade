@@ -20,6 +20,8 @@ export interface PairsBoard {
   seenOwn: readonly string[];
   /** The pairs this browser sent, as tile keys. */
   sent: readonly (readonly [string, string])[];
+  /** Those of them still waiting for the server's reply; one whose send failed is picked again. */
+  flying: readonly (readonly [string, string])[];
   /** A wrong pair put this player out of the round. */
   out: boolean;
   /** The round's result is in. */
@@ -32,17 +34,18 @@ export function pairTileState(board: PairsBoard, key: string): PairTileState {
     return board.seenOwn.includes(key) ? "gone" : "right";
   }
 
-  const sent = board.sent.some((pair) => pair.includes(key));
+  const inPair = (pairs: PairsBoard["sent"]) =>
+    pairs.some((pair) => pair.includes(key));
 
   if (board.out && !board.ended) {
-    return sent ? "wrong" : "dead";
+    return inPair(board.sent) ? "wrong" : "dead";
   }
 
   if (board.ended) {
     return "dead";
   }
 
-  return sent ? "waiting" : "free";
+  return inPair(board.flying) ? "waiting" : "free";
 }
 
 /** The tiles in their places: the board's own while it is on, and once its result shows the pairs, side by side, word then meaning. */

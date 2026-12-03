@@ -24,6 +24,7 @@ const board = {
   own: [] as string[],
   seenOwn: [] as string[],
   sent: [] as [string, string][],
+  flying: [] as [string, string][],
   out: false,
   ended: false,
 };
@@ -35,7 +36,10 @@ describe("pairTileState", () => {
 
   it("holds a sent pair's tiles while the server judges it", () => {
     assert.equal(
-      pairTileState({ ...board, sent: [["a", "A"]] }, "A"),
+      pairTileState(
+        { ...board, sent: [["a", "A"]], flying: [["a", "A"]] },
+        "A",
+      ),
       "waiting",
     );
   });
@@ -75,6 +79,12 @@ describe("pairTileState", () => {
 
     assert.equal(pairTileState(ended, "b"), "dead");
     assert.equal(pairTileState(ended, "a"), "gone");
+  });
+});
+
+describe("pairTileState after a send that never reached the server", () => {
+  it("frees the pair's tiles to be picked again", () => {
+    assert.equal(pairTileState({ ...board, sent: [["a", "A"]] }, "A"), "free");
   });
 });
 
