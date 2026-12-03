@@ -590,6 +590,13 @@
   color: var(--line);
 }
 
+/* A done line longer than the card (a longer translation, say) ends in an
+   ellipsis, never past the card's edge. */
+.cardDone .cardLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cardIcon {
   display: block;
   grid-row: 1;
@@ -641,8 +648,9 @@
 
 /* Side by side, the done DAILY card's line (streak and the wait) stays on
    one line, so it never grows the row the other cards share: its type
-   shrinks to the card's content width (as for .cardName) over the longest
-   line's width per px of font size. */
+   shrinks to the card's content width (as for .cardName) over the line's
+   width per px of font size: 10.6 fits "365 days · next in 23h" (9.9 in
+   Jua) with room to spare. */
 @media (width >= 1200px), (width >= 600px) and (orientation: landscape) {
   .cardDone .cardLine {
     font-size: min(
