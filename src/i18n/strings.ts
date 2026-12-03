@@ -63,6 +63,8 @@ export const strings = {
   hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
+  /** Under the answer input: the answer was typed with none of its language's letters, so it wasn't sent. */
+  switchKeyboard: "Switch to your {language} keyboard",
   correct: "CORRECT",
   wrong: "THE ANSWER WAS",
   tooSlow: "TOO SLOW · IT WAS",

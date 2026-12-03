@@ -19,6 +19,22 @@ export function langText(info: LanguageInfo, text: string): LangText {
   return { text, lang: info.code, dir: info.dir, wordBreak: info.wordBreak };
 }
 
+/** The language a round is answered in: its attributes, its name and its script (for the keyboard). */
+export type AnswerLang = Pick<
+  LanguageInfo,
+  "code" | "dir" | "wordBreak" | "name" | "script"
+>;
+
+export function answerLang({
+  code,
+  dir,
+  wordBreak,
+  name,
+  script,
+}: LanguageInfo): AnswerLang {
+  return { code, dir, wordBreak, name, script };
+}
+
 /**
  * One prompt, produced by a minigame. Everything the shared board, hearts,
  * scoring and effects need is here, so they never know which minigame runs.
@@ -43,11 +59,7 @@ export interface Round {
   /** Correct answer as shown after a miss. */
   reveal: LangText;
   /** Language the player answers in (sets `lang` on the input); Sentence building's tiles also break lines by it. */
-  answerLang: {
-    code: string;
-    dir: TextDirection;
-    wordBreak?: LangText["wordBreak"];
-  };
+  answerLang: AnswerLang;
   /** For choice minigames; Sentence building's tiles. */
   options?: string[];
   /** Sentence building: the punctuation that opens and ends the sentence, fixed around the tiles. Part of the prompt, so versus shows it before the result. */

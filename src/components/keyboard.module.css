@@ -1,0 +1,84 @@
+/* Typing in a language with a keyboard of its own: the wrong-keyboard hint
+   under the answer input. */
+
+/* The hint is a line under the answer row; empty, it takes no room. */
+.hint {
+  margin: 0;
+  font-size: calc(14px * var(--s));
+  color: var(--wrong-ink);
+  letter-spacing: calc(1px * var(--s));
+}
+
+.hint:not(:empty) {
+  margin-block-start: calc(8px * var(--s));
+}
+
+/* One shake per answer caught; the two are alike so each catch replays it. */
+.shake {
+  animation: shake 300ms steps(1, end);
+}
+
+.shakeAgain {
+  animation: shakeAgain 300ms steps(1, end);
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+
+  17% {
+    transform: translateX(-6px);
+  }
+
+  33% {
+    transform: translateX(6px);
+  }
+
+  50% {
+    transform: translateX(-4px);
+  }
+
+  67% {
+    transform: translateX(4px);
+  }
+
+  83%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes shakeAgain {
+  0% {
+    transform: translateX(0);
+  }
+
+  17% {
+    transform: translateX(-6px);
+  }
+
+  33% {
+    transform: translateX(6px);
+  }
+
+  50% {
+    transform: translateX(-4px);
+  }
+
+  67% {
+    transform: translateX(4px);
+  }
+
+  83%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .shakeAgain {
+    animation: none;
+  }
+}

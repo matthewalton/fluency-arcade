@@ -11,6 +11,7 @@ import { wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 import { leadPair, lockPair, pairFields } from "../matchBoard.ts";
 import {
+  answerLang,
   langText,
   type MatchBoard,
   type MatchPair,
@@ -44,7 +45,7 @@ export function boardRound(pack: LanguagePack, board: MatchBoard): Round {
     ...pairFields(lead),
     promptKind: "matchToTarget",
     hint: strings.matchBoardLabel,
-    answerLang: { code: target.code, dir: target.dir },
+    answerLang: answerLang(target),
     board,
   };
 }

@@ -1,21 +1,16 @@
 "use client";
 
-import { useRef } from "react";
-
 import {
   HowToStep,
   PreviewFuse,
   StageProgressVisual,
 } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { Button } from "@/components/ui/Button";
-import { TextInput } from "@/components/ui/TextInput";
 import { fill, strings } from "@/i18n/strings";
 import { askableWords } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
 import {
-  type ControlsProps,
   type LangText,
   langText,
   type MinigameOptions,
@@ -23,6 +18,7 @@ import {
   type StripMinigame,
 } from "../types";
 import { HAS_CONTENT } from "./content";
+import { WordStrikeControls } from "./WordStrikeControls";
 import {
   buildRound,
   practiceWords,
@@ -30,73 +26,7 @@ import {
   startPracticeDraw,
 } from "./wordStrikeRounds";
 
-import styles from "@/components/game.module.css";
 import t from "@/components/title.module.css";
-
-function WordStrikeControls({
-  round,
-  phase,
-  onSubmit,
-  locked = false,
-}: ControlsProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const inGame =
-    phase === "countdown" || phase === "playing" || phase === "resolving";
-  // Typing is allowed during the countdown so the input can hold focus, but
-  // nothing submits until the round is live (and the input is cleared then).
-  const editable = (phase === "countdown" || phase === "playing") && !locked;
-
-  // An empty, focused input on START (the countdown) and for every new prompt.
-  const freshKey =
-    phase === "countdown"
-      ? "countdown"
-      : phase === "playing"
-        ? `prompt-${round.promptId}`
-        : null;
-
-  const submitNow = () => {
-    const value = inputRef.current?.value ?? "";
-
-    if (phase !== "playing" || locked || !value.trim()) {
-      return;
-    }
-
-    onSubmit(value);
-  };
-
-  return (
-    <div className={styles.typeRow}>
-      <span data-focus-field className={styles.answerField}>
-        <TextInput
-          ref={inputRef}
-          label={strings.inputLabel}
-          freshKey={freshKey}
-          onEnter={submitNow}
-          className={styles.answerInput}
-          lang={round.answerLang.code}
-          dir={round.answerLang.dir}
-          placeholder={round.hint}
-          // Locked out of a versus round, the input stays enabled (read-only) so
-          // it keeps focus and a phone keyboard stays open for the next round.
-          disabled={!inGame}
-          readOnly={!editable}
-          aria-disabled={locked || undefined}
-        />
-      </span>
-      {/* GO is an answer control: the answer's duel sound plays, not a click. */}
-      <Button
-        variant="primary"
-        className={styles.goldButton}
-        onClick={submitNow}
-        silent
-        disabled={phase !== "playing" || locked}
-      >
-        {strings.go}
-      </Button>
-    </div>
-  );
-}
 
 /** The pack's first word as prompt and typed answer, in the chosen direction. */
 function sample(
