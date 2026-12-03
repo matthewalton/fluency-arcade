@@ -27,11 +27,11 @@ function pairOf(
   word: WordItem,
 ): MatchPair {
   const { target, base } = pack.meta;
-  const [word_, meaning] =
+  const [wordText, meaning] =
     opts.direction === "toTarget"
       ? [langText(base, word.base[0]), langText(target, word.target)]
       : [langText(target, word.target), langText(base, word.base[0])];
-  return { itemId: word.id, tier: word.tier, word: word_, meaning };
+  return { itemId: word.id, tier: word.tier, word: wordText, meaning };
 }
 
 /** The round asking the board's first pair that has not been locked in. */

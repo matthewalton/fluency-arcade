@@ -154,6 +154,7 @@ function MatchingPairsControls({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys move focus between the tile buttons inside; the group itself is never focused.
     <div
       ref={gridRef}
       className={styles.matchGrid}

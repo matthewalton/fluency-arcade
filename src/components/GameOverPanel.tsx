@@ -74,6 +74,7 @@ export function GameOverPanel({
               <Button
                 variant="outlined"
                 className={styles.back}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the next action at game over (docs/standards.md section 6).
                 autoFocus
                 onClick={onBack}
               >
@@ -83,6 +84,7 @@ export function GameOverPanel({
               <Button
                 variant="primary"
                 className={`${game.goldButton} ${styles.start}`}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the next action at game over (docs/standards.md section 6).
                 autoFocus
                 onClick={onStart}
               >

@@ -219,6 +219,7 @@ export function createSoundPlayer({
       (ui && lastUi != null && at - lastUi < UI_GAP_MS)
     ) {
       if (isDev) {
+        // eslint-disable-next-line no-console -- dev-only log of which sounds play.
         console.debug(`[sound] ${name} (dropped)`);
       }
       return;
@@ -248,6 +249,7 @@ export function createSoundPlayer({
       }
     }
     if (isDev) {
+      // eslint-disable-next-line no-console -- dev-only log of which sounds play.
       console.debug(`[sound] ${name} (${outcome})`);
     }
   };
