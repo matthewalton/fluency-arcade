@@ -10,7 +10,8 @@ import {
 
 import { LISTENING } from "@/config/game";
 import { useVoices } from "@/lib/useVoices";
-import { voiceFor } from "@/lib/voices";
+import { voiceForWord } from "@/lib/voices";
+import type { LanguageInfo } from "@/packs/types";
 
 import type { LangText } from "../types";
 
@@ -23,8 +24,8 @@ import type { LangText } from "../types";
  */
 export function useSpokenWord(
   word: LangText,
-  /** The pack's preferred voice names for the language, best first. */
-  preferred: readonly string[] | undefined,
+  /** The pack's preferred voices for the language, best first. */
+  preferred: LanguageInfo["voices"],
   onFirstSaid: () => void,
 ) {
   const voices = useVoices();
@@ -40,7 +41,11 @@ export function useSpokenWord(
     firstSaid.current = onFirstSaid;
   }, [onFirstSaid]);
 
-  const voice = voices && voiceFor(voices, word.lang, preferred);
+  // One coin per round (the hook mounts once per word): the word is said by
+  // the best female or the best male voice, and replays keep the same one.
+  const [coin] = useState(Math.random);
+  const voice =
+    voices && voiceForWord(voices, word.lang, preferred ?? [], () => coin);
 
   /** Starts a saying, cutting off any still going. */
   const speak = useCallback(() => {

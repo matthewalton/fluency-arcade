@@ -6,7 +6,40 @@
     "code": "es",
     "dir": "ltr",
     "wordBreak": "normal",
-    "voices": ["Mónica", "Paulina"]
+    "voices": [
+      {
+        "name": "Mónica",
+        "gender": "female"
+      },
+      {
+        "name": "Paulina",
+        "gender": "female"
+      },
+      {
+        "name": "Jorge",
+        "gender": "male"
+      },
+      {
+        "name": "Elvira",
+        "gender": "female"
+      },
+      {
+        "name": "Álvaro",
+        "gender": "male"
+      },
+      {
+        "name": "Helena",
+        "gender": "female"
+      },
+      {
+        "name": "Pablo",
+        "gender": "male"
+      },
+      {
+        "name": "Google español",
+        "gender": "female"
+      }
+    ]
   },
   "base": {
     "name": "English",
@@ -14,7 +47,10 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": { "target": "el agua", "base": "water" },
+  "sample": {
+    "target": "el agua",
+    "base": "water"
+  },
   "fonts": {
     "words": {
       "family": "Fredoka",

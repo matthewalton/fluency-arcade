@@ -6,7 +6,32 @@
     "code": "pl",
     "dir": "ltr",
     "wordBreak": "normal",
-    "voices": ["Zosia"]
+    "voices": [
+      {
+        "name": "Zosia",
+        "gender": "female"
+      },
+      {
+        "name": "Zofia",
+        "gender": "female"
+      },
+      {
+        "name": "Marek",
+        "gender": "male"
+      },
+      {
+        "name": "Paulina",
+        "gender": "female"
+      },
+      {
+        "name": "Adam",
+        "gender": "male"
+      },
+      {
+        "name": "Google polski",
+        "gender": "female"
+      }
+    ]
   },
   "base": {
     "name": "English",
@@ -14,7 +39,10 @@
     "code": "en",
     "dir": "ltr"
   },
-  "sample": { "target": "być", "base": "to be" },
+  "sample": {
+    "target": "być",
+    "base": "to be"
+  },
   "fonts": {
     "words": {
       "family": "Fredoka",

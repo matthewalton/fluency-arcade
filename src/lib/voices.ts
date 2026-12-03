@@ -1,7 +1,11 @@
 /**
- * Listening's voice: a plain function with no browser calls, so it can be
+ * Listening's voice: plain functions with no browser calls, so they can be
  * tested with `node --test`. `SpeechSynthesisVoice` fits `VoiceLike`.
  */
+import type { LanguageInfo } from "../packs/types.ts";
+
+/** A voice the pack names for its language: Apple's, Windows' or Google's, female or male. */
+type PreferredVoice = NonNullable<LanguageInfo["voices"]>[number];
 
 export interface VoiceLike {
   /** A BCP 47 tag such as "es-ES"; some browsers write "es_ES". */
@@ -45,30 +49,35 @@ function qualityRank(v: VoiceLike): number {
   return said.includes("enhanced") ? 1 : 2;
 }
 
+/** The listed voice a device voice is, by its name containing it ("Microsoft SunHi Online (Natural)" is SunHi); -1 if none. */
+const listedIndex = (v: VoiceLike, preferred: readonly PreferredVoice[]) =>
+  preferred.findIndex((p) => v.name.includes(p.name));
+
 /**
- * The voice that speaks the pack's target language (its `code`). In order:
- * the pack's `preferred` voices (best first), then any other voice that isn't
- * a novelty voice, then a novelty voice; within those, Premium before Enhanced
- * before the default, an exact language tag, and a voice on the device before
- * an online one. Null when no voice speaks the language.
+ * The voices that speak the pack's target language (its `code`), best first:
+ * the pack's `preferred` voices in its order, then unlisted Windows Natural
+ * and Google voices, then any other voice, then Apple's novelty voices; within
+ * those, Premium before Enhanced before the default, an exact language tag,
+ * and a voice on the device before an online one.
  */
-export function voiceFor<V extends VoiceLike>(
+function rankedVoices<V extends VoiceLike>(
   voices: readonly V[],
   code: string,
-  preferred: readonly string[] = [],
-): V | null {
+  preferred: readonly PreferredVoice[],
+): V[] {
   const wanted = tagOf(code);
-  const speaks = voices.filter(
-    (v) => primaryOf(tagOf(v.lang)) === primaryOf(wanted),
-  );
   const kind = (v: V) => {
-    const at = preferred.indexOf(baseName(v));
+    const at = listedIndex(v, preferred);
 
     if (at >= 0) {
       return at;
     }
 
-    return preferred.length + (NOVELTY_VOICES.includes(baseName(v)) ? 1 : 0);
+    if (v.name.includes("Natural") || v.name.includes("Google")) {
+      return preferred.length;
+    }
+
+    return preferred.length + (NOVELTY_VOICES.includes(baseName(v)) ? 2 : 1);
   };
   const rank = (v: V) => [
     kind(v),
@@ -84,5 +93,51 @@ export function voiceFor<V extends VoiceLike>(
     return i < 0 ? 0 : (ra[i] ?? 0) - (rb[i] ?? 0);
   };
 
-  return speaks.toSorted(before).at(0) ?? null;
+  return voices
+    .filter((v) => primaryOf(tagOf(v.lang)) === primaryOf(wanted))
+    .toSorted(before);
+}
+
+/** The best voice for the language, whatever it is; null when none speaks it. */
+export function voiceFor<V extends VoiceLike>(
+  voices: readonly V[],
+  code: string,
+  preferred: readonly PreferredVoice[] = [],
+): V | null {
+  return rankedVoices(voices, code, preferred).at(0) ?? null;
+}
+
+/** The best female and the best male voice among the pack's listed voices; null for a side with none. */
+export function voicePair<V extends VoiceLike>(
+  voices: readonly V[],
+  code: string,
+  preferred: readonly PreferredVoice[],
+): Record<PreferredVoice["gender"], V | null> {
+  const ranked = rankedVoices(voices, code, preferred);
+  const best = (gender: PreferredVoice["gender"]) =>
+    ranked.find(
+      (v) => preferred[listedIndex(v, preferred)]?.gender === gender,
+    ) ?? null;
+
+  return { female: best("female"), male: best("male") };
+}
+
+/**
+ * The voice for one word: the best female or the best male voice, at random
+ * when both exist (`random` returns 0 to 1), else the one there is, else the
+ * best voice of the language.
+ */
+export function voiceForWord<V extends VoiceLike>(
+  voices: readonly V[],
+  code: string,
+  preferred: readonly PreferredVoice[],
+  random: () => number = Math.random,
+): V | null {
+  const { female, male } = voicePair(voices, code, preferred);
+
+  if (female && male) {
+    return random() < 0.5 ? female : male;
+  }
+
+  return female ?? male ?? voiceFor(voices, code, preferred);
 }
