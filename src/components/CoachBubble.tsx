@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { COACH } from "@/config/game";
 import type { StikPose } from "@/game/stik";
 import type { LangText } from "@/game/types";
-import { type CoachTip, tipKey } from "@/lib/coachTip";
+import { type CoachPart, type CoachTip, tipKey } from "@/lib/coachTip";
 
 import { LangSpan, wordBreakStyle } from "./LangSpan";
 import { Stik } from "./Stik";
@@ -17,13 +17,6 @@ import c from "./coach.module.css";
 const TAIL_EDGE =
   "M0 4h4v1h-4zM1 3h1v1h-1zM2 2h1v1h-1zM3 1h1v1h-1zM3 0h1v1h-1z";
 const TAIL_FILL = "M2 3h2v1h-2zM3 2h1v1h-1z";
-
-/**
- * A piece of a tip's text: interface copy, or a pack word tagged with its
- * language, in rival ink (a missed word) or with `good`, player ink (a word
- * the player has got down).
- */
-export type CoachPart = string | (LangText & { good?: boolean });
 
 /** What Stik says: the tip (a new one plays the arrival again), its pose and its text. */
 export type CoachLine<Tip extends object = CoachTip> = {

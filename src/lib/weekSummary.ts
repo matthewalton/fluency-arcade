@@ -7,6 +7,7 @@
 import { dayBefore } from "../game/daily.ts";
 import type { LangText } from "../game/types.ts";
 import { fill, strings } from "../i18n/strings.ts";
+import type { CoachPart } from "./coachTip.ts";
 
 /** One item's rounds over the last two weeks, from the round log. */
 export type WeekItem = {
@@ -106,16 +107,13 @@ export function weekTip(stats: WeekStats, today: string): WeekTip {
   };
 }
 
-/** A piece of the summary: interface copy, or a pack word tagged with its language (`good` for the most improved). */
-type Part = string | (LangText & { good?: boolean });
-
 const s = strings.coach;
 
 /** `copy` with its `{missed}` and `{improved}` replaced by the pack words. */
 function withWords(
   copy: string,
-  words: { missed?: Part; improved?: Part },
-): Part[] {
+  words: { missed?: CoachPart; improved?: CoachPart },
+): CoachPart[] {
   return copy
     .split(/(\{missed\}|\{improved\})/)
     .map((piece) =>
@@ -129,9 +127,9 @@ function withWords(
 /** The first sentence: the week's words, or praise for a week without misses. */
 function wordsSentence(
   tip: Extract<WeekTip, { kind: "week" }>,
-  missed: Part | null,
-  improved: Part | null,
-): Part[] {
+  missed: CoachPart | null,
+  improved: CoachPart | null,
+): CoachPart[] {
   if (missed && improved) {
     return withWords(s.weekBoth, { missed, improved });
   }
@@ -160,7 +158,7 @@ function wordsSentence(
 export function weekLine(
   tip: WeekTip,
   word: (itemId: string) => LangText | null,
-): Part[] {
+): CoachPart[] {
   if (tip.kind === "welcome") {
     return [s.welcome];
   }
