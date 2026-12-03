@@ -32,6 +32,90 @@ export const sentenceWords = (sentence: string): string[] =>
 export const fullSentence = (gap: GapPrompt): string =>
   gap.sentence.replace(GAP_MARKER, gap.answer);
 
+/** The punctuation that ends a sentence, e.g. "." or "?!"; empty if none. */
+const finalPunctuation = (sentence: string): string =>
+  /\p{P}*$/u.exec(sentence.trimEnd())?.[0] ?? "";
+
+/** A sentence's words compared without case and without the final punctuation, so an order's words line up with the main sentence's tiles. */
+function bareWords(sentence: string): string[] {
+  const words = sentenceWords(sentence);
+  const end = finalPunctuation(sentence);
+  const last = words.length - 1;
+
+  return words.map((w, i) =>
+    (i === last ? w.slice(0, w.length - end.length) : w).toLowerCase(),
+  );
+}
+
+/**
+ * An `orders` entry as the main sentence's tiles spell it: each of its words
+ * swapped for the tile it is, so the final punctuation stays on its tile
+ * ("Ptaki śpiewają rano." for "Rano śpiewają ptaki." is "ptaki. śpiewają
+ * Rano"). Undefined if the entry's words aren't exactly the tiles.
+ */
+function spelledByTiles(gap: GapPrompt, entry: string): string | undefined {
+  const sentence = fullSentence(gap);
+  const tiles = sentenceWords(sentence);
+  const keys = bareWords(sentence);
+  const used = new Set<number>();
+  const spelled: string[] = [];
+
+  for (const word of bareWords(entry)) {
+    const i = keys.findIndex((k, j) => k === word && !used.has(j));
+
+    if (i === -1) {
+      return undefined;
+    }
+
+    used.add(i);
+    spelled.push(tiles[i]);
+  }
+
+  return used.size === tiles.length ? spelled.join(" ") : undefined;
+}
+
+/** The gap's other orders, each as written and as the tiles spell it; entries that don't fit the tiles are left out (`pnpm check:packs` flags them). */
+const otherOrders = (gap: GapPrompt): { written: string; built: string }[] =>
+  (gap.orders ?? []).flatMap((written) => {
+    const built = spelledByTiles(gap, written);
+
+    return built === undefined ? [] : [{ written, built }];
+  });
+
+/** The `orders` entry these placed tiles spell, as it is written, for showing a right answer in another order; undefined for the main order or no listed one. */
+export const writtenOrder = (
+  gap: GapPrompt,
+  built: string,
+): string | undefined =>
+  otherOrders(gap).find((o) => o.built === built)?.written;
+
+/** What is wrong with the gap's `orders`, one line each; empty when they're fine. */
+export function orderProblems(gap: GapPrompt): string[] {
+  const sentence = fullSentence(gap);
+  const seen = new Set([sentence]);
+  const problems: string[] = [];
+
+  for (const entry of gap.orders ?? []) {
+    const built = spelledByTiles(gap, entry);
+
+    if (built === undefined) {
+      problems.push(
+        `order "${entry}" doesn't use exactly the words of "${sentence}"`,
+      );
+    } else if (finalPunctuation(entry) !== finalPunctuation(sentence)) {
+      problems.push(`order "${entry}" doesn't end like "${sentence}"`);
+    } else if (seen.has(built)) {
+      problems.push(`order "${entry}" repeats the sentence or another order`);
+    }
+
+    if (built !== undefined) {
+      seen.add(built);
+    }
+  }
+
+  return problems;
+}
+
 /** Whether the gap's sentence has few enough words to build quickly and few enough tiles to fit a phone. */
 export function isBuildable(gap: GapPrompt): boolean {
   const { min, max } = RULES.sentenceWords;
@@ -77,9 +161,9 @@ export function shuffleTiles(words: readonly string[]): string[] {
 
 /**
  * A gap sentence as a round: the base-language line as the prompt, the target
- * sentence's words as tiles in `options`, and the sentence as the one accepted
- * answer. Any order that spells the sentence is right, so identical words are
- * interchangeable. A duel shuffles the tiles; the preview keeps them in order.
+ * sentence's words as tiles in `options`, and the sentence and its other
+ * listed orders as the accepted answers, as the tiles spell them. Any order
+ * of tiles that spells one is right, so identical words are interchangeable. A duel shuffles the tiles; the preview keeps them in order.
  */
 export function buildSentenceRound(
   pack: LanguagePack,
@@ -97,7 +181,7 @@ export function buildSentenceRound(
     tier: itemTier(pack, gap.tests),
     hint: strings.hintBuildSentence,
     prompt: langText(base, gap.translation),
-    accepted: [sentence],
+    accepted: [sentence, ...otherOrders(gap).map((o) => o.built)],
     reveal: langText(target, sentence),
     answerLang: { code: target.code, dir: target.dir },
     options: random ? shuffleTiles(words) : words,

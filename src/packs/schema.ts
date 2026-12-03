@@ -73,6 +73,13 @@ export const gapPromptSchema = z
     answer: text,
     /** Exactly three answer options including the correct one (the 1, 2, 3 keys and the how-to assume three). */
     options: z.array(text).length(3),
+    /**
+     * Other word orders Sentence building also accepts: full sentences (the
+     * gap filled) with exactly the same words, capitals and final punctuation
+     * following the main sentence. Listed by hand; `pnpm check:packs` checks
+     * them (`orderProblems`).
+     */
+    orders: z.array(text).optional(),
   })
   .refine((g) => g.options.includes(g.answer), {
     message: "answer must be one of the options",
