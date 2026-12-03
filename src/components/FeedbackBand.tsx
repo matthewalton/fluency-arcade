@@ -1,19 +1,52 @@
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 
 import type { DuelState } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
-import { FIT_STEPS_BAND_WORD, useFitText } from "@/lib/useFitText";
+import type { LangText } from "@/game/types";
 import type { PackShell } from "@/packs/types";
 
+import {
+  type FeedbackBandContent,
+  feedbackBandContent,
+} from "./feedbackBandContent";
 import { LangSpan, wordBreakStyle } from "./LangSpan";
+import { useFitBandWord } from "./useFitBandWord";
 
 import styles from "./game.module.css";
+
+const TONE: Record<FeedbackBandContent["tone"], string> = {
+  right: styles.bandRight,
+  wrong: styles.bandWrong,
+  stage: styles.bandStage,
+};
+
+/** The band's word: the round's answer, or one of the pack's feedback words in the target language. */
+function bandWord(
+  word: FeedbackBandContent["word"],
+  reveal: LangText,
+  pack: PackShell,
+): ReactNode {
+  if (word === null) {
+    return null;
+  }
+
+  if (word === "reveal") {
+    return <LangSpan t={reveal} />;
+  }
+
+  const { target } = pack.meta;
+  const { feedback } = pack;
+
+  return (
+    <span lang={target.code} dir={target.dir}>
+      {feedback[word] ?? feedback.correct}
+    </span>
+  );
+}
 
 /**
  * The band over the bottom of the prompt after an outcome: one pixel label
  * and one target- or base-language word. Nothing shows while playing.
- * The right answer that clears a stage shows the STAGE band instead of CORRECT,
- * and a comeback (an item last missed, now right) shows the COMEBACK band.
+ * Which band shows is `feedbackBandContent`'s call.
  */
 export function FeedbackBand({
   state,
@@ -25,89 +58,10 @@ export function FeedbackBand({
   /** Sentence building: the band covers the whole strip, and a whole sentence wraps in it. */
   cover?: boolean;
 }) {
-  const { outcome, phase, round, fxKey, stage } = state;
-  const target = pack.meta.target;
-
-  const bandRef = useRef<HTMLDivElement | null>(null);
-  const labelRef = useRef<HTMLSpanElement | null>(null);
-  const wordRef = useRef<HTMLSpanElement | null>(null);
-
-  useFitText(
-    () => (wordRef.current && !cover ? [wordRef.current] : []),
-    () => {
-      const bandEl = bandRef.current;
-      const labelEl = labelRef.current;
-
-      if (!bandEl || !labelEl) {
-        return 0;
-      }
-
-      const cs = getComputedStyle(bandEl);
-      const paddingX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      const gap = parseFloat(cs.columnGap) || 0;
-
-      return (
-        bandEl.clientWidth -
-        paddingX -
-        labelEl.getBoundingClientRect().width -
-        gap
-      );
-    },
-    [phase, fxKey],
-    FIT_STEPS_BAND_WORD,
-  );
-
-  // One band, not CORRECT then a second band: the stage it leads to.
-  const stageBand = {
-    tone: styles.bandStage,
-    label: fill(strings.stageUp, { stage: stage + 1 }),
-    word: (
-      <span lang={target.code} dir={target.dir}>
-        {pack.feedback.stageClear ?? pack.feedback.correct}
-      </span>
-    ),
-  };
-
-  let band: { tone: string; label: string; word: ReactNode } | null = null;
-
-  if (phase === "resolving" && outcome) {
-    if (round.board) {
-      // Matching pairs: a pair's result stays on its tiles; a band only when the board ends.
-      if (outcome.reason === "timeout") {
-        band = { tone: styles.bandWrong, label: strings.timeUp, word: null };
-      } else if (outcome.stageCleared) {
-        band = stageBand;
-      }
-    } else if (outcome.reason !== "correct") {
-      band = {
-        tone: styles.bandWrong,
-        label: outcome.reason === "timeout" ? strings.tooSlow : strings.wrong,
-        word: <LangSpan t={round.reveal} />,
-      };
-    } else if (outcome.stageCleared) {
-      band = stageBand;
-    } else if (outcome.comeback) {
-      band = {
-        tone: styles.bandRight,
-        label: strings.comeback,
-        word: (
-          <span lang={target.code} dir={target.dir}>
-            {pack.feedback.comeback ?? pack.feedback.correct}
-          </span>
-        ),
-      };
-    } else {
-      band = {
-        tone: styles.bandRight,
-        label: strings.correct,
-        word: (
-          <span lang={target.code} dir={target.dir}>
-            {pack.feedback.correct}
-          </span>
-        ),
-      };
-    }
-  }
+  const { phase, round, fxKey } = state;
+  const { bandRef, labelRef, wordRef } = useFitBandWord(cover, [phase, fxKey]);
+  const band = feedbackBandContent(state);
+  const word = band && bandWord(band.word, round.reveal, pack);
 
   return (
     <div
@@ -120,14 +74,14 @@ export function FeedbackBand({
         <div
           ref={bandRef}
           key={`${phase}-${fxKey}`}
-          className={`${styles.band} ${band.tone}`}
+          className={`${styles.band} ${TONE[band.tone]}`}
         >
           <span ref={labelRef} className={styles.bandLabel}>
             {band.label}
           </span>
-          {band.word && (
+          {word && (
             <span ref={wordRef} className={styles.bandWord}>
-              {band.word}
+              {word}
             </span>
           )}
         </div>
