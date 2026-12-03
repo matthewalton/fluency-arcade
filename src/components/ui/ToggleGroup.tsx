@@ -10,10 +10,9 @@ import u from "./ui.module.css";
 /**
  * Joined buttons with exactly one chosen, like radio buttons: the arrow keys
  * move along them and the option they land on is chosen. They stop at the
- * ends, and the chosen option can't be switched off. When the value changes
- * from outside (the minigame cards' arrow keys) while the group has
- * focus, focus moves to the new choice too. Every change of the chosen option,
- * from inside or outside, plays the toggle UI sound.
+ * ends, and the chosen option can't be switched off. Every change of the
+ * chosen option, from inside or outside (the minigame cards' ← → keys),
+ * plays the toggle UI sound.
  */
 export function ToggleGroup<T extends string>({
   label,
@@ -40,7 +39,6 @@ export function ToggleGroup<T extends string>({
   isDisabled?: (option: T) => boolean;
   renderOption: (option: T, index: number) => ReactNode;
 }) {
-  const root = useRef<HTMLDivElement>(null);
   const shown = useRef(value);
 
   useEffect(() => {
@@ -50,18 +48,10 @@ export function ToggleGroup<T extends string>({
 
     shown.current = value;
     playPressSound("toggle");
-    const focused = document.activeElement;
-
-    if (!root.current?.contains(focused) || focused === root.current) {
-      return;
-    }
-
-    root.current.querySelector<HTMLElement>('[data-state="on"]')?.focus();
   }, [value]);
 
   return (
     <Radix.Root
-      ref={root}
       type="single"
       orientation={orientation}
       loop={false}
