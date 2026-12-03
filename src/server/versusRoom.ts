@@ -5,19 +5,9 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gt,
-  isNotNull,
-  isNull,
-  lte,
-  sql,
-} from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 
-import { COUNTDOWN_MS, RULES, VERSUS, versusFuse } from "@/config/game";
+import { COUNTDOWN_MS, RULES, VERSUS } from "@/config/game";
 import type { Round } from "@/game/types";
 import {
   otherSeat,
@@ -28,14 +18,15 @@ import {
   snapshotSeq,
   type VersusRound,
 } from "@/game/versus";
+import { revealedPairs, seatRound } from "@/game/versusPairs";
 import {
   dealDraw,
   dealtSettings,
   type DealtWith,
-  isRightAnswer,
   roomRound,
   type RoomSettings,
   roundDeadline,
+  roundFuseMs,
   type settingsChange,
 } from "@/game/versusRounds";
 import { matchRowOf } from "@/lib/versusRecord";
@@ -73,7 +64,7 @@ export function randomCode(): string {
 }
 
 /** A timestamp for raw SQL on our `timestamp` (UTC, no time zone) columns. */
-const utc = (d: Date) =>
+export const utc = (d: Date) =>
   sql`(${d.toISOString()}::timestamptz at time zone 'UTC')`;
 
 export const settingsOf = (room: Room): RoomSettings => ({
@@ -122,22 +113,28 @@ export function seatOf(room: Room, token: string): Seat | null {
 }
 
 /**
- * Round `row.n` of the room's current match. The rank is fixed by the room's id
- * (which browsers never learn), the match and the round, so both players see
- * the same round and it can't be worked out ahead: it orders a gap's options,
- * and seeds a Multiple choice round's way round, wrong options and order.
+ * Round `n`'s rank. It is fixed by the room's id (which browsers never learn),
+ * the match and the round, so both players see the same round and it can't be
+ * worked out ahead: it orders a gap's options, seeds a Multiple choice round's
+ * way round, wrong options and order, and keys a board's tiles.
  */
-function roundFor(pack: LanguagePack, room: Room, row: RoundRow): Round {
-  const rank = (option: string) =>
-    sha256Hex(`${room.id}:${room.match}:${row.n}:${option}`);
+export const rankOf =
+  (room: Room, n: number) =>
+  (option: string): string =>
+    sha256Hex(`${room.id}:${room.match}:${n}:${option}`);
 
-  return roomRound(
+/** Round `row.n` of the room's current match, as the server judges it. */
+export const roundFor = (
+  pack: LanguagePack,
+  room: Room,
+  row: RoundRow,
+): Round =>
+  roomRound(
     pack,
     dealtSettings(settingsOf(room), row),
     row.promptId,
-    rank,
+    rankOf(room, row.n),
   );
-}
 
 /** The game and direction the match shown plays: its first round's, or the room's before it is dealt. */
 function playedOf(room: Room, first: RoundRow | undefined) {
@@ -149,7 +146,7 @@ function playedOf(room: Room, first: RoundRow | undefined) {
   return { minigame, direction };
 }
 
-const loadRounds = (roomId: string) =>
+export const loadRounds = (roomId: string) =>
   getDb()
     .select()
     .from(versusRound)
@@ -171,7 +168,7 @@ function heartsOf(rounds: RoundRow[]): Record<Seat, number> {
 const heartsWinner = (hearts: Record<Seat, number>): Seat | null =>
   hearts.p1 <= 0 ? "p2" : hearts.p2 <= 0 ? "p1" : null;
 
-const leftOf = (room: Room): Seat[] => [
+export const leftOf = (room: Room): Seat[] => [
   ...(room.p1Left ? ["p1" as const] : []),
   ...(room.p2Left ? ["p2" as const] : []),
 ];
@@ -201,7 +198,7 @@ async function dealRound(
     return;
   }
 
-  const fuseMs = versusFuse(heartsBroken);
+  const fuseMs = roundFuseMs(room.minigame, heartsBroken);
 
   await getDb()
     .insert(versusRound)
@@ -277,67 +274,6 @@ export async function advance(room: Room, now: Date): Promise<void> {
   await dealRound(room, latest.n + 1, new Date(startsAt), broken);
 }
 
-/** Checks a player's answer and, if it is the first right one, decides the round. */
-export async function answer(
-  room: Room,
-  seat: Seat,
-  n: number,
-  given: string,
-  now: Date,
-): Promise<boolean> {
-  if (leftOf(room).length > 0) {
-    return false;
-  }
-
-  const db = getDb();
-  const row = (
-    await db
-      .select()
-      .from(versusRound)
-      .where(and(eq(versusRound.roomId, room.id), eq(versusRound.n, n)))
-  ).at(0);
-
-  if (!row || row.outcome) {
-    return false;
-  }
-
-  const pack = await loadPack(room.packId);
-  const right = isRightAnswer(pack, roundFor(pack, room, row), given);
-
-  const mine = seat === "p1" ? versusRound.p1Given : versusRound.p2Given;
-  const theirs = seat === "p1" ? versusRound.p2Given : versusRound.p1Given;
-  const givenKey = seat === "p1" ? "p1Given" : "p2Given";
-  const open = and(
-    eq(versusRound.roomId, room.id),
-    eq(versusRound.n, n),
-    isNull(versusRound.outcome),
-    isNull(mine),
-    lte(versusRound.startsAt, now),
-    gt(versusRound.deadline, now),
-  );
-  const changed = await db
-    .update(versusRound)
-    .set(
-      right
-        ? {
-            [givenKey]: given,
-            outcome: "correct",
-            winner: seat,
-            resolvedAt: now,
-          }
-        : {
-            [givenKey]: given,
-            // Both wrong: nobody is left to answer, so the round ends now.
-            outcome: sql`case when ${theirs} is not null then 'wrong' end`,
-            resolvedAt: sql`case when ${theirs} is not null then ${utc(now)} end`,
-          },
-    )
-    .where(open)
-    .returning({ n: versusRound.n });
-
-  return changed.length > 0;
-}
-
 /** The room as both browsers may see it. */
 export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
   const [rows, pack] = await Promise.all([
@@ -346,7 +282,9 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
   ]);
   const hearts = heartsOf(rows);
   const rounds: VersusRound[] = rows.map((r) => {
-    const { accepted, reveal, ...prompt } = roundFor(pack, room, r);
+    const rank = rankOf(room, r.n);
+    const round = roundFor(pack, room, r);
+    const { accepted, reveal, ...prompt } = seatRound(round, rank);
 
     return {
       n: r.n,
@@ -357,8 +295,16 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
       answered: (["p1", "p2"] as const).filter(
         (s) => (s === "p1" ? r.p1Given : r.p2Given) != null,
       ),
+      // Counts only: which pairs a seat locked in would give the other the answers.
+      pairs: { p1: r.p1Pairs?.length ?? 0, p2: r.p2Pairs?.length ?? 0 },
       result: r.outcome
-        ? { winner: r.winner, reason: r.outcome, accepted, reveal }
+        ? {
+            winner: r.winner,
+            reason: r.outcome,
+            accepted,
+            reveal,
+            ...(round.board && { pairs: revealedPairs(round, rank) }),
+          }
         : null,
     };
   });
@@ -581,7 +527,7 @@ export async function askRematch(
 
   // From the row the press's UPDATE returned: PLAYER 1 may have changed the settings since `room` was read.
   const draw = dealDraw(await loadPack(room.packId), settingsOf(asked));
-  const fuseMs = versusFuse(0);
+  const fuseMs = roundFuseMs(asked.minigame, 0);
   const startsAt = new Date(
     now.getTime() + VERSUS.rematchLeadMs + COUNTDOWN_MS,
   );

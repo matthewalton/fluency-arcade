@@ -281,3 +281,12 @@ export const languagePackSchema = z.strictObject({
   feedback: feedbackPhrasesSchema,
   matching: matchingSettingsSchema,
 });
+
+/**
+ * A pack's optional word notes (`notes.json`): Stik's second sentence about a
+ * word the player keeps missing. Server only, never in the pack shell; the
+ * checks beyond shape are `noteProblems` in `./notes.ts`.
+ */
+export const wordNotesSchema = z.array(
+  z.strictObject({ itemId: z.string(), note: z.string() }),
+);

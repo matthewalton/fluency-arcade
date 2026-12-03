@@ -892,7 +892,7 @@ describe("shownTicks: the game cards a RANDOM picker shows ticked", () => {
   it("ticks every dealable game when fewer than two remembered ones can deal", () => {
     assert.deepEqual(
       shownTicks(dealableIn(withoutGaps(pack)), ["word-strike", "gap-guard"]),
-      ["word-strike", "multiple-choice", "listening"],
+      ["word-strike", "multiple-choice", "matching-pairs", "listening"],
     );
   });
 });

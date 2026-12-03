@@ -258,7 +258,7 @@ const eslintConfig = defineConfig([
   // Pushed over the limit by the one-off Prettier reformat (#253). Shrink only; remove a file once it fits.
   {
     // Files over the file limit.
-    files: ["src/game/duel.ts", "src/server/versusRoom.ts"],
+    files: ["src/server/versusRoom.ts"],
     rules: { "max-lines": "off" },
   },
   // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.

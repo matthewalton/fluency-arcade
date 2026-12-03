@@ -427,6 +427,7 @@ export const strings = {
     /** Feedback bands. {rival} is the other player's name. */
     youFirst: "FIRST! {rival} LOSES A HEART",
     rivalFirst: "{rival} GOT IT FIRST",
+    rivalCleared: "{rival} CLEARED THE BOARD FIRST",
     lockedOut: "WRONG · YOU ARE OUT THIS ROUND",
     bothSlow: "TOO SLOW, BOTH OF YOU · IT WAS",
     bothWrong: "WRONG, BOTH OF YOU · IT WAS",

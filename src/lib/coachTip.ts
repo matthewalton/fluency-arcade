@@ -19,13 +19,26 @@ export type HubStats = {
 export type CoachTip =
   | { kind: "guest" }
   | { kind: "welcome" }
-  | { kind: "missed"; itemId: string; count: number }
+  | {
+      kind: "missed";
+      itemId: string;
+      count: number;
+      /** The word note Stik adds as a second sentence; null if the word has none. */
+      note: string | null;
+    }
   | { kind: "streak"; days: number }
   | { kind: "best"; minigameId: string; score: number }
   | { kind: "nudge" };
 
-/** The hub's one tip. Null stats is a guest, who keeps none (ADR 0008). */
-export function hubTip(stats: HubStats | null, today: string): CoachTip {
+/**
+ * The hub's one tip. Null stats is a guest, who keeps none (ADR 0008).
+ * `notes` is the pack's word notes by item id.
+ */
+export function hubTip(
+  stats: HubStats | null,
+  today: string,
+  notes: ReadonlyMap<string, string>,
+): CoachTip {
   if (!stats) {
     return { kind: "guest" };
   }
@@ -35,7 +48,13 @@ export function hubTip(stats: HubStats | null, today: string): CoachTip {
   }
 
   if (stats.missedThisWeek) {
-    return { kind: "missed", ...stats.missedThisWeek };
+    const { itemId } = stats.missedThisWeek;
+
+    return {
+      kind: "missed",
+      ...stats.missedThisWeek,
+      note: notes.get(itemId) ?? null,
+    };
   }
 
   // Done yesterday, not yet today: the streak ends at midnight UTC.
