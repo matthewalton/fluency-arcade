@@ -166,27 +166,20 @@ const eslintConfig = defineConfig([
     // Files over the file limit.
     files: [
       "src/components/AccountCorner.tsx",
-      "src/components/LearnScreen.tsx",
       "src/components/VersusArea.tsx",
       "src/components/VersusScreen.tsx",
-      "src/components/WordbookScreen.tsx",
     ],
     rules: { "max-lines": "off" },
   },
   {
     // Files with a component function over the function limit.
     files: [
-      "src/app/privacy/page.tsx",
       "src/components/AccountCorner.tsx",
       "src/components/FeedbackBand.tsx",
-      "src/components/LearnScreen.tsx",
       "src/components/MinigameCards.tsx",
-      "src/components/MinigameSettings.tsx",
       "src/components/PromptBoard.tsx",
       "src/components/VersusArea.tsx",
       "src/components/VersusScreen.tsx",
-      "src/components/WordbookScreen.tsx",
-      "src/game/minigames/MatchingPairs.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
   },
@@ -199,7 +192,6 @@ const eslintConfig = defineConfig([
       "src/components/SoloScreen.tsx",
       "src/components/StudyArea.tsx",
       "src/game/duel.ts",
-      "src/lib/ankiPackage.ts",
       "src/server/versusRoom.ts",
       "src/server/wordbook.ts",
     ],

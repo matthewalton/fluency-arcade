@@ -353,7 +353,8 @@ a.way:focus-visible {
 }
 
 /* The rows of the page you left, while the next page loads. */
-.list.busy {
+.list.busy,
+.book:has([data-pending]) .list {
   opacity: 0.5;
 }
 
@@ -385,7 +386,8 @@ a.way:focus-visible {
   opacity: 0.35;
 }
 
-.pagerBusy .pageButton {
+.pagerBusy .pageButton,
+.book:has([data-pending]) .pageButton {
   cursor: progress;
 }
 
@@ -654,14 +656,10 @@ a.way:focus-visible {
   border: 3px solid var(--ink);
 }
 
-.given del {
-  color: var(--wrong-ink);
-  text-decoration-thickness: 3px;
-}
-
 .givenText {
   font-family: var(--font-words);
   font-size: calc(20px * var(--s));
+  color: var(--wrong-ink);
 }
 
 .givenCount {

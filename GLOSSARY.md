@@ -20,8 +20,12 @@ The opponent whose hearts the player breaks. In solo play the rival is the CPU, 
 _Avoid_: Enemy, opponent, mascot
 
 **Stik**:
-The joystick character (a red ball head with a visor face on a teal base) who plays alongside the player, standing on the board's top edge beside the sound button: idling during a round, cheering when the rival's heart breaks and wincing when the player's does. Decorative; never the rival and never says game copy.
+The joystick character (a red ball head with a visor face on a teal base). In solo games Stik stands on the board's top edge beside the sound button: idling during a round, cheering when the rival's heart breaks and wincing when the player's does. Elsewhere Stik is the stats coach, and appears only where it coaches (see Coach) and above the message on error pages. Never the rival.
 _Avoid_: Mascot, avatar
+
+**Coach**:
+Stik's speech bubble holding one tip worked out from the player's stats (on the hub, for example "You've missed 이기다 4 times this week.") and at most one button into what the tip suggests. It loads like a chat message: dots, the bubble opens, the tip types in, then the button.
+_Avoid_: Hint, advice, mascot message
 
 **Heart**:
 One unit of life in a heart row. A right answer breaks one of the rival's hearts; a wrong answer or timeout breaks one of the player's.
@@ -50,7 +54,7 @@ _Avoid_: Level, wave
 The number of right answers in a row; it multiplies points up to a cap.
 
 **Difficulty**:
-Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by every minigame, remembered in this browser, and used by a new room. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
+Easy, Normal or Hard, picked in the Single player area (in the side column on a desktop, in the settings dialog on a phone or tablet; ↑ ↓ change it too); one setting shared by every minigame, remembered in this browser, and also picked in the Versus area and the room settings dialog, which change the same setting. It decides which tiers the duel draws items from: Easy tier 1, Normal tiers 1–2, Hard every tier. A gap sentence counts as the tier of the item it tests. It does not change the fuse.
 _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
@@ -77,11 +81,11 @@ Two players racing each other on the same Word Strike or Gap Guard prompts in a 
 _Avoid_: Multiplayer, PvP, online mode
 
 **Room**:
-Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction. Every duel in the room, rematches included, plays its minigame. A room nobody joins expires after 30 minutes.
+Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction. PLAYER 1 may CHANGE the minigame, difficulty and direction in the room settings dialog until PLAYER 2 joins, and again at game over while both players are in; each change deals the room's draw again. The language pack never changes. A room nobody joins expires after 30 minutes.
 _Avoid_: Lobby, match, game
 
 **Rematch**:
-The next versus duel in the same room with the same settings, started from REMATCH at game over once both players have pressed it: fresh hearts, a fresh shuffle and the countdown again. A room closes when both players have left it, or 10 minutes after its last duel ended.
+The next versus duel in the same room, with the room's settings as the NEXT line at game over shows them, started from REMATCH once both players have pressed it (a settings change cancels both presses): fresh hearts, a fresh shuffle and the countdown again. A room closes when both players have left it, or 10 minutes after its last duel ended.
 _Avoid_: Play again (that is solo), replay
 
 **Leaving**:
@@ -196,7 +200,7 @@ The area screen at `/play` where the player chooses a minigame, its direction an
 _Avoid_: Title screen, solo menu
 
 **Versus area**:
-The area screen at `/versus`: CREATE A ROOM (its Word Strike / Gap Guard switch, one quiet line with the room's direction and difficulty, just the difficulty for Gap Guard), JOIN A ROOM by room code, and the versus record as a strip under both: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
+The area screen at `/versus`: CREATE A ROOM (the game switch, wrapping at most three per row, then the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings), JOIN A ROOM by room code, and the versus record as a strip under both: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:

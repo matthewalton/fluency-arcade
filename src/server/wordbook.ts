@@ -63,8 +63,14 @@ export type Wordbook = {
   /** The page returned: the one asked for, or the last page if that was past the end. */
   page: number;
   pageCount: number;
-  /** Up to `WORDBOOK.pageSize` items, in the tab's order. */
+  /** Up to `WORDBOOK.pageSize` items, in the tab's order; empty when `list` is sent instead. */
   entries: WordbookEntry[];
+  /**
+   * The tab's whole list, in its order, when it was asked for (while the
+   * search or a filter is on, which the browser applies, by its own clock);
+   * null when only a page was.
+   */
+  list: WordbookEntry[] | null;
 };
 
 /** What the round log adds when a wordbook row opens. */
@@ -246,21 +252,46 @@ async function countItems(userId: string, packId: string, ids: Set<string>) {
 /**
  * One page of the signed-in account's wordbook for one pack, from item
  * stats: grouped, filtered, sorted and paged in the database. A page past the
- * end gives the last page. Null for a guest or a query the server can't read.
+ * end gives the last page. With `whole`, the tab's whole list instead of a
+ * page. Null for a guest or a query the server can't read.
  */
 export async function loadWordbook(
   packId: unknown,
   query: unknown,
+  whole: unknown = false,
 ): Promise<Wordbook | null> {
   const userId = await currentUserId();
   const parsed = querySchema.safeParse(query);
 
-  if (!userId || !isPackId(packId) || !parsed.success) {
+  if (
+    !userId ||
+    !isPackId(packId) ||
+    !parsed.success ||
+    typeof whole !== "boolean"
+  ) {
     return null;
   }
 
   const ids = await loadItemIds(packId);
   const { tab, order, page: asked } = parsed.data;
+
+  if (whole) {
+    const [counts, rows] = await Promise.all([
+      countItems(userId, packId, ids),
+      tabTotals(userId, packId, ids, tab, order),
+    ]);
+
+    return {
+      seen: counts.seen,
+      missedCount: counts.missed,
+      bestCount: counts.best,
+      page: 1,
+      pageCount: 1,
+      entries: [],
+      list: rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) })),
+    };
+  }
+
   const size = WORDBOOK.pageSize;
   const pageAt = (page: number) =>
     tabTotals(userId, packId, ids, tab, order)
@@ -289,6 +320,7 @@ export async function loadWordbook(
     page,
     pageCount,
     entries,
+    list: null,
   };
 }
 

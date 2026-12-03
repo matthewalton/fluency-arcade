@@ -175,6 +175,25 @@ export function PracticeMissed({
   );
 }
 
+/**
+ * The practice chooser on its own, for PRACTISE MISSED WORDS outside the
+ * Wordbook (Stik's hub tip): every way to practise the account's missed
+ * items, shown once their counts have loaded.
+ */
+export function PracticeChooser({
+  pack,
+  userId,
+  onClose,
+}: {
+  pack: LanguagePack;
+  userId: string;
+  onClose: () => void;
+}) {
+  const ways = useWays(pack, userId, null);
+
+  return ways && <Chooser ways={ways} only={null} onClose={onClose} />;
+}
+
 function Chooser({
   ways,
   only,

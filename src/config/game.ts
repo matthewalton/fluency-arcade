@@ -152,6 +152,8 @@ export const WORDBOOK = {
   wrongAnswersShown: 6,
   /** Newest rounds read for one item's details. */
   roundsRead: 2_000,
+  /** Longest search the Wordbook's search box and URL take. */
+  searchMax: 100,
 } as const;
 
 /** Caps on a duel sent to word history; the server rejects anything larger. */
@@ -163,3 +165,21 @@ export const HISTORY_LIMITS = {
 
 /** Items in each pack's daily challenge: the same list for every player on a UTC day. */
 export const DAILY_ITEMS = 10;
+
+/** Stik the stats coach: the hub tip's window, and the coach bubble's timings (design round 33). */
+export const COACH = {
+  /** Misses count toward "this week" over this many days back. */
+  weekDays: 7,
+  /** The loading dots stay up at least this long, so they never flash. */
+  dotsMinMs: 500,
+  /** The bubble opens from the dots to full size. */
+  openMs: 300,
+  /** The tip types in at this many ms a character... */
+  charMs: 32,
+  /** ...but never takes longer than this for the whole tip. */
+  typeMaxMs: 1200,
+  /** The button fades up this long after the last character... */
+  buttonDelayMs: 120,
+  /** ...over this long. */
+  buttonMs: 240,
+} as const;

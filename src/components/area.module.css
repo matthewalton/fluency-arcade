@@ -66,34 +66,32 @@
   color: #4a4060;
 }
 
+/* The game switch: joined boxes in a grid that wraps, at most three per row
+   (each option takes at least 30% of the row). Every box overlaps its
+   neighbours' borders; the padding gives back the overlap at the edges. */
+.minigameGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(30%, calc(130px * var(--s))), 1fr)
+  );
+  padding: 0 0 4px 4px;
+}
+
 .minigameOption {
   min-height: calc(46px * var(--s));
   padding: 0 calc(8px * var(--s));
+  margin: 0 0 -4px -4px;
   font-size: calc(15px * var(--s));
 }
 
-/* The room's direction and difficulty in one quiet line. */
-.settings {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(14px * var(--s));
-  color: #4a4060;
+.minigameOption + .minigameOption {
+  margin-inline-start: -4px;
 }
 
-.settings > span {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-}
-
-/* The span's gap already spaces the dot from the difficulty; empty alt text
-   keeps screen readers from reading it. */
-.settings > span + span::before {
-  margin-inline-start: 6px;
-  content: "·" / "";
+/* The room's difficulty and direction switches, dark on the light panel. */
+.roomSettings {
+  gap: calc(12px * var(--s));
 }
 
 .note {

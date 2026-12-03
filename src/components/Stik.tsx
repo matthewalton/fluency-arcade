@@ -35,3 +35,8 @@ export function Stik({
     />
   );
 }
+
+/** Stik dizzy above an error message (design round 32, spot 3A). */
+export function ErrorStik() {
+  return <Stik pose="dizzy" className={styles.error} />;
+}

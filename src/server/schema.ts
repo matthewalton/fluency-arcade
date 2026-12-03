@@ -236,7 +236,7 @@ export const versusRoom = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     code: text("code").notNull(),
     packId: text("pack_id").notNull(),
-    /** Every match and rematch in the room plays this minigame. Rooms made before Gap Guard rooms are Word Strike. */
+    /** The minigame the current match plays, and the next unless PLAYER 1 changes it. Rooms made before Gap Guard rooms are Word Strike. */
     minigame: text("minigame", { enum: VERSUS_MINIGAME_IDS })
       .notNull()
       .default("word-strike"),
@@ -257,6 +257,8 @@ export const versusRoom = pgTable(
     p2Token: text("p2_token"),
     /** Counts the room's matches: a rematch adds one and starts the rounds again. */
     match: integer("match").notNull().default(1),
+    /** Counts PLAYER 1's changes of the room's game, difficulty and direction, so every change reaches both browsers (`snapshotSeq`). */
+    settingsChanges: integer("settings_changes").notNull().default(0),
     /** Who has pressed REMATCH since the current match ended. */
     p1Rematch: boolean("p1_rematch").notNull().default(false),
     p2Rematch: boolean("p2_rematch").notNull().default(false),

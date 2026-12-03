@@ -12,8 +12,10 @@ import {
   requestRematch,
   roomState,
 } from "@/server/versus";
+import { changeRoomSettings } from "@/server/versusSettings";
 
 import type { RoomError, RoomSnapshot, RoomView, Seat } from "./versus";
+import type { RoomSettings } from "./versusRounds";
 
 /** How often the room is asked for while the live connection is down. */
 const POLL_MS = 2_000;
@@ -60,8 +62,8 @@ async function seatToken(
 /**
  * The browser's side of a versus room (ADR 0012): takes or retakes this tab's
  * seat, listens for the server's snapshots on Ably (present there, so the
- * server knows it is still here), and sends answers, rematch asks and
- * leaving. The newest snapshot wins; `now` is the server's clock as best this
+ * server knows it is still here), and sends answers, rematch asks, settings
+ * changes and leaving. The newest snapshot wins; `now` is the server's clock as best this
  * tab knows it.
  */
 export function useVersusRoom(code: string) {
@@ -229,6 +231,24 @@ export function useVersusRoom(code: string) {
     }
   }, [code, apply, refresh]);
 
+  /** PLAYER 1 changes the room's game, difficulty and direction. */
+  const changeSettings = useCallback(
+    async (settings: RoomSettings) => {
+      const token = tokenRef.current;
+
+      if (!token) {
+        return;
+      }
+
+      try {
+        apply(await changeRoomSettings(code, token, settings));
+      } catch {
+        void refresh();
+      }
+    },
+    [code, apply, refresh],
+  );
+
   /** Leaves the room for good (MENU): before the match is won, that loses it. */
   const leave = useCallback(() => {
     const token = tokenRef.current;
@@ -250,5 +270,5 @@ export function useVersusRoom(code: string) {
 
   const now = useCallback(() => Date.now() + offsetRef.current, []);
 
-  return { state, now, submit, nudge, rematch, leave };
+  return { state, now, submit, nudge, rematch, changeSettings, leave };
 }

@@ -10,6 +10,10 @@ import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
 import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
 import koEnMatching from "./ko-en/matching.json" with { type: "json" };
 import koEnMeta from "./ko-en/meta.json" with { type: "json" };
+import plEnFeedback from "./pl-en/feedback.json" with { type: "json" };
+import plEnGrammar from "./pl-en/grammar.json" with { type: "json" };
+import plEnMatching from "./pl-en/matching.json" with { type: "json" };
+import plEnMeta from "./pl-en/meta.json" with { type: "json" };
 import type {
   GapPrompt,
   GrammarItem,
@@ -75,6 +79,20 @@ const PACKS: Record<string, PackEntry> = {
         .default as WordItem[],
       gaps: (await import("./fr-en/gaps.json", { with: { type: "json" } }))
         .default as GapPrompt[],
+    }),
+  },
+  "pl-en": {
+    shell: {
+      meta: plEnMeta as PackMeta,
+      grammar: plEnGrammar,
+      feedback: plEnFeedback,
+      matching: plEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./pl-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./pl-en/gaps.json", { with: { type: "json" } }))
+        .default,
     }),
   },
 };
