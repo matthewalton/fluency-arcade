@@ -1,7 +1,7 @@
 /**
  * Word notes: the checks `pnpm check:packs` runs on a pack's optional
- * `notes.json`, beyond its shape (`wordNotesSchema`). Pure, so the tests
- * share it.
+ * `notes.json`, beyond its shape (`wordNotesSchema`), and on its loader.
+ * Pure, so the tests share it.
  */
 
 import type { Item, WordNote } from "./types";
@@ -56,3 +56,10 @@ export function noteProblems(
 
   return problems;
 }
+
+/**
+ * Whether the loaders' source (`src/server/data/notes.ts`, read as text: it
+ * is server-only code, which a script can't import) has this pack's entry.
+ */
+export const hasNoteLoader = (source: string, packId: string) =>
+  source.includes(`"${packId}": async`);

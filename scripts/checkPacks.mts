@@ -22,7 +22,7 @@ import { join } from "node:path";
 import { sentenceProblems } from "../src/game/minigames/sentenceBuildingRounds.ts";
 import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
-import { noteProblems } from "../src/packs/notes.ts";
+import { hasNoteLoader, noteProblems } from "../src/packs/notes.ts";
 import { languagePackSchema, wordNotesSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
 import { PACKS_DIR, readJson } from "./packJson.mts";
@@ -36,7 +36,7 @@ const FILES = [
   "matching",
 ] as const;
 
-// Read as text: the loaders are server-only code, which a script can't import.
+// The word note loaders, as text for `hasNoteLoader`.
 const NOTE_LOADERS = readFileSync(
   join(import.meta.dirname, "..", "src", "server", "data", "notes.ts"),
   "utf8",
@@ -170,7 +170,7 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
       fail(name, problem);
     }
 
-    if (!NOTE_LOADERS.includes(`"${name}":`)) {
+    if (!hasNoteLoader(NOTE_LOADERS, name)) {
       fail(name, "notes.json has no loader in src/server/data/notes.ts");
     }
   }
