@@ -32,6 +32,12 @@ export function withWord(copy: string, word: LangText): CoachPart[] {
   return [before, word, after];
 }
 
+/** A tip's text with the word note after it, as a second sentence; null adds nothing. */
+export const withNote = (
+  text: readonly CoachPart[],
+  note: string | null,
+): CoachPart[] => (note ? [...text, ` ${note}`] : [...text]);
+
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** A text's characters as the reader sees them (a letter and its accent are one). */

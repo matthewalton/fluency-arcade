@@ -1,0 +1,20 @@
+import type { WordNote } from "@/packs/types";
+
+import "server-only";
+
+/**
+ * Each pack's word notes (`src/packs/<pack>/notes.json`), a pack with none
+ * left out. A pack that adds notes adds its line here. Loaded on the server
+ * with Stik's tip, never in the pack shell the browser downloads. The JSON is
+ * cast, not parsed: `pnpm check:packs` validates it, as for the registry.
+ */
+const NOTES: Partial<Record<string, () => Promise<WordNote[]>>> = {};
+
+/** A pack's word notes by item id; empty for a pack with none (or no such pack). */
+export async function readWordNotes(
+  packId: string,
+): Promise<ReadonlyMap<string, string>> {
+  const notes = (await NOTES[packId]?.()) ?? [];
+
+  return new Map(notes.map((n) => [n.itemId, n.note]));
+}
