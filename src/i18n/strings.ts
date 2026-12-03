@@ -155,6 +155,11 @@ export const strings = {
     overGuestMissed:
       "{word} got away this time. Sign in and I'll keep it in your practice list.",
   },
+  /** The error page, when a page or an action fails (offline, or the server broke). */
+  error: {
+    title: "Something went wrong",
+    body: "Check your connection and try again.",
+  },
   /** The 404 page, for a URL that isn't one of the game's pages. */
   notFound: {
     title: "404",
