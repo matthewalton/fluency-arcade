@@ -32,6 +32,7 @@ const VERSUS_MINIGAMES: Record<VersusMinigameId, Minigame> = {
   "word-strike": wordStrike,
   "gap-guard": gapGuard,
   "multiple-choice": multipleChoice,
+  "sentence-building": sentenceBuilding,
   listening,
 };
 

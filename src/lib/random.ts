@@ -145,3 +145,13 @@ export function seededRandom(seed: string): () => number {
 /** `shuffle` with a seed: every caller with the same seed and items gets the same order. */
 export const seededShuffle = <T>(items: readonly T[], seed: string): T[] =>
   shuffle(items, seededRandom(seed));
+
+/** The items sorted by their rank keys, items with the same key kept in their order: a versus round's server-fixed order, the same for both players. */
+export const rankOrder = <T>(
+  items: readonly T[],
+  rank: (item: T) => string,
+): T[] =>
+  items
+    .map((item) => ({ item, key: rank(item) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map((k) => k.item);
