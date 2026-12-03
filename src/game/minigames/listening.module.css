@@ -131,14 +131,16 @@
   min-height: 0;
   padding: calc(4px * var(--s)) calc(20px * var(--s)) calc(4px * var(--s))
     calc(14px * var(--s));
-  overflow: hidden;
-  font-size: calc(26px * var(--s) * var(--fit, 1));
   line-height: 1.2;
   text-align: start;
 }
 
+/* The text clips, not the row, so the row's focus corners show. */
 .meaningText {
   min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  font-size: calc(26px * var(--s) * var(--fit, 1));
 }
 
 .key {
@@ -202,6 +204,9 @@
   .meaning {
     padding: calc(6px * var(--s)) calc(18px * var(--s)) calc(6px * var(--s))
       calc(14px * var(--s));
+  }
+
+  .meaningText {
     font-size: calc(28px * var(--s) * var(--fit, 1));
   }
 }
@@ -253,6 +258,9 @@
 
   .meaning {
     padding: 8px 12px 8px 10px;
+  }
+
+  .meaningText {
     font-size: calc(20px * var(--fit, 1));
   }
 
@@ -310,6 +318,9 @@
 
   .meaning {
     padding: 6px 10px 6px 8px;
+  }
+
+  .meaningText {
     font-size: calc(18px * var(--fit, 1));
   }
 
