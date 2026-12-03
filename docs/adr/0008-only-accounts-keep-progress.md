@@ -13,3 +13,8 @@ Each duel is sent in one write, at game over or when the player leaves it, so th
 ## Why log every round now
 
 The word history page and the "past miss" effect only need item stats. The round log is kept from the start because history that wasn't recorded can't be filled in later, and accuracy over time, answer speed, a weakness score and spaced repetition are all built from it.
+
+
+## Update: account data comes with the page (#248)
+
+An account's best scores, daily streak and missed items are read on the server with each page and cached in the browser's router only (`"use cache: private"`, ADR 0018), never in `localStorage`. A guest's pages read nothing: no session cookie, the same features.

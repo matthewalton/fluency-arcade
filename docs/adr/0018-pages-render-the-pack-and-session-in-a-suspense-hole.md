@@ -1,0 +1,15 @@
+# Pages render the pack and the session in a Suspense hole
+
+Each page keeps its static shell and renders its screen in one `<Suspense>` hole that reads, on the server, the chosen pack's cookie (ADR 0011) and the player's session. `getCurrentUser()` (`src/server/data/user.ts`) reads the session once per render, through Better Auth's cookie cache (#238). In the same hole the page loads the account's data in parallel: best scores and the account menu's missed count for every screen (`loadScreen`), and the daily status and Stik's tip on the hub, the Wordbook panel and missed lists in the Study area, and the versus record in the Versus area. A client `ScreenProvider` hands the pack and the account to every component under it. So a signed-in player's top bar, DAILY card, Study panels and counts arrive in the first server render, with nothing loading one request after another once the page is up, and nothing on the hub moving on a refresh. The hub's fallback shows the daily card as an empty frame, never without its count.
+
+Account reads live in `src/server/data/` as `server-only` functions, each with `"use cache: private"` and a tag per kind (`bests`, `daily`, `wordbook`), so the browser's router keeps them and prefetches pages with them. The daily status is kept until the next UTC day. The server actions that change the data update the tag (`recordDuel` updates `wordbook`, and `daily` for a counted daily run; `saveAccountBest` updates `bests`), so a finished run shows at once. `/daily`'s gate (guest, already done, no set today) is a server `redirect()`.
+
+`"use server"` files keep the mutations. The reads a screen makes after the player acts, with no page render to carry them (a duel's comebacks, game over's streak and miss totals, the practice chooser, the record dialog after a match, the Anki export and the Wordbook's own list and item reads), are still server actions, in `src/server/reads.ts` and `src/server/wordbook.ts`; each reads the session itself and returns only the caller's own data.
+
+Sign-in, linking and deleting the account still go through Better Auth's browser client; after signing out or deleting, the page renders again on the server (`router.refresh()`). Signing out on another device can take up to the cookie cache's five minutes to apply here.
+
+## Considered options
+
+- **Read the session in the browser** (`useSession`) and load account data through server actions, keeping every page static. Replaced in #248: the actions ran one after another (session, then bests, then daily), so the account's parts of each screen filled in late, and the hub's DAILY card showed without its count.
+- **A hand-rolled cache for the daily status.** Rejected: `"use cache: private"` with a tag and a lifetime to the next UTC day does it.
+- **Pass promises to the client and suspend each part on its own.** Rejected: the DAILY card and the top bar must arrive with the cards, so the hole waits for the account's data, read in parallel.

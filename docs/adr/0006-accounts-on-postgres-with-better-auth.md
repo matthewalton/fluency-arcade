@@ -9,3 +9,8 @@ Signing in adds the game's first backend. The game stays fully playable as a **g
 ## Why
 
 Vercel may not be the long-term host. Plain Postgres plus a library that stores auth in our own tables means leaving Vercel is a connection-string change and a data dump, not an auth migration. Hosted auth (Clerk) and Supabase auth were rejected for that lock-in, and because drop-in auth widgets clash with the pixel style; the sign-in screens are ours.
+
+
+## Update: the session is read on the server (#248)
+
+Pages read the session on the server, in the Suspense hole that renders each screen, and pass the account's data down from there (ADR 0018). The browser's Better Auth client is kept for signing in, linking a provider, signing out and deleting the account.

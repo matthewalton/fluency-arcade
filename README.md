@@ -30,8 +30,9 @@ Without a `.env.local` the game runs as guest-only; SIGN IN shows but can't comp
 | `src/components/` | Language step, hub, the Single player, Versus and Study areas and their top bar, how-to panel, duel screen, HUD, prompt board, effects, sign-in panel and account corner |
 | `src/components/ui/` | Shared controls: Button, Choice button, Text input, Dialog, Menu, Toggle group, Tabs, Panel, and the pixel heart (Radix behaviour, our pixel styles; ADR 0013) |
 | `src/lib/progress.ts` | Best scores, for accounts only: a guest has none |
-| `src/lib/useAccount.ts` | Session in the browser, loading account best scores, sign in and out |
-| `src/server/` | Server only: Drizzle schema, database, Better Auth, server actions for account data |
+| `src/lib/useAccount.ts` | The account the page read on the server; sign in, link, sign out and delete |
+| `src/server/` | Server only: Drizzle schema, database, Better Auth, server actions that change account data (`reads.ts`: the few reads made after the player acts) |
+| `src/server/data/` | Account data read with each page in its Suspense hole: the current user, best scores, daily status, Study panels (ADR 0018) |
 | `drizzle/` | Generated SQL migrations |
 
 ## Pack content
