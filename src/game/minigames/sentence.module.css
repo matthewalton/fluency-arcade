@@ -39,7 +39,8 @@
 }
 
 .word,
-.cursor {
+.cursor,
+.edge {
   font-family: var(--font-words);
   font-size: calc(43px * var(--s) * var(--fit, 1));
 }
@@ -68,6 +69,34 @@
 .wrong .word {
   color: var(--rival-ink);
   border-color: transparent;
+}
+
+/* The sentence's opening and final punctuation, fixed on the board and hugging the words beside it. */
+.edge {
+  line-height: 1.25;
+  color: var(--ink);
+  border-block-end: 4px solid transparent;
+}
+
+.opening {
+  margin-inline-end: calc(-10px * var(--s));
+}
+
+.final {
+  margin-inline-start: calc(-10px * var(--s));
+}
+
+/* The final punctuation waits, greyed, until every word is placed. */
+.edgeWaiting {
+  color: var(--line);
+}
+
+.right .edge {
+  color: var(--player-ink);
+}
+
+.wrong .edge {
+  color: var(--rival-ink);
 }
 
 /* Where the next word lands. */

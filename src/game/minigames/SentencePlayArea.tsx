@@ -8,7 +8,6 @@ import { strings } from "@/i18n/strings";
 
 import type { PlayAreaProps } from "../types";
 import { BuiltSentence } from "./BuiltSentence";
-import { writtenOrder } from "./sentenceBuildingRounds";
 import { useSentenceTiles } from "./useSentenceTiles";
 import { WordBank } from "./WordBank";
 
@@ -32,13 +31,8 @@ function SentenceRound({ state, pack, fuseLit, onSubmit }: PlayAreaProps) {
   const { round, phase } = state;
   const live = phase === "playing";
   const { placed, complete, tileRefs, checkRef, place, takeBack, check } =
-    useSentenceTiles(round.options ?? [], live, onSubmit);
-  const gap = pack.gaps.find((g) => g.id === round.promptId);
+    useSentenceTiles(round, live, onSubmit);
   const { outcome } = state;
-  const written =
-    gap && outcome?.reason === "correct" && outcome.given
-      ? writtenOrder(gap, outcome.given)
-      : undefined;
 
   return (
     <>
@@ -55,7 +49,6 @@ function SentenceRound({ state, pack, fuseLit, onSubmit }: PlayAreaProps) {
           round={round}
           placed={placed}
           outcome={outcome}
-          written={written}
           onTakeBack={takeBack}
         />
         <FuseBar lit={fuseLit} active />

@@ -175,7 +175,6 @@ const eslintConfig = defineConfig([
     files: [
       "src/components/AccountCorner.tsx",
       "src/components/FeedbackBand.tsx",
-      "src/components/MinigameCards.tsx",
       "src/components/VersusScreen.tsx",
     ],
     rules: { "max-lines-per-function": "off" },
@@ -184,7 +183,6 @@ const eslintConfig = defineConfig([
   {
     // Files over the file limit.
     files: [
-      "src/components/MinigameCards.tsx",
       "src/components/PracticeMissed.tsx",
       "src/components/SoloScreen.tsx",
       "src/components/StudyArea.tsx",
