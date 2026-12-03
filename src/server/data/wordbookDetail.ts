@@ -8,9 +8,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { WORDBOOK } from "@/config/game";
 import { rightRun } from "@/lib/wordbookRun";
 import { type WrongAnswer, wrongAnswers } from "@/lib/wrongAnswers";
-import { listPacks } from "@/packs";
+import { isPackId } from "@/packs";
 
-import { currentUserId } from "../auth";
 import { getDb } from "../db";
 import { itemStat, roundResult } from "../schema";
 import { loadItemIds } from "./wordbookItems";
@@ -76,21 +75,16 @@ async function loadItemDetail(
   };
 }
 
-const isPackId = (id: unknown): id is string =>
-  typeof id === "string" && listPacks().some((p) => p.id === id);
-
 /**
- * One item's details from the signed-in account's round log. Null for a
- * guest, an unknown pack or an item that isn't in the pack.
+ * One item's details from the account's round log. Null for an unknown pack
+ * or an item that isn't in the pack; the caller has read the session.
  */
 export async function loadWordbookItem(
+  userId: string,
   packId: unknown,
   itemId: unknown,
 ): Promise<WordbookDetail | null> {
-  const userId = await currentUserId();
-
   if (
-    !userId ||
     !isPackId(packId) ||
     typeof itemId !== "string" ||
     !(await loadItemIds(packId)).has(itemId)

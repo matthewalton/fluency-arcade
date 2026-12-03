@@ -13,20 +13,24 @@ export function wordStatsGet(read: {
   currentUserId: () => Promise<string | null>;
   /** Null for an unknown pack or item; it checks both. */
   loadWordbookItem: (
+    userId: string,
     packId: unknown,
     itemId: unknown,
   ) => Promise<WordbookDetail | null>;
 }) {
   return async function GET(
     _request: Request,
-    ctx: { params: Promise<{ packId: string; itemId: string }> },
+    ctx: RouteContext<"/api/packs/[packId]/words/[itemId]/stats">,
   ) {
-    if (!(await read.currentUserId())) {
+    // Read once: a second session lookup would slow every open and prefetch.
+    const userId = await read.currentUserId();
+
+    if (!userId) {
       return new Response(null, { status: 401, headers: PRIVATE });
     }
 
     const { packId, itemId } = await ctx.params;
-    const detail = await read.loadWordbookItem(packId, itemId);
+    const detail = await read.loadWordbookItem(userId, packId, itemId);
 
     return detail
       ? Response.json(detail, { headers: PRIVATE })

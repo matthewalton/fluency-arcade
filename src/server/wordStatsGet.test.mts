@@ -24,12 +24,17 @@ const ctx = (packId: string, itemId: string) => ({
 const request = new Request("http://localhost/api/packs/x/words/y/stats");
 
 describe("wordStatsGet", () => {
-  it("answers 200 with the signed-in account's stats for the item", async () => {
+  it("answers 200 with the signed-in account's stats for the item, reading the session once", async () => {
     const asked: unknown[] = [];
+    let sessionReads = 0;
     const GET = wordStatsGet({
-      currentUserId: () => Promise.resolve("u1"),
-      loadWordbookItem: (packId, itemId) => {
-        asked.push([packId, itemId]);
+      currentUserId: () => {
+        sessionReads += 1;
+
+        return Promise.resolve("u1");
+      },
+      loadWordbookItem: (userId, packId, itemId) => {
+        asked.push([userId, packId, itemId]);
 
         return Promise.resolve(DETAIL);
       },
@@ -38,7 +43,9 @@ describe("wordStatsGet", () => {
 
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), DETAIL);
-    assert.deepEqual(asked, [["es-en", "gato.cat"]]);
+    // The session is read once: the handler passes the account on.
+    assert.deepEqual(asked, [["u1", "es-en", "gato.cat"]]);
+    assert.equal(sessionReads, 1);
   });
 
   it("answers 401 for a guest, without reading the round log", async () => {
