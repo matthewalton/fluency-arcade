@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { HOME_HUB_ATTR } from "@/config/game";
 import { strings } from "@/i18n/strings";
 import { selectedPack } from "@/lib/entry";
 import { enterHub, useChosenPack } from "@/lib/packChoice";
+import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
 
@@ -28,6 +36,36 @@ const s = strings.nav;
 const TILES_FULL_SIZE = 4;
 
 /**
+ * The flag tiles' keys inside `mainRef`: the arrow keys move around the grid
+ * in every direction (Radix's own ← → run along it in reading order; ↑ ↓ go by
+ * position), and Enter on a tile is CONTINUE.
+ */
+function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
+  const tile = `.${n.tile}`;
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      e.key === "Enter" &&
+      !e.repeat &&
+      e.target instanceof Element &&
+      e.target.closest(tile)
+    ) {
+      e.preventDefault();
+      go();
+    }
+  });
+
+  useArrowFocus(mainRef, tile);
+
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey(e);
+
+    document.addEventListener("keydown", listen);
+
+    return () => document.removeEventListener("keydown", listen);
+  }, []);
+}
+
+/**
  * The language step (boards LangPickC*, round 35): the first screen at `/`
  * until a language is chosen, and the only place to choose another one
  * (`/language`, from the hub's logo, with `< BACK` to the hub; board
@@ -44,6 +82,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
   const [picked, setPicked] = useState<string | null>(null);
   const value = selectedPack(picked, pack.meta.id);
   const packs = listPacks().map((p) => p.id);
+  const mainRef = useRef<HTMLElement>(null);
 
   // Reached from the hub, which hid `/`'s language step (HOME_HUB_ATTR): this one must show.
   useLayoutEffect(() => {
@@ -60,12 +99,14 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
     }
   };
 
+  useTileKeys(mainRef, go);
+
   return (
     <PortalRoot
       className={`${styles.page} ${n.menuScale}`}
       style={packVars(pack)}
     >
-      <main className={n.languageStep}>
+      <main ref={mainRef} className={n.languageStep}>
         {withBack && (
           <Link
             href="/"

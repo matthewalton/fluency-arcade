@@ -102,3 +102,10 @@ export function readWordbookUrl(params: Params): WordbookView {
     open: first(params.open) || null,
   };
 }
+
+/**
+ * Where Escape takes the Wordbook: the same place with the open row closed;
+ * null when no row is open, so Escape is BACK as on every screen.
+ */
+export const escapePlace = (place: WordbookPlace): WordbookPlace | null =>
+  place.open === null ? null : { ...place, open: null };

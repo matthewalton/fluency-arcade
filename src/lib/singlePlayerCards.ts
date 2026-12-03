@@ -32,3 +32,36 @@ export function activeCardIndex(
     cards.findIndex((m) => m.id === id),
   );
 }
+
+/** What an arrow key does on the Single player cards: move to another card, or change the difficulty. */
+type CardMove = { card: 1 | -1 } | { difficulty: 1 | -1 };
+
+/**
+ * The arrow keys follow the layout on screen. On a desktop the minigames are
+ * a column in the side list, so ↑ ↓ move along it and ← → change the
+ * difficulty (→ is harder), for minigames that have one. The phone and tablet
+ * carousel runs sideways, so ← → move cards, and ↑ ↓ do nothing: the
+ * difficulty lives in SETTINGS there.
+ */
+export function cardArrowMove(
+  key: string,
+  { desktop, usesDifficulty }: { desktop: boolean; usesDifficulty: boolean },
+): CardMove | undefined {
+  const along = desktop
+    ? ["ArrowUp", "ArrowDown"]
+    : ["ArrowLeft", "ArrowRight"];
+  const across = desktop ? ["ArrowLeft", "ArrowRight"] : [];
+  const i = along.indexOf(key);
+
+  if (i >= 0) {
+    return { card: i === 0 ? -1 : 1 };
+  }
+
+  const j = across.indexOf(key);
+
+  if (j >= 0 && usesDifficulty) {
+    return { difficulty: j === 0 ? -1 : 1 };
+  }
+
+  return undefined;
+}

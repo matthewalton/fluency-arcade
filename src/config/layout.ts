@@ -14,3 +14,6 @@ const BREAKPOINTS = {
 
 /** Matches the phone layout, for `matchMedia`. */
 export const PHONE_QUERY = `(width < ${BREAKPOINTS.tablet}px)`;
+
+/** Matches the desktop layout, for `matchMedia`; under it the Single player cards are a carousel. */
+export const DESKTOP_QUERY = `(width >= ${BREAKPOINTS.desktop}px)`;

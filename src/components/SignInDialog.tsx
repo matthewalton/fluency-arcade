@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { fill, strings } from "@/i18n/strings";
 import { type ProviderId, PROVIDERS } from "@/lib/providers";
+import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { Template } from "./LangSpan";
 import { ProviderMark } from "./ProviderMark";
@@ -13,7 +14,10 @@ import { Dialog } from "./ui/Dialog";
 
 import a from "./account.module.css";
 
-/** Sign-in panel: one button per OAuth provider, the consent line, and a way back to guest play. */
+/**
+ * Sign-in panel: one button per OAuth provider, the consent line, and a way
+ * back to guest play. Focus starts on the first provider; ↑ ↓ move along them.
+ */
 export function SignInDialog({
   onClose,
   onSignIn,
@@ -23,6 +27,10 @@ export function SignInDialog({
 }) {
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [failed, setFailed] = useState(false);
+  const providers = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+
+  useArrowFocus(providers);
 
   const choose = async (provider: ProviderId) => {
     setBusy(provider);
@@ -48,12 +56,14 @@ export function SignInDialog({
       closeLabel={strings.title.close}
       onClose={onClose}
       className={a.dialog}
+      initialFocus={first}
     >
       <p className={a.body}>{strings.account.panelBody}</p>
-      <div className={a.providers}>
-        {PROVIDERS.map((p) => (
+      <div ref={providers} className={a.providers}>
+        {PROVIDERS.map((p, i) => (
           <Button
             key={p}
+            ref={i === 0 ? first : undefined}
             className={a.provider}
             disabled={busy != null}
             aria-busy={busy === p || undefined}

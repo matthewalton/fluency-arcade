@@ -9,7 +9,7 @@ import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { PlayAreaProps, Round } from "../types";
-import { choiceMark, useNumberKeys } from "./ChoiceControls";
+import { choiceMark, useChoiceKeys } from "./ChoiceControls";
 import { ListenIcon } from "./ListenIcon";
 import { ListeningFeedback } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";
@@ -40,13 +40,14 @@ function ListeningRound({
   const { round, phase, outcome, promptSpoken } = state;
   const live = phase === "playing";
   const options = round.options ?? NO_OPTIONS;
+  const meaningsRef = useRef<HTMLDivElement>(null);
   const { speaking, say } = useSpokenWord(
     round.prompt,
     pack.meta.target.voices,
     onSpoken,
   );
 
-  useNumberKeys(live, options, onSubmit);
+  useChoiceKeys(meaningsRef, live, options, onSubmit);
 
   // Space says the word again; it never presses the focused meaning.
   useEffect(() => {
@@ -96,6 +97,7 @@ function ListeningRound({
         )}
       </div>
       <div
+        ref={meaningsRef}
         role="group"
         aria-label={strings.listening.meaningsLabel}
         className={styles.meanings}

@@ -2,7 +2,6 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
-import { DIFFICULTIES } from "@/config/game";
 import type { Minigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { activeCardIndex } from "@/lib/singlePlayerCards";
@@ -16,6 +15,7 @@ import { MinigameSettings } from "./MinigameSettings";
 import { Button } from "./ui/Button";
 import { Dialog } from "./ui/Dialog";
 import { Panel } from "./ui/Panel";
+import { useCardKeys } from "./useCardKeys";
 
 import t from "./title.module.css";
 
@@ -47,9 +47,10 @@ function SlidersIcon() {
  * its sides, under the SETTINGS button, which opens the settings dialog
  * (LayoutSetDialog*). Both layouts are always rendered; CSS shows one.
  *
- * Keys: ← → and the number keys choose a card, ↑ ↓ change the difficulty,
- * Enter plays. A swipe moves like ← →, and the carousel stops at the first
- * and last card.
+ * Keys (`useCardKeys`): on a desktop ↑ ↓ choose a card and ← → change the
+ * difficulty; in the carousel ← → choose a card. The number keys choose a
+ * card, Enter plays. A swipe moves like ← →, and the carousel stops at the
+ * first and last card. Only the two peeking neighbours can take focus.
  */
 export function MinigameCards({
   pack,
@@ -71,8 +72,8 @@ export function MinigameCards({
     activeCardIndex(minigames, initialId),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { difficulty, setDifficulty } = settings;
-  const opts = { direction: settings.direction, difficulty };
+  const { direction, difficulty } = settings;
+  const opts = { direction, difficulty };
   const active = minigames[activeIndex];
   const activeName = strings.modes[active.id] ?? active.id;
   const listButtons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -110,60 +111,14 @@ export function MinigameCards({
   // settings dialog is open, and with one minigame there is nowhere to go.
   const swipe = useSwipe(step, !settingsOpen && minigames.length > 1);
 
-  // Up and down move along the switch and stop at its ends.
-  const stepDifficulty = (delta: number) => {
-    const i = DIFFICULTIES.indexOf(difficulty) + delta;
-
-    if (i >= 0 && i < DIFFICULTIES.length) {
-      setDifficulty(DIFFICULTIES[i]);
-    }
-  };
-
-  // Arrow keys move between cards, up and down change the difficulty, Enter
-  // plays (unless a control has focus, which handles Enter itself), number
-  // keys pick a card directly. Keys a control already used (the difficulty
-  // switch's arrows, opening a menu) and keys inside an open menu or dialog
-  // are left alone.
-  useEffect(() => {
-    if (settingsOpen) {
-      return;
-    }
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) {
-        return;
-      }
-
-      if (
-        e.target instanceof Element &&
-        e.target.closest('[role="menu"], [role="dialog"]')
-      ) {
-        return;
-      }
-
-      const onControl =
-        e.target instanceof Element && e.target.closest("button, input, a");
-
-      if (e.key === "ArrowRight") {
-        step(1);
-      } else if (e.key === "ArrowLeft") {
-        step(-1);
-      } else if (
-        (e.key === "ArrowUp" || e.key === "ArrowDown") &&
-        active.usesDifficulty
-      ) {
-        e.preventDefault();
-        stepDifficulty(e.key === "ArrowUp" ? 1 : -1);
-      } else if (e.key === "Enter" && !onControl) {
-        onPlay(active.id);
-      } else if (/^[1-9]$/.test(e.key) && Number(e.key) <= minigames.length) {
-        setActiveIndex(Number(e.key) - 1);
-      }
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
+  useCardKeys({
+    enabled: !settingsOpen,
+    active,
+    count: minigames.length,
+    settings,
+    step,
+    pick: setActiveIndex,
+    onPlay,
   });
 
   return (
@@ -227,6 +182,8 @@ export function MinigameCards({
                   // The name sits on the edge nearest the active card, where the card peeks out.
                   className={`${t.peek} ${i > activeIndex ? t.peekNext : t.peekPrev}`}
                   aria-label={fill(strings.title.choose, { name })}
+                  // Cards further off sit off screen: Tab skips them.
+                  tabIndex={Math.abs(i - activeIndex) === 1 ? undefined : -1}
                   onClick={() => setActiveIndex(i)}
                 >
                   <span className={t.peekName}>{name.toUpperCase()}</span>

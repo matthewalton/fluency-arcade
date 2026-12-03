@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { NO_FILTERS } from "./wordbookFilter.ts";
-import { readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
+import { escapePlace, readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
 
 const paramsOf = (href: string) =>
   Object.fromEntries(new URL(href, "http://x").searchParams);
@@ -109,5 +109,17 @@ describe("readWordbookUrl", () => {
 
   it("takes the first of a repeated param", () => {
     assert.equal(readWordbookUrl({ pack: ["fr", "ko"] }).packId, "fr");
+  });
+});
+
+describe("escapePlace", () => {
+  it("closes the open row and keeps the rest of the place", () => {
+    const open = { ...PLAIN, query: { ...PLAIN.query, page: 3 }, open: "w12" };
+
+    assert.deepEqual(escapePlace(open), { ...open, open: null });
+  });
+
+  it("is null with no row open, so Escape goes on to BACK", () => {
+    assert.equal(escapePlace(PLAIN), null);
   });
 });

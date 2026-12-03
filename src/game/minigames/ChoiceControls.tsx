@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
+import { numberKey } from "@/lib/keys";
+import { useArrowFocus } from "@/lib/useArrowFocus";
 import { FIT_STEPS_CHOICE, useFitText } from "@/lib/useFitText";
 
 import type { ControlsProps, Outcome, Round } from "../types";
@@ -11,21 +13,35 @@ import styles from "@/components/game.module.css";
 
 const NO_OPTIONS: string[] = [];
 
-/** Number keys 1–9 pick an option while the round is live. */
-export function useNumberKeys(
+/**
+ * The keys of a choice minigame's options inside `rowRef`: number keys 1–9
+ * pick one while the round is live, and the arrow keys move between them. A
+ * live round with nothing focused (the last pick's option went disabled)
+ * puts focus on the first option, so the arrow keys and Enter work at once.
+ */
+export function useChoiceKeys(
+  rowRef: RefObject<HTMLElement | null>,
   live: boolean,
   options: readonly string[],
   onSubmit: (answer: string) => void,
 ) {
+  useArrowFocus(rowRef);
+
   useEffect(() => {
     if (!live) {
       return;
     }
 
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      const n = Number.parseInt(e.key, 10);
+    if (document.activeElement === document.body) {
+      rowRef.current
+        ?.querySelector<HTMLButtonElement>("button")
+        ?.focus({ preventScroll: true });
+    }
 
-      if (n >= 1 && n <= options.length) {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const n = numberKey(e, options.length);
+
+      if (n !== undefined) {
         onSubmit(options[n - 1]);
       }
     };
@@ -33,7 +49,7 @@ export function useNumberKeys(
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [live, options, onSubmit]);
+  }, [rowRef, live, options, onSubmit]);
 }
 
 /**
@@ -63,7 +79,8 @@ export function choiceMark(
 
 /**
  * The picking layout shared by the choice minigames: the options in a row
- * (two by two when there are four, on a phone), picked by tap or keys 1 to 9.
+ * (two by two when there are four, on a phone), picked by tap, keys 1 to 9,
+ * or the arrow keys and Enter.
  */
 export function ChoiceControls({
   round,
@@ -72,6 +89,7 @@ export function ChoiceControls({
   onSubmit,
   locked = false,
 }: ControlsProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const options = round.options ?? NO_OPTIONS;
   // Versus: after a pick the options stay locked until the round's result arrives.
@@ -89,10 +107,11 @@ export function ChoiceControls({
     FIT_STEPS_CHOICE,
   );
 
-  useNumberKeys(live, options, onSubmit);
+  useChoiceKeys(rowRef, live, options, onSubmit);
 
   return (
     <div
+      ref={rowRef}
       className={
         options.length === 4
           ? `${styles.choiceRow} ${styles.choiceRowFour}`

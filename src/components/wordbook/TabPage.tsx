@@ -2,6 +2,7 @@ import { type RefObject, useId } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import { fill, strings } from "@/i18n/strings";
+import { useArrowFocus } from "@/lib/useArrowFocus";
 import type { WordbookTab } from "@/lib/wordbookFilter";
 import type { wordbookRows } from "@/lib/wordbookRows";
 import type { WordbookView } from "@/lib/wordbookUrl";
@@ -83,6 +84,9 @@ export function TabPage({
   const id = useId();
   const { asked } = nav;
   const empty = emptyTab(book, loaded.query.tab);
+
+  // ↑ ↓ move between the rows' links (an open row's details are skipped).
+  useArrowFocus(listRef, `.${w.head}`);
 
   if (empty) {
     return empty;
