@@ -9,7 +9,7 @@ import { boardFuseMs, fuseForStage, MATCH, MAX_TIER } from "../../config/game.ts
 import { isAcceptedAnswer } from "../../lib/matching.ts";
 import { listPacks, loadPack } from "../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
-import type { MatchBoard, MinigameOptions, Round, RoundDraw } from "../types.ts";
+import type { MatchBoard, MinigameOptions, RoundDraw } from "../types.ts";
 import { isKindOf, promptKindFor, wayOf } from "./ids.ts";
 import { pickRound } from "../matchBoard.ts";
 import { matchPool, sampleBoard, startMatchDraw } from "./matchingPairsRounds.ts";
@@ -137,7 +137,7 @@ describe("judging a pairing", () => {
   const pack = packs[0];
   const opts = optsOf("toBase");
   const round = startMatchDraw(pack, opts, matchPool(pack, opts)).next();
-  const [a, b] = (round.board?.pairs ?? []) as NonNullable<Round["board"]>["pairs"];
+  const [a, b] = round.board?.pairs ?? [];
   const judge = (wordItem: string, answer: string) => {
     const asked = pickRound(round, wordItem);
     return isAcceptedAnswer(answer, asked.accepted, pack.matching, asked.answerLang.code);
@@ -161,12 +161,14 @@ describe("the draw", () => {
   it("leads with the first pair not locked in, and a right pair leaves the board", () => {
     const draw = startMatchDraw(pack, opts, matchPool(pack, opts));
     const first = draw.next();
-    assert.equal(first.board?.locked.length, 0);
+    assert.ok(first.board, "the round has a board");
+    assert.equal(first.board.locked.length, 0);
     draw.settle?.(first, "correct");
     const second = draw.next();
-    assert.deepEqual(second.board?.locked, [first.itemId]);
+    assert.ok(second.board, "the round has a board");
+    assert.deepEqual(second.board.locked, [first.itemId]);
     assert.notEqual(second.itemId, first.itemId);
-    assert.deepEqual(second.board?.tiles, first.board?.tiles);
+    assert.deepEqual(second.board.tiles, first.board.tiles);
   });
 
   it("a wrong pair leaves the board as it was", () => {
@@ -174,8 +176,9 @@ describe("the draw", () => {
     const first = draw.next();
     draw.settle?.(first, "wrong");
     const again = draw.next();
-    assert.equal(again.board?.locked.length, 0);
-    assert.equal(again.board?.id, first.board?.id);
+    assert.ok(first.board && again.board, "both rounds have a board");
+    assert.equal(again.board.locked.length, 0);
+    assert.equal(again.board.id, first.board.id);
   });
 
   it("a board whose fuse ran out is replaced, and each board has its own id", () => {
@@ -198,9 +201,10 @@ describe("the draw", () => {
       draw.settle?.(round, "correct");
       round = draw.next();
     }
-    assert.equal(round.board?.locked.length, 0);
-    const ids = new Set(first.board?.pairs.map((p) => p.itemId));
-    assert.ok(round.board?.pairs.every((p) => !ids.has(p.itemId)));
+    assert.ok(first.board && round.board, "both rounds have a board");
+    assert.equal(round.board.locked.length, 0);
+    const ids = new Set(first.board.pairs.map((p) => p.itemId));
+    assert.ok(round.board.pairs.every((p) => !ids.has(p.itemId)));
   });
 
   it("a practice pool smaller than a board deals a smaller board", () => {

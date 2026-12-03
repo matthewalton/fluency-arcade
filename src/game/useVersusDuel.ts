@@ -12,7 +12,7 @@ const FRAME_MS = 50;
 const LATE_MS = 1_000;
 
 /** A versus round as the duel reducer takes it; the answers stay empty until the round is decided. */
-export function toRound(r: VersusRound): Round {
+function toRound(r: VersusRound): Round {
   return { ...r.round, accepted: r.result?.accepted ?? [], reveal: r.result?.reveal ?? r.round.prompt };
 }
 
@@ -52,14 +52,14 @@ export function useVersusDuel({
   }, [snapshot]);
 
   // What the reducer has been told so far.
-  const done = useRef({ countdown: false, count: RULES.countdownFrom as number, started: 0, resolved: 0, over: false, resolvedAt: 0 });
+  const done = useRef({ countdown: false, count: RULES.countdownFrom, started: 0, resolved: 0, over: false, resolvedAt: 0 });
 
   useEffect(() => {
     const frame = () => {
       const s = snapRef.current;
       const d = done.current;
       const t = now();
-      const first = s.rounds[0];
+      const first = s.rounds.at(0);
       if (!first) return;
 
       // A player left before the match was won: it ends now, mid-round or not.
@@ -89,7 +89,7 @@ export function useVersusDuel({
 
       // Outcomes and prompts in order, as far as the server's clock has got.
       for (;;) {
-        const current = s.rounds[d.started - 1];
+        const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
         if (current?.result && d.resolved < d.started) {
           const { winner, reason } = current.result;
           dispatch({
@@ -104,7 +104,7 @@ export function useVersusDuel({
           d.resolvedAt = performance.now();
           continue;
         }
-        const next = s.rounds[d.started];
+        const next = s.rounds.at(d.started);
         if (next && t >= next.startsAt && d.resolved === d.started) {
           const action = { round: toRound(next), at: performance.now(), fuseMs: next.fuseMs };
           dispatch(d.started === 0 ? { type: "start", ...action } : { type: "next", ...action });
@@ -116,13 +116,13 @@ export function useVersusDuel({
         break;
       }
 
-      const current = s.rounds[d.started - 1];
+      const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
       if (current && !current.result) {
         const left = (current.deadline - t) / current.fuseMs;
         setFuseLit(Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))));
         // Time's up: ask the server to end the round.
         if (left <= 0) nudge();
-      } else if (current?.result && !s.winner && !s.rounds[d.started]) {
+      } else if (current?.result && !s.winner && !s.rounds.at(d.started)) {
         // Decided, but no next prompt yet: it may have been missed.
         if (performance.now() - d.resolvedAt > RULES.revealMs + LATE_MS) nudge();
       }
@@ -142,12 +142,20 @@ export function useVersusDuel({
 
   const onSubmit = useCallback(
     (answer: string) => {
-      const r = snapRef.current.rounds[done.current.started - 1];
+      const { started: n } = done.current;
+      const r = n > 0 ? snapRef.current.rounds.at(n - 1) : undefined;
       // Answers before the prompt shows or after it is decided aren't sent.
       if (!r || r.result) return;
       setPending(r.n);
       given.current.set(r.n, answer);
-      submit(r.n, answer).finally(() => setPending(null));
+      const send = async () => {
+        try {
+          await submit(r.n, answer);
+        } finally {
+          setPending(null);
+        }
+      };
+      void send();
     },
     [submit],
   );

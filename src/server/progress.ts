@@ -7,7 +7,7 @@ import { getDb } from "./db";
 import { bestScore } from "./schema";
 
 /** One best score kept in an account. */
-export type BestEntry = { packId: string; minigameId: string; score: number };
+type BestEntry = { packId: string; minigameId: string; score: number };
 
 const MAX_SCORE = 10_000_000;
 const ID = /^[a-z0-9-]{1,40}$/;

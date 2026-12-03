@@ -14,7 +14,7 @@ import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS, roundResult } from "./schema";
 
 /** One item's totals for one prompt kind, and its run there. */
-export type WordbookKind = {
+type WordbookKind = {
   kind: PromptKind;
   right: number;
   wrong: number;
@@ -38,7 +38,6 @@ export type WordbookEntry = {
   averageMs: number | null;
 };
 
-export type { WordbookTab };
 /** Which page of the Wordbook to load. */
 export type WordbookQuery = { tab: WordbookTab; order: WordbookOrder; page: number };
 
@@ -259,7 +258,7 @@ export async function loadWordbookItem(packId: unknown, itemId: unknown): Promis
   const userId = await currentUserId();
   if (!userId || !isPackId(packId) || typeof itemId !== "string" || !(await loadItemIds(packId)).has(itemId)) return null;
   // The round log and the item's average don't depend on each other.
-  const [rounds, [stat]] = await Promise.all([
+  const [rounds, stats] = await Promise.all([
     getDb()
       .select({
         kind: roundResult.promptKind,
@@ -280,7 +279,7 @@ export async function loadWordbookItem(packId: unknown, itemId: unknown): Promis
 
   const rightInARow = rightRun(rounds.map((r) => r.outcome));
 
-  const averageMs = stat?.averageMs ?? null;
+  const averageMs = stats.at(0)?.averageMs ?? null;
 
   // Newest first, so on equal counts the more recent wrong answer leads.
   const wrong = new Map<string, WordbookDetail["wrongAnswers"][number]>();

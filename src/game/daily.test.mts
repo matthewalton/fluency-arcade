@@ -43,7 +43,7 @@ describe("dailyWords", () => {
     const day = dailyWords(pack, "2026-12-01");
     assert.ok(day.every((w) => w.tier <= 2));
     assert.notDeepEqual(day, dailyWords(pack, "2026-12-02"));
-    const other = { ...pack, meta: { ...pack.meta, id: "yy" } } as LanguagePack;
+    const other: LanguagePack = { ...pack, meta: { ...pack.meta, id: "yy" } };
     assert.notDeepEqual(day, dailyWords(other, "2026-12-01"));
   });
   it("seeded shuffle keeps every item", () => {

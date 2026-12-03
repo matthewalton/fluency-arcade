@@ -11,7 +11,7 @@ import { TopBar } from "./TopBar";
 
 const s = strings.nav;
 
-export type Area = "single" | "versus" | "study";
+type Area = "single" | "versus" | "study";
 /** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, or a legal page (Credits among them). */
 export type BarScreen = Area | "wordbook" | "privacy" | "terms" | "credits";
 

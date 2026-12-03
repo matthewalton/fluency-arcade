@@ -28,12 +28,16 @@ export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
 async function Page({ searchParams }: Pick<PageProps<"/wordbook">, "searchParams">) {
   const { packId, query } = readWordbookUrl(await searchParams);
   // Null for a failed read (a guest never sees the Book); undefined while the URL names no pack yet.
-  const book = packId
-    ? await loadWordbookPage(packId, query).catch((error: unknown) => {
-        // The Book shows the load-failed line and RETRY; the cause goes to the server log.
-        console.error(error);
-        return null;
-      })
-    : undefined;
+  const book = packId ? await readBook(packId, query) : undefined;
   return <Book packId={packId} query={query} book={book} />;
+}
+
+async function readBook(...args: Parameters<typeof loadWordbookPage>) {
+  try {
+    return await loadWordbookPage(...args);
+  } catch (error) {
+    // The Book shows the load-failed line and RETRY; the cause goes to the server log.
+    console.error(error);
+    return null;
+  }
 }

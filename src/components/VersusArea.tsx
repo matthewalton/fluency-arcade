@@ -85,7 +85,7 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
           className={ar.createButton}
           disabled={busy != null}
           aria-busy={busy === "create" || undefined}
-          onClick={create}
+          onClick={() => void create()}
         >
           {busy === "create" ? strings.versus.working : strings.versus.createButton}
         </Button>
@@ -122,6 +122,7 @@ function VersusArea({ pack, content, account, openSignIn }: MenuProps) {
             enterKeyHint="go"
             onKeyDown={(e) => {
               // Never submit while an IME composition is in progress.
+              // eslint-disable-next-line @typescript-eslint/no-deprecated -- keyCode 229 is the only IME signal Safari gives on the committing Enter.
               if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
             }}
           />
@@ -179,13 +180,15 @@ function RecordSlot() {
 
   useEffect(() => {
     let live = true;
-    loadVersusRecord()
-      .then((record) => {
+    const load = async () => {
+      try {
+        const record = await loadVersusRecord();
         if (live) setLoad({ status: "ready", record });
-      })
-      .catch(() => {
+      } catch {
         if (live) setLoad({ status: "failed" });
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

@@ -50,7 +50,7 @@ For each product decision you take, pick the option you'd recommend and write it
 
 ## Never
 
-- Write to the production database, or run `pnpm db:migrate:prod`. The local `DATABASE_URL` is the `dev` branch of the Neon database: there you may run `pnpm db:migrate` and write test data. A PR's migrations reach prod automatically when Matt merges it: the Migration test tries them on a throwaway branch of prod, and the production build applies them (ADR 0014). They must work with the code that is live now (`docs/standards.md` §6).
+- Write to the production database, or run `pnpm db:migrate:prod`. The local `DATABASE_URL` is the `dev` branch of the Neon database: there you may run `pnpm db:migrate` and write test data. A PR's migrations reach prod automatically when Matt merges it: the Migration test tries them on a throwaway branch of prod, and the production build applies them (ADR 0014). They must work with the code that is live now (`docs/standards.md` §7).
 - Merge a PR, push to `main`, or force-push.
 - Build an issue that isn't `ready-for-agent`.
 - Open an issue for a new feature. You only open issues for bugs, small polish and pack content, labelled `found-by-bot`, with at most 2 of them open at once. Feature ideas go to Matt as suggestions (see Ideas).
@@ -104,12 +104,12 @@ Each run:
 ### What counts as done for a worker
 
 - The branch is cut from `origin/main`, and each commit does one thing.
-- The code follows `docs/standards.md`, and `pnpm check:packs && pnpm exec eslint src scripts && pnpm exec tsc --noEmit && pnpm test` passes.
+- The code follows `docs/standards.md`, and `pnpm check:packs && pnpm exec eslint src scripts && pnpm knip && pnpm exec tsc --noEmit && pnpm test` passes.
 - Once the PR is open and Checks pass, the worker tells you (one message, not `worker_done`) and keeps watching the PR. After the review lands it fixes or answers each finding (see Review), and only then reports done.
 - The issue's **Demo flow** is recorded at desktop and embedded in the PR (see Demo recording). Phone width too, only if the change is phone-specific UI. If the issue has no Demo flow, the worker records the shortest path from the title screen to the change.
 - Glossary terms are used in code, the PR and commits.
 - Every product decision the worker took is in the issue's **Decisions** as "bot (recommended)".
-- A migration in the PR is additive (`docs/standards.md` §6), passes the Migration test, and is never applied to prod by the worker: it reaches prod when Matt merges. The PR's **Decisions** says "Migration `00NN_…` applies to prod automatically on merge (tested on a Neon branch in Migration test)".
+- A migration in the PR is additive (`docs/standards.md` §7), passes the Migration test, and is never applied to prod by the worker: it reaches prod when Matt merges. The PR's **Decisions** says "Migration `00NN_…` applies to prod automatically on merge (tested on a Neon branch in Migration test)".
 - The PR body is short, for Matt to read in a minute:
   1. the demo GIF, with the MP4 link under it,
   2. `Closes #n`,

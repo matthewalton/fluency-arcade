@@ -28,9 +28,14 @@ export function recordBest(packId: string, minigameId: string, score: number) {
   if (!account) return;
   if (account.packId === packId)
     account = { ...account, bests: { ...account.bests, [minigameId]: Math.max(score, account.bests[minigameId] ?? 0) } };
-  saveAccountBest({ packId, minigameId, score }).catch(() => {
-    // Offline or signed out elsewhere: the score shows this session only.
-  });
+  const save = async () => {
+    try {
+      await saveAccountBest({ packId, minigameId, score });
+    } catch {
+      // Offline or signed out elsewhere: the score shows this session only.
+    }
+  };
+  void save();
 }
 
 /** Whether a signed-in account's progress is loaded; false for a guest. */

@@ -28,7 +28,12 @@ export function DeleteAccountDialog({
   const confirm = async () => {
     setBusy(true);
     setFailure(null);
-    const result = await onDelete().catch((): DeleteFailure => "failed");
+    let result: DeleteFailure | null;
+    try {
+      result = await onDelete();
+    } catch {
+      result = "failed";
+    }
     // On success the account menu, and this dialog with it, unmounts.
     if (result) {
       setBusy(false);
@@ -48,7 +53,7 @@ export function DeleteAccountDialog({
         <Button variant="outlined" className={a.deleteCancel} disabled={busy} onClick={onClose}>
           {s.cancel}
         </Button>
-        <Button variant="outlined" className={a.deleteConfirm} disabled={busy} aria-busy={busy || undefined} onClick={confirm}>
+        <Button variant="outlined" className={a.deleteConfirm} disabled={busy} aria-busy={busy || undefined} onClick={() => void confirm()}>
           {busy ? s.deleting : s.confirm}
         </Button>
       </div>

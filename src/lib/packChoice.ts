@@ -47,7 +47,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function choosePack(id: string) {
+function choosePack(id: string) {
   if (!isPackId(id)) return;
   chosen = id;
   try {
@@ -101,5 +101,11 @@ if (typeof window !== "undefined") {
   if (linked) enterHub(linked);
   // Start fetching the chosen language's words and gaps as this script runs, a
   // beat before hydration would ask for them, so a screen that needs them waits less.
-  loadPack(currentPackId()).catch(() => {});
+  void (async () => {
+    try {
+      await loadPack(currentPackId());
+    } catch {
+      // Offline: the screen that needs them asks again.
+    }
+  })();
 }

@@ -49,9 +49,9 @@ export type StoredMatch = Omit<Required<MatchRow>, "roomId" | "match" | "p1Name"
   p2Current: string | null;
 };
 
-export type HeadToHead = { name: string; won: number; lost: number };
+type HeadToHead = { name: string; won: number; lost: number };
 
-export type RecentMatch = {
+type RecentMatch = {
   /** The rival's name; null for a guest. */
   rival: string | null;
   minigame: VersusMinigameId;

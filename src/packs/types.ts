@@ -9,7 +9,6 @@
  */
 import type { z } from "zod";
 import type {
-  feedbackPhrasesSchema,
   gapPromptSchema,
   grammarItemSchema,
   languagePackSchema,
@@ -24,7 +23,6 @@ export const GAP_MARKER = "___";
 export type PackMeta = z.infer<typeof packMetaSchema>;
 export type LanguageInfo = PackMeta["target"];
 export type TextDirection = LanguageInfo["dir"];
-export type FeedbackPhrases = z.infer<typeof feedbackPhrasesSchema>;
 export type MatchingSettings = z.infer<typeof matchingSettingsSchema>;
 
 /** Items: what the player learns. Word history is kept per item id. */

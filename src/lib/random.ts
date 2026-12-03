@@ -70,8 +70,11 @@ export function drawOrder<T>(pool: readonly T[], isMissed: (item: T) => boolean 
           [order[0], order[swap]] = [order[swap], order[0]];
         }
       }
-      last = (back.length > 0 ? back : order).shift() as T;
-      return last;
+      const dealt = (back.length > 0 ? back : order).shift();
+      // The pool is never empty, so a fresh pass always has an item to deal.
+      if (dealt === undefined) throw new Error("drawOrder ran out of items to deal");
+      last = dealt;
+      return dealt;
     },
     workIn: (isMissedNow) => {
       missed = isMissedNow;

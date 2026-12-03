@@ -15,10 +15,10 @@ export async function loadDaily(packId: unknown): Promise<DailyStatus | null> {
   const userId = await currentUserId();
   if (!userId) return null;
   if (typeof packId !== "string" || !listPacks().some((p) => p.id === packId)) return null;
-  const [row] = await getDb()
+  const row = (await getDb()
     .select({ lastDay: dailyStreak.lastDay, current: dailyStreak.current })
     .from(dailyStreak)
-    .where(and(eq(dailyStreak.userId, userId), eq(dailyStreak.packId, packId)));
+    .where(and(eq(dailyStreak.userId, userId), eq(dailyStreak.packId, packId)))).at(0);
   const day = utcDay(new Date());
   return { day, streak: shownStreak(row ?? null, day), doneToday: row?.lastDay === day };
 }

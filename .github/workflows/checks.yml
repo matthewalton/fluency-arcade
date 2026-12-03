@@ -38,6 +38,9 @@ jobs:
       - name: Lint
         run: pnpm exec eslint src scripts
 
+      - name: Dead code
+        run: pnpm knip
+
       - name: Type check
         run: pnpm exec tsc --noEmit
 

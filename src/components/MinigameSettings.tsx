@@ -44,7 +44,7 @@ export function MinigameSettings({
     ...strings.sharedRules.map((r) =>
       fill(r, { cap: RULES.comboCap, hearts: RULES.startHearts, step: RULES.fuseStepMs / 1000 }),
     ),
-    ...(info?.rules ?? []),
+    ...info.rules,
   ];
   const HowTo = minigame.HowTo;
   const Heading = place === "side" ? "h2" : "h3";

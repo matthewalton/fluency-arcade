@@ -51,9 +51,17 @@ export function useRoomActions({
   const create = async () => {
     setBusy("create");
     setError(null);
-    const made = await createRoom({ packId: pack.meta.id, minigame, direction, difficulty }).catch(() => null);
+    let made: Awaited<ReturnType<typeof createRoom>> | null;
+    try {
+      made = await createRoom({ packId: pack.meta.id, minigame, direction, difficulty });
+    } catch {
+      made = null;
+    }
     if (!live.current) return;
-    if (made) return go(made.code, made.token);
+    if (made) {
+      go(made.code, made.token);
+      return;
+    }
     setBusy(null);
     setError(strings.versus.createFailed);
   };
@@ -65,9 +73,17 @@ export function useRoomActions({
     }
     setBusy("join");
     setError(null);
-    const joined = await joinRoom(code).catch(() => null);
+    let joined: Awaited<ReturnType<typeof joinRoom>> | null;
+    try {
+      joined = await joinRoom(code);
+    } catch {
+      joined = null;
+    }
     if (!live.current) return;
-    if (joined?.ok) return go(code, joined.token);
+    if (joined?.ok) {
+      go(code, joined.token);
+      return;
+    }
     setBusy(null);
     setError(!joined ? strings.versus.joinFailed : joined.error === "full" ? strings.versus.full : strings.versus.missing);
   };

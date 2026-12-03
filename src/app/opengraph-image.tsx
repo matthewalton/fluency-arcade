@@ -32,12 +32,14 @@ const LOGO = { width: 920, height: 340 };
 async function pixelFont(text: string): Promise<ArrayBuffer> {
   "use cache";
   cacheLife("max");
-  const css = await download(
+  const sheet = await download(
     `https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&text=${encodeURIComponent(text)}`,
-  ).then((r) => r.text());
+  );
+  const css = await sheet.text();
   const url = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(css)?.[1];
   if (!url) throw new Error("Share card: no TrueType Pixelify Sans in the Google Fonts response");
-  return download(url).then((r) => r.arrayBuffer());
+  const font = await download(url);
+  return font.arrayBuffer();
 }
 
 /** A fetch that fails the build with a clear message when Google answers with an error. */

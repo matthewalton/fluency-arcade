@@ -178,13 +178,15 @@ function useWordbook(packId: string, userId: string | null): Wordbook | null {
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    loadWordbook(packId, FIRST_MISSED)
-      .then((book) => {
+    const load = async () => {
+      try {
+        const book = await loadWordbook(packId, FIRST_MISSED);
         if (live) setLoaded({ key, book });
-      })
-      .catch(() => {
+      } catch {
         // Offline: the panel shows no list or counts, and the Wordbook page retries.
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

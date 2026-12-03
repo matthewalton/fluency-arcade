@@ -45,8 +45,10 @@ function make(state: DuelState, word: string, meaning: string, at: number): Duel
   });
 }
 
-const stateOf = (s: DuelState, itemId: string, side: TileSide) =>
-  tileState(s.round.board!, s.animating, s.outcome?.reason === "timeout", itemId, side);
+const stateOf = (s: DuelState, itemId: string, side: TileSide) => {
+  assert.ok(s.round.board, "the round has a board");
+  return tileState(s.round.board, s.animating, s.outcome?.reason === "timeout", itemId, side);
+};
 
 describe("a pick made while a pair animates", () => {
   it("registers, and both pairs are scored and logged", () => {

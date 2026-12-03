@@ -55,9 +55,13 @@ const settings = z.strictObject({
  * cut to fit, or nulls for a guest (and if the session can't be read).
  */
 async function seatPlayer(): Promise<{ userId: string | null; name: string | null }> {
-  const session = await getAuth()
-    .api.getSession({ headers: await headers() })
-    .catch(() => null);
+  let session: Awaited<ReturnType<ReturnType<typeof getAuth>["api"]["getSession"]>>;
+  try {
+    session = await getAuth().api.getSession({ headers: await headers() });
+  } catch {
+    // The session can't be read: seat a guest.
+    session = null;
+  }
   const name = session?.user.name.trim();
   return { userId: session?.user.id ?? null, name: name ? name.slice(0, VERSUS.maxNameLength) : null };
 }
@@ -127,7 +131,7 @@ export async function joinRoom(rawCode: unknown): Promise<{ ok: true; token: str
   if (!room) return { ok: false, error: "missing" };
   const secret = newToken();
   const player = await seatPlayer();
-  const [joined] = await getDb()
+  const joined = (await getDb()
     .update(versusRoom)
     .set({
       p2Name: player.name,
@@ -137,7 +141,7 @@ export async function joinRoom(rawCode: unknown): Promise<{ ok: true; token: str
       expiresAt: new Date(now.getTime() + VERSUS.matchMs),
     })
     .where(and(eq(versusRoom.id, room.id), isNull(versusRoom.p2Token)))
-    .returning();
+    .returning()).at(0);
   if (!joined) return { ok: false, error: "full" };
   await dealFirstRound(joined, now);
   await broadcast(await snapshotOf(joined, now));

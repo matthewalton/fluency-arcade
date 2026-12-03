@@ -21,7 +21,7 @@ const getPack = (id: string): LanguagePack => {
 const gapRoom: RoomSettings = { minigame: "gap-guard", direction: "toTarget", difficulty: "easy" };
 const wordRoom: RoomSettings = { minigame: "word-strike", direction: "toTarget", difficulty: "easy" };
 const byOption = (option: string) => option;
-const reversed = (option: string) => [...option].reverse().join("");
+const reversed = (option: string) => Array.from(option).reverse().join("");
 
 /** A copy of the pack with every gap sentence retired. */
 const withoutGaps = (pack: LanguagePack): LanguagePack => ({

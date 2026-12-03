@@ -106,7 +106,7 @@ export function WordbookScreen({ children }: { children: ReactNode }) {
 function WordbookContents({ pack, account, openSignIn, children }: ContentAreaProps & { children: ReactNode }) {
   const userId = account.user?.id ?? null;
   let body: ReactNode;
-  if (account.pending) body = <Loading />;
+  if (account.pending) body = <WordbookLoading />;
   else if (!userId) body = <div className={w.panel}><GuestPrompt onSignIn={openSignIn} /></div>;
   else
     body = (
@@ -118,9 +118,7 @@ function WordbookContents({ pack, account, openSignIn, children }: ContentAreaPr
 }
 
 /** The loading line; also the fallback while the page the URL names streams in. */
-export { Loading as WordbookLoading };
-
-function Loading() {
+export function WordbookLoading() {
   return (
     <div className={w.panel}>
       <p className={w.loading}>{s.loading}</p>
@@ -218,7 +216,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
   // The tab and ORDER asked for show at once; `query` is what the rows were loaded for.
   const [asked, setAsked] = useOptimistic(query);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [details, setDetails] = useState<Record<string, WordbookDetail | "failed">>({});
+  const [details, setDetails] = useState<Partial<Record<string, WordbookDetail | "failed">>>({});
   // The tab whose export failed, so a late failure never shows on the other one.
   const [exportFailedTab, setExportFailedTab] = useState<WordbookTab | null>(null);
   const [filters, setFilters] = useState(() => readMemory(pack.meta.id, query.tab, tiers).filters);
@@ -254,16 +252,17 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     if (!filtering || wrongPack) return;
     let live = true;
     const key = listKeyOf(query.tab, query.order, attempt);
-    loadWordbookList(pack.meta.id, query.tab, query.order).then(
-      (entries) => {
+    const load = async () => {
+      try {
+        const entries = await loadWordbookList(pack.meta.id, query.tab, query.order);
         if (!live) return;
         if (entries) setEverything({ key, entries });
         else setEverythingFailedKey(key);
-      },
-      () => {
+      } catch {
         if (live) setEverythingFailedKey(key);
-      },
-    );
+      }
+    };
+    void load();
     return () => {
       live = false;
     };
@@ -356,13 +355,20 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
     }
     setOpenId(itemId);
     if (details[itemId] && details[itemId] !== "failed") return;
-    loadWordbookItem(pack.meta.id, itemId).then(
-      (d) => setDetails((all) => ({ ...all, [itemId]: d ?? "failed" })),
-      () => setDetails((all) => ({ ...all, [itemId]: "failed" })),
-    );
+    void loadDetail(itemId);
   };
 
-  if (wrongPack || book === undefined) return <Loading />;
+  const loadDetail = async (itemId: string) => {
+    let detail: WordbookDetail | "failed";
+    try {
+      detail = (await loadWordbookItem(pack.meta.id, itemId)) ?? "failed";
+    } catch {
+      detail = "failed";
+    }
+    setDetails((all) => ({ ...all, [itemId]: detail }));
+  };
+
+  if (wrongPack || book === undefined) return <WordbookLoading />;
   if (!book)
     return (
       <div className={w.panel}>
@@ -491,7 +497,7 @@ export function Book({ packId, query, book }: { packId: string | null; query: Wo
 const GAME_CHIPS = { "word-strike": s.chipWordStrike, gap: s.chipGap, match: s.chipMatch } as const;
 
 /** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
-const TIER_NAMES = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
+const TIER_NAMES: Partial<Record<number, string>> = Object.fromEntries(DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]));
 
 /**
  * The search box (named by an aria label) and a FILTER button above a tab's
@@ -715,7 +721,7 @@ function AnkiExportButton({
   return (
     <Button
       className={`${w.plain} ${w.export}`}
-      onClick={exportDeck}
+      onClick={() => void exportDeck()}
       aria-disabled={busy || filtered === "loading"}
       disabled={none}
       aria-label={none ? s.ankiExportNone : undefined}

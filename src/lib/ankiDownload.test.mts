@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { z } from "zod";
 import { SQL_WASM_URL } from "./ankiDownload.ts";
 
 const require = createRequire(import.meta.url);
@@ -18,7 +19,7 @@ const installed = (path: string) => readFileSync(join(packageDir, path));
 
 describe("SQL_WASM_URL", () => {
   it("is named for the installed sql.js version", () => {
-    const { version } = JSON.parse(installed("package.json").toString());
+    const { version } = z.object({ version: z.string() }).parse(JSON.parse(installed("package.json").toString()));
     assert.equal(SQL_WASM_URL, `/vendor/sql.js/sql-wasm-${version}.wasm`);
   });
 

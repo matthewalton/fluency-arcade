@@ -7,7 +7,7 @@ import { deleteFailureOf, type DeleteFailure } from "./deleteAccount";
 import { setAccountProgress, setGuestProgress } from "./progress";
 import { PROVIDERS, type ProviderId } from "./providers";
 
-export type AccountUser = { id: string; name: string };
+type AccountUser = { id: string; name: string };
 
 /** How a provider link went, read from the URL the link redirect returns to. */
 export type LinkResult = { provider: ProviderId; error: "taken" | "failed" | null };
@@ -80,13 +80,15 @@ export function useAccount(packId: string): Account {
       return;
     }
     let live = true;
-    loadAccountBests(packId)
-      .then((bests) => {
+    const load = async () => {
+      try {
+        const bests = await loadAccountBests(packId);
         if (live && bests) setAccountProgress(packId, bests);
-      })
-      .catch(() => {
+      } catch {
         // Server unreachable: no best scores show until a reload.
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };
@@ -101,15 +103,27 @@ export function useAccount(packId: string): Account {
   const linkProvider = useCallback(async (provider: ProviderId) => {
     setLinkResult(null);
     const back = `/?${LINK_PARAM}=${provider}`;
-    const { error } = await authClient.linkSocial({ provider, callbackURL: back, errorCallbackURL: back });
-    if (error) setLinkResult({ provider, error: "failed" });
-    return !error;
+    try {
+      const { error } = await authClient.linkSocial({ provider, callbackURL: back, errorCallbackURL: back });
+      if (error) setLinkResult({ provider, error: "failed" });
+      return !error;
+    } catch {
+      // Network failure: the same line as a refused link.
+      setLinkResult({ provider, error: "failed" });
+      return false;
+    }
   }, []);
 
   const clearLinkResult = useCallback(() => setLinkResult(null), []);
 
   const signOut = useCallback(async () => {
-    await authClient.signOut();
+    try {
+      await authClient.signOut();
+    } catch (error) {
+      // Network failure: still signed in, and there is no sign-out error line to show.
+      console.error(error);
+      return;
+    }
     setLinkResult(null);
   }, []);
 

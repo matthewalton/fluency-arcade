@@ -16,14 +16,19 @@ function loadSql(): Promise<SqlJsStatic> {
   if (sqlLoad) return sqlLoad;
   // The wasm is fetched here rather than by sql.js, which keeps a failed
   // load for the rest of the visit: initSqlJs only runs once the bytes are in.
-  const load = Promise.all([import("sql.js"), fetchWasm()]).then(([{ default: initSqlJs }, wasmBinary]) =>
-    initSqlJs({ wasmBinary }),
-  );
-  sqlLoad = load;
-  load.catch(() => {
-    if (sqlLoad === load) sqlLoad = null;
-  });
-  return load;
+  sqlLoad = initSql();
+  return sqlLoad;
+}
+
+async function initSql(): Promise<SqlJsStatic> {
+  try {
+    const [{ default: initSqlJs }, wasmBinary] = await Promise.all([import("sql.js"), fetchWasm()]);
+    return await initSqlJs({ wasmBinary });
+  } catch (error) {
+    // While this load runs, loadSql hands out this one, so nothing newer can be in sqlLoad.
+    sqlLoad = null;
+    throw error;
+  }
 }
 
 async function fetchWasm(): Promise<ArrayBuffer> {

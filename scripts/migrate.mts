@@ -71,9 +71,9 @@ export function pendingMigrations(journal: JournalEntry[], lastAppliedAt: number
 
 /** `created_at` of the newest migration the database has run, or null before the first one. */
 async function lastAppliedAt(client: Client) {
-  const table = await client.query("SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present");
+  const table = await client.query<{ present: boolean }>("SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present");
   if (!table.rows[0]?.present) return null;
-  const last = await client.query("SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1");
+  const last = await client.query<{ created_at: string }>("SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1");
   return last.rows.length ? Number(last.rows[0].created_at) : null;
 }
 
@@ -120,7 +120,8 @@ export async function migrate(url: string, label: string) {
       stdio: "inherit",
       env: { ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: url },
     });
-    const [code] = await once(run, "close");
+    const closed: unknown[] = await once(run, "close");
+    const code = closed[0];
     return typeof code === "number" ? code : 1;
   } finally {
     // Closing the session releases the lock.

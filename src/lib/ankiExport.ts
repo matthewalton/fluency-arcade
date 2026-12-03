@@ -24,7 +24,7 @@ export type GapCard = {
 };
 
 /** The game's name as it appears in a file name or tag: "Fluency Arcade" → "fluency-arcade". */
-export const gameSlug = GAME_NAME.toLowerCase()
+const gameSlug = GAME_NAME.toLowerCase()
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-|-$/g, "");
 

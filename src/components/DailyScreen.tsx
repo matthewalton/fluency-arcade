@@ -39,16 +39,18 @@ export function DailyScreen() {
       return;
     }
     let live = true;
-    loadDailyStatus(shell.meta.id)
-      .then((status) => {
+    const load = async () => {
+      try {
+        const status = await loadDailyStatus(shell.meta.id);
         if (!live) return;
         if (!status || status.doneToday) router.replace("/");
         else setArrival({ key, day: status.day });
-      })
-      .catch(() => {
+      } catch {
         // Offline: back to the hub, where the card says nothing.
         if (live) router.replace("/");
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

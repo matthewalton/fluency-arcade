@@ -85,7 +85,7 @@ In Vercel, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and the GitHub id and secret 
 
 - On the PR, the Migration test makes a throwaway Neon branch from prod, migrates it twice (the second run must find nothing), checks that `schema.ts` and `drizzle/` agree, runs the tests against it and deletes it, even on failure. A PR that touches neither passes in seconds. It needs the `NEON_API_KEY` secret and the `NEON_PROJECT_ID` variable in the repo's Actions settings.
 - On merge, the Vercel production build applies the pending migrations before `next build`, holding an advisory lock. A failing migration fails the deploy, and the previous deployment keeps serving. Every other build prints that it skips.
-- Migrations must work with the code that is live now: new tables, and new columns that are nullable or have a default. A destructive change takes two PRs: first stop using the column or table, then drop it once that is deployed (`docs/standards.md` §6).
+- Migrations must work with the code that is live now: new tables, and new columns that are nullable or have a default. A destructive change takes two PRs: first stop using the column or table, then drop it once that is deployed (`docs/standards.md` §7).
 - Escape hatch, Matt only: `pnpm db:migrate:prod` asks for prod's direct connection string (Neon console → Word Duel → Connect → branch main, pooling off; it isn't shown or saved), shows the host and migrates once you type yes. It needs no Vercel CLI.
 
 Better Auth's four tables (user, session, account, verification) must keep its field names.

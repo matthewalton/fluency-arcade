@@ -16,13 +16,15 @@ export function useDaily(userId: string | null, packId: string, today: string): 
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    loadDailyStatus(packId)
-      .then((status) => {
+    const load = async () => {
+      try {
+        const status = await loadDailyStatus(packId);
         if (live) setLoaded({ key, status });
-      })
-      .catch(() => {
+      } catch {
         // Offline: the card shows no streak until the next visit.
-      });
+      }
+    };
+    void load();
     return () => {
       live = false;
     };

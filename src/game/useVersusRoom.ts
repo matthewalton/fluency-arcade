@@ -76,20 +76,26 @@ export function useVersusRoom(code: string) {
   // Take or retake the seat, then load the room.
   useEffect(() => {
     let current = true;
-    seatToken(code)
-      .then(async (seat) => {
+    // Two steps, so each checks `current` after its own wait.
+    const show = async (token: string) => {
+      const view = await roomState(code, token);
+      if (current) apply(view);
+    };
+    const enter = async () => {
+      try {
+        const seat = await seatToken(code);
         if (!current) return;
         if ("error" in seat) {
           setState({ status: "error", error: seat.error });
           return;
         }
         tokenRef.current = seat.token;
-        const view = await roomState(code, seat.token);
-        if (current) apply(view);
-      })
-      .catch(() => {
+        await show(seat.token);
+      } catch {
         if (current) setState({ status: "error", error: "failed" });
-      });
+      }
+    };
+    void enter();
     return () => {
       current = false;
     };
@@ -101,7 +107,7 @@ export function useVersusRoom(code: string) {
     const t = Date.now();
     if (t - lastNudge.current < NUDGE_MS) return;
     lastNudge.current = t;
-    refresh();
+    void refresh();
   }, [refresh]);
 
   // Listen, and be present, once seated.
@@ -128,7 +134,7 @@ export function useVersusRoom(code: string) {
   // Without the live connection, ask the server instead.
   useEffect(() => {
     if (!seated || live) return;
-    const id = window.setInterval(refresh, POLL_MS);
+    const id = window.setInterval(() => void refresh(), POLL_MS);
     return () => window.clearInterval(id);
   }, [seated, live, refresh]);
 
@@ -139,7 +145,7 @@ export function useVersusRoom(code: string) {
       try {
         apply(await answerRound(code, token, n, given));
       } catch {
-        refresh();
+        void refresh();
       }
     },
     [code, apply, refresh],
@@ -151,14 +157,22 @@ export function useVersusRoom(code: string) {
     try {
       apply(await requestRematch(code, token));
     } catch {
-      refresh();
+      void refresh();
     }
   }, [code, apply, refresh]);
 
   /** Leaves the room for good (MENU): before the match is won, that loses it. */
   const leave = useCallback(() => {
     const token = tokenRef.current;
-    if (token) leaveRoom(code, token).catch(() => {});
+    if (!token) return;
+    const send = async () => {
+      try {
+        await leaveRoom(code, token);
+      } catch {
+        // Offline: the rival's presence check finds this seat gone instead.
+      }
+    };
+    void send();
   }, [code]);
 
   const now = useCallback(() => Date.now() + offsetRef.current, []);
