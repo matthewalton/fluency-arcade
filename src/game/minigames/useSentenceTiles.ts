@@ -1,14 +1,17 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { numberKey } from "@/lib/keys";
+
 import type { Round } from "../types";
 import { builtSentence } from "./sentenceBuildingRounds";
 
 /**
  * One round's tiles: which are placed, in what order, and where focus goes.
  * Focus starts on the first tile, moves on to the next unplaced one (then
- * CHECK), and follows a word taken back. Enter checks and Backspace takes the
- * last word back; on a button, Enter and Space are its own.
+ * CHECK), and follows a word taken back. The number keys place the word bank's
+ * tiles by position, Enter checks and Backspace takes the last word back; on
+ * a button, Enter and Space are its own.
  */
 export function useSentenceTiles(
   round: Round,
@@ -61,8 +64,13 @@ export function useSentenceTiles(
     }
 
     const last = placed.at(-1);
+    const bank = [...tiles.keys()].filter((j) => !placed.includes(j));
+    const n = numberKey(e, bank.length);
 
-    if (e.key === "Backspace" && last !== undefined) {
+    if (n !== undefined) {
+      e.preventDefault();
+      place(bank[n - 1]);
+    } else if (e.key === "Backspace" && last !== undefined) {
       e.preventDefault();
       takeBack(last);
     } else if (
