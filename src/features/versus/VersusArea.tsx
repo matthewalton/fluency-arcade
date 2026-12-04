@@ -58,7 +58,7 @@ function VersusArea({
 
   const settings = useSoloSettings();
   const { direction, difficulty } = settings;
-  const raceText = raceTextSetting.use();
+  const raceText = raceTextSetting.useValue();
   const { remembered, remember } = useRandomGames();
   // The game picked last stays picked under RANDOM, for when RANDOM is pressed again.
   const [picked, setPicked] = useState<Picked>({

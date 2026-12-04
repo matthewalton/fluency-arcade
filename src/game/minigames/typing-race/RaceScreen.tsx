@@ -43,7 +43,7 @@ export function RaceScreen({
 }: MinigameScreenProps) {
   const t = useTranslations();
 
-  const text = raceTextSetting.use();
+  const text = raceTextSetting.useValue();
   const { state, secondsLeft, settled, start, type, enter } = useRace(
     pack,
     difficulty,

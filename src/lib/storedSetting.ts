@@ -73,8 +73,12 @@ export function storedSetting<T extends string>(
     }
   };
 
-  /** The server snapshot is the fallback, so static pages hydrate without a mismatch. */
-  const use = (): T => useSyncExternalStore(subscribe, read, () => fallback);
+  /**
+   * The server snapshot is the fallback, so static pages hydrate without a mismatch.
+   * Named `useValue`, not `use`: the React Compiler only treats a `useX` call as a hook.
+   */
+  const useValue = (): T =>
+    useSyncExternalStore(subscribe, read, () => fallback);
 
-  return { read, set, use, subscribe };
+  return { read, set, useValue, subscribe };
 }
