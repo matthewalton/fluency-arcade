@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
+  type ReactNode,
   type RefObject,
   useEffect,
   useEffectEvent,
@@ -11,24 +13,19 @@ import {
 } from "react";
 
 import { enterHub } from "@/features/language/server/packChoice";
-import { strings } from "@/i18n/strings";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
 
-import { Brand } from "../../components/Brand";
 import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { Button } from "../../components/ui/Button";
 import { PortalRoot } from "../../components/ui/PortalRoot";
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
-import { LegalLinks } from "../legal/LegalLinks";
 import { useChosenPackId } from "./ChosenPack";
 
 import n from "../../components/nav.module.css";
 import styles from "../duel/game.module.css";
-
-const s = strings.nav;
 
 /** Up to this many packs the tiles show at full size; more get smaller tiles (boards LangPickC8*). */
 const TILES_FULL_SIZE = 4;
@@ -71,9 +68,20 @@ function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
  * CONTINUE remembers the picked pack in its cookie and opens the hub. The
  * Privacy, Terms and Credits links sit under CONTINUE: this is what `/`
  * renders for a first visit, so a signed-out visitor and Google's OAuth check
- * find them in its HTML.
+ * find them in its HTML. `brand` and `legalLinks` are the server's `Brand`
+ * and `LegalLinks`.
  */
-export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
+export function LanguageStep({
+  withBack = false,
+  brand,
+  legalLinks,
+}: {
+  withBack?: boolean;
+  brand: ReactNode;
+  legalLinks: ReactNode;
+}) {
+  const t = useTranslations();
+
   // Null in the page's fallback, before the pack is read: no tile is picked yet.
   const chosen = useChosenPackId();
   // Only the player's own pick is state; until then the chosen pack is picked,
@@ -106,15 +114,15 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
           <Link
             href="/"
             className={`${n.back} ${n.languageBack}`}
-            aria-label={s.backAria}
+            aria-label={t("nav.backAria")}
           >
-            &lt;<span className={n.backLabel}> {s.back}</span>
+            &lt;<span className={n.backLabel}> {t("nav.back")}</span>
           </Link>
         )}
-        <Brand place="languageStep" />
-        <h1 className={n.languageTitle}>{s.languageHeading}</h1>
+        {brand}
+        <h1 className={n.languageTitle}>{t("nav.languageHeading")}</h1>
         <ToggleGroup
-          label={s.languagesLabel}
+          label={t("nav.languagesLabel")}
           options={packs}
           value={value ?? ""}
           onValueChange={setPicked}
@@ -128,9 +136,9 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
           aria-disabled={entering || value == null}
           onClick={go}
         >
-          {s.continue}
+          {t("nav.continue")}
         </Button>
-        <LegalLinks />
+        {legalLinks}
       </main>
     </PortalRoot>
   );

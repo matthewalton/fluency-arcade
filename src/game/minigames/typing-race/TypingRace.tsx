@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { HowToStep } from "@/components/HowToParts";
-import { strings } from "@/i18n/strings";
 import { askableWords } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -9,7 +10,7 @@ import type { ScreenMinigame, ShowcaseProps } from "../../types";
 import { HAS_CONTENT } from "../shared/content";
 import { RaceScreen } from "./RaceScreen";
 
-import t from "@/components/title.module.css";
+import tm from "@/components/title.module.css";
 
 import r from "./race.module.css";
 
@@ -37,12 +38,14 @@ function HalfTyped({ word }: { word: string }) {
 }
 
 function TypingRacePreview({ pack }: ShowcaseProps) {
+  const t = useTranslations();
+
   const { target } = pack.meta;
   const words = sampleWords(pack);
   const mid = (PREVIEW_SEGMENTS - 1) / 2;
 
   return (
-    <span className={r.pvCard} aria-label={strings.race.previewAria} role="img">
+    <span className={r.pvCard} aria-label={t("race.previewAria")} role="img">
       <span className={r.pvBar}>
         {Array.from({ length: PREVIEW_SEGMENTS }, (_, i) => (
           <span
@@ -69,29 +72,30 @@ function TypingRacePreview({ pack }: ShowcaseProps) {
 }
 
 function TypingRaceHowTo({ pack }: ShowcaseProps) {
+  const t = useTranslations();
+
   const { target } = pack.meta;
-  const steps = strings.minigameInfo["typing-race"].steps;
   const word = sampleWords(pack).at(0) ?? "";
 
   return (
     <>
       <HowToStep
         n={1}
-        text={steps[0]}
+        text={t("minigameInfo.typing-race.steps.0")}
         visual={
-          <span className={t.stepPrompt} lang={target.code} dir={target.dir}>
+          <span className={tm.stepPrompt} lang={target.code} dir={target.dir}>
             <HalfTyped word={word} />
           </span>
         }
       />
       <HowToStep
         n={2}
-        text={steps[1]}
-        visual={<span className={t.stepKey}>{strings.race.spaceKey}</span>}
+        text={t("minigameInfo.typing-race.steps.1")}
+        visual={<span className={tm.stepKey}>{t("race.spaceKey")}</span>}
       />
       <HowToStep
         n={3}
-        text={steps[2]}
+        text={t("minigameInfo.typing-race.steps.2")}
         visual={
           <span className={r.stepBar} aria-hidden="true">
             <span />

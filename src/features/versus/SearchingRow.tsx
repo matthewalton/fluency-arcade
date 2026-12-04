@@ -1,6 +1,5 @@
 import Link from "next/link";
-
-import { strings } from "@/i18n/strings";
+import { useTranslations } from "next-intl";
 
 import { buttonClass } from "../../components/ui/Button";
 
@@ -8,12 +7,14 @@ import v from "./versus.module.css";
 
 /** An open room's waiting line, in place of the room code: FINDING AN OPPONENT… and CANCEL, which leaves the room for the Versus area. */
 export function SearchingRow({ onCancel }: { onCancel: () => void }) {
+  const t = useTranslations();
+
   return (
     <div className={v.codeRow}>
       <span className={v.finding} role="status">
-        {strings.versus.finding}
+        {t("versus.finding")}
         <span className={v.findingDots} aria-hidden="true">
-          {strings.versus.findingDots}
+          {t("versus.findingDots")}
         </span>
       </span>
       <Link
@@ -21,7 +22,7 @@ export function SearchingRow({ onCancel }: { onCancel: () => void }) {
         className={buttonClass(v.cancelButton, "outlined")}
         onClick={onCancel}
       >
-        {strings.versus.cancel}
+        {t("versus.cancel")}
       </Link>
     </div>
   );

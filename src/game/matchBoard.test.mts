@@ -30,7 +30,6 @@ const dealt: Round = {
   promptId: "a",
   tier: 1,
   promptKind: "matchToBase",
-  hint: "",
   prompt: pair("a").word,
   accepted: ["a!"],
   reveal: pair("a").meaning,

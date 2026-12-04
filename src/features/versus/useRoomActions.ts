@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useReducer, useRef } from "react";
 
 import { createRoom, joinRoom } from "@/features/versus/server/versus";
@@ -9,7 +10,6 @@ import { isRoomCode } from "@/features/versus/versus";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import type { RaceText } from "@/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@/game/types";
-import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 
 import { roomActionsReducer, START } from "./roomActions";
@@ -42,6 +42,8 @@ export function useRoomActions({
   difficulty: Difficulty;
   raceText: RaceText;
 }) {
+  const t = useTranslations();
+
   const router = useRouter();
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
   // Counts the times the screen has gone (hidden by cacheComponents or
@@ -97,15 +99,13 @@ export function useRoomActions({
     dispatch({
       type: "failed",
       error:
-        busy === "find"
-          ? strings.versus.findFailed
-          : strings.versus.createFailed,
+        busy === "find" ? t("versus.findFailed") : t("versus.createFailed"),
     });
   };
 
   const join = async (code: string) => {
     if (!isRoomCode(code)) {
-      dispatch({ type: "failed", error: strings.versus.missing });
+      dispatch({ type: "failed", error: t("versus.missing") });
 
       return;
     }
@@ -134,10 +134,10 @@ export function useRoomActions({
     dispatch({
       type: "failed",
       error: !joined
-        ? strings.versus.joinFailed
+        ? t("versus.joinFailed")
         : joined.error === "full"
-          ? strings.versus.full
-          : strings.versus.missing,
+          ? t("versus.full")
+          : t("versus.missing"),
     });
   };
 

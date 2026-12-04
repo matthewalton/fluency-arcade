@@ -9,14 +9,19 @@ import { DailyScreen } from "@/features/daily/DailyScreen";
 import { loadDailyStatus } from "@/features/daily/server/data/daily";
 import { shownPackId } from "@/features/language/packCookie";
 import { hasDailySet } from "@/features/language/server/chosenPack";
-import { strings } from "@/i18n/strings";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
 
 /** Accounts only, so it is not indexed. */
-export const metadata: Metadata = {
-  title: strings.daily.title,
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return {
+    title: t("daily.title"),
+    robots: { index: false },
+  };
+}
 
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function DailyPage() {
@@ -56,7 +61,9 @@ async function Daily() {
 
   return (
     <ScreenProvider {...screen}>
-      <DailyScreen day={status.day} />
+      <PackInterfaceText>
+        <DailyScreen day={status.day} />
+      </PackInterfaceText>
     </ScreenProvider>
   );
 }

@@ -6,9 +6,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createTranslator } from "next-intl";
+
 import type { DuelState } from "../../game/duel.ts";
 import type { Outcome, Round } from "../../game/types.ts";
+import { en, type InterfaceText } from "../../i18n/en.ts";
 import { feedbackBandContent } from "./feedbackBandContent.ts";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 const outcome = (over: Partial<Outcome> = {}): Outcome => ({
   loser: "rival",
@@ -35,13 +41,16 @@ const board = { board: {} } as Partial<Round>;
 describe("feedbackBandContent", () => {
   it("shows nothing while playing", () => {
     assert.equal(
-      feedbackBandContent({ ...resolving(), phase: "playing", outcome: null }),
+      feedbackBandContent(
+        { ...resolving(), phase: "playing", outcome: null },
+        t,
+      ),
       null,
     );
   });
 
   it("shows CORRECT and the pack's correct word for a right answer", () => {
-    assert.deepEqual(feedbackBandContent(resolving()), {
+    assert.deepEqual(feedbackBandContent(resolving(), t), {
       tone: "right",
       label: "CORRECT",
       word: "correct",
@@ -49,7 +58,7 @@ describe("feedbackBandContent", () => {
   });
 
   it("shows the answer for a wrong answer", () => {
-    assert.deepEqual(feedbackBandContent(resolving({ reason: "wrong" })), {
+    assert.deepEqual(feedbackBandContent(resolving({ reason: "wrong" }), t), {
       tone: "wrong",
       label: "THE ANSWER WAS",
       word: "reveal",
@@ -57,7 +66,7 @@ describe("feedbackBandContent", () => {
   });
 
   it("says too slow and shows the answer when the fuse runs out", () => {
-    assert.deepEqual(feedbackBandContent(resolving({ reason: "timeout" })), {
+    assert.deepEqual(feedbackBandContent(resolving({ reason: "timeout" }), t), {
       tone: "wrong",
       label: "TOO SLOW · IT WAS",
       word: "reveal",
@@ -66,13 +75,13 @@ describe("feedbackBandContent", () => {
 
   it("shows the stage it leads to, not CORRECT, when a right answer clears a stage", () => {
     assert.deepEqual(
-      feedbackBandContent(resolving({ stageCleared: true, comeback: true })),
+      feedbackBandContent(resolving({ stageCleared: true, comeback: true }), t),
       { tone: "stage", label: "STAGE 3", word: "stageClear" },
     );
   });
 
   it("shows COMEBACK for an item last missed, now right", () => {
-    assert.deepEqual(feedbackBandContent(resolving({ comeback: true })), {
+    assert.deepEqual(feedbackBandContent(resolving({ comeback: true }), t), {
       tone: "right",
       label: "COMEBACK",
       word: "comeback",
@@ -81,16 +90,16 @@ describe("feedbackBandContent", () => {
 
   describe("Matching pairs", () => {
     it("shows no band for a pair on a board that goes on", () => {
-      assert.equal(feedbackBandContent(resolving({}, board)), null);
+      assert.equal(feedbackBandContent(resolving({}, board), t), null);
       assert.equal(
-        feedbackBandContent(resolving({ reason: "wrong" }, board)),
+        feedbackBandContent(resolving({ reason: "wrong" }, board), t),
         null,
       );
     });
 
     it("shows TIME UP with no word when the board's fuse runs out", () => {
       assert.deepEqual(
-        feedbackBandContent(resolving({ reason: "timeout" }, board)),
+        feedbackBandContent(resolving({ reason: "timeout" }, board), t),
         {
           tone: "wrong",
           label: "TIME UP",
@@ -101,7 +110,7 @@ describe("feedbackBandContent", () => {
 
     it("shows the stage band when the board clears a stage", () => {
       assert.deepEqual(
-        feedbackBandContent(resolving({ stageCleared: true }, board)),
+        feedbackBandContent(resolving({ stageCleared: true }, board), t),
         {
           tone: "stage",
           label: "STAGE 3",

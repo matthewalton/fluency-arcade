@@ -1,14 +1,12 @@
+import { useTranslations } from "next-intl";
 import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
 
-import { fill, strings } from "@/i18n/strings";
 import { keyOwnedElsewhere } from "@/lib/keys";
 
 import { WordbookLink } from "./WordbookLink";
 
 import styles from "../duel/game.module.css";
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * The page row under a tab's list: `<`, the page as "2 / 7", and `>`, links
@@ -29,6 +27,8 @@ export function Pager({
   hrefOf: (page: number) => string;
   onTurn: (e: MouseEvent, page: number) => void;
 }) {
+  const t = useTranslations();
+
   const previous = useRef<HTMLAnchorElement>(null);
   const next = useRef<HTMLAnchorElement>(null);
 
@@ -71,21 +71,26 @@ export function Pager({
 
   return (
     <div className={`${w.pager} ${busy ? w.pagerBusy : ""}`}>
-      {arrow(previous, page - 1, s.previousPage, s.previous)}
+      {arrow(
+        previous,
+        page - 1,
+        t("wordbook.previousPage"),
+        t("wordbook.previous"),
+      )}
       {/* A status, so the new page is read out when it arrives while focus stays on the arrow. */}
       <span
         className={w.pageNumber}
         role="status"
-        aria-label={fill(s.pageAria, { page, count: pageCount })}
+        aria-label={t("wordbook.pageAria", { page, count: pageCount })}
       >
         <span aria-hidden="true">
-          {fill(s.pageNumber, { page, count: pageCount })}
+          {t("wordbook.pageNumber", { page, count: pageCount })}
         </span>
         <span className={styles.srOnly}>
-          {fill(s.pageAria, { page, count: pageCount })}
+          {t("wordbook.pageAria", { page, count: pageCount })}
         </span>
       </span>
-      {arrow(next, page + 1, s.nextPage, s.next)}
+      {arrow(next, page + 1, t("wordbook.nextPage"), t("wordbook.next"))}
     </div>
   );
 }

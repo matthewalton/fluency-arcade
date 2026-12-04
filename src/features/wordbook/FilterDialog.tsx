@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
 
 import { Dialog } from "../../components/ui/Dialog";
 import { FilterFields } from "./FilterFields";
@@ -19,10 +20,12 @@ export function FilterDialog({
   showOrder: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations();
+
   return (
     <Dialog
-      title={strings.wordbook.filtersTitle}
-      closeLabel={strings.title.close}
+      title={t("wordbook.filtersTitle")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={w.filterDialog}
     >

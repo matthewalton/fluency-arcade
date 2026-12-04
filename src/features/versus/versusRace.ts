@@ -22,7 +22,6 @@ import {
   langText,
   type Round,
 } from "../../game/types.ts";
-import { strings } from "../../i18n/strings.ts";
 import { itemTier } from "../../packs/index.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import type { Seat } from "./versus.ts";
@@ -140,7 +139,6 @@ export function raceRound(pack: LanguagePack, promptId: string): Round {
     promptId,
     tier: itemTier(pack, piece.itemId),
     promptKind: "typing",
-    hint: strings.race.inputLabel,
     prompt: langText(target, text),
     ...(piece.translation != null && {
       translation: langText(base, piece.translation),

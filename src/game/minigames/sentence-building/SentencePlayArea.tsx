@@ -1,11 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { FeedbackBand } from "@/features/duel/FeedbackBand";
 import { FuseBar } from "@/features/duel/FuseBar";
 import { VersusBand } from "@/features/versus/VersusBand.tsx";
-import { strings } from "@/i18n/strings";
 
 import type { PlayAreaProps } from "../../types";
 import { WordBank } from "../shared/WordBank";
@@ -38,6 +39,8 @@ function SentenceRound({
   locked = false,
   band,
 }: PlayAreaProps) {
+  const t = useTranslations();
+
   const { round, phase } = state;
   // Versus: after a CHECK the tiles stay frozen until the round's result arrives.
   const live = phase === "playing" && !locked;
@@ -80,7 +83,7 @@ function SentenceRound({
           aria-disabled={!live || !complete}
           onClick={check}
         >
-          {strings.sentence.check}
+          {t("sentence.check")}
         </Button>
         {/* Only versus passes a band, null while there is none. */}
         {band === undefined ? (

@@ -17,7 +17,6 @@ const dealt: Round = {
   promptId: "gap",
   tier: 1,
   promptKind: "gap",
-  hint: "",
   prompt: { ...lang, text: "a ___ c" },
   gap: { before: "a ", after: " c" },
   accepted: [],

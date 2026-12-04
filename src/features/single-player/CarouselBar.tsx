@@ -1,8 +1,8 @@
-import { fill, strings } from "@/i18n/strings";
+import { useTranslations } from "next-intl";
 
 import { Button } from "../../components/ui/Button";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /**
  * Under the carousel: < and > step through the minigame cards, stopping at
@@ -18,12 +18,14 @@ export function CarouselBar({
   activeIndex: number;
   step: (delta: 1 | -1) => void;
 }) {
+  const t = useTranslations();
+
   return (
-    <div className={t.carouselBar}>
+    <div className={tm.carouselBar}>
       <Button
         variant="icon"
-        className={t.navButton}
-        aria-label={strings.title.previous}
+        className={tm.navButton}
+        aria-label={t("title.previous")}
         // aria-disabled, not disabled, so focus stays on it at the first card.
         aria-disabled={activeIndex === 0}
         onClick={() => step(-1)}
@@ -31,9 +33,9 @@ export function CarouselBar({
         &lt;
       </Button>
       <span
-        className={t.dots}
+        className={tm.dots}
         role="img"
-        aria-label={fill(strings.title.pageOf, {
+        aria-label={t("title.pageOf", {
           n: activeIndex + 1,
           total: ids.length,
         })}
@@ -41,14 +43,14 @@ export function CarouselBar({
         {ids.map((id, i) => (
           <span
             key={id}
-            className={`${t.dot} ${i === activeIndex ? t.dotOn : ""}`}
+            className={`${tm.dot} ${i === activeIndex ? tm.dotOn : ""}`}
           />
         ))}
       </span>
       <Button
         variant="icon"
-        className={t.navButton}
-        aria-label={strings.title.next}
+        className={tm.navButton}
+        aria-label={t("title.next")}
         aria-disabled={activeIndex === ids.length - 1}
         onClick={() => step(1)}
       >

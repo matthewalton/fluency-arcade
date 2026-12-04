@@ -16,25 +16,25 @@ import { OperatorSection } from "@/features/legal/privacy/OperatorSection";
 import { ProcessorsSection } from "@/features/legal/privacy/ProcessorsSection";
 import { RetentionSection } from "@/features/legal/privacy/RetentionSection";
 import { RightsSection } from "@/features/legal/privacy/RightsSection";
-import { strings } from "@/i18n/strings";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = indexedMetadata(
-  siteCopy(),
-  "/privacy",
-  strings.legal.privacyTitle,
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return indexedMetadata(await siteCopy(), "/privacy", t("legal.privacyTitle"));
+}
 
 /**
  * The Privacy Policy, one component per section. Every claim in them is
  * checked against what the app keeps (`src/server/schema.ts`, the browser's
  * storage and the services it calls), so change them with it. Long prose, so
- * it lives in `src/components/privacy/` rather than in `strings.ts`.
+ * it lives in `src/components/privacy/` rather than in the interface text (`src/i18n/`).
  */
 export default function PrivacyPage() {
   return (
     <Suspense fallback={<AreaFallback screen="privacy" />}>
-      <InScreen>
+      <InScreen outsidePack>
         <LegalScreen screen="privacy" updated="3 December 2026">
           <OperatorSection />
           <GuestSection />

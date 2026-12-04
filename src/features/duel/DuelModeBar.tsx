@@ -1,6 +1,7 @@
+import { useTranslations } from "next-intl";
+
 import { stikPose } from "@/features/coach/stik";
 import type { DuelState } from "@/game/duel";
-import { strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 import { Stik } from "../coach/Stik.tsx";
@@ -17,14 +18,16 @@ export function DuelModeBar({
   state: Pick<DuelState, "phase" | "fxKey" | "outcome">;
   onMenu: () => void;
 }) {
+  const t = useTranslations();
+
   return (
     <div className={styles.modeBar}>
       <Button
         className={styles.modeButton}
-        aria-label={strings.menuAria}
+        aria-label={t("menuAria")}
         onClick={onMenu}
       >
-        &lt; {strings.nav.back}
+        &lt; {t("nav.back")}
       </Button>
       {/* Stik stands on the board's top edge, in a slot that keeps its room
           in the bar; at game over Stik leaves it for the coach row. */}

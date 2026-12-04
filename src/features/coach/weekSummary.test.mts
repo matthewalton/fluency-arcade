@@ -8,7 +8,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createTranslator } from "next-intl";
+
 import type { LangText } from "../../game/types.ts";
+import { en, type InterfaceText } from "../../i18n/en.ts";
 import {
   type WeekItem,
   weekLine,
@@ -16,6 +19,9 @@ import {
   type WeekTip,
   weekTip,
 } from "./weekSummary.ts";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 const TODAY = "2026-12-03";
 
@@ -169,7 +175,7 @@ describe("weekLine", () => {
     }) as const;
   /** The line as the player reads it, with each pack word in brackets. */
   const said = (tip: WeekTip) =>
-    weekLine(tip, word)
+    weekLine(tip, word, t)
       .map((p) => (typeof p === "string" ? p : `[${p.text}]`))
       .join("");
 
@@ -181,15 +187,17 @@ describe("weekLine", () => {
   });
 
   it("tags the pack words with their language", () => {
-    const parts = weekLine(week({ missed: "a" }), word);
+    const parts = weekLine(week({ missed: "a" }), word, t);
 
     assert.ok(parts.some((p) => typeof p !== "string" && p.lang === "xx"));
   });
 
   it("marks the most improved word as one the player has got down", () => {
-    const words = weekLine(week({ missed: "a", improved: "b" }), word).filter(
-      (p) => typeof p !== "string",
-    );
+    const words = weekLine(
+      week({ missed: "a", improved: "b" }),
+      word,
+      t,
+    ).filter((p) => typeof p !== "string");
 
     assert.deepEqual(
       words.map((p) => [p.text, p.good ?? false]),

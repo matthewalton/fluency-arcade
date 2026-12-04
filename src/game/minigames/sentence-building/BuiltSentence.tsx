@@ -1,9 +1,9 @@
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ComebackSparks } from "@/features/duel/ComebackSparks";
-import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../../types";
@@ -34,6 +34,8 @@ export function BuiltSentence({
   live: boolean;
   onTakeBack: (tile: number) => void;
 }) {
+  const t = useTranslations();
+
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [placed.length]);
@@ -51,7 +53,7 @@ export function BuiltSentence({
       ref={ref}
       className={`${styles.built} ${round.joined ? styles.joined : ""} ${mark} ${outcome?.comeback ? game.promptComeback : ""}`}
       role="group"
-      aria-label={strings.sentence.answerRow}
+      aria-label={t("sentence.answerRow")}
       lang={round.answerLang.code}
       dir={round.answerLang.dir}
       style={wordBreakStyle(round.answerLang)}

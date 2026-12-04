@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import type { DuelState } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 
@@ -16,10 +17,12 @@ function PairCount({
   who: string;
   rival: boolean;
 }) {
+  const t = useTranslations();
+
   return (
     <span
       role="img"
-      aria-label={fill(strings.versus.pairsAria, { who, n })}
+      aria-label={t("versus.pairsAria", { who, n })}
       className={`${v.pairCount} ${rival ? v.pairCountRival : ""}`}
     >
       {n}
@@ -42,6 +45,8 @@ export function VersusHud({
   /** Each player's pairs on the shared board; absent for the other games. */
   pairs?: { you: number; rival: number };
 }) {
+  const t = useTranslations();
+
   const { hearts, maxHearts, outcome, fxKey, phase } = state;
   const breaking = (side: "you" | "rival") =>
     phase === "resolving" && outcome?.loser === side ? hearts[side] : null;
@@ -55,15 +60,15 @@ export function VersusHud({
           color="var(--player)"
           breakingIndex={breaking("you")}
           fxKey={fxKey}
-          label={fill(strings.heartsAria, {
-            who: strings.you,
+          label={t("heartsAria", {
+            who: t("you"),
             n: hearts.you,
             max: maxHearts,
           })}
         />
         <span className={v.hudWho}>
-          <span className={styles.hudLabel}>{strings.you}</span>
-          {pairs && <PairCount n={pairs.you} who={strings.you} rival={false} />}
+          <span className={styles.hudLabel}>{t("you")}</span>
+          {pairs && <PairCount n={pairs.you} who={t("you")} rival={false} />}
         </span>
       </div>
       <div className={`${styles.hudSide} ${v.hudSide} ${v.rivalSide}`}>
@@ -79,7 +84,7 @@ export function VersusHud({
           color="var(--rival)"
           breakingIndex={breaking("rival")}
           fxKey={fxKey}
-          label={fill(strings.heartsAria, {
+          label={t("heartsAria", {
             who: rivalName,
             n: hearts.rival,
             max: maxHearts,

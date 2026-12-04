@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { FUSE_SEGMENTS } from "@/config/game";
 import { DuelModeBar } from "@/features/duel/DuelModeBar";
 import { FuseBar } from "@/features/duel/FuseBar";
@@ -8,7 +10,6 @@ import { NamePlate } from "@/features/duel/NamePlate";
 import { useKeyboardTip } from "@/features/duel/useKeyboardTip";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import { answerLang, type MinigameScreenProps } from "@/game/types";
-import { strings } from "@/i18n/strings";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 
@@ -40,6 +41,8 @@ export function RaceScreen({
   onMenu,
   onOpenSignIn,
 }: MinigameScreenProps) {
+  const t = useTranslations();
+
   const text = raceTextSetting.use();
   const { state, secondsLeft, settled, start, type, enter } = useRace(
     pack,
@@ -75,7 +78,7 @@ export function RaceScreen({
     <main className={`${styles.screen} ${r.screen}`}>
       <DuelModeBar state={{ phase, fxKey: 0, outcome: null }} onMenu={onMenu} />
       <div className={`${styles.board} ${r.board}`}>
-        <NamePlate name={strings.modes["typing-race"].toUpperCase()} />
+        <NamePlate name={t("modes.typing-race").toUpperCase()} />
         <RaceHud state={state} secondsLeft={secondsLeft} />
         <FuseBar
           lit={lit}

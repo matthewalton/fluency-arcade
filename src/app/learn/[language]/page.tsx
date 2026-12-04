@@ -4,17 +4,18 @@ import { notFound } from "next/navigation";
 import { siteCopy } from "@/config/site";
 import {
   learnContent,
+  learnPacks,
   learnPath,
   learnSlug,
   packIdForSlug,
 } from "@/features/learn/learnPage";
 import { LearnScreen } from "@/features/learn/LearnScreen";
 import { learnMetadata } from "@/lib/seo";
-import { getPackShell, listPacks, loadPack } from "@/packs";
+import { getPackShell, loadPack } from "@/packs";
 
 /** One static page per pack, built at build time; any other slug is a 404 (`packFor`). */
 export function generateStaticParams() {
-  return listPacks().map((p) => ({ language: learnSlug(p.target.name) }));
+  return learnPacks().map((p) => ({ language: learnSlug(p.target.name) }));
 }
 
 /** The pack this page's slug names; a 404 for none. */
@@ -33,7 +34,7 @@ export async function generateMetadata({
 }: PageProps<"/learn/[language]">): Promise<Metadata> {
   const { name } = getPackShell(await packFor(params)).meta.target;
 
-  return learnMetadata(siteCopy(), name, learnPath(name));
+  return learnMetadata(await siteCopy(), name, learnPath(name));
 }
 
 /**

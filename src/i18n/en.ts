@@ -1,10 +1,17 @@
-/**
- * All interface text lives here so the interface can be translated later.
- * Templates use {name} placeholders; see `fill` / `FillTemplate`.
- */
-export const UI_LANG = "en";
+import type { MinigameId } from "../game/minigames/shared/ids.ts";
+import type { PromptKind } from "../game/types.ts";
 
-export const strings = {
+/**
+ * The English interface text: the default interface language, and the shape
+ * every other language's messages are checked against (each declared
+ * `satisfies InterfaceText` in its own file, `src/i18n/<code>.ts`), so a
+ * missing or extra key fails the type check. Messages use ICU syntax
+ * ({name} arguments). Read through next-intl (`useTranslations`,
+ * `getTranslations`), never directly; `request.ts` loads only the current
+ * interface language's set.
+ */
+
+export const en = {
   modes: {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
@@ -13,7 +20,7 @@ export const strings = {
     "matching-pairs": "Matching Pairs",
     "typing-race": "Typing race",
     listening: "Listening",
-  } as Record<string, string>,
+  } satisfies Record<MinigameId, string>,
   modesLabel: "Minigame",
   /** Gauntlet: a random minigame every round until the hearts run out. */
   gauntlet: {
@@ -85,12 +92,10 @@ export const strings = {
   you: "YOU",
   best: "BEST {score}",
   score: "Score",
+  /** Word Strike's input placeholder: the language the answer is typed in. */
   hintTypeIn: "Type it in {language}",
-  hintFillGap: "Fill the gap",
-  hintPickAnswer: "Pick the right answer",
   /** Listening's duel: the word is spoken, never written, until the round is over. */
   listening: {
-    hint: "Pick what the word means",
     replay: "REPLAY",
     replayAria: "Replay the word",
     meaningsLabel: "Meanings",
@@ -123,7 +128,6 @@ export const strings = {
     accuracyHeading: "ACCURACY",
     noMisses: "No mistyped words",
   },
-  hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   /** Under the answer input: the answer was typed with none of its language's letters, so it wasn't sent. */
@@ -349,7 +353,7 @@ export const strings = {
         "Type it in {language} and press Enter before time runs out",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: ["Switch the direction to practise both ways."],
+      rule: "Switch the direction to practise both ways.",
     },
     "gap-guard": {
       description:
@@ -359,7 +363,7 @@ export const strings = {
         "Pick the missing piece, or press 1, 2 or 3",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: [],
+      rule: "",
     },
     "multiple-choice": {
       description:
@@ -369,7 +373,7 @@ export const strings = {
         "Pick the right answer, or press 1, 2, 3 or 4",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: ["Each round asks one way round or the other, picked at random."],
+      rule: "Each round asks one way round or the other, picked at random.",
     },
     "sentence-building": {
       description:
@@ -379,7 +383,7 @@ export const strings = {
         "Tap the words in order, or press Enter on one. Backspace takes the last back",
         "Press CHECK. A right order fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: ["Sentences have 3 to 8 words."],
+      rule: "Sentences have 3 to 8 words.",
     },
     "matching-pairs": {
       description:
@@ -389,9 +393,7 @@ export const strings = {
         "Tap the tile it pairs with",
         "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
       ],
-      rules: [
-        "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
-      ],
+      rule: "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
     },
     "typing-race": {
       description:
@@ -401,9 +403,7 @@ export const strings = {
         "Space moves on to the next word, even with a mistake",
         "Right words before time runs out count",
       ],
-      rules: [
-        "One minute, the same at every difficulty. Accents, capitals and punctuation must match.",
-      ],
+      rule: "One minute, the same at every difficulty. Accents, capitals and punctuation must match.",
     },
     listening: {
       description:
@@ -413,18 +413,23 @@ export const strings = {
         "Pick its meaning, or press 1, 2, 3 or 4",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: [
-        "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
-      ],
+      rule: "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
     },
-  } as Record<
-    string,
-    { description: string; steps: [string, string, string]; rules: string[] }
+  } satisfies Record<
+    MinigameId,
+    {
+      description: string;
+      steps: readonly [string, string, string];
+      /** The minigame's own rule under the duel's; empty for none. */
+      rule: string;
+    }
   >,
-  sharedRules: [
-    "Right answers in a row build a combo: up to {cap}× points.",
-    "Get {hearts} right to fill the stage bar and reach the next stage. Each stage gives you {step} second less to answer.",
-  ],
+  /** A duel's rules, under every round minigame's own. */
+  sharedRules: {
+    combo: "Right answers in a row build a combo: up to {cap}× points.",
+    stages:
+      "Get {hearts} right to fill the stage bar and reach the next stage. Each stage gives you {step} second less to answer.",
+  },
   creditsLabel: "Word data:",
   sound: {
     buttonAria: "Sound effects",
@@ -539,7 +544,8 @@ export const strings = {
     full: "This room is full",
     errorBody: "Check the code with your friend, or make a room of your own.",
     title: "VERSUS",
-    roomCode: "ROOM {code}",
+    /** The room tag over a versus room; <room> sets the code apart. */
+    roomCode: "ROOM <room>{code}</room>",
     player: "PLAYER {n}",
     guest: "GUEST",
     ready: "READY",
@@ -693,7 +699,7 @@ export const strings = {
       matchToTarget: "Pair with {language}",
       matchToBase: "Pair with {language}",
       typing: "Typing race",
-    } as Record<string, string>,
+    } satisfies Record<PromptKind, string>,
     meterAria: "{n}% right",
     rightInARow: "RIGHT IN A ROW",
     /** An opened row's run: its longest misses in a row in one prompt kind of the chosen game. */
@@ -776,13 +782,13 @@ export const strings = {
     creditsPacks: "LANGUAGE PACKS",
     creditsLibraries: "LIBRARIES",
     creditsFonts: "FONTS",
-    /** A pack source on the Credits page; {name} links to it. */
-    creditSource: "{author}, {name} ({licence})",
-    /** A library or font on the Credits page; {name} links to it. */
-    creditItem: "{name} ({licence})",
-    /** The sign-in dialog's consent line; {terms} and {privacy} are links. */
-    consent: "By signing in you agree to the {terms} and {privacy}.",
-    consentPrivacy: "Privacy Policy",
+    /** A pack source on the Credits page; <link> links to it. */
+    creditSource: "{author}, <link>{name}</link> ({licence})",
+    /** A library or font on the Credits page; <link> links to it, when it has a page. */
+    creditItem: "<link>{name}</link> ({licence})",
+    /** The sign-in dialog's consent line; <terms> and <privacy> are links. */
+    consent:
+      "By signing in you agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     lastUpdated: "Last updated: {date}",
   },
   /**
@@ -812,21 +818,13 @@ export const strings = {
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",
     cardAlt: "{game}: vocabulary duels in {languages}",
-    /** Between the language names, and before the last one. */
-    listComma: ", ",
-    listAnd: " and ",
   },
 } as const;
 
-/** Replace {name} placeholders with plain strings. */
-export function fill(
-  template: string,
-  values: Record<string, string | number>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) =>
-    k in values ? String(values[k]) : m,
-  );
-}
+/** Literal text widened to `string`, keeping the shape: objects, tuples and keys. */
+type Widen<T> = T extends string
+  ? string
+  : { readonly [K in keyof T]: Widen<T[K]> };
 
-/** A score as the four digits the game shows (0110). */
-export const padScore = (score: number) => String(score).padStart(4, "0");
+/** One interface language's messages: the English set's shape, with any wording. */
+export type InterfaceText = Widen<typeof en>;

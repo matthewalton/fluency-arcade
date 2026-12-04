@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
   GAMES,
   isFiltering,
@@ -5,17 +7,14 @@ import {
   WHENS,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
 
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
-import { gameName, RUN_NAMES, tierName, WHEN_NAMES } from "./filterNames";
+import { gameName, runName, tierName, whenName } from "./filterNames";
 import { OrderSelect } from "./OrderSelect";
 import type { WordbookNav } from "./useWordbookNav";
 import { WordbookLink } from "./WordbookLink";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /** A filter group: its capital label over joined toggles, `cols` to a row. */
 function Group<T extends string>({
@@ -70,6 +69,8 @@ export function FilterFields({
   /** Runs as CLEAR FILTERS is followed, after the tab's memory is forgotten. */
   onClear?: () => void;
 }) {
+  const t = useTranslations();
+
   const { filters, query } = nav.asked;
   const { tiers, refine } = nav;
   const tierOptions = ["all", ...tiers.map(String)];
@@ -78,15 +79,15 @@ export function FilterFields({
     <>
       {showOrder && <OrderSelect value={query.order} onChange={nav.reorder} />}
       <Group
-        label={s.gameFilter}
+        label={t("wordbook.gameFilter")}
         cols={2}
         options={GAMES}
         value={filters.game}
         onChange={(game) => refine({ ...filters, game })}
-        renderOption={gameName}
+        renderOption={(g) => gameName(g, t)}
       />
       <Group
-        label={s.difficultyFilter}
+        label={t("wordbook.difficultyFilter")}
         cols={wide && tierOptions.length === 4 ? 4 : 2}
         options={tierOptions}
         value={String(filters.tier)}
@@ -96,25 +97,27 @@ export function FilterFields({
             tier: tiers.find((n) => String(n) === v) ?? "all",
           })
         }
-        renderOption={(v) => (v === "all" ? s.filterAll : tierName(Number(v)))}
+        renderOption={(v) =>
+          v === "all" ? t("wordbook.filterAll") : tierName(Number(v), t)
+        }
       />
       {tab === "missed" && (
         <>
           <Group
-            label={s.whenFilter}
+            label={t("wordbook.whenFilter")}
             cols={3}
             options={WHENS}
             value={filters.when}
             onChange={(when) => refine({ ...filters, when })}
-            renderOption={(v) => WHEN_NAMES[v]}
+            renderOption={(v) => whenName(v, t)}
           />
           <Group
-            label={s.runFilter}
+            label={t("wordbook.runFilter")}
             cols={3}
             options={RUNS}
             value={filters.run}
             onChange={(run) => refine({ ...filters, run })}
-            renderOption={(v) => RUN_NAMES[v]}
+            renderOption={(v) => runName(v, t)}
           />
         </>
       )}
@@ -127,7 +130,7 @@ export function FilterFields({
             onClear?.();
           }}
         >
-          {s.clearFilters}
+          {t("wordbook.clearFilters")}
         </WordbookLink>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { WORDBOOK } from "@/config/game";
@@ -5,7 +6,6 @@ import {
   filtersOn,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { fill, strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 import { FilterDialog } from "./FilterDialog";
@@ -14,8 +14,6 @@ import type { WordbookNav } from "./useWordbookNav";
 import { funnel } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * A tab's search, ORDER and filters. On a desktop they stand in a side column
@@ -32,17 +30,19 @@ export function Filters({
   tab: WordbookTab;
   showOrder: boolean;
 }) {
+  const t = useTranslations();
+
   const [open, setOpen] = useState(false);
   const { filters } = nav.asked;
   const on = filtersOn(filters);
 
   return (
-    <aside className={w.side} aria-label={s.toolsLabel}>
+    <aside className={w.side} aria-label={t("wordbook.toolsLabel")}>
       <span data-focus-field>
         <input
           type="search"
           className={w.search}
-          aria-label={s.search}
+          aria-label={t("wordbook.search")}
           autoComplete="off"
           spellCheck={false}
           maxLength={WORDBOOK.searchMax}
@@ -64,11 +64,11 @@ export function Filters({
       <Button
         className={`${w.filterOpen} ${on > 0 ? w.filterOn : ""}`}
         aria-haspopup="dialog"
-        aria-label={on > 0 ? fill(s.filterOn, { n: on }) : undefined}
+        aria-label={on > 0 ? t("wordbook.filterOn", { n: on }) : undefined}
         onClick={() => setOpen(true)}
       >
         {funnel}
-        {s.filterButton}
+        {t("wordbook.filterButton")}
         {on > 0 && <span className={w.filterCount}>{on}</span>}
       </Button>
       {open && (

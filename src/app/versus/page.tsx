@@ -6,15 +6,16 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { loadVersusSlot } from "@/features/versus/server/data/versusRecord";
 import { VersusAreaScreen } from "@/features/versus/VersusArea";
-import { strings } from "@/i18n/strings";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
-export const metadata: Metadata = indexedMetadata(
-  siteCopy(),
-  "/versus",
-  strings.versusArea.title,
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return indexedMetadata(await siteCopy(), "/versus", t("versusArea.title"));
+}
 
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function VersusPage() {
@@ -31,7 +32,9 @@ async function Area() {
 
   return (
     <ScreenProvider {...screen}>
-      <VersusAreaScreen record={record} />
+      <PackInterfaceText>
+        <VersusAreaScreen record={record} />
+      </PackInterfaceText>
     </ScreenProvider>
   );
 }

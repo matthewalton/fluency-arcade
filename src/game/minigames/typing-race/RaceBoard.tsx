@@ -1,9 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type RefObject, useId, useLayoutEffect, useRef } from "react";
 
 import { TextInput } from "@/components/ui/TextInput";
-import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
 import type { RaceState } from "./race";
@@ -39,6 +39,8 @@ export function RaceBoard({
   /** Versus: the word the rival is on; absent solo. */
   rivalAt?: number;
 }) {
+  const t = useTranslations();
+
   const { target } = pack.meta;
   const { phase } = state;
   const { inputRef, caught, onInput, onComposingChange, ...input } =
@@ -59,7 +61,7 @@ export function RaceBoard({
         htmlFor={inputId}
         className={`${r.text} ${text === "words" ? r.wordsText : r.sentencesText}`}
       >
-        <span className={styles.srOnly}>{strings.race.textLabel}</span>
+        <span className={styles.srOnly}>{t("race.textLabel")}</span>
         {phase === "countdown" ? (
           <Countdown count={state.count} />
         ) : (
@@ -80,7 +82,7 @@ export function RaceBoard({
       <TextInput
         ref={inputRef}
         id={inputId}
-        label={strings.race.inputLabel}
+        label={t("race.inputLabel")}
         freshKey={phase}
         onEnter={input.onEnter}
         onInput={onInput}
@@ -94,7 +96,7 @@ export function RaceBoard({
         aria-describedby={caught > 0 ? hintId : undefined}
       />
       <p id={hintId} className={k.hint} role="status">
-        {caught > 0 && fill(strings.switchKeyboard, { language: target.name })}
+        {caught > 0 && t("switchKeyboard", { language: target.name })}
       </p>
     </div>
   );
@@ -102,13 +104,15 @@ export function RaceBoard({
 
 /** 3, 2, 1, GO in the text's place, as every duel counts down. */
 function Countdown({ count }: { count: number }) {
+  const t = useTranslations();
+
   return (
     <span className={styles.countdownLive} role="status" aria-live="assertive">
       <span
         key={count}
         className={count > 0 ? styles.countNumber : styles.countGo}
       >
-        {count > 0 ? count : strings.countdownGo}
+        {count > 0 ? count : t("countdownGo")}
       </span>
     </span>
   );

@@ -1,4 +1,4 @@
-import { fill, strings } from "@/i18n/strings";
+import { useTranslations } from "next-intl";
 
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { Button } from "../../components/ui/Button";
@@ -14,14 +14,16 @@ export function UsernameRow({
   username: string;
   onOpen: () => void;
 }) {
+  const t = useTranslations();
+
   return (
     <MenuItem asChild onSelect={onOpen}>
       <Button
         className={a.menuRow}
-        aria-label={fill(strings.account.username.rowAria, { name: username })}
+        aria-label={t("account.username.rowAria", { name: username })}
       >
         <PodiumIcon className={a.podiumIcon} />
-        <span className={a.menuRowName}>{strings.account.username.title}</span>
+        <span className={a.menuRowName}>{t("account.username.title")}</span>
         <span className={a.menuRowValue}>{username}</span>
         <span aria-hidden="true">&gt;</span>
       </Button>

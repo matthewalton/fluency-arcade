@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import type { DailyStatus } from "@/features/daily/daily";
-import { fill, strings } from "@/i18n/strings";
+import type { Translator } from "@/i18n/translator";
 import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
 
@@ -13,8 +14,6 @@ import { FlameIcon } from "../../components/icons/FlameIcon";
 import { Button } from "../../components/ui/Button";
 
 import n from "../../components/nav.module.css";
-
-const s = strings.daily;
 
 /** The card's chevron, there in every state so the card never changes shape. */
 function Chevron() {
@@ -34,9 +33,9 @@ function Chevron() {
 }
 
 /** The card's name and its one line. */
-const cardText = (line: string) => (
+const cardText = (line: string, t: Translator) => (
   <span className={n.cardText}>
-    <span className={n.cardName}>{s.tag}</span>
+    <span className={n.cardName}>{t("daily.tag")}</span>
     <span className={n.cardLine}>{line}</span>
   </span>
 );
@@ -69,6 +68,8 @@ export function DailyCard({
   serverNow: number;
   onOpenSignIn: () => void;
 }) {
+  const t = useTranslations();
+
   const { day, msLeft } = useUtcDay(serverNow);
   const router = useRouter();
   const stale = status != null && status.day !== day;
@@ -85,14 +86,16 @@ export function DailyCard({
     return (
       <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
         <FlameIcon className={n.cardIcon} />
-        {cardText(s.guestLine)}
+        {cardText(t("daily.guestLine"), t)}
         <Chevron />
       </Button>
     );
   }
 
   const streak =
-    status.streak === 1 ? s.streakOne : fill(s.streak, { n: status.streak });
+    status.streak === 1
+      ? t("daily.streakOne")
+      : t("daily.streak", { n: status.streak });
 
   // Once done, the card is muted and has nothing to open until tomorrow's
   // challenge. The chevron stays, as in every state, so the card never changes
@@ -101,7 +104,10 @@ export function DailyCard({
     return (
       <div className={`${n.card} ${n.cardDaily} ${n.cardIdle} ${n.cardDone}`}>
         <FlameIcon className={n.cardIcon} />
-        {cardText(fill(s.next, { streak, time: timeLeftText(msLeft) }))}
+        {cardText(
+          t("daily.next", { streak, time: timeLeftText(msLeft, t) }),
+          t,
+        )}
         <Chevron />
       </div>
     );
@@ -110,7 +116,7 @@ export function DailyCard({
   return (
     <Link href="/daily" className={`${n.card} ${n.cardDaily}`}>
       <FlameIcon className={n.cardIcon} />
-      {cardText(streak)}
+      {cardText(streak, t)}
       <Chevron />
     </Link>
   );

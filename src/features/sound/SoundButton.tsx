@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { setSoundOn } from "@/features/sound/sound";
 import { useSoundOn } from "@/features/sound/soundSetting";
-import { strings } from "@/i18n/strings";
 
 import { SpeakerIcon } from "../../components/icons/SpeakerIcon";
 import { Button } from "../../components/ui/Button";
@@ -17,15 +18,17 @@ import n from "../../components/nav.module.css";
  * field. Size and place come from the bar it sits in.
  */
 export function SoundButton({ className }: { className: string }) {
+  const t = useTranslations();
+
   const on = useSoundOn();
 
   return (
     <Button
       variant="icon"
       className={`${n.soundButton} ${className}`}
-      aria-label={strings.sound.buttonAria}
+      aria-label={t("sound.buttonAria")}
       aria-pressed={on}
-      title={on ? strings.sound.on : strings.sound.off}
+      title={on ? t("sound.on") : t("sound.off")}
       onMouseDown={(e) => e.preventDefault()}
       silent
       onClick={() => setSoundOn(!on)}

@@ -1,55 +1,57 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { InScreen } from "@/components/InScreen";
-import { Template } from "@/components/LangSpan";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { FONT_CREDITS } from "@/config/credits";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
 import { libraryCredits } from "@/features/legal/credits";
 import { LegalScreen } from "@/features/legal/LegalScreen";
-import { fill, strings } from "@/i18n/strings";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { indexedMetadata } from "@/lib/seo";
 import { listPacks } from "@/packs";
 
 import n from "@/components/nav.module.css";
 
-const s = strings.legal;
+// A page outside a pack: in the default interface language, named so no cookie is read.
+const legalText = () =>
+  getTranslations({ locale: DEFAULT_INTERFACE_LANG, namespace: "legal" });
 
-export const metadata: Metadata = indexedMetadata(
-  siteCopy(),
-  "/credits",
-  s.creditsTitle,
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await legalText();
+
+  return indexedMetadata(await siteCopy(), "/credits", t("creditsTitle"));
+}
 
 /**
  * The Credits: every pack's sources from the registry, the runtime
  * libraries read from `package.json` at build time, and the fonts. Rendered
  * on the server, so the credits are in the HTML.
  */
-export default function CreditsPage() {
+export default async function CreditsPage() {
+  const t = await legalText();
+
   return (
     <Suspense fallback={<AreaFallback screen="credits" />}>
-      <InScreen>
+      <InScreen outsidePack>
         <LegalScreen screen="credits">
-          <p>{fill(s.creditsThanks, { game: GAME_NAME })}</p>
+          <p>{t("creditsThanks", { game: GAME_NAME })}</p>
 
-          <h2>{s.creditsPacks}</h2>
+          <h2>{t("creditsPacks")}</h2>
           {listPacks().map((pack) => (
             <section key={pack.id}>
               <h3>{pack.target.name}</h3>
               <ul>
                 {(pack.credits ?? []).map((c) => (
                   <li key={c.url}>
-                    <Template
-                      text={s.creditSource}
-                      values={{
-                        author: c.author,
-                        name: <a href={c.url}>{c.name}</a>,
-                        licence: c.licence,
-                      }}
-                    />
+                    {t.rich("creditSource", {
+                      author: c.author,
+                      name: c.name,
+                      licence: c.licence,
+                      link: (chunks) => <a href={c.url}>{chunks}</a>,
+                    })}
                     <span className={n.creditUsage}>{c.usage}</span>
                   </li>
                 ))}
@@ -57,32 +59,29 @@ export default function CreditsPage() {
             </section>
           ))}
 
-          <h2>{s.creditsLibraries}</h2>
+          <h2>{t("creditsLibraries")}</h2>
           <ul>
             {libraryCredits(process.cwd()).map((lib) => (
               <li key={lib.name}>
-                <Template
-                  text={s.creditItem}
-                  values={{
-                    name: lib.url ? <a href={lib.url}>{lib.name}</a> : lib.name,
-                    licence: lib.licence,
-                  }}
-                />
+                {t.rich("creditItem", {
+                  name: lib.name,
+                  licence: lib.licence,
+                  link: (chunks) =>
+                    lib.url ? <a href={lib.url}>{chunks}</a> : chunks,
+                })}
               </li>
             ))}
           </ul>
 
-          <h2>{s.creditsFonts}</h2>
+          <h2>{t("creditsFonts")}</h2>
           <ul>
             {FONT_CREDITS.map((font) => (
               <li key={font.family}>
-                <Template
-                  text={s.creditItem}
-                  values={{
-                    name: <a href={font.url}>{font.family}</a>,
-                    licence: font.licence,
-                  }}
-                />
+                {t.rich("creditItem", {
+                  name: font.family,
+                  licence: font.licence,
+                  link: (chunks) => <a href={font.url}>{chunks}</a>,
+                })}
               </li>
             ))}
           </ul>

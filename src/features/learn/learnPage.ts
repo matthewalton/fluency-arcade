@@ -7,6 +7,7 @@ import {
 import { HAS_CONTENT } from "../../game/minigames/shared/content.ts";
 import type { MinigameId } from "../../game/minigames/shared/ids.ts";
 import { type Difficulty, type LangText, langText } from "../../game/types.ts";
+import { DEFAULT_INTERFACE_LANG } from "../../i18n/interfaceLang.ts";
 import {
   askableGaps,
   askableWords,
@@ -36,13 +37,26 @@ export function learnSlug(languageName: string): string {
 export const learnPath = (languageName: string) =>
   `/learn/${learnSlug(languageName)}`;
 
-/** Every pack's page, in registry order. */
+/**
+ * Whether a pack gets a language page: only packs learned from English, as
+ * the pages are in English and a reverse pack's page would clash with an
+ * English pack's (`/learn/english`).
+ */
+export const isLearnPack = (pack: { base: { code: string } }) =>
+  pack.base.code === DEFAULT_INTERFACE_LANG;
+
+/** The packs with a language page, in registry order. */
+export const learnPacks = () => listPacks().filter(isLearnPack);
+
+/** Every language page, in registry order. */
 export const learnPaths = () =>
-  listPacks().map((p) => learnPath(p.target.name));
+  learnPacks().map((p) => learnPath(p.target.name));
 
 /** The pack whose page this slug names, or null for none. */
 export function packIdForSlug(slug: string): string | null {
-  return listPacks().find((p) => learnSlug(p.target.name) === slug)?.id ?? null;
+  return (
+    learnPacks().find((p) => learnSlug(p.target.name) === slug)?.id ?? null
+  );
 }
 
 /** A word and its meaning, each tagged with its language. */

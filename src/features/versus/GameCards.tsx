@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { playPressSound } from "@/features/sound/sound";
 import { gameCards, type GamePick, toggleTick } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
-import { strings } from "@/i18n/strings";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { GameIcon } from "../../components/icons/GameIcon";
@@ -41,6 +41,8 @@ export function GameCards({
   /** Ink on white, for the room settings dialog. */
   light?: boolean;
 }) {
+  const t = useTranslations();
+
   const random = value === "random";
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +68,7 @@ export function GameCards({
     <div
       ref={gridRef}
       role={random ? "group" : "radiogroup"}
-      aria-label={random ? strings.versus.gamesAria : strings.modesLabel}
+      aria-label={random ? t("versus.gamesAria") : t("modesLabel")}
       className={`${g.grid} ${light ? g.light : ""}`}
     >
       {gameCards({ pick: value, ticked, dealable, speaks }).map((c) => {
@@ -91,8 +93,8 @@ export function GameCards({
             <CardTick tick={c.tick} />
             <span className={g.name}>
               {c.pick === "random"
-                ? strings.versus.random
-                : strings.modes[c.pick].toUpperCase()}
+                ? t("versus.random")
+                : t(`modes.${c.pick}`).toUpperCase()}
             </span>
           </Button>
         );

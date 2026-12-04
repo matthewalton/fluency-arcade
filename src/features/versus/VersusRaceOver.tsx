@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { RACE } from "@/config/game";
 import { RaceReview } from "@/game/minigames/typing-race/RaceReview";
 import type { RacePiece } from "@/game/minigames/typing-race/raceText";
-import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
 import { RoomSettingsLine } from "./RoomSettings";
@@ -54,10 +55,12 @@ export function VersusRaceOver({
   race: RacePlay | undefined;
   onChange: (settings: RoomChoice) => Promise<void>;
 }) {
+  const t = useTranslations();
   const rival = otherSeat(seat);
+  const rivalName = seatName(snapshot, rival, t);
   const players: Player[] = [
-    { seat, name: strings.you, className: vr.youName },
-    { seat: rival, name: seatName(snapshot, rival), className: vr.rivalName },
+    { seat, name: t("you"), className: vr.youName },
+    { seat: rival, name: rivalName, className: vr.rivalName },
   ];
   const progress = (s: Seat) => race?.progress[s] ?? NO_PROGRESS;
   const won = snapshot.winner === seat;
@@ -69,15 +72,15 @@ export function VersusRaceOver({
         <div className={vr.overHead}>
           <span className={v.overTitle}>
             {snapshot.draw
-              ? strings.race.draw
+              ? t("race.draw")
               : won
-                ? strings.versus.youWin
-                : strings.versus.youLose}
+                ? t("versus.youWin")
+                : t("versus.youLose")}
           </span>
           <span className={`${vr.overTag} ${tag}`}>
             {won && snapshot.forfeit
-              ? strings.versus.rivalLeftTag
-              : fill(strings.race.score, {
+              ? t("versus.rivalLeftTag")
+              : t("race.score", {
                   mine: progress(seat).right,
                   theirs: progress(rival).right,
                 })}
@@ -89,7 +92,7 @@ export function VersusRaceOver({
             settings={snapshot}
             pack={pack}
             content={pack}
-            label={strings.versus.next}
+            label={t("versus.next")}
             onChange={
               mayChangeSettings({
                 seat,
@@ -129,18 +132,18 @@ function ResultTable({
   players: Player[];
   progress: (seat: Seat) => RaceProgress;
 }) {
-  const s = strings.race;
+  const t = useTranslations();
 
   return (
     <table className={vr.table}>
       <thead>
         <tr>
           <th scope="col">
-            <span className={game.srOnly}>{s.player}</span>
+            <span className={game.srOnly}>{t("race.player")}</span>
           </th>
-          <th scope="col">{s.wordsRight}</th>
-          <th scope="col">{s.wpm}</th>
-          <th scope="col">{s.accuracyHeading}</th>
+          <th scope="col">{t("race.wordsRight")}</th>
+          <th scope="col">{t("race.wpm")}</th>
+          <th scope="col">{t("race.accuracyHeading")}</th>
         </tr>
       </thead>
       <tbody>
@@ -157,7 +160,7 @@ function ResultTable({
               </th>
               <td className={vr.words}>{right}</td>
               <td>{Math.round((right * 60_000) / RACE.runMs)}</td>
-              <td>{fill(s.accuracy, { n: accuracy })}</td>
+              <td>{t("race.accuracy", { n: accuracy })}</td>
             </tr>
           );
         })}
@@ -178,8 +181,9 @@ function PlayerMisses({
   pieces: RacePiece[];
   typed: readonly string[];
 }) {
+  const t = useTranslations();
   const misses = raceMissesOf(pieces, typed);
-  const heading = `${strings.toReview} · ${player.name}`;
+  const heading = `${t("toReview")} · ${player.name}`;
 
   return misses.length > 0 ? (
     <RaceReview
@@ -192,7 +196,7 @@ function PlayerMisses({
   ) : (
     <div className={go.review}>
       <span className={go.heading}>{heading}</span>
-      <span className={vr.noMisses}>{strings.race.noMisses}</span>
+      <span className={vr.noMisses}>{t("race.noMisses")}</span>
     </div>
   );
 }

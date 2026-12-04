@@ -1,7 +1,7 @@
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import { type ProviderId, PROVIDERS } from "@/features/account/providers";
-import { fill, strings } from "@/i18n/strings";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
 import { Button } from "../../components/ui/Button";
@@ -21,6 +21,8 @@ export function SignInMethods({
   linked: ProviderId[];
   onLink: (provider: ProviderId) => Promise<boolean>;
 }) {
+  const t = useTranslations();
+
   const [linking, setLinking] = useState<ProviderId | null>(null);
   const methodsId = useId();
 
@@ -43,11 +45,11 @@ export function SignInMethods({
   return (
     <MenuGroup className={a.methods} aria-labelledby={methodsId}>
       <MenuLabel id={methodsId} className={a.methodsLabel}>
-        {strings.account.signInMethods}
+        {t("account.signInMethods")}
       </MenuLabel>
       <div className={a.methodList}>
         {PROVIDERS.map((p) => {
-          const providerName = strings.account.providers[p];
+          const providerName = t(`account.providers.${p}`);
           const row = (
             <>
               <ProviderMark provider={p} className={a.mark} />
@@ -62,7 +64,7 @@ export function SignInMethods({
               key={p}
               disabled
               className={a.method}
-              aria-label={fill(strings.account.linkedAria, {
+              aria-label={t("account.linkedAria", {
                 provider: providerName,
               })}
             >
@@ -83,12 +85,12 @@ export function SignInMethods({
               >
                 <Button
                   className={a.linkButton}
-                  aria-label={fill(strings.account.linkAria, {
+                  aria-label={t("account.linkAria", {
                     provider: providerName,
                   })}
                   aria-busy={linking === p}
                 >
-                  {strings.account.link}
+                  {t("account.link")}
                 </Button>
               </MenuItem>
             </div>
@@ -101,6 +103,8 @@ export function SignInMethods({
 
 /** A tick and LINKED, at the end of a linked method's row. */
 function LinkedMark() {
+  const t = useTranslations();
+
   return (
     <span className={a.linked}>
       <svg viewBox="0 0 6 5" shapeRendering="crispEdges" aria-hidden="true">
@@ -109,7 +113,7 @@ function LinkedMark() {
           d="M5 0h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM1 3h2v1h-2zM2 4h1v1h-1z"
         />
       </svg>
-      {strings.account.linked}
+      {t("account.linked")}
     </span>
   );
 }

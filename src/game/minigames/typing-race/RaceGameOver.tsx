@@ -1,6 +1,7 @@
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui/Button";
 import { GameOverCoach } from "@/features/coach/GameOverCoach";
-import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
 import { raceScore, type RaceState } from "./race";
@@ -32,27 +33,30 @@ export function RaceGameOver({
   onStart: () => void;
   onOpenSignIn: () => void;
 }) {
+  const t = useTranslations();
+
   const { wpm, accuracy, finished } = raceScore(state);
   const misses = raceMisses(state);
-  const s = strings.race;
 
   return (
     <div className={go.panel} role="status">
       <div className={go.column}>
         <div className={`${go.header} ${misses.length === 0 ? go.alone : ""}`}>
-          <span className={go.title}>{s.timesUp}</span>
+          <span className={go.title}>{t("race.timesUp")}</span>
           <span className={go.summary}>
             <span className={go.score}>
-              {fill(s.result, { wpm, accuracy })}
+              {t("race.result", { wpm, accuracy })}
               {state.newBest && (
-                <span className={go.newBest}>{strings.newBest}</span>
+                <span className={go.newBest}>{t("newBest")}</span>
               )}
             </span>
             <span className={r.overWords}>
-              {finished === 1 ? s.oneWord : fill(s.words, { n: finished })}
+              {finished === 1
+                ? t("race.oneWord")
+                : t("race.words", { n: finished })}
               {state.best != null &&
                 !state.newBest &&
-                ` · ${fill(s.best, { n: state.best })}`}
+                ` · ${t("race.best", { n: state.best })}`}
             </span>
           </span>
           <span className={go.action}>
@@ -63,7 +67,7 @@ export function RaceGameOver({
               autoFocus
               onClick={onStart}
             >
-              {strings.start}
+              {t("start")}
             </Button>
           </span>
         </div>

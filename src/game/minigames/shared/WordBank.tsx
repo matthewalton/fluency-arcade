@@ -1,8 +1,8 @@
+import { useTranslations } from "next-intl";
 import { type RefObject, useRef } from "react";
 
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
-import { strings } from "@/i18n/strings";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { useFitHeight } from "@/lib/useFitText";
 
@@ -27,6 +27,8 @@ export function WordBank({
   tileRefs: RefObject<(HTMLButtonElement | null)[]>;
   onPlace: (tile: number) => void;
 }) {
+  const t = useTranslations();
+
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [round]);
@@ -37,7 +39,7 @@ export function WordBank({
       ref={ref}
       className={styles.bank}
       role="group"
-      aria-label={strings.sentence.tileRow}
+      aria-label={t("sentence.tileRow")}
       lang={round.answerLang.code}
       dir={round.answerLang.dir}
       style={wordBreakStyle(round.answerLang)}

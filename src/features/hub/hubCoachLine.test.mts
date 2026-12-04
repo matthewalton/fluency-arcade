@@ -7,9 +7,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createTranslator } from "next-intl";
+
+import { en, type InterfaceText } from "../../i18n/en.ts";
 import { getPackShell, loadPack } from "../../packs/index.ts";
 import { fitsBeside } from "../coach/coachTip.ts";
 import { lineFor, reserveFor } from "./hubCoachLine.ts";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 const pack = await loadPack("ko-en");
 const shell = getPackShell("ko-en");
@@ -32,7 +38,7 @@ const words = (text: readonly unknown[]) =>
 
 describe("lineFor", () => {
   it("names the pack word once the pack's words have loaded", () => {
-    const line = lineFor(missed, pack);
+    const line = lineFor(missed, pack, t);
 
     assert.deepEqual(line && words(line.text).map((w) => w.text), [
       item.target,
@@ -40,15 +46,15 @@ describe("lineFor", () => {
   });
 
   it("waits (null) for a word tip while the pack hasn't loaded", () => {
-    assert.equal(lineFor(missed, null), null);
+    assert.equal(lineFor(missed, null, t), null);
     assert.equal(
-      lineFor({ kind: "direction", weaker: "toTarget" }, null),
+      lineFor({ kind: "direction", weaker: "toTarget" }, null, t),
       null,
     );
   });
 
   it("falls back to the nudge for an item id the pack no longer has", () => {
-    const line = lineFor({ ...missed, itemId: "gone-item" }, pack);
+    const line = lineFor({ ...missed, itemId: "gone-item" }, pack, t);
 
     assert.deepEqual(line?.tip, { kind: "nudge" });
   });
@@ -56,7 +62,7 @@ describe("lineFor", () => {
 
 describe("reserveFor", () => {
   it("puts an unseen stand-in, tagged with the target language, where the word goes", () => {
-    const line = reserveFor(missed, shell);
+    const line = reserveFor(missed, shell, t);
     const found = words(line?.text ?? []);
     const standIn = found.at(0);
 
@@ -68,7 +74,7 @@ describe("reserveFor", () => {
   });
 
   it("names the shell's language for a weaker-direction tip", () => {
-    const line = reserveFor({ kind: "direction", weaker: "toBase" }, shell);
+    const line = reserveFor({ kind: "direction", weaker: "toBase" }, shell, t);
 
     const text = (line?.text ?? [])
       .map((p) => (typeof p === "string" ? p : p.text))
@@ -79,8 +85,8 @@ describe("reserveFor", () => {
 
   it("chooses the button's place as the loaded line does, whatever the word", () => {
     const note = { ...missed, note: "x".repeat(20) };
-    const loaded = lineFor(note, pack);
-    const reserved = reserveFor(note, shell);
+    const loaded = lineFor(note, pack, t);
+    const reserved = reserveFor(note, shell, t);
 
     assert.ok(loaded && reserved);
     assert.equal(fitsBeside(reserved.text), fitsBeside(loaded.text));

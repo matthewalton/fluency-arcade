@@ -1,7 +1,8 @@
+import { useTranslations } from "next-intl";
+
 import { RACE } from "@/config/game";
 import { clockText } from "@/game/minigames/typing-race/race";
 import { ClockIcon } from "@/game/minigames/typing-race/RaceHud";
-import { fill, strings } from "@/i18n/strings";
 
 import type { RaceProgress } from "./versusRace";
 
@@ -29,18 +30,18 @@ export function VersusRaceHud({
   rivalName: string;
   secondsLeft: number;
 }) {
-  const s = strings.race;
+  const t = useTranslations();
 
   return (
     <>
       <div className={vr.hud}>
         <span className={vr.who}>
-          <span className={vr.youName}>{strings.you}</span>
+          <span className={vr.youName}>{t("you")}</span>
           <span
             role="img"
             className={`${vr.chip} ${vr.youChip}`}
-            aria-label={fill(s.wordsRightAria, {
-              name: strings.you,
+            aria-label={t("race.wordsRightAria", {
+              name: t("you"),
               n: you.right,
             })}
           >
@@ -50,7 +51,7 @@ export function VersusRaceHud({
         <span
           role="timer"
           className={r.stat}
-          aria-label={fill(s.timeLeftAria, { n: secondsLeft })}
+          aria-label={t("race.timeLeftAria", { n: secondsLeft })}
         >
           <ClockIcon />
           <span className={r.value}>{clockText(secondsLeft)}</span>
@@ -59,7 +60,7 @@ export function VersusRaceHud({
           <span
             role="img"
             className={`${vr.chip} ${vr.rivalChip}`}
-            aria-label={fill(s.wordsRightAria, {
+            aria-label={t("race.wordsRightAria", {
               name: rivalName,
               n: rival.right,
             })}
@@ -72,7 +73,7 @@ export function VersusRaceHud({
       <div
         role="img"
         className={vr.lanes}
-        aria-label={fill(s.lanesAria, {
+        aria-label={t("race.lanesAria", {
           you: you.finished,
           rival: rivalName,
           theirs: rival.finished,

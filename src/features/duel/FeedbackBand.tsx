@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { DuelState } from "@/game/duel";
@@ -58,9 +59,11 @@ export function FeedbackBand({
   /** Sentence building: the band covers the whole strip, and a whole sentence wraps in it. */
   cover?: boolean;
 }) {
+  const t = useTranslations();
+
   const { phase, round, fxKey } = state;
   const { bandRef, labelRef, wordRef } = useFitBandWord(cover, [phase, fxKey]);
-  const band = feedbackBandContent(state);
+  const band = feedbackBandContent(state, t);
   const word = band && bandWord(band.word, round.reveal, pack);
 
   return (

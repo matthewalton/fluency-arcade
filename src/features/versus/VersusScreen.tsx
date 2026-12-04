@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { COUNTDOWN_MS, DEFAULT_PACK_ID } from "@/config/game";
 import { usePackContent } from "@/features/language/usePackContent";
 import { useVersusRoom } from "@/features/versus/useVersusRoom";
 import { hasForfeitedMatch } from "@/features/versus/versus";
-import { strings } from "@/i18n/strings";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack, PackShell } from "@/packs/types";
@@ -70,14 +70,13 @@ function RoomPhase({
   pack: PackShell;
   content: LanguagePack | null;
 }): ReactNode {
+  const t = useTranslations();
+
   const { state } = room;
 
   if (state.status === "error" && state.error === "left") {
     return (
-      <RoomMessage
-        title={strings.versus.youLeft}
-        body={strings.versus.youLeftBody}
-      />
+      <RoomMessage title={t("versus.youLeft")} body={t("versus.youLeftBody")} />
     );
   }
 
@@ -86,10 +85,10 @@ function RoomPhase({
       <RoomMessage
         title={
           state.error === "full"
-            ? strings.versus.full
+            ? t("versus.full")
             : state.error === "missing"
-              ? strings.versus.missing
-              : strings.versus.joinFailed
+              ? t("versus.missing")
+              : t("versus.joinFailed")
         }
       />
     );
@@ -100,7 +99,7 @@ function RoomPhase({
   }
 
   if (state.status === "loading") {
-    return <RoomMessage title={strings.versus.connecting} quiet />;
+    return <RoomMessage title={t("versus.connecting")} quiet />;
   }
 
   if (waiting) {
@@ -118,7 +117,7 @@ function RoomPhase({
 
   if (!content) {
     // The duel's words haven't arrived yet; the countdown is on screen again as soon as they do.
-    return <RoomMessage title={strings.versus.connecting} quiet />;
+    return <RoomMessage title={t("versus.connecting")} quiet />;
   }
 
   const { minigame } = state.snapshot.played;

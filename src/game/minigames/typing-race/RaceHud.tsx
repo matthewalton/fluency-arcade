@@ -1,4 +1,4 @@
-import { fill, strings } from "@/i18n/strings";
+import { useTranslations } from "next-intl";
 
 import { clockText, raceScore, type RaceState } from "./race";
 
@@ -12,8 +12,9 @@ export function RaceHud({
   state: RaceState;
   secondsLeft: number;
 }) {
+  const t = useTranslations();
+
   const { wpm, accuracy } = raceScore(state);
-  const s = strings.race;
 
   return (
     <div className={r.hud}>
@@ -21,7 +22,7 @@ export function RaceHud({
         <span
           role="timer"
           className={r.stat}
-          aria-label={fill(s.timeLeftAria, { n: secondsLeft })}
+          aria-label={t("race.timeLeftAria", { n: secondsLeft })}
         >
           <ClockIcon />
           <span className={r.value}>{clockText(secondsLeft)}</span>
@@ -29,21 +30,21 @@ export function RaceHud({
         <span
           role="img"
           className={r.stat}
-          aria-label={fill(s.wpmAria, { n: wpm })}
+          aria-label={t("race.wpmAria", { n: wpm })}
         >
           <span className={`${r.value} ${r.wpm}`}>{wpm}</span>
-          <span className={r.unit}>{s.wpm}</span>
+          <span className={r.unit}>{t("race.wpm")}</span>
         </span>
         <span
           role="img"
           className={`${r.value} ${r.accuracy}`}
-          aria-label={fill(s.accuracyAria, { n: accuracy })}
+          aria-label={t("race.accuracyAria", { n: accuracy })}
         >
-          {fill(s.accuracy, { n: accuracy })}
+          {t("race.accuracy", { n: accuracy })}
         </span>
       </div>
       {state.best != null && (
-        <span className={r.best}>{fill(s.best, { n: state.best })}</span>
+        <span className={r.best}>{t("race.best", { n: state.best })}</span>
       )}
     </div>
   );

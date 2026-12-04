@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import { strings } from "@/i18n/strings";
 import { shuffle } from "@/lib/random";
 import { askableGaps } from "@/packs";
 import type { GapPrompt, LanguagePack } from "@/packs/types";
@@ -17,7 +18,7 @@ import {
   startGapPracticeDraw,
 } from "./gapGuardRounds";
 
-import t from "@/components/title.module.css";
+import tm from "@/components/title.module.css";
 
 /** A solo round shuffles its options; the preview and how-to keep the pack's order. */
 const buildRound = (
@@ -32,24 +33,24 @@ function GapGuardPreview({ pack }: ShowcaseProps) {
   const { lang, dir } = round.prompt;
 
   return (
-    <span className={t.preview}>
+    <span className={tm.preview}>
       <span
-        className={`${t.pvPrompt} ${t.pvSentence}`}
+        className={`${tm.pvPrompt} ${tm.pvSentence}`}
         lang={lang}
         dir={dir}
         style={{ wordBreak: round.prompt.wordBreak ?? "normal" }}
       >
         {round.gap?.before}
-        <span className={t.pvBlank}>{round.reveal.text}</span>
+        <span className={tm.pvBlank}>{round.reveal.text}</span>
         {round.gap?.after}
       </span>
-      <span className={t.pvChips}>
+      <span className={tm.pvChips}>
         {(round.options ?? []).map((o) => (
           <span
             key={o}
             lang={lang}
             dir={dir}
-            className={`${t.pvChip} ${o === round.reveal.text ? t.pvChipOn : ""}`}
+            className={`${tm.pvChip} ${o === round.reveal.text ? tm.pvChipOn : ""}`}
           >
             {o}
           </span>
@@ -60,42 +61,47 @@ function GapGuardPreview({ pack }: ShowcaseProps) {
 }
 
 function GapGuardHowTo({ pack }: ShowcaseProps) {
+  const t = useTranslations();
+
   const round = buildRound(pack, askableGaps(pack)[0], false);
   const { lang, dir } = round.prompt;
-  const steps = strings.minigameInfo["gap-guard"].steps;
 
   return (
     <>
       <HowToStep
         n={1}
-        text={steps[0]}
+        text={t("minigameInfo.gap-guard.steps.0")}
         visual={
           <span
-            className={`${t.stepPrompt} ${t.stepSentence}`}
+            className={`${tm.stepPrompt} ${tm.stepSentence}`}
             lang={lang}
             dir={dir}
           >
             {round.gap?.before}
-            <span className={t.stepBlank}>{"\u00A0"}</span>
+            <span className={tm.stepBlank}>{"\u00A0"}</span>
             {round.gap?.after}
           </span>
         }
       />
       <HowToStep
         n={2}
-        text={steps[1]}
+        text={t("minigameInfo.gap-guard.steps.1")}
         visual={(round.options ?? []).map((o) => (
           <span
             key={o}
             lang={lang}
             dir={dir}
-            className={`${t.stepChip} ${o === round.reveal.text ? t.stepChipOn : ""}`}
+            className={`${tm.stepChip} ${o === round.reveal.text ? tm.stepChipOn : ""}`}
           >
             {o}
           </span>
         ))}
       />
-      <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
+      <HowToStep
+        n={3}
+        text={t("minigameInfo.gap-guard.steps.2")}
+        visual={<StageProgressVisual />}
+      />
     </>
   );
 }

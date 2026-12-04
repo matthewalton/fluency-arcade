@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useSoloSettings } from "@/features/single-player/soloSettings";
@@ -16,7 +17,6 @@ import {
 } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
-import { strings } from "@/i18n/strings";
 
 import type { MenuProps } from "../../components/MenuScreen";
 import { AreaScreen } from "../hub/AreaScreen";
@@ -54,6 +54,8 @@ function VersusArea({
   openSignIn,
   record,
 }: MenuProps & { record: SlotRecord }) {
+  const t = useTranslations();
+
   const settings = useSoloSettings();
   const { direction, difficulty } = settings;
   const raceText = raceTextSetting.use();
@@ -86,7 +88,7 @@ function VersusArea({
     <main className={g.area}>
       <section className={g.games} aria-labelledby="versus-game">
         <h2 id="versus-game" className={g.gamesTitle}>
-          {strings.versus.game}
+          {t("versus.game")}
         </h2>
         <div className={g.scroll}>
           <GameCards

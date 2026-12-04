@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import { CrossIcon } from "@/features/duel/ReviewIcons";
-import { strings } from "@/i18n/strings";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -28,7 +29,7 @@ function meaningOf(pack: LanguagePack, miss: RaceMiss): string {
 export function RaceReview({
   misses,
   pack,
-  heading = strings.toReview,
+  heading,
   headingId = "race-review-heading",
   listClassName = r.reviewList,
 }: {
@@ -40,12 +41,14 @@ export function RaceReview({
   /** The list's columns: solo's two or three, versus's one per player. */
   listClassName?: string;
 }) {
+  const t = useTranslations();
+
   const { target, base } = pack.meta;
 
   return (
     <section className={go.review} aria-labelledby={headingId}>
       <h2 id={headingId} className={go.heading}>
-        {heading}
+        {heading ?? t("toReview")}
       </h2>
       <ol className={`${go.list} ${listClassName}`}>
         {misses.map((miss, i) => (
@@ -55,7 +58,7 @@ export function RaceReview({
             </span>
             <span className={`${go.line} ${r.reviewTyped}`}>
               <CrossIcon />
-              <span className={game.srOnly}>{strings.youAnswered}</span>
+              <span className={game.srOnly}>{t("youAnswered")}</span>
               <span lang={target.code} dir={target.dir}>
                 <TypedLetters shown={miss.shown} typed={miss.typed} />
               </span>

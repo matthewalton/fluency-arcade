@@ -3,7 +3,6 @@
  * with `node --test`. Relative imports keep it loadable there.
  */
 import { MAX_TIER, RULES } from "../../../config/game.ts";
-import { strings } from "../../../i18n/strings.ts";
 import { seededRandom } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
@@ -27,7 +26,6 @@ export function buildListeningRound(
 ): Round {
   return {
     ...choiceRound(pack, word, "toBase", random, fits),
-    hint: strings.listening.hint,
     spoken: true,
   };
 }
