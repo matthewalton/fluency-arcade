@@ -1,3 +1,7 @@
 # Language packs are data, with no language specifics in game code
 
 Korean is the only language shipped, but more are planned, so everything language-specific (words, gap sentences, fonts, text direction, word-break rules, feedback phrases, answer-matching settings, toggle labels) lives in a folder of JSON files per pack under `src/packs/`, read through one registry. Components, game logic and styles must not hard-code any language, script or font. This costs some indirection now (fonts load from pack data rather than being imported, `lang`/`dir` travel with every piece of text) in exchange for adding a language without touching game code.
+
+## Update (2026-12-04, #33): interface text follows the base language
+
+Interface text is not pack data: it is one typed set per **interface language** in `src/i18n/` (`en.ts` first, every other set checked against its shape), and the screen shows the set for the chosen pack's base language. A page's Suspense hole reads it with the pack, server components look it up there and client components get it from a provider (`useStrings()`); `<html lang>`, the `lang`/`dir` on interface text and date formats follow it. There is no separate setting: choosing a pack chooses the interface. A pack whose base language has no interface set yet stays out of the registry's list, so content can land before its translation. Pages outside a pack (privacy, terms, credits, `/learn`, error pages) and the static shell (page titles, share cards) stay English.
