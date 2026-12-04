@@ -14,8 +14,9 @@ import n from "./nav.module.css";
 const s = strings.nav;
 
 type Area = "single" | "versus" | "study";
-/** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, or a legal page (Credits among them). */
-export type BarScreen = Area | "wordbook" | "privacy" | "terms" | "credits";
+/** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, the leaderboards, or a legal page (Credits among them). */
+export type BarScreen =
+  Area | "wordbook" | "leaderboard" | "privacy" | "terms" | "credits";
 
 const SCREENS = {
   single: { name: s.single, strip: n.areaSingle, back: "/" },
@@ -26,6 +27,7 @@ const SCREENS = {
     strip: n.areaStudy,
     back: "/study",
   },
+  leaderboard: { name: s.leaderboard, strip: n.areaLeaderboard, back: "/" },
   privacy: {
     name: strings.legal.privacyTitle.toUpperCase(),
     strip: n.areaLegal,

@@ -301,7 +301,9 @@
   background: var(--player);
 }
 
-.areaLegal {
+/* The leaderboards share the lilac of the legal pages and of their hub card's edge. */
+.areaLegal,
+.areaLeaderboard {
   background: var(--line);
 }
 
