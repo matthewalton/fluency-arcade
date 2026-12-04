@@ -32,6 +32,10 @@ const scrollsSideways = (page: Page) =>
 const wordStrike = (page: Page) =>
   page.getByRole("region", { name: en.modes["word-strike"] });
 
+/** Stik's strip on the hub, with a guest's tip. */
+const hubCoach = (page: Page) =>
+  page.getByRole("status").filter({ hasText: en.coach.guest }).locator("..");
+
 /** Starts a Word Strike duel from Single player, the answer input ready. */
 async function startWordStrike(page: Page) {
   await wordStrike(page).getByRole("button", { name: en.title.play }).click();
@@ -248,10 +252,7 @@ test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async (
   page,
 }) => {
   await page.goto("/");
-  const coach = page
-    .getByRole("status")
-    .filter({ hasText: en.coach.guest })
-    .locator("..");
+  const coach = hubCoach(page);
   const single = page.getByRole("link", { name: en.nav.single });
 
   await expect(coach).toBeInViewport({ ratio: 1 });
@@ -260,10 +261,7 @@ test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async (
 
 test("Stik's SIGN IN on the hub's strip opens sign-in", async ({ page }) => {
   await page.goto("/");
-  const coach = page
-    .getByRole("status")
-    .filter({ hasText: en.coach.guest })
-    .locator("..");
+  const coach = hubCoach(page);
 
   // The button takes taps once the tip has finished typing.
   await coach.getByRole("button", { name: en.coach.signIn }).tap();
