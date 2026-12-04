@@ -104,8 +104,15 @@ export async function endRace(room: Room, row: RoundRow): Promise<void> {
     );
 }
 
-/** A race round as both browsers see it: each seat's progress, and what each typed once it is decided. */
-export function racePlayOf(pack: LanguagePack, row: RoundRow): RacePlay {
+/**
+ * A race round as both browsers see it: each seat's progress, and what each
+ * typed once the race is over, decided or ended by a seat leaving (`left`).
+ */
+export function racePlayOf(
+  pack: LanguagePack,
+  row: RoundRow,
+  left: boolean,
+): RacePlay {
   const words = raceWordsOf(pack, row.promptId);
 
   return {
@@ -113,8 +120,9 @@ export function racePlayOf(pack: LanguagePack, row: RoundRow): RacePlay {
       p1: raceProgress(words, row.p1Typed),
       p2: raceProgress(words, row.p2Typed),
     },
-    typed: row.outcome
-      ? { p1: row.p1Typed ?? [], p2: row.p2Typed ?? [] }
-      : null,
+    typed:
+      row.outcome || left
+        ? { p1: row.p1Typed ?? [], p2: row.p2Typed ?? [] }
+        : null,
   };
 }

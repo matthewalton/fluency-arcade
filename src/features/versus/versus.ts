@@ -57,7 +57,7 @@ interface BoardPlay {
 export interface RacePlay {
   /** Each seat's words finished, and how many of them the server judged right. */
   progress: Record<Seat, RaceProgress>;
-  /** Each seat's finished words as typed, once the race is decided (for the mistyped words at game over); null before. */
+  /** Each seat's finished words as typed, once the race is over, decided or left (for the mistyped words at game over); null before. */
   typed: Record<Seat, string[]> | null;
 }
 

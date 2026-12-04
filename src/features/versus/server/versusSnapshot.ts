@@ -43,7 +43,10 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     const rank = rankOf(room, r.n);
     const round = roundFor(pack, room, r);
     const { accepted, reveal, ...prompt } = seatRound(round, rank);
-    const race = r.minigame === "typing-race" ? racePlayOf(pack, r) : null;
+    const race =
+      r.minigame === "typing-race"
+        ? racePlayOf(pack, r, leftOf(room).length > 0)
+        : null;
 
     return {
       n: r.n,
