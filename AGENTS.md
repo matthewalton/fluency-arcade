@@ -26,7 +26,7 @@ Fluency Arcade (`GAME_NAME` in `src/config/game.ts`; the repo and code identifie
 - `GLOSSARY.md`: the project's vocabulary. Use these terms in code, issues and messages.
 - `docs/adr/`: decisions and why. ADR 0004 lists directions that were tried and rejected.
 - `docs/standards.md`: the code standards, and how review findings are graded.
-- `README.md`: code layout, how to add a language pack or a minigame.
+- `README.md`: code layout, how to add a language pack or a minigame. Source is grouped by feature (ADR 0019): an area's files live in `src/features/<area>/`, each minigame in `src/game/minigames/<minigame>/`; `src/components`, `src/lib` and `src/server` hold only generic parts.
 - GitHub issues: planned work (see Agent skills below).
 - `docs/design.md`: the design canvases, the only home of the mock-ups: the current canvas (https://claude.ai/artifact/CkFtR7tDWH1riUSWJYoF8A, private; shipped and agreed boards, one page per area), the read-only archive (https://claude.ai/artifact/9HsPT5gf5UN9NRocnbhxvW; every other board), how to read a board, and which option was built in each round (the built navigation is round 20). Read the agreed board before building a screen.
 
