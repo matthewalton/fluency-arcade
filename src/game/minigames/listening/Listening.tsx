@@ -3,9 +3,9 @@
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { strings } from "@/i18n/strings";
 
+import { ListenIcon } from "../../../components/icons/ListenIcon";
 import type { Minigame, ShowcaseProps } from "../../types";
 import { HAS_CONTENT } from "../shared/content";
-import { ListenIcon } from "./ListenIcon";
 import { ListeningPlayArea } from "./ListeningPlayArea";
 import { sampleListeningRound, startListeningDraw } from "./listeningRounds";
 

@@ -9,9 +9,9 @@ import { FuseBar } from "@/features/duel/FuseBar";
 import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
+import { ListenIcon } from "../../../components/icons/ListenIcon";
 import type { LangText, PlayAreaProps, Round } from "../../types";
 import { choiceMark, useChoiceKeys } from "../shared/ChoiceControls";
-import { ListenIcon } from "./ListenIcon";
 import { ListeningBandPanel, ListeningFeedback } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";
 
