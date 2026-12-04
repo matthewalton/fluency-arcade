@@ -14,11 +14,6 @@ import {
 } from "@/features/versus/server/versus";
 import { changeRoomSettings } from "@/features/versus/server/versusSettings";
 import { listenToRoom } from "@/features/versus/versusChannel";
-import {
-  type FaultDetail,
-  reportRoomFault,
-  type RoomFault,
-} from "@/features/versus/versusFaults";
 import { keepSeat, readSeat } from "@/features/versus/versusSeat";
 
 import {
@@ -244,14 +239,8 @@ export function useVersusRoom(code: string) {
     void refresh();
   };
   const nudgeFromEffect = useEffectEvent(nudge);
-  const faultFromEffect = useEffectEvent(
-    (fault: RoomFault, detail: FaultDetail) => {
-      reportRoomFault(
-        fault,
-        detail,
-        state.status === "ready" ? state.snapshot : null,
-      );
-    },
+  const snapshotFromEffect = useEffectEvent(() =>
+    state.status === "ready" ? state.snapshot : null,
   );
 
   // Listen, and be present, once seated.
@@ -280,7 +269,7 @@ export function useVersusRoom(code: string) {
           nudgeFromEffect();
         },
         onOpen: setLive,
-        onFault: faultFromEffect,
+        snapshot: snapshotFromEffect,
       },
     );
   }, [seated, code]);

@@ -1,6 +1,10 @@
 import type { RoomSnapshot } from "@/features/versus/versus";
 import { roomChannel } from "@/features/versus/versus";
-import type { FaultDetail, RoomFault } from "@/features/versus/versusFaults";
+import {
+  type FaultDetail,
+  reportRoomFault,
+  type RoomFault,
+} from "@/features/versus/versusFaults";
 
 /**
  * A browser's line to its room's Ably channel (ADR 0012), spoken in
@@ -11,7 +15,7 @@ import type { FaultDetail, RoomFault } from "@/features/versus/versusFaults";
  * connection (an expired token included) reconnects with a fresh token after
  * a short wait; Ably keeps a dropped seat present for 15 seconds, so a quick
  * reconnect is never seen as leaving. Each kind of fault is told once per
- * visit (`onFault`), however many retries it takes.
+ * visit to Sentry, however many retries it takes.
  */
 const REALTIME = "wss://realtime.ably.io/";
 const RETRY_MS = 2_000;
@@ -54,7 +58,8 @@ export function listenToRoom(
     /** Someone else's presence left the channel: the server may want to know. */
     onLeave: () => void;
     onOpen: (open: boolean) => void;
-    onFault: (fault: RoomFault, detail: FaultDetail) => void;
+    /** The room as last seen, for a fault report's minigame and match. */
+    snapshot: () => RoomSnapshot | null;
   },
 ): () => void {
   const channel = roomChannel(code);
@@ -70,7 +75,7 @@ export function listenToRoom(
   const fault = (kind: RoomFault, detail: FaultDetail) => {
     if (!faulted.has(kind)) {
       faulted.add(kind);
-      handlers.onFault(kind, detail);
+      reportRoomFault(kind, detail, handlers.snapshot());
     }
   };
   const toldSuspended = () => {
