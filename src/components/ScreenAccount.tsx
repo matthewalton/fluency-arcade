@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { createContext, type ReactNode, use, useEffect } from "react";
 
 import {
@@ -30,6 +31,9 @@ export function ScreenProvider({
   const shown = shownPackId(packId);
 
   useEffect(() => {
+    // Browser error reports carry the account id, nothing else about the player (ADR 0020).
+    Sentry.setUser(userId ? { id: userId } : null);
+
     if (!userId) {
       setGuestProgress();
 

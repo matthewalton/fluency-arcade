@@ -14,6 +14,11 @@ export function LawfulBasisSection() {
           with a session: our legitimate interest in protecting your account and
           the service.
         </li>
+        <li>
+          To find and fix errors and slow pages, through error reports and
+          anonymous page statistics: our legitimate interest in keeping the game
+          working.
+        </li>
       </ul>
     </>
   );

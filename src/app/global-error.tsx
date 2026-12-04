@@ -1,0 +1,57 @@
+"use client";
+
+import * as Sentry from "@sentry/nextjs";
+import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+
+import { ErrorMessage } from "@/components/ErrorMessage";
+import { fill } from "@/fonts/fill";
+import { pixel } from "@/fonts/pixel";
+import { en } from "@/i18n/en";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
+import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
+
+import styles from "@/features/duel/game.module.css";
+
+import "./globals.css";
+
+function Message() {
+  const t = useTranslations();
+
+  return (
+    <div className={styles.page}>
+      <ErrorMessage title={t("error.title")} body={t("error.body")} />
+    </div>
+  );
+}
+
+/**
+ * An error in the root layout itself, which `error.tsx` can't catch: the same
+ * message as the error page, in a document of its own. With no root layout to
+ * read the messages on the server, it imports the default language's itself.
+ */
+export default function GlobalError({
+  error,
+}: {
+  error: Error & { digest?: string };
+}) {
+  useEffect(() => {
+    // The player sees the message; the cause goes to Sentry. A server error (it has a digest) was already reported by the server, with its real stack.
+    if (!error.digest) {
+      Sentry.captureException(error);
+    }
+  }, [error]);
+
+  return (
+    <html
+      lang={DEFAULT_INTERFACE_LANG}
+      className={`${pixel.variable} ${fill.variable}`}
+    >
+      <body>
+        <ShellInterfaceText messages={en}>
+          <Message />
+        </ShellInterfaceText>
+      </body>
+    </html>
+  );
+}

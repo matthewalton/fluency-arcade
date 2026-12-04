@@ -35,7 +35,7 @@ export default function PrivacyPage() {
   return (
     <Suspense fallback={<AreaFallback screen="privacy" />}>
       <InScreen outsidePack>
-        <LegalScreen screen="privacy" updated="3 December 2026">
+        <LegalScreen screen="privacy" updated="4 December 2026">
           <OperatorSection />
           <GuestSection />
           <AccountDataSection />
