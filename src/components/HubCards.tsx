@@ -7,6 +7,7 @@ import { strings } from "@/i18n/strings";
 
 import { BookIcon } from "./BookIcon";
 import { HEART_PATH } from "./pixelHeart";
+import { PodiumIcon } from "./PodiumIcon";
 import { useHubKeys } from "./useHubKeys";
 
 import n from "./nav.module.css";
@@ -17,8 +18,8 @@ const s = strings.nav;
 const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /**
- * The hub's cards (boards LayoutCalmHub*): one link to each area, then
- * `daily`, the daily challenge's card. None of it depends on the pack, so a
+ * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
+ * `daily`, the daily challenge's card, then LEADERBOARD. None of it depends on the pack, so a
  * page's fallback shows the same cards. Keys (`useHubKeys`): the arrow keys
  * move between the cards, V opens the Versus area.
  */
@@ -69,6 +70,13 @@ export function HubCards({ daily }: { daily: ReactNode }) {
         icon={<BookIcon className={n.cardIcon} />}
       />
       {daily}
+      <HubCard
+        href="/leaderboard"
+        className={n.cardLeaderboard}
+        name={s.leaderboard}
+        line={s.leaderboardLine}
+        icon={<PodiumIcon className={n.cardIcon} />}
+      />
     </nav>
   );
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { dateText, dayText, timeLeftText } from "./dates.ts";
+import { dateText, dayText, timeLeftText, weekLeftText } from "./dates.ts";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -47,5 +47,18 @@ describe("timeLeftText", () => {
   it("never goes below zero", () => {
     assert.equal(timeLeftText(30_000), "0m");
     assert.equal(timeLeftText(-MIN), "0m");
+  });
+});
+
+describe("weekLeftText", () => {
+  it("gives days and hours, rounded down, from a day up", () => {
+    assert.equal(weekLeftText(4 * 24 * HOUR + 6 * HOUR + 59 * MIN), "4D 6H");
+    assert.equal(weekLeftText(24 * HOUR), "1D 0H");
+  });
+
+  it("gives hours, then minutes, in the last day", () => {
+    assert.equal(weekLeftText(23 * HOUR + 59 * MIN), "23H");
+    assert.equal(weekLeftText(12 * MIN), "12M");
+    assert.equal(weekLeftText(-MIN), "0M");
   });
 });

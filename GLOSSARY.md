@@ -257,6 +257,10 @@ _Avoid_: Profile, user (in interface text)
 The name an account goes by on the leaderboards: 3 to 16 Latin letters, digits, spaces, `-` and `_`, unique ignoring case. Every account gets one at first, made from its sign-in name's first word and 4 digits (`Matt4821`), and changes it from the account menu's USERNAME row. Guests have none.
 _Avoid_: Display name, nickname, leaderboard name
 
+**Leaderboard**:
+The Gauntlet best runs in one language pack and mode (NORMAL or ULTRA), opened from the hub's LEADERBOARD card: two boards, THIS WEEK (runs since Monday 00:00 UTC) and ALL TIME, each the top 10 by rounds survived (one best run per account, ties sharing a rank and ordered by who reached it first) and the viewer's own row pinned under it. Guests see the boards but have no row.
+_Avoid_: Ranking, high scores, scoreboard
+
 **Word history**:
 An account's record of every round it played, kept as the round log and item stats.
 _Avoid_: Mistakes, missed words

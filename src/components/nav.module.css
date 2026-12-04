@@ -301,7 +301,9 @@
   background: var(--player);
 }
 
-.areaLegal {
+/* The leaderboards share the lilac of the legal pages and of their hub card's edge. */
+.areaLegal,
+.areaLeaderboard {
   background: var(--line);
 }
 
@@ -495,7 +497,8 @@
 
 /* ---------- Hub ---------- */
 
-/* Tablet landscape and desktop: four cards side by side, icon on top,
+/* Tablet landscape and desktop: the cards side by side (five, or four in a
+   pack with no daily set), icon on top,
    name and line at the bottom, chevron bottom right. */
 .hub {
   display: grid;
@@ -509,7 +512,8 @@
      lines and chevrons sit level across the cards whatever a line's length:
      icon, space, name, line, chevron. */
   grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   column-gap: calc(30px * var(--s));
   min-height: 0;
   max-height: calc(520px * var(--s) + 10px);
@@ -532,7 +536,7 @@
   align-items: start;
   min-width: 0;
   min-height: 0;
-  padding: calc(30px * var(--s));
+  padding: calc(26px * var(--s)) calc(22px * var(--s)) calc(22px * var(--s));
   color: var(--board);
   text-decoration: none;
   background: #332c4e;
@@ -565,6 +569,12 @@
 .cardStudy {
   --edge: var(--player);
   --icon: var(--player);
+}
+
+/* LEADERBOARD is dark, edged and drawn in the line colour (its podium's crown stays the accent). */
+.cardLeaderboard {
+  --edge: var(--line);
+  --icon: var(--line);
 }
 
 /* DAILY is a dark card edged in the accent; a button for a guest, a plain box while it loads. */
@@ -622,11 +632,11 @@
 .cardName {
   grid-row: 3;
 
-  /* 9% of a card's content width: a quarter of the hub less the gaps, less
+  /* 9% of a card's content width: a fifth of the hub less the gaps, less
      the card's padding and border. */
   font-size: min(
     calc(26px * var(--s)),
-    calc(((100cqw - 90px * var(--s)) / 4 - 60px * var(--s) - 8px) * 0.09)
+    calc(((100cqw - 120px * var(--s)) / 5 - 44px * var(--s) - 8px) * 0.09)
   );
   font-weight: 700;
   letter-spacing: calc(4px * var(--s));
@@ -663,7 +673,7 @@
   .cardDone .cardLine {
     font-size: min(
       calc(18px * var(--s)),
-      calc(((100cqw - 90px * var(--s)) / 4 - 60px * var(--s) - 8px) / 10.6)
+      calc(((100cqw - 120px * var(--s)) / 5 - 44px * var(--s) - 8px) / 10.6)
     );
     white-space: nowrap;
   }
@@ -682,8 +692,10 @@
   }
 
   .hub {
-    grid-template-rows: repeat(4, minmax(0, calc(200px * var(--s))));
+    grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, calc(200px * var(--s)));
+    grid-auto-flow: row;
     row-gap: calc(30px * var(--s));
     align-content: center;
     max-height: none;
@@ -781,12 +793,12 @@
     gap: 14px;
   }
 
-  /* Full height under Stik's coach strip: the cards move down and the
-     page scrolls. */
+  /* Five shorter rows under Stik's coach strip (board LbHubPhone); a
+     short phone scrolls. */
   .hub {
     flex: none;
-    grid-template-rows: repeat(4, 140px);
-    gap: 18px;
+    grid-auto-rows: 108px;
+    gap: 14px;
   }
 
   /* On a phone narrower than the board's 390px the icon, name and line

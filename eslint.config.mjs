@@ -309,7 +309,6 @@ const eslintConfig = defineConfig([
       "src/lib/usePackContent.ts",
       "src/lib/useRoomActions.ts",
       "src/lib/useSwipe.ts",
-      "src/lib/useUtcDay.ts",
       "src/lib/useViewportHeight.ts",
       "src/lib/useVoices.ts",
     ],
