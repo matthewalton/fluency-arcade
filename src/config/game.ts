@@ -194,7 +194,14 @@ export const RACE = {
   runMs: 60_000,
   /** Words dealt ahead of the caret; more are dealt whenever fewer are left. */
   wordsAhead: 60,
+  /** Versus: the words dealt for a race, more than anyone can type in a run, since both play the same text. */
+  versusWords: 300,
+  /** Versus: a player's progress lane is full at this many words finished. */
+  laneWords: 60,
 } as const;
+
+/** Typing race's texts, in switch order: WORDS (a first visit's) or SENTENCES. */
+export const RACE_TEXTS = ["words", "sentences"] as const;
 
 /** Matching pairs boards. */
 export const MATCH = {

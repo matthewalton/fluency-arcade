@@ -3,7 +3,7 @@
  * with its gap filled in) and their shuffled draw order. Plain functions
  * with no React; relative imports keep it loadable by `node --test`.
  */
-import { MAX_TIER } from "../../../config/game.ts";
+import { MAX_TIER, type RACE_TEXTS } from "../../../config/game.ts";
 import { drawOrder } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
@@ -11,13 +11,8 @@ import type { Difficulty } from "../../types.ts";
 import { gapPool } from "../gap-guard/gapGuardRounds.ts";
 import { fullSentence } from "../sentence-building/sentenceBuildingRounds.ts";
 
-/** WORDS or SENTENCES, picked before START. */
-export type RaceText = "words" | "sentences";
-
-export const RACE_TEXTS = [
-  "words",
-  "sentences",
-] as const satisfies readonly RaceText[];
+/** WORDS or SENTENCES, picked before START (in versus, with the room's settings). */
+export type RaceText = (typeof RACE_TEXTS)[number];
 
 /** One dealt piece of text: a word item's target form, or a gap sentence filled in. */
 export interface RacePiece {

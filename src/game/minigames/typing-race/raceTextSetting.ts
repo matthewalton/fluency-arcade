@@ -1,7 +1,7 @@
-import { SETTING_KEYS } from "@/config/game";
+import { RACE_TEXTS, SETTING_KEYS } from "@/config/game";
 import { storedSetting } from "@/lib/storedSetting";
 
-import { RACE_TEXTS, type RaceText } from "./raceText";
+import type { RaceText } from "./raceText";
 
 /** WORDS or SENTENCES, remembered in this browser like the other settings (ADR 0011); WORDS on a first visit. */
 export const raceTextSetting = storedSetting<RaceText>(
