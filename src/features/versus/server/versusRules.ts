@@ -120,6 +120,19 @@ export const leftOf = (room: Left): Seat[] => [
   ...(room.p2Left ? ["p2" as const] : []),
 ];
 
+/**
+ * Whether an open round past its deadline is ended now (nobody right in
+ * time; a board or a race to whoever is ahead). Never once a seat has left:
+ * the match is already over, and judging the round then could hand the win
+ * to the leaver.
+ */
+export const endsAtDeadline = (
+  room: Left,
+  round: Pick<RoundRow, "outcome" | "deadline">,
+  now: Date,
+): boolean =>
+  !round.outcome && round.deadline <= now && leftOf(room).length === 0;
+
 /** The seat that lost the match by leaving before it was over: the one who left, while the other stays. */
 export function forfeitOf(room: Left, score: MatchScore): Seat | null {
   const left = leftOf(room);

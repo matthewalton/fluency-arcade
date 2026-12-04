@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  endsAtDeadline,
   forfeitOf,
   heartsOf,
   matchOver,
@@ -103,5 +104,25 @@ describe("a Typing race match", () => {
 
     assert.equal(forfeitOf(left, scoreOf(race(null, null))), "p1");
     assert.equal(forfeitOf(left, scoreOf(race(null, "timeout"))), null);
+  });
+});
+
+describe("endsAtDeadline", () => {
+  const deadline = new Date(Date.UTC(2026, 11, 4, 12, 1));
+  const after = new Date(deadline.getTime() + 1);
+  const open = { outcome: null, deadline };
+
+  it("ends an open round once its deadline has passed", () => {
+    assert.ok(endsAtDeadline(stayed, open, after));
+    assert.ok(!endsAtDeadline(stayed, open, new Date(deadline.getTime() - 1)));
+  });
+
+  it("leaves a decided round as it is", () => {
+    assert.ok(!endsAtDeadline(stayed, { outcome: "timeout", deadline }, after));
+  });
+
+  // A race or a Matching pairs board judged after a forfeit could hand the win to the leaver.
+  it("never ends a round once a seat has left: the match is already over", () => {
+    assert.ok(!endsAtDeadline({ p1Left: false, p2Left: true }, open, after));
   });
 });

@@ -10,6 +10,7 @@ import { versusRound } from "../../../server/schema";
 import { endRace } from "./versusRace";
 import {
   dealtWith,
+  endsAtDeadline,
   leftOf,
   matchOver,
   type Room,
@@ -99,14 +100,10 @@ export async function advance(room: Room, now: Date): Promise<void> {
     return;
   }
 
-  if (
-    !last.outcome &&
-    last.deadline <= now &&
-    last.minigame === "typing-race"
-  ) {
+  if (endsAtDeadline(room, last, now) && last.minigame === "typing-race") {
     await endRace(room, last);
     rounds = await loadRounds(room.id);
-  } else if (!last.outcome && last.deadline <= now) {
+  } else if (endsAtDeadline(room, last, now)) {
     const claims = { p1: last.p1Pairs ?? [], p2: last.p2Pairs ?? [] };
 
     // Only if no pair was claimed since the read: a claim sent just in time may still land first.
