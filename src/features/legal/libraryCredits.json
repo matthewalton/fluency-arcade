@@ -17,12 +17,12 @@
   {
     "name": "@vercel/analytics",
     "licence": "MIT",
-    "url": "github:vercel/analytics"
+    "url": "https://github.com/vercel/analytics"
   },
   {
     "name": "@vercel/speed-insights",
     "licence": "Apache-2.0",
-    "url": "github:vercel/speed-insights"
+    "url": "https://github.com/vercel/speed-insights"
   },
   {
     "name": "better-auth",

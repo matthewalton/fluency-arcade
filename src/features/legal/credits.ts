@@ -56,10 +56,21 @@ export function libraryCredit(manifest: unknown): LibraryCredit {
   };
 }
 
-/** A repository field as a web address: "git+https://github.com/a/b.git" or "a/b" → "https://github.com/a/b". */
+/** The hosts of npm's repository shorthands ("github:a/b"); a bare "a/b" is GitHub. */
+const SHORTHAND_HOSTS: Record<string, string> = {
+  github: "github.com",
+  gitlab: "gitlab.com",
+  bitbucket: "bitbucket.org",
+};
+
+/** A repository field as a web address: "git+https://github.com/a/b.git", "github:a/b" or "a/b" → "https://github.com/a/b". */
 function repoUrl(repo: string): string {
-  if (/^[\w.-]+\/[\w.-]+$/.test(repo)) {
-    return `https://github.com/${repo}`;
+  const [, prefix = "github", path] =
+    /^(?:(\w+):)?([\w.-]+\/[\w.-]+)$/.exec(repo) ?? [];
+  const host = path && SHORTHAND_HOSTS[prefix];
+
+  if (host) {
+    return `https://${host}/${path}`;
   }
 
   return repo.replace(/^git\+/, "").replace(/\.git$/, "");

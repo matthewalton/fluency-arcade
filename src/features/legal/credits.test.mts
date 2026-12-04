@@ -103,6 +103,9 @@ describe("libraryCredit", () => {
       "https://github.com/a/b",
     );
     assert.equal(url("a/b"), "https://github.com/a/b");
+    assert.equal(url("github:a/b"), "https://github.com/a/b");
+    assert.equal(url("gitlab:a/b"), "https://gitlab.com/a/b");
+    assert.equal(url("bitbucket:a/b"), "https://bitbucket.org/a/b");
     assert.equal(url(undefined), null);
   });
 
