@@ -121,7 +121,8 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
 });
 
 /**
- * Waits for the carousel to stop sliding to `card`. It slides in steps
+ * Waits for the carousel to stop sliding to `card`: no transform transition
+ * left on the card or the track around it. It slides in steps
  * (steps() in CSS), so Playwright can take it as still between two steps and
  * press PLAY there; the next step moves PLAY off the pointer before the
  * release, and the press never plays (#433).
@@ -133,8 +134,12 @@ async function expectCardStill(card: Locator) {
         (el) =>
           document
             .getAnimations()
-            .filter((a) =>
-              (a.effect as KeyframeEffect | null)?.target?.contains(el),
+            .filter(
+              (a) =>
+                a instanceof CSSTransition &&
+                a.transitionProperty === "transform" &&
+                a.effect instanceof KeyframeEffect &&
+                a.effect.target?.contains(el) === true,
             ).length,
       ),
     )
