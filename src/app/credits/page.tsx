@@ -43,9 +43,17 @@ export default async function CreditsPage() {
           {listPacks().map((pack) => (
             <section key={pack.id}>
               <h3>
-                {pack.audience == null
-                  ? pack.target.name
-                  : `${pack.target.nativeName} (${pack.audience})`}
+                {pack.audience == null ? (
+                  pack.target.name
+                ) : (
+                  <>
+                    {pack.target.nativeName} (
+                    <span lang={pack.base.code} dir={pack.base.dir}>
+                      {pack.audience}
+                    </span>
+                    )
+                  </>
+                )}
               </h3>
               <ul>
                 {(pack.credits ?? []).map((c) => (
