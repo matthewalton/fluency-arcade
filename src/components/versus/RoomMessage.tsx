@@ -1,0 +1,38 @@
+import { strings } from "@/i18n/strings";
+
+import { ErrorMessage } from "../ErrorMessage";
+import { MenuLink } from "../MenuLink";
+import { SoundButton } from "../SoundButton";
+
+import styles from "../game.module.css";
+import v from "../versus.module.css";
+
+/** A room that can't be opened, or is still loading. */
+export function RoomMessage({
+  title,
+  body = strings.versus.errorBody,
+  quiet,
+}: {
+  title: string;
+  body?: string;
+  quiet?: boolean;
+}) {
+  if (!quiet) {
+    return (
+      <ErrorMessage name={strings.versus.title} title={title} body={body} />
+    );
+  }
+
+  return (
+    <main className={v.wait}>
+      <div className={styles.modeBar}>
+        <MenuLink />
+        <span className={styles.duelName}>{strings.versus.title}</span>
+        <SoundButton className={styles.modeSound} />
+      </div>
+      <div className={v.message} role="status">
+        <h1 className={v.messageQuiet}>{title}</h1>
+      </div>
+    </main>
+  );
+}

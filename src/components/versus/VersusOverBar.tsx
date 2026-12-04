@@ -6,11 +6,11 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { otherSeat, type RoomSnapshot, type Seat } from "@/game/versus";
 import { fill, strings } from "@/i18n/strings";
 
-import { seatName } from "./seatName";
-import { Button, buttonClass } from "./ui/Button";
+import { seatName } from "../seatName";
+import { Button, buttonClass } from "../ui/Button";
 
-import styles from "./game.module.css";
-import v from "./versus.module.css";
+import styles from "../game.module.css";
+import v from "../versus.module.css";
 
 /**
  * The answer bar at game over: REMATCH, which needs both players. Once the

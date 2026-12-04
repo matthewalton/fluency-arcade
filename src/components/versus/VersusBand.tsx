@@ -4,10 +4,10 @@ import { LOCKOUT_PIPS } from "@/game/versusPairsView";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 
-import { LangSpan, wordBreakStyle } from "./LangSpan";
+import { LangSpan, wordBreakStyle } from "../LangSpan";
 
-import styles from "./game.module.css";
-import v from "./versus.module.css";
+import styles from "../game.module.css";
+import v from "../versus.module.css";
 
 const TONES: Record<VersusBandView["tone"], string> = {
   right: styles.bandRight,

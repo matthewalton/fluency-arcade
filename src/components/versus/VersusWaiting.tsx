@@ -15,14 +15,14 @@ import { fill, strings } from "@/i18n/strings";
 import { playSound } from "@/lib/sound";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
+import { RoomSettingsLine } from "../RoomSettings";
+import { seatName } from "../seatName";
+import { SoundButton } from "../SoundButton";
+import { HeartRow } from "../ui/PixelHeart";
 import { RoomCodeRow } from "./RoomCodeRow";
-import { RoomSettingsLine } from "./RoomSettings";
-import { seatName } from "./seatName";
-import { SoundButton } from "./SoundButton";
-import { HeartRow } from "./ui/PixelHeart";
 
-import n from "./nav.module.css";
-import v from "./versus.module.css";
+import n from "../nav.module.css";
+import v from "../versus.module.css";
 
 function Hearts({
   n,

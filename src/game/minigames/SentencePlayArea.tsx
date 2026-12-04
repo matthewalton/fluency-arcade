@@ -4,7 +4,7 @@ import { FeedbackBand } from "@/components/FeedbackBand";
 import { FuseBar } from "@/components/FuseBar";
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
-import { VersusBand } from "@/components/VersusBand";
+import { VersusBand } from "@/components/versus/VersusBand";
 import { strings } from "@/i18n/strings";
 
 import type { PlayAreaProps } from "../types";
