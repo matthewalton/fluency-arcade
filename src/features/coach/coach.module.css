@@ -400,7 +400,7 @@
 
   /* A button too wide to leave the text 7em beside it goes under it. */
   .coach.strip .region .content {
-    position: static;
+    position: relative;
     flex: 1;
     flex-flow: row wrap;
     gap: calc(12px * var(--s));
