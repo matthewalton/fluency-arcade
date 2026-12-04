@@ -11,11 +11,11 @@ import type { RoomChoice } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
-import { RoomSettingsLine } from "./RoomSettings";
-import { seatName } from "./seatName";
+import { RoomSettingsLine } from "../RoomSettings";
+import { seatName } from "../seatName";
 
-import styles from "./game.module.css";
-import v from "./versus.module.css";
+import styles from "../game.module.css";
+import v from "../versus.module.css";
 
 /**
  * Versus game over, in the duel frame: who won, with the hearts left, rounds

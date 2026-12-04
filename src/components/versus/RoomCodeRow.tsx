@@ -6,9 +6,9 @@ import { GAME_NAME } from "@/config/game";
 import { PHONE_QUERY } from "@/config/layout";
 import { fill, strings } from "@/i18n/strings";
 
-import { Button } from "./ui/Button";
+import { Button } from "../ui/Button";
 
-import v from "./versus.module.css";
+import v from "../versus.module.css";
 
 const noSubscribe = () => () => {};
 /** A phone shares through its share sheet where it has one; elsewhere the link is copied. */

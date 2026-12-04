@@ -1,10 +1,10 @@
 import type { DuelState } from "@/game/duel";
 import { fill, strings } from "@/i18n/strings";
 
-import { HeartRow } from "./ui/PixelHeart";
+import { HeartRow } from "../ui/PixelHeart";
 
-import styles from "./game.module.css";
-import v from "./versus.module.css";
+import styles from "../game.module.css";
+import v from "../versus.module.css";
 
 /** A player's pairs on a shared Matching pairs board, in their claimed tiles' colour. */
 function PairCount({

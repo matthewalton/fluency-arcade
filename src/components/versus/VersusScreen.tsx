@@ -23,22 +23,22 @@ import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
-import { ErrorMessage } from "./ErrorMessage";
-import { Template } from "./LangSpan";
-import { MenuLink } from "./MenuLink";
-import { PackFonts } from "./PackFonts";
-import { packVars } from "./packVars";
-import { seatName } from "./seatName";
-import { SoundButton } from "./SoundButton";
+import { ErrorMessage } from "../ErrorMessage";
+import { Template } from "../LangSpan";
+import { MenuLink } from "../MenuLink";
+import { PackFonts } from "../PackFonts";
+import { packVars } from "../packVars";
+import { seatName } from "../seatName";
+import { SoundButton } from "../SoundButton";
 import { VersusBoard } from "./VersusBoard";
 import { VersusOver } from "./VersusGameOver";
 import { VersusHud } from "./VersusHud";
 import { VersusOverBar } from "./VersusOverBar";
 import { VersusWaiting } from "./VersusWaiting";
 
-import styles from "./game.module.css";
-import n from "./nav.module.css";
-import v from "./versus.module.css";
+import styles from "../game.module.css";
+import n from "../nav.module.css";
+import v from "../versus.module.css";
 
 const minigameName = (id: VersusMinigameId) =>
   (strings.modes[id] ?? id).toUpperCase();

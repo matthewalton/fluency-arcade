@@ -6,10 +6,10 @@ import type { Minigame } from "@/game/types";
 import type { VersusBandView } from "@/game/versusBand";
 import type { LanguagePack } from "@/packs/types";
 
-import { PromptBoard } from "./PromptBoard";
+import { PromptBoard } from "../PromptBoard";
 import { VersusBand } from "./VersusBand";
 
-import styles from "./game.module.css";
+import styles from "../game.module.css";
 
 /** Versus starts a Listening round's fuse by the server's clock, not by this browser's speech. */
 const byServerClock = () => {};

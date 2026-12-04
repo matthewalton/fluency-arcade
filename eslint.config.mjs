@@ -247,12 +247,12 @@ const eslintConfig = defineConfig([
   // Grandfather list: over a size limit before the rule existed. Shrink only; remove a file once it fits. Never add one.
   {
     // Files over the file limit.
-    files: ["src/components/VersusScreen.tsx"],
+    files: ["src/components/versus/VersusScreen.tsx"],
     rules: { "max-lines": "off" },
   },
   {
     // Files with a component function over the function limit.
-    files: ["src/components/VersusScreen.tsx"],
+    files: ["src/components/versus/VersusScreen.tsx"],
     rules: { "max-lines-per-function": "off" },
   },
   // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
