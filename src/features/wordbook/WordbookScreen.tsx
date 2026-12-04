@@ -10,8 +10,7 @@ import { BookContext } from "./useBook";
 import w from "./wordbook.module.css";
 
 /**
- * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the Study
- * area. `children` is the page the URL names, a `Book` from the server.
+ * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the hub. `children` is the page the URL names, a `Book` from the server.
  */
 export function WordbookScreen({ children }: { children: ReactNode }) {
   return (

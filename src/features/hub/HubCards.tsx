@@ -62,7 +62,7 @@ export function HubCards({ daily }: { daily: ReactNode }) {
         }
       />
       <HubCard
-        href="/study"
+        href="/wordbook"
         className={n.cardStudy}
         name={t("nav.study")}
         line={t("nav.studyLine")}
