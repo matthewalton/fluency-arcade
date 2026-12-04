@@ -7,7 +7,7 @@ pnpm install  # also installs the git hooks (.husky/): format and lint-fix on co
 pnpm dev      # http://localhost:3000
 ```
 
-CI (`.github/workflows/checks.yml`, **Checks**) runs on every pull request and push to `main`: Prettier check, pack check, ESLint, Stylelint, knip, tsc, `pnpm test` and `pnpm build`, on the Node version in `.nvmrc`.
+CI (`.github/workflows/checks.yml`) runs on every pull request and push to `main`, on the Node version in `.nvmrc`, as parallel checks named for what they check: **Formatting and lint** (Prettier, ESLint, Stylelint), **Types** (tsc), **Unused code** (knip), **Unit tests** (`pnpm test`), **Pack content** (pack check) and **Production build** (`pnpm build`).
 
 Rename the game in `src/config/game.ts` (`GAME_NAME`).
 
