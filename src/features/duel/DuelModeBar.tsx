@@ -13,7 +13,8 @@ export function DuelModeBar({
   state,
   onMenu,
 }: {
-  state: DuelState;
+  /** What Stik's pose follows; a Typing race run has no outcomes. */
+  state: Pick<DuelState, "phase" | "fxKey" | "outcome">;
   onMenu: () => void;
 }) {
   return (

@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { MinigameId } from "../../game/minigames/shared/ids.ts";
+import type { RoundMinigameId } from "../../game/minigames/shared/ids.ts";
 import type {
   Difficulty,
   MinigameOptions,
@@ -46,7 +46,7 @@ function roundOf(itemId: string, board = false): Round {
 
 /** A fake minigame whose draw logs what it was asked, and can't start at the difficulties given. */
 function fakeGame(
-  id: MinigameId,
+  id: RoundMinigameId,
   log: string[] = [],
   emptyAt: readonly Difficulty[] = [],
 ) {
@@ -105,7 +105,7 @@ describe("gauntletHearts", () => {
 
 describe("pickGame", () => {
   it("never picks the game just played", () => {
-    const games: MinigameId[] = ["word-strike", "gap-guard", "listening"];
+    const games: RoundMinigameId[] = ["word-strike", "gap-guard", "listening"];
 
     for (const r of [0, 0.4, 0.99]) {
       assert.notEqual(
@@ -116,7 +116,7 @@ describe("pickGame", () => {
   });
 
   it("picks from every other game", () => {
-    const games: MinigameId[] = ["word-strike", "gap-guard", "listening"];
+    const games: RoundMinigameId[] = ["word-strike", "gap-guard", "listening"];
     const picked = new Set(
       [0, 0.6].map((r) => pickGame(games, "gap-guard", () => r)),
     );
@@ -136,7 +136,7 @@ describe("startGauntletDraw", () => {
       fakeGame("gap-guard"),
       fakeGame("sentence-building"),
     ]);
-    let last: MinigameId | null = null;
+    let last: RoundMinigameId | null = null;
 
     for (let n = 1; n <= 60; n++) {
       const { game } = draw.next(n);
@@ -261,7 +261,7 @@ describe("startGauntletDraw", () => {
 });
 
 describe("missedMost", () => {
-  const played = (game: MinigameId, reason: Reason): PlayedRound => ({
+  const played = (game: RoundMinigameId, reason: Reason): PlayedRound => ({
     round: roundOf("x"),
     reason,
     answerMs: null,
@@ -295,7 +295,7 @@ describe("missedMost", () => {
 });
 
 describe("roundsByGame", () => {
-  const played = (game: MinigameId, itemId: string): PlayedRound => ({
+  const played = (game: RoundMinigameId, itemId: string): PlayedRound => ({
     round: roundOf(itemId),
     reason: "correct",
     answerMs: 1,

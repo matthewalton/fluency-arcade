@@ -4,7 +4,7 @@
  * run out. No React, so `node --test` can test them.
  */
 import { FUSE, GAUNTLET, type GAUNTLET_MODES } from "../../config/game.ts";
-import type { MinigameId } from "../../game/minigames/shared/ids.ts";
+import type { RoundMinigameId } from "../../game/minigames/shared/ids.ts";
 import type {
   Difficulty,
   Minigame,
@@ -24,7 +24,7 @@ export interface GauntletRun {
   /** Rounds dealt so far, the one being played included: the HUD's ROUND. */
   round: number;
   /** The minigame of the round being played; null before the first. */
-  game: MinigameId | null;
+  game: RoundMinigameId | null;
   /** The round's start band (its number and game) is showing; the fuse waits. */
   intro: boolean;
 }
@@ -53,7 +53,7 @@ export function difficultyAt(round: number): Difficulty {
  * ladder's step (Easy is the game's solo start), and through Difficult one `GAUNTLET.hardStepMs` shorter
  * every `GAUNTLET.hardStepRounds` rounds, never below the game's floor.
  */
-export function gauntletFuse(game: MinigameId, round: number): number {
+export function gauntletFuse(game: RoundMinigameId, round: number): number {
   const { soloStartMs, gauntletMs, floorMs } = FUSE[game];
   const difficulty = difficultyAt(round);
   const stepMs = difficulty === "easy" ? soloStartMs : gauntletMs[difficulty];
@@ -100,11 +100,11 @@ type GameSource = Pick<Minigame, "id" | "startDraw">;
 
 export interface GauntletDraw {
   /** Deals a run's round (1 is the first): its minigame, and that game's next round at the ladder's difficulty. */
-  next: (round: number) => { game: MinigameId; round: Round };
+  next: (round: number) => { game: RoundMinigameId; round: Round };
   /** Told how the round resolved, before the next one is dealt; a board ends on a wrong pair. */
   settle: (round: Round, reason: Reason) => void;
   /** Works each game's missed items (ids) in early, in every draw it starts from now on too (ADR 0010). */
-  workIn: (missedOf: (game: MinigameId) => readonly string[]) => void;
+  workIn: (missedOf: (game: RoundMinigameId) => readonly string[]) => void;
 }
 
 /**
@@ -121,8 +121,8 @@ export function startGauntletDraw(
 ): GauntletDraw {
   /** Each game's draw at each difficulty, keyed by both; a null draw had nothing to ask. */
   const draws = new Map<string, { game: GameSource; draw: RoundDraw | null }>();
-  let missedOf: ((game: MinigameId) => readonly string[]) | null = null;
-  let last: { game: MinigameId; draw: RoundDraw } | null = null;
+  let missedOf: ((game: RoundMinigameId) => readonly string[]) | null = null;
+  let last: { game: RoundMinigameId; draw: RoundDraw } | null = null;
 
   const drawOf = (game: GameSource, difficulty: Difficulty) => {
     const key = `${game.id} ${difficulty}`;
@@ -203,8 +203,10 @@ export function startGauntletDraw(
 }
 
 /** The minigame missed most this run (wrong or too slow); a tie goes to the one missed last. Null with no misses. */
-export function missedMost(rounds: readonly PlayedRound[]): MinigameId | null {
-  const misses = new Map<MinigameId, number>();
+export function missedMost(
+  rounds: readonly PlayedRound[],
+): RoundMinigameId | null {
+  const misses = new Map<RoundMinigameId, number>();
 
   for (const r of rounds) {
     if (r.reason !== "correct" && r.game) {
@@ -216,7 +218,7 @@ export function missedMost(rounds: readonly PlayedRound[]): MinigameId | null {
     }
   }
 
-  let most: { game: MinigameId; count: number } | null = null;
+  let most: { game: RoundMinigameId; count: number } | null = null;
 
   for (const [game, count] of misses) {
     if (count >= (most?.count ?? 0)) {
@@ -234,8 +236,8 @@ export function missedMost(rounds: readonly PlayedRound[]): MinigameId | null {
  */
 export function roundsByGame(
   rounds: readonly PlayedRound[],
-): { game: MinigameId; rounds: PlayedRound[] }[] {
-  const groups = new Map<MinigameId, PlayedRound[]>();
+): { game: RoundMinigameId; rounds: PlayedRound[] }[] {
+  const groups = new Map<RoundMinigameId, PlayedRound[]>();
 
   for (const r of rounds) {
     if (r.game) {

@@ -1,6 +1,6 @@
 import type { LanguagePack } from "@/packs/types";
 
-import type { Direction, Minigame, PromptKind } from "../types";
+import type { AnyMinigame, Direction, Minigame, PromptKind } from "../types";
 import { gapGuard } from "./gap-guard/GapGuard";
 import { listening } from "./listening/Listening";
 import { matchingPairs } from "./matching-pairs/MatchingPairs";
@@ -11,20 +11,22 @@ import {
   promptKindFor,
   type VersusMinigameId,
 } from "./shared/ids";
+import { typingRace } from "./typing-race/TypingRace";
 import { wordStrike } from "./word-strike/WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
-export const MINIGAMES: Minigame[] = [
+export const MINIGAMES: AnyMinigame[] = [
   wordStrike,
   gapGuard,
   multipleChoice,
   sentenceBuilding,
   matchingPairs,
+  typingRace,
   // Last, so its card, shown only once a voice is known, never moves another.
   listening,
 ];
 
-export function getMinigame(id: string): Minigame {
+export function getMinigame(id: string): AnyMinigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
 }
 
@@ -41,7 +43,7 @@ export const getVersusMinigame = (id: VersusMinigameId): Minigame =>
   VERSUS_MINIGAMES[id];
 
 /** The minigames the pack has content for, in registry order. */
-export function minigamesFor(pack: LanguagePack): Minigame[] {
+export function minigamesFor(pack: LanguagePack): AnyMinigame[] {
   return MINIGAMES.filter((m) => m.hasContent(pack));
 }
 
@@ -50,7 +52,7 @@ export function minigamesFor(pack: LanguagePack): Minigame[] {
  * in come from them: its one direction's kind, or every kind it may ask.
  */
 export function promptKindsOf(
-  minigame: Minigame,
+  minigame: AnyMinigame,
   direction: Direction,
 ): readonly PromptKind[] {
   return minigame.usesDirection
@@ -63,7 +65,7 @@ export function promptKindsOf(
  * account's missed lists; null for a guest or while the list loads.
  */
 export function practiceCount(
-  minigame: Minigame,
+  minigame: AnyMinigame,
   pack: LanguagePack,
   missed: Partial<Record<PromptKind, readonly string[]>> | null,
   direction: Direction,

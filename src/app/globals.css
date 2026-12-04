@@ -21,8 +21,13 @@
   --player-pale: #b8eee5;
   --rival-pale: #ffc7d0;
 
-  /* A wrong answer shown back on the light board. */
+  /* A wrong answer shown back on the light board, and Typing race's
+     mistyped letters behind it. */
   --wrong-ink: #b8203f;
+  --wrong-pale: #fce1e7;
+
+  /* Typing race: the strip under the word being typed. */
+  --accent-pale: #fff1b8;
 
   /* A destructive action, such as deleting the account, and its hover. */
   --danger: #a31f3a;

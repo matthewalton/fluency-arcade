@@ -14,7 +14,7 @@ import {
   newRun,
 } from "../features/gauntlet/gauntlet.ts";
 import type { AnimatingPair } from "./matchBoard.ts";
-import type { MinigameId } from "./minigames/shared/ids.ts";
+import type { RoundMinigameId } from "./minigames/shared/ids.ts";
 import { resolveRound } from "./resolveRound.ts";
 import type {
   Miss,
@@ -43,7 +43,7 @@ export interface DuelState {
   /** A Gauntlet run: a random minigame each round, the score its rounds survived. Null for any other duel. */
   gauntlet: GauntletRun | null;
   /** A solo duel's minigame, whose fuse it plays at (`FUSE`). Null for versus and Gauntlet, whose rounds bring their own. */
-  minigame: MinigameId | null;
+  minigame: RoundMinigameId | null;
   /**
    * Ids of items whose last outcome for this duel's prompt kind was a miss,
    * still open for a comeback this duel. Null for a guest, who gets none.
@@ -88,7 +88,7 @@ export type DuelAction =
       round: Round;
       at: number;
       fuseMs?: number;
-      game?: MinigameId;
+      game?: RoundMinigameId;
     }
   /**
    * `loser` is null when no heart breaks (versus: nobody answered right).
@@ -116,7 +116,7 @@ export type DuelAction =
       round: Round;
       at: number;
       fuseMs?: number;
-      game?: MinigameId;
+      game?: RoundMinigameId;
     };
 
 /** The rounds the player lost, for the review list at game over. */
@@ -157,7 +157,7 @@ export type DuelKind = {
   practice?: boolean;
   dailyTotal?: number | null;
 } & (
-  | { minigame: MinigameId; versus?: never; gauntlet?: never }
+  | { minigame: RoundMinigameId; versus?: never; gauntlet?: never }
   | { versus: true; minigame?: never; gauntlet?: never }
   | { gauntlet: GauntletRun; minigame?: never; versus?: never }
 );
@@ -175,7 +175,7 @@ type KindOf = Pick<
  * versus start, which never burns.
  */
 function dealtFuse(
-  minigame: MinigameId | null,
+  minigame: RoundMinigameId | null,
   stage: number,
   run: GauntletRun | null,
   sent?: number,
@@ -192,7 +192,7 @@ function dealtFuse(
 }
 
 /** A Gauntlet run's next round: its number and game, behind its start band. */
-function dealtRun(run: GauntletRun | null, game?: MinigameId) {
+function dealtRun(run: GauntletRun | null, game?: RoundMinigameId) {
   return (
     run && { ...run, round: run.round + 1, game: game ?? null, intro: true }
   );

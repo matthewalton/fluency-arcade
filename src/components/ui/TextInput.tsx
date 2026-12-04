@@ -25,11 +25,17 @@ export function TextInput({
   label,
   freshKey,
   onEnter,
+  onComposingChange,
   className,
   ...props
 }: Omit<
   ComponentProps<"input">,
-  "ref" | "aria-label" | "onKeyDown" | "onCompositionStart" | "onCompositionEnd"
+  | "ref"
+  | "aria-label"
+  | "onKeyDown"
+  | "onCompositionStart"
+  | "onCompositionUpdate"
+  | "onCompositionEnd"
 > & {
   /** The caller reads the typed value through it. */
   ref: RefObject<HTMLInputElement | null>;
@@ -39,6 +45,8 @@ export function TextInput({
   label: string;
   freshKey: string | null;
   onEnter: () => void;
+  /** Told the syllable the keyboard is composing as it changes, and "" once it is composed (Typing race shows it). */
+  onComposingChange?: (composing: string) => void;
 }) {
   const composing = useRef(false);
 
@@ -81,7 +89,11 @@ export function TextInput({
       enterKeyHint="go"
       onKeyDown={onKeyDown}
       onCompositionStart={() => (composing.current = true)}
-      onCompositionEnd={() => (composing.current = false)}
+      onCompositionUpdate={(e) => onComposingChange?.(e.data)}
+      onCompositionEnd={() => {
+        composing.current = false;
+        onComposingChange?.("");
+      }}
       {...props}
     />
   );

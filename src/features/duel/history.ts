@@ -4,7 +4,7 @@ import { HISTORY_LIMITS } from "@/config/game";
 import type { DailyStatus } from "@/features/daily/daily";
 import { roundsByGame } from "@/features/gauntlet/gauntlet";
 import type { DuelState } from "@/game/duel";
-import type { MinigameId } from "@/game/minigames/shared/ids";
+import type { MinigameId, RoundMinigameId } from "@/game/minigames/shared/ids";
 import type { Direction, PromptKind } from "@/game/types";
 import { type DuelRecord, recordDuel } from "@/server/history";
 import { loadDaily, loadMissedLists } from "@/server/reads";
@@ -72,10 +72,6 @@ export function sendDuel(
   state: DuelState,
   endedAt: number,
 ): Promise<void> {
-  if (!recordsDuel(state.rounds.length)) {
-    return Promise.resolve();
-  }
-
   const { daily, ...rest } = meta;
   const record: DuelRecord = {
     id,
@@ -98,6 +94,19 @@ export function sendDuel(
       atMs: Math.round(p.atMs),
     })),
   };
+
+  return sendRecord(record);
+}
+
+/**
+ * Send a duel already shaped as word history keeps it (a Typing race run).
+ * A guest sends nothing, and a duel with no rounds isn't kept. Never rejects.
+ */
+export function sendRecord(record: DuelRecord): Promise<void> {
+  if (!recordsDuel(record.rounds.length)) {
+    return Promise.resolve();
+  }
+
   const sent = deliver(record);
 
   void track(sent);
@@ -114,7 +123,7 @@ export async function sendRun(
   packId: string,
   state: DuelState,
   endedAt: number,
-  directionOf: (game: MinigameId) => Direction | null,
+  directionOf: (game: RoundMinigameId) => Direction | null,
 ): Promise<void> {
   await Promise.all(
     roundsByGame(state.rounds).map(({ game, rounds }) =>

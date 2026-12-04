@@ -8,7 +8,6 @@ import { type GameOverTip, gameOverTip } from "@/features/coach/gameOverTip";
 import { useMissTotals } from "@/features/coach/useMissTotals";
 import { useWordNote } from "@/features/coach/useWordNote";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import { type DuelState, isDailyDone } from "@/game/duel";
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { findItem } from "@/packs";
@@ -87,20 +86,31 @@ function lineFor(
   }
 }
 
+/** The game just played, as Stik's tip reads it: a duel, a Gauntlet run or a Typing race run. */
+export interface CoachGame {
+  /** Tells games apart, so each game's tip plays in: when it started. */
+  startedAt: number;
+  /** Each round played, in order: the item it asked and whether it was right. */
+  rounds: { itemId: string; right: boolean }[];
+  newBest: boolean;
+  /** A daily challenge that asked all of its items: how many it asked. Null for any other game. */
+  dailyDone: number | null;
+}
+
 /**
  * Stik's coach row at game over (round 33, option A): one tip about the game
  * just played, under the result. A tip about a word opens the Wordbook, a
  * guest's asks to sign in, and a good game's has no button.
  */
 export function GameOverCoach({
-  state,
+  game: played,
   pack,
   settled,
   signedIn,
   daily,
   onOpenSignIn,
 }: {
-  state: DuelState;
+  game: CoachGame;
   pack: LanguagePack;
   /** The game is in word history, so the account's totals include it. */
   settled: boolean;
@@ -111,11 +121,8 @@ export function GameOverCoach({
   /** Opens the sign-in dialog; absent where guests never play (the daily challenge). */
   onOpenSignIn?: () => void;
 }) {
-  const game = state.startedAt;
-  const rounds = state.rounds.map((r) => ({
-    itemId: r.round.itemId,
-    right: r.reason === "correct",
-  }));
+  const game = played.startedAt;
+  const { rounds, newBest, dailyDone } = played;
   const totals = useMissTotals(
     pack.meta.id,
     rounds.filter((r) => !r.right).map((r) => r.itemId),
@@ -124,13 +131,13 @@ export function GameOverCoach({
     settled,
   );
   const counted =
-    daily?.status?.doneToday && isDailyDone(state)
-      ? { total: state.dailyTotal ?? 0, streak: daily.status.streak }
+    daily?.status?.doneToday && dailyDone != null
+      ? { total: dailyDone, streak: daily.status.streak }
       : null;
   const tip =
     totals === undefined || daily === undefined
       ? null
-      : gameOverTip({ rounds, newBest: state.newBest, daily: counted }, totals);
+      : gameOverTip({ rounds, newBest, daily: counted }, totals);
   const note = useWordNote(
     pack.meta.id,
     tip && "itemId" in tip ? tip.itemId : null,
@@ -143,7 +150,7 @@ export function GameOverCoach({
   // reserved box keeps its height when the tip arrives.
   const quiet = tip
     ? tip.kind === "best" || tip.kind === "daily"
-    : signedIn === true && (state.newBest || isDailyDone(state));
+    : signedIn === true && (newBest || dailyDone != null);
 
   return (
     <CoachBubble

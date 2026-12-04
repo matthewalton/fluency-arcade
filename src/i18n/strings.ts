@@ -11,6 +11,7 @@ export const strings = {
     "multiple-choice": "Multiple choice",
     "sentence-building": "Sentence building",
     "matching-pairs": "Matching Pairs",
+    "typing-race": "Typing race",
     listening: "Listening",
   } as Record<string, string>,
   modesLabel: "Minigame",
@@ -93,6 +94,24 @@ export const strings = {
     replay: "REPLAY",
     replayAria: "Replay the word",
     meaningsLabel: "Meanings",
+  },
+  /** Typing race: the text typed against the clock, and its run's result. */
+  race: {
+    texts: { words: "WORDS", sentences: "SENTENCES" },
+    textLabel: "Text to type",
+    inputLabel: "Type the text",
+    timeLeftAria: "Time left {n} seconds",
+    wpm: "WPM",
+    wpmAria: "{n} words per minute",
+    accuracy: "{n}%",
+    accuracyAria: "Accuracy {n} percent",
+    best: "BEST {n} WPM",
+    timesUp: "TIME'S UP",
+    result: "{wpm} WPM · {accuracy}%",
+    words: "{n} WORDS",
+    oneWord: "1 WORD",
+    previewAria: "Words typed against the clock",
+    spaceKey: "SPACE",
   },
   hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
@@ -362,6 +381,18 @@ export const strings = {
       ],
       rules: [
         "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
+      ],
+    },
+    "typing-race": {
+      description:
+        "Type {language} words or whole sentences against the clock, as fast and as accurately as you can.",
+      steps: [
+        "Type the words as fast as you can",
+        "Space moves on to the next word, even with a mistake",
+        "Right words before time runs out count",
+      ],
+      rules: [
+        "One minute, the same at every difficulty. Accents, capitals and punctuation must match.",
       ],
     },
     listening: {
@@ -645,6 +676,7 @@ export const strings = {
       gap: "Gap sentences",
       matchToTarget: "Pair with {language}",
       matchToBase: "Pair with {language}",
+      typing: "Typing race",
     } as Record<string, string>,
     meterAria: "{n}% right",
     rightInARow: "RIGHT IN A ROW",
