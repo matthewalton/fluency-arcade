@@ -8,7 +8,7 @@ import { wordStrike } from "@/game/minigames/WordStrike";
 import { duelsSent } from "@/lib/history";
 import { useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
-import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
+import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 
 import { useChosenPack } from "./ChosenPack";
 import { Duel } from "./Duel";
@@ -29,7 +29,7 @@ export function DailyScreen({ day }: { day: string }) {
   const shell = useChosenPack();
   const pack = usePackContent(shell.meta.id);
   const account = useAccount();
-  const viewportHeight = useViewportHeight();
+  const visible = useViewportHeight();
   const run = useMemo(() => ({ day }), [day]);
   // The hub reads the streak on the server: once the run is in, it shows it done.
   const backToHub = async () => {
@@ -40,7 +40,7 @@ export function DailyScreen({ day }: { day: string }) {
   return (
     <PortalRoot
       className={styles.page}
-      style={{ ...packVars(shell), ...viewportHeightVar(viewportHeight) }}
+      style={{ ...packVars(shell), ...viewportVars(visible) }}
     >
       <PackFonts pack={shell} />
       {pack && (

@@ -21,7 +21,7 @@ import type { RoomChoice } from "@/game/versusRounds";
 import { fill, strings } from "@/i18n/strings";
 import { useDuelSounds } from "@/lib/useDuelSounds";
 import { usePackContent } from "@/lib/usePackContent";
-import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
+import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -50,7 +50,7 @@ export function VersusScreen({ code }: { code: string }) {
   const room = useVersusRoom(code);
   const { state, now } = room;
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
-  const viewportHeight = useViewportHeight();
+  const visible = useViewportHeight();
   const roomPackId =
     state.status === "ready" &&
     listPacks().some((p) => p.id === state.snapshot.packId)
@@ -147,7 +147,7 @@ export function VersusScreen({ code }: { code: string }) {
     // The waiting room takes the menu screens' size step; the duel keeps its own.
     <div
       className={`${styles.page} ${waiting ? n.menuScale : ""}`}
-      style={{ ...packVars(pack), ...viewportHeightVar(viewportHeight) }}
+      style={{ ...packVars(pack), ...viewportVars(visible) }}
     >
       <PackFonts pack={pack} />
       {body}

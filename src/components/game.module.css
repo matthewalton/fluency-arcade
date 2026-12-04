@@ -26,9 +26,15 @@
 
 /* A definite height, not just the minimum: the duel screen is a size container,
    and Chrome measures it as nothing tall without one, which would put the
-   short-screen layout on every screen. */
+   short-screen layout on every screen. Fixed at the visible area's top
+   (--vvtop): when iOS pans the view down to the answer input, the duel moves
+   with it instead of sitting above it, out of sight. */
 .page:has(.screen) {
+  position: fixed;
+  inset-block-start: var(--vvtop, 0);
+  inset-inline: 0;
   height: var(--vvh, 100dvh);
+  overflow-y: auto;
 }
 
 /* A size container, so a short screen (a phone with its keyboard open) gets
