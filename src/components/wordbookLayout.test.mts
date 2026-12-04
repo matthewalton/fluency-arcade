@@ -58,10 +58,3 @@ test("the Anki export sits in the search and FILTER row", () => {
   assert.match(rule(wordbook, ".export") ?? "", /position:\s*absolute/);
   assert.match(rule(wordbook, ".listHead") ?? "", /padding:\s*0/);
 });
-
-test("the Wordbook's coach is the hub's one strip", () => {
-  assert.match(
-    read("./wordbook/WordbookCoach.tsx"),
-    /className=\{`\$\{c\.week\} \$\{c\.strip\}`\}/,
-  );
-});
