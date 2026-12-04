@@ -1,6 +1,6 @@
 type InterfaceLangInfo = {
   dir: "ltr" | "rtl";
-  wordBreak?: "keep-all" | "break-all";
+  wordBreak?: "keep-all";
 };
 
 /**
