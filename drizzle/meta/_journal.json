@@ -92,6 +92,13 @@
       "when": 1796340331287,
       "tag": "0012_gauntlet_run",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796386050736,
+      "tag": "0013_versus_room_open_since",
+      "breakpoints": true
     }
   ]
 }
