@@ -12,7 +12,7 @@ import {
 } from "@/features/single-player/soloSettings";
 import { useVoices } from "@/features/sound/useVoices";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
-import type { Minigame } from "@/game/types";
+import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
@@ -24,6 +24,7 @@ import { Duel } from "../duel/Duel";
 import { Gauntlet } from "../gauntlet/Gauntlet.tsx";
 import { useChosenPack } from "../language/ChosenPack";
 import { GAUNTLET_ID } from "./soloCards";
+import type { SoloPractice } from "./soloView";
 import { useSoloView } from "./useSoloView";
 
 import n from "../../components/nav.module.css";
@@ -35,7 +36,7 @@ export interface SoloMenuProps {
   /** The pack with its words and gaps; null until they have loaded. */
   content: LanguagePack | null;
   /** The minigames the pack has content for; all of them until it has loaded. */
-  minigames: Minigame[];
+  minigames: AnyMinigame[];
   account: Account;
   settings: SoloSettings;
   /** The minigame played last this visit, so its card is the active one. */
@@ -101,7 +102,7 @@ export function SoloScreen({
         <Gauntlet
           key={duel.run}
           pack={pack}
-          games={minigames}
+          games={minigames.filter(isRoundMinigame)}
           mode={settings.gauntletMode}
           best={bestRuns?.[settings.gauntletMode] ?? null}
           onMenu={toMenu}
@@ -109,16 +110,14 @@ export function SoloScreen({
           onOpenSignIn={openSignIn}
         />
       ) : (
-        <Duel
+        <SoloGame
           key={duel.run}
-          pack={pack}
           minigame={getMinigame(view.minigameId)}
-          direction={duel.practice?.direction ?? settings.direction}
-          difficulty={settings.difficulty}
-          practice={duel.practice != null}
-          practiceOnly={duel.practice?.itemIds ?? null}
-          onMenu={toMenu}
+          pack={pack}
+          settings={settings}
+          practice={duel.practice}
           account={account}
+          onMenu={toMenu}
           onOpenSignIn={openSignIn}
         />
       )}
@@ -129,5 +128,50 @@ export function SoloScreen({
         />
       )}
     </PortalRoot>
+  );
+}
+
+/** One minigame's game: a duel of rounds, or the minigame's own screen (Typing race). */
+function SoloGame({
+  minigame,
+  pack,
+  settings,
+  practice,
+  account,
+  onMenu,
+  onOpenSignIn,
+}: {
+  minigame: AnyMinigame;
+  pack: LanguagePack;
+  settings: SoloSettings;
+  practice: SoloPractice | undefined;
+  account: Account;
+  onMenu: () => void;
+  onOpenSignIn: () => void;
+}) {
+  if (!isRoundMinigame(minigame)) {
+    return (
+      <minigame.Screen
+        pack={pack}
+        difficulty={settings.difficulty}
+        account={account}
+        onMenu={onMenu}
+        onOpenSignIn={onOpenSignIn}
+      />
+    );
+  }
+
+  return (
+    <Duel
+      pack={pack}
+      minigame={minigame}
+      direction={practice?.direction ?? settings.direction}
+      difficulty={settings.difficulty}
+      practice={practice != null}
+      practiceOnly={practice?.itemIds ?? null}
+      onMenu={onMenu}
+      account={account}
+      onOpenSignIn={onOpenSignIn}
+    />
   );
 }

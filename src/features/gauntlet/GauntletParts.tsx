@@ -1,6 +1,6 @@
 import { GAUNTLET } from "@/config/game";
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
-import type { MinigameId } from "@/game/minigames/shared/ids";
+import type { RoundMinigameId } from "@/game/minigames/shared/ids";
 import { fill } from "@/i18n/fill";
 import { useStrings } from "@/i18n/StringsProvider";
 
@@ -44,7 +44,7 @@ export function GameTiles({
   games,
   className,
 }: {
-  games: readonly MinigameId[];
+  games: readonly RoundMinigameId[];
   className?: string;
 }) {
   return games.map((game) => (

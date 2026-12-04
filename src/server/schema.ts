@@ -33,6 +33,7 @@ export const PROMPT_KINDS = [
   "gap",
   "matchToTarget",
   "matchToBase",
+  "typing",
 ] as const satisfies readonly PromptKind[];
 /** A round's outcome for the player: the duel's reason (correct, wrong, timeout). */
 export const OUTCOMES = [

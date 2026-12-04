@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 
-import type { Minigame, MinigameOptions } from "@/game/types";
+import type { AnyMinigame, MinigameOptions } from "@/game/types";
 import { fill } from "@/i18n/fill";
 import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
@@ -22,7 +22,7 @@ export function MinigameCard({
   pack: PackShell;
   /** The pack with its words and gaps; the preview waits for it (its box keeps its size). */
   content: LanguagePack | null;
-  minigame: Minigame;
+  minigame: AnyMinigame;
   opts: MinigameOptions;
   playRef: Ref<HTMLButtonElement>;
   onPlay: (id: string) => void;

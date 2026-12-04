@@ -1,4 +1,4 @@
-import type { MinigameId } from "../game/minigames/shared/ids.ts";
+import type { RoundMinigameId } from "../game/minigames/shared/ids.ts";
 
 /** Display name of the game. Rename here. */
 export const GAME_NAME = "Fluency Arcade";
@@ -20,6 +20,8 @@ export const SETTING_KEYS = {
   sound: "word-duel:sound",
   /** The Gauntlet mode last picked: NORMAL or ULTRA. */
   gauntletMode: "word-duel:gauntlet-mode",
+  /** Typing race's text: WORDS or SENTENCES. */
+  raceText: "word-duel:race-text",
 } as const;
 
 /** Solo duel rules. */
@@ -93,7 +95,7 @@ export const FUSE = {
     floorMs: 5_000,
   },
 } as const satisfies Record<
-  MinigameId,
+  RoundMinigameId,
   {
     soloStartMs: number;
     gauntletMs: Record<"normal" | "hard", number>;
@@ -102,7 +104,7 @@ export const FUSE = {
 >;
 
 /** A solo duel's fuse at this stage: its game's start, one step shorter each stage, down to its floor. */
-export function fuseForStage(game: MinigameId, stage: number): number {
+export function fuseForStage(game: RoundMinigameId, stage: number): number {
   const { soloStartMs, floorMs } = FUSE[game];
 
   return Math.max(floorMs, soloStartMs - (stage - 1) * RULES.fuseStepMs);
@@ -184,6 +186,14 @@ export const GAUNTLET = {
   introMs: 1_300,
   /** Every round asks this way: Word Strike's solo default. */
   direction: "toTarget",
+} as const;
+
+/** Typing race runs. */
+export const RACE = {
+  /** One clock for the whole run, the same at every difficulty, so WPM compares between runs. */
+  runMs: 60_000,
+  /** Words dealt ahead of the caret; more are dealt whenever fewer are left. */
+  wordsAhead: 60,
 } as const;
 
 /** Matching pairs boards. */

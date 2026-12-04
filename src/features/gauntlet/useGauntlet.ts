@@ -18,7 +18,7 @@ import type { LanguagePack } from "@/packs/types";
 
 import { answered } from "../../game/answer";
 import { duelReducer, initialDuel } from "../../game/duel";
-import type { MinigameId } from "../../game/minigames/shared/ids";
+import type { RoundMinigameId } from "../../game/minigames/shared/ids";
 import type { Minigame } from "../../game/types";
 import { useRoundClock } from "../../game/useRoundClock";
 import {
@@ -61,14 +61,14 @@ export function useGauntlet(
   }, [best]);
 
   const minigameOf = useCallback(
-    (id: MinigameId | null | undefined) =>
+    (id: RoundMinigameId | null | undefined) =>
       runGames.find((g) => g.id === id) ?? runGames[0],
     [runGames],
   );
   const drawRef = useRef<GauntletDraw | null>(null);
   const missedRef = useRef<MissedLists | null>(null);
   const missedOf = useCallback(
-    (game: MinigameId) => {
+    (game: RoundMinigameId) => {
       const lists = missedRef.current;
       const kinds = promptKindsOf(minigameOf(game), GAUNTLET.direction);
 
