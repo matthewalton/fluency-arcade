@@ -1,13 +1,16 @@
+"use client";
+
 import Link from "next/link";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import n from "../../components/nav.module.css";
 
-const s = strings.legal;
-
 /** The quiet Privacy, Terms and Credits links at the foot of the hub and the language step. */
 export function LegalLinks() {
+  const strings = useStrings();
+  const s = strings.legal;
+
   return (
     <nav className={n.legalLinks} aria-label={s.linksLabel}>
       <Link href="/privacy">{s.privacyLink}</Link>

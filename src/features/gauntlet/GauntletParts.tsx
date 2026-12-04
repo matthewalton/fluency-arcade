@@ -1,7 +1,8 @@
 import { GAUNTLET } from "@/config/game";
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import type { MinigameId } from "@/game/minigames/shared/ids";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { GameIcon } from "../../components/icons/GameIcon";
 import { HeartRow } from "../../components/ui/PixelHeart";
@@ -16,6 +17,8 @@ export function ModeHearts({
   mode: GauntletMode;
   className?: string;
 }) {
+  const strings = useStrings();
+
   const n = GAUNTLET.hearts[mode];
 
   return (

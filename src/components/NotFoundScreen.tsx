@@ -1,6 +1,6 @@
 "use client";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { getPackShell } from "@/packs";
 
 import { useChosenPackId } from "../features/language/ChosenPack";
@@ -15,6 +15,8 @@ import styles from "../features/duel/game.module.css";
  * chosen pack's font. It needs no pack, so it is its own fallback too.
  */
 export function NotFoundScreen() {
+  const strings = useStrings();
+
   const id = useChosenPackId();
   const pack = id == null ? null : getPackShell(id);
 

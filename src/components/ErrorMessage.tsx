@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { ErrorStik } from "../features/coach/Stik.tsx";
 import { SoundButton } from "../features/sound/SoundButton";
@@ -24,6 +24,8 @@ export function ErrorMessage({
   title: string;
   body: string;
 }) {
+  const strings = useStrings();
+
   return (
     <main className={v.wait}>
       <div className={styles.modeBar}>

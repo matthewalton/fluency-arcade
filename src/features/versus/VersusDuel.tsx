@@ -9,7 +9,7 @@ import {
 import { versusBand } from "@/features/versus/versusBand";
 import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { NamePlate } from "../duel/NamePlate";
@@ -37,9 +37,11 @@ export function VersusDuel({
   pack: LanguagePack;
   room: DuelCalls;
 }) {
+  const strings = useStrings();
+
   const { state, fuseLit, locked, board, onSubmit, lockedOut, pairs } =
     useVersusRace(snapshot, seat, room);
-  const rivalName = seatName(snapshot, otherSeat(seat));
+  const rivalName = seatName(snapshot, otherSeat(seat), strings);
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
   // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
   const [seenChanges] = useState(snapshot.settingsChanges);
@@ -49,7 +51,7 @@ export function VersusDuel({
     () => isStrangerSeat(snapshot.code),
     () => false,
   );
-  const played = snapshot.played;
+  const { minigame } = snapshot.played;
 
   return (
     <main className={styles.screen}>
@@ -65,27 +67,26 @@ export function VersusDuel({
         leave={room.leave}
       />
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
-        <NamePlate
-          name={(
-            strings.modes[played.minigame] ?? played.minigame
-          ).toUpperCase()}
-        />
+        <NamePlate name={(strings.modes[minigame] ?? minigame).toUpperCase()} />
         <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
         <VersusBoard
           state={state}
           pack={pack}
-          minigame={getVersusMinigame(played.minigame)}
+          minigame={getVersusMinigame(minigame)}
           fuseLit={fuseLit}
           locked={locked}
           board={board}
           rivalName={rivalName}
-          band={versusBand({
-            phase: state.phase,
-            outcome: state.outcome,
-            out: lockedOut,
-            rivalName,
-            board: pairs && { ...pairs, pips: board.pips },
-          })}
+          band={versusBand(
+            {
+              phase: state.phase,
+              outcome: state.outcome,
+              out: lockedOut,
+              rivalName,
+              board: pairs && { ...pairs, pips: board.pips },
+            },
+            strings,
+          )}
           onSubmit={onSubmit}
           gameOverPanel={
             <VersusOver

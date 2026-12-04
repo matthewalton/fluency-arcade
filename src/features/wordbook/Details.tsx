@@ -5,7 +5,8 @@ import {
   longestRun,
 } from "@/features/wordbook/wordbookFilter";
 import { langText, type PromptKind } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 import { dateText } from "@/lib/dates";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
@@ -15,7 +16,6 @@ import { useRevealOpen } from "./useRevealOpen";
 
 import w from "./wordbook.module.css";
 
-const s = strings.wordbook;
 const METER_SQUARES = 5;
 
 /** The language a prompt kind's answer is given in. */
@@ -39,6 +39,10 @@ export function Details({
   game: GameFilter;
   detail: WordbookDetail | "failed";
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+  const lang = useInterfaceLang();
+
   const reveal = useRevealOpen();
   const { target, base } = pack.meta;
   const languageOf: LanguageOf = (kind) =>
@@ -54,9 +58,9 @@ export function Details({
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
-      value: ready ? secondsText(ready.averageMs) : s.none,
+      value: ready ? secondsText(ready.averageMs, s) : s.none,
     },
-    { label: s.firstSeen, value: dateText(entry.firstSeenAt) },
+    { label: s.firstSeen, value: dateText(entry.firstSeenAt, lang) },
   ];
 
   return (
@@ -89,6 +93,9 @@ function ByPrompt({
   entry: WordbookEntry;
   languageOf: LanguageOf;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   return (
     <section className={w.section}>
       <h3 className={w.sectionLabel}>{s.byPrompt}</h3>
@@ -137,6 +144,9 @@ function WrongAnswers({
   detail: WordbookDetail;
   languageOf: LanguageOf;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   return (
     <section className={w.section}>
       <h3 className={w.sectionLabel}>{s.wrongAnswers}</h3>

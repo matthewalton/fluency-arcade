@@ -5,11 +5,11 @@ import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { LeaderboardScreen } from "@/features/leaderboard/LeaderboardScreen";
 import { loadLeaderboards } from "@/features/leaderboard/server/data/leaderboard";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = {
-  title: strings.leaderboard.title,
+  title: defaultStrings.leaderboard.title,
   // Changes by the minute and by the chosen language: kept out of search.
   robots: { index: false },
 };

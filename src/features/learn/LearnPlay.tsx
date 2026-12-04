@@ -1,7 +1,7 @@
 "use client";
 
 import { enterHub } from "@/features/language/server/packChoice";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -19,6 +19,8 @@ export function LearnPlay({
   packId: string;
   size: "hero" | "closing";
 }) {
+  const strings = useStrings();
+
   return (
     <form action={enterHub.bind(null, packId)}>
       <Button

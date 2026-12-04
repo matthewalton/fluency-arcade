@@ -1,6 +1,6 @@
 import { HowToStep, PreviewFuse } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import type { MatchBoard, ShowcaseProps } from "../../types";
 import { matchPool, sampleBoard } from "./matchingPairsRounds";
@@ -51,6 +51,8 @@ export function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
 }
 
 export function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
+  const strings = useStrings();
+
   const [a, b] = sampleMatchBoard(pack, opts).pairs;
   const steps = strings.minigameInfo["matching-pairs"].steps;
 

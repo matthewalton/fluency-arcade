@@ -4,49 +4,53 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useEscape } from "@/lib/useEscape";
 
 import { TopBar } from "../../components/TopBar";
 
 import n from "../../components/nav.module.css";
 
-const s = strings.nav;
-
 type Area = "single" | "versus" | "study";
 /** A screen under the shared top bar: an area, the Wordbook, which sits under the Study area, the leaderboards, or a legal page (Credits among them). */
 export type BarScreen =
   Area | "wordbook" | "leaderboard" | "privacy" | "terms" | "credits";
 
-const SCREENS = {
-  single: { name: s.single, strip: n.areaSingle, back: "/" },
-  versus: { name: s.versus, strip: n.areaVersus, back: "/" },
-  study: { name: s.study, strip: n.areaStudy, back: "/" },
-  wordbook: {
-    name: strings.wordbook.title,
-    strip: n.areaStudy,
-    back: "/study",
-  },
-  leaderboard: { name: s.leaderboard, strip: n.areaLeaderboard, back: "/" },
-  privacy: {
-    name: strings.legal.privacyTitle.toUpperCase(),
-    strip: n.areaLegal,
-    back: "/",
-  },
-  terms: {
-    name: strings.legal.termsTitle.toUpperCase(),
-    strip: n.areaLegal,
-    back: "/",
-  },
-  credits: {
-    name: strings.legal.creditsTitle.toUpperCase(),
-    strip: n.areaLegal,
-    back: "/",
-  },
-} as const satisfies Record<
-  BarScreen,
-  { name: string; strip: string | undefined; back: string }
->;
+/** Each screen's title, title strip colour and where BACK goes. */
+function screens(strings: Strings) {
+  const s = strings.nav;
+
+  return {
+    single: { name: s.single, strip: n.areaSingle, back: "/" },
+    versus: { name: s.versus, strip: n.areaVersus, back: "/" },
+    study: { name: s.study, strip: n.areaStudy, back: "/" },
+    wordbook: {
+      name: strings.wordbook.title,
+      strip: n.areaStudy,
+      back: "/study",
+    },
+    leaderboard: { name: s.leaderboard, strip: n.areaLeaderboard, back: "/" },
+    privacy: {
+      name: strings.legal.privacyTitle.toUpperCase(),
+      strip: n.areaLegal,
+      back: "/",
+    },
+    terms: {
+      name: strings.legal.termsTitle.toUpperCase(),
+      strip: n.areaLegal,
+      back: "/",
+    },
+    credits: {
+      name: strings.legal.creditsTitle.toUpperCase(),
+      strip: n.areaLegal,
+      back: "/",
+    },
+  } as const satisfies Record<
+    BarScreen,
+    { name: string; strip: string | undefined; back: string }
+  >;
+}
 
 /**
  * An area screen's top bar (board LayoutSet): BACK (`<` alone on a phone),
@@ -64,8 +68,11 @@ export function AreaBar({
   /** The `AccountCorner`; none in a page's fallback, before the account is read. */
   account?: ReactNode;
 }) {
+  const strings = useStrings();
+  const s = strings.nav;
+
   const router = useRouter();
-  const { name, strip, back } = SCREENS[screen];
+  const { name, strip, back } = screens(strings)[screen];
 
   useEscape(() => router.push(back));
 

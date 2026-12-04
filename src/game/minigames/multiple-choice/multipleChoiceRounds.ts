@@ -3,7 +3,6 @@
  * tested with `node --test`. Relative imports keep it loadable there.
  */
 import { MAX_TIER, RULES } from "../../../config/game.ts";
-import { strings } from "../../../i18n/strings.ts";
 import { isAcceptedAnswer } from "../../../lib/matching.ts";
 import { drawOrder, seededRandom, shuffle } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
@@ -130,7 +129,6 @@ export function choiceRound(
     promptId: word.id,
     promptKind: direction,
     tier: word.tier,
-    hint: strings.hintPickAnswer,
     prompt: toTarget ? langText(base, word.base[0]) : targetText(target, word),
     accepted,
     reveal: toTarget ? targetText(target, word) : langText(base, word.base[0]),

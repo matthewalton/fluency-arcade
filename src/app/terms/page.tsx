@@ -7,22 +7,22 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
 import { LegalScreen } from "@/features/legal/LegalScreen";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 import { indexedMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = indexedMetadata(
   siteCopy(),
   "/terms",
-  strings.legal.termsTitle,
+  defaultStrings.legal.termsTitle,
 );
 
-/** The Terms of Service. Long prose, so it lives here rather than in `strings.ts`. */
+/** The Terms of Service. Long prose, so it lives here rather than in the interface text (`src/i18n/`). */
 export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
   return (
     <Suspense fallback={<AreaFallback screen="terms" />}>
-      <InScreen>
+      <InScreen outsidePack>
         <LegalScreen screen="terms" updated="2 December 2026">
           <PlayingTerms mail={mail} />
           <ServiceTerms mail={mail} />
@@ -55,7 +55,7 @@ function PlayingTerms({ mail }: { mail: ReactNode }) {
         in with Google, GitHub or Discord; we never see your password there.
         Keep access to that sign-in account safe, since anyone who has it can
         use your {GAME_NAME} account. What we keep and why is in the{" "}
-        <Link href="/privacy">{strings.legal.privacyTitle}</Link>.
+        <Link href="/privacy">{defaultStrings.legal.privacyTitle}</Link>.
       </p>
 
       <h2>Fair play</h2>

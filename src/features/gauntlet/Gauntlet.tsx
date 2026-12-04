@@ -4,7 +4,7 @@ import type { Account } from "@/features/account/useAccount";
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { useGauntlet } from "@/features/gauntlet/useGauntlet";
 import type { Minigame } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 import type { LanguagePack } from "@/packs/types";
@@ -43,6 +43,8 @@ export function Gauntlet({
   account: Account;
   onOpenSignIn: () => void;
 }) {
+  const strings = useStrings();
+
   const { state, minigame, fuseLit, start, submit, spoken } = useGauntlet(
     pack,
     games,

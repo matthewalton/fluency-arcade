@@ -3,7 +3,9 @@
 import { useEffect, useId, useState } from "react";
 
 import type { RecentMatch, VersusRecord } from "@/features/versus/versusRecord";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 import { dateText } from "@/lib/dates";
 import { loadVersusRecord } from "@/server/reads";
 
@@ -13,14 +15,12 @@ import { Dialog } from "../../components/ui/Dialog";
 import styles from "../duel/game.module.css";
 import r from "./versusRecord.module.css";
 
-const s = strings.versusRecord;
-
 type Load =
   | { status: "loading" }
   | { status: "failed" }
   | { status: "ready"; record: VersusRecord };
 
-const nameText = (name: string | null) =>
+const nameText = (name: string | null, strings: Strings) =>
   (name ?? strings.versus.guest).toUpperCase();
 
 /**
@@ -29,6 +29,9 @@ const nameText = (name: string | null) =>
  * server each time it opens.
  */
 export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
+  const strings = useStrings();
+  const s = strings.versusRecord;
+
   const [load, setLoad] = useState<Load>({ status: "loading" });
 
   useEffect(() => {
@@ -88,6 +91,9 @@ const emptyRecord: VersusRecord = {
 };
 
 function Record({ record }: { record: VersusRecord }) {
+  const strings = useStrings();
+  const s = strings.versusRecord;
+
   const headToHeadId = useId();
   const recentId = useId();
   const totals = [
@@ -121,7 +127,7 @@ function Record({ record }: { record: VersusRecord }) {
             {record.headToHead.map((h, i) => (
               // Fixed while the dialog is open, so the index is a stable key.
               <li key={i} className={r.row}>
-                <span className={r.name}>{nameText(h.name)}</span>
+                <span className={r.name}>{nameText(h.name, strings)}</span>
                 <span className={r.wonLost}>
                   {fill(s.wonLost, { won: h.won, lost: h.lost })}
                 </span>
@@ -148,13 +154,17 @@ function Record({ record }: { record: VersusRecord }) {
 
 /** One recent match: result, rival, minigame, hearts left and date. */
 function RecentMatchRow({ match }: { match: RecentMatch }) {
+  const strings = useStrings();
+  const s = strings.versusRecord;
+  const lang = useInterfaceLang();
+
   return (
     <li className={r.row}>
       <span className={match.won ? r.won : r.lost}>
         {match.won ? s.won : s.lost}
       </span>
       <span className={r.match}>
-        <span className={r.name}>{nameText(match.rival)}</span>
+        <span className={r.name}>{nameText(match.rival, strings)}</span>
         <span className={r.detail}>
           {(strings.modes[match.minigame] ?? match.minigame).toUpperCase()}
           {match.reason === "left" &&
@@ -180,7 +190,7 @@ function RecentMatchRow({ match }: { match: RecentMatch }) {
           })}
         </span>
       </span>
-      <span className={r.date}>{dateText(match.endedAt)}</span>
+      <span className={r.date}>{dateText(match.endedAt, lang)}</span>
     </li>
   );
 }

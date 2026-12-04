@@ -1,5 +1,5 @@
 import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Dialog } from "../../components/ui/Dialog";
 import { FilterFields } from "./FilterFields";
@@ -19,6 +19,8 @@ export function FilterDialog({
   showOrder: boolean;
   onClose: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <Dialog
       title={strings.wordbook.filtersTitle}

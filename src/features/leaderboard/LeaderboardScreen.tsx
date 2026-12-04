@@ -8,7 +8,8 @@ import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { type Period, PERIODS } from "@/features/leaderboard/leaderboard";
 import type { Leaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { langText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { weekLeftText } from "@/lib/dates";
 import { useClock } from "@/lib/useClock";
 import { msUntilNextWeek } from "@/lib/week";
@@ -23,8 +24,6 @@ import { LeaderboardBoard } from "./LeaderboardBoard";
 
 import g from "../gauntlet/gauntlet.module.css";
 import lb from "./leaderboard.module.css";
-
-const s = strings.leaderboard;
 
 /** The mode in the URL (`?mode=ultra`), so a reload or the back button keeps it; NORMAL by default. */
 function useModeParam(): [GauntletMode, (mode: GauntletMode) => void] {
@@ -64,10 +63,13 @@ export function LeaderboardScreen({
 }: {
   leaderboards: Leaderboards;
 }) {
+  const strings = useStrings();
+  const s = strings.leaderboard;
+
   const [mode, setMode] = useModeParam();
   const [period, setPeriod] = useState<Period>("week");
   const now = useClock(leaderboards.now);
-  const weekLeft = weekLeftText(msUntilNextWeek(new Date(now)));
+  const weekLeft = weekLeftText(msUntilNextWeek(new Date(now)), strings);
 
   return (
     <AreaScreen screen="leaderboard">

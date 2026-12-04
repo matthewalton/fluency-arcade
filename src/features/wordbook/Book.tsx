@@ -14,7 +14,9 @@ import {
 } from "@/features/wordbook/wordbookFilter";
 import { wordbookRows } from "@/features/wordbook/wordbookRows";
 import type { WordbookPlace } from "@/features/wordbook/wordbookUrl";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { TabList, TabPanel, Tabs } from "../../components/ui/Tabs";
 import { itemFacts } from "./itemFacts";
@@ -27,13 +29,12 @@ import { WordbookCoach } from "./WordbookCoach";
 
 import w from "./wordbook.module.css";
 
-const s = strings.wordbook;
-
 /** A tab's count: its items, or the matches out of them while its list is filtered. */
 function tabCount(
   book: Wordbook,
   tab: WordbookTab,
   matches: { tab: WordbookTab; n: number } | null,
+  s: Strings["wordbook"],
 ) {
   const total = tab === "missed" ? book.missedCount : book.bestCount;
 
@@ -117,6 +118,9 @@ export function Book({
   /** Stik's weekly summary; null for a failed read. */
   summary: WeekTip | null;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const { pack } = useBook();
   const router = useRouter();
   const nav = useWordbookNav({ loaded, book });
@@ -162,6 +166,7 @@ export function Book({
                     tab: loaded.query.tab,
                     n: rows.matches.length,
                   },
+                  s,
                 )}
               </span>
             </TabLink>

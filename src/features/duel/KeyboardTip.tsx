@@ -3,7 +3,8 @@
 import { useRef } from "react";
 
 import type { AnswerLang } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -24,6 +25,8 @@ export function KeyboardTip({
   language: Pick<AnswerLang, "name" | "keyboards"> | null;
   onDone: () => void;
 }) {
+  const strings = useStrings();
+
   const done = useRef<HTMLButtonElement>(null);
   const s = strings.keyboardTip;
 

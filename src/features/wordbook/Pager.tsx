@@ -1,14 +1,13 @@
 import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
 
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { keyOwnedElsewhere } from "@/lib/keys";
 
 import { WordbookLink } from "./WordbookLink";
 
 import styles from "../duel/game.module.css";
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * The page row under a tab's list: `<`, the page as "2 / 7", and `>`, links
@@ -29,6 +28,9 @@ export function Pager({
   hrefOf: (page: number) => string;
   onTurn: (e: MouseEvent, page: number) => void;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const previous = useRef<HTMLAnchorElement>(null);
   const next = useRef<HTMLAnchorElement>(null);
 

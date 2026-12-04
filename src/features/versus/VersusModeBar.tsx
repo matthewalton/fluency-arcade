@@ -1,4 +1,4 @@
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Template } from "../../components/LangSpan";
 import { MenuLink } from "../../components/MenuLink";
@@ -15,6 +15,8 @@ export function VersusModeBar({
   code: string | null;
   leave: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <div className={styles.modeBar}>
       <MenuLink label={strings.nav.back} onLeave={leave} />

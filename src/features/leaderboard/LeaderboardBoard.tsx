@@ -5,7 +5,7 @@ import {
   type YourRow,
 } from "@/features/leaderboard/leaderboard";
 import type { LangText } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
@@ -13,8 +13,6 @@ import { TabPanel } from "../../components/ui/Tabs";
 import { GauntletLink } from "./GauntletLink";
 
 import lb from "./leaderboard.module.css";
-
-const s = strings.leaderboard;
 
 /**
  * One period's board (board LbCDesk): its title, the top 10 and the row
@@ -36,6 +34,9 @@ export function LeaderboardBoard({
   resetsIn: string;
   onOpenSignIn: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.leaderboard;
+
   return (
     <TabPanel
       value={period}
@@ -85,6 +86,9 @@ function PinnedRow({
   you: YourRow;
   onOpenSignIn: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.leaderboard;
+
   return (
     <div
       className={`${lb.you} ${you.kind === "ranked" ? lb.youRanked : ""}`}

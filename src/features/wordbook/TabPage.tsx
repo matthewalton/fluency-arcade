@@ -9,7 +9,9 @@ import {
   wordbookHref,
   type WordbookPlace,
 } from "@/features/wordbook/wordbookUrl";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { Filters } from "./Filters";
@@ -23,10 +25,8 @@ import { WordbookLink } from "./WordbookLink";
 
 import w from "./wordbook.module.css";
 
-const s = strings.wordbook;
-
 /** The line in place of a tab with no items in it yet; null when it has some. */
-function emptyTab(book: Wordbook, tab: WordbookTab) {
+function emptyTab(book: Wordbook, tab: WordbookTab, s: Strings["wordbook"]) {
   if (tab === "missed") {
     return book.missedCount === 0 ? (
       <Message title={s.noMissesTitle} text={s.noMissesBody} />
@@ -43,6 +43,9 @@ function emptyTab(book: Wordbook, tab: WordbookTab) {
 
 /** No row matches the search and filters; CLEAR FILTERS goes back to the plain list. */
 function NoMatches({ nav }: { nav: WordbookNav }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   return (
     <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
       <WordbookLink
@@ -77,10 +80,11 @@ export function TabPage({
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
 }) {
+  const strings = useStrings();
   const { pack } = useBook();
   const id = useId();
   const { asked } = nav;
-  const empty = emptyTab(book, loaded.query.tab);
+  const empty = emptyTab(book, loaded.query.tab, strings.wordbook);
   const listRef = useRef<HTMLOListElement>(null);
   // The list asked for: a new page, ORDER, search or filter changes it.
   const listed = wordbookHref(asked);

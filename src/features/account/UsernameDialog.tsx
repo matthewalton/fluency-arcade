@@ -3,15 +3,13 @@
 import { useId, useRef } from "react";
 
 import { USERNAME } from "@/config/game";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 import { useUsernameSave } from "./useUsernameSave";
 
 import a from "./account.module.css";
-
-const s = strings.account.username;
 
 /**
  * Changes the account's username, opened from the account menu's USERNAME
@@ -26,6 +24,9 @@ export function UsernameDialog({
   username: string;
   onClose: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.account.username;
+
   const field = useRef<HTMLInputElement>(null);
   const problemId = useId();
   const [{ failure, tried }, save, saving] = useUsernameSave(username, onClose);

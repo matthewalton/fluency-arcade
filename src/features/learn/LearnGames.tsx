@@ -1,11 +1,12 @@
 import type { GameSample } from "@/features/learn/learnPage";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 import { LearnGameSample } from "./LearnGameSample";
 
 import l from "./learn.module.css";
 
-const s = strings.learn;
+const s = defaultStrings.learn;
 
 /** Each card's colour, in turn (board A, Hero). */
 const CARD_TONES = [l.toneAccent, l.tonePlayer, l.toneRival];
@@ -28,7 +29,7 @@ export function LearnGames({ games }: { games: GameSample[] }) {
           >
             <span className={l.gameText}>
               <span className={l.gameName}>
-                {strings.modes[game.id].toUpperCase()}
+                {defaultStrings.modes[game.id].toUpperCase()}
               </span>
               <span className={l.gameLine}>{s.gameLines[game.id]}</span>
             </span>

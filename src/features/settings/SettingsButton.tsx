@@ -1,4 +1,4 @@
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -34,6 +34,8 @@ export function SettingsButton({
   value: string | null;
   onOpen: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <Button
       className={t.settingsButton}

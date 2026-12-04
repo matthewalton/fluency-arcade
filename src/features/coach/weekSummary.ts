@@ -5,7 +5,8 @@
  */
 
 import type { LangText } from "../../game/types.ts";
-import { fill, strings } from "../../i18n/strings.ts";
+import type { Strings } from "../../i18n/en.ts";
+import { fill } from "../../i18n/fill.ts";
 import { dayBefore } from "../daily/daily.ts";
 import type { CoachPart } from "./coachTip.ts";
 
@@ -107,8 +108,6 @@ export function weekTip(stats: WeekStats, today: string): WeekTip {
   };
 }
 
-const s = strings.coach;
-
 /** `copy` with its `{missed}` and `{improved}` replaced by the pack words. */
 function withWords(
   copy: string,
@@ -129,6 +128,7 @@ function wordsSentence(
   tip: Extract<WeekTip, { kind: "week" }>,
   missed: CoachPart | null,
   improved: CoachPart | null,
+  s: Strings["coach"],
 ): CoachPart[] {
   if (missed && improved) {
     return withWords(s.weekBoth, { missed, improved });
@@ -158,7 +158,10 @@ function wordsSentence(
 export function weekLine(
   tip: WeekTip,
   word: (itemId: string) => LangText | null,
+  strings: Strings,
 ): CoachPart[] {
+  const s = strings.coach;
+
   if (tip.kind === "welcome") {
     return [s.welcome];
   }
@@ -168,6 +171,7 @@ export function weekLine(
     tip,
     tip.missed === null ? null : word(tip.missed),
     improved && { ...improved, good: true },
+    s,
   );
   const streak =
     tip.streak === null

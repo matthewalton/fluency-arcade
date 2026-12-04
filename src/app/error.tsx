@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import styles from "@/features/duel/game.module.css";
 
@@ -13,6 +13,8 @@ import styles from "@/features/duel/game.module.css";
  * sits outside the chosen pack's hole, so it shows no pack's words.
  */
 export default function ErrorPage({ error }: { error: unknown }) {
+  const strings = useStrings();
+
   useEffect(() => {
     // The player sees the message; the cause goes to the browser console.
     console.error(error);

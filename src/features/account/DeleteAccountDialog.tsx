@@ -3,14 +3,12 @@
 import { useState } from "react";
 
 import type { DeleteFailure } from "@/features/account/deleteAccount";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 
 import a from "./account.module.css";
-
-const s = strings.account.delete;
 
 /**
  * Asks before deleting the account, opened from the account menu. On
@@ -25,6 +23,9 @@ export function DeleteAccountDialog({
   /** Null once the account is deleted, else why it wasn't. */
   onDelete: () => Promise<DeleteFailure | null>;
 }) {
+  const strings = useStrings();
+  const s = strings.account.delete;
+
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<DeleteFailure | null>(null);
 

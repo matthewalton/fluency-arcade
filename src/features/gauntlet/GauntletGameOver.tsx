@@ -1,13 +1,12 @@
 import type { DuelState } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { GameOverPanel } from "../duel/GameOverPanel";
 import { GauntletCoach } from "./GauntletCoach";
 
 import styles from "../duel/gameOver.module.css";
-
-const s = strings.gauntlet;
 
 /**
  * A Gauntlet run's game over (round 38, option A): the rounds survived, the
@@ -29,6 +28,9 @@ export function GauntletGameOver({
   onMenu: () => void;
   onOpenSignIn?: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.gauntlet;
+
   const mode = state.gauntlet?.mode ?? "normal";
 
   return (

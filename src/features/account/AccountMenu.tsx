@@ -1,6 +1,7 @@
 import type { ProviderId } from "@/features/account/providers";
 import type { LinkResult } from "@/features/account/useAccount";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { MenuItem } from "../../components/ui/Menu";
@@ -50,6 +51,8 @@ export function AccountMenu({
   onSignOut: () => Promise<void>;
   onOpenDelete: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <>
       <div className={a.menuHead}>

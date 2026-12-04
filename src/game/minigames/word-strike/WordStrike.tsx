@@ -6,7 +6,8 @@ import {
   StageProgressVisual,
 } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { askableWords } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -74,6 +75,8 @@ function WordStrikePreview({ pack, opts }: ShowcaseProps) {
 }
 
 function WordStrikeHowTo({ pack, opts }: ShowcaseProps) {
+  const strings = useStrings();
+
   const { prompt, answer, answerName } = sample(pack, opts);
   const steps = strings.minigameInfo["word-strike"].steps;
 

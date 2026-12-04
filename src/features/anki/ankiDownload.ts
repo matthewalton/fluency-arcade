@@ -1,5 +1,6 @@
 import type { SqlJsStatic } from "sql.js";
 
+import type { Strings } from "../../i18n/en.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import { ankiFileName, type ExportEntry } from "./ankiExport.ts";
@@ -60,12 +61,13 @@ export async function exportAnkiDeck(
   entries: readonly ExportEntry[],
   tab: WordbookTab,
   now: Date,
+  strings: Strings,
 ) {
   const [{ buildApkg }, SQL] = await Promise.all([
     import("./ankiPackage.ts"),
     loadSql(),
   ]);
-  const bytes = await buildApkg(pack, entries, tab, now, SQL);
+  const bytes = await buildApkg(pack, entries, tab, now, SQL, strings);
   // Copied into a plain ArrayBuffer, which is what a Blob takes.
   const blob = new Blob([new Uint8Array(bytes)], {
     type: "application/octet-stream",

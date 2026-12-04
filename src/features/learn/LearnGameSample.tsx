@@ -1,5 +1,5 @@
 import type { GameSample } from "@/features/learn/learnPage";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 import { LangSpan } from "../../components/LangSpan";
 
@@ -47,7 +47,7 @@ export function LearnGameSample({ sample }: { sample: GameSample }) {
         <span
           className={l.sampleTiles}
           role="group"
-          aria-label={strings.learn.pairsLabel}
+          aria-label={defaultStrings.learn.pairsLabel}
         >
           {sample.tiles.map((tile) => (
             <LangSpan

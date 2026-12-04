@@ -8,7 +8,7 @@ import { findOpponent } from "@/features/versus/server/versusSearch";
 import { isRoomCode } from "@/features/versus/versus";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { roomActionsReducer, START } from "./roomActions";
@@ -39,6 +39,8 @@ export function useRoomActions({
   direction: Direction;
   difficulty: Difficulty;
 }) {
+  const strings = useStrings();
+
   const router = useRouter();
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
   // Counts the times the screen has gone (hidden by cacheComponents or

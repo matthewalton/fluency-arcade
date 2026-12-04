@@ -64,8 +64,6 @@ export interface Round {
   /** The item's tier, 1 to 3; a right answer is worth points times this (ADR 0009). */
   tier: number;
   promptKind: PromptKind;
-  /** Short instruction for the round; Word Strike shows it as the input placeholder. */
-  hint: string;
   prompt: LangText;
   /** For gap prompts: text before and after the blank. */
   gap?: { before: string; after: string };

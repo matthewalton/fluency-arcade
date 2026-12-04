@@ -9,12 +9,12 @@ import { DailyScreen } from "@/features/daily/DailyScreen";
 import { loadDailyStatus } from "@/features/daily/server/data/daily";
 import { shownPackId } from "@/features/language/packCookie";
 import { hasDailySet } from "@/features/language/server/chosenPack";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 import { loadScreen } from "@/server/data/screen";
 
 /** Accounts only, so it is not indexed. */
 export const metadata: Metadata = {
-  title: strings.daily.title,
+  title: defaultStrings.daily.title,
   robots: { index: false },
 };
 

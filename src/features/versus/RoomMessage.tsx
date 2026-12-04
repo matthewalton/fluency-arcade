@@ -1,4 +1,4 @@
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { MenuLink } from "../../components/MenuLink";
@@ -10,16 +10,22 @@ import v from "./versus.module.css";
 /** A room that can't be opened, or is still loading. */
 export function RoomMessage({
   title,
-  body = strings.versus.errorBody,
+  body,
   quiet,
 }: {
   title: string;
   body?: string;
   quiet?: boolean;
 }) {
+  const strings = useStrings();
+
   if (!quiet) {
     return (
-      <ErrorMessage name={strings.versus.title} title={title} body={body} />
+      <ErrorMessage
+        name={strings.versus.title}
+        title={title}
+        body={body ?? strings.versus.errorBody}
+      />
     );
   }
 

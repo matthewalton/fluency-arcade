@@ -3,7 +3,8 @@
 import { useCallback, useId, useRef, useState } from "react";
 
 import type { Account } from "@/features/account/useAccount";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { type MenuDialog, MenuDialogs } from "../../components/MenuDialogs";
 import { useScreenAccount } from "../../components/ScreenAccount";
@@ -31,6 +32,8 @@ export function AccountCorner({
   packId: string;
   onOpenSignIn: () => void;
 }) {
+  const strings = useStrings();
+
   const [menuOpenState, setMenuOpen] = useState(false);
   // The menu opens one dialog at a time: the versus record, username or delete account.
   const [dialog, setDialog] = useState<MenuDialog | null>(null);

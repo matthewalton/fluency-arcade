@@ -17,7 +17,6 @@ const word: Round = {
   promptId: "w",
   tier: 2,
   promptKind: "toTarget",
-  hint: "",
   prompt: { ...lang, text: "w" },
   accepted: ["w!"],
   reveal: { ...lang, text: "w!" },

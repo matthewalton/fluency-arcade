@@ -9,13 +9,14 @@ import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
 import { libraryCredits } from "@/features/legal/credits";
 import { LegalScreen } from "@/features/legal/LegalScreen";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { defaultStrings } from "@/i18n/interfaceText";
 import { indexedMetadata } from "@/lib/seo";
 import { listPacks } from "@/packs";
 
 import n from "@/components/nav.module.css";
 
-const s = strings.legal;
+const s = defaultStrings.legal;
 
 export const metadata: Metadata = indexedMetadata(
   siteCopy(),
@@ -31,7 +32,7 @@ export const metadata: Metadata = indexedMetadata(
 export default function CreditsPage() {
   return (
     <Suspense fallback={<AreaFallback screen="credits" />}>
-      <InScreen>
+      <InScreen outsidePack>
         <LegalScreen screen="credits">
           <p>{fill(s.creditsThanks, { game: GAME_NAME })}</p>
 

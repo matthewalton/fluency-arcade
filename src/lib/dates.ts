@@ -1,4 +1,5 @@
-import { fill, strings, UI_LANG } from "../i18n/strings.ts";
+import type { Strings } from "../i18n/en.ts";
+import { fill } from "../i18n/fill.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -14,19 +15,19 @@ function daysSince(d: Date): number {
   return Math.max(0, Math.round((day(new Date()) - day(d)) / DAY_MS));
 }
 
-const relativeDays = new Intl.RelativeTimeFormat(UI_LANG, { numeric: "auto" });
+/** A day as TODAY, YESTERDAY or "3 DAYS AGO", in the interface language `lang`. */
+export const dayText = (d: Date, lang: string): string =>
+  new Intl.RelativeTimeFormat(lang, { numeric: "auto" })
+    .format(-daysSince(d), "day")
+    .toUpperCase();
 
-/** A day as TODAY, YESTERDAY or "3 DAYS AGO". */
-export const dayText = (d: Date): string =>
-  relativeDays.format(-daysSince(d), "day").toUpperCase();
-
-/** TODAY, or the short month and day ("NOV 26"). */
-export function dateText(d: Date): string {
+/** TODAY, or the short month and day ("NOV 26"), in the interface language `lang`. */
+export function dateText(d: Date, lang: string): string {
   if (daysSince(d) === 0) {
-    return dayText(d);
+    return dayText(d, lang);
   }
 
-  return new Intl.DateTimeFormat(UI_LANG, { day: "numeric", month: "short" })
+  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" })
     .format(d)
     .toUpperCase();
 }
@@ -34,9 +35,9 @@ export function dateText(d: Date): string {
 /**
  * Time left in `ms`, rounded down: whole hours ("5h"), or minutes ("12m") under
  * an hour. Hand-written over `Intl.DurationFormat`, which is missing from
- * older Safari and from TypeScript's lib; the short forms are copy in strings.ts.
+ * older Safari and from TypeScript's lib; the short forms are interface text.
  */
-export function timeLeftText(ms: number): string {
+export function timeLeftText(ms: number, strings: Strings): string {
   const total = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(total / 60);
 
@@ -49,7 +50,7 @@ export function timeLeftText(ms: number): string {
  * Time left in the leaderboard week, rounded down: days and hours ("4D 6H"),
  * hours ("6H") in the last day, minutes ("12M") in the last hour.
  */
-export function weekLeftText(ms: number): string {
+export function weekLeftText(ms: number, strings: Strings): string {
   const s = strings.leaderboard;
   const total = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(total / 60);

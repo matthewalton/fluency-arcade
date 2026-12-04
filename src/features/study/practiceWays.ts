@@ -3,7 +3,8 @@ import type { PracticeKind } from "@/features/study/practiceLink";
 import { minigamesFor, practiceCount } from "@/game/minigames";
 import { promptKindFor } from "@/game/minigames/shared/ids";
 import type { Direction, Minigame } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
 /** One way to practise: a directional minigame's prompt kind or another minigame, with how many missed items it would ask. */
@@ -56,13 +57,14 @@ export function practiceWays(
   });
 }
 
-export const minigameName = (m: Minigame) => strings.modes[m.id] ?? m.id;
+export const minigameName = (m: Minigame, strings: Strings) =>
+  strings.modes[m.id] ?? m.id;
 
 /** A way's name, read out: "English to Korean", or the minigame's name. */
-export const wayName = (way: PracticeWay) =>
+export const wayName = (way: PracticeWay, strings: Strings) =>
   way.languages
     ? fill(strings.practice.directionWay, {
         from: way.languages[0].name,
         to: way.languages[1].name,
       })
-    : minigameName(way.minigame);
+    : minigameName(way.minigame, strings);

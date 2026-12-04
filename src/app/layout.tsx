@@ -5,7 +5,7 @@ import { QueryProvider } from "@/components/QueryProvider";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { fill } from "@/fonts/fill";
-import { UI_LANG } from "@/i18n/strings";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { SHARE_CARD } from "@/lib/seo";
 
 import "./globals.css";
@@ -49,7 +49,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={UI_LANG} className={`${pixel.variable} ${fill.variable}`}>
+    <html
+      lang={DEFAULT_INTERFACE_LANG}
+      className={`${pixel.variable} ${fill.variable}`}
+    >
       <body>
         <QueryProvider>{children}</QueryProvider>
       </body>

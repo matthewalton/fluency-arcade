@@ -1,12 +1,11 @@
 // Relative imports, so `node --test` can load it (hubCoachLine.test.mts).
 import { type LangText, langText } from "../../game/types.ts";
-import { fill, strings } from "../../i18n/strings.ts";
+import type { Strings } from "../../i18n/en.ts";
+import { fill } from "../../i18n/fill.ts";
 import { findItem } from "../../packs/index.ts";
 import type { LanguagePack, PackShell } from "../../packs/types.ts";
 import type { CoachLine } from "../coach/CoachBubble.tsx";
 import { type CoachTip, withNote, withWord } from "../coach/coachTip.ts";
-
-const s = strings.coach;
 
 /**
  * A tip's pack word by its item id: the target word, or undefined once the
@@ -31,6 +30,7 @@ function wordLine(
   wordOf: WordOf,
   line: Omit<CoachLine, "text">,
   copy: string,
+  strings: Strings,
   good = false,
 ): CoachLine | null {
   if (!wordOf) {
@@ -40,7 +40,7 @@ function wordLine(
   const found = wordOf(tip.itemId);
 
   if (!found) {
-    return lineWith({ kind: "nudge" }, null, null);
+    return lineWith({ kind: "nudge" }, null, null, strings);
   }
 
   const word = { ...found, good };
@@ -55,6 +55,7 @@ function wordLine(
 export const lineFor = (
   tip: CoachTip,
   pack: LanguagePack | null,
+  strings: Strings,
 ): CoachLine | null =>
   lineWith(
     tip,
@@ -65,17 +66,19 @@ export const lineFor = (
         return item && langText(pack.meta.target, item.target);
       }),
     pack?.meta.target.name ?? null,
+    strings,
   );
 
 /**
  * The tip as it will read once the pack's words load, with a stand-in for its
  * word, to size the coach until then.
  */
-export const reserveFor = (tip: CoachTip, shell: PackShell) =>
+export const reserveFor = (tip: CoachTip, shell: PackShell, strings: Strings) =>
   lineWith(
     tip,
     () => langText(shell.meta.target, STAND_IN),
     shell.meta.target.name,
+    strings,
   );
 
 /** A hub tip's line, with its word and language name from these; null while either is. */
@@ -83,7 +86,10 @@ function lineWith(
   tip: CoachTip,
   wordOf: WordOf,
   language: string | null,
+  strings: Strings,
 ): CoachLine | null {
+  const s = strings.coach;
+
   switch (tip.kind) {
     case "guest":
       return { tip, pose: "wave", text: [s.guest] };
@@ -95,6 +101,7 @@ function lineWith(
         wordOf,
         { tip, pose: "shrug" },
         fill(tip.count === 1 ? s.missedOnce : s.missed, { n: tip.count }),
+        strings,
       );
     case "streak":
       return {
@@ -108,6 +115,7 @@ function lineWith(
         wordOf,
         { tip, pose: "cheer" },
         tip.count === 1 ? s.gotDownOne : fill(s.gotDown, { n: tip.count }),
+        strings,
         true,
       );
     case "untried":
@@ -139,6 +147,7 @@ function lineWith(
         wordOf,
         { tip, pose: "idle" },
         fill(s.slow, { n: tip.seconds }),
+        strings,
       );
     case "best":
       return {

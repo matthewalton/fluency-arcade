@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 
 import { type ProviderId, PROVIDERS } from "@/features/account/providers";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
 import { Button } from "../../components/ui/Button";
@@ -21,6 +22,8 @@ export function SignInMethods({
   linked: ProviderId[];
   onLink: (provider: ProviderId) => Promise<boolean>;
 }) {
+  const strings = useStrings();
+
   const [linking, setLinking] = useState<ProviderId | null>(null);
   const methodsId = useId();
 
@@ -101,6 +104,8 @@ export function SignInMethods({
 
 /** A tick and LINKED, at the end of a linked method's row. */
 function LinkedMark() {
+  const strings = useStrings();
+
   return (
     <span className={a.linked}>
       <svg viewBox="0 0 6 5" shapeRendering="crispEdges" aria-hidden="true">

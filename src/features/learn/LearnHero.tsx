@@ -1,5 +1,6 @@
 import type { LearnContent } from "@/features/learn/learnPage";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { defaultStrings } from "@/i18n/interfaceText";
 import { languageList } from "@/lib/seo";
 import type { PackShell } from "@/packs/types";
 
@@ -7,7 +8,7 @@ import { LearnPlay } from "./LearnPlay";
 
 import l from "./learn.module.css";
 
-const s = strings.learn;
+const s = defaultStrings.learn;
 
 /** The page's opening: the language's own name, what the pack holds, and PLAY. */
 export function LearnHero({

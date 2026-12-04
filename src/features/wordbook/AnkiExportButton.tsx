@@ -6,7 +6,7 @@ import type {
   WordbookOrder,
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -14,8 +14,6 @@ import { Tooltip } from "../../components/ui/Tooltip";
 import { deckIcon } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * The Anki export, a small icon button with a tooltip: builds the `.apkg` of
@@ -40,6 +38,9 @@ export function AnkiExportButton({
   filtered: WordbookEntry[] | "loading" | null;
   onFail: (failed: boolean) => void;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const [busy, setBusy] = useState(false);
   const none = Array.isArray(filtered) && filtered.length === 0;
 
@@ -61,7 +62,7 @@ export function AnkiExportButton({
         throw new Error("The Wordbook list didn't load for the Anki export.");
       }
 
-      await exportAnkiDeck(pack, entries, tab, new Date());
+      await exportAnkiDeck(pack, entries, tab, new Date(), strings);
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
       console.warn(error);

@@ -6,7 +6,8 @@ import { practiceWays } from "@/features/study/practiceWays";
 import type { StudyData } from "@/features/study/server/data/missed";
 import type { Wordbook } from "@/features/wordbook/server/wordbook";
 import { langText, targetText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -21,8 +22,6 @@ import { useWordbookHref } from "../wordbook/useWordbookHref";
 import { PractiseWays } from "./PractiseWays";
 
 import ar from "../../components/area.module.css";
-
-const s = strings.studyArea;
 
 /** Missed items the Wordbook panel lists on a desktop. */
 const MISSED_SHOWN = 3;
@@ -50,6 +49,9 @@ function StudyArea({
   openSignIn,
   study,
 }: ContentAreaProps & { study: StudyData }) {
+  const strings = useStrings();
+  const s = strings.studyArea;
+
   const guest = !account.user;
   const book = study?.book ?? null;
   const ways = practiceWays(pack, study?.missed ?? null);
@@ -57,23 +59,7 @@ function StudyArea({
 
   return (
     <main className={ar.body}>
-      {guest && (
-        <Panel className={ar.banner} aria-labelledby="study-sign-in">
-          <span className={ar.bannerText}>
-            <h2 id="study-sign-in" className={ar.panelTitle}>
-              {s.guestTitle}
-            </h2>
-            <p className={ar.panelBody}>{s.guestBody}</p>
-          </span>
-          <Button
-            variant="primary"
-            className={ar.bannerButton}
-            onClick={openSignIn}
-          >
-            {strings.account.signIn}
-          </Button>
-        </Panel>
-      )}
+      {guest && <GuestBanner openSignIn={openSignIn} />}
 
       <div className={`${ar.studyPanels} ${guest ? ar.locked : ""}`}>
         <section className={ar.dark} aria-labelledby="study-wordbook">
@@ -128,7 +114,34 @@ function StudyArea({
   );
 }
 
+/** A guest's SIGN IN banner over the dimmed area. */
+function GuestBanner({ openSignIn }: { openSignIn: () => void }) {
+  const strings = useStrings();
+  const s = strings.studyArea;
+
+  return (
+    <Panel className={ar.banner} aria-labelledby="study-sign-in">
+      <span className={ar.bannerText}>
+        <h2 id="study-sign-in" className={ar.panelTitle}>
+          {s.guestTitle}
+        </h2>
+        <p className={ar.panelBody}>{s.guestBody}</p>
+      </span>
+      <Button
+        variant="primary"
+        className={ar.bannerButton}
+        onClick={openSignIn}
+      >
+        {strings.account.signIn}
+      </Button>
+    </Panel>
+  );
+}
+
 function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
+  const strings = useStrings();
+  const s = strings.studyArea;
+
   const { target, base } = pack.meta;
 
   return (

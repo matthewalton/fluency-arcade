@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { DIFFICULTIES, VERSUS } from "../config/game.ts";
-import { fill, strings } from "../i18n/strings.ts";
+import { fill } from "../i18n/fill.ts";
+import { defaultStrings } from "../i18n/interfaceText.ts";
 
-const s = strings.seo;
+// Titles, descriptions and share cards are in the static shell, so in the default interface language.
+const s = defaultStrings.seo;
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
 export const INDEXED_PATHS = [
@@ -44,8 +46,8 @@ export function seoCopy(game: string, languageNames: readonly string[]) {
     descriptions: {
       "/": fill(s.homeDescription, { game, languages }),
       "/play": fill(s.playDescription, {
-        wordStrike: strings.modes["word-strike"],
-        gapGuard: strings.modes["gap-guard"],
+        wordStrike: defaultStrings.modes["word-strike"],
+        gapGuard: defaultStrings.modes["gap-guard"],
         difficulties: DIFFICULTIES.length,
       }),
       "/versus": fill(s.versusDescription, { n: VERSUS.codeLength }),

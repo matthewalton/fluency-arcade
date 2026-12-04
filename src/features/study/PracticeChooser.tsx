@@ -9,7 +9,8 @@ import {
   type PracticeWay,
   wayName,
 } from "@/features/study/practiceWays";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
@@ -49,6 +50,8 @@ export function PracticeChooserDialog({
   only: readonly string[] | null;
   onClose: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <Dialog
       title={strings.practice.chooserTitle}
@@ -60,7 +63,7 @@ export function PracticeChooserDialog({
       <ul className={w.ways} aria-label={strings.practice.waysLabel}>
         {ways.map((way) => {
           const aria = fill(strings.practice.wayAria, {
-            way: wayName(way),
+            way: wayName(way, strings),
             n: way.count,
           });
           const inner = (
@@ -72,7 +75,7 @@ export function PracticeChooserDialog({
                     to={way.languages[1]}
                   />
                 ) : (
-                  minigameName(way.minigame).toUpperCase()
+                  minigameName(way.minigame, strings).toUpperCase()
                 )}
               </span>
               {way.count < PRACTICE_MIN_MISSED && (

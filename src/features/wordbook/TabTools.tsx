@@ -3,15 +3,14 @@ import { useState } from "react";
 import { WORDBOOK } from "@/config/game";
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
 import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { AnkiExportButton } from "./AnkiExportButton";
 import { useBook } from "./useBook";
 import type { WordbookNav } from "./useWordbookNav";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * The thin line above a tab's list: the BEST line on the left (on BEST), the
@@ -29,6 +28,9 @@ export function TabTools({
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const { pack } = useBook();
   const [exportFailed, setExportFailed] = useState(false);
 

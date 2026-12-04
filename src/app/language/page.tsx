@@ -3,10 +3,10 @@ import { Suspense } from "react";
 
 import { InChosenPack } from "@/features/language/InChosenPack";
 import { LanguageStep } from "@/features/language/LanguageStep";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 export const metadata: Metadata = {
-  title: strings.nav.languagePageTitle,
+  title: defaultStrings.nav.languagePageTitle,
   // The same screen `/` shows a first visit: only `/` is indexed.
   robots: { index: false },
 };

@@ -1,5 +1,5 @@
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Dialog } from "../../components/ui/Dialog";
@@ -27,9 +27,11 @@ export function SettingsDialog({
   settings: SoloSettings;
   onClose: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <Dialog
-      title={cardName(card).toUpperCase()}
+      title={cardName(card, strings).toUpperCase()}
       closeLabel={strings.title.close}
       onClose={onClose}
       className={t.settingsDialogFrame}

@@ -5,7 +5,8 @@ import { useId } from "react";
 import { RULES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import type { Minigame } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import {
@@ -37,6 +38,8 @@ export function MinigameSettings({
   settings: SoloSettings;
   place: "side" | "dialog";
 }) {
+  const strings = useStrings();
+
   const { difficulty, direction, setDifficulty, setDirection } = settings;
   const howToId = useId();
   const info = strings.minigameInfo[minigame.id];

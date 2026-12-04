@@ -1,5 +1,6 @@
 import type { LearnContent } from "@/features/learn/learnPage";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 import { LangSpan } from "../../components/LangSpan";
 
@@ -23,7 +24,7 @@ export function LearnGrammar({
   return (
     <section className={l.section} aria-labelledby="learn-grammar">
       <h2 id="learn-grammar" className={l.heading}>
-        {fill(strings.learn.grammarHeading, { n: count })}
+        {fill(defaultStrings.learn.grammarHeading, { n: count })}
       </h2>
       <ul className={l.grammar}>
         {grammar.map((g) => (

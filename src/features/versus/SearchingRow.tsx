@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { buttonClass } from "../../components/ui/Button";
 
@@ -8,6 +8,8 @@ import v from "./versus.module.css";
 
 /** An open room's waiting line, in place of the room code: FINDING AN OPPONENT… and CANCEL, which leaves the room for the Versus area. */
 export function SearchingRow({ onCancel }: { onCancel: () => void }) {
+  const strings = useStrings();
+
   return (
     <div className={v.codeRow}>
       <span className={v.finding} role="status">

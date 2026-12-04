@@ -11,7 +11,7 @@ import type {
   MinigameOptions,
 } from "@/game/types";
 import { type DailyRun, useDuel } from "@/game/useDuel";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 import type { LanguagePack } from "@/packs/types";
@@ -56,6 +56,8 @@ export function Duel({
   account,
   onOpenSignIn,
 }: DuelProps) {
+  const strings = useStrings();
+
   const opts: MinigameOptions = useMemo(
     () => ({ direction, difficulty }),
     [direction, difficulty],

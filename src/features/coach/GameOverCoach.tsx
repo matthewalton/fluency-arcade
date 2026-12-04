@@ -10,7 +10,9 @@ import { useWordNote } from "@/features/coach/useWordNote";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
 import { type DuelState, isDailyDone } from "@/game/duel";
 import { langText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -22,8 +24,6 @@ import { CoachBubble, type CoachLine } from "./CoachBubble";
 import a from "../account/account.module.css";
 import c from "./coach.module.css";
 
-const s = strings.coach;
-
 /**
  * What Stik says for a game over tip; `game` makes each game's tip play in,
  * and `note` is the word note of the word it names (null for none).
@@ -33,6 +33,7 @@ function lineFor(
   pack: LanguagePack,
   game: number,
   note: string | null,
+  s: Strings["coach"],
 ): CoachLine<GameOverTip & { game: number }> {
   const said = (pose: CoachLine["pose"], text: CoachLine["text"]) => ({
     tip: { ...tip, game },
@@ -71,6 +72,7 @@ function lineFor(
           pack,
           game,
           null,
+          s,
         );
       }
 
@@ -111,6 +113,8 @@ export function GameOverCoach({
   /** Opens the sign-in dialog; absent where guests never play (the daily challenge). */
   onOpenSignIn?: () => void;
 }) {
+  const strings = useStrings();
+
   const game = state.startedAt;
   const rounds = state.rounds.map((r) => ({
     itemId: r.round.itemId,
@@ -136,7 +140,9 @@ export function GameOverCoach({
     tip && "itemId" in tip ? tip.itemId : null,
   );
   const line =
-    tip && note !== undefined ? lineFor(tip, pack, game, note) : null;
+    tip && note !== undefined
+      ? lineFor(tip, pack, game, note, strings.coach)
+      : null;
   const wordbookHref = useWordbookHref(pack.meta.id);
   // A good game's tip has no button, so its row is shorter on a phone. Known
   // before the tip loads (an account's new best or finished daily), so the
@@ -148,7 +154,7 @@ export function GameOverCoach({
   return (
     <CoachBubble
       line={line}
-      action={line && actionFor(line.tip, wordbookHref, onOpenSignIn)}
+      action={line && actionFor(line.tip, wordbookHref, strings, onOpenSignIn)}
       className={`${c.over} ${quiet ? c.overQuiet : ""}`}
     />
   );
@@ -158,6 +164,7 @@ export function GameOverCoach({
 function actionFor(
   tip: GameOverTip,
   wordbookHref: string,
+  strings: Strings,
   onOpenSignIn?: () => void,
 ): ReactNode {
   switch (tip.kind) {
@@ -175,7 +182,7 @@ function actionFor(
       return (
         onOpenSignIn && (
           <Button variant="primary" onClick={onOpenSignIn}>
-            {s.signIn}
+            {strings.coach.signIn}
           </Button>
         )
       );

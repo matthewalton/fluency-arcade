@@ -8,6 +8,7 @@ import type {
 } from "@/features/wordbook/wordbookFilter";
 import { wordStatsQuery } from "@/features/wordbook/wordStats";
 import { langText, targetText } from "@/game/types";
+import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -50,7 +51,6 @@ export function Row({
 
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
-  const { main, sub, tone } = rowMeta(entry, tab, order);
   // Pressing, hovering or focusing fetches the stats, so most opens show them
   // at once (a tap starts the fetch on pointerdown, before its click).
   const prefetch = async () => {
@@ -82,12 +82,7 @@ export function Row({
           <LangSpan t={targetText(target, item)} className={w.target} />
           <LangSpan t={langText(base, baseWord)} className={w.base} />
         </span>
-        <span className={w.meta}>
-          <span className={`${w.metaMain} ${tone ? TONE_CLASS[tone] : ""}`}>
-            {main}
-          </span>
-          <span className={w.metaSub}>{sub}</span>
-        </span>
+        <RowMeta entry={entry} tab={tab} order={order} />
         <span className={w.chevron} aria-hidden="true">
           <svg viewBox="0 0 7 4" shapeRendering="crispEdges">
             <path
@@ -106,5 +101,29 @@ export function Row({
         />
       )}
     </li>
+  );
+}
+
+/** The row's right side: the stat the tab and ORDER sort by, and the line under it. */
+function RowMeta({
+  entry,
+  tab,
+  order,
+}: {
+  entry: WordbookEntry;
+  tab: WordbookTab;
+  order: WordbookOrder;
+}) {
+  const strings = useStrings();
+  const lang = useInterfaceLang();
+  const { main, sub, tone } = rowMeta(entry, tab, order, strings, lang);
+
+  return (
+    <span className={w.meta}>
+      <span className={`${w.metaMain} ${tone ? TONE_CLASS[tone] : ""}`}>
+        {main}
+      </span>
+      <span className={w.metaSub}>{sub}</span>
+    </span>
   );
 }

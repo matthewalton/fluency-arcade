@@ -12,7 +12,9 @@ import {
   type Seat,
 } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
@@ -67,6 +69,8 @@ export function VersusWaiting({
   onChange: (settings: RoomChoice) => Promise<void>;
   onLeave: () => void;
 }) {
+  const strings = useStrings();
+
   const rival = otherSeat(seat);
   const joined = snapshot.players[rival] != null;
 
@@ -131,11 +135,13 @@ export function VersusWaiting({
   );
 }
 
-const seatNumber = (s: Seat) =>
+const seatNumber = (s: Seat, strings: Strings) =>
   fill(strings.versus.player, { n: s === "p1" ? 1 : 2 });
 
 /** The two player cards: you, and the rival's once they join (an empty, blinking card until then). */
 function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
+  const strings = useStrings();
+
   const rival = otherSeat(seat);
   const joined = snapshot.players[rival] != null;
 
@@ -143,9 +149,9 @@ function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
     <div className={v.faceOff}>
       <section
         className={`${v.card} ${v.cardYou}`}
-        aria-label={seatNumber(seat)}
+        aria-label={seatNumber(seat, strings)}
       >
-        <span className={v.cardSeat}>{seatNumber(seat)}</span>
+        <span className={v.cardSeat}>{seatNumber(seat, strings)}</span>
         <span className={v.cardName}>{strings.you}</span>
         <Hearts
           n={RULES.startHearts}
@@ -166,15 +172,17 @@ function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
       {joined ? (
         <section
           className={`${v.card} ${v.cardRival}`}
-          aria-label={seatNumber(rival)}
+          aria-label={seatNumber(rival, strings)}
         >
-          <span className={v.cardSeat}>{seatNumber(rival)}</span>
-          <span className={v.cardName}>{seatName(snapshot, rival)}</span>
+          <span className={v.cardSeat}>{seatNumber(rival, strings)}</span>
+          <span className={v.cardName}>
+            {seatName(snapshot, rival, strings)}
+          </span>
           <Hearts
             n={RULES.startHearts}
             color="var(--rival)"
             label={fill(strings.heartsAria, {
-              who: seatName(snapshot, rival),
+              who: seatName(snapshot, rival, strings),
               n: RULES.startHearts,
               max: RULES.startHearts,
             })}
@@ -184,9 +192,9 @@ function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
       ) : (
         <section
           className={`${v.card} ${v.cardEmpty}`}
-          aria-label={seatNumber(rival)}
+          aria-label={seatNumber(rival, strings)}
         >
-          <span className={v.cardSeat}>{seatNumber(rival)}</span>
+          <span className={v.cardSeat}>{seatNumber(rival, strings)}</span>
           <span className={`${v.cardName} ${v.blink}`}>
             {strings.versus.waiting}
           </span>

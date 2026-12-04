@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -24,6 +24,8 @@ export function CreditsLink({
   pack: PackShell;
   className?: string;
 }) {
+  const strings = useStrings();
+
   const [open, setOpen] = useState(false);
   const credits = pack.meta.credits ?? [];
 

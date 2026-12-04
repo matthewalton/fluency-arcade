@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { type ProviderId, PROVIDERS } from "@/features/account/providers";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
@@ -25,6 +26,8 @@ export function SignInDialog({
   onClose: () => void;
   onSignIn: (provider: ProviderId) => Promise<boolean>;
 }) {
+  const strings = useStrings();
+
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [failed, setFailed] = useState(false);
   const providers = useRef<HTMLDivElement>(null);

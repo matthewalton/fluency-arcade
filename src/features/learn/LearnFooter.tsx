@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { learnPath } from "@/features/learn/learnPage";
-import { strings } from "@/i18n/strings";
-import { listPacks } from "@/packs";
+import { learnPacks, learnPath } from "@/features/learn/learnPage";
+import { defaultStrings } from "@/i18n/interfaceText";
 import type { PackShell } from "@/packs/types";
 
 import l from "./learn.module.css";
@@ -15,14 +14,14 @@ export function LearnFooter({
   packId: string;
   pack: PackShell;
 }) {
-  const others = listPacks().filter((p) => p.id !== packId);
+  const others = learnPacks().filter((p) => p.id !== packId);
   const credits = pack.meta.credits ?? [];
 
   return (
     <footer className={l.footer}>
       {credits.length > 0 && (
         <p className={l.credits}>
-          {strings.creditsLabel}{" "}
+          {defaultStrings.creditsLabel}{" "}
           {credits.map((c, i) => (
             <span key={c.url}>
               {i > 0 && "; "}
@@ -34,7 +33,10 @@ export function LearnFooter({
           ))}
         </p>
       )}
-      <nav className={l.languages} aria-label={strings.learn.otherLanguages}>
+      <nav
+        className={l.languages}
+        aria-label={defaultStrings.learn.otherLanguages}
+      >
         {others.map((p) => (
           <Link
             key={p.id}

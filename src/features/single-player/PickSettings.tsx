@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import type { Difficulty, Direction } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import {
@@ -38,6 +38,8 @@ export function PickSettings({
   /** The action at the foot of the panel. */
   children: ReactNode;
 }) {
+  const strings = useStrings();
+
   return (
     <div className={`${t.settings} ${g.settings}`}>
       <span className={g.label} aria-hidden="true">

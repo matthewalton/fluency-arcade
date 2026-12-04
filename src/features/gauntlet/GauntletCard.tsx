@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
@@ -9,8 +9,6 @@ import { GameTiles, ModeHearts } from "./GauntletParts";
 
 import t from "../../components/title.module.css";
 import g from "./gauntlet.module.css";
-
-const s = strings.gauntlet;
 
 /**
  * The active Gauntlet card (round 38, option A2): game tiles around a big
@@ -29,6 +27,9 @@ export function GauntletCard({
   playRef: Ref<HTMLButtonElement>;
   onPlay: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.gauntlet;
+
   return (
     <Panel className={`${t.card} ${t.gauntletCard}`} aria-label={s.name}>
       <div className={`${t.previewBox} ${g.preview}`}>

@@ -1,6 +1,7 @@
 import { DAILY_ITEMS } from "@/config/game";
 import type { DailyStatus } from "@/features/daily/daily";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import styles from "../duel/gameOver.module.css";
 
@@ -18,6 +19,8 @@ export function DailyResult({
   status: DailyStatus | null;
   asked: boolean;
 }) {
+  const strings = useStrings();
+
   if (!status) {
     return null;
   }

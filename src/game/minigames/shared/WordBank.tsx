@@ -2,7 +2,7 @@ import { type RefObject, useRef } from "react";
 
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { useFitHeight } from "@/lib/useFitText";
 
@@ -27,6 +27,8 @@ export function WordBank({
   tileRefs: RefObject<(HTMLButtonElement | null)[]>;
   onPlace: (tile: number) => void;
 }) {
+  const strings = useStrings();
+
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [round]);

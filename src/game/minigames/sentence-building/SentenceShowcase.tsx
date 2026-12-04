@@ -1,6 +1,6 @@
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import type { Round, ShowcaseProps } from "../../types";
 import { sampleSentenceRound } from "./sentenceBuildingRounds";
@@ -59,6 +59,8 @@ export function SentenceBuildingPreview({ pack }: ShowcaseProps) {
 }
 
 export function SentenceBuildingHowTo({ pack }: ShowcaseProps) {
+  const strings = useStrings();
+
   const round = sampleSentenceRound(pack);
   const { prompt } = round;
   const steps = strings.minigameInfo["sentence-building"].steps;

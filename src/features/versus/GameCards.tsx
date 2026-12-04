@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { playPressSound } from "@/features/sound/sound";
 import { gameCards, type GamePick, toggleTick } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { GameIcon } from "../../components/icons/GameIcon";
@@ -41,6 +41,8 @@ export function GameCards({
   /** Ink on white, for the room settings dialog. */
   light?: boolean;
 }) {
+  const strings = useStrings();
+
   const random = value === "random";
   const gridRef = useRef<HTMLDivElement>(null);
 

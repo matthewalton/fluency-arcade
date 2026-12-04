@@ -5,7 +5,7 @@ import { useId } from "react";
 import { DIFFICULTIES } from "@/config/game";
 import { playPressSound } from "@/features/sound/sound";
 import type { Difficulty, Direction } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
@@ -25,6 +25,8 @@ export function DifficultySwitch({
   value: Difficulty;
   onChange: (d: Difficulty) => void;
 }) {
+  const strings = useStrings();
+
   return (
     <ToggleGroup
       label={strings.difficulty.label}
@@ -64,6 +66,8 @@ export function DirectionSwitch({
   value: Direction;
   onChange: (d: Direction) => void;
 }) {
+  const strings = useStrings();
+
   const labelId = useId();
   const { base, target } = pack.meta;
   const [from, to] = value === "toTarget" ? [base, target] : [target, base];

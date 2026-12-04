@@ -6,7 +6,7 @@ import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { FuseBar } from "@/features/duel/FuseBar";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useFitHeight } from "@/lib/useFitText";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
@@ -41,6 +41,8 @@ function ListeningRound({
   locked = false,
   band,
 }: PlayAreaProps) {
+  const strings = useStrings();
+
   const { round, phase, outcome, promptSpoken } = state;
   // Versus: after a pick the meanings stay frozen until the round's result arrives.
   const live = phase === "playing" && !locked;
@@ -142,6 +144,8 @@ function ReplayButton({
   live: boolean;
   say: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <Button
       silent

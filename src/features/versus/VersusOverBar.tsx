@@ -8,7 +8,9 @@ import {
   type RoomSnapshot,
   type Seat,
 } from "@/features/versus/versus";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button, buttonClass } from "../../components/ui/Button";
 import { seatName } from "./seatName";
@@ -36,8 +38,10 @@ export function VersusOverBar({
   changed: "game" | "settings" | null;
   leave: () => void;
 }) {
+  const strings = useStrings();
+
   const rival = otherSeat(seat);
-  const rivalName = seatName(snapshot, rival);
+  const rivalName = seatName(snapshot, rival, strings);
   const rivalGone = snapshot.left.includes(rival);
   const asked = snapshot.rematch.includes(seat);
   const rivalAsked = snapshot.rematch.includes(rival);
@@ -59,11 +63,14 @@ export function VersusOverBar({
     }
   };
 
-  const ask = askLine({
-    asked,
-    rivalAsked,
-    changed: seat === "p2" ? changed : null,
-  });
+  const ask = askLine(
+    {
+      asked,
+      rivalAsked,
+      changed: seat === "p2" ? changed : null,
+    },
+    strings,
+  );
   let note: ReactNode;
 
   if (rivalGone) {
@@ -105,15 +112,18 @@ export function VersusOverBar({
 }
 
 /** The line beside REMATCH, if any: whose press it waits for, else that PLAYER 1 changed the settings. */
-function askLine({
-  asked,
-  rivalAsked,
-  changed,
-}: {
-  asked: boolean;
-  rivalAsked: boolean;
-  changed: "game" | "settings" | null;
-}): string | null {
+function askLine(
+  {
+    asked,
+    rivalAsked,
+    changed,
+  }: {
+    asked: boolean;
+    rivalAsked: boolean;
+    changed: "game" | "settings" | null;
+  },
+  strings: Strings,
+): string | null {
   if (asked) {
     return strings.versus.waitingForRival;
   }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { Button } from "../../components/ui/Button";
@@ -13,10 +13,11 @@ import { ErrorStik } from "../coach/Stik.tsx";
 import c from "../coach/coach.module.css";
 import w from "./wordbook.module.css";
 
-const s = strings.wordbook;
-
 /** The loading line under Stik's dots: the fallback while the page the URL names streams in. */
 export function WordbookLoading() {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   return (
     <>
       {/* Stik's weekly summary loads with the page: its dots until then. */}
@@ -49,6 +50,9 @@ export function Message({
 }
 
 export function GuestPrompt({ onSignIn }: { onSignIn: () => void }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   return (
     <Message title={s.guestTitle} text={s.guestBody}>
       <Button className={w.gold} onClick={onSignIn}>
@@ -60,6 +64,9 @@ export function GuestPrompt({ onSignIn }: { onSignIn: () => void }) {
 
 /** No words yet; PLAY unless Stik's welcome above already offers it. */
 export function Empty({ play }: { play: boolean }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   return (
     <Message title={s.emptyTitle} text={s.emptyBody}>
       {play && (
@@ -76,6 +83,9 @@ export function Empty({ play }: { play: boolean }) {
  * focus, that arrow is gone and focus falls to the page; RETRY takes it.
  */
 export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const retryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

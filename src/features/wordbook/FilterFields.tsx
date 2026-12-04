@@ -5,17 +5,15 @@ import {
   WHENS,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
-import { gameName, RUN_NAMES, tierName, WHEN_NAMES } from "./filterNames";
+import { gameName, runName, tierName, whenName } from "./filterNames";
 import { OrderSelect } from "./OrderSelect";
 import type { WordbookNav } from "./useWordbookNav";
 import { WordbookLink } from "./WordbookLink";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /** A filter group: its capital label over joined toggles, `cols` to a row. */
 function Group<T extends string>({
@@ -70,6 +68,9 @@ export function FilterFields({
   /** Runs as CLEAR FILTERS is followed, after the tab's memory is forgotten. */
   onClear?: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const { filters, query } = nav.asked;
   const { tiers, refine } = nav;
   const tierOptions = ["all", ...tiers.map(String)];
@@ -83,7 +84,7 @@ export function FilterFields({
         options={GAMES}
         value={filters.game}
         onChange={(game) => refine({ ...filters, game })}
-        renderOption={gameName}
+        renderOption={(g) => gameName(g, strings)}
       />
       <Group
         label={s.difficultyFilter}
@@ -96,7 +97,9 @@ export function FilterFields({
             tier: tiers.find((n) => String(n) === v) ?? "all",
           })
         }
-        renderOption={(v) => (v === "all" ? s.filterAll : tierName(Number(v)))}
+        renderOption={(v) =>
+          v === "all" ? s.filterAll : tierName(Number(v), strings)
+        }
       />
       {tab === "missed" && (
         <>
@@ -106,7 +109,7 @@ export function FilterFields({
             options={WHENS}
             value={filters.when}
             onChange={(when) => refine({ ...filters, when })}
-            renderOption={(v) => WHEN_NAMES[v]}
+            renderOption={(v) => whenName(v, strings)}
           />
           <Group
             label={s.runFilter}
@@ -114,7 +117,7 @@ export function FilterFields({
             options={RUNS}
             value={filters.run}
             onChange={(run) => refine({ ...filters, run })}
-            renderOption={(v) => RUN_NAMES[v]}
+            renderOption={(v) => runName(v, strings)}
           />
         </>
       )}

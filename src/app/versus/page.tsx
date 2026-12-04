@@ -6,14 +6,14 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { loadVersusSlot } from "@/features/versus/server/data/versusRecord";
 import { VersusAreaScreen } from "@/features/versus/VersusArea";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = indexedMetadata(
   siteCopy(),
   "/versus",
-  strings.versusArea.title,
+  defaultStrings.versusArea.title,
 );
 
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */

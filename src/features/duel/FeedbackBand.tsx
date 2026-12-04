@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { DuelState } from "@/game/duel";
 import type { LangText } from "@/game/types";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
@@ -58,9 +59,11 @@ export function FeedbackBand({
   /** Sentence building: the band covers the whole strip, and a whole sentence wraps in it. */
   cover?: boolean;
 }) {
+  const strings = useStrings();
+
   const { phase, round, fxKey } = state;
   const { bandRef, labelRef, wordRef } = useFitBandWord(cover, [phase, fxKey]);
-  const band = feedbackBandContent(state);
+  const band = feedbackBandContent(state, strings);
   const word = band && bandWord(band.word, round.reveal, pack);
 
   return (

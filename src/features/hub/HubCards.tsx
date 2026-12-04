@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useRef } from "react";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
@@ -11,8 +11,6 @@ import { HEART_PATH } from "../../components/pixelHeart";
 import { useHubKeys } from "./useHubKeys";
 
 import n from "../../components/nav.module.css";
-
-const s = strings.nav;
 
 /** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
 const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
@@ -24,6 +22,9 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
  * move between the cards, V opens the Versus area.
  */
 export function HubCards({ daily }: { daily: ReactNode }) {
+  const strings = useStrings();
+  const s = strings.nav;
+
   const navRef = useRef<HTMLElement>(null);
 
   useHubKeys(navRef);

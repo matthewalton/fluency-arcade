@@ -4,7 +4,8 @@ import { useState, useSyncExternalStore } from "react";
 
 import { GAME_NAME } from "@/config/game";
 import { PHONE_QUERY } from "@/config/layout";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -18,6 +19,8 @@ const canShare = () =>
 
 /** The room code in four tiles and the button that copies (or, on a phone, shares) its link. */
 export function RoomCodeRow({ code }: { code: string }) {
+  const strings = useStrings();
+
   const share = useSyncExternalStore(noSubscribe, canShare, () => false);
   const [copied, setCopied] = useState(false);
 

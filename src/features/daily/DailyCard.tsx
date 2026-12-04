@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import type { DailyStatus } from "@/features/daily/daily";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
 
@@ -13,8 +15,6 @@ import { FlameIcon } from "../../components/icons/FlameIcon";
 import { Button } from "../../components/ui/Button";
 
 import n from "../../components/nav.module.css";
-
-const s = strings.daily;
 
 /** The card's chevron, there in every state so the card never changes shape. */
 function Chevron() {
@@ -34,7 +34,7 @@ function Chevron() {
 }
 
 /** The card's name and its one line. */
-const cardText = (line: string) => (
+const cardText = (line: string, s: Strings["daily"]) => (
   <span className={n.cardText}>
     <span className={n.cardName}>{s.tag}</span>
     <span className={n.cardLine}>{line}</span>
@@ -69,6 +69,9 @@ export function DailyCard({
   serverNow: number;
   onOpenSignIn: () => void;
 }) {
+  const strings = useStrings();
+  const s = strings.daily;
+
   const { day, msLeft } = useUtcDay(serverNow);
   const router = useRouter();
   const stale = status != null && status.day !== day;
@@ -85,7 +88,7 @@ export function DailyCard({
     return (
       <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
         <FlameIcon className={n.cardIcon} />
-        {cardText(s.guestLine)}
+        {cardText(s.guestLine, s)}
         <Chevron />
       </Button>
     );
@@ -101,7 +104,10 @@ export function DailyCard({
     return (
       <div className={`${n.card} ${n.cardDaily} ${n.cardIdle} ${n.cardDone}`}>
         <FlameIcon className={n.cardIcon} />
-        {cardText(fill(s.next, { streak, time: timeLeftText(msLeft) }))}
+        {cardText(
+          fill(s.next, { streak, time: timeLeftText(msLeft, strings) }),
+          s,
+        )}
         <Chevron />
       </div>
     );
@@ -110,7 +116,7 @@ export function DailyCard({
   return (
     <Link href="/daily" className={`${n.card} ${n.cardDaily}`}>
       <FlameIcon className={n.cardIcon} />
-      {cardText(streak)}
+      {cardText(streak, s)}
       <Chevron />
     </Link>
   );

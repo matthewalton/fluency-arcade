@@ -2,7 +2,8 @@
 
 import { type Dispatch, type SetStateAction, useState } from "react";
 
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useEscape } from "@/lib/useEscape";
 
 import { pairGiven } from "../../../features/versus/versusPairs";
@@ -79,6 +80,8 @@ export function VersusPairsGrid({
   /** Settles once the server has replied to the pair, or the send failed. */
   onSubmit: (answer: string) => Promise<void>;
 }) {
+  const strings = useStrings();
+
   const [{ picked: pick0, sent, flying }, setPicks] = useState<Picks>(NO_PICKS);
   const lockedOut = pips > 0;
   // The board's result is in: what is left of it goes grey.

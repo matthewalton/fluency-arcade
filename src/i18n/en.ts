@@ -1,10 +1,12 @@
 /**
- * All interface text lives here so the interface can be translated later.
- * Templates use {name} placeholders; see `fill` / `FillTemplate`.
+ * The English interface text: the default interface language, and the source
+ * of the shape every other language's set is checked against (each declared
+ * `satisfies Strings` in its own file, `src/i18n/<code>.ts`), so
+ * a missing or extra key fails the type check. Templates use {name}
+ * placeholders; see `fill` / `FillTemplate`. Read it through `useStrings()`
+ * on the client or `stringsFor` on the server, never directly.
  */
-export const UI_LANG = "en";
-
-export const strings = {
+export const en = {
   modes: {
     "word-strike": "Word Strike",
     "gap-guard": "Gap Guard",
@@ -84,17 +86,14 @@ export const strings = {
   you: "YOU",
   best: "BEST {score}",
   score: "Score",
+  /** Word Strike's input placeholder: the language the answer is typed in. */
   hintTypeIn: "Type it in {language}",
-  hintFillGap: "Fill the gap",
-  hintPickAnswer: "Pick the right answer",
   /** Listening's duel: the word is spoken, never written, until the round is over. */
   listening: {
-    hint: "Pick what the word means",
     replay: "REPLAY",
     replayAria: "Replay the word",
     meaningsLabel: "Meanings",
   },
-  hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
   /** Under the answer input: the answer was typed with none of its language's letters, so it wasn't sent. */
@@ -770,15 +769,10 @@ export const strings = {
   },
 } as const;
 
-/** Replace {name} placeholders with plain strings. */
-export function fill(
-  template: string,
-  values: Record<string, string | number>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) =>
-    k in values ? String(values[k]) : m,
-  );
-}
+/** Literal text widened to `string`, keeping the shape: objects, tuples and keys. */
+type Widen<T> = T extends string
+  ? string
+  : { readonly [K in keyof T]: Widen<T[K]> };
 
-/** A score as the four digits the game shows (0110). */
-export const padScore = (score: number) => String(score).padStart(4, "0");
+/** One interface language's text: the English set's shape, with any wording. */
+export type Strings = Widen<typeof en>;

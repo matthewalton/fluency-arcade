@@ -3,15 +3,14 @@
 import { useState } from "react";
 
 import type { VersusRecord } from "@/features/versus/versusRecord";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 import { dateText } from "@/lib/dates";
 
 import { Button } from "../../components/ui/Button";
 import { VersusRecordDialog } from "./VersusRecordDialog";
 
 import ar from "../../components/area.module.css";
-
-const s = strings.versusArea;
 
 /** Latest matches the VERSUS RECORD slot lists on a desktop; a phone hides the third (area.module.css). */
 const RECENT_SHOWN = 3;
@@ -25,6 +24,10 @@ export type SlotRecord = VersusRecord | null | "failed";
  * record dialog.
  */
 export function RecordSlot({ record: read }: { record: SlotRecord }) {
+  const strings = useStrings();
+  const s = strings.versusArea;
+  const lang = useInterfaceLang();
+
   const [open, setOpen] = useState(false);
   const failed = read === "failed";
   const record = !failed && read && read.played > 0 ? read : null;
@@ -66,7 +69,7 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
                   name: (m.rival ?? strings.versus.guest).toUpperCase(),
                 })}
               </span>
-              <span className={ar.when}>{dateText(m.endedAt)}</span>
+              <span className={ar.when}>{dateText(m.endedAt, lang)}</span>
             </li>
           ))}
         </ol>

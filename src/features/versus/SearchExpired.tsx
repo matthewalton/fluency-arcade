@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { useRoomActions } from "@/features/versus/useRoomActions";
 import type { SearchSettings } from "@/features/versus/useVersusRoom";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { getPackShell } from "@/packs";
 
 import { Button, buttonClass } from "../../components/ui/Button";
@@ -19,6 +19,8 @@ export function SearchExpired({
 }: {
   search: SearchSettings;
 }) {
+  const strings = useStrings();
+
   const { busy, error, find } = useRoomActions({
     pack: getPackShell(packId),
     ...choice,

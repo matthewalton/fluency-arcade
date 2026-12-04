@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ComebackSparks } from "@/features/duel/ComebackSparks";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { Outcome, Round } from "../../types";
@@ -34,6 +34,8 @@ export function BuiltSentence({
   live: boolean;
   onTakeBack: (tile: number) => void;
 }) {
+  const strings = useStrings();
+
   const ref = useRef<HTMLDivElement>(null);
 
   useFitHeight(ref, [placed.length]);

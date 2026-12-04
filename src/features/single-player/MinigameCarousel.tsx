@@ -2,7 +2,8 @@ import type { CSSProperties, Ref } from "react";
 
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import type { MinigameOptions } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { useSwipe } from "@/lib/useSwipe";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
@@ -42,6 +43,8 @@ export function MinigameCarousel({
   onPick: (index: number) => void;
   onPlay: (id: string) => void;
 }) {
+  const strings = useStrings();
+
   return (
     <div className={t.carousel} {...swipe}>
       <div
@@ -71,7 +74,7 @@ export function MinigameCarousel({
             );
           }
 
-          const name = cardName(m);
+          const name = cardName(m, strings);
 
           return (
             <Button

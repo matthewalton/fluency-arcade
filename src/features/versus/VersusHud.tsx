@@ -1,5 +1,6 @@
 import type { DuelState } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 
@@ -16,6 +17,8 @@ function PairCount({
   who: string;
   rival: boolean;
 }) {
+  const strings = useStrings();
+
   return (
     <span
       role="img"
@@ -42,6 +45,8 @@ export function VersusHud({
   /** Each player's pairs on the shared board; absent for the other games. */
   pairs?: { you: number; rival: number };
 }) {
+  const strings = useStrings();
+
   const { hearts, maxHearts, outcome, fxKey, phase } = state;
   const breaking = (side: "you" | "rival") =>
     phase === "resolving" && outcome?.loser === side ? hearts[side] : null;

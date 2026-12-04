@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 
 import type { SoloSettings } from "@/features/single-player/soloSettings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -36,6 +37,8 @@ export function MinigameSide({
   buttons: RefObject<(HTMLButtonElement | null)[]>;
   onPick: (index: number) => void;
 }) {
+  const strings = useStrings();
+
   const active = cards[activeIndex];
 
   return (
@@ -51,7 +54,7 @@ export function MinigameSide({
             aria-pressed={i === activeIndex}
             onClick={() => onPick(i)}
           >
-            {cardName(m).toUpperCase()}
+            {cardName(m, strings).toUpperCase()}
           </Button>
         ))}
       </div>

@@ -4,7 +4,8 @@ import { useState } from "react";
 
 import { activeCardIndex } from "@/features/single-player/singlePlayerCards";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import { strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { useStrings } from "@/i18n/StringsProvider";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
 import type { LanguagePack, PackShell } from "@/packs/types";
@@ -33,7 +34,11 @@ type Props = {
 };
 
 /** What the SETTINGS button shows: Gauntlet's mode, or the difficulty for a minigame that has one. */
-function settingShown(card: SoloCard, settings: SoloSettings): string | null {
+function settingShown(
+  card: SoloCard,
+  settings: SoloSettings,
+  strings: Strings,
+): string | null {
   if (card.id === GAUNTLET_ID) {
     return strings.gauntlet.modes[settings.gauntletMode];
   }
@@ -67,6 +72,8 @@ export function MinigameCards({
   settings,
   onPlay,
 }: Props) {
+  const strings = useStrings();
+
   const [activeIndex, setActiveIndex] = useState(() =>
     activeCardIndex(cards, initialId),
   );
@@ -106,7 +113,7 @@ export function MinigameCards({
       />
 
       <SettingsButton
-        value={settingShown(active, settings)}
+        value={settingShown(active, settings, strings)}
         onOpen={() => setSettingsOpen(true)}
       />
 

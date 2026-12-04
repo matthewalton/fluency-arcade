@@ -1,5 +1,5 @@
 import { FUSE_SEGMENTS } from "@/config/game";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import styles from "./game.module.css";
 
@@ -21,6 +21,8 @@ export function FuseBar({
   waiting?: boolean;
   className?: string;
 }) {
+  const strings = useStrings();
+
   const mid = (FUSE_SEGMENTS - 1) / 2;
 
   return (

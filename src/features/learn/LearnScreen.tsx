@@ -1,5 +1,5 @@
 import type { LearnContent } from "@/features/learn/learnPage";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 import type { PackShell } from "@/packs/types";
 
 import { Brand } from "../../components/Brand";
@@ -34,7 +34,7 @@ export function LearnScreen({
       <PackFonts pack={pack} />
       <header className={l.bar}>
         <Brand place="publicPage" />
-        <span className={l.free}>{strings.learn.free}</span>
+        <span className={l.free}>{defaultStrings.learn.free}</span>
       </header>
 
       <main className={l.main}>

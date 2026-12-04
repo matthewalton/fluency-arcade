@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { wordBreakStyle, WordWithReading } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useEscape } from "@/lib/useEscape";
 
 import {
@@ -72,6 +72,8 @@ export function MatchingPairsControls({
   outcome,
   onSubmit,
 }: ControlsProps) {
+  const strings = useStrings();
+
   const board = round.board;
   // The tile picked first, kept while its board is on: a new board has new tiles.
   const [picked, setPicked] = useState<

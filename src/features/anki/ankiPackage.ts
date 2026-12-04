@@ -8,7 +8,8 @@ import JSZip from "jszip";
 import type { SqlJsStatic } from "sql.js";
 
 import { GAME_NAME } from "../../config/game.ts";
-import { fill, strings } from "../../i18n/strings.ts";
+import type { Strings } from "../../i18n/en.ts";
+import { fill } from "../../i18n/fill.ts";
 import { GAP_MARKER, type LanguagePack } from "../../packs/types.ts";
 import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import {
@@ -77,6 +78,8 @@ export async function buildApkg(
   tab: WordbookTab,
   now: Date,
   SQL: SqlJsStatic,
+  /** The interface text, for the note type's and the deck's names. */
+  strings: Strings,
 ): Promise<Uint8Array> {
   const { items, gaps } = ankiCards(pack, entries, tab);
   const ms = now.getTime();

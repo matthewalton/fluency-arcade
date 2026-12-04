@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { FUSE_SEGMENTS } from "@/config/game";
 import type { DuelState } from "@/game/duel";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { FeedbackBand } from "./FeedbackBand";
@@ -36,6 +36,8 @@ export function PromptBoard({
   /** Matching pairs: the tiles, shown under the board's fuse in place of the prompt. */
   grid?: ReactNode;
 }) {
+  const strings = useStrings();
+
   const { round, phase } = state;
   // Matching pairs: solo's board, or a versus board's tiles.
   const onBoard = round.board != null || round.tiles != null;

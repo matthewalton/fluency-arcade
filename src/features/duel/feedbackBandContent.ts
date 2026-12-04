@@ -1,5 +1,6 @@
 import type { DuelState } from "../../game/duel.ts";
-import { fill, strings } from "../../i18n/strings.ts";
+import type { Strings } from "../../i18n/en.ts";
+import { fill } from "../../i18n/fill.ts";
 
 /**
  * The band over the prompt after an outcome: its colour, its pixel label, and
@@ -17,15 +18,15 @@ export type FeedbackBandContent = {
  * The right answer that clears a stage shows the STAGE band instead of CORRECT,
  * and a comeback (an item last missed, now right) shows the COMEBACK band.
  */
-export function feedbackBandContent({
-  phase,
-  outcome,
-  round,
-  stage,
-}: Pick<
-  DuelState,
-  "phase" | "outcome" | "round" | "stage"
->): FeedbackBandContent | null {
+export function feedbackBandContent(
+  {
+    phase,
+    outcome,
+    round,
+    stage,
+  }: Pick<DuelState, "phase" | "outcome" | "round" | "stage">,
+  strings: Strings,
+): FeedbackBandContent | null {
   if (phase !== "resolving" || !outcome) {
     return null;
   }

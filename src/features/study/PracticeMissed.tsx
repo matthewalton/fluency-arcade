@@ -3,7 +3,8 @@
 import { useLayoutEffect, useState } from "react";
 
 import { PRACTICE_MIN_MISSED } from "@/config/game";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -30,6 +31,8 @@ export function PracticeMissed({
   userId: string;
   only: readonly string[] | "loading" | null;
 }) {
+  const strings = useStrings();
+
   const ways = usePracticeWays(pack, userId, only);
   const [open, setOpen] = useState(false);
 

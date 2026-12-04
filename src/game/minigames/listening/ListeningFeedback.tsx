@@ -7,7 +7,9 @@ import {
   wordBreakStyle,
   WordWithReading,
 } from "@/components/LangSpan";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { VersusBandView } from "../../../features/versus/versusBand";
@@ -17,7 +19,7 @@ import type { Outcome } from "../../types";
 import styles from "./listening.module.css";
 
 /** The panel's label and colour: the STAGE or COMEBACK band's on a right answer that is one. */
-function bandOf(outcome: Outcome, stage: number) {
+function bandOf(outcome: Outcome, stage: number, strings: Strings) {
   if (outcome.reason === "timeout") {
     return { label: strings.tooSlow, tone: styles.wrong };
   }
@@ -74,11 +76,13 @@ export function ListeningFeedback({
   outcome: Outcome;
   band?: VersusBandView | null;
 }) {
+  const strings = useStrings();
+
   const { round } = state;
   const ref = useRef<HTMLDivElement | null>(null);
   const { label, tone } = band
     ? { label: band.label, tone: VERSUS_TONES[band.tone] }
-    : bandOf(outcome, state.stage);
+    : bandOf(outcome, state.stage, strings);
 
   useFitHeight(ref, [state.fxKey]);
 

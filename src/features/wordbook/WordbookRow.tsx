@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { MenuItem } from "../../components/ui/Menu";
@@ -17,6 +18,8 @@ export function WordbookRow({
   /** Where the row leads (`useWordbookHref`). */
   href: string;
 }) {
+  const strings = useStrings();
+
   // The row shows the missed count as a bare number; its label says what it counts.
   const wordbookAria = !missed
     ? undefined

@@ -14,7 +14,7 @@ import {
   type Picked,
   pressPick,
 } from "@/game/gameCards";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import type { MenuProps } from "../../components/MenuScreen";
 import { AreaScreen } from "../hub/AreaScreen";
@@ -52,6 +52,8 @@ function VersusArea({
   openSignIn,
   record,
 }: MenuProps & { record: SlotRecord }) {
+  const strings = useStrings();
+
   const settings = useSoloSettings();
   const { direction, difficulty } = settings;
   const { remembered, remember } = useRandomGames();

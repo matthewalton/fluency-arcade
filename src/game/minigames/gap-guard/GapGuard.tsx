@@ -1,7 +1,7 @@
 "use client";
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { shuffle } from "@/lib/random";
 import { askableGaps } from "@/packs";
 import type { GapPrompt, LanguagePack } from "@/packs/types";
@@ -60,6 +60,8 @@ function GapGuardPreview({ pack }: ShowcaseProps) {
 }
 
 function GapGuardHowTo({ pack }: ShowcaseProps) {
+  const strings = useStrings();
+
   const round = buildRound(pack, askableGaps(pack)[0], false);
   const { lang, dir } = round.prompt;
   const steps = strings.minigameInfo["gap-guard"].steps;

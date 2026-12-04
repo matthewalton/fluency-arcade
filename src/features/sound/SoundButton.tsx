@@ -2,7 +2,7 @@
 
 import { setSoundOn } from "@/features/sound/sound";
 import { useSoundOn } from "@/features/sound/soundSetting";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { SpeakerIcon } from "../../components/icons/SpeakerIcon";
 import { Button } from "../../components/ui/Button";
@@ -17,6 +17,8 @@ import n from "../../components/nav.module.css";
  * field. Size and place come from the bar it sits in.
  */
 export function SoundButton({ className }: { className: string }) {
+  const strings = useStrings();
+
   const on = useSoundOn();
 
   return (

@@ -3,7 +3,6 @@
  * tested with `node --test`. Relative imports keep it loadable there.
  */
 import { MAX_TIER, RULES } from "../../../config/game.ts";
-import { strings } from "../../../i18n/strings.ts";
 import { rankOrder, shuffle } from "../../../lib/random.ts";
 import { askableGaps, gapsUpToTier, itemTier } from "../../../packs/index.ts";
 import {
@@ -233,7 +232,6 @@ export function buildSentenceRound(
     promptId: gap.id,
     promptKind: "gap",
     tier: itemTier(pack, gap.tests),
-    hint: strings.hintBuildSentence,
     prompt: langText(base, gap.translation),
     accepted: [
       sentence,

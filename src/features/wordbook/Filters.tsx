@@ -5,7 +5,8 @@ import {
   filtersOn,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { FilterDialog } from "./FilterDialog";
@@ -14,8 +15,6 @@ import type { WordbookNav } from "./useWordbookNav";
 import { funnel } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * A tab's search, ORDER and filters. On a desktop they stand in a side column
@@ -32,6 +31,9 @@ export function Filters({
   tab: WordbookTab;
   showOrder: boolean;
 }) {
+  const strings = useStrings();
+  const s = strings.wordbook;
+
   const [open, setOpen] = useState(false);
   const { filters } = nav.asked;
   const on = filtersOn(filters);

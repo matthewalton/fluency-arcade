@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { FeedbackBand } from "@/features/duel/FeedbackBand";
 import { FuseBar } from "@/features/duel/FuseBar";
 import { VersusBand } from "@/features/versus/VersusBand.tsx";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import type { PlayAreaProps } from "../../types";
 import { WordBank } from "../shared/WordBank";
@@ -38,6 +38,8 @@ function SentenceRound({
   locked = false,
   band,
 }: PlayAreaProps) {
+  const strings = useStrings();
+
   const { round, phase } = state;
   // Versus: after a CHECK the tiles stay frozen until the round's result arrives.
   const live = phase === "playing" && !locked;

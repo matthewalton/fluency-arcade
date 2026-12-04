@@ -4,7 +4,8 @@ import { useId } from "react";
 
 import { GAUNTLET, GAUNTLET_MODES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { HowToStep } from "../../components/HowToParts";
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
@@ -12,8 +13,6 @@ import { GameTiles, ModeHearts } from "./GauntletParts";
 
 import t from "../../components/title.module.css";
 import g from "./gauntlet.module.css";
-
-const s = strings.gauntlet;
 
 /**
  * Gauntlet's options and how-to panel (round 38, option A2): the NORMAL /
@@ -28,6 +27,9 @@ export function GauntletSettings({
   settings: SoloSettings;
   place: "side" | "dialog";
 }) {
+  const strings = useStrings();
+  const s = strings.gauntlet;
+
   const howToId = useId();
   const Heading = place === "side" ? "h2" : "h3";
 

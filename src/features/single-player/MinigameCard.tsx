@@ -1,7 +1,8 @@
 import type { Ref } from "react";
 
 import type { Minigame, MinigameOptions } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -26,6 +27,8 @@ export function MinigameCard({
   playRef: Ref<HTMLButtonElement>;
   onPlay: (id: string) => void;
 }) {
+  const strings = useStrings();
+
   const name = strings.modes[minigame.id] ?? minigame.id;
   const info = strings.minigameInfo[minigame.id];
   const Preview = minigame.Preview;

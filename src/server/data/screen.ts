@@ -1,8 +1,12 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import { shownPackId } from "@/features/language/packCookie";
+import type { InterfaceLang } from "@/i18n/interfaceLang";
 
-import { readChosenPack } from "../../features/language/server/chosenPack";
+import {
+  readChosenPack,
+  readInterfaceLang,
+} from "../../features/language/server/chosenPack";
 import { readMissedCount } from "../../features/wordbook/server/data/wordbookItems";
 import { WORDBOOK_TAG } from "../../features/wordbook/server/wordbookPage";
 import { loadBests } from "./bests";
@@ -24,6 +28,8 @@ export type ScreenAccount = {
 export type Screen = {
   /** The pack the `wd-pack` cookie names; null before a language is chosen (ADR 0011). */
   packId: string | null;
+  /** The chosen pack's base language, which the interface text follows (ADR 0001). */
+  interfaceLang: InterfaceLang;
   account: ScreenAccount;
 };
 
@@ -40,13 +46,14 @@ async function loadMissedCount(userId: string, packId: string) {
 
 /** The chosen pack and the signed-in player's account data, read in parallel once the session is known. */
 export async function loadScreen(): Promise<Screen> {
-  const [packId, user] = await Promise.all([
+  const [packId, interfaceLang, user] = await Promise.all([
     readChosenPack(),
+    readInterfaceLang(),
     getCurrentUser(),
   ]);
 
   if (!user) {
-    return { packId, account: GUEST };
+    return { packId, interfaceLang, account: GUEST };
   }
 
   const shown = shownPackId(packId);
@@ -55,5 +62,5 @@ export async function loadScreen(): Promise<Screen> {
     loadMissedCount(user.id, shown),
   ]);
 
-  return { packId, account: { user, bests, missedCount } };
+  return { packId, interfaceLang, account: { user, bests, missedCount } };
 }

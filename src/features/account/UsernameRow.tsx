@@ -1,4 +1,5 @@
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { Button } from "../../components/ui/Button";
@@ -14,6 +15,8 @@ export function UsernameRow({
   username: string;
   onOpen: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <MenuItem asChild onSelect={onOpen}>
       <Button

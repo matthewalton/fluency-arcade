@@ -5,7 +5,7 @@ import { useState } from "react";
 import { VERSUS } from "@/config/game";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
 import { cleanCode } from "@/features/versus/versus";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -18,6 +18,8 @@ export function VersusJoin({
   join,
   clearError,
 }: Pick<ReturnType<typeof useRoomActions>, "busy" | "join" | "clearError">) {
+  const strings = useStrings();
+
   const [code, setCode] = useState("");
 
   return (

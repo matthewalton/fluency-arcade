@@ -1,12 +1,13 @@
 import type { LearnContent } from "@/features/learn/learnPage";
 import type { Difficulty } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 import { LangSpan } from "../../components/LangSpan";
 
 import l from "./learn.module.css";
 
-const s = strings.learn;
+const s = defaultStrings.learn;
 
 /** How many of a difficulty's three bars are lit, and its colour. */
 const DIFFICULTY_LOOK: Record<Difficulty, { lit: number; tone: string }> = {
@@ -41,7 +42,7 @@ export function LearnWords({
               <div className={l.tierHead}>
                 <h3 className={l.tierName}>
                   <DifficultyBars lit={look.lit} />
-                  {strings.difficulty.names[difficulty]}
+                  {defaultStrings.difficulty.names[difficulty]}
                 </h3>
                 <span
                   className={l.tierCount}

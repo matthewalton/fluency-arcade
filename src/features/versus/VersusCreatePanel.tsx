@@ -2,7 +2,7 @@
 
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -25,6 +25,8 @@ export function VersusCreatePanel({
   settings: SoloSettings;
   showDirection: boolean;
 } & Pick<ReturnType<typeof useRoomActions>, "busy" | "find" | "create">) {
+  const strings = useStrings();
+
   return (
     <Panel className={g.panel} aria-labelledby="versus-create">
       <h2 id="versus-create" className={styles.srOnly}>

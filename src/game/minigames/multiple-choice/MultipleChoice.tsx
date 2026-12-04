@@ -2,7 +2,7 @@
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { askableWords } from "@/packs";
 
 import type { ShowcaseProps, StripMinigame } from "../../types";
@@ -52,6 +52,8 @@ function MultipleChoicePreview({ pack }: ShowcaseProps) {
 }
 
 function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
+  const strings = useStrings();
+
   const round = sampleOf(pack);
   const { prompt } = round;
   const steps = strings.minigameInfo["multiple-choice"].steps;

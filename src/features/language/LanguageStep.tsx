@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import { enterHub } from "@/features/language/server/packChoice";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
@@ -27,8 +27,6 @@ import { useChosenPackId } from "./ChosenPack";
 
 import n from "../../components/nav.module.css";
 import styles from "../duel/game.module.css";
-
-const s = strings.nav;
 
 /** Up to this many packs the tiles show at full size; more get smaller tiles (boards LangPickC8*). */
 const TILES_FULL_SIZE = 4;
@@ -74,6 +72,9 @@ function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
  * find them in its HTML.
  */
 export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
+  const strings = useStrings();
+  const s = strings.nav;
+
   // Null in the page's fallback, before the pack is read: no tile is picked yet.
   const chosen = useChosenPackId();
   // Only the player's own pick is state; until then the chosen pack is picked,

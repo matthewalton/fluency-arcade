@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 
 import { GAME_NAME } from "@/config/game";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import n from "./nav.module.css";
 
@@ -18,6 +21,8 @@ export function Brand({
 }: {
   place: "topBar" | "publicPage" | "languageStep";
 }) {
+  const strings = useStrings();
+
   if (place === "topBar") {
     return (
       <h1 className={n.brandHeading}>

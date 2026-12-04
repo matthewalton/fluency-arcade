@@ -1,7 +1,7 @@
 "use client";
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
 import type { Minigame, ShowcaseProps } from "../../types";
@@ -54,6 +54,8 @@ function ListeningPreview(props: ShowcaseProps) {
 }
 
 function ListeningHowTo(props: ShowcaseProps) {
+  const strings = useStrings();
+
   const steps = strings.minigameInfo.listening.steps;
 
   return (

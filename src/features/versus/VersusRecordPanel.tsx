@@ -1,6 +1,6 @@
 "use client";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import type { MenuProps } from "../../components/MenuScreen";
 import { Button } from "../../components/ui/Button";
@@ -18,6 +18,8 @@ export function VersusRecordPanel({
   openSignIn,
   record,
 }: Pick<MenuProps, "account" | "openSignIn"> & { record: SlotRecord }) {
+  const strings = useStrings();
+
   return (
     <section
       className={`${ar.dark} ${ar.record} ${g.record}`}

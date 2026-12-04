@@ -1,4 +1,5 @@
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -18,6 +19,8 @@ export function CarouselBar({
   activeIndex: number;
   step: (delta: 1 | -1) => void;
 }) {
+  const strings = useStrings();
+
   return (
     <div className={t.carouselBar}>
       <Button

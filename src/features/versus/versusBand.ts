@@ -4,7 +4,8 @@
  * same thing. Relative imports keep it loadable by `node --test`.
  */
 import type { Outcome, Phase } from "../../game/types.ts";
-import { fill, strings } from "../../i18n/strings.ts";
+import type { Strings } from "../../i18n/en.ts";
+import { fill } from "../../i18n/fill.ts";
 
 export interface VersusBandView {
   /** right: you struck first; wrong: the rival did; none: nobody was right; out: you answered wrong and wait. */
@@ -28,6 +29,7 @@ function boardEndBand(
   outcome: Outcome,
   { you, rival }: BoardBand,
   rivalName: string,
+  strings: Strings,
 ): VersusBandView {
   const pairs = { mine: you, theirs: rival };
 
@@ -59,23 +61,26 @@ function boardEndBand(
 }
 
 /** The band for this moment of the round; null while it is open and this player is still in. */
-export function versusBand({
-  phase,
-  outcome,
-  out,
-  rivalName,
-  board,
-}: {
-  phase: Phase;
-  outcome: Outcome | null;
-  /** This player answered wrong and is out of the open round; on a board, locked out for a moment. */
-  out: boolean;
-  rivalName: string;
-  /** A shared Matching pairs board: a whole board, so no one answer to show. */
-  board?: BoardBand;
-}): VersusBandView | null {
+export function versusBand(
+  {
+    phase,
+    outcome,
+    out,
+    rivalName,
+    board,
+  }: {
+    phase: Phase;
+    outcome: Outcome | null;
+    /** This player answered wrong and is out of the open round; on a board, locked out for a moment. */
+    out: boolean;
+    rivalName: string;
+    /** A shared Matching pairs board: a whole board, so no one answer to show. */
+    board?: BoardBand;
+  },
+  strings: Strings,
+): VersusBandView | null {
   if (phase === "resolving" && outcome && board) {
-    return boardEndBand(outcome, board, rivalName);
+    return boardEndBand(outcome, board, rivalName, strings);
   }
 
   if (phase === "playing" && out && board) {

@@ -1,7 +1,7 @@
 import type { VersusBandView } from "@/features/versus/versusBand";
 import { LOCKOUT_PIPS } from "@/features/versus/versusPairsView";
 import type { DuelState } from "@/game/duel";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
@@ -29,6 +29,8 @@ export function VersusBand({
   /** Sentence building: the band covers the whole strip, as solo's does, and a whole sentence wraps in it. */
   cover?: boolean;
 }) {
+  const strings = useStrings();
+
   const target = pack.meta.target;
 
   return (

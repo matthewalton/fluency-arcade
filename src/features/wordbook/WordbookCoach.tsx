@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { weekLine, type WeekTip } from "@/features/coach/weekSummary";
 import { langText } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 
 import { buttonClass } from "../../components/ui/Button";
@@ -26,12 +26,18 @@ export function WordbookCoach({
   /** The filtered MISSED items practice takes; see `PracticeMissed`. */
   only: readonly string[] | "loading" | null;
 }) {
-  const { pack, userId } = useBook();
-  const text = weekLine(tip, (itemId) => {
-    const item = findItem(pack, itemId);
+  const strings = useStrings();
 
-    return item ? langText(pack.meta.target, item.target) : null;
-  });
+  const { pack, userId } = useBook();
+  const text = weekLine(
+    tip,
+    (itemId) => {
+      const item = findItem(pack, itemId);
+
+      return item ? langText(pack.meta.target, item.target) : null;
+    },
+    strings,
+  );
   const quiet = tip.kind === "week" && !tip.missed;
 
   return (

@@ -3,18 +3,21 @@ import type {
   WordbookOrder,
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { fill, strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
 import { dayText } from "@/lib/dates";
 
-const s = strings.wordbook;
+type WordbookText = Strings["wordbook"];
 
-/** A day as `dayText` gives it; a dash when there is none. */
-const whenText = (d: Date | null): string => (d ? dayText(d) : s.none);
+/** A day as `dayText` gives it in the interface language; a dash when there is none. */
+const whenText = (d: Date | null, s: WordbookText, lang: string): string =>
+  d ? dayText(d, lang) : s.none;
 
-export const secondsText = (ms: number | null) =>
+export const secondsText = (ms: number | null, s: WordbookText) =>
   ms == null ? s.none : fill(s.seconds, { n: (ms / 1000).toFixed(1) });
 
-const missesText = (n: number) => (n === 1 ? s.oneMiss : fill(s.misses, { n }));
+const missesText = (n: number, s: WordbookText) =>
+  n === 1 ? s.oneMiss : fill(s.misses, { n });
 
 export const percent = (right: number, total: number) =>
   Math.round((100 * right) / Math.max(total, 1));
@@ -27,9 +30,14 @@ export function rowMeta(
   entry: WordbookEntry,
   tab: WordbookTab,
   order: WordbookOrder,
+  { wordbook: s }: Strings,
+  /** The interface language, for the dates. */
+  lang: string,
 ): { main: string; sub: string; tone: "good" | "bad" | null } {
   const total = entry.right + entry.misses;
-  const last = fill(s.lastWhen, { when: whenText(entry.lastMissedAt) });
+  const last = fill(s.lastWhen, {
+    when: whenText(entry.lastMissedAt, s, lang),
+  });
 
   if (tab === "best") {
     return {
@@ -41,10 +49,10 @@ export function rowMeta(
 
   switch (order) {
     case "most":
-      return { main: missesText(entry.misses), sub: last, tone: "bad" };
+      return { main: missesText(entry.misses, s), sub: last, tone: "bad" };
     case "slowest":
       return {
-        main: secondsText(entry.averageMs),
+        main: secondsText(entry.averageMs, s),
         sub: s.averageShort,
         tone: "bad",
       };
@@ -57,8 +65,8 @@ export function rowMeta(
     case "newest":
     case "oldest":
       return {
-        main: whenText(entry.lastMissedAt),
-        sub: missesText(entry.misses),
+        main: whenText(entry.lastMissedAt, s, lang),
+        sub: missesText(entry.misses, s),
         tone: null,
       };
   }

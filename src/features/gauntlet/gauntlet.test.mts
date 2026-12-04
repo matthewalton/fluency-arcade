@@ -35,7 +35,6 @@ function roundOf(itemId: string, board = false): Round {
     promptId: itemId,
     tier: 1,
     promptKind: "toTarget",
-    hint: "",
     prompt: { ...lang, text: itemId },
     accepted: [itemId],
     reveal: { ...lang, text: itemId },

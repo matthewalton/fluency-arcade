@@ -5,28 +5,22 @@ import {
   type RunFilter,
   type WhenFilter,
 } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
+import type { Strings } from "@/i18n/en";
 
-const s = strings.wordbook;
+export const whenName = (w: WhenFilter, { wordbook: s }: Strings): string =>
+  ({ all: s.filterAll, "7": s.when7, "30": s.when30 })[w];
 
-export const WHEN_NAMES: Record<WhenFilter, string> = {
-  all: s.filterAll,
-  "7": s.when7,
-  "30": s.when30,
-};
+export const runName = (r: RunFilter, { wordbook: s }: Strings): string =>
+  ({ any: s.runAny, "2": s.run2, "3": s.run3 })[r];
 
-export const RUN_NAMES: Record<RunFilter, string> = {
-  any: s.runAny,
-  "2": s.run2,
-  "3": s.run3,
-};
+export const gameName = (g: GameFilter, strings: Strings) =>
+  g === "all"
+    ? strings.wordbook.filterAll
+    : strings.modes[GAME_MINIGAME[g]].toUpperCase();
 
 /** The difficulty a tier is shown as, named as the duel setup names it: the one whose top tier it is. */
-const TIER_NAMES: Partial<Record<number, string>> = Object.fromEntries(
-  DIFFICULTIES.map((d) => [MAX_TIER[d], strings.difficulty.names[d]]),
-);
+export function tierName(n: number, strings: Strings): string {
+  const difficulty = DIFFICULTIES.find((d) => MAX_TIER[d] === n);
 
-export const gameName = (g: GameFilter) =>
-  g === "all" ? s.filterAll : strings.modes[GAME_MINIGAME[g]].toUpperCase();
-
-export const tierName = (n: number) => TIER_NAMES[n] ?? String(n);
+  return difficulty ? strings.difficulty.names[difficulty] : String(n);
+}

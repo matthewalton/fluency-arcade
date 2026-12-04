@@ -267,7 +267,8 @@ const eslintConfig = defineConfig([
   {
     // Data files: long by nature, exempt from the size limit (docs/standards.md section 5).
     files: [
-      "src/i18n/strings.ts",
+      // Each interface language's text set (src/i18n/en.ts, ...).
+      "src/i18n/??.ts",
       "src/server/schema.ts",
       "src/packs/schema.ts",
     ],

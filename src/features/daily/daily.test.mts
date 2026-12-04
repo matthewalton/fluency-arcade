@@ -158,7 +158,6 @@ describe("a daily duel", () => {
     promptId: "w0",
     tier: 1,
     promptKind: "toBase",
-    hint: "",
     prompt: { text: "t", lang: "xx", dir: "ltr" },
     accepted: ["b"],
     reveal: { text: "b", lang: "en", dir: "ltr" },

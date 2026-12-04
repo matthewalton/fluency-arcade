@@ -3,10 +3,10 @@ import { Suspense } from "react";
 
 import { cleanCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 export const metadata: Metadata = {
-  title: strings.versusArea.title,
+  title: defaultStrings.versusArea.title,
   // Rooms expire: kept out of search, but crawlable so the noindex is read.
   robots: { index: false },
 };

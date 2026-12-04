@@ -1,6 +1,6 @@
 import { stikPose } from "@/features/coach/stik";
 import type { DuelState } from "@/game/duel";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { Stik } from "../coach/Stik.tsx";
@@ -16,6 +16,8 @@ export function DuelModeBar({
   state: DuelState;
   onMenu: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <div className={styles.modeBar}>
       <Button

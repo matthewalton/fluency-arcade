@@ -6,7 +6,7 @@ import { COUNTDOWN_MS, DEFAULT_PACK_ID } from "@/config/game";
 import { usePackContent } from "@/features/language/usePackContent";
 import { useVersusRoom } from "@/features/versus/useVersusRoom";
 import { hasForfeitedMatch } from "@/features/versus/versus";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack, PackShell } from "@/packs/types";
@@ -69,6 +69,8 @@ function RoomPhase({
   pack: PackShell;
   content: LanguagePack | null;
 }): ReactNode {
+  const strings = useStrings();
+
   const { state } = room;
 
   if (state.status === "error" && state.error === "left") {

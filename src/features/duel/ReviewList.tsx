@@ -1,5 +1,5 @@
 import type { Miss, Round } from "@/game/types";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import {
   LangSpan,
@@ -13,6 +13,8 @@ import styles from "./gameOver.module.css";
 
 /** The rounds lost, each as what was asked, the accepted answer and what the player did. */
 export function ReviewList({ misses }: { misses: Miss[] }) {
+  const strings = useStrings();
+
   return (
     <section className={styles.review} aria-labelledby="review-heading">
       <h2 id="review-heading" className={styles.heading}>
@@ -28,6 +30,8 @@ export function ReviewList({ misses }: { misses: Miss[] }) {
 }
 
 function MissRow({ miss }: { miss: Miss }) {
+  const strings = useStrings();
+
   const { round } = miss;
   // A gap round's own prompt is the answer's sentence, so its translation is what was asked.
   const asked = round.gap ? round.translation : round.prompt;

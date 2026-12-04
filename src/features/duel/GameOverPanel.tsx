@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 import { type DuelState, isDailyDone, missesOf } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -12,6 +13,8 @@ import styles from "./gameOver.module.css";
 
 /** A duel's score, with its PRACTICE or DAILY tag, or NEW BEST. */
 function DuelScore({ state }: { state: DuelState }) {
+  const strings = useStrings();
+
   const tag = state.practice
     ? strings.practice.tag
     : state.dailyTotal != null
@@ -45,7 +48,7 @@ export function GameOverPanel({
   daily,
   coach,
   result,
-  startLabel = strings.start,
+  startLabel,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -59,6 +62,8 @@ export function GameOverPanel({
   result?: ReactNode;
   startLabel?: string;
 }) {
+  const strings = useStrings();
+
   const target = pack.meta.target;
   const misses = missesOf(state.rounds);
 
@@ -104,7 +109,7 @@ export function GameOverPanel({
                 autoFocus
                 onClick={onStart}
               >
-                {startLabel}
+                {startLabel ?? strings.start}
               </Button>
             )}
           </span>

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useSpeaks } from "@/features/sound/useVoices";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
@@ -37,6 +37,8 @@ export function RoomSettingsLine({
   label?: string;
   onChange?: (settings: RoomChoice) => Promise<void>;
 }) {
+  const strings = useStrings();
+
   const [open, setOpen] = useState(false);
   const { base, target } = pack.meta;
   const [from, to] =
@@ -99,6 +101,8 @@ function RoomSettingsDialog({
   onChange: (settings: RoomChoice) => Promise<void>;
   onClose: () => void;
 }) {
+  const strings = useStrings();
+
   const speaks = useSpeaks(pack.meta.target.code);
   const { shown, picked, ticks, dealable, send, pick, tick } = useRoomChoice(
     settings,

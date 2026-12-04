@@ -12,10 +12,10 @@ import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
 import { isFiltering } from "@/features/wordbook/wordbookFilter";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
-import { strings } from "@/i18n/strings";
+import { defaultStrings } from "@/i18n/interfaceText";
 
 export const metadata: Metadata = {
-  title: strings.wordbook.pageTitle,
+  title: defaultStrings.wordbook.pageTitle,
   // Account-only: kept out of search, but crawlable so the noindex is read.
   robots: { index: false },
 };

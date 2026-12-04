@@ -8,7 +8,8 @@ import {
   type Seat,
 } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { RoomSettingsLine } from "./RoomSettings";
@@ -33,6 +34,8 @@ export function VersusOver({
   pack: LanguagePack;
   onChange: (settings: RoomChoice) => Promise<void>;
 }) {
+  const strings = useStrings();
+
   const rival = otherSeat(seat);
   const won = snapshot.winner === seat;
   const left = snapshot.hearts[seat];
@@ -53,7 +56,7 @@ export function VersusOver({
                 ? strings.versus.oneHeartLeft
                 : fill(strings.versus.heartsLeft, { n: left })
               : fill(strings.versus.rivalWins, {
-                  rival: seatName(snapshot, rival),
+                  rival: seatName(snapshot, rival, strings),
                 })}
         </span>
         <span className={v.overTitle}>
@@ -76,7 +79,9 @@ export function VersusOver({
           <span className={v.roundsCount}>{rounds[seat]}</span>
         </span>
         <span className={v.roundsRow}>
-          <span className={v.roundsRival}>{seatName(snapshot, rival)}</span>
+          <span className={v.roundsRival}>
+            {seatName(snapshot, rival, strings)}
+          </span>
           <span className={v.roundsCount}>{rounds[rival]}</span>
         </span>
       </div>

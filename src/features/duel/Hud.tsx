@@ -1,13 +1,19 @@
 import { RULES } from "@/config/game";
 import type { DuelState } from "@/game/duel";
-import { fill, padScore, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 
 import styles from "./game.module.css";
 
+/** A score as the four digits the game shows (0110). */
+const padScore = (score: number) => String(score).padStart(4, "0");
+
 /** Top of the board: your hearts, the score, and stage progress underneath. */
 export function Hud({ state }: { state: DuelState }) {
+  const strings = useStrings();
+
   const {
     hearts,
     maxHearts,
@@ -89,6 +95,8 @@ export function Hud({ state }: { state: DuelState }) {
  * one of the CPU rival's hearts (ADR 0005); the reducer still counts hearts.
  */
 function StageProgress({ state, stage }: { state: DuelState; stage: number }) {
+  const strings = useStrings();
+
   const max = state.maxHearts;
   const done = max - state.hearts.rival;
   // On a comeback the chunk that just broke glints before it settles.

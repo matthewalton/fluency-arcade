@@ -4,7 +4,9 @@ import Link from "next/link";
 
 import { missedMost } from "@/features/gauntlet/gauntlet";
 import type { DuelState } from "@/game/duel";
-import { fill, strings, UI_LANG } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { interfaceDir } from "@/i18n/interfaceLang";
+import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { Button } from "../../components/ui/Button";
@@ -30,6 +32,9 @@ export function GauntletCoach({
   signedIn: boolean;
   onOpenSignIn?: () => void;
 }) {
+  const strings = useStrings();
+  const lang = useInterfaceLang();
+
   const wordbookHref = useWordbookHref(packId);
   const game = missedMost(state.rounds);
   const misses = state.rounds.filter(
@@ -43,7 +48,11 @@ export function GauntletCoach({
           tip: { kind: "gauntlet", run },
           pose: "shrug",
           text: [
-            { text: strings.modes[game] ?? game, lang: UI_LANG, dir: "ltr" },
+            {
+              text: strings.modes[game] ?? game,
+              lang,
+              dir: interfaceDir(lang),
+            },
             " ",
             misses >= state.maxHearts
               ? strings.gauntlet.tipEnded

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { buttonClass } from "./ui/Button";
 
@@ -9,12 +9,14 @@ import v from "../features/versus/versus.module.css";
 
 /** Back to the hub; `onLeave` gives up the seat first (leaving before a match is won loses it). */
 export function MenuLink({
-  label = strings.menu,
+  label,
   onLeave,
 }: {
   label?: string;
   onLeave?: () => void;
 }) {
+  const strings = useStrings();
+
   return (
     <Link
       href="/"
@@ -22,7 +24,7 @@ export function MenuLink({
       aria-label={strings.menuAria}
       onClick={onLeave}
     >
-      &lt; {label}
+      &lt; {label ?? strings.menu}
     </Link>
   );
 }

@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 
-import { fill, strings } from "@/i18n/strings";
+import { fill } from "@/i18n/fill";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { AreaScreen } from "../hub/AreaScreen";
 
@@ -28,6 +29,8 @@ export function LegalScreen({
       /** None: the Credits are generated. */ updated?: never;
     }
 ) & { children: ReactNode }) {
+  const strings = useStrings();
+
   return (
     <AreaScreen screen={screen}>
       {() => (

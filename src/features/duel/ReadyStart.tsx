@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { strings } from "@/i18n/strings";
+import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -8,6 +8,8 @@ import styles from "./game.module.css";
 
 /** The ready screen: one START button, pressed by click, Enter or Space. */
 export function ReadyStart({ onStart }: { onStart: () => void }) {
+  const strings = useStrings();
+
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

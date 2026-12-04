@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 
 import { dailyWords, utcDay } from "@/features/daily/daily";
 import { knownPackId, PACK_COOKIE } from "@/features/language/packCookie";
-import { listPacks, loadPack } from "@/packs";
+import { type InterfaceLang, interfaceLangFor } from "@/i18n/interfaceLang";
+import { getPackShell, listPacks, loadPack } from "@/packs";
 
 import "server-only";
 
@@ -19,6 +20,13 @@ export async function readChosenPack(): Promise<string | null> {
     value,
     listPacks().map((p) => p.id),
   );
+}
+
+/** The interface language: the chosen pack's base language, or the default before one is chosen (ADR 0001). */
+export async function readInterfaceLang(): Promise<InterfaceLang> {
+  const id = await readChosenPack();
+
+  return interfaceLangFor(id == null ? null : getPackShell(id).meta.base.code);
 }
 
 /** Whether the pack has a daily set on this UTC day; the same for every player, so cached by pack and day. */
