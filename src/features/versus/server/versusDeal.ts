@@ -19,6 +19,8 @@ import {
 
 import "server-only";
 
+type RoundRow = typeof versusRound.$inferSelect;
+
 /**
  * Dealing a room's rounds: the first once PLAYER 2 is in, then each next one
  * after the last is decided or runs out of time (ADR 0012).
@@ -89,21 +91,24 @@ export function dealFirstRound(room: Room, now: Date) {
  * nobody right (on a Matching pairs board, the seat with more pairs takes
  * it; a Typing race goes to more words right), and a decided round is
  * followed by the next one, unless the match is over. Safe to run any
- * number of times, from either player.
+ * number of times, from either player. Returns the round it ended at its
+ * deadline, if any.
  */
-export async function advance(room: Room, now: Date): Promise<void> {
+export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
   const db = getDb();
   let rounds = await loadRounds(room.id);
   const last = rounds.at(-1);
 
   if (!last) {
-    return;
+    return null;
   }
 
-  if (endsAtDeadline(room, last, now) && last.minigame === "typing-race") {
+  const ended = endsAtDeadline(room, last, now) ? last : null;
+
+  if (ended?.minigame === "typing-race") {
     await endRace(room, last);
     rounds = await loadRounds(room.id);
-  } else if (endsAtDeadline(room, last, now)) {
+  } else if (ended) {
     const claims = { p1: last.p1Pairs ?? [], p2: last.p2Pairs ?? [] };
 
     // Only if no pair was claimed since the read: a claim sent just in time may still land first.
@@ -132,7 +137,7 @@ export async function advance(room: Room, now: Date): Promise<void> {
     leftOf(room).length > 0 ||
     matchOver(scoreOf(rounds))
   ) {
-    return;
+    return ended;
   }
 
   const resolvedAt = latest.resolvedAt ?? now;
@@ -143,4 +148,6 @@ export async function advance(room: Room, now: Date): Promise<void> {
   const broken = rounds.filter((r) => r.winner).length;
 
   await dealRound(room, latest.n + 1, new Date(startsAt), broken);
+
+  return ended;
 }

@@ -9,6 +9,7 @@ import { getDb } from "../../../server/db";
 import { versusRoom } from "../../../server/schema";
 import { seatNameClears } from "./seatNames";
 import { loadRounds } from "./versusDeal";
+import { reportVersusError } from "./versusHealth";
 import { matchOver, type Room, scoreOf } from "./versusRules";
 
 import "server-only";
@@ -112,7 +113,7 @@ export async function checkPresence(room: Room, now: Date): Promise<boolean> {
   try {
     present = await presentClients(roomChannel(room.code));
   } catch (e) {
-    console.error("versus: presence check failed", e);
+    reportVersusError("presence-failed", e, room);
 
     return false;
   }

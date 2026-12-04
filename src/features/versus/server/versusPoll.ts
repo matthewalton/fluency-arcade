@@ -1,10 +1,12 @@
 import { matchEnded, type RoomView } from "@/features/versus/versus";
 
 import { advance } from "./versusDeal";
+import { reportVersusWarning } from "./versusHealth";
 import { settledSnapshot } from "./versusNextGame";
 import { moveWaiter } from "./versusOpenRooms";
 import { refused, seated } from "./versusRequest";
 import { checkPresence, closeLater, reload } from "./versusRoom";
+import { lateRoundMs } from "./versusRules";
 import { broadcast, recordMatch, snapshotOf } from "./versusSnapshot";
 
 import "server-only";
@@ -38,7 +40,14 @@ export async function roomState(
     ? await reload(found.room)
     : found.room;
 
-  await advance(room, now);
+  const ended = await advance(room, now);
+  const late = ended && lateRoundMs(ended, now);
+
+  // Rounds end at their deadline only when someone asks, so a late one means nobody was asking.
+  if (late) {
+    reportVersusWarning("late-round", room, { lateSeconds: late / 1000 });
+  }
+
   const settled = await settledSnapshot(room, now);
   const { snapshot } = settled;
 
