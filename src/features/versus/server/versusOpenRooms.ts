@@ -82,7 +82,7 @@ const seatPorts = (player: SeatPlayer, now: Date) => ({
       now,
     ),
   close: (room: Room) => closeOpen(room, now),
-  take: (room: Room) => takeSeat(room, player, now),
+  take: (room: Room) => takeSeat(room, player, now, "search"),
 });
 
 /** FIND OPPONENT: PLAYER 2's seat in the best open room whose maker is still here, if any. */

@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull, lt } from "drizzle-orm";
+import { lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
@@ -13,6 +13,7 @@ import { listPacks, loadPack } from "@/packs";
 import { getAuth } from "../../../server/auth";
 import { getDb } from "../../../server/db";
 import { versusRoom } from "../../../server/schema";
+import { seatClaim, type SeatFrom } from "./seatClaim";
 import { dealFirstRound } from "./versusDeal";
 import { roomSettings } from "./versusRequest";
 import { findRoom } from "./versusRoom";
@@ -120,35 +121,29 @@ export async function makeRoom(
 }
 
 /**
- * Takes PLAYER 2's seat, if still empty: one conditional UPDATE, so of two
- * players taking it at once only one sits. The room is no longer open, and
- * the first round is dealt straight away. Null if someone sat first.
+ * Takes PLAYER 2's seat, if still empty (`seatClaim`: from a search, only in
+ * a room still open). The room is no longer open, and the first round is
+ * dealt straight away. Null if someone sat first.
  */
 export async function takeSeat(
   room: Room,
   player: SeatPlayer,
   now: Date,
+  from: SeatFrom,
 ): Promise<TakenSeat | null> {
   const secret = newToken();
   const joined = (
-    await getDb()
-      .update(versusRoom)
-      .set({
+    await seatClaim(
+      getDb(),
+      room.id,
+      {
         p2Name: player.name,
         p2UserId: player.userId,
         p2Token: hashToken(secret),
-        joinedAt: now,
-        expiresAt: new Date(now.getTime() + VERSUS.matchMs),
-        openSince: null,
-      })
-      .where(
-        and(
-          eq(versusRoom.id, room.id),
-          isNull(versusRoom.p2Token),
-          gt(versusRoom.expiresAt, now),
-        ),
-      )
-      .returning()
+      },
+      now,
+      from,
+    ).returning()
   ).at(0);
 
   if (!joined) {

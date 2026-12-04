@@ -68,7 +68,7 @@ export async function joinRoom(
     return { ok: false, error: "missing" };
   }
 
-  const taken = await takeSeat(room, await seatPlayer(), now);
+  const taken = await takeSeat(room, await seatPlayer(), now, "code");
 
   return taken
     ? { ok: true, token: taken.token }
