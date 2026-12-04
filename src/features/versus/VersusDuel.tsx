@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import {
   otherSeat,
@@ -7,6 +7,7 @@ import {
   sincePlayed,
 } from "@/features/versus/versus";
 import { versusBand } from "@/features/versus/versusBand";
+import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
 import type { LanguagePack } from "@/packs/types";
 
@@ -19,6 +20,8 @@ import { VersusModeBar } from "./VersusModeBar";
 import { VersusOverBar } from "./VersusOverBar";
 
 import styles from "../duel/game.module.css";
+
+const noSubscribe = () => () => {};
 
 /** The race: the solo duel board, or the minigame's play area, with the other player's hearts on the right. */
 export function VersusDuel({
@@ -38,6 +41,12 @@ export function VersusDuel({
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
   // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
   const [seenChanges] = useState(snapshot.settingsChanges);
+  // A room FIND OPPONENT paired never shows its code: there is nobody else to invite.
+  const stranger = useSyncExternalStore(
+    noSubscribe,
+    () => isStrangerSeat(snapshot.code),
+    () => false,
+  );
   const played = snapshot.played;
 
   return (
@@ -51,7 +60,7 @@ export function VersusDuel({
       )}
       <VersusModeBar
         minigame={played.minigame}
-        code={snapshot.code}
+        code={stranger ? null : snapshot.code}
         leave={room.leave}
       />
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>

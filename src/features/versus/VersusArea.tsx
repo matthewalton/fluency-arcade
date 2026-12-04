@@ -67,7 +67,7 @@ function VersusArea({
   const game = dealable(picked.game) ? picked.game : "word-strike";
   const random = picked.random && canPickRandom(dealable);
   const ticked = shownTicks(dealable, remembered);
-  const { busy, error, clearError, create, join } = useRoomActions({
+  const { busy, error, clearError, find, create, join } = useRoomActions({
     pack,
     // RANDOM's game is drawn by the server; Word Strike stands in for it here.
     minigame: random ? "word-strike" : game,
@@ -106,6 +106,7 @@ function VersusArea({
             random ? ticked.includes("word-strike") : game === "word-strike"
           }
           busy={busy}
+          find={find}
           create={create}
         />
 

@@ -478,6 +478,9 @@ export const strings = {
     /** The game grid's name while RANDOM is picked: its game cards tick the games it draws from. */
     gamesAria: "Games RANDOM draws from",
     createButton: "CREATE ROOM",
+    /** Over CREATE ROOM: pairs the player with a stranger in the same language (an open room). */
+    findButton: "FIND OPPONENT",
+    findFailed: "Couldn't look for an opponent. Try again.",
     /** Beside the room code box, under the create panel. */
     joinTitle: "JOIN",
     codeLabel: "Room code",
@@ -498,6 +501,16 @@ export const strings = {
     joined: "JOINED",
     waiting: "WAITING…",
     waitingBody: "Your friend joins with the code below.",
+    /** The waiting room of an open room, in place of the code; the ellipsis is animated after it. */
+    finding: "FINDING AN OPPONENT",
+    findingDots: "…",
+    findingBody: "Someone learning the same language will join here.",
+    cancel: "CANCEL",
+    /** An open room nobody joined has expired. */
+    nobodyCame: "Nobody turned up",
+    nobodyCameBody:
+      "Nobody else was looking for a match. Try again in a while.",
+    searchAgain: "SEARCH AGAIN",
     emptySlot: "Empty slot",
     vs: "VS",
     codeHeading: "ROOM CODE",

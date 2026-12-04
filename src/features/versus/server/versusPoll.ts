@@ -2,6 +2,7 @@ import type { RoomView } from "@/features/versus/versus";
 
 import { advance } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
+import { moveWaiter } from "./versusOpenRooms";
 import { refused, seated } from "./versusRequest";
 import { checkPresence, reload } from "./versusRoom";
 import { broadcast, recordMatch, snapshotOf } from "./versusSnapshot";
@@ -10,7 +11,8 @@ import "server-only";
 
 /**
  * The room as it stands, for the seat this token holds. Also ends a round
- * whose time is up, and lets a seat gone from Ably presence leave.
+ * whose time is up, lets a seat gone from Ably presence leave, and moves
+ * the waiter in an open room into an older one (ADR 0012, Matchmaking).
  */
 export async function roomState(
   rawCode: unknown,
@@ -21,6 +23,14 @@ export async function roomState(
 
   if ("error" in found) {
     return refused(found);
+  }
+
+  if (found.seat === "p1" && found.room.openSince) {
+    const moved = await moveWaiter(found.room, now);
+
+    if (moved) {
+      return { ok: false, error: "moved", ...moved };
+    }
   }
 
   const before = (await snapshotOf(found.room, now)).seq;

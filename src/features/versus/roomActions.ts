@@ -1,5 +1,5 @@
-/** Which room button is waiting on the server; null when both are ready. */
-type Busy = "create" | "join" | null;
+/** Which room button is waiting on the server; null when all are ready. */
+type Busy = "find" | "create" | "join" | null;
 
 interface RoomActionsState {
   busy: Busy;

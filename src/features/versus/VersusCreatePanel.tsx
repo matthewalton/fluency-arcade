@@ -12,18 +12,19 @@ import { PickSettings } from "../single-player/PickSettings";
 import styles from "../duel/game.module.css";
 import g from "./versusPick.module.css";
 
-/** The Versus area's settings panel: difficulty, direction and the button that makes a room. */
+/** The Versus area's settings panel: difficulty, direction, FIND OPPONENT and the button that makes a room. */
 export function VersusCreatePanel({
   pack,
   settings,
   showDirection,
   busy,
+  find,
   create,
 }: {
   pack: PackShell;
   settings: SoloSettings;
   showDirection: boolean;
-} & Pick<ReturnType<typeof useRoomActions>, "busy" | "create">) {
+} & Pick<ReturnType<typeof useRoomActions>, "busy" | "find" | "create">) {
   return (
     <Panel className={g.panel} aria-labelledby="versus-create">
       <h2 id="versus-create" className={styles.srOnly}>
@@ -37,6 +38,15 @@ export function VersusCreatePanel({
         onDifficulty={settings.setDifficulty}
         onDirection={settings.setDirection}
       >
+        <Button
+          variant="primary"
+          className={g.go}
+          disabled={busy != null}
+          aria-busy={busy === "find" || undefined}
+          onClick={() => void find()}
+        >
+          {busy === "find" ? strings.versus.working : strings.versus.findButton}
+        </Button>
         <Button
           variant="primary"
           className={g.go}

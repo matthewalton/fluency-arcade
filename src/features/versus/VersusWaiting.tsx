@@ -19,6 +19,7 @@ import { HeartRow } from "../../components/ui/PixelHeart";
 import { SoundButton } from "../sound/SoundButton";
 import { RoomCodeRow } from "./RoomCodeRow";
 import { RoomSettingsLine } from "./RoomSettings";
+import { SearchingRow } from "./SearchingRow";
 import { seatName } from "./seatName";
 
 import n from "../../components/nav.module.css";
@@ -45,7 +46,12 @@ function Hearts({
   );
 }
 
-/** The waiting room: two player cards face off; the code and its link wait under them until the friend joins, over the room's settings, which PLAYER 1 may CHANGE until then. */
+/**
+ * The waiting room: two player cards face off; the code and its link wait
+ * under them until the friend joins (in an open room, FINDING AN OPPONENT…
+ * and CANCEL instead), over the room's settings, which PLAYER 1 may CHANGE
+ * until then (not while searching: that would change who matches whom).
+ */
 export function VersusWaiting({
   snapshot,
   seat,
@@ -103,6 +109,8 @@ export function VersusWaiting({
           <span className={v.getReady} role="status">
             {strings.versus.getReady}
           </span>
+        ) : snapshot.open ? (
+          <SearchingRow onCancel={onLeave} />
         ) : (
           <RoomCodeRow code={snapshot.code} />
         )}
@@ -112,6 +120,7 @@ export function VersusWaiting({
           pack={pack}
           content={content}
           onChange={
+            !snapshot.open &&
             mayChangeSettings({ seat, joined, won: false, left: snapshot.left })
               ? onChange
               : undefined
@@ -188,7 +197,11 @@ function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
               label={strings.versus.emptySlot}
             />
           </span>
-          <span className={v.cardNote}>{strings.versus.waitingBody}</span>
+          <span className={v.cardNote}>
+            {snapshot.open
+              ? strings.versus.findingBody
+              : strings.versus.waitingBody}
+          </span>
         </section>
       )}
     </div>

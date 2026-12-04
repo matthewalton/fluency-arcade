@@ -111,6 +111,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     settingsChanges: room.settingsChanges,
     rematch,
     left,
+    open: room.openSince != null,
     seq,
     serverNow: now.getTime(),
   };

@@ -14,6 +14,7 @@ import type { LanguagePack, PackShell } from "@/packs/types";
 import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { RoomMessage } from "./RoomMessage";
+import { SearchExpired } from "./SearchExpired";
 import { useCountdownReached } from "./useCountdownReached";
 import { VersusDuel } from "./VersusDuel";
 import { VersusWaiting } from "./VersusWaiting";
@@ -91,6 +92,10 @@ function RoomPhase({
         }
       />
     );
+  }
+
+  if (state.status === "expired") {
+    return <SearchExpired search={state.search} />;
   }
 
   if (state.status === "loading") {
