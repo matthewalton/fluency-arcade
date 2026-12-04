@@ -3,16 +3,16 @@ import { Suspense } from "react";
 
 import { InScreen } from "@/components/InScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
-import { Book } from "@/components/wordbook/Book";
-import { WordbookLoading } from "@/components/wordbook/Messages";
-import { WordbookScreen } from "@/components/wordbook/WordbookScreen";
+import { loadWeekSummary } from "@/features/coach/server/data/weekSummary";
+import { shownPackId } from "@/features/language/packCookie";
+import { readChosenPack } from "@/features/language/server/chosenPack";
+import { Book } from "@/features/wordbook/Book";
+import { WordbookLoading } from "@/features/wordbook/Messages";
+import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
+import { isFiltering } from "@/features/wordbook/wordbookFilter";
+import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
+import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
 import { strings } from "@/i18n/strings";
-import { shownPackId } from "@/lib/packCookie";
-import { isFiltering } from "@/lib/wordbookFilter";
-import { readWordbookUrl } from "@/lib/wordbookUrl";
-import { readChosenPack } from "@/server/chosenPack";
-import { loadWeekSummary } from "@/server/data/weekSummary";
-import { loadWordbookPage } from "@/server/wordbookPage";
 
 export const metadata: Metadata = {
   title: strings.wordbook.pageTitle,

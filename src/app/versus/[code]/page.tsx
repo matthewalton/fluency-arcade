@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { VersusScreen } from "@/components/versus/VersusScreen";
-import { cleanCode } from "@/game/versus";
+import { cleanCode } from "@/features/versus/versus";
+import { VersusScreen } from "@/features/versus/VersusScreen";
 import { strings } from "@/i18n/strings";
 
 export const metadata: Metadata = {

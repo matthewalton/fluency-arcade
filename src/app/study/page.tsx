@@ -3,11 +3,11 @@ import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
-import { StudyAreaScreen } from "@/components/StudyArea";
 import { siteCopy } from "@/config/site";
+import { loadStudy } from "@/features/study/server/data/missed";
+import { StudyAreaScreen } from "@/features/study/StudyArea";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
-import { loadStudy } from "@/server/data/missed";
 import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = indexedMetadata(

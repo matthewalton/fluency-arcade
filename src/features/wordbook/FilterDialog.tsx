@@ -1,0 +1,41 @@
+import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
+import { strings } from "@/i18n/strings";
+
+import { Dialog } from "../../components/ui/Dialog";
+import { FilterFields } from "./FilterFields";
+import type { WordbookNav } from "./useWordbookNav";
+
+import w from "./wordbook.module.css";
+
+/** The phone's ORDER AND FILTERS dialog: what the desktop side column shows below the search. */
+export function FilterDialog({
+  nav,
+  tab,
+  showOrder,
+  onClose,
+}: {
+  nav: WordbookNav;
+  tab: WordbookTab;
+  showOrder: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog
+      title={strings.wordbook.filtersTitle}
+      closeLabel={strings.title.close}
+      onClose={onClose}
+      className={w.filterDialog}
+    >
+      {/* Scrolls when the options are taller than the dialog; the title and × stay put. */}
+      <div className={w.filterBody}>
+        <FilterFields
+          nav={nav}
+          tab={tab}
+          showOrder={showOrder}
+          wide
+          onClear={onClose}
+        />
+      </div>
+    </Dialog>
+  );
+}

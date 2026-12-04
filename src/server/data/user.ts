@@ -3,12 +3,12 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { cache } from "react";
 
-import { linkedProviders, type ProviderId } from "@/lib/providers";
+import { linkedProviders, type ProviderId } from "@/features/account/providers";
 
+import { giveUsername } from "../../features/account/server/usernameStore";
 import { getAuth } from "../auth";
 import { getDb } from "../db";
 import { account, user } from "../schema";
-import { giveUsername } from "../usernameStore";
 
 import "server-only";
 

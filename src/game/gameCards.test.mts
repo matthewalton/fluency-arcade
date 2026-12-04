@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 
 import { loadPack } from "../packs/index.ts";
 import { dealableHere, gameCards, pressPick, toggleTick } from "./gameCards.ts";
-import { VERSUS_MINIGAME_IDS } from "./minigames/ids.ts";
+import { VERSUS_MINIGAME_IDS } from "./minigames/shared/ids.ts";
 
 const all = () => true;
 

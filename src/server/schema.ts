@@ -21,7 +21,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { DIFFICULTIES, GAUNTLET_MODES } from "../config/game.ts";
-import { VERSUS_MINIGAME_IDS } from "../game/minigames/ids.ts";
+import { VERSUS_MINIGAME_IDS } from "../game/minigames/shared/ids.ts";
 import type { Direction, PromptKind, Reason } from "../game/types";
 
 export const DIRECTIONS = [

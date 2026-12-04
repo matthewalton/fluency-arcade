@@ -3,12 +3,12 @@ import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
-import { VersusAreaScreen } from "@/components/VersusArea";
 import { siteCopy } from "@/config/site";
+import { loadVersusSlot } from "@/features/versus/server/data/versusRecord";
+import { VersusAreaScreen } from "@/features/versus/VersusArea";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
-import { loadVersusSlot } from "@/server/data/versusRecord";
 
 export const metadata: Metadata = indexedMetadata(
   siteCopy(),

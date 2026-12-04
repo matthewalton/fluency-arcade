@@ -3,11 +3,11 @@ import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
-import { SinglePlayerScreen } from "@/components/SingleArea";
 import { siteCopy } from "@/config/site";
+import { loadGauntletBests } from "@/features/gauntlet/server/data/gauntlet";
+import { SinglePlayerScreen } from "@/features/single-player/SingleArea";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
-import { loadGauntletBests } from "@/server/data/gauntlet";
 import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = indexedMetadata(

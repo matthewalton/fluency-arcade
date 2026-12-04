@@ -1,17 +1,17 @@
 import type { LanguagePack } from "@/packs/types";
 
 import type { Direction, Minigame, PromptKind } from "../types";
-import { gapGuard } from "./GapGuard";
+import { gapGuard } from "./gap-guard/GapGuard";
+import { listening } from "./listening/Listening";
+import { matchingPairs } from "./matching-pairs/MatchingPairs";
+import { multipleChoice } from "./multiple-choice/MultipleChoice";
+import { sentenceBuilding } from "./sentence-building/SentenceBuilding";
 import {
   MINIGAME_PROMPT_KINDS,
   promptKindFor,
   type VersusMinigameId,
-} from "./ids";
-import { listening } from "./Listening";
-import { matchingPairs } from "./MatchingPairs";
-import { multipleChoice } from "./MultipleChoice";
-import { sentenceBuilding } from "./SentenceBuilding";
-import { wordStrike } from "./WordStrike";
+} from "./shared/ids";
+import { wordStrike } from "./word-strike/WordStrike";
 
 /** Minigame registry. New minigames are added here as separate modules. */
 export const MINIGAMES: Minigame[] = [

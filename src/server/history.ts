@@ -5,19 +5,20 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 
 import { HISTORY_LIMITS } from "@/config/game";
-import { completedDay, isDailyRun, utcDay } from "@/game/daily";
+import { completedDay, isDailyRun, utcDay } from "@/features/daily/daily";
+import { totalsByItem } from "@/features/wordbook/itemTotals";
 import {
   isKindOf,
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
   recordedDirection,
-} from "@/game/minigames/ids";
-import { totalsByItem } from "@/lib/itemTotals";
+} from "@/game/minigames/shared/ids";
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
+import { DAILY_TAG } from "../features/daily/server/data/daily";
+import { WORDBOOK_TAG } from "../features/wordbook/server/wordbookPage";
 import { currentUserId } from "./auth";
-import { DAILY_TAG } from "./data/daily";
 import { getDb } from "./db";
 import { isDuplicate } from "./dbErrors";
 import {
@@ -29,7 +30,6 @@ import {
   PROMPT_KINDS,
   roundResult,
 } from "./schema";
-import { WORDBOOK_TAG } from "./wordbookPage";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;

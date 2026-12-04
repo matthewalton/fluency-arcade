@@ -21,11 +21,11 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { z } from "zod";
 
 import { DEFAULT_PACK_ID, WORDBOOK } from "../src/config/game.ts";
-import type { MinigameId } from "../src/game/minigames/ids.ts";
+import { totalsByItem } from "../src/features/wordbook/itemTotals.ts";
+import { missRun } from "../src/features/wordbook/wordbookRun.ts";
+import type { MinigameId } from "../src/game/minigames/shared/ids.ts";
 import type { Direction, PromptKind, Reason } from "../src/game/types.ts";
-import { totalsByItem } from "../src/lib/itemTotals.ts";
 import { isAcceptedAnswer } from "../src/lib/matching.ts";
-import { missRun } from "../src/lib/wordbookRun.ts";
 import {
   gapPromptSchema,
   matchingSettingsSchema,

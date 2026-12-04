@@ -19,7 +19,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { sentenceProblems } from "../src/game/minigames/sentenceBuildingRounds.ts";
+import { sentenceProblems } from "../src/game/minigames/sentence-building/sentenceBuildingRounds.ts";
 import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
 import { hasNoteLoader, noteProblems } from "../src/packs/notes.ts";

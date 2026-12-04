@@ -12,9 +12,9 @@ import {
   gauntletHearts,
   type GauntletRun,
   newRun,
-} from "./gauntlet.ts";
+} from "../features/gauntlet/gauntlet.ts";
 import type { AnimatingPair } from "./matchBoard.ts";
-import type { MinigameId } from "./minigames/ids.ts";
+import type { MinigameId } from "./minigames/shared/ids.ts";
 import { resolveRound } from "./resolveRound.ts";
 import type {
   Miss,

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 
-import { SEAT_TOKEN_HEADER } from "@/game/versus";
-import { roomState } from "@/server/versusPoll";
+import { roomState } from "@/features/versus/server/versusPoll";
+import { SEAT_TOKEN_HEADER } from "@/features/versus/versus";
 
 /**
  * The room as it stands for the seat whose token the request carries. A

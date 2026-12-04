@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { LeaderboardScreen } from "@/components/leaderboard/LeaderboardScreen";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
+import { LeaderboardScreen } from "@/features/leaderboard/LeaderboardScreen";
+import { loadLeaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { strings } from "@/i18n/strings";
-import { loadLeaderboards } from "@/server/data/leaderboard";
 import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = {

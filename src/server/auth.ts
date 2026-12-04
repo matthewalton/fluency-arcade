@@ -2,12 +2,12 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { headers } from "next/headers";
 
-import { type ProviderId, PROVIDERS } from "@/lib/providers";
+import { type ProviderId, PROVIDERS } from "@/features/account/providers";
 
+import { giveUsername } from "../features/account/server/usernameStore";
+import { clearSeatNames } from "../features/versus/server/versusRoom";
 import { getDb } from "./db";
 import * as schema from "./schema";
-import { giveUsername } from "./usernameStore";
-import { clearSeatNames } from "./versusRoom";
 
 import "server-only";
 

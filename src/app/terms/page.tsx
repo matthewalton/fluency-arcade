@@ -3,10 +3,10 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
 import { InScreen } from "@/components/InScreen";
-import { LegalScreen } from "@/components/LegalScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
+import { LegalScreen } from "@/features/legal/LegalScreen";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
 

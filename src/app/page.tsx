@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ChosenPackProvider } from "@/components/ChosenPack";
-import { HubScreen } from "@/components/Hub";
-import { LanguageStep } from "@/components/LanguageStep";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { HubFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
-import { indexedMetadata } from "@/lib/seo";
+import { HubScreen } from "@/features/hub/Hub";
+import { loadHub } from "@/features/hub/server/data/hub";
+import { ChosenPackProvider } from "@/features/language/ChosenPack";
+import { LanguageStep } from "@/features/language/LanguageStep";
 import {
   currentUtcDay,
   hasDailySet,
   readChosenPack,
-} from "@/server/chosenPack";
-import { loadHub } from "@/server/data/hub";
+} from "@/features/language/server/chosenPack";
+import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
 const copy = siteCopy();

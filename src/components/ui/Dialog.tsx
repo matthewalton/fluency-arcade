@@ -3,7 +3,7 @@
 import { Dialog as Radix } from "radix-ui";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 
-import { playSound } from "@/lib/sound";
+import { playSound } from "@/features/sound/sound";
 
 import { Button } from "./Button";
 import { usePortalContainer } from "./PortalRoot";

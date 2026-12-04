@@ -2,17 +2,17 @@
 
 import { type ReactNode, useState } from "react";
 
-import { type Account, useAccount } from "@/lib/useAccount";
-import { usePackContent } from "@/lib/usePackContent";
+import { type Account, useAccount } from "@/features/account/useAccount";
+import { usePackContent } from "@/features/language/usePackContent";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { useChosenPack } from "./ChosenPack";
+import { SignInDialog } from "../features/account/SignInDialog";
+import { useChosenPack } from "../features/language/ChosenPack";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
-import { SignInDialog } from "./SignInDialog";
 import { PortalRoot } from "./ui/PortalRoot";
 
-import styles from "./game.module.css";
+import styles from "../features/duel/game.module.css";
 import n from "./nav.module.css";
 
 /** What a menu screen's top bar and contents get from the screen around them. */

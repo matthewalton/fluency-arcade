@@ -1,4 +1,4 @@
-import type { MinigameId } from "../game/minigames/ids.ts";
+import type { MinigameId } from "../game/minigames/shared/ids.ts";
 
 /** Display name of the game. Rename here. */
 export const GAME_NAME = "Fluency Arcade";

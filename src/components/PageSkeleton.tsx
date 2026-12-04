@@ -1,4 +1,4 @@
-import styles from "./game.module.css";
+import styles from "../features/duel/game.module.css";
 
 /**
  * The daily challenge's fallback while its Suspense hole reads the chosen

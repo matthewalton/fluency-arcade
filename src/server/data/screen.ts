@@ -1,12 +1,12 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-import { shownPackId } from "@/lib/packCookie";
+import { shownPackId } from "@/features/language/packCookie";
 
-import { readChosenPack } from "../chosenPack";
-import { WORDBOOK_TAG } from "../wordbookPage";
+import { readChosenPack } from "../../features/language/server/chosenPack";
+import { readMissedCount } from "../../features/wordbook/server/data/wordbookItems";
+import { WORDBOOK_TAG } from "../../features/wordbook/server/wordbookPage";
 import { loadBests } from "./bests";
 import { type AccountUser, getCurrentUser } from "./user";
-import { readMissedCount } from "./wordbookItems";
 
 import "server-only";
 

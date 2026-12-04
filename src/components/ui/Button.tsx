@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import { playPressSound } from "@/lib/sound";
+import { playPressSound } from "@/features/sound/sound";
 
 import u from "./ui.module.css";
 

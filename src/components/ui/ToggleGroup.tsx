@@ -3,7 +3,7 @@
 import { ToggleGroup as Radix } from "radix-ui";
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { playPressSound } from "@/lib/sound";
+import { playPressSound } from "@/features/sound/sound";
 
 import u from "./ui.module.css";
 
