@@ -1,18 +1,18 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { DEFAULT_PACK_ID } from "../src/config/game";
 import { strings } from "../src/i18n/strings";
 import { PACK_COOKIE } from "../src/lib/packCookie";
 
-// A guest who has already picked a language, so `/` is the hub.
+/**
+ * The language the tests' guest has already picked, so `/` is the hub. Its
+ * answers are typed with a keyboard of its own, so a duel opens with the
+ * one-time keyboard tip, which `startWordStrike` closes.
+ */
+const PACK = "ko-en";
+
 test.beforeEach(async ({ context }) => {
   await context.addCookies([
-    {
-      name: PACK_COOKIE,
-      value: DEFAULT_PACK_ID,
-      domain: "localhost",
-      path: "/",
-    },
+    { name: PACK_COOKIE, value: PACK, domain: "localhost", path: "/" },
   ]);
 });
 
@@ -33,7 +33,7 @@ async function startWordStrike(page: Page) {
     .getByRole("button", { name: strings.title.play })
     .click();
   await page.getByRole("button", { name: strings.start }).click();
-  // The default pack is typed with a keyboard of its own: its one-time tip first.
+  // PACK's one-time keyboard tip comes first.
   await page.getByRole("button", { name: strings.keyboardTip.done }).click();
   await expect(page.getByRole("textbox")).toBeEnabled();
 }
