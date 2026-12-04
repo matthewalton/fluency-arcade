@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-
-import { WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText } from "@/lib/dates";
@@ -11,8 +8,8 @@ import type { WordbookEntry } from "@/server/data/wordbookTotals";
 
 import { LangSpan } from "../LangSpan";
 import { percent, secondsText } from "./rowText";
+import { useRevealOpen } from "./useRevealOpen";
 
-import styles from "../game.module.css";
 import w from "../wordbook.module.css";
 
 const s = strings.wordbook;
@@ -23,8 +20,8 @@ type LanguageOf = (kind: PromptKind) => LanguageInfo;
 
 /**
  * An opened row's stats: right answers by prompt kind, the item's stats, and
- * the wrong answers given. Stats from the round log (`detail`) load when the
- * row opens; until then they hold their place.
+ * the wrong answers given. It opens once the round log's part (`detail`) has
+ * arrived or failed, so it opens at its final height and never grows.
  */
 export function Details({
   id,
@@ -37,48 +34,31 @@ export function Details({
   pack: LanguagePack;
   entry: WordbookEntry;
   game: GameFilter;
-  detail: WordbookDetail | "failed" | undefined;
+  detail: WordbookDetail | "failed";
 }) {
+  const reveal = useRevealOpen();
   const { target, base } = pack.meta;
   const languageOf: LanguageOf = (kind) =>
     kind === "toBase" || kind === "matchToBase" ? base : target;
-  const ready = detail && detail !== "failed" ? detail : null;
-  const loading = detail === undefined;
-  // Placeholder for a value the round log hasn't returned yet: the same height
-  // as the real value, so nothing shifts when it lands.
-  const pending: ReactNode = loading ? (
-    <>
-      <span className={w.skeleton} aria-hidden="true" />
-      <span className={styles.srOnly}>{s.loading}</span>
-    </>
-  ) : (
-    s.none
-  );
+  const ready = detail === "failed" ? null : detail;
 
-  // Item stats already say whether wrong answers exist, so their section holds
-  // its place while loading: one line of chips, as tall as the real line.
-  const wrongs = entry.kinds.reduce((n, k) => n + k.wrong, 0);
-  const placeholderChips = loading
-    ? Math.min(wrongs, WORDBOOK.wrongAnswersShown)
-    : 0;
-
-  const stats: { label: string; value: ReactNode }[] = [
+  const stats: { label: string; value: string }[] = [
     { label: s.missedInARow, value: String(longestRun(entry.kinds, game)) },
     {
       label: s.rightInARow,
-      value: ready ? String(ready.rightInARow) : pending,
+      value: ready ? String(ready.rightInARow) : s.none,
     },
     { label: s.tooSlow, value: String(entry.timeouts) },
     {
       label: s.averageAnswer,
-      value: ready ? secondsText(ready.averageMs) : pending,
+      value: ready ? secondsText(ready.averageMs) : s.none,
     },
     { label: s.firstSeen, value: dateText(entry.firstSeenAt) },
   ];
 
   return (
-    <div className={w.drawer}>
-      <div id={id} className={w.details} aria-busy={loading}>
+    <div ref={reveal} className={w.drawer}>
+      <div id={id} className={w.details}>
         <ByPrompt entry={entry} languageOf={languageOf} />
 
         <dl className={w.stats}>
@@ -92,22 +72,6 @@ export function Details({
 
         {ready && ready.wrongAnswers.length > 0 && (
           <WrongAnswers detail={ready} languageOf={languageOf} />
-        )}
-
-        {placeholderChips > 0 && (
-          <section className={w.section} aria-hidden="true">
-            <h3 className={w.sectionLabel}>{s.wrongAnswers}</h3>
-            <ul className={`${w.givens} ${w.givensPending}`}>
-              {Array.from({ length: placeholderChips }, (_, i) => (
-                <li key={i} className={w.given}>
-                  {/* A space in the pack's font, so the chip is as tall as a real one. */}
-                  <span className={`${w.givenText} ${w.skeletonChip}`}>
-                    &nbsp;
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
         )}
       </div>
     </div>

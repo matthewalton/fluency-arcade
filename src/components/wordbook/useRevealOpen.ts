@@ -6,22 +6,31 @@ import w from "../wordbook.module.css";
 
 /**
  * An opened row grows inside the list's scroll box: if it won't fit where it
- * is, the list scrolls to show it, once, as it opens. Never again when the
- * drawer finishes opening or the stats land, so nothing moves under the
- * player's eyes. Put the ref on the row.
+ * is, the list scrolls to show it, once, as its drawer mounts (its stats already
+ * in). Never again, not when the open animation ends, so nothing
+ * moves under the player's eyes. Put the ref on the drawer.
  */
-export function useRevealOpen(open: boolean) {
-  const ref = useRef<HTMLLIElement>(null);
+export function useRevealOpen() {
+  const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const row = ref.current;
+    const drawer = ref.current;
+    const row = drawer?.closest("li");
     const list = row?.closest(`.${w.list}`);
-    const details = row?.querySelector(`.${w.details}`);
+    const details = drawer?.querySelector(`.${w.details}`);
+    const last = details?.lastElementChild;
 
-    if (open && row && list && details) {
-      revealRow(list, row, details);
+    if (row && list && details && last) {
+      // The drawer opens in steps from nothing, so measure where it will end:
+      // its last part's bottom plus the details' own bottom padding.
+      const top = row.getBoundingClientRect().top;
+      const bottom =
+        last.getBoundingClientRect().bottom +
+        parseFloat(getComputedStyle(details).paddingBottom);
+
+      revealRow(list, { top, height: bottom - top });
     }
-  }, [open]);
+  }, []);
 
   return ref;
 }

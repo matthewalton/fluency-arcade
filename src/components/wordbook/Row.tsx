@@ -15,7 +15,6 @@ import { LangSpan } from "../LangSpan";
 import { Button } from "../ui/Button";
 import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
-import { useRevealOpen } from "./useRevealOpen";
 
 import w from "../wordbook.module.css";
 
@@ -44,7 +43,6 @@ export function Row({
 }) {
   const queryClient = useQueryClient();
   const item = findItem(pack, entry.itemId);
-  const reveal = useRevealOpen(open);
 
   if (!item) {
     return null;
@@ -53,7 +51,8 @@ export function Row({
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
   const { main, sub, tone } = rowMeta(entry, tab, order);
-  // Hovering or focusing fetches the stats, so most opens show them at once.
+  // Pressing, hovering or focusing fetches the stats, so most opens show them
+  // at once (a tap starts the fetch on pointerdown, before its click).
   const prefetch = async () => {
     try {
       await queryClient.query(wordStatsQuery(pack.meta.id, entry.itemId));
@@ -63,10 +62,13 @@ export function Row({
   };
 
   return (
-    <li ref={reveal} className={`${w.row} ${open ? w.rowOpen : ""}`}>
+    <li className={`${w.row} ${open ? w.rowOpen : ""}`}>
       <Button
         className={w.head}
         onClick={onToggle}
+        onPointerDown={() => {
+          void prefetch();
+        }}
         onPointerEnter={() => {
           void prefetch();
         }}
