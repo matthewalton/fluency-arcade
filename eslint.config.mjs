@@ -115,10 +115,20 @@ const eslintConfig = defineConfig([
   // Strict, type-aware TypeScript rules (docs/standards.md section 2, ADR 0017).
   ...tseslint.configs.strictTypeChecked.map((config) => ({
     ...config,
-    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
   })),
   {
-    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -157,7 +167,12 @@ const eslintConfig = defineConfig([
   },
   // async/await with try / catch / finally, never .then(), .catch() or .finally() (docs/standards.md section 1).
   {
-    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
     plugins: { promise },
     rules: { "promise/prefer-await-to-then": ["error", { strict: true }] },
   },
@@ -195,7 +210,12 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
     plugins: {
       standards: {
         rules: {
@@ -328,7 +348,12 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
       // Components and types PascalCase, everything else camelCase, constants may be UPPER_CASE.
@@ -370,7 +395,12 @@ const eslintConfig = defineConfig([
   // File names (docs/standards.md section 8): components PascalCase.tsx, other modules camelCase.ts,
   // Next.js route files as Next.js names them.
   {
-    files: ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"],
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/filename-naming-convention": [
