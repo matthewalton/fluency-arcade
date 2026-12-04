@@ -9,6 +9,17 @@ export function ProcessorsSection() {
           web host, it sees your IP address when your browser loads a page.
         </li>
         <li>
+          <strong>Vercel Speed Insights and Web Analytics</strong> count page
+          views and measure how fast pages load. They are anonymous and set no
+          cookies.
+        </li>
+        <li>
+          <strong>Sentry</strong> receives a report when the game hits an error:
+          what went wrong, the page and your browser. If you are signed in, the
+          report carries your account&apos;s id and no other personal data: no
+          IP address, name, email or anything you typed.
+        </li>
+        <li>
           <strong>Neon</strong> hosts the database that holds everything listed
           above.
         </li>
