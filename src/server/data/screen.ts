@@ -4,8 +4,8 @@ import { shownPackId } from "@/features/language/packCookie";
 import type { InterfaceLang } from "@/i18n/interfaceLang";
 
 import {
+  interfaceLangOf,
   readChosenPack,
-  readInterfaceLang,
 } from "../../features/language/server/chosenPack";
 import { readMissedCount } from "../../features/wordbook/server/data/wordbookItems";
 import { WORDBOOK_TAG } from "../../features/wordbook/server/wordbookPage";
@@ -46,11 +46,11 @@ async function loadMissedCount(userId: string, packId: string) {
 
 /** The chosen pack and the signed-in player's account data, read in parallel once the session is known. */
 export async function loadScreen(): Promise<Screen> {
-  const [packId, interfaceLang, user] = await Promise.all([
+  const [packId, user] = await Promise.all([
     readChosenPack(),
-    readInterfaceLang(),
     getCurrentUser(),
   ]);
+  const interfaceLang = interfaceLangOf(packId);
 
   if (!user) {
     return { packId, interfaceLang, account: GUEST };

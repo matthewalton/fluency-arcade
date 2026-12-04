@@ -22,12 +22,9 @@ export async function readChosenPack(): Promise<string | null> {
   );
 }
 
-/** The interface language: the chosen pack's base language, or the default before one is chosen (ADR 0001). */
-export async function readInterfaceLang(): Promise<InterfaceLang> {
-  const id = await readChosenPack();
-
-  return interfaceLangFor(id == null ? null : getPackShell(id).meta.base.code);
-}
+/** The interface language for the chosen pack (`readChosenPack`): its base language, or the default before one is chosen (ADR 0001). */
+export const interfaceLangOf = (packId: string | null): InterfaceLang =>
+  interfaceLangFor(packId == null ? null : getPackShell(packId).meta.base.code);
 
 /** Whether the pack has a daily set on this UTC day; the same for every player, so cached by pack and day. */
 export async function hasDailySet(packId: string, day: string) {
