@@ -1,4 +1,4 @@
-name:    Setup
+name: Setup
 description: Install pnpm, Node from .nvmrc and the locked dependencies.
 
 runs:
