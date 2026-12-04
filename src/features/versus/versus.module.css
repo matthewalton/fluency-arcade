@@ -762,11 +762,8 @@
   }
 
   .roomTag {
-    display: none;
-  }
-
-  .roomTag + .roomSound {
-    margin-inline-start: auto;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .over {

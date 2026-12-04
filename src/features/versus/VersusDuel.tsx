@@ -9,8 +9,10 @@ import {
 import { versusBand } from "@/features/versus/versusBand";
 import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
+import { strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
+import { NamePlate } from "../duel/NamePlate";
 import { seatName } from "./seatName";
 import { type DuelCalls, useVersusRace } from "./useVersusRace";
 import { VersusBoard } from "./VersusBoard";
@@ -59,11 +61,15 @@ export function VersusDuel({
         />
       )}
       <VersusModeBar
-        minigame={played.minigame}
         code={stranger ? null : snapshot.code}
         leave={room.leave}
       />
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
+        <NamePlate
+          name={(
+            strings.modes[played.minigame] ?? played.minigame
+          ).toUpperCase()}
+        />
         <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
         <VersusBoard
           state={state}
