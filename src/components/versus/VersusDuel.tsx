@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 
 import { getVersusMinigame } from "@/game/minigames";

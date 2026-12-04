@@ -13,7 +13,7 @@ export type DuelCalls = Pick<
 export function useVersusRace(
   snapshot: RoomSnapshot,
   seat: Seat,
-  room: DuelCalls,
+  room: Pick<DuelCalls, "now" | "submit" | "nudge">,
 ) {
   const duel = useVersusDuel({
     snapshot,
