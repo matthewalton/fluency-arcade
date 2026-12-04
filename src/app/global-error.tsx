@@ -4,6 +4,8 @@ import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { fill } from "@/fonts/fill";
+import { pixel } from "@/fonts/pixel";
 import { strings, UI_LANG } from "@/i18n/strings";
 
 import styles from "@/features/duel/game.module.css";
@@ -27,7 +29,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang={UI_LANG}>
+    <html lang={UI_LANG} className={`${pixel.variable} ${fill.variable}`}>
       <body>
         <div className={styles.page}>
           <ErrorMessage title={strings.error.title} body={strings.error.body} />

@@ -1,21 +1,16 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { Pixelify_Sans } from "next/font/google";
 
 import { QueryProvider } from "@/components/QueryProvider";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { fill } from "@/fonts/fill";
+import { pixel } from "@/fonts/pixel";
 import { UI_LANG } from "@/i18n/strings";
 import { SHARE_CARD } from "@/lib/seo";
 
 import "./globals.css";
-
-const pixel = Pixelify_Sans({
-  variable: "--font-pixel",
-  subsets: ["latin"],
-});
 
 const copy = siteCopy();
 
