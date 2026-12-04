@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans } from "next/font/google";
 
@@ -52,6 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={UI_LANG} className={`${pixel.variable} ${fill.variable}`}>
       <body>
         <QueryProvider>{children}</QueryProvider>
+        {/* Real players' web vitals and page views, cookieless (ADR 0020). */}
+        <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );

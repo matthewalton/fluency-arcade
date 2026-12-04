@@ -29,6 +29,8 @@
     "@neondatabase/serverless": "^1.2.1",
     "@sentry/nextjs": "^11.23.0",
     "@tanstack/react-query": "^5.108.4",
+    "@vercel/analytics": "2.0.1",
+    "@vercel/speed-insights": "2.1.1",
     "better-auth": "^1.7.27",
     "drizzle-orm": "^0.45.4",
     "jszip": "3.10.2",
