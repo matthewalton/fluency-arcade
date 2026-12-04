@@ -14,12 +14,11 @@ import {
   leftOf,
   matchOver,
   type Room,
+  type RoundRow,
   scoreOf,
 } from "./versusRules";
 
 import "server-only";
-
-type RoundRow = typeof versusRound.$inferSelect;
 
 /**
  * Dealing a room's rounds: the first once PLAYER 2 is in, then each next one
@@ -92,7 +91,7 @@ export function dealFirstRound(room: Room, now: Date) {
  * it; a Typing race goes to more words right), and a decided round is
  * followed by the next one, unless the match is over. Safe to run any
  * number of times, from either player. Returns the round it ended at its
- * deadline, if any.
+ * deadline, if this call is the one that ended it.
  */
 export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
   const db = getDb();
@@ -103,16 +102,16 @@ export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
     return null;
   }
 
-  const ended = endsAtDeadline(room, last, now) ? last : null;
+  let ended: RoundRow | null = null;
 
-  if (ended?.minigame === "typing-race") {
-    await endRace(room, last);
+  if (endsAtDeadline(room, last, now) && last.minigame === "typing-race") {
+    ended = (await endRace(room, last)) ? last : null;
     rounds = await loadRounds(room.id);
-  } else if (ended) {
+  } else if (endsAtDeadline(room, last, now)) {
     const claims = { p1: last.p1Pairs ?? [], p2: last.p2Pairs ?? [] };
 
     // Only if no pair was claimed since the read: a claim sent just in time may still land first.
-    await db
+    const timedOut = await db
       .update(versusRound)
       .set({
         outcome: "timeout",
@@ -126,7 +125,10 @@ export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
           isNull(versusRound.outcome),
           stillHolds(claims),
         ),
-      );
+      )
+      .returning({ n: versusRound.n });
+
+    ended = timedOut.length > 0 ? last : null;
     rounds = await loadRounds(room.id);
   }
 

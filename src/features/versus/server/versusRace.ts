@@ -13,7 +13,7 @@ import type { LanguagePack } from "@/packs/types";
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
 import { loadRow, openAt } from "./versusAnswer";
-import { leftOf, type Room } from "./versusRules";
+import { leftOf, type Room, type RoundRow } from "./versusRules";
 
 import "server-only";
 
@@ -22,8 +22,6 @@ import "server-only";
  * words go on its round as they are sent, and the race ends at its
  * deadline. The server judges every word against the dealt text itself.
  */
-
-type RoundRow = typeof versusRound.$inferSelect;
 
 const typedColumn = (seat: Seat) =>
   seat === "p1" ? versusRound.p1Typed : versusRound.p2Typed;
@@ -80,9 +78,9 @@ export async function addRaceWords(
 /**
  * Ends a race past its deadline: more words right wins, a tie is a draw
  * (no winner). Only if no words landed since the read, so a send that was
- * just in time still counts.
+ * just in time still counts. Returns whether this call ended it.
  */
-export async function endRace(room: Room, row: RoundRow): Promise<void> {
+export async function endRace(room: Room, row: RoundRow): Promise<boolean> {
   const pack = await loadPack(room.packId);
   const words = raceWordsOf(pack, row.promptId);
   const winner = raceWinner({
@@ -90,7 +88,7 @@ export async function endRace(room: Room, row: RoundRow): Promise<void> {
     p2: raceProgress(words, row.p2Typed),
   });
 
-  await getDb()
+  const ended = await getDb()
     .update(versusRound)
     .set({ outcome: "timeout", winner, resolvedAt: row.deadline })
     .where(
@@ -101,7 +99,10 @@ export async function endRace(room: Room, row: RoundRow): Promise<void> {
         sql`${typedCount("p1")} = ${row.p1Typed?.length ?? 0}`,
         sql`${typedCount("p2")} = ${row.p2Typed?.length ?? 0}`,
       ),
-    );
+    )
+    .returning({ n: versusRound.n });
+
+  return ended.length > 0;
 }
 
 /**
