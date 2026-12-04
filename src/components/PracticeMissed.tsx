@@ -38,10 +38,11 @@ export function PracticeMissed({
   useLayoutEffect(() => () => setOpen(false), []);
 
   // Disabled until the counts arrive, so the phone's strip (sized by its
-  // content) already holds the button and the list under it stays put.
+  // content) already holds the button and the list under it stays put. Not
+  // busy: offline the counts never come, and practice just stays off.
   if (!ways || only === "loading") {
     return (
-      <Button variant="primary" disabled aria-busy>
+      <Button variant="primary" disabled aria-busy={only === "loading"}>
         {strings.practice.button}
       </Button>
     );
