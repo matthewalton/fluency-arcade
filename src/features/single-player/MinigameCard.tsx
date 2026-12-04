@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 
 import type { AnyMinigame, MinigameOptions } from "@/game/types";
-import { infoId } from "@/i18n/translator";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -39,7 +38,7 @@ export function MinigameCard({
       </div>
       <h2 className={tm.cardName}>{name.toUpperCase()}</h2>
       <p className={tm.description}>
-        {t(`minigameInfo.${infoId(minigame)}.description`, {
+        {t(`minigameInfo.${minigame.id}.description`, {
           language: pack.meta.target.name,
         })}
       </p>

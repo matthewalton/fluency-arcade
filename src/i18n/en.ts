@@ -1,3 +1,6 @@
+import type { MinigameId } from "../game/minigames/shared/ids.ts";
+import type { PromptKind } from "../game/types.ts";
+
 /**
  * The English interface text: the default interface language, and the shape
  * every other language's messages are checked against (each declared
@@ -7,6 +10,7 @@
  * `getTranslations`), never directly; `request.ts` loads only the current
  * interface language's set.
  */
+
 export const en = {
   modes: {
     "word-strike": "Word Strike",
@@ -16,7 +20,7 @@ export const en = {
     "matching-pairs": "Matching Pairs",
     "typing-race": "Typing race",
     listening: "Listening",
-  } as Record<string, string>,
+  } satisfies Record<MinigameId, string>,
   modesLabel: "Minigame",
   /** Gauntlet: a random minigame every round until the hearts run out. */
   gauntlet: {
@@ -339,7 +343,7 @@ export const en = {
         "Type it in {language} and press Enter before time runs out",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: ["Switch the direction to practise both ways."],
+      rule: "Switch the direction to practise both ways.",
     },
     "gap-guard": {
       description:
@@ -349,7 +353,7 @@ export const en = {
         "Pick the missing piece, or press 1, 2 or 3",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: [],
+      rule: "",
     },
     "multiple-choice": {
       description:
@@ -359,7 +363,7 @@ export const en = {
         "Pick the right answer, or press 1, 2, 3 or 4",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: ["Each round asks one way round or the other, picked at random."],
+      rule: "Each round asks one way round or the other, picked at random.",
     },
     "sentence-building": {
       description:
@@ -369,7 +373,7 @@ export const en = {
         "Tap the words in order, or press Enter on one. Backspace takes the last back",
         "Press CHECK. A right order fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: ["Sentences have 3 to 8 words."],
+      rule: "Sentences have 3 to 8 words.",
     },
     "matching-pairs": {
       description:
@@ -379,9 +383,7 @@ export const en = {
         "Tap the tile it pairs with",
         "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
       ],
-      rules: [
-        "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
-      ],
+      rule: "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
     },
     "typing-race": {
       description:
@@ -391,9 +393,7 @@ export const en = {
         "Space moves on to the next word, even with a mistake",
         "Right words before time runs out count",
       ],
-      rules: [
-        "One minute, the same at every difficulty. Accents, capitals and punctuation must match.",
-      ],
+      rule: "One minute, the same at every difficulty. Accents, capitals and punctuation must match.",
     },
     listening: {
       description:
@@ -403,16 +403,15 @@ export const en = {
         "Pick its meaning, or press 1, 2, 3 or 4",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rules: [
-        "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
-      ],
+      rule: "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
     },
   } satisfies Record<
-    string,
+    MinigameId,
     {
       description: string;
       steps: readonly [string, string, string];
-      rules: readonly string[];
+      /** The minigame's own rule under the duel's; empty for none. */
+      rule: string;
     }
   >,
   /** A duel's rules, under every round minigame's own. */
@@ -684,7 +683,7 @@ export const en = {
       matchToTarget: "Pair with {language}",
       matchToBase: "Pair with {language}",
       typing: "Typing race",
-    } as Record<string, string>,
+    } satisfies Record<PromptKind, string>,
     meterAria: "{n}% right",
     rightInARow: "RIGHT IN A ROW",
     /** An opened row's run: its longest misses in a row in one prompt kind of the chosen game. */
@@ -803,9 +802,6 @@ export const en = {
     /** The share card's line under the name. */
     tagline: "Vocabulary duels in {languages}",
     cardAlt: "{game}: vocabulary duels in {languages}",
-    /** Between the language names, and before the last one. */
-    listComma: ", ",
-    listAnd: " and ",
   },
 } as const;
 

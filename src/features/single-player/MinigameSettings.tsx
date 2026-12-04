@@ -1,12 +1,11 @@
 "use client";
 
-import { useMessages, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { RULES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
-import { infoId } from "@/i18n/translator";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import {
@@ -42,12 +41,12 @@ export function MinigameSettings({
   place: "side" | "dialog";
 }) {
   const t = useTranslations();
-  const messages = useMessages();
 
   const { difficulty, direction, setDifficulty, setDirection } = settings;
   const howToId = useId();
   // Combos and stages are a duel's; a minigame with its own screen has neither.
   const shared = isRoundMinigame(minigame) ? SHARED_RULES : [];
+  const rule = t(`minigameInfo.${minigame.id}.rule`);
   const rules = [
     ...shared.map((key) =>
       t(key, {
@@ -56,8 +55,7 @@ export function MinigameSettings({
         step: RULES.fuseStepMs / 1000,
       }),
     ),
-    // Plain text with no arguments, so read as written.
-    ...messages.minigameInfo[infoId(minigame)].rules,
+    ...(rule ? [rule] : []),
   ];
   const HowTo = minigame.HowTo;
   const Heading = place === "side" ? "h2" : "h3";

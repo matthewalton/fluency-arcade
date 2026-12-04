@@ -7,11 +7,11 @@ import { siteCopy } from "@/config/site";
 const SCREEN = "#2a2440";
 
 /** Installs the game with the hi-score bars icon, scaled from its 32px art with nearest neighbour. */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     name: GAME_NAME,
     short_name: GAME_NAME,
-    description: siteCopy().descriptions["/"],
+    description: (await siteCopy()).descriptions["/"],
     start_url: "/",
     display: "standalone",
     background_color: SCREEN,

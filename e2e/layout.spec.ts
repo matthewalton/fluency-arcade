@@ -124,7 +124,7 @@ const textLines = (page: Page, selector: string) =>
 test("the game header stays on one line at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/play");
-  const name = en.modes["sentence-building"] ?? "";
+  const name = en.modes["sentence-building"];
 
   // The longest minigame name. A phone swipes the carousel; its NEXT button
   // is there only for a keyboard.
@@ -224,7 +224,7 @@ test("the versus header stays on one line at 360px", async ({ page }) => {
   );
   await page.goto(`/versus/${code}`);
 
-  const name = en.modes["sentence-building"] ?? "";
+  const name = en.modes["sentence-building"];
   const plate = page.getByRole("main").getByRole("heading", { level: 1 });
 
   // Only the minigame's name, with no VERSUS in front.

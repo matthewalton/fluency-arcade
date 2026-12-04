@@ -22,7 +22,7 @@ import { indexedMetadata } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getShellTranslations();
 
-  return indexedMetadata(siteCopy(), "/privacy", t("legal.privacyTitle"));
+  return indexedMetadata(await siteCopy(), "/privacy", t("legal.privacyTitle"));
 }
 
 /**

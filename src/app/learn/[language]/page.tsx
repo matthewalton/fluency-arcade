@@ -34,7 +34,7 @@ export async function generateMetadata({
 }: PageProps<"/learn/[language]">): Promise<Metadata> {
   const { name } = getPackShell(await packFor(params)).meta.target;
 
-  return learnMetadata(siteCopy(), name, learnPath(name));
+  return learnMetadata(await siteCopy(), name, learnPath(name));
 }
 
 /**

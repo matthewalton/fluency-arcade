@@ -1,6 +1,9 @@
 import type { useTranslations } from "next-intl";
 
-import type { InterfaceText } from "./en";
+import {
+  MINIGAME_PROMPT_KINDS,
+  type MinigameId,
+} from "../game/minigames/shared/ids.ts";
 
 /**
  * next-intl's translator for every message (`useTranslations()` or
@@ -9,10 +12,9 @@ import type { InterfaceText } from "./en";
  */
 export type Translator = ReturnType<typeof useTranslations<never>>;
 
-/** A minigame's name by its id, or the id itself for one with no name (an id stored before a rename, say). */
-export const modeName = (t: Translator, id: string): string =>
-  t.has(`modes.${id}`) ? t(`modes.${id}`) : id;
+const isMinigameId = (id: string): id is MinigameId =>
+  Object.hasOwn(MINIGAME_PROMPT_KINDS, id);
 
-/** A minigame's key in `minigameInfo`, which has an entry for every minigame id. */
-export const infoId = (minigame: { id: string }) =>
-  minigame.id as keyof InterfaceText["minigameInfo"];
+/** A minigame's name by its id, or the id itself for one that isn't a minigame (an id stored before a rename, say). */
+export const modeName = (t: Translator, id: string): string =>
+  isMinigameId(id) ? t(`modes.${id}`) : id;

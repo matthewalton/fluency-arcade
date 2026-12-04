@@ -19,9 +19,11 @@ import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
-const copy = siteCopy();
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = await siteCopy();
 
-export const metadata: Metadata = indexedMetadata(copy, "/", copy.homeTitle);
+  return indexedMetadata(copy, "/", copy.homeTitle);
+}
 
 /**
  * The shell is static; the screen streams in once the chosen pack and the

@@ -13,7 +13,7 @@ import { indexedMetadata } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getShellTranslations();
 
-  return indexedMetadata(siteCopy(), "/terms", t("legal.termsTitle"));
+  return indexedMetadata(await siteCopy(), "/terms", t("legal.termsTitle"));
 }
 
 /** The Terms of Service. Long prose, so it lives here rather than in the interface text (`src/i18n/`). */

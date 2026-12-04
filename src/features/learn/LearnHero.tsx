@@ -1,4 +1,5 @@
 import type { LearnContent } from "@/features/learn/learnPage";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { languageList } from "@/lib/seo";
 import type { PackShell } from "@/packs/types";
@@ -40,7 +41,9 @@ export async function LearnHero({
         {target.nativeName}
       </h1>
       <p className={l.lead}>
-        {t("learn.lead", { counts: languageList(parts) })}
+        {t("learn.lead", {
+          counts: languageList(parts, DEFAULT_INTERFACE_LANG),
+        })}
       </p>
       <LearnPlay packId={packId} size="hero" />
     </section>

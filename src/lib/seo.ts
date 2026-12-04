@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import { createTranslator } from "next-intl";
 
 import { DIFFICULTIES, VERSUS } from "../config/game.ts";
-import { en, type InterfaceText } from "../i18n/en.ts";
-import { DEFAULT_INTERFACE_LANG } from "../i18n/interfaceLang.ts";
-
-// Titles, descriptions and share cards are in the static shell, so in the default interface language.
-const messages: InterfaceText = en;
-const t = createTranslator({ locale: DEFAULT_INTERFACE_LANG, messages });
+import type { Translator } from "../i18n/translator.ts";
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
 export const INDEXED_PATHS = [
@@ -21,26 +15,22 @@ export const INDEXED_PATHS = [
 ] as const;
 export type IndexedPath = (typeof INDEXED_PATHS)[number];
 
-/** "Korean, Spanish and French". */
-export function languageList(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-
-  return (
-    names.slice(0, -1).join(t("seo.listComma")) +
-    t("seo.listAnd") +
-    names[names.length - 1]
-  );
-}
+/** "Korean, Spanish, and French", in the interface language `locale`. */
+export const languageList = (names: readonly string[], locale: string) =>
+  new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 
 /**
  * Every SEO text, built from the game's name and the target languages of
  * the packs in the registry (ADR 0001), so a rename or a new pack updates
- * them all.
+ * them all. `t` and `locale` are the interface language's: titles,
+ * descriptions and share cards are in the static shell, so the default one.
  */
-export function seoCopy(game: string, languageNames: readonly string[]) {
-  const languages = languageList(languageNames);
+export function seoCopy(
+  game: string,
+  languageNames: readonly string[],
+  { t, locale }: { t: Translator; locale: string },
+) {
+  const languages = languageList(languageNames, locale);
 
   return {
     game,

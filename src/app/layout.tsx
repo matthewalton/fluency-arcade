@@ -17,29 +17,31 @@ const pixel = Pixelify_Sans({
   subsets: ["latin"],
 });
 
-const copy = siteCopy();
-
 /**
  * The defaults every page builds on. Canonical and `og:url` are set per
  * indexed page (`indexedMetadata`), so a noindex page never points at another.
  */
-export const metadata: Metadata = {
-  metadataBase: siteUrl(),
-  title: { default: copy.homeTitle, template: `%s · ${GAME_NAME}` },
-  description: copy.descriptions["/"],
-  openGraph: {
-    type: "website",
-    siteName: GAME_NAME,
-    title: copy.homeTitle,
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = await siteCopy();
+
+  return {
+    metadataBase: siteUrl(),
+    title: { default: copy.homeTitle, template: `%s · ${GAME_NAME}` },
     description: copy.descriptions["/"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: copy.homeTitle,
-    description: copy.descriptions["/"],
-    images: [{ ...SHARE_CARD, alt: copy.cardAlt }],
-  },
-};
+    openGraph: {
+      type: "website",
+      siteName: GAME_NAME,
+      title: copy.homeTitle,
+      description: copy.descriptions["/"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: copy.homeTitle,
+      description: copy.descriptions["/"],
+      images: [{ ...SHARE_CARD, alt: copy.cardAlt }],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

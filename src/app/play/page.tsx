@@ -14,7 +14,7 @@ import { loadScreen } from "@/server/data/screen";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getShellTranslations();
 
-  return indexedMetadata(siteCopy(), "/play", t("nav.singleTitle"));
+  return indexedMetadata(await siteCopy(), "/play", t("nav.singleTitle"));
 }
 
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */

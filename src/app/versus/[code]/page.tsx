@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { cleanCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,5 +31,9 @@ async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   const room = cleanCode(decodeURIComponent(code));
 
   // Keyed by the code: FIND OPPONENT can move a waiter to another room, which starts fresh.
-  return <VersusScreen key={room} code={room} />;
+  return (
+    <PackInterfaceText>
+      <VersusScreen key={room} code={room} />
+    </PackInterfaceText>
+  );
 }

@@ -22,7 +22,7 @@ const legalText = () =>
 export async function generateMetadata(): Promise<Metadata> {
   const t = await legalText();
 
-  return indexedMetadata(siteCopy(), "/credits", t("creditsTitle"));
+  return indexedMetadata(await siteCopy(), "/credits", t("creditsTitle"));
 }
 
 /**
