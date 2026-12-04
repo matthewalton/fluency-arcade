@@ -34,8 +34,10 @@ export interface CoachGame {
 /**
  * Stik's coach row at game over (round 33, option A): one tip about the game
  * just played, under the result. A tip about a word opens the Wordbook, a
- * guest's asks to sign in, and a good game's has no button. Laid out at the
- * tip's own size before the tip shows, so the review list never moves.
+ * guest's asks to sign in, and a good game's has no button. On a phone or
+ * tablet portrait it is the hub's strip (design round 44, option A). Laid
+ * out at the tip's own size before the tip shows, so the review list never
+ * moves.
  */
 export function GameOverCoach({
   game: played,
@@ -101,7 +103,7 @@ export function GameOverCoach({
       line={line}
       reserve={reserve}
       action={actionFor(tip, wordbookHref, t, onOpenSignIn)}
-      className={`${c.over} ${quiet ? c.overQuiet : ""}`}
+      className={`${c.over} ${c.strip} ${quiet ? c.overQuiet : ""}`}
     />
   );
 }
