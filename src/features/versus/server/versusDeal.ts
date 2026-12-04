@@ -7,12 +7,13 @@ import { roundDeadline, roundFuseMs } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
+import { endRace } from "./versusRace";
 import {
   dealtWith,
-  heartsOf,
-  heartsWinner,
   leftOf,
+  matchOver,
   type Room,
+  scoreOf,
 } from "./versusRules";
 
 import "server-only";
@@ -85,8 +86,9 @@ export function dealFirstRound(room: Room, now: Date) {
 /**
  * Brings the room up to date: an open round past its deadline ends with
  * nobody right (on a Matching pairs board, the seat with more pairs takes
- * it), and a decided round is followed by the next one, unless a
- * player is out of hearts. Safe to run any number of times, from either player.
+ * it; a Typing race goes to more words right), and a decided round is
+ * followed by the next one, unless the match is over. Safe to run any
+ * number of times, from either player.
  */
 export async function advance(room: Room, now: Date): Promise<void> {
   const db = getDb();
@@ -97,7 +99,14 @@ export async function advance(room: Room, now: Date): Promise<void> {
     return;
   }
 
-  if (!last.outcome && last.deadline <= now) {
+  if (
+    !last.outcome &&
+    last.deadline <= now &&
+    last.minigame === "typing-race"
+  ) {
+    await endRace(room, last);
+    rounds = await loadRounds(room.id);
+  } else if (!last.outcome && last.deadline <= now) {
     const claims = { p1: last.p1Pairs ?? [], p2: last.p2Pairs ?? [] };
 
     // Only if no pair was claimed since the read: a claim sent just in time may still land first.
@@ -124,7 +133,7 @@ export async function advance(room: Room, now: Date): Promise<void> {
   if (
     !latest?.outcome ||
     leftOf(room).length > 0 ||
-    heartsWinner(heartsOf(rounds))
+    matchOver(scoreOf(rounds))
   ) {
     return;
   }

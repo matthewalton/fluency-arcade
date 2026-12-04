@@ -7,14 +7,31 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { forfeitOf, heartsOf, winnerOf } from "./versusRules.ts";
+import {
+  forfeitOf,
+  heartsOf,
+  matchOver,
+  scoreOf,
+  winnerOf,
+} from "./versusRules.ts";
 
 const stayed = { p1Left: false, p2Left: false };
+/** A match's score with these hearts left and no draw. */
+const won = (hearts: { p1: number; p2: number }) => ({ hearts, drawn: false });
+const race = (winner: "p1" | "p2" | null, outcome: "timeout" | null) => [
+  { minigame: "typing-race" as const, winner, outcome },
+];
 
 describe("heartsOf", () => {
   it("breaks one heart of the other seat for each round won", () => {
     assert.deepEqual(
-      heartsOf([{ winner: "p1" }, { winner: null }, { winner: "p1" }]),
+      heartsOf(
+        (["p1", null, "p1"] as const).map((winner) => ({
+          winner,
+          outcome: "correct" as const,
+          minigame: "word-strike" as const,
+        })),
+      ),
       { p1: 3, p2: 1 },
     );
   });
@@ -22,16 +39,16 @@ describe("heartsOf", () => {
 
 describe("winnerOf", () => {
   it("is nobody while both players have hearts and stay", () => {
-    assert.equal(winnerOf(stayed, { p1: 1, p2: 2 }), null);
+    assert.equal(winnerOf(stayed, won({ p1: 1, p2: 2 })), null);
   });
 
   it("is the last player with hearts", () => {
-    assert.equal(winnerOf(stayed, { p1: 0, p2: 2 }), "p2");
+    assert.equal(winnerOf(stayed, won({ p1: 0, p2: 2 })), "p2");
   });
 
   it("is the player who stayed when the other left mid-match", () => {
     assert.equal(
-      winnerOf({ p1Left: true, p2Left: false }, { p1: 3, p2: 1 }),
+      winnerOf({ p1Left: true, p2Left: false }, won({ p1: 3, p2: 1 })),
       "p2",
     );
   });
@@ -40,22 +57,51 @@ describe("winnerOf", () => {
 describe("forfeitOf", () => {
   it("is the seat that left before the match was won", () => {
     assert.equal(
-      forfeitOf({ p1Left: false, p2Left: true }, { p1: 2, p2: 2 }),
+      forfeitOf({ p1Left: false, p2Left: true }, won({ p1: 2, p2: 2 })),
       "p2",
     );
   });
 
   it("is nobody when the leaver left after the match was won", () => {
     assert.equal(
-      forfeitOf({ p1Left: true, p2Left: false }, { p1: 0, p2: 2 }),
+      forfeitOf({ p1Left: true, p2Left: false }, won({ p1: 0, p2: 2 })),
       null,
     );
   });
 
   it("is nobody when both left", () => {
     assert.equal(
-      forfeitOf({ p1Left: true, p2Left: true }, { p1: 2, p2: 2 }),
+      forfeitOf({ p1Left: true, p2Left: true }, won({ p1: 2, p2: 2 })),
       null,
     );
+  });
+});
+
+describe("a Typing race match", () => {
+  it("is one race: the loser's one heart breaks", () => {
+    assert.deepEqual(scoreOf(race("p2", "timeout")), {
+      hearts: { p1: 0, p2: 1 },
+      drawn: false,
+    });
+    assert.equal(winnerOf(stayed, scoreOf(race("p2", "timeout"))), "p2");
+  });
+
+  it("is a draw when the race ends with nobody ahead", () => {
+    const score = scoreOf(race(null, "timeout"));
+
+    assert.deepEqual(score, { hearts: { p1: 1, p2: 1 }, drawn: true });
+    assert.equal(winnerOf(stayed, score), null);
+    assert.ok(matchOver(score));
+  });
+
+  it("is still on while the race runs", () => {
+    assert.ok(!matchOver(scoreOf(race(null, null))));
+  });
+
+  it("is lost by leaving mid-race, but not by leaving after a draw", () => {
+    const left = { p1Left: true, p2Left: false };
+
+    assert.equal(forfeitOf(left, scoreOf(race(null, null))), "p1");
+    assert.equal(forfeitOf(left, scoreOf(race(null, "timeout"))), null);
   });
 });

@@ -6,7 +6,11 @@
 import { MAX_TIER, type RACE_TEXTS } from "../../../config/game.ts";
 import { drawOrder } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
-import type { LanguagePack, WordItem } from "../../../packs/types.ts";
+import type {
+  GapPrompt,
+  LanguagePack,
+  WordItem,
+} from "../../../packs/types.ts";
 import type { Difficulty } from "../../types.ts";
 import { gapPool } from "../gap-guard/gapGuardRounds.ts";
 import { fullSentence } from "../sentence-building/sentenceBuildingRounds.ts";
@@ -33,10 +37,17 @@ export interface RacePiece {
 const typedWords = (text: string): string[] =>
   text.split(/\s+/u).filter(Boolean);
 
-const wordPiece = (word: WordItem): RacePiece => ({
+export const wordPiece = (word: WordItem): RacePiece => ({
   itemId: word.id,
   promptId: word.id,
   words: typedWords(word.target),
+});
+
+export const gapPiece = (gap: GapPrompt): RacePiece => ({
+  itemId: gap.tests,
+  promptId: gap.id,
+  words: typedWords(fullSentence(gap)),
+  translation: gap.translation,
 });
 
 /**
@@ -52,12 +63,7 @@ export function racePool(
   const pool =
     text === "words"
       ? wordsUpToTier(pack, MAX_TIER[difficulty]).map(wordPiece)
-      : gapPool(pack, difficulty).map((gap) => ({
-          itemId: gap.tests,
-          promptId: gap.id,
-          words: typedWords(fullSentence(gap)),
-          translation: gap.translation,
-        }));
+      : gapPool(pack, difficulty).map(gapPiece);
 
   return pool.length > 0 ? pool : askableWords(pack).map(wordPiece);
 }

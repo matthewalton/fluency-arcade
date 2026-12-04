@@ -16,14 +16,15 @@ import { publish } from "../../../server/ably";
 import { getDb } from "../../../server/db";
 import { versusMatch } from "../../../server/schema";
 import { loadRounds } from "./versusDeal";
+import { racePlayOf } from "./versusRace";
 import {
   forfeitOf,
-  heartsOf,
   leftOf,
   playedOf,
   rankOf,
   type Room,
   roundFor,
+  scoreOf,
   winnerOf,
 } from "./versusRules";
 
@@ -37,11 +38,12 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     loadRounds(room.id),
     loadPack(room.packId),
   ]);
-  const hearts = heartsOf(rows);
+  const score = scoreOf(rows);
   const rounds: VersusRound[] = rows.map((r) => {
     const rank = rankOf(room, r.n);
     const round = roundFor(pack, room, r);
     const { accepted, reveal, ...prompt } = seatRound(round, rank);
+    const race = r.minigame === "typing-race" ? racePlayOf(pack, r) : null;
 
     return {
       n: r.n,
@@ -49,12 +51,14 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
       fuseMs: r.fuseMs,
       startsAt: r.startsAt.getTime(),
       deadline: r.deadline.getTime(),
-      // On a board the answer columns hold lockouts: nobody is out of it.
-      answered: round.board
-        ? []
-        : (["p1", "p2"] as const).filter(
-            (s) => (s === "p1" ? r.p1Given : r.p2Given) != null,
-          ),
+      // On a board the answer columns hold lockouts, and a race has none: nobody is out of it.
+      answered:
+        round.board || race
+          ? []
+          : (["p1", "p2"] as const).filter(
+              (s) => (s === "p1" ? r.p1Given : r.p2Given) != null,
+            ),
+      ...(race && { race }),
       ...(round.board && {
         board: {
           claimed: {
@@ -84,9 +88,13 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     left: left.length,
     rounds: rounds.map((r) => ({
       // Claimed tiles count, so every claim reaches both browsers; a wrong pair's lockout is only its own seat's news.
+      // So does each word a racer finishes.
       answered:
         r.answered.length +
-        (r.board ? r.board.claimed.p1.length + r.board.claimed.p2.length : 0),
+        (r.board ? r.board.claimed.p1.length + r.board.claimed.p2.length : 0) +
+        (r.race
+          ? r.race.progress.p1.finished + r.race.progress.p2.finished
+          : 0),
       decided: r.result != null,
     })),
   });
@@ -97,6 +105,7 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     minigame: room.minigame,
     direction: room.direction,
     difficulty: room.difficulty,
+    raceText: room.raceText,
     random: room.randomGames,
     played: playedOf(room, rows.at(0)),
     players: {
@@ -104,9 +113,10 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
       p2: room.p2Token ? { name: room.p2Name } : null,
     },
     rounds,
-    hearts,
-    winner: winnerOf(room, hearts),
-    forfeit: forfeitOf(room, hearts),
+    hearts: score.hearts,
+    winner: winnerOf(room, score),
+    draw: score.drawn,
+    forfeit: forfeitOf(room, score),
     match: room.match,
     settingsChanges: room.settingsChanges,
     rematch,

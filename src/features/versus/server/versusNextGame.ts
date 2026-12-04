@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 
-import type { RoomSnapshot } from "@/features/versus/versus";
+import { matchEnded, type RoomSnapshot } from "@/features/versus/versus";
 import { dealDraw, drawGame } from "@/features/versus/versusRounds";
 import { loadPack } from "@/packs";
 
@@ -13,7 +13,7 @@ import { snapshotOf } from "./versusSnapshot";
 import "server-only";
 
 /**
- * Once a RANDOM room's match is won, draws the next match's game straight
+ * Once a RANDOM room's match is over, draws the next match's game straight
  * away, never the one just played while another ticked game can deal, and
  * deals its draw, so both players see what the rematch plays before pressing
  * REMATCH. Drawn once per match: the UPDATE only lands while the room's game
@@ -22,7 +22,7 @@ import "server-only";
 async function drawNextGame(room: Room, snapshot: RoomSnapshot) {
   const played = snapshot.played.minigame;
 
-  if (!room.randomGames || !snapshot.winner || room.minigame !== played) {
+  if (!room.randomGames || !matchEnded(snapshot) || room.minigame !== played) {
     return room;
   }
 

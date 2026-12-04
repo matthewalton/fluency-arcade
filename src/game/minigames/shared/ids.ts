@@ -38,10 +38,14 @@ export const VERSUS_MINIGAME_IDS = [
   "multiple-choice",
   "sentence-building",
   "matching-pairs",
+  "typing-race",
   "listening",
 ] as const satisfies readonly MinigameId[];
 
 export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
+
+/** The versus minigames dealt in rounds, each judged as it is answered: every one but Typing race, one race per match. */
+export type RoundVersusMinigameId = Extract<VersusMinigameId, RoundMinigameId>;
 
 /**
  * The prompt kind a duel of this minigame asks: its direction, or gaps. Multiple

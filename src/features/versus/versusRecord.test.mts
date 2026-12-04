@@ -27,6 +27,7 @@ const snapshot = (
   over: Partial<Parameters<typeof matchRowOf>[1]> = {},
 ): Parameters<typeof matchRowOf>[1] => ({
   winner: null,
+  draw: false,
   forfeit: null,
   hearts: { p1: 3, p2: 3 },
   match: 1,
@@ -102,6 +103,23 @@ describe("matchRowOf", () => {
     assert.equal(row?.minigame, "gap-guard");
   });
 
+  it("records a Typing race draw with no winner", () => {
+    const row = matchRowOf(
+      room,
+      snapshot({
+        draw: true,
+        hearts: { p1: 1, p2: 1 },
+        played: { minigame: "typing-race", direction: "toTarget" },
+      }),
+      at,
+    );
+
+    assert.deepEqual(
+      [row?.winner, row?.reason, row?.p1Hearts, row?.p2Hearts],
+      [null, "draw", 1, 1],
+    );
+  });
+
   it("gives the same row key (room and match) on a repeat call", () => {
     const won = snapshot({ winner: "p1", hearts: { p1: 1, p2: 0 } });
     const first = matchRowOf(room, won, at);
@@ -140,6 +158,7 @@ describe("versusRecordOf", () => {
       played: 0,
       won: 0,
       lost: 0,
+      drawn: 0,
       winRate: null,
       headToHead: [],
       recent: [],
@@ -160,6 +179,25 @@ describe("versusRecordOf", () => {
       ],
       [true, 2, 0],
     );
+  });
+
+  it("counts a draw as played, neither won nor lost, and lists it as drawn", () => {
+    const draw = match("bo", false, {
+      minigame: "typing-race",
+      winner: null,
+      reason: "draw",
+    });
+    const record = versusRecordOf([draw, match("bo", true)], "me");
+
+    assert.deepEqual(
+      [record.played, record.won, record.lost, record.drawn],
+      [2, 1, 0, 1],
+    );
+    assert.deepEqual(
+      [record.recent[0].won, record.recent[0].drawn],
+      [false, true],
+    );
+    assert.deepEqual(record.headToHead, [{ name: "bo now", won: 1, lost: 0 }]);
   });
 
   it("totals head-to-head per rival account by current name, most played first", () => {

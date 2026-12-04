@@ -1,6 +1,10 @@
 "use server";
 
-import { mayChangeSettings, type RoomView } from "@/features/versus/versus";
+import {
+  matchEnded,
+  mayChangeSettings,
+  type RoomView,
+} from "@/features/versus/versus";
 import { settingsChange, settleChoice } from "@/features/versus/versusRounds";
 import { loadPack } from "@/packs";
 
@@ -34,7 +38,7 @@ export async function changeRoomSettings(
   const allowed = mayChangeSettings({
     seat,
     joined: before.players.p2 != null,
-    won: before.winner != null,
+    won: matchEnded(before),
     left: before.left,
   });
   const unchanged: RoomView = { ok: true, seat, snapshot: before };
@@ -47,7 +51,7 @@ export async function changeRoomSettings(
   const settled = settleChoice(
     pack,
     parsed.data,
-    before.winner ? before.played.minigame : null,
+    matchEnded(before) ? before.played.minigame : null,
     { ...settingsOf(room), randomGames: room.randomGames },
   );
 
