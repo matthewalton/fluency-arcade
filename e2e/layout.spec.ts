@@ -120,6 +120,27 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
   expect((await modeBar.boundingBox())?.y).toBe(before);
 });
 
+/**
+ * Waits for the carousel to stop sliding to `card`. It slides in steps
+ * (steps() in CSS), so Playwright can take it as still between two steps and
+ * press PLAY there; the next step moves PLAY off the pointer before the
+ * release, and the press never plays (#433).
+ */
+async function expectCardStill(card: Locator) {
+  await expect
+    .poll(() =>
+      card.evaluate(
+        (el) =>
+          document
+            .getAnimations()
+            .filter((a) =>
+              (a.effect as KeyframeEffect | null)?.target?.contains(el),
+            ).length,
+      ),
+    )
+    .toBe(0);
+}
+
 test("Typing race's text fits above the phone keyboard", async ({ page }) => {
   const name = en.modes["typing-race"];
 
@@ -137,6 +158,7 @@ test("Typing race's text fits above the phone keyboard", async ({ page }) => {
 
     await expect(card).toBeVisible({ timeout: 1000 });
   }).toPass();
+  await expectCardStill(card);
   await card.getByRole("button", { name: en.title.play }).click();
   await page.getByRole("button", { name: en.start }).click();
   await page.getByRole("button", { name: en.keyboardTip.done }).click();
@@ -175,8 +197,8 @@ test("the game header stays on one line at 360px", async ({ page }) => {
     await page.getByRole("button", { name: en.title.next }).press("Enter");
   }
 
-  // The carousel slides; PLAY is clicked once the card has stopped in view.
-  await expect(card).toBeInViewport({ ratio: 1 });
+  // The carousel slides; PLAY is clicked once the card has stopped.
+  await expectCardStill(card);
   await card.getByRole("button", { name: en.title.play }).click();
   await expect(page.getByRole("button", { name: en.start })).toBeVisible();
 
