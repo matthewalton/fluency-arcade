@@ -41,16 +41,23 @@ const cardText = (line: string, t: Translator) => (
 );
 
 /**
- * The daily card's frame in the hub's fallback, with nothing in it: the card
- * comes with its streak or nothing at all, so an account never sees it
- * without its count, nor a guest's card first.
+ * The daily card in the hub's fallback: its flame, name and chevron as they
+ * stand once loaded, and its line's height kept empty (a no-break space), so
+ * only the line fills in. The line depends on the account, so it is never
+ * guessed: an account never sees a wrong count, nor a guest's line first.
  */
 export function DailyCardFrame() {
+  const t = useTranslations();
+
   return (
     <div
       className={`${n.card} ${n.cardDaily} ${n.cardIdle}`}
       aria-hidden="true"
-    />
+    >
+      <FlameIcon className={n.cardIcon} />
+      {cardText("\u00a0", t)}
+      <Chevron />
+    </div>
   );
 }
 
