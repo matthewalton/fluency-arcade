@@ -81,7 +81,9 @@ export function RaceBoard({
         className={styles.srOnly}
         lang={target.code}
         dir={target.dir}
-        readOnly={phase !== "playing"}
+        // Editable in the countdown too, so the focus START gives opens a phone's
+        // keyboard; the run takes no typing until GO, and GO empties the input.
+        readOnly={phase !== "countdown" && phase !== "playing"}
         aria-describedby={caught > 0 ? hintId : undefined}
       />
       <p id={hintId} className={k.hint} role="status">
