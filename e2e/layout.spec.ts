@@ -101,9 +101,12 @@ test("the game header stays on one line at 360px", async ({ page }) => {
     await page.getByRole("button", { name: strings.title.next }).press("Enter");
   }
 
+  // The carousel slides; PLAY is clicked once the card has stopped in view.
+  await expect(card).toBeInViewport({ ratio: 1 });
   await card.getByRole("button", { name: strings.title.play }).click();
+  await expect(page.getByRole("button", { name: strings.start })).toBeVisible();
 
-  const plate = page.getByRole("heading", { level: 1 });
+  const plate = page.getByRole("main").getByRole("heading", { level: 1 });
 
   await expect(plate).toHaveText(name.toUpperCase());
   expect(await textLines(page, "main h1")).toBe(1);
