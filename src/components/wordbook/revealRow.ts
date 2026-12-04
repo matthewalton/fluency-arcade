@@ -32,34 +32,16 @@ interface ScrollBox {
   scrollTo: (to: { top: number }) => void;
 }
 
-interface Box {
-  getBoundingClientRect: () => { top: number; height: number };
-}
-
 /**
- * Scrolls the list (never the page) to show an opened row whole, at open. The
- * drawer may still be closed then, so the row is measured at its full height:
- * its head plus all of its details.
+ * Scrolls the list (never the page) to show an opened row whole. `row` is the
+ * row's top on screen and its full open height, which the drawer may not have
+ * reached yet.
  */
-export function revealRow(
-  list: ScrollBox,
-  row: Box,
-  details: {
-    scrollHeight: number;
-    getBoundingClientRect: () => { height: number };
-  },
-) {
-  const rowRect = row.getBoundingClientRect();
+export function revealRow(list: ScrollBox, row: Span) {
   const viewTop = list.getBoundingClientRect().top + list.clientTop;
   const top = revealTop(
     { top: list.scrollTop, height: list.clientHeight },
-    {
-      top: list.scrollTop + rowRect.top - viewTop,
-      height:
-        rowRect.height -
-        details.getBoundingClientRect().height +
-        details.scrollHeight,
-    },
+    { top: list.scrollTop + row.top - viewTop, height: row.height },
   );
 
   if (top !== null) {

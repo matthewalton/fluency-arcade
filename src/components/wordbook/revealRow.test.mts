@@ -27,71 +27,37 @@ describe("revealTop", () => {
   });
 });
 
-/**
- * A list 356px tall scrolled to 200, holding a row whose head is 60px tall and
- * whose details are `shown` px of `full` px open (the drawer opens from 0).
- */
-function fakeList(rowTopOnScreen: number, shown: number, full: number) {
+/** A list 356px tall, 100px down the screen with a 3px top border, scrolled to 200. */
+function fakeList() {
   const scrolls: number[] = [];
-  const listRect = { top: 100, height: 359 };
   const list = {
     scrollTop: 200,
     clientHeight: 356,
     clientTop: 3,
-    getBoundingClientRect: () => listRect,
+    getBoundingClientRect: () => ({ top: 100 }),
     scrollTo: ({ top }: { top: number }) => {
       scrolls.push(top);
       list.scrollTop = top;
     },
   };
-  const row = {
-    getBoundingClientRect: () => ({
-      top: rowTopOnScreen - (list.scrollTop - 200),
-      height: 60 + shown,
-    }),
-  };
-  const details = {
-    scrollHeight: full,
-    getBoundingClientRect: () => ({ height: shown }),
-  };
 
-  return { list, row, details, scrolls };
+  return { list, scrolls };
 }
 
 describe("revealRow", () => {
-  it("scrolls once at open, by the details' full height, not the drawer's", () => {
-    const { list, row, details, scrolls } = fakeList(300, 0, 200);
+  it("scrolls once to show the opened row's full height", () => {
+    const { list, scrolls } = fakeList();
 
-    revealRow(list, row, details);
+    // 300 on screen is 197px into the view: 197 + 260 runs 101px past 356.
+    revealRow(list, { top: 300, height: 260 });
 
-    // Row starts 197px into the view: 197 + 260 = 457 runs 101px past 356.
     assert.deepEqual(scrolls, [301]);
   });
 
-  it("doesn't scroll again once the drawer has opened", () => {
-    const { list, row, details, scrolls } = fakeList(300, 0, 200);
-
-    revealRow(list, row, details);
-    const opened = {
-      ...details,
-      getBoundingClientRect: () => ({ height: 200 }),
-    };
-    const openRow = {
-      getBoundingClientRect: () => ({
-        top: 300 - (list.scrollTop - 200),
-        height: 260,
-      }),
-    };
-
-    revealRow(list, openRow, opened);
-
-    assert.equal(scrolls.length, 1);
-  });
-
   it("leaves the list still when the opened row fits", () => {
-    const { list, row, details, scrolls } = fakeList(120, 0, 200);
+    const { list, scrolls } = fakeList();
 
-    revealRow(list, row, details);
+    revealRow(list, { top: 120, height: 260 });
 
     assert.deepEqual(scrolls, []);
   });
