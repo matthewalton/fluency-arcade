@@ -24,6 +24,9 @@ import { racePiecesOf } from "./versusRace";
 
 /** How often the race's clock is read: the HUD's seconds and the countdown's beats. */
 const FRAME_MS = 100;
+/** A word send the server didn't take is tried again this many times, after this pause, doubling each time. */
+const SEND_RETRIES = 3;
+const SEND_RETRY_MS = 400;
 
 /** The room's calls a race makes. */
 export type RaceCalls = Pick<
@@ -102,30 +105,62 @@ export function useVersusTypingRace(
   }, []);
 
   // Every word finished since the server's count goes in one send; the next
-  // waits for its reply, which carries the server's new count.
+  // waits for its reply, which carries the server's new count. A send the
+  // server didn't take (refused, or offline) is tried again a few times with
+  // a growing pause, never past the deadline. Hand-written: what to send next
+  // depends on the server's count in the reply, and a refusal is a normal
+  // reply, so a query library's retry (same payload, errors only) can't do it.
   const sentTo = race?.race?.progress[seat].finished ?? 0;
+  const sentToRef = useRef(sentTo);
   const sending = useRef(false);
+  const failures = useRef(0);
+  const retryRef = useRef<number | undefined>(undefined);
   const [sends, countSend] = useReducer((n: number) => n + 1, 0);
   const finished = state.done.length;
+  const deadline = race?.deadline ?? 0;
+
+  useEffect(() => {
+    sentToRef.current = sentTo;
+  }, [sentTo]);
+
   const sendNew = useEffectEvent(async () => {
+    const from = sentTo;
+
     sending.current = true;
 
     try {
       await sendWords(
-        sentTo,
-        state.done.slice(sentTo).map((d) => d.typed),
+        from,
+        state.done.slice(from).map((d) => d.typed),
       );
     } finally {
       sending.current = false;
-      countSend();
+    }
+
+    // Taken: the server's new count runs the effect again if more words wait.
+    if (sentToRef.current !== from) {
+      failures.current = 0;
+
+      return;
+    }
+
+    failures.current += 1;
+
+    if (failures.current <= SEND_RETRIES) {
+      retryRef.current = window.setTimeout(
+        countSend,
+        SEND_RETRY_MS * 2 ** (failures.current - 1),
+      );
     }
   });
 
+  useEffect(() => () => window.clearTimeout(retryRef.current), []);
+
   useEffect(() => {
-    if (!sending.current && !over && finished > sentTo) {
+    if (!sending.current && !over && finished > sentTo && now() < deadline) {
       void sendNew();
     }
-  }, [finished, sentTo, over, sends]);
+  }, [finished, sentTo, over, sends, deadline, now]);
 
   /** What the input holds now; returns the word still being typed. */
   const type = useCallback(
