@@ -10,7 +10,8 @@ import { gameOverReadsQuery } from "./gameOverReads";
  * a list that changes during a read is read once that one lands, so a run
  * missing word after word on a slow network doesn't queue a read per miss.
  * The game is sent to word history after these reads (server actions run in
- * order), so their totals never include it.
+ * order), so their totals never include it. Returns a wait for the reads
+ * under way, for a game over that has no band to cover them.
  */
 export function usePrefetchGameOverReads(
   packId: string,
@@ -22,14 +23,9 @@ export function usePrefetchGameOverReads(
   const key = missed && missed.length > 0 ? missed.join("\u0000") : null;
   // The latest list to read, with its game: a read that lands reads it if it changed.
   const wanted = useRef<{ key: string; game: number } | null>(null);
-  const reading = useRef(false);
-  const prefetch = useEffectEvent(async () => {
-    if (reading.current) {
-      return;
-    }
-
-    reading.current = true;
-
+  // The reads under way, until the latest list is read.
+  const pending = useRef<Promise<void> | null>(null);
+  const readAll = async () => {
     try {
       for (
         let next = wanted.current;
@@ -43,14 +39,41 @@ export function usePrefetchGameOverReads(
     } catch {
       // Never thrown (the read falls back itself); game over reads it again if so.
     } finally {
-      reading.current = false;
+      pending.current = null;
+    }
+  };
+  const prefetch = useEffectEvent(() => {
+    if (!pending.current) {
+      pending.current = readAll();
     }
   });
 
   useEffect(() => {
     if (key !== null) {
       wanted.current = { key, game };
-      void prefetch();
+      prefetch();
     }
   }, [key, game]);
+
+  /** Resolves once the reads under way have landed, or after `maxMs`, whichever is first. */
+  return async (maxMs: number): Promise<void> => {
+    const reads = pending.current;
+
+    if (!reads) {
+      return;
+    }
+
+    let timer = 0;
+
+    try {
+      await Promise.race([
+        reads,
+        new Promise<void>((resolve) => {
+          timer = window.setTimeout(resolve, maxMs);
+        }),
+      ]);
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
 }

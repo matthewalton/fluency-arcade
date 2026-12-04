@@ -192,6 +192,8 @@ export const GAUNTLET = {
 export const RACE = {
   /** One clock for the whole run, the same at every difficulty, so WPM compares between runs. */
   runMs: 60_000,
+  /** The longest the board holds at 0:00 while game over's tip is still being read (a slow network), so Stik's strip has its size when the board appears. */
+  tipHoldMs: 1_500,
   /** Words dealt ahead of the caret; more are dealt whenever fewer are left. */
   wordsAhead: 60,
   /** Versus: the words dealt for a race, more than anyone can type in a run, since both play the same text. */

@@ -109,13 +109,37 @@ export function useRace(
     return () => window.clearTimeout(t);
   }, [phase, count]);
 
+  // A run has no last band: its missed items are final once their piece is
+  // typed, so game over's tip is read each time a missed piece is finished,
+  // before the run is sent.
+  const tipRead = usePrefetchGameOverReads(
+    packId,
+    phase === "playing" ? missedIds(raceRounds(state)) : null,
+    startedAt,
+  );
+  const holdForTip = useEffectEvent(() => tipRead(RACE.tipHoldMs));
+
   // The clock runs from the first moment the player can type, not their first key.
   useEffect(() => {
     if (phase !== "playing") {
       return;
     }
 
+    let live = true;
     const end = startedAt + RACE.runMs;
+    // At 0:00 the board holds (typing no longer counts) while a miss's read
+    // is still on its way, so game over's strip is laid out at its tip's size.
+    const finish = async () => {
+      try {
+        await holdForTip();
+      } catch {
+        // Never thrown: the reads fall back themselves.
+      }
+
+      if (live) {
+        dispatch({ type: "timeUp" });
+      }
+    };
     const id = window.setInterval(() => {
       const left = end - performance.now();
 
@@ -123,11 +147,14 @@ export function useRace(
 
       if (left <= 0) {
         window.clearInterval(id);
-        dispatch({ type: "timeUp" });
+        void finish();
       }
     }, 100);
 
-    return () => window.clearInterval(id);
+    return () => {
+      live = false;
+      window.clearInterval(id);
+    };
   }, [phase, startedAt]);
 
   const { wpm } = raceScore(state);
@@ -138,15 +165,6 @@ export function useRace(
       recordBest(packId, "typing-race", wpm);
     }
   }, [phase, wpm, packId]);
-
-  // A run has no last band: its missed items are final once their piece is
-  // typed, so game over's tip is read each time a missed piece is finished,
-  // before the send below.
-  usePrefetchGameOverReads(
-    packId,
-    phase === "playing" ? missedIds(raceRounds(state)) : null,
-    startedAt,
-  );
 
   // Word history: each run is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set at GO and cleared once sent.
