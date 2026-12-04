@@ -5,7 +5,7 @@
  */
 
 /* The Wordbook under the top bar (board LayoutSetWordbook*): the tabs, then
-   one light panel edged in the Study area's teal. The frame caps its width
+   one light panel edged in the Study card's teal. The frame caps its width
    and is the screen's height (nav.module.css): everything down to the list
    gives up `min-height: 0` so only the list scrolls. Breakpoints from
    src/config/layout.ts (600px). */

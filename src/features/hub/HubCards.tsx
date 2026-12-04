@@ -91,7 +91,7 @@ function RememberedStudyCard({ packId }: { packId: string }) {
   return <StudyCard href={useWordbookHref(packId)} />;
 }
 
-/** STUDY: the Wordbook's card (no Study area of its own, #434). */
+/** STUDY: the hub card that opens the Wordbook. */
 function StudyCard({ href }: { href: string }) {
   const t = useTranslations();
 
