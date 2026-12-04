@@ -1,4 +1,8 @@
 import { withInterfaceText } from "../i18n/interfaceLang.ts";
+import enKoFeedback from "./en-ko/feedback.json" with { type: "json" };
+import enKoGrammar from "./en-ko/grammar.json" with { type: "json" };
+import enKoMatching from "./en-ko/matching.json" with { type: "json" };
+import enKoMeta from "./en-ko/meta.json" with { type: "json" };
 import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
 import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
 import esEnMatching from "./es-en/matching.json" with { type: "json" };
@@ -130,6 +134,20 @@ const PACKS: Record<string, PackEntry> = {
         .default as WordItem[],
       gaps: (await import("./zh-en/gaps.json", { with: { type: "json" } }))
         .default,
+    }),
+  },
+  "en-ko": {
+    shell: {
+      meta: enKoMeta as PackMeta,
+      grammar: enKoGrammar,
+      feedback: enKoFeedback,
+      matching: enKoMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./en-ko/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./en-ko/gaps.json", { with: { type: "json" } }))
+        .default as GapPrompt[],
     }),
   },
 };
