@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { LearnScreen } from "@/components/LearnScreen";
 import { siteCopy } from "@/config/site";
 import {
   learnContent,
   learnPath,
   learnSlug,
   packIdForSlug,
-} from "@/lib/learnPage";
+} from "@/features/learn/learnPage";
+import { LearnScreen } from "@/features/learn/LearnScreen";
 import { learnMetadata } from "@/lib/seo";
 import { getPackShell, listPacks, loadPack } from "@/packs";
 

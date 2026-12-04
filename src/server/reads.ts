@@ -14,16 +14,16 @@ import { and, eq, inArray, sql, sum } from "drizzle-orm";
 import { z } from "zod";
 
 import { HISTORY_LIMITS } from "@/config/game";
-import type { DailyStatus } from "@/game/daily";
-import { type MissedLists, missedListsOf } from "@/lib/missedLists";
-import type { VersusRecord } from "@/lib/versusRecord";
+import type { DailyStatus } from "@/features/daily/daily";
+import { type MissedLists, missedListsOf } from "@/features/study/missedLists";
+import type { VersusRecord } from "@/features/versus/versusRecord";
 import { isPackId } from "@/packs";
 
+import { readDailyStatus } from "../features/daily/server/data/daily";
+import { readMissedLists } from "../features/study/server/data/missed";
+import { readVersusRecord } from "../features/versus/server/data/versusRecord";
 import { currentUserId } from "./auth";
-import { readDailyStatus } from "./data/daily";
-import { readMissedLists } from "./data/missed";
 import { readWordNotes } from "./data/notes";
-import { readVersusRecord } from "./data/versusRecord";
 import { getDb } from "./db";
 import { itemStat, PROMPT_KINDS } from "./schema";
 

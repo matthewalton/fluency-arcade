@@ -3,12 +3,12 @@
 import { strings } from "@/i18n/strings";
 import { getPackShell } from "@/packs";
 
-import { useChosenPackId } from "./ChosenPack";
+import { useChosenPackId } from "../features/language/ChosenPack";
 import { ErrorMessage } from "./ErrorMessage";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 
-import styles from "./game.module.css";
+import styles from "../features/duel/game.module.css";
 
 /**
  * The 404 page, laid out like a versus room that can't be opened, in the

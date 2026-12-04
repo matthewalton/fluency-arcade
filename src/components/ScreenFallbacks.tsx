@@ -1,13 +1,13 @@
-import { AreaBar, type BarScreen } from "./AreaBar";
+import { CoachBubble } from "../features/coach/CoachBubble";
+import { DailyCardFrame } from "../features/daily/DailyCard";
+import { AreaBar, type BarScreen } from "../features/hub/AreaBar";
+import { HubCards } from "../features/hub/HubCards";
+import { LegalLinks } from "../features/legal/LegalLinks";
 import { Brand } from "./Brand";
-import { CoachBubble } from "./CoachBubble";
-import { DailyCardFrame } from "./DailyCard";
-import { HubCards } from "./HubCards";
-import { LegalLinks } from "./LegalLinks";
 import { TopBar } from "./TopBar";
 
-import c from "./coach.module.css";
-import styles from "./game.module.css";
+import c from "../features/coach/coach.module.css";
+import styles from "../features/duel/game.module.css";
 import n from "./nav.module.css";
 
 /*

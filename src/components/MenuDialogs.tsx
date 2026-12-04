@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 
-import type { DeleteFailure } from "@/lib/deleteAccount";
+import type { DeleteFailure } from "@/features/account/deleteAccount";
 
-import { DeleteAccountDialog } from "./DeleteAccountDialog";
-import { UsernameDialog } from "./UsernameDialog";
-import { VersusRecordDialog } from "./VersusRecordDialog";
+import { DeleteAccountDialog } from "../features/account/DeleteAccountDialog";
+import { UsernameDialog } from "../features/account/UsernameDialog";
+import { VersusRecordDialog } from "../features/versus/VersusRecordDialog";
 
 /** The dialogs the account menu opens, one at a time. */
 export type MenuDialog = "record" | "username" | "delete";

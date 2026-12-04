@@ -15,9 +15,12 @@ import {
   MATCH,
   RULES,
 } from "../config/game.ts";
+import { gauntletFuse, newRun } from "../features/gauntlet/gauntlet.ts";
 import { duelReducer, type DuelState, initialDuel } from "./duel.ts";
-import { gauntletFuse, newRun } from "./gauntlet.ts";
-import { MINIGAME_PROMPT_KINDS, type MinigameId } from "./minigames/ids.ts";
+import {
+  MINIGAME_PROMPT_KINDS,
+  type MinigameId,
+} from "./minigames/shared/ids.ts";
 import type { Round } from "./types.ts";
 
 const GAMES = Object.keys(MINIGAME_PROMPT_KINDS) as MinigameId[];

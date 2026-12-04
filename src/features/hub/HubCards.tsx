@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link";
+import { type ReactNode, useRef } from "react";
+
+import { strings } from "@/i18n/strings";
+
+import { BookIcon } from "../../components/icons/BookIcon";
+import { PodiumIcon } from "../../components/icons/PodiumIcon";
+import { HEART_PATH } from "../../components/pixelHeart";
+import { useHubKeys } from "./useHubKeys";
+
+import n from "../../components/nav.module.css";
+
+const s = strings.nav;
+
+/** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
+const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
+
+/**
+ * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
+ * `daily`, the daily challenge's card, then LEADERBOARD. None of it depends on the pack, so a
+ * page's fallback shows the same cards. Keys (`useHubKeys`): the arrow keys
+ * move between the cards, V opens the Versus area.
+ */
+export function HubCards({ daily }: { daily: ReactNode }) {
+  const navRef = useRef<HTMLElement>(null);
+
+  useHubKeys(navRef);
+
+  return (
+    <nav ref={navRef} className={n.hub} aria-label={s.areasLabel}>
+      <HubCard
+        href="/play"
+        className={n.cardSingle}
+        name={s.single}
+        line={s.singleLine}
+        icon={
+          <svg
+            viewBox="0 0 8 8"
+            className={n.cardIcon}
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path fill="currentColor" d={PLAY_PATH} />
+          </svg>
+        }
+      />
+      <HubCard
+        href="/versus"
+        className={n.cardVersus}
+        name={s.versus}
+        line={s.versusLine}
+        icon={
+          <svg
+            viewBox="0 0 7 6"
+            className={n.cardIcon}
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path fill="currentColor" d={HEART_PATH} />
+          </svg>
+        }
+      />
+      <HubCard
+        href="/study"
+        className={n.cardStudy}
+        name={s.study}
+        line={s.studyLine}
+        icon={<BookIcon className={n.cardIcon} />}
+      />
+      {daily}
+      <HubCard
+        href="/leaderboard"
+        className={n.cardLeaderboard}
+        name={s.leaderboard}
+        line={s.leaderboardLine}
+        icon={<PodiumIcon className={n.cardIcon} />}
+      />
+    </nav>
+  );
+}
+
+/** One area's card: its icon, name, one short line and a chevron, all one link. */
+function HubCard({
+  href,
+  className,
+  name,
+  line,
+  icon,
+}: {
+  href: string;
+  className: string;
+  name: string;
+  line: string;
+  icon: ReactNode;
+}) {
+  return (
+    <Link href={href} className={`${n.card} ${className}`}>
+      {icon}
+      <span className={n.cardText}>
+        <span className={n.cardName}>{name}</span>
+        <span className={n.cardLine}>{line}</span>
+      </span>
+      <svg
+        viewBox="0 0 3 5"
+        className={n.cardChevron}
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path
+          fill="currentColor"
+          d="M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1z"
+        />
+      </svg>
+    </Link>
+  );
+}

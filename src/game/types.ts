@@ -2,10 +2,10 @@ import type { ComponentType } from "react";
 
 import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
 
+import type { VersusBandView } from "../features/versus/versusBand";
 import type { DuelState } from "./duel";
 import type { AnimatingPair } from "./matchBoard";
-import type { MinigameId } from "./minigames/ids";
-import type { VersusBandView } from "./versusBand";
+import type { MinigameId } from "./minigames/shared/ids";
 
 /** A piece of text plus the language attributes it must be rendered with. */
 export interface LangText {

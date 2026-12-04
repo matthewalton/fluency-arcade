@@ -1,4 +1,4 @@
-import { msUntilNextDay, utcDay } from "@/game/daily";
+import { msUntilNextDay, utcDay } from "@/features/daily/daily";
 
 import { useClock } from "./useClock";
 

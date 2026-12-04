@@ -2,13 +2,13 @@ import Link from "next/link";
 
 import { strings } from "@/i18n/strings";
 
+import { ErrorStik } from "../features/coach/Stik.tsx";
+import { SoundButton } from "../features/sound/SoundButton";
 import { MenuLink } from "./MenuLink";
-import { SoundButton } from "./SoundButton";
-import { ErrorStik } from "./Stik";
 import { buttonClass } from "./ui/Button";
 
-import styles from "./game.module.css";
-import v from "./versus.module.css";
+import styles from "../features/duel/game.module.css";
+import v from "../features/versus/versus.module.css";
 
 /**
  * A page that can't be shown (a versus room that can't be opened, a 404):

@@ -10,15 +10,15 @@ import {
   useState,
 } from "react";
 
+import { getBest, recordBest } from "@/features/account/progress";
+import { loadMissed, newDuelId, sendDuel } from "@/features/duel/history";
+import { keepOnly } from "@/features/wordbook/wordbookFilter";
+import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
-import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
-import { getBest, recordBest } from "@/lib/progress";
-import { keepOnly } from "@/lib/wordbookFilter";
-import { WORD_STATS_KEY } from "@/lib/wordStats";
 import type { LanguagePack } from "@/packs/types";
 
+import { dailyDraw, dailyWords } from "../features/daily/daily";
 import { answered } from "./answer";
-import { dailyDraw, dailyWords } from "./daily";
 import { duelReducer, initialDuel } from "./duel";
 import type { Minigame, MinigameOptions, RoundDraw } from "./types";
 import { useRoundClock } from "./useRoundClock";

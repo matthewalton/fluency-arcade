@@ -3,13 +3,13 @@ import { Suspense } from "react";
 
 import { InScreen } from "@/components/InScreen";
 import { Template } from "@/components/LangSpan";
-import { LegalScreen } from "@/components/LegalScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { FONT_CREDITS } from "@/config/credits";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
+import { libraryCredits } from "@/features/legal/credits";
+import { LegalScreen } from "@/features/legal/LegalScreen";
 import { fill, strings } from "@/i18n/strings";
-import { libraryCredits } from "@/lib/credits";
 import { indexedMetadata } from "@/lib/seo";
 import { listPacks } from "@/packs";
 

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { strings } from "@/i18n/strings";
 
-import styles from "@/components/game.module.css";
+import styles from "@/features/duel/game.module.css";
 
 /**
  * Any page or action that fails, such as CONTINUE or PLAY while offline: laid

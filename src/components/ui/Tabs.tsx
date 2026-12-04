@@ -3,7 +3,7 @@
 import { Tabs as Radix } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 
-import { playPressSound } from "@/lib/sound";
+import { playPressSound } from "@/features/sound/sound";
 
 import u from "./ui.module.css";
 

@@ -62,10 +62,11 @@ const noClientDirective = {
   }),
 };
 
-// `src/server/data/` reads the database on the server; a client file gets its data as props.
+// A `server/data/` folder anywhere under `src/` (`src/server/data/`, `src/features/<area>/server/data/`)
+// reads the database on the server; a client file gets its data as props.
 // A type-only import is erased at build time, so it is allowed.
-const SERVER_DATA =
-  path.join(import.meta.dirname, "src/server/data") + path.sep;
+const SRC = path.join(import.meta.dirname, "src") + path.sep;
+const SERVER_DATA = `${path.sep}server${path.sep}data${path.sep}`;
 const noServerDataInClient = {
   meta: { type: "problem", schema: [] },
   create: (context) => {
@@ -86,11 +87,15 @@ const noServerDataInClient = {
           (node.specifiers.length > 0 &&
             node.specifiers.every((spec) => spec.importKind === "type"));
 
-        if (target?.startsWith(SERVER_DATA) && !typeOnly) {
+        if (
+          target?.startsWith(SRC) &&
+          target.includes(SERVER_DATA) &&
+          !typeOnly
+        ) {
           context.report({
             node,
             message:
-              'A "use client" file never imports src/server/data/ (docs/standards.md section 10): read it in a server component and pass the result as props.',
+              'A "use client" file never imports a server/data/ folder (docs/standards.md section 10): read it in a server component and pass the result as props.',
           });
         }
       },
@@ -192,7 +197,11 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/components/**/*.tsx", "src/app/**/*.tsx"],
+    files: [
+      "src/components/**/*.tsx",
+      "src/features/**/*.tsx",
+      "src/app/**/*.tsx",
+    ],
     rules: {
       "max-lines": [
         "error",
@@ -266,40 +275,45 @@ const eslintConfig = defineConfig([
   },
   // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
   {
-    files: ["src/lib/**/*.{ts,tsx}", "src/**/use[A-Z]*.ts"],
+    files: [
+      "src/lib/**/*.{ts,tsx}",
+      "src/features/**/*.ts",
+      "src/game/**/*.ts",
+      "src/**/use[A-Z]*.ts",
+    ],
     rules: { "standards/no-client-directive": "error" },
   },
   // Grandfather list: "use client" in a hook or helper before the rule existed; #249 removes them.
   // Shrink only; remove a file once its directive is gone. Never add one.
   {
     files: [
-      "src/components/useCardFocus.ts",
-      "src/components/useCoachPhase.ts",
-      "src/components/useRoomChoice.ts",
-      "src/game/minigames/useSpokenWord.ts",
+      "src/features/single-player/useCardFocus.ts",
+      "src/features/coach/useCoachPhase.ts",
+      "src/features/versus/useRoomChoice.ts",
+      "src/game/minigames/listening/useSpokenWord.ts",
       "src/game/useDuel.ts",
-      "src/game/useVersusDuel.ts",
-      "src/game/useVersusRoom.ts",
-      "src/lib/authClient.ts",
-      "src/lib/history.ts",
-      "src/lib/practiceLink.ts",
-      "src/lib/progress.ts",
-      "src/lib/randomGames.ts",
-      "src/lib/soloSettings.ts",
-      "src/lib/sound.ts",
-      "src/lib/soundSetting.ts",
+      "src/features/versus/useVersusDuel.ts",
+      "src/features/versus/useVersusRoom.ts",
+      "src/features/account/authClient.ts",
+      "src/features/duel/history.ts",
+      "src/features/study/practiceLink.ts",
+      "src/features/account/progress.ts",
+      "src/features/versus/randomGames.ts",
+      "src/features/single-player/soloSettings.ts",
+      "src/features/sound/sound.ts",
+      "src/features/sound/soundSetting.ts",
       "src/lib/storedSetting.ts",
-      "src/lib/useAccount.ts",
-      "src/lib/useDailyStatus.ts",
-      "src/lib/useDuelSounds.ts",
+      "src/features/account/useAccount.ts",
+      "src/features/daily/useDailyStatus.ts",
+      "src/features/sound/useDuelSounds.ts",
       "src/lib/useFitText.ts",
-      "src/lib/useLastMissed.ts",
-      "src/lib/useMissTotals.ts",
-      "src/lib/usePackContent.ts",
-      "src/lib/useRoomActions.ts",
+      "src/features/study/useLastMissed.ts",
+      "src/features/coach/useMissTotals.ts",
+      "src/features/language/usePackContent.ts",
+      "src/features/versus/useRoomActions.ts",
       "src/lib/useSwipe.ts",
       "src/lib/useViewportHeight.ts",
-      "src/lib/useVoices.ts",
+      "src/features/sound/useVoices.ts",
     ],
     rules: { "standards/no-client-directive": "off" },
   },

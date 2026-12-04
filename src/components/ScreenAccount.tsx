@@ -2,15 +2,15 @@
 
 import { createContext, type ReactNode, use, useEffect } from "react";
 
-import { shownPackId } from "@/lib/packCookie";
 import {
   setAccountProgress,
   setGuestProgress,
   setSignedInProgress,
-} from "@/lib/progress";
+} from "@/features/account/progress";
+import { shownPackId } from "@/features/language/packCookie";
 import type { Screen, ScreenAccount } from "@/server/data/screen";
 
-import { ChosenPackProvider } from "./ChosenPack";
+import { ChosenPackProvider } from "../features/language/ChosenPack";
 
 const ScreenAccountContext = createContext<ScreenAccount | null>(null);
 

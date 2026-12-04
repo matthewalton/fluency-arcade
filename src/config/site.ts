@@ -1,4 +1,4 @@
-import { operatorFrom } from "@/lib/operator";
+import { operatorFrom } from "@/features/legal/operator";
 import { seoCopy } from "@/lib/seo";
 import { listPacks } from "@/packs";
 

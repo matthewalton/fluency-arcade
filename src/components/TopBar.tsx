@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { SoundButton } from "./SoundButton";
+import { SoundButton } from "../features/sound/SoundButton";
 
 import n from "./nav.module.css";
 

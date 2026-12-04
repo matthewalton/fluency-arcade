@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InChosenPack } from "@/components/InChosenPack";
-import { LanguageStep } from "@/components/LanguageStep";
+import { InChosenPack } from "@/features/language/InChosenPack";
+import { LanguageStep } from "@/features/language/LanguageStep";
 import { strings } from "@/i18n/strings";
 
 export const metadata: Metadata = {

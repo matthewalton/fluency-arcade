@@ -1,6 +1,6 @@
+import { loadWordbookItem } from "@/features/wordbook/server/data/wordbookDetail";
+import { wordStatsGet } from "@/features/wordbook/server/wordStatsGet";
 import { currentUserId } from "@/server/auth";
-import { loadWordbookItem } from "@/server/data/wordbookDetail";
-import { wordStatsGet } from "@/server/wordStatsGet";
 
 /**
  * An opened Wordbook row's stats for the signed-in account, which the browser

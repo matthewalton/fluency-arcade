@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { strings } from "../src/i18n/strings";
-import { PACK_COOKIE } from "../src/lib/packCookie";
 
 /**
  * The language the tests' guest has already picked, so `/` is the hub. Its

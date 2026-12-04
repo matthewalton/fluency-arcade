@@ -23,16 +23,19 @@ Without a `.env.local` the game runs as guest-only; SIGN IN shows but can't comp
 | `src/packs/schema.ts` | Pack schemas (zod); `src/packs/types.ts` infers the types from them |
 | `src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
 | `scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
-| `src/lib/matching.ts` | The one answer-matching function, driven by pack settings |
+| `src/features/<area>/` | One folder per area of the game (`hub`, `single-player`, `duel`, `versus`, `gauntlet`, `daily`, `study`, `wordbook`, `anki`, `coach`, `leaderboard`, `learn`, `legal`, `account`, `language`, `settings`, `sound`): its components, CSS modules, hooks, logic and tests together (ADR 0019) |
+| `src/features/<area>/server/` | That area's server actions and queries; `server/data/` holds its reads made with each page in its Suspense hole (ADR 0018) |
+| `src/features/account/progress.ts` | Best scores, for accounts only: a guest has none |
+| `src/features/account/useAccount.ts` | The account the page read on the server; sign in, link, sign out and delete |
 | `src/game/duel.ts` | Pure duel reducer shared by every minigame |
 | `src/game/useDuel.ts` | Solo controller: fuse timer, CPU rival, best scores |
-| `src/game/minigames/` | One module per minigame, plus the registry |
-| `src/components/` | Language step, hub, the Single player, Versus and Study areas and their top bar, how-to panel, duel screen, HUD, prompt board, effects, sign-in panel and account corner |
+| `src/game/` | The duel engine every mode shares; mode-specific logic lives in its feature |
+| `src/game/minigames/` | The registry (`index.ts`), one folder per minigame (module, rounds, controls, hooks, CSS, tests), and `shared/` for parts several minigames use |
+| `src/components/` | Site-wide parts only: menu screen, top bar, page skeletons, fallbacks, how-to panel, `LangSpan`; `icons/` holds the icons |
 | `src/components/ui/` | Shared controls: Button, Choice button, Text input, Dialog, Menu, Toggle group, Tabs, Panel, and the pixel heart (Radix behaviour, our pixel styles; ADR 0013) |
-| `src/lib/progress.ts` | Best scores, for accounts only: a guest has none |
-| `src/lib/useAccount.ts` | The account the page read on the server; sign in, link, sign out and delete |
-| `src/server/` | Server only: Drizzle schema, database, Better Auth, server actions that change account data (`reads.ts`: the few reads made after the player acts) |
-| `src/server/data/` | Account data read with each page in its Suspense hole: the current user, best scores, daily status, Study panels (ADR 0018) |
+| `src/lib/` | Generic helpers and hooks only: answer matching (`matching.ts`), dates, random, keys, swipe, paging, stored settings |
+| `src/server/` | Server infrastructure only: Drizzle schema, database, Better Auth, session, Ably, word history (`reads.ts`: the few reads made after the player acts) |
+| `src/server/data/` | Reads several areas share, made with each page in its Suspense hole: the current user, best scores, the screen's account data (ADR 0018) |
 | `drizzle/` | Generated SQL migrations |
 
 ## Pack content
@@ -79,7 +82,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 
 ## Adding a minigame
 
-Write a module that implements `Minigame` (`src/game/types.ts`): it builds `Round`s from the pack (reading entries through the registry, skipping retired ones via `askableWords`/`askableGaps`, and setting each round's `itemId`, `promptId`, `promptKind` and `tier`; set `usesDifficulty` if it draws by `opts.difficulty`) and renders its own controls, its card `Preview` (shown in the Single player area) and its three `HowTo` steps. Hearts, scoring, fuse, banners and effects come from the shared duel. Then add it to `src/game/minigames/index.ts`, and give it a label in `strings.modes` and a description and steps in `strings.minigameInfo`.
+Write a module that implements `Minigame` (`src/game/types.ts`): it builds `Round`s from the pack (reading entries through the registry, skipping retired ones via `askableWords`/`askableGaps`, and setting each round's `itemId`, `promptId`, `promptKind` and `tier`; set `usesDifficulty` if it draws by `opts.difficulty`) and renders its own controls, its card `Preview` (shown in the Single player area) and its three `HowTo` steps. Hearts, scoring, fuse, banners and effects come from the shared duel. Put its files in their own folder, `src/game/minigames/<minigame>/` (kebab-case), and parts several minigames use in `src/game/minigames/shared/`. Then add it to `src/game/minigames/index.ts`, and give it a label in `strings.modes` and a description and steps in `strings.minigameInfo`.
 
 ## Accounts
 
@@ -106,11 +109,11 @@ In Vercel, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and the GitHub id and secret 
 
 Better Auth's four tables (user, session, account, verification) must keep its field names.
 
-Server actions in `src/server/` check the session themselves; never trust a user id sent from the browser.
+Server actions (in `src/server/` and each feature's `server/` folder) check the session themselves; never trust a user id sent from the browser.
 
 ## Versus
 
-Two players race on Word Strike or Gap Guard in a private room (ADR 0012). The server is the referee: `src/server/versus.ts` (server actions for what changes the room; browsers ask for the room through the route handler `src/app/api/versus/[code]/route.ts`, so a poll never queues in front of an answer) and the `src/server/versus*.ts` modules beside it (`versusDeal.ts`, `versusAnswer.ts`, `versusSnapshot.ts`, with the pure match rules in `versusRules.ts`) deal the prompts (through `src/game/versusRounds.ts`, which builds rounds with the same pure modules solo uses, `wordStrikeRounds.ts` and `gapGuardRounds.ts`), check answers and decide each round in one conditional `UPDATE`, then publish the room's snapshot over Ably (`src/server/ably.ts`, REST only). Browsers never publish: they listen and enter the channel's presence over Ably's realtime protocol on a plain WebSocket, with a token for their own room only (`src/lib/versusChannel.ts`); the server asks Ably who is present to tell when a player has dropped. A rematch starts the next match in the same room. `src/game/useVersusDuel.ts` replays snapshots through `duelReducer`, whose outcomes are *whose heart broke* (`loser: "you" | "rival" | null`), so the duel screen and each minigame's controls are shared with solo.
+Two players race on Word Strike or Gap Guard in a private room (ADR 0012). The server is the referee: `src/features/versus/server/versus.ts` (server actions for what changes the room; browsers ask for the room through the route handler `src/app/api/versus/[code]/route.ts`, so a poll never queues in front of an answer) and the `src/features/versus/server/versus*.ts` modules beside it (`versusDeal.ts`, `versusAnswer.ts`, `versusSnapshot.ts`, with the pure match rules in `versusRules.ts`) deal the prompts (through `src/features/versus/versusRounds.ts`, which builds rounds with the same pure modules solo uses, `wordStrikeRounds.ts` and `gapGuardRounds.ts`), check answers and decide each round in one conditional `UPDATE`, then publish the room's snapshot over Ably (`src/server/ably.ts`, REST only). Browsers never publish: they listen and enter the channel's presence over Ably's realtime protocol on a plain WebSocket, with a token for their own room only (`src/features/versus/versusChannel.ts`); the server asks Ably who is present to tell when a player has dropped. A rematch starts the next match in the same room. `src/features/versus/useVersusDuel.ts` replays snapshots through `duelReducer`, whose outcomes are *whose heart broke* (`loser: "you" | "rival" | null`), so the duel screen and each minigame's controls are shared with solo.
 
 ## Credits (Korean pack)
 

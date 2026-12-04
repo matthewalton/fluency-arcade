@@ -3,13 +3,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { DailyScreen } from "@/components/DailyScreen";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { ScreenProvider } from "@/components/ScreenAccount";
+import { DailyScreen } from "@/features/daily/DailyScreen";
+import { loadDailyStatus } from "@/features/daily/server/data/daily";
+import { shownPackId } from "@/features/language/packCookie";
+import { hasDailySet } from "@/features/language/server/chosenPack";
 import { strings } from "@/i18n/strings";
-import { shownPackId } from "@/lib/packCookie";
-import { hasDailySet } from "@/server/chosenPack";
-import { loadDailyStatus } from "@/server/data/daily";
 import { loadScreen } from "@/server/data/screen";
 
 /** Accounts only, so it is not indexed. */

@@ -4,8 +4,8 @@ import { strings } from "@/i18n/strings";
 
 import { buttonClass } from "./ui/Button";
 
-import styles from "./game.module.css";
-import v from "./versus.module.css";
+import styles from "../features/duel/game.module.css";
+import v from "../features/versus/versus.module.css";
 
 /** Back to the hub; `onLeave` gives up the seat first (leaving before a match is won loses it). */
 export function MenuLink({
