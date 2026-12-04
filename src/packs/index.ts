@@ -102,7 +102,7 @@ const PACKS: Record<string, PackEntry> = {
   "ja-en": {
     shell: {
       meta: jaEnMeta as PackMeta,
-      grammar: jaEnGrammar,
+      grammar: jaEnGrammar as GrammarItem[],
       feedback: jaEnFeedback,
       matching: jaEnMatching as MatchingSettings,
     },
@@ -110,7 +110,7 @@ const PACKS: Record<string, PackEntry> = {
       words: (await import("./ja-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
       gaps: (await import("./ja-en/gaps.json", { with: { type: "json" } }))
-        .default,
+        .default as GapPrompt[],
     }),
   },
 };
