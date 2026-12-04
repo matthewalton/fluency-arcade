@@ -39,7 +39,10 @@ const dealt: Round = {
 };
 
 function playing(): DuelState {
-  const countdown = duelReducer(initialDuel(dealt), { type: "countdown" });
+  const countdown = duelReducer(
+    initialDuel(dealt, { minigame: "matching-pairs" }),
+    { type: "countdown" },
+  );
 
   return duelReducer(countdown, { type: "start", round: dealt, at: 0 });
 }

@@ -55,47 +55,48 @@ export const FUSE_TICK_FROM = 5;
 /**
  * Each minigame's fuse, fitted to how long its rounds take to answer:
  * `soloStartMs` starts a solo duel (one `RULES.fuseStepMs` shorter each
- * stage), `gauntletMs` is a Gauntlet round's at each step of the ladder
- * (shortening on through Difficult, see `GAUNTLET.hardStepMs`), and neither
- * goes below `floorMs`. Matching pairs' times are per pair: its board's one
- * fuse is worked out from them (`boardFuseMs`). Versus keeps its own (`VERSUS`).
+ * stage), and is a Gauntlet round's at Easy; `gauntletMs` is a Gauntlet
+ * round's at Normal and Difficult (shortening on through Difficult, see
+ * `GAUNTLET.hardStepMs`); and neither goes below `floorMs`. Matching
+ * pairs' times are per pair: its board's one fuse is worked out from them
+ * (`boardFuseMs`). Versus keeps its own (`VERSUS`).
  */
 export const FUSE = {
   "word-strike": {
     soloStartMs: 9_000,
-    gauntletMs: { easy: 9_000, normal: 8_000, hard: 7_000 },
+    gauntletMs: { normal: 8_000, hard: 7_000 },
     floorMs: 4_000,
   },
   "gap-guard": {
     soloStartMs: 10_000,
-    gauntletMs: { easy: 10_000, normal: 9_000, hard: 8_000 },
+    gauntletMs: { normal: 9_000, hard: 8_000 },
     floorMs: 5_000,
   },
   "multiple-choice": {
     soloStartMs: 7_000,
-    gauntletMs: { easy: 7_000, normal: 6_000, hard: 5_000 },
+    gauntletMs: { normal: 6_000, hard: 5_000 },
     floorMs: 3_000,
   },
   "matching-pairs": {
     soloStartMs: 10_000,
-    gauntletMs: { easy: 10_000, normal: 9_000, hard: 8_000 },
+    gauntletMs: { normal: 9_000, hard: 8_000 },
     floorMs: 4_000,
   },
   "sentence-building": {
     soloStartMs: 15_000,
-    gauntletMs: { easy: 15_000, normal: 13_000, hard: 11_000 },
+    gauntletMs: { normal: 13_000, hard: 11_000 },
     floorMs: 8_000,
   },
   listening: {
     soloStartMs: 11_000,
-    gauntletMs: { easy: 11_000, normal: 10_000, hard: 9_000 },
+    gauntletMs: { normal: 10_000, hard: 9_000 },
     floorMs: 5_000,
   },
 } as const satisfies Record<
   MinigameId,
   {
     soloStartMs: number;
-    gauntletMs: Record<(typeof DIFFICULTIES)[number], number>;
+    gauntletMs: Record<"normal" | "hard", number>;
     floorMs: number;
   }
 >;

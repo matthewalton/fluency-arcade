@@ -148,19 +148,31 @@ function afterRounds(lastMissed: string[], rounds: PlayedRound[]): string[] {
   return [...missed];
 }
 
-/** What kind of duel: a practice duel (only missed items, no best), versus (ADR 0012) or a Gauntlet run; solo by default, of `minigame`. */
-export interface DuelKind {
+/**
+ * What kind of duel: a solo duel of one `minigame` (a practice duel or a
+ * daily challenge too), versus (ADR 0012) or a Gauntlet run. A solo duel
+ * must name its minigame, since its fuse is that game's.
+ */
+export type DuelKind = {
   practice?: boolean;
-  versus?: boolean;
   dailyTotal?: number | null;
-  gauntlet?: GauntletRun | null;
-  minigame?: MinigameId | null;
-}
+} & (
+  | { minigame: MinigameId; versus?: never; gauntlet?: never }
+  | { versus: true; minigame?: never; gauntlet?: never }
+  | { gauntlet: GauntletRun; minigame?: never; versus?: never }
+);
+
+/** The fields that say what kind of duel a state is, kept across play again. */
+type KindOf = Pick<
+  DuelState,
+  "practice" | "versus" | "dailyTotal" | "gauntlet" | "minigame"
+>;
 
 /**
  * The fuse of a round dealt at this stage: versus's as the server `sent` it,
  * a Gauntlet round's from its game and number, a solo duel's from its game
- * and stage. With none of them (a test's bare duel), the versus start.
+ * and stage. Before versus or a Gauntlet run deals its first round, the
+ * versus start, which never burns.
  */
 function dealtFuse(
   minigame: MinigameId | null,
@@ -186,15 +198,20 @@ function dealtRun(run: GauntletRun | null, game?: MinigameId) {
   );
 }
 
-export function initialDuel(
+export function initialDuel(sample: Round, kind: DuelKind): DuelState {
+  return freshDuel(sample, {
+    practice: kind.practice ?? false,
+    versus: kind.versus ?? false,
+    dailyTotal: kind.dailyTotal ?? null,
+    gauntlet: kind.gauntlet ?? null,
+    minigame: kind.minigame ?? null,
+  });
+}
+
+/** A duel of this kind on its ready screen; play again starts from one too. */
+function freshDuel(
   sample: Round,
-  {
-    practice = false,
-    versus = false,
-    dailyTotal = null,
-    gauntlet = null,
-    minigame = null,
-  }: DuelKind = {},
+  { practice, versus, dailyTotal, gauntlet, minigame }: KindOf,
 ): DuelState {
   const hearts = gauntlet ? gauntletHearts(gauntlet.mode) : RULES.startHearts;
 
@@ -242,7 +259,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       }
 
       return {
-        ...initialDuel(state.round, state),
+        ...freshDuel(state.round, state),
         best: state.best,
         lastMissed:
           state.lastMissed && afterRounds(state.lastMissed, state.rounds),
@@ -265,7 +282,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       const run = dealtRun(state.gauntlet, action.game);
 
       return {
-        ...initialDuel(action.round, state),
+        ...freshDuel(action.round, state),
         best: state.best,
         lastMissed: state.lastMissed,
         phase: "playing",

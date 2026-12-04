@@ -50,12 +50,13 @@ export function difficultyAt(round: number): Difficulty {
 
 /**
  * A run's round's fuse (1 is the first round): its game's fuse for the
- * ladder's step, and through Difficult one `GAUNTLET.hardStepMs` shorter
+ * ladder's step (Easy is the game's solo start), and through Difficult one `GAUNTLET.hardStepMs` shorter
  * every `GAUNTLET.hardStepRounds` rounds, never below the game's floor.
  */
 export function gauntletFuse(game: MinigameId, round: number): number {
-  const { gauntletMs, floorMs } = FUSE[game];
+  const { soloStartMs, gauntletMs, floorMs } = FUSE[game];
   const difficulty = difficultyAt(round);
+  const stepMs = difficulty === "easy" ? soloStartMs : gauntletMs[difficulty];
   const hardSteps =
     difficulty === "hard"
       ? Math.floor(
@@ -63,10 +64,7 @@ export function gauntletFuse(game: MinigameId, round: number): number {
         )
       : 0;
 
-  return Math.max(
-    floorMs,
-    gauntletMs[difficulty] - hardSteps * GAUNTLET.hardStepMs,
-  );
+  return Math.max(floorMs, stepMs - hardSteps * GAUNTLET.hardStepMs);
 }
 
 /**

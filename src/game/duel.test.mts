@@ -97,7 +97,10 @@ describe("resolve in versus", () => {
 describe("resolve in solo with a chosen pair (Matching pairs)", () => {
   const soloPlaying = (): DuelState => {
     const countdown = duelReducer(
-      { ...initialDuel(dealt), lastMissed: ["other"] },
+      {
+        ...initialDuel(dealt, { minigame: "gap-guard" }),
+        lastMissed: ["other"],
+      },
       { type: "countdown" },
     );
 
@@ -147,7 +150,10 @@ describe("a Matching pairs board is one stage", () => {
   });
   const playingOn = (locked: string[]): DuelState => {
     const round: Round = { ...dealt, itemId: "c", board: board(locked) };
-    const countdown = duelReducer(initialDuel(round), { type: "countdown" });
+    const countdown = duelReducer(
+      initialDuel(round, { minigame: "gap-guard" }),
+      { type: "countdown" },
+    );
 
     return duelReducer(countdown, { type: "start", round, at: 0 });
   };
@@ -196,7 +202,10 @@ describe("a spoken round's fuse", () => {
   const spoken: Round = { ...decided, spoken: true };
 
   function startWith(round: Round): DuelState {
-    const countdown = duelReducer(initialDuel(round), { type: "countdown" });
+    const countdown = duelReducer(
+      initialDuel(round, { minigame: "gap-guard" }),
+      { type: "countdown" },
+    );
 
     return duelReducer(countdown, { type: "start", round, at: 0 });
   }

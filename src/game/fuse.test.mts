@@ -9,7 +9,6 @@ import { describe, it } from "node:test";
 
 import {
   boardFuseMs,
-  DIFFICULTIES,
   FUSE,
   fuseForStage,
   GAUNTLET,
@@ -24,16 +23,15 @@ import type { Round } from "./types.ts";
 const GAMES = Object.keys(MINIGAME_PROMPT_KINDS) as MinigameId[];
 
 describe("the fuse table", () => {
-  it("gives every minigame a start, a Gauntlet step for each difficulty and a floor", () => {
+  it("gives every minigame a start (also its Gauntlet Easy), a Gauntlet Normal and Difficult, and a floor", () => {
     for (const game of GAMES) {
       const { soloStartMs, gauntletMs, floorMs } = FUSE[game];
 
       assert.ok(floorMs > 0, game);
       assert.ok(soloStartMs > floorMs, game);
 
-      for (const difficulty of DIFFICULTIES) {
-        assert.ok(gauntletMs[difficulty] >= floorMs, `${game} ${difficulty}`);
-      }
+      assert.ok(gauntletMs.normal >= floorMs, game);
+      assert.ok(gauntletMs.hard >= floorMs, game);
     }
   });
 
@@ -73,14 +71,14 @@ describe("a solo duel's fuse", () => {
 });
 
 describe("a Gauntlet round's fuse", () => {
-  it("takes the game's Easy, Normal and Difficult fuse as the run climbs the ladder", () => {
+  it("takes the game's solo start at Easy, then its Normal and Difficult fuse as the run climbs the ladder", () => {
     for (const game of GAMES) {
       const { gauntletMs } = FUSE[game];
 
-      assert.equal(gauntletFuse(game, 1), gauntletMs.easy, game);
+      assert.equal(gauntletFuse(game, 1), FUSE[game].soloStartMs, game);
       assert.equal(
         gauntletFuse(game, GAUNTLET.easyRounds),
-        gauntletMs.easy,
+        FUSE[game].soloStartMs,
         game,
       );
       assert.equal(
@@ -103,7 +101,8 @@ describe("a Gauntlet round's fuse", () => {
 
   it("gets shorter at each step of the ladder", () => {
     for (const game of GAMES) {
-      const { easy, normal, hard } = FUSE[game].gauntletMs;
+      const { normal, hard } = FUSE[game].gauntletMs;
+      const easy = FUSE[game].soloStartMs;
 
       assert.ok(easy > normal && normal > hard, game);
     }

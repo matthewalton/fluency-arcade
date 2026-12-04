@@ -165,9 +165,12 @@ describe("a daily duel", () => {
     answerLang: { code: "en", dir: "ltr", name: "Test", script: "latin" },
   };
   const play = (answers: ("rival" | "you")[], dailyTotal = 3) => {
-    let s = duelReducer(initialDuel(round, { dailyTotal }), {
-      type: "countdown",
-    });
+    let s = duelReducer(
+      initialDuel(round, { dailyTotal, minigame: "word-strike" }),
+      {
+        type: "countdown",
+      },
+    );
 
     s = duelReducer(s, { type: "start", round, at: 0 });
 
