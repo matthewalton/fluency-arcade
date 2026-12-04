@@ -47,6 +47,7 @@ export function useDuel(
     initialDuel(minigame.sampleRound(pack, opts), {
       practice,
       dailyTotal: daily && dailyWords(pack, daily.day).length,
+      minigame: minigame.id,
     }),
   );
   // Whether this duel's send to word history has finished (also true for a guest, which sends nothing).

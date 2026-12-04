@@ -1,3 +1,5 @@
+import type { MinigameId } from "../game/minigames/ids.ts";
+
 /** Display name of the game. Rename here. */
 export const GAME_NAME = "Fluency Arcade";
 
@@ -23,9 +25,8 @@ export const SETTING_KEYS = {
 /** Solo duel rules. */
 export const RULES = {
   startHearts: 3,
-  fuseStartMs: 10_000,
+  /** A solo duel's fuse shortens by this much each stage, from its game's start (`FUSE`) down to its floor. */
   fuseStepMs: 1_000,
-  fuseMinMs: 4_000,
   /** Options in a Multiple choice round: the right one and the wrong ones. */
   choiceOptions: 4,
   /** Sentence building uses gap sentences of this many words, so rounds stay quick and tiles fit on a phone. */
@@ -51,8 +52,66 @@ export const FUSE_SEGMENTS = 20;
 /** The fuse ticks once for each segment lost from this many left down to the last (a quarter of the fuse). */
 export const FUSE_TICK_FROM = 5;
 
-/** Versus rules (ADR 0012). Hearts and the fuse's start, step and floor are the solo ones. */
+/**
+ * Each minigame's fuse, fitted to how long its rounds take to answer:
+ * `soloStartMs` starts a solo duel (one `RULES.fuseStepMs` shorter each
+ * stage), `gauntletMs` is a Gauntlet round's at each step of the ladder
+ * (shortening on through Difficult, see `GAUNTLET.hardStepMs`), and neither
+ * goes below `floorMs`. Matching pairs' times are per pair: its board's one
+ * fuse is worked out from them (`boardFuseMs`). Versus keeps its own (`VERSUS`).
+ */
+export const FUSE = {
+  "word-strike": {
+    soloStartMs: 9_000,
+    gauntletMs: { easy: 9_000, normal: 8_000, hard: 7_000 },
+    floorMs: 4_000,
+  },
+  "gap-guard": {
+    soloStartMs: 10_000,
+    gauntletMs: { easy: 10_000, normal: 9_000, hard: 8_000 },
+    floorMs: 5_000,
+  },
+  "multiple-choice": {
+    soloStartMs: 7_000,
+    gauntletMs: { easy: 7_000, normal: 6_000, hard: 5_000 },
+    floorMs: 3_000,
+  },
+  "matching-pairs": {
+    soloStartMs: 10_000,
+    gauntletMs: { easy: 10_000, normal: 9_000, hard: 8_000 },
+    floorMs: 4_000,
+  },
+  "sentence-building": {
+    soloStartMs: 15_000,
+    gauntletMs: { easy: 15_000, normal: 13_000, hard: 11_000 },
+    floorMs: 8_000,
+  },
+  listening: {
+    soloStartMs: 11_000,
+    gauntletMs: { easy: 11_000, normal: 10_000, hard: 9_000 },
+    floorMs: 5_000,
+  },
+} as const satisfies Record<
+  MinigameId,
+  {
+    soloStartMs: number;
+    gauntletMs: Record<(typeof DIFFICULTIES)[number], number>;
+    floorMs: number;
+  }
+>;
+
+/** A solo duel's fuse at this stage: its game's start, one step shorter each stage, down to its floor. */
+export function fuseForStage(game: MinigameId, stage: number): number {
+  const { soloStartMs, floorMs } = FUSE[game];
+
+  return Math.max(floorMs, soloStartMs - (stage - 1) * RULES.fuseStepMs);
+}
+
+/** Versus rules (ADR 0012). Hearts and the fuse's step are the solo ones. */
 export const VERSUS = {
+  /** A round's fuse with no heart broken yet, and the floor it shortens to (one game for all, unlike solo's `FUSE`). */
+  fuseStartMs: 10_000,
+  fuseMinMs: 4_000,
   /** Room code letters: consonants that can't be misread (no I, O, L, Y or vowels, so no words). */
   codeLetters: "BCDFGHJKMNPQRSTVWXZ",
   codeLength: 4,
@@ -80,11 +139,11 @@ export const VERSUS = {
   recordRecent: 10,
 } as const;
 
-/** The versus fuse: the solo start, 1 s shorter for every heart broken so far, down to the solo floor. */
+/** The versus fuse: its start, 1 s shorter for every heart broken so far, down to its floor. */
 export function versusFuse(heartsBroken: number): number {
   return Math.max(
-    RULES.fuseMinMs,
-    RULES.fuseStartMs - heartsBroken * RULES.fuseStepMs,
+    VERSUS.fuseMinMs,
+    VERSUS.fuseStartMs - heartsBroken * RULES.fuseStepMs,
   );
 }
 
@@ -102,8 +161,8 @@ export const GAUNTLET_MODES = ["normal", "ultra"] as const;
 
 /**
  * Gauntlet runs: a random minigame each round until the hearts run out.
- * Everyone climbs the same difficulty ladder in the same direction, so runs
- * compare fairly.
+ * Everyone climbs the same difficulty ladder in the same direction, at the same
+ * fuse for each round, so runs compare fairly.
  */
 export const GAUNTLET = {
   /** Hearts a run starts with; none come back. */
@@ -111,6 +170,9 @@ export const GAUNTLET = {
   /** Rounds played at Easy, and up to the end of Normal; Difficult after that. */
   easyRounds: 10,
   normalRounds: 20,
+  /** Through Difficult, each game's fuse (`FUSE`) shortens by this much every this many rounds, down to its floor. */
+  hardStepMs: 500,
+  hardStepRounds: 10,
   /** How long a round's start band (its number and game) shows before the round. */
   introMs: 1_300,
   /** Every round asks this way: Word Strike's solo default. */
@@ -121,7 +183,7 @@ export const GAUNTLET = {
 export const MATCH = {
   /** Pairs on a full board: 12 tiles. */
   pairsPerBoard: 6,
-  /** A board's one fuse is this share of a round's fuse for each pair on it. */
+  /** A board's one fuse is this share of Matching pairs' round fuse for each pair on it. */
   fuseShare: 0.5,
 } as const;
 
@@ -140,13 +202,6 @@ export function boardFuseMs(roundFuseMs: number, pairs: number): number {
 
 /** Missed items an account needs before it can start a practice duel. */
 export const PRACTICE_MIN_MISSED = 5;
-
-export function fuseForStage(stage: number): number {
-  return Math.max(
-    RULES.fuseMinMs,
-    RULES.fuseStartMs - (stage - 1) * RULES.fuseStepMs,
-  );
-}
 
 /** The wordbook page. */
 export const WORDBOOK = {

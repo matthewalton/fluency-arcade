@@ -7,9 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fuseForStage } from "../config/game.ts";
 import { duelReducer, type DuelState, initialDuel } from "./duel.ts";
-import { type GauntletMode, newRun } from "./gauntlet.ts";
+import { gauntletFuse, type GauntletMode, newRun } from "./gauntlet.ts";
 import type { MatchBoard, Round } from "./types.ts";
 
 const lang = { lang: "xx", dir: "ltr" as const };
@@ -142,7 +141,7 @@ describe("a Gauntlet run's rounds", () => {
       intro: true,
     });
     assert.equal(next.stage, 1);
-    assert.equal(next.fuseMs, fuseForStage(1));
+    assert.equal(next.fuseMs, gauntletFuse("gap-guard", 2));
   });
 
   it("starts again from round 1 with full hearts and the best kept", () => {

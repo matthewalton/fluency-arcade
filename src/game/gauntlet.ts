@@ -3,7 +3,7 @@
  * the same twice in a row, climbing one difficulty ladder until the hearts
  * run out. No React, so `node --test` can test them.
  */
-import { GAUNTLET, type GAUNTLET_MODES } from "../config/game.ts";
+import { FUSE, GAUNTLET, type GAUNTLET_MODES } from "../config/game.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import type { MinigameId } from "./minigames/ids.ts";
 import type {
@@ -46,6 +46,27 @@ export function difficultyAt(round: number): Difficulty {
   }
 
   return round > GAUNTLET.easyRounds ? "normal" : "easy";
+}
+
+/**
+ * A run's round's fuse (1 is the first round): its game's fuse for the
+ * ladder's step, and through Difficult one `GAUNTLET.hardStepMs` shorter
+ * every `GAUNTLET.hardStepRounds` rounds, never below the game's floor.
+ */
+export function gauntletFuse(game: MinigameId, round: number): number {
+  const { gauntletMs, floorMs } = FUSE[game];
+  const difficulty = difficultyAt(round);
+  const hardSteps =
+    difficulty === "hard"
+      ? Math.floor(
+          (round - GAUNTLET.normalRounds - 1) / GAUNTLET.hardStepRounds,
+        )
+      : 0;
+
+  return Math.max(
+    floorMs,
+    gauntletMs[difficulty] - hardSteps * GAUNTLET.hardStepMs,
+  );
 }
 
 /**

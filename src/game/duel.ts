@@ -6,8 +6,13 @@
  * first → loser: "you", nobody right → loser: null) through the same reducer
  * (ADR 0002, 0012).
  */
-import { fuseForStage, RULES } from "../config/game.ts";
-import { gauntletHearts, type GauntletRun, newRun } from "./gauntlet.ts";
+import { fuseForStage, RULES, VERSUS } from "../config/game.ts";
+import {
+  gauntletFuse,
+  gauntletHearts,
+  type GauntletRun,
+  newRun,
+} from "./gauntlet.ts";
 import type { AnimatingPair } from "./matchBoard.ts";
 import type { MinigameId } from "./minigames/ids.ts";
 import { resolveRound } from "./resolveRound.ts";
@@ -37,6 +42,8 @@ export interface DuelState {
   dailyTotal: number | null;
   /** A Gauntlet run: a random minigame each round, the score its rounds survived. Null for any other duel. */
   gauntlet: GauntletRun | null;
+  /** A solo duel's minigame, whose fuse it plays at (`FUSE`). Null for versus and Gauntlet, whose rounds bring their own. */
+  minigame: MinigameId | null;
   /**
    * Ids of items whose last outcome for this duel's prompt kind was a miss,
    * still open for a comeback this duel. Null for a guest, who gets none.
@@ -75,7 +82,7 @@ export type DuelAction =
   | { type: "loadLastMissed"; itemIds: string[] | null }
   | { type: "countdown" }
   | { type: "tick" }
-  /** `fuseMs` is set by the versus server; solo takes it from the stage. `game`: Gauntlet, the minigame that dealt the round. */
+  /** `fuseMs` is set by the versus server; solo takes it from its game and stage, Gauntlet from the round's game and number. `game`: Gauntlet, the minigame that dealt the round. */
   | {
       type: "start";
       round: Round;
@@ -141,12 +148,35 @@ function afterRounds(lastMissed: string[], rounds: PlayedRound[]): string[] {
   return [...missed];
 }
 
-/** What kind of duel: a practice duel (only missed items, no best), versus (ADR 0012) or a Gauntlet run; solo by default. */
+/** What kind of duel: a practice duel (only missed items, no best), versus (ADR 0012) or a Gauntlet run; solo by default, of `minigame`. */
 export interface DuelKind {
   practice?: boolean;
   versus?: boolean;
   dailyTotal?: number | null;
   gauntlet?: GauntletRun | null;
+  minigame?: MinigameId | null;
+}
+
+/**
+ * The fuse of a round dealt at this stage: versus's as the server `sent` it,
+ * a Gauntlet round's from its game and number, a solo duel's from its game
+ * and stage. With none of them (a test's bare duel), the versus start.
+ */
+function dealtFuse(
+  minigame: MinigameId | null,
+  stage: number,
+  run: GauntletRun | null,
+  sent?: number,
+): number {
+  if (sent != null) {
+    return sent;
+  }
+
+  if (run?.game) {
+    return gauntletFuse(run.game, run.round);
+  }
+
+  return minigame ? fuseForStage(minigame, stage) : VERSUS.fuseStartMs;
 }
 
 /** A Gauntlet run's next round: its number and game, behind its start band. */
@@ -163,6 +193,7 @@ export function initialDuel(
     versus = false,
     dailyTotal = null,
     gauntlet = null,
+    minigame = null,
   }: DuelKind = {},
 ): DuelState {
   const hearts = gauntlet ? gauntletHearts(gauntlet.mode) : RULES.startHearts;
@@ -178,10 +209,11 @@ export function initialDuel(
     practice,
     dailyTotal,
     gauntlet: gauntlet && newRun(gauntlet.mode),
+    minigame,
     lastMissed: null,
     hearts: { you: hearts, rival: RULES.startHearts },
     maxHearts: hearts,
-    fuseMs: fuseForStage(1),
+    fuseMs: dealtFuse(minigame, 1, null),
     round: sample,
     outcome: null,
     animating: [],
@@ -225,10 +257,12 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
 
       return { ...state, count: state.count - 1 };
 
-    case "start":
+    case "start": {
       if (state.phase !== "countdown") {
         return state;
       }
+
+      const run = dealtRun(state.gauntlet, action.game);
 
       return {
         ...initialDuel(action.round, state),
@@ -236,12 +270,13 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         lastMissed: state.lastMissed,
         phase: "playing",
         fxKey: state.fxKey,
-        fuseMs: action.fuseMs ?? fuseForStage(1),
+        fuseMs: dealtFuse(state.minigame, 1, run, action.fuseMs),
         startedAt: action.at,
         roundShownAt: action.at,
         promptSpoken: !action.round.spoken,
-        gauntlet: dealtRun(state.gauntlet, action.game),
+        gauntlet: run,
       };
+    }
 
     case "resolve":
       return resolveRound(state, action);
@@ -302,6 +337,8 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
       }
 
       if (!state.outcome?.stageCleared) {
+        const run = dealtRun(state.gauntlet, action.game);
+
         return {
           ...state,
           phase: "playing",
@@ -311,8 +348,10 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
           hurtKey: 0,
           roundShownAt: action.at,
           promptSpoken: !action.round.spoken,
-          fuseMs: action.fuseMs ?? state.fuseMs,
-          gauntlet: dealtRun(state.gauntlet, action.game),
+          fuseMs: run
+            ? dealtFuse(null, state.stage, run, action.fuseMs)
+            : (action.fuseMs ?? state.fuseMs),
+          gauntlet: run,
         };
       }
 
@@ -328,7 +367,7 @@ export function duelReducer(state: DuelState, action: DuelAction): DuelState {
         roundShownAt: action.at,
         promptSpoken: !action.round.spoken,
         stage,
-        fuseMs: fuseForStage(stage),
+        fuseMs: dealtFuse(state.minigame, stage, null),
         hearts: { ...state.hearts, rival: state.maxHearts },
       };
     }

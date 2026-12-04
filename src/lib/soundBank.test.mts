@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { FUSE_SEGMENTS, RULES } from "../config/game.ts";
+import { FUSE, FUSE_SEGMENTS, RULES, VERSUS } from "../config/game.ts";
 import {
   DUEL_SOUND_NAMES,
   SOUND_NAMES,
@@ -31,7 +31,10 @@ const LIMITS: Record<DuelSoundName, number> = {
   heartBreak: RULES.revealMs,
   rivalHit: RULES.revealMs,
   wrong: RULES.revealMs,
-  tick: RULES.fuseMinMs / FUSE_SEGMENTS,
+  // One segment of the shortest fuse any duel can burn.
+  tick:
+    Math.min(VERSUS.fuseMinMs, ...Object.values(FUSE).map((f) => f.floorMs)) /
+    FUSE_SEGMENTS,
   win: 1_000,
   lose: 1_000,
   rivalJoined: 1_000,
