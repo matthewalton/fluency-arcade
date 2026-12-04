@@ -1,52 +1,30 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 import { COUNTDOWN_MS, DEFAULT_PACK_ID } from "@/config/game";
-import { getVersusMinigame } from "@/game/minigames";
-import type { VersusMinigameId } from "@/game/minigames/ids";
-import { useVersusDuel } from "@/game/useVersusDuel";
 import { useVersusRoom } from "@/game/useVersusRoom";
-import {
-  hasForfeitedMatch,
-  otherSeat,
-  type RoomSnapshot,
-  type Seat,
-  sincePlayed,
-} from "@/game/versus";
-import { versusBand } from "@/game/versusBand";
-import type { RoomChoice } from "@/game/versusRounds";
-import { fill, strings } from "@/i18n/strings";
-import { useDuelSounds } from "@/lib/useDuelSounds";
+import { hasForfeitedMatch } from "@/game/versus";
+import { strings } from "@/i18n/strings";
 import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { ErrorMessage } from "../ErrorMessage";
-import { Template } from "../LangSpan";
-import { MenuLink } from "../MenuLink";
 import { PackFonts } from "../PackFonts";
 import { packVars } from "../packVars";
-import { seatName } from "../seatName";
-import { SoundButton } from "../SoundButton";
-import { VersusBoard } from "./VersusBoard";
-import { VersusOver } from "./VersusGameOver";
-import { VersusHud } from "./VersusHud";
-import { VersusOverBar } from "./VersusOverBar";
+import { RoomMessage } from "./RoomMessage";
+import { useCountdownReached } from "./useCountdownReached";
+import { VersusDuel } from "./VersusDuel";
 import { VersusWaiting } from "./VersusWaiting";
 
 import styles from "../game.module.css";
 import n from "../nav.module.css";
-import v from "../versus.module.css";
-
-const minigameName = (id: VersusMinigameId) =>
-  (strings.modes[id] ?? id).toUpperCase();
 
 /** A versus room at /versus/<code>: the waiting screen, then the race, then game over and rematches (ADR 0012). */
 export function VersusScreen({ code }: { code: string }) {
   const room = useVersusRoom(code);
-  const { state, now } = room;
+  const { state } = room;
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const visible = useViewportHeight();
   const roomPackId =
@@ -57,44 +35,52 @@ export function VersusScreen({ code }: { code: string }) {
   const pack = getPackShell(roomPackId ?? DEFAULT_PACK_ID);
   // Words and gaps load while the waiting screen shows, only for a room that is open.
   const content = usePackContent(roomPackId);
-
   // The waiting screen holds until the countdown is due, or a player has left before it.
   const countdownAt =
     state.status === "ready" && state.snapshot.rounds[0]
       ? state.snapshot.rounds[0].startsAt - COUNTDOWN_MS
       : null;
-  const forfeit = state.status === "ready" && hasForfeitedMatch(state.snapshot);
-  const [inDuel, setInDuel] = useState(false);
+  const inDuel = useCountdownReached(countdownAt, room.now);
+  const waiting =
+    state.status === "ready" && !inDuel && !hasForfeitedMatch(state.snapshot);
 
-  useEffect(() => {
-    if (countdownAt == null || inDuel) {
-      return;
-    }
+  return (
+    // The waiting room takes the menu screens' size step; the duel keeps its own.
+    <div
+      className={`${styles.page} ${waiting ? n.menuScale : ""}`}
+      style={{ ...packVars(pack), ...viewportVars(visible) }}
+    >
+      <PackFonts pack={pack} />
+      <RoomPhase room={room} waiting={waiting} pack={pack} content={content} />
+    </div>
+  );
+}
 
-    const check = () => {
-      if (now() >= countdownAt) {
-        setInDuel(true);
-      }
-    };
-
-    check();
-    const id = window.setInterval(check, 50);
-
-    return () => window.clearInterval(id);
-  }, [countdownAt, inDuel, now]);
-
-  let body: ReactNode;
-  let waiting = false;
+/** What the room shows now: an error, connecting, the waiting screen or the duel. */
+function RoomPhase({
+  room,
+  waiting,
+  pack,
+  content,
+}: {
+  room: ReturnType<typeof useVersusRoom>;
+  waiting: boolean;
+  pack: PackShell;
+  content: LanguagePack | null;
+}): ReactNode {
+  const { state } = room;
 
   if (state.status === "error" && state.error === "left") {
-    body = (
+    return (
       <RoomMessage
         title={strings.versus.youLeft}
         body={strings.versus.youLeftBody}
       />
     );
-  } else if (state.status === "error") {
-    body = (
+  }
+
+  if (state.status === "error") {
+    return (
       <RoomMessage
         title={
           state.error === "full"
@@ -105,11 +91,14 @@ export function VersusScreen({ code }: { code: string }) {
         }
       />
     );
-  } else if (state.status === "loading") {
-    body = <RoomMessage title={strings.versus.connecting} quiet />;
-  } else if (!inDuel && !forfeit) {
-    waiting = true;
-    body = (
+  }
+
+  if (state.status === "loading") {
+    return <RoomMessage title={strings.versus.connecting} quiet />;
+  }
+
+  if (waiting) {
+    return (
       <VersusWaiting
         snapshot={state.snapshot}
         seat={state.seat}
@@ -119,194 +108,21 @@ export function VersusScreen({ code }: { code: string }) {
         onLeave={room.leave}
       />
     );
-  } else if (!content) {
+  }
+
+  if (!content) {
     // The duel's words haven't arrived yet; the countdown is on screen again as soon as they do.
-    body = <RoomMessage title={strings.versus.connecting} quiet />;
-  } else {
-    // A rematch is a fresh duel controller: fresh hearts and the countdown again.
-    body = (
-      <VersusDuel
-        key={state.snapshot.match}
-        snapshot={state.snapshot}
-        seat={state.seat}
-        pack={content}
-        now={room.now}
-        submit={room.submit}
-        nudge={room.nudge}
-        rematch={room.rematch}
-        changeSettings={room.changeSettings}
-        leave={room.leave}
-      />
-    );
+    return <RoomMessage title={strings.versus.connecting} quiet />;
   }
 
+  // A rematch is a fresh duel controller: fresh hearts and the countdown again.
   return (
-    // The waiting room takes the menu screens' size step; the duel keeps its own.
-    <div
-      className={`${styles.page} ${waiting ? n.menuScale : ""}`}
-      style={{ ...packVars(pack), ...viewportVars(visible) }}
-    >
-      <PackFonts pack={pack} />
-      {body}
-    </div>
-  );
-}
-
-/** A room that can't be opened, or is still loading. */
-function RoomMessage({
-  title,
-  body = strings.versus.errorBody,
-  quiet,
-}: {
-  title: string;
-  body?: string;
-  quiet?: boolean;
-}) {
-  if (!quiet) {
-    return (
-      <ErrorMessage name={strings.versus.title} title={title} body={body} />
-    );
-  }
-
-  return (
-    <main className={v.wait}>
-      <div className={styles.modeBar}>
-        <MenuLink />
-        <span className={styles.duelName}>{strings.versus.title}</span>
-        <SoundButton className={styles.modeSound} />
-      </div>
-      <div className={v.message} role="status">
-        <h1 className={v.messageQuiet}>{title}</h1>
-      </div>
-    </main>
-  );
-}
-
-/** The race: the solo duel board, or the minigame's play area, with the other player's hearts on the right. */
-function VersusDuel({
-  snapshot,
-  seat,
-  pack,
-  now,
-  submit,
-  nudge,
-  rematch,
-  changeSettings,
-  leave,
-}: {
-  snapshot: RoomSnapshot;
-  seat: Seat;
-  pack: LanguagePack;
-  now: () => number;
-  submit: (n: number, given: string) => Promise<void>;
-  nudge: () => void;
-  rematch: () => Promise<void>;
-  changeSettings: (settings: RoomChoice) => Promise<void>;
-  leave: () => void;
-}) {
-  const { state, fuseLit, current, locked, board, onSubmit } = useVersusDuel({
-    snapshot,
-    seat,
-    now,
-    submit,
-    nudge,
-  });
-
-  // Out of the round: this player's wrong answer (on a board, wrong pair) has reached the server.
-  const lockedOut =
-    (locked && current != null && current.answered.includes(seat)) ||
-    board.pips > 0;
-  // A shared Matching pairs board: each player's pairs, for the HUD and the band (game over has its own summary).
-  const pairs =
-    current?.board && state.phase !== "gameOver"
-      ? { you: board.mine.length / 2, rival: board.theirs.length / 2 }
-      : undefined;
-
-  useDuelSounds({
-    versus: true,
-    phase: state.phase,
-    count: state.count,
-    fxKey: state.fxKey,
-    outcome: state.outcome,
-    fuseLit,
-    lockedOut,
-    result:
-      state.phase === "gameOver"
-        ? snapshot.winner === seat
-          ? "win"
-          : "lose"
-        : null,
-  });
-  const rivalName = seatName(snapshot, otherSeat(seat));
-  const lost = state.phase === "resolving" && state.outcome?.loser === "you";
-  // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
-  const [seenChanges] = useState(snapshot.settingsChanges);
-  const changed = sincePlayed(snapshot, seenChanges);
-  const played = snapshot.played;
-
-  return (
-    <main className={styles.screen}>
-      {lost && (
-        <div
-          key={state.fxKey}
-          className={styles.hurtFlash}
-          aria-hidden="true"
-        />
-      )}
-      <div className={styles.modeBar}>
-        <MenuLink onLeave={leave} />
-        <span className={styles.duelName}>
-          {fill(strings.versus.titleMinigame, {
-            minigame: minigameName(played.minigame),
-          })}
-        </span>
-        <span className={v.roomTag}>
-          <Template
-            text={strings.versus.roomCode}
-            values={{
-              code: <span className={v.roomTagCode}>{snapshot.code}</span>,
-            }}
-          />
-        </span>
-        <SoundButton className={`${styles.modeSound} ${v.roomSound}`} />
-      </div>
-      <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
-        <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
-        <VersusBoard
-          state={state}
-          pack={pack}
-          minigame={getVersusMinigame(played.minigame)}
-          fuseLit={fuseLit}
-          locked={locked}
-          board={board}
-          rivalName={rivalName}
-          band={versusBand({
-            phase: state.phase,
-            outcome: state.outcome,
-            out: lockedOut,
-            rivalName,
-            board: pairs && { ...pairs, pips: board.pips },
-          })}
-          onSubmit={onSubmit}
-          gameOverPanel={
-            <VersusOver
-              snapshot={snapshot}
-              seat={seat}
-              pack={pack}
-              onChange={changeSettings}
-            />
-          }
-          overBar={
-            <VersusOverBar
-              snapshot={snapshot}
-              seat={seat}
-              rematch={rematch}
-              changed={changed}
-              leave={leave}
-            />
-          }
-        />
-      </div>
-    </main>
+    <VersusDuel
+      key={state.snapshot.match}
+      snapshot={state.snapshot}
+      seat={state.seat}
+      pack={content}
+      room={room}
+    />
   );
 }
