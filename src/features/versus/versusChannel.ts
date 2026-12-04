@@ -1,5 +1,6 @@
 import type { RoomSnapshot } from "@/features/versus/versus";
 import { roomChannel } from "@/features/versus/versus";
+import type { FaultDetail, RoomFault } from "@/features/versus/versusFaults";
 
 /**
  * A browser's line to its room's Ably channel (ADR 0012), spoken in
@@ -9,12 +10,15 @@ import { roomChannel } from "@/features/versus/versus";
  * publishes. The token comes from our server and allows only that. A dropped
  * connection (an expired token included) reconnects with a fresh token after
  * a short wait; Ably keeps a dropped seat present for 15 seconds, so a quick
- * reconnect is never seen as leaving.
+ * reconnect is never seen as leaving. Each kind of fault is told once per
+ * visit (`onFault`), however many retries it takes.
  */
 const REALTIME = "wss://realtime.ably.io/";
 const RETRY_MS = 2_000;
 /** Reconnect if nothing (not even a heartbeat) arrives for the server's idle interval plus this. */
 const IDLE_GRACE_MS = 10_000;
+/** How long Ably keeps a dropped seat present: down longer than this, the line counts as suspended. */
+const SUSPENDED_MS = 15_000;
 
 /** Ably protocol message actions used here. */
 const A = {
@@ -39,6 +43,7 @@ interface ProtocolMessage {
   connectionDetails?: { maxIdleInterval?: number };
   messages?: { name?: string; data?: unknown }[];
   presence?: { action: number; clientId?: string }[];
+  error?: { code?: number };
 }
 
 export function listenToRoom(
@@ -49,6 +54,7 @@ export function listenToRoom(
     /** Someone else's presence left the channel: the server may want to know. */
     onLeave: () => void;
     onOpen: (open: boolean) => void;
+    onFault: (fault: RoomFault, detail: FaultDetail) => void;
   },
 ): () => void {
   const channel = roomChannel(code);
@@ -57,6 +63,29 @@ export function listenToRoom(
   let idle: number | undefined;
   let idleMs = 15_000;
   let stopped = false;
+  let lastAlive = Date.now();
+  let suspended: number | undefined;
+  const faulted = new Set<RoomFault>();
+
+  const fault = (kind: RoomFault, detail: FaultDetail) => {
+    if (!faulted.has(kind)) {
+      faulted.add(kind);
+      handlers.onFault(kind, detail);
+    }
+  };
+  const toldSuspended = () => {
+    fault("suspended", {
+      downSeconds: Math.round((Date.now() - lastAlive) / 1000),
+    });
+  };
+  // A player whose own network dropped can't reach Sentry either, so it is told once they are back online.
+  const suspend = () => {
+    if (navigator.onLine) {
+      toldSuspended();
+    } else {
+      window.addEventListener("online", toldSuspended, { once: true });
+    }
+  };
 
   const drop = () => {
     window.clearTimeout(idle);
@@ -73,13 +102,21 @@ export function listenToRoom(
   const reconnect = () => {
     drop();
 
-    if (!stopped) {
-      retry = window.setTimeout(() => void connect(), RETRY_MS);
+    if (stopped) {
+      return;
     }
+
+    retry = window.setTimeout(() => void connect(), RETRY_MS);
+    // Silent since the last message: suspended once that is longer than Ably keeps the seat, unless the channel attaches first.
+    suspended ??= window.setTimeout(
+      suspend,
+      Math.max(0, lastAlive + SUSPENDED_MS - Date.now()),
+    );
   };
 
   /** Any message proves the line is alive; silence past the idle interval means it isn't. */
   const alive = () => {
+    lastAlive = Date.now();
     window.clearTimeout(idle);
     idle = window.setTimeout(reconnect, idleMs + IDLE_GRACE_MS);
   };
@@ -106,6 +143,8 @@ export function listenToRoom(
           msgSerial: 0,
           presence: [{ action: P.enter }],
         });
+        window.clearTimeout(suspended);
+        suspended = undefined;
         handlers.onOpen(true);
         break;
       case A.message:
@@ -135,10 +174,21 @@ export function listenToRoom(
         }
 
         break;
+      case A.error:
+        fault(m.channel ? "attach-failed" : "failed", {
+          ablyCode: m.error?.code,
+        });
+        reconnect();
+        break;
+      case A.detached:
+        if (m.error) {
+          fault("attach-failed", { ablyCode: m.error.code });
+        }
+
+        reconnect();
+        break;
       case A.disconnected:
       case A.closed:
-      case A.error:
-      case A.detached:
         reconnect();
         break;
     }
@@ -200,6 +250,8 @@ export function listenToRoom(
   return () => {
     stopped = true;
     window.clearTimeout(retry);
+    window.clearTimeout(suspended);
+    window.removeEventListener("online", toldSuspended);
     drop();
   };
 }
