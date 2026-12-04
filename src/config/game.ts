@@ -134,6 +134,8 @@ export const VERSUS = {
   getReadyMs: 1_200,
   /** How long a round's outcome stays on screen before the next prompt. */
   roundPauseMs: 1_800,
+  /** A round a poll ends this long after its time ran out is reported as late: polls come every few seconds, so rounds aren't advancing. */
+  lateRoundMs: 10_000,
   /** Matching pairs: a wrong pair holds that player off the shared board this long. */
   pairLockoutMs: 2_000,
   /** Longest player name shown; longer names are cut. */
