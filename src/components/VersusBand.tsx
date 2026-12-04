@@ -1,5 +1,7 @@
 import type { DuelState } from "@/game/duel";
 import type { VersusBandView } from "@/game/versusBand";
+import { LOCKOUT_PIPS } from "@/game/versusPairsView";
+import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 
 import { LangSpan, wordBreakStyle } from "./LangSpan";
@@ -42,6 +44,21 @@ export function VersusBand({
           className={`${styles.band} ${TONES[band.tone]}`}
         >
           <span className={styles.bandLabel}>{band.label}</span>
+          {band.pips != null && (
+            <span
+              role="img"
+              aria-label={strings.versus.lockoutAria}
+              className={v.pips}
+            >
+              {Array.from({ length: LOCKOUT_PIPS }, (_, i) => (
+                // Fixed count while shown: index keys are stable here.
+                <span
+                  key={i}
+                  className={`${v.pip} ${i < (band.pips ?? 0) ? v.pipLit : ""}`}
+                />
+              ))}
+            </span>
+          )}
           {band.word && (
             <span className={styles.bandWord}>
               {band.word === "cheer" ? (

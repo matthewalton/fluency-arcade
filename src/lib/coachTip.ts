@@ -3,6 +3,7 @@
  * account already keeps. Pure, so the server and the tests share it.
  */
 
+import { COACH } from "../config/game.ts";
 import { dayBefore } from "../game/daily.ts";
 import type { Direction, LangText } from "../game/types.ts";
 
@@ -121,3 +122,25 @@ export const tipKey = (tip: object) => `coach:${JSON.stringify(tip)}`;
  * the player has got down).
  */
 export type CoachPart = string | (LangText & { good?: boolean });
+
+/** A tip's copy with its `{word}` replaced by the pack word. */
+export function withWord(copy: string, word: LangText): CoachPart[] {
+  const [before = "", after = ""] = copy.split("{word}");
+
+  return [before, word, after];
+}
+
+/** A tip's text with the word note after it, as a second sentence; null adds nothing. */
+export const withNote = (
+  text: readonly CoachPart[],
+  note: string | null,
+): CoachPart[] => (note ? [...text, ` ${note}`] : [...text]);
+
+/**
+ * Whether a hub tip keeps its button beside it in the phone's strip
+ * (`COACH.besideChars`). Only the copy counts, not the pack word, so the
+ * choice is the same before and after the pack's words load.
+ */
+export const fitsBeside = (text: readonly CoachPart[]) =>
+  text.reduce((n, p) => n + (typeof p === "string" ? p.length : 0), 0) <=
+  COACH.besideChars;

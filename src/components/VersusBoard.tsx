@@ -18,7 +18,7 @@ const byServerClock = () => {};
  * A versus duel's board under the HUD: the prompt with the versus band over
  * it and the controls strip under it, or, while a round is on, the minigame's
  * own play area with the band in its outcome's place (as `DuelBoard` does for
- * solo), or a Matching pairs board's tiles under its fuse. The countdown and
+ * solo), or the shared Matching pairs board's tiles under its fuse. The countdown and
  * game over always take the prompt board.
  */
 export function VersusBoard({
@@ -27,8 +27,8 @@ export function VersusBoard({
   minigame,
   fuseLit,
   locked,
-  own,
-  pairs,
+  board,
+  rivalName,
   band,
   onSubmit,
   gameOverPanel,
@@ -39,10 +39,9 @@ export function VersusBoard({
   minigame: Minigame;
   fuseLit: number;
   locked: boolean;
-  /** Matching pairs: this seat's tiles locked in. */
-  own: readonly string[];
-  /** Matching pairs: the board's pairs, once the round's result is in. */
-  pairs: readonly (readonly [string, string])[] | undefined;
+  /** A shared Matching pairs board: each player's claimed tiles, and the lockout's pips still lit. */
+  board: { mine: readonly string[]; theirs: readonly string[]; pips: number };
+  rivalName: string;
   band: VersusBandView | null;
   /** Settles once the server has replied to the answer, or the send failed. */
   onSubmit: (answer: string) => Promise<void>;
@@ -66,14 +65,13 @@ export function VersusBoard({
     );
   }
 
-  // Matching pairs' tiles sit on the board under its fuse, with no strip; a new board is a fresh copy.
+  // Matching pairs' tiles sit on the board under its fuse, with no strip; a new board starts with fresh picks.
   const grid = state.round.tiles && phase !== "gameOver" && (
     <VersusPairsGrid
       key={state.round.promptId}
       state={state}
-      own={own}
-      out={locked}
-      pairs={pairs}
+      board={board}
+      rivalName={rivalName}
       onSubmit={onSubmit}
     />
   );

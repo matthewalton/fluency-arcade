@@ -7,26 +7,42 @@ import { strings } from "@/i18n/strings";
 import type { CoachTip } from "@/lib/coachTip";
 import { showMinigame } from "@/lib/minigameLink";
 import { useSoloSettings } from "@/lib/soloSettings";
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { CoachBubble } from "./CoachBubble";
-import { lineFor } from "./hubCoachLine";
+import { lineFor, reserveFor } from "./hubCoachLine";
 import { PracticeChooser } from "./PracticeChooser";
 import { Button, buttonClass } from "./ui/Button";
 
+import c from "./coach.module.css";
+
 const s = strings.coach;
+
+/** A tip's button that goes to another screen. */
+const link = (href: string, label: string, onClick?: () => void) => (
+  <Link
+    href={href}
+    className={buttonClass(undefined, "primary")}
+    onClick={onClick}
+  >
+    {label}
+  </Link>
+);
 
 /**
  * The hub's coach strip (round 33, option A), between the top bar and the
  * cards: one tip from the player's stats and the button into what it
- * suggests.
+ * suggests. On a phone or tablet it is one strip with Stik inside (round 40,
+ * option A).
  */
 export function HubCoach({
+  shell,
   content,
   tip,
   userId,
   onOpenSignIn,
 }: {
+  shell: PackShell;
   content: LanguagePack | null;
   /** Read with the page, from the account's stats (or the guest tip). */
   tip: CoachTip;
@@ -41,19 +57,13 @@ export function HubCoach({
   // back to it with the chooser closed.
   useLayoutEffect(() => () => setPractising(false), []);
   const line = lineFor(tip, content);
-  const link = (href: string, label: string, onClick?: () => void) => (
-    <Link
-      href={href}
-      className={buttonClass(undefined, "primary")}
-      onClick={onClick}
-    >
-      {label}
-    </Link>
-  );
-  const shown = line?.tip;
+  // A word tip waits for the pack's words; until then its strip and button
+  // are laid out unseen with a stand-in word, so nothing moves when it comes.
+  const shown = line ?? reserveFor(tip, shell);
+  const shownTip = shown?.tip;
   let action = null;
 
-  switch (shown?.kind) {
+  switch (shownTip?.kind) {
     case "guest":
       action = (
         <Button variant="primary" onClick={onOpenSignIn}>
@@ -76,12 +86,12 @@ export function HubCoach({
       action = link("/daily", s.playDaily);
       break;
     case "untried":
-      action = link("/play", s.tryIt, () => showMinigame(shown.minigameId));
+      action = link("/play", s.tryIt, () => showMinigame(shownTip.minigameId));
       break;
     // Word Strike with the weaker direction chosen, as the player's own setting.
     case "direction":
       action = link("/play", s.play, () => {
-        setDirection(shown.weaker);
+        setDirection(shownTip.weaker);
         showMinigame("word-strike");
       });
       break;
@@ -99,7 +109,12 @@ export function HubCoach({
 
   return (
     <>
-      <CoachBubble line={line} action={action} />
+      <CoachBubble
+        line={line}
+        reserve={shown}
+        action={action}
+        className={c.hub}
+      />
       {practising && content && userId && (
         <PracticeChooser
           pack={content}

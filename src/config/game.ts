@@ -127,6 +127,8 @@ export const VERSUS = {
   getReadyMs: 1_200,
   /** How long a round's outcome stays on screen before the next prompt. */
   roundPauseMs: 1_800,
+  /** Matching pairs: a wrong pair holds that player off the shared board this long. */
+  pairLockoutMs: 2_000,
   /** Longest player name shown; longer names are cut. */
   maxNameLength: 24,
   /** Most rounds dealt in one room, far more than a duel can last. */
@@ -183,6 +185,8 @@ export const GAUNTLET = {
 export const MATCH = {
   /** Pairs on a full board: 12 tiles. */
   pairsPerBoard: 6,
+  /** Versus: a board ends once a player has this many of its pairs, since the other can't catch up. */
+  pairsToWin: 4,
   /** A board's one fuse is this share of Matching pairs' round fuse for each pair on it. */
   fuseShare: 0.5,
 } as const;
@@ -231,6 +235,12 @@ export const DAILY_ITEMS = 10;
 
 /** Stik the stats coach: the hub tip's window, and the coach bubble's timings (design round 33). */
 export const COACH = {
+  /**
+   * On a phone, a hub tip this many characters or shorter keeps its button
+   * beside it: about three lines, Stik's height in the strip. A longer one
+   * puts the button under the text.
+   */
+  besideChars: 48,
   /** Misses count toward "this week" over this many days back. */
   weekDays: 7,
   /** Got it down: a once-missed word right this many times in a row, the last of them this week. */

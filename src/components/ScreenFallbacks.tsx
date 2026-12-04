@@ -6,6 +6,7 @@ import { HubCards } from "./HubCards";
 import { LegalLinks } from "./LegalLinks";
 import { TopBar } from "./TopBar";
 
+import c from "./coach.module.css";
 import styles from "./game.module.css";
 import n from "./nav.module.css";
 
@@ -23,7 +24,7 @@ export function HubFallback() {
     <div className={`${styles.page} ${n.menuScale}`}>
       <div className={n.screen}>
         <TopBar lead={<Brand place="topBar" />} />
-        <CoachBubble line={null} />
+        <CoachBubble line={null} className={c.hub} />
         <HubCards daily={<DailyCardFrame />} />
         <LegalLinks />
       </div>

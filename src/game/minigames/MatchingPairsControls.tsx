@@ -36,6 +36,7 @@ export function MatchTile({
   selected,
   pickable,
   onPick,
+  claimedBy,
 }: {
   text: LangText;
   state?: TileState;
@@ -43,6 +44,8 @@ export function MatchTile({
   selected: boolean;
   pickable: boolean;
   onPick: () => void;
+  /** Versus: whose pair the tile is, told to screen readers after its text. */
+  claimedBy?: string;
 }) {
   return (
     <Button
@@ -57,6 +60,7 @@ export function MatchTile({
       onClick={onPick}
     >
       {text.text}
+      {claimedBy && <span className={styles.srOnly}>{claimedBy}</span>}
     </Button>
   );
 }

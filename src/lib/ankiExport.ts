@@ -33,7 +33,10 @@ const gameSlug = GAME_NAME.toLowerCase()
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-|-$/g, "");
 
-/** YYYY-MM-DD in the player's local time. */
+/**
+ * YYYY-MM-DD in the player's local time. Hand-written: `toISOString` is UTC,
+ * and no `Intl` locale promises this order.
+ */
 export function localDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
 

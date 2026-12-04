@@ -78,7 +78,7 @@ export function TextInput({
       autoCorrect="off"
       autoCapitalize="off"
       spellCheck={false}
-      enterKeyHint="done"
+      enterKeyHint="go"
       onKeyDown={onKeyDown}
       onCompositionStart={() => (composing.current = true)}
       onCompositionEnd={() => (composing.current = false)}

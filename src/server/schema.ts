@@ -337,16 +337,22 @@ export const versusRound = pgTable(
     startsAt: timestamp("starts_at").notNull(),
     /** Answers count until here: startsAt plus the fuse. */
     deadline: timestamp("deadline").notNull(),
-    /** Null while open; correct (someone won), wrong (both answered wrong) or timeout (nobody right in time). */
+    /**
+     * Null while open; correct (someone won), wrong (both answered wrong) or
+     * timeout (nobody right in time). A Matching pairs board ends correct once
+     * a player has enough pairs or all are claimed, or timeout when its fuse
+     * runs out; either way the winner has more pairs, and none is a draw.
+     */
     outcome: text("outcome", { enum: OUTCOMES }),
     winner: text("winner", { enum: SEATS }),
     /**
      * What each player answered; one answer each per round. Set means out of
-     * the round: on a Matching pairs board, the wrong pair.
+     * the round. On a Matching pairs board, when the player's last wrong pair
+     * stops holding them off the board (an ISO time).
      */
     p1Given: text("p1_given"),
     p2Given: text("p2_given"),
-    /** Matching pairs: the word ids of each player's pairs locked in on the board, which only the server sees; null before the first. */
+    /** Matching pairs: the word ids of the pairs each player claimed on the shared board, in order; null before the first. */
     p1Pairs: text("p1_pairs").array(),
     p2Pairs: text("p2_pairs").array(),
     resolvedAt: timestamp("resolved_at"),

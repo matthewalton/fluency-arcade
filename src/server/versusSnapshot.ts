@@ -4,7 +4,7 @@ import {
   snapshotSeq,
   type VersusRound,
 } from "@/game/versus";
-import { revealedPairs, seatRound } from "@/game/versusPairs";
+import { claimedKeys, lockoutEndMs, seatRound } from "@/game/versusPairs";
 import { matchRowOf } from "@/lib/versusRecord";
 import { loadPack } from "@/packs";
 
@@ -45,19 +45,26 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
       fuseMs: r.fuseMs,
       startsAt: r.startsAt.getTime(),
       deadline: r.deadline.getTime(),
-      answered: (["p1", "p2"] as const).filter(
-        (s) => (s === "p1" ? r.p1Given : r.p2Given) != null,
-      ),
-      // Counts only: which pairs a seat locked in would give the other the answers.
-      pairs: { p1: r.p1Pairs?.length ?? 0, p2: r.p2Pairs?.length ?? 0 },
+      // On a board the answer columns hold lockouts: nobody is out of it.
+      answered: round.board
+        ? []
+        : (["p1", "p2"] as const).filter(
+            (s) => (s === "p1" ? r.p1Given : r.p2Given) != null,
+          ),
+      ...(round.board && {
+        board: {
+          claimed: {
+            p1: claimedKeys(rank, r.p1Pairs ?? []),
+            p2: claimedKeys(rank, r.p2Pairs ?? []),
+          },
+          lockedUntil: {
+            p1: lockoutEndMs(r.p1Given),
+            p2: lockoutEndMs(r.p2Given),
+          },
+        },
+      }),
       result: r.outcome
-        ? {
-            winner: r.winner,
-            reason: r.outcome,
-            accepted,
-            reveal,
-            ...(round.board && { pairs: revealedPairs(round, rank) }),
-          }
+        ? { winner: r.winner, reason: r.outcome, accepted, reveal }
         : null,
     };
   });
@@ -72,7 +79,10 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
     rematch: rematch.length,
     left: left.length,
     rounds: rounds.map((r) => ({
-      answered: r.answered.length,
+      // Claimed tiles count, so every claim reaches both browsers; a wrong pair's lockout is only its own seat's news.
+      answered:
+        r.answered.length +
+        (r.board ? r.board.claimed.p1.length + r.board.claimed.p2.length : 0),
       decided: r.result != null,
     })),
   });
