@@ -54,11 +54,14 @@ export function VersusOverBar({
   const press = async () => {
     setSending(true);
 
+    // A catch, not `finally`: the React Compiler can't compile `finally`.
     try {
       await rematch();
-    } finally {
-      setSending(false);
+    } catch {
+      // `rematch` refreshes the room itself on a failed send; this only frees the button.
     }
+
+    setSending(false);
   };
 
   const ask = askLine({

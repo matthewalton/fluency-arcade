@@ -1,17 +1,14 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { getBest, recordBest } from "@/features/account/progress";
-import { loadMissed, newDuelId, sendDuel } from "@/features/duel/history";
+import {
+  loadMissedOrOffline,
+  newDuelId,
+  sendDuel,
+} from "@/features/duel/history";
 import { keepOnly } from "@/features/wordbook/wordbookFilter";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
@@ -83,30 +80,25 @@ export function useDuel(
     let live = true;
     // A minigame that picks its direction per round works in what was missed either way.
     const load = async () => {
-      try {
-        const lists = await loadMissed(
-          pack.meta.id,
-          promptKindsOf(minigame, direction),
-        );
+      const lists = await loadMissedOrOffline(
+        pack.meta.id,
+        promptKindsOf(minigame, direction),
+      );
 
-        if (!live) {
-          return;
-        }
-
-        const itemIds = lists
-          ? [...new Set(Object.values(lists).flat())]
-          : null;
-
-        loadedMissedRef.current = itemIds;
-
-        if (itemIds?.length) {
-          drawRef.current?.workIn(itemIds);
-        }
-
-        dispatch({ type: "loadLastMissed", itemIds });
-      } catch {
-        // Offline: no comebacks this time.
+      // Offline (undefined): no comebacks this time.
+      if (!live || lists === undefined) {
+        return;
       }
+
+      const itemIds = lists ? [...new Set(Object.values(lists).flat())] : null;
+
+      loadedMissedRef.current = itemIds;
+
+      if (itemIds?.length) {
+        drawRef.current?.workIn(itemIds);
+      }
+
+      dispatch({ type: "loadLastMissed", itemIds });
     };
 
     void load();
@@ -133,7 +125,8 @@ export function useDuel(
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
-  const send = useCallback(() => {
+
+  const send = () => {
     const id = duelIdRef.current;
 
     if (!id) {
@@ -156,24 +149,24 @@ export function useDuel(
     };
 
     void settle();
-  }, [pack.meta.id, minigame, opts.direction, daily, queryClient]);
-  const sendOnLeave = useEffectEvent(send);
+  };
+  const sendFromEffect = useEffectEvent(send);
 
   useEffect(() => {
     if (state.phase === "gameOver") {
-      send();
+      sendFromEffect();
     }
-  }, [state.phase, send]);
+  }, [state.phase]);
 
   // Leaving mid-duel (MENU) unmounts the duel; a closed tab loses it.
-  useEffect(() => () => sendOnLeave(), []);
+  useEffect(() => () => sendFromEffect(), []);
 
   /**
    * A fresh draw order for a new duel, with the missed items fixed as the duel
    * starts. A practice duel deals only those; should none have loaded, it
    * falls back to the usual draw rather than having nothing to ask.
    */
-  const startDraw = useCallback(() => {
+  const startDraw = () => {
     if (daily) {
       return dailyDraw(pack, daily.day);
     }
@@ -198,25 +191,27 @@ export function useDuel(
     }
 
     return draw;
-  }, [minigame, pack, opts, practice, daily, practiceOnly]);
+  };
 
-  const advance = useCallback(() => {
-    drawRef.current ??= startDraw();
+  const advance = () => {
+    const draw = drawRef.current ?? startDraw();
+
+    drawRef.current = draw;
     const last = stateRef.current.rounds.at(-1);
 
     if (last) {
-      drawRef.current.settle?.(last.round, last.reason);
+      draw.settle?.(last.round, last.reason);
     }
 
     dispatch({
       type: "next",
-      round: drawRef.current.next(),
+      round: draw.next(),
       at: performance.now(),
     });
-  }, [startDraw]);
+  };
 
   // GO: a fresh draw order and duel id, and the first round.
-  const begin = useCallback(() => {
+  const begin = () => {
     duelIdRef.current = newDuelId();
     setSettled(false);
     drawRef.current = startDraw();
@@ -225,24 +220,19 @@ export function useDuel(
       round: drawRef.current.next(),
       at: performance.now(),
     });
-  }, [startDraw]);
+  };
 
   const fuseLit = useRoundClock({ state, dispatch, begin, advance });
 
   /** START on the ready screen, or play again after game over. */
-  const start = useCallback(() => dispatch({ type: "countdown" }), []);
+  const start = () => dispatch({ type: "countdown" });
 
-  const submit = useCallback(
-    (answer: string, itemId?: string) => {
-      dispatch(
-        answered(pack, minigame, stateRef.current.round, answer, itemId),
-      );
-    },
-    [pack, minigame],
-  );
+  const submit = (answer: string, itemId?: string) => {
+    dispatch(answered(pack, minigame, stateRef.current.round, answer, itemId));
+  };
 
   /** Listening: the round's word has been said once. */
-  const spoken = useCallback(() => dispatch({ type: "spoken" }), []);
+  const spoken = () => dispatch({ type: "spoken" });
 
   return { state, fuseLit, settled, start, submit, spoken };
 }

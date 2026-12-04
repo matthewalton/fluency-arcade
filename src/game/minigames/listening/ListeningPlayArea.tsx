@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
@@ -109,6 +109,8 @@ function ListeningRound({
 
 /** Space says the word again; it never presses the focused meaning. */
 function useSpaceReplay(live: boolean, say: () => void) {
+  const sayFromEffect = useEffectEvent(say);
+
   useEffect(() => {
     if (!live) {
       return;
@@ -119,7 +121,7 @@ function useSpaceReplay(live: boolean, say: () => void) {
         e.preventDefault();
 
         if (!e.repeat) {
-          say();
+          sayFromEffect();
         }
       }
     };
@@ -127,7 +129,7 @@ function useSpaceReplay(live: boolean, say: () => void) {
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [live, say]);
+  }, [live]);
 }
 
 /** REPLAY: says the word again. With no voice for the language, the column only shows the word, written where the speaker was, so the round can still be played. */

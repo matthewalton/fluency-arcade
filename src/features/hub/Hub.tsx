@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { hubDailyStatus } from "@/features/daily/daily";
 import type { HubData } from "@/features/hub/server/data/hub";
 
 import { MenuScreen } from "../../components/MenuScreen";
@@ -14,7 +15,8 @@ import { HubCoach } from "./HubCoach";
 /**
  * `/` once a language is chosen: the hub, Stik's coach strip over its cards,
  * and the Privacy, Terms and Credits links under them. `hasDaily`: whether
- * the pack has a daily set today; `hub`: the account's daily status and
+ * the pack has a daily set today (the DAILY card stays without one, at a
+ * streak of 0, so the cards never shift); `hub`: the account's daily status and
  * Stik's tip; both read on the server, so the hub's first render has them.
  * `brand` and `legalLinks` are the server's `Brand` and `LegalLinks`.
  */
@@ -59,13 +61,11 @@ export function HubScreen({
           />
           <HubCards
             daily={
-              hasDaily && (
-                <DailyCard
-                  status={hub.daily}
-                  serverNow={hub.now}
-                  onOpenSignIn={openSignIn}
-                />
-              )
+              <DailyCard
+                status={hubDailyStatus(hub.daily, hasDaily)}
+                serverNow={hub.now}
+                onOpenSignIn={openSignIn}
+              />
             }
           />
           {legalLinks}

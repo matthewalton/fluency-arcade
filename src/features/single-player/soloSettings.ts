@@ -49,11 +49,11 @@ export interface SoloSettings {
 
 export function useSoloSettings(): SoloSettings {
   return {
-    difficulty: difficultySetting.use(),
-    direction: directionSetting.use(),
+    difficulty: difficultySetting.useValue(),
+    direction: directionSetting.useValue(),
     setDifficulty: difficultySetting.set,
     setDirection: directionSetting.set,
-    gauntletMode: gauntletModeSetting.use(),
+    gauntletMode: gauntletModeSetting.useValue(),
     setGauntletMode: gauntletModeSetting.set,
   };
 }

@@ -14,6 +14,6 @@ const soundSetting = storedSetting(
 );
 
 export const soundOn = () => soundSetting.read() === "on";
-export const useSoundOn = () => soundSetting.use() === "on";
+export const useSoundOn = () => soundSetting.useValue() === "on";
 export const storeSoundOn = (on: boolean) =>
   soundSetting.set(on ? "on" : "off");

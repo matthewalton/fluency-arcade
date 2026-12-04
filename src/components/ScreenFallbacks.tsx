@@ -18,7 +18,7 @@ import n from "./nav.module.css";
  * the screen prefetched with the pack.
  */
 
-/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card's empty frame, and the legal links; no account yet. */
+/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card waiting for its line, and the legal links; no account yet. */
 export function HubFallback() {
   return (
     <div className={`${styles.page} ${n.menuScale}`}>

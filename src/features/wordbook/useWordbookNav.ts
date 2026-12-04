@@ -1,11 +1,5 @@
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  type MouseEvent,
-  useMemo,
-  useOptimistic,
-  useState,
-  useTransition,
-} from "react";
+import { type MouseEvent, useOptimistic, useState, useTransition } from "react";
 
 import type { Wordbook } from "@/features/wordbook/server/wordbook";
 import {
@@ -63,7 +57,7 @@ export function useWordbookNav({
 }) {
   const { pack } = useBook();
   const router = useRouter();
-  const tiers = useMemo(() => packTiers(pack), [pack]);
+  const tiers = packTiers(pack);
   const [loading, startLoading] = useTransition();
   const [asked, setAsked] = useOptimistic(placeOf(useSearchParams(), tiers));
   const id = pack.meta.id;

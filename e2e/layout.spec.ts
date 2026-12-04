@@ -32,6 +32,10 @@ const scrollsSideways = (page: Page) =>
 const wordStrike = (page: Page) =>
   page.getByRole("region", { name: en.modes["word-strike"] });
 
+/** Stik's strip on the hub, with a guest's tip. */
+const hubCoach = (page: Page) =>
+  page.getByRole("status").filter({ hasText: en.coach.guest }).locator("..");
+
 /** Starts a Word Strike duel from Single player, the answer input ready. */
 async function startWordStrike(page: Page) {
   await wordStrike(page).getByRole("button", { name: en.title.play }).click();
@@ -47,7 +51,13 @@ async function startWordStrike(page: Page) {
  */
 const KEYBOARD_UP = { top: 200, height: 370 };
 
-async function raiseKeyboard(page: Page) {
+/**
+ * Safari rubber-banding at the end of a scroll: the visible part keeps its
+ * full height and is reported 90px down.
+ */
+const BOUNCE = { top: 90, height: 844 };
+
+async function moveViewport(page: Page, area: typeof KEYBOARD_UP) {
   await page.evaluate(({ top, height }) => {
     const vv = window.visualViewport;
 
@@ -59,7 +69,7 @@ async function raiseKeyboard(page: Page) {
     Object.defineProperty(vv, "offsetTop", { get: () => top });
     vv.dispatchEvent(new Event("resize"));
     vv.dispatchEvent(new Event("scroll"));
-  }, KEYBOARD_UP);
+  }, area);
 }
 
 /** The game re-lays itself out on the next render, so both edges are polled. */
@@ -81,28 +91,59 @@ async function expectAboveKeyboard(page: Page, bottom: Locator) {
 test("Word Strike fits above the phone keyboard", async ({ page }) => {
   await page.goto("/play");
   await startWordStrike(page);
-  await raiseKeyboard(page);
+  await moveViewport(page, KEYBOARD_UP);
   await expectAboveKeyboard(page, page.getByRole("textbox"));
+});
+
+test("A duel stays put when Safari bounces with no keyboard", async ({
+  page,
+}) => {
+  const modeBar = page.getByRole("button", { name: en.menuAria }).locator("..");
+
+  await page.goto("/play");
+  await startWordStrike(page);
+
+  await expect(modeBar).toBeVisible();
+
+  const before = (await modeBar.boundingBox())?.y;
+
+  expect(before).toBeDefined();
+
+  await moveViewport(page, BOUNCE);
+  // Give the page a render to follow the bounce, as it did before #424.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  expect((await modeBar.boundingBox())?.y).toBe(before);
 });
 
 test("Typing race's text fits above the phone keyboard", async ({ page }) => {
   const name = en.modes["typing-race"];
 
+  const card = page.getByRole("region", { name });
+
   await page.goto("/play");
-  // Its card is off screen in the carousel: choose it as a tap on its edge would.
-  await page
-    .getByRole("button", { name: t("title.choose", { name }) })
-    .dispatchEvent("click");
-  await page
-    .getByRole("region", { name })
-    .getByRole("button", { name: en.title.play })
-    .click();
+  // Its card is off screen in the carousel: choose it as a tap on its edge would,
+  // again until it takes, since a tap before hydration does nothing.
+  await expect(async () => {
+    if (!(await card.isVisible())) {
+      await page
+        .getByRole("button", { name: t("title.choose", { name }) })
+        .dispatchEvent("click", undefined, { timeout: 1000 });
+    }
+
+    await expect(card).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await card.getByRole("button", { name: en.title.play }).click();
   await page.getByRole("button", { name: en.start }).click();
   await page.getByRole("button", { name: en.keyboardTip.done }).click();
   await expect(
     page.getByRole("textbox", { name: en.race.inputLabel }),
   ).toBeEditable();
-  await raiseKeyboard(page);
+  await moveViewport(page, KEYBOARD_UP);
   // The text board ends where the play area does: the last line shown.
   await expectAboveKeyboard(
     page,
@@ -248,14 +289,22 @@ test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async (
   page,
 }) => {
   await page.goto("/");
-  const coach = page
-    .getByRole("status")
-    .filter({ hasText: en.coach.guest })
-    .locator("..");
+  const coach = hubCoach(page);
   const single = page.getByRole("link", { name: en.nav.single });
 
   await expect(coach).toBeInViewport({ ratio: 1 });
   await expect(single).toBeInViewport({ ratio: 1 });
+});
+
+test("Stik's SIGN IN on the hub's strip opens sign-in", async ({ page }) => {
+  await page.goto("/");
+  const coach = hubCoach(page);
+
+  // The button takes taps once the tip has finished typing.
+  await coach.getByRole("button", { name: en.coach.signIn }).tap();
+  await expect(
+    page.getByRole("dialog", { name: en.account.panelTitle }),
+  ).toBeVisible();
 });
 
 test("no screen scrolls sideways", async ({ page }) => {

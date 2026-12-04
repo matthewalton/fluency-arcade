@@ -34,18 +34,18 @@ export function useMissTotals(
 
     let live = true;
     const load = async () => {
-      let totals: Totals;
+      // Offline: every miss counts as new.
+      let totals: Totals | null = {};
 
       try {
-        // Null only if the session ended meanwhile: every miss counts as new.
-        totals = (await loadMissTotals(packId, idsKey.split("\u0000"))) ?? {};
+        totals = await loadMissTotals(packId, idsKey.split("\u0000"));
       } catch {
-        // Offline: every miss counts as new.
-        totals = {};
+        // Keeps the empty totals above.
       }
 
+      // Null only if the session ended meanwhile: every miss counts as new.
       if (live) {
-        setLoaded({ game, totals });
+        setLoaded({ game, totals: totals ?? {} });
       }
     };
 

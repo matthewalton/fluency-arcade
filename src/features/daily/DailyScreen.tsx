@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
 
 import { useAccount } from "@/features/account/useAccount";
 import { DAILY_OPTS } from "@/features/daily/daily";
@@ -30,7 +29,7 @@ export function DailyScreen({ day }: { day: string }) {
   const pack = usePackContent(shell.meta.id);
   const account = useAccount();
   const visible = useViewportHeight();
-  const run = useMemo(() => ({ day }), [day]);
+  const run = { day };
   // The hub reads the streak on the server: once the run is in, it shows it done.
   const backToHub = async () => {
     await duelsSent();

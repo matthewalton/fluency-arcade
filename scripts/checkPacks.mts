@@ -9,7 +9,8 @@
  *   is still asked doesn't test a retired item;
  * - no word's main meaning is the bare form of another's clarified one
  *   ("to work" next to "to work (function)"): if two words share a meaning
- *   with different senses, both name their sense;
+ *   with different senses, both name their sense; the same for target words
+ *   ("bat" next to "bat (animal)");
  * - `meta.json` has a flag, every rectangle on its 24 × 16 grid;
  * - an optional `notes.json` passes `noteProblems` (`src/packs/notes.ts`)
  *   and has its loader in `src/server/data/notes.ts`.
@@ -149,6 +150,30 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
       fail(
         name,
         `words.json ${other.id}: "${other.base[0]}" needs a clarifier, as ${w.id} is "${w.base[0]}"`,
+      );
+    }
+  }
+
+  // The same for a target word's context: "bat (animal)" beside a bare "bat".
+  const targetKey = (text: string) =>
+    normalizeAnswer(text, pack.matching, pack.meta.target.code, {
+      keepWordClassMarkers: true,
+    });
+  const plain = new Map(
+    words
+      .filter((w) => withoutClarifier(w.target) === w.target)
+      .map((w) => [targetKey(w.target), w]),
+  );
+
+  for (const w of words.filter(
+    (w) => withoutClarifier(w.target) !== w.target,
+  )) {
+    const other = plain.get(targetKey(withoutClarifier(w.target)));
+
+    if (other) {
+      fail(
+        name,
+        `words.json ${other.id}: "${other.target}" needs a clarifier, as ${w.id} is "${w.target}"`,
       );
     }
   }

@@ -149,3 +149,19 @@ export function dailyStatusOf(row: StreakRow | null, now: Date): DailyStatus {
     doneToday: row?.lastDay === day,
   };
 }
+
+/**
+ * The status the hub's DAILY card shows: the account's own, or, on a day the
+ * pack has no daily set, a streak of 0 with nothing done, so the card stays
+ * in place. Null for a guest either way.
+ */
+export function hubDailyStatus(
+  status: DailyStatus | null,
+  hasDaily: boolean,
+): DailyStatus | null {
+  if (hasDaily || !status) {
+    return status;
+  }
+
+  return { ...status, streak: 0, doneToday: false };
+}

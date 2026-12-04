@@ -1,16 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { GAUNTLET } from "@/config/game";
 import { recordRun } from "@/features/account/progress";
-import { loadMissed, newDuelId, sendRun } from "@/features/duel/history";
+import {
+  loadMissedOrOffline,
+  newDuelId,
+  sendRun,
+} from "@/features/duel/history";
 import type { MissedLists } from "@/features/study/missedLists";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
@@ -60,40 +57,35 @@ export function useGauntlet(
     dispatch({ type: "loadBest", best });
   }, [best]);
 
-  const minigameOf = useCallback(
-    (id: RoundMinigameId | null | undefined) =>
-      runGames.find((g) => g.id === id) ?? runGames[0],
-    [runGames],
-  );
+  const minigameOf = (id: RoundMinigameId | null | undefined) =>
+    runGames.find((g) => g.id === id) ?? runGames[0];
   const drawRef = useRef<GauntletDraw | null>(null);
   const missedRef = useRef<MissedLists | null>(null);
-  const missedOf = useCallback(
-    (game: RoundMinigameId) => {
-      const lists = missedRef.current;
-      const kinds = promptKindsOf(minigameOf(game), GAUNTLET.direction);
+  const missedOf = (game: RoundMinigameId) => {
+    const lists = missedRef.current;
+    const kinds = promptKindsOf(minigameOf(game), GAUNTLET.direction);
 
-      return [...new Set(kinds.flatMap((kind) => lists?.[kind] ?? []))];
-    },
-    [minigameOf],
-  );
+    return [...new Set(kinds.flatMap((kind) => lists?.[kind] ?? []))];
+  };
+
+  const workInMissed = useEffectEvent(() => drawRef.current?.workIn(missedOf));
 
   // The account's missed items in every game's prompt kinds, worked in early
   // (ADR 0010), from the first round or whenever they arrive. None for a guest.
   useEffect(() => {
     let live = true;
     const load = async () => {
-      try {
-        const kinds = runGames.flatMap((g) =>
-          promptKindsOf(g, GAUNTLET.direction),
-        );
-        const lists = await loadMissed(pack.meta.id, [...new Set(kinds)]);
+      const kinds = runGames.flatMap((g) =>
+        promptKindsOf(g, GAUNTLET.direction),
+      );
+      // Offline (undefined): missed items aren't worked in early this run.
+      const lists = await loadMissedOrOffline(pack.meta.id, [
+        ...new Set(kinds),
+      ]);
 
-        if (live && lists) {
-          missedRef.current = lists;
-          drawRef.current?.workIn(missedOf);
-        }
-      } catch {
-        // Offline: missed items aren't worked in early this run.
+      if (live && lists) {
+        missedRef.current = lists;
+        workInMissed();
       }
     };
 
@@ -102,21 +94,21 @@ export function useGauntlet(
     return () => {
       live = false;
     };
-  }, [pack.meta.id, runGames, missedOf]);
+  }, [pack.meta.id, runGames]);
 
-  const startDraw = useCallback(() => {
+  const startDraw = () => {
     const draw = startGauntletDraw(pack, runGames);
 
     draw.workIn(missedOf);
 
     return draw;
-  }, [pack, runGames, missedOf]);
+  };
 
   // Word history: the run's rounds are sent once, at game over or when the
   // player leaves (ADR 0008); the run itself is saved at game over only.
   const queryClient = useQueryClient();
   const runIdRef = useRef<string | null>(null);
-  const send = useCallback(() => {
+  const send = () => {
     const id = runIdRef.current;
 
     if (!id) {
@@ -139,20 +131,22 @@ export function useGauntlet(
     };
 
     void settle();
-  }, [pack.meta.id, mode, minigameOf, queryClient]);
-  const sendOnLeave = useEffectEvent(send);
+  };
+  const sendFromEffect = useEffectEvent(send);
 
   useEffect(() => {
     if (state.phase === "gameOver") {
-      send();
+      sendFromEffect();
     }
-  }, [state.phase, send]);
+  }, [state.phase]);
 
   // Leaving mid-run (BACK) unmounts the run; a closed tab loses it.
-  useEffect(() => () => sendOnLeave(), []);
+  useEffect(() => () => sendFromEffect(), []);
 
-  const advance = useCallback(() => {
-    const draw = (drawRef.current ??= startDraw());
+  const advance = () => {
+    const draw = drawRef.current ?? startDraw();
+
+    drawRef.current = draw;
     const { rounds, gauntlet } = stateRef.current;
     const last = rounds.at(-1);
 
@@ -163,16 +157,16 @@ export function useGauntlet(
     const { game, round } = draw.next((gauntlet?.round ?? 0) + 1);
 
     dispatch({ type: "next", round, game, at: performance.now() });
-  }, [startDraw]);
+  };
 
   // GO: a fresh draw and run id, and the first round.
-  const begin = useCallback(() => {
+  const begin = () => {
     runIdRef.current = newDuelId();
     drawRef.current = startDraw();
     const { game, round } = drawRef.current.next(1);
 
     dispatch({ type: "start", round, game, at: performance.now() });
-  }, [startDraw]);
+  };
 
   const fuseLit = useRoundClock({ state, dispatch, begin, advance });
 
@@ -196,17 +190,12 @@ export function useGauntlet(
   const minigame = minigameOf(state.gauntlet?.game);
 
   /** START on the ready screen, or START AGAIN after game over. */
-  const start = useCallback(() => dispatch({ type: "countdown" }), []);
-  const submit = useCallback(
-    (answer: string, itemId?: string) => {
-      dispatch(
-        answered(pack, minigame, stateRef.current.round, answer, itemId),
-      );
-    },
-    [pack, minigame],
-  );
+  const start = () => dispatch({ type: "countdown" });
+  const submit = (answer: string, itemId?: string) => {
+    dispatch(answered(pack, minigame, stateRef.current.round, answer, itemId));
+  };
   /** Listening: the round's word has been said once. */
-  const spoken = useCallback(() => dispatch({ type: "spoken" }), []);
+  const spoken = () => dispatch({ type: "spoken" });
 
   return { state, minigame, fuseLit, start, submit, spoken };
 }

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { FUSE_SEGMENTS, RULES } from "@/config/game";
 
@@ -125,7 +118,11 @@ export function useVersusDuel({
     }
 
     // Outcomes and prompts in order, as far as the server's clock has got.
-    for (;;) {
+    // A flag, not `for (;;)`: the React Compiler can't compile an endless `for`.
+    let stepped = true;
+
+    while (stepped) {
+      stepped = false;
       const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
 
       if (current?.result && d.resolved < d.started) {
@@ -141,6 +138,7 @@ export function useVersusDuel({
         });
         d.resolved += 1;
         d.resolvedAt = performance.now();
+        stepped = true;
         continue;
       }
 
@@ -161,10 +159,9 @@ export function useVersusDuel({
         d.started += 1;
         setStarted(d.started);
         setFuseLit(FUSE_SEGMENTS);
+        stepped = true;
         continue;
       }
-
-      break;
     }
 
     const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
@@ -221,30 +218,30 @@ export function useVersusDuel({
   const current = started > 0 ? (snapshot.rounds[started - 1] ?? null) : null;
 
   /** Sends an answer; settles once the server has replied (or the send failed). */
-  const onSubmit = useCallback(
-    async (answer: string) => {
-      const r = done.current.current;
+  const onSubmit = async (answer: string) => {
+    const r = done.current.current;
 
-      // Answers before the prompt shows or after it is decided aren't sent.
-      if (!r || r.result) {
-        return;
-      }
+    // Answers before the prompt shows or after it is decided aren't sent.
+    if (!r || r.result) {
+      return;
+    }
 
-      // A board's pairs are each their own answer: the rest of the board stays pickable meanwhile.
-      if (!r.round.tiles) {
-        setPending(r.n);
-      }
+    // A board's pairs are each their own answer: the rest of the board stays pickable meanwhile.
+    if (!r.round.tiles) {
+      setPending(r.n);
+    }
 
-      given.current.set(r.n, answer);
+    given.current.set(r.n, answer);
 
-      try {
-        await submit(r.n, answer);
-      } finally {
-        setPending(null);
-      }
-    },
-    [submit],
-  );
+    // A catch, not `finally`: the React Compiler can't compile `finally`.
+    try {
+      await submit(r.n, answer);
+    } catch {
+      // `submit` refreshes the room itself on a failed send; this only unlocks the round.
+    }
+
+    setPending(null);
+  };
 
   // Out of the round: answered wrong (or waiting to hear back on an answer).
   const locked =

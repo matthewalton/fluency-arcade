@@ -1,16 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { RACE, RULES } from "@/config/game";
 import { getBest, recordBest } from "@/features/account/progress";
-import { loadMissed, newDuelId, sendRecord } from "@/features/duel/history";
+import {
+  loadMissedOrOffline,
+  newDuelId,
+  sendRecord,
+} from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import type { Difficulty } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
@@ -60,20 +57,17 @@ export function useRace(
   useEffect(() => {
     let live = true;
     const load = async () => {
-      try {
-        const lists = await loadMissed(packId, ["typing"]);
+      // Offline (undefined): this run deals no missed items early.
+      const lists = await loadMissedOrOffline(packId, ["typing"]);
 
-        if (!live || !lists) {
-          return;
-        }
-
-        const itemIds = [...new Set(Object.values(lists).flat())];
-
-        missedRef.current = itemIds;
-        drawRef.current?.workIn(itemIds);
-      } catch {
-        // Offline: this run deals no missed items early.
+      if (!live || !lists) {
+        return;
       }
+
+      const itemIds = [...new Set(Object.values(lists).flat())];
+
+      missedRef.current = itemIds;
+      drawRef.current?.workIn(itemIds);
     };
 
     void load();
@@ -84,7 +78,8 @@ export function useRace(
   }, [packId]);
 
   // GO: a fresh draw, run id and clock, and the first stretch of text.
-  const begin = useCallback(() => {
+  // Only the countdown's timeout calls it.
+  const begin = useEffectEvent(() => {
     const draw = startRaceDraw(racePool(pack, text, difficulty));
 
     if (missedRef.current?.length) {
@@ -100,7 +95,7 @@ export function useRace(
       pieces: dealAhead(draw, RACE.wordsAhead),
       at: performance.now(),
     });
-  }, [pack, text, difficulty]);
+  });
 
   useEffect(() => {
     if (phase !== "countdown") {
@@ -113,7 +108,7 @@ export function useRace(
     );
 
     return () => window.clearTimeout(t);
-  }, [phase, count, begin]);
+  }, [phase, count]);
 
   // The clock runs from the first moment the player can type, not their first key.
   useEffect(() => {
@@ -148,7 +143,7 @@ export function useRace(
   // Word history: each run is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set at GO and cleared once sent.
   const queryClient = useQueryClient();
-  const send = useCallback(() => {
+  const send = () => {
     const id = runIdRef.current;
 
     if (!id) {
@@ -165,27 +160,27 @@ export function useRace(
     };
 
     void settle();
-  }, [packId, queryClient]);
-  const sendOnLeave = useEffectEvent(send);
+  };
+  const sendFromEffect = useEffectEvent(send);
 
   useEffect(() => {
     if (phase === "gameOver") {
-      send();
+      sendFromEffect();
     }
-  }, [phase, send]);
+  }, [phase]);
 
   // Leaving mid-run (BACK) unmounts the screen; a closed tab loses it.
-  useEffect(() => () => sendOnLeave(), []);
+  useEffect(() => () => sendFromEffect(), []);
 
   /** START on the ready screen, or play again after game over. */
-  const start = useCallback(() => dispatch({ type: "countdown" }), []);
+  const start = () => dispatch({ type: "countdown" });
 
   /**
    * What the input holds now; returns the word still being typed, which the
    * input keeps once the words before a space are finished. More text is
    * dealt whenever fewer than half a deal's words are left ahead.
    */
-  const type = useCallback((value: string, composing: string): string => {
+  const type = (value: string, composing: string): string => {
     const { finished, rest } = splitTyped(value, composing);
     const { words, done } = stateRef.current;
     const draw = drawRef.current;
@@ -200,13 +195,10 @@ export function useRace(
     dispatch({ type: "input", value, composing, at: performance.now() });
 
     return rest;
-  }, []);
+  };
 
   /** Enter finishes the word typed so far, as Space does. */
-  const enter = useCallback(
-    () => dispatch({ type: "enter", at: performance.now() }),
-    [],
-  );
+  const enter = () => dispatch({ type: "enter", at: performance.now() });
 
   return { state, secondsLeft, settled, start, type, enter };
 }

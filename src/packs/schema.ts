@@ -32,7 +32,11 @@ const tier = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 export const wordItemSchema = z.strictObject({
   ...envelope,
   kind: z.literal("word"),
-  /** Main target-language form (shown as the prompt). */
+  /**
+   * Main target-language form (shown as the prompt). A word with more than one
+   * meaning names the one meant in a clarifier, "bat (animal)", which is shown
+   * but not typed or said.
+   */
   target: text,
   /** Other accepted target-language spellings, if any. */
   targetAlt: z.array(text).min(1).optional(),

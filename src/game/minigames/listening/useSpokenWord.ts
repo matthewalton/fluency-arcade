@@ -1,16 +1,11 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { LISTENING } from "@/config/game";
 import { useVoices } from "@/features/sound/useVoices";
 import { voiceForWord } from "@/features/sound/voices";
+import { withoutClarifier } from "@/lib/matching";
 import type { LanguageInfo } from "@/packs/types";
 
 import type { LangText } from "../../types";
@@ -49,14 +44,14 @@ export function useSpokenWord(
     voices && voiceForWord(voices, word.lang, preferred ?? [], () => coin);
 
   /** Starts a saying. */
-  const speak = useCallback(() => {
+  const speak = () => {
     if (typeof speechSynthesis === "undefined") {
       firstSaid.current();
 
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(word.text);
+    const utterance = new SpeechSynthesisUtterance(withoutClarifier(word.text));
 
     utterance.lang = voice?.lang ?? word.lang;
     utterance.voice = voice ?? null;
@@ -73,10 +68,10 @@ export function useSpokenWord(
     utterance.addEventListener("error", ended);
     current.current = utterance;
     speechSynthesis.speak(utterance);
-  }, [word.text, word.lang, voice]);
+  };
 
   /** A replay: cuts off any saying still going, then says the word again. */
-  const say = useCallback(() => {
+  const say = () => {
     setSpeaking(true);
 
     if (typeof speechSynthesis !== "undefined") {
@@ -84,7 +79,7 @@ export function useSpokenWord(
     }
 
     speak();
-  }, [speak]);
+  };
 
   // The first saying, as the round opens; the round's end cuts speech off.
   const sayFirst = useEffectEvent(() => speak());

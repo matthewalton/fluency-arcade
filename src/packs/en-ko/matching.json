@@ -1,0 +1,7 @@
+{
+  "normalization": "NFC",
+  "caseInsensitive": true,
+  "ignoreDiacritics": true,
+  "ignoreLeadingWords": { "en": ["a", "an", "the"] },
+  "ignoreWordClassMarkers": { "en": ["to"] }
+}
