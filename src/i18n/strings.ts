@@ -386,12 +386,6 @@ export const strings = {
         "For safety, sign out and sign in again, then delete your account.",
     },
   },
-  /** Dates as the wordbook and the versus record show them. */
-  dates: {
-    today: "TODAY",
-    yesterday: "YESTERDAY",
-    daysAgo: "{n} DAYS AGO",
-  },
   versusRecord: {
     /** The account menu item, and the dialog's title. */
     title: "VERSUS RECORD",

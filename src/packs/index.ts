@@ -120,6 +120,12 @@ export function getPackShell(id: string): PackShell {
   return packEntry(id).shell;
 }
 
+/*
+ * Hand-rolled on purpose: `import()` already fetches each JSON file once, but
+ * screens need a pack that has arrived synchronously (`loadedPack`, read
+ * through `useSyncExternalStore`, which takes this subscribe), and a failed
+ * fetch must be tried again, which not every browser does for `import()`.
+ */
 const loading = new Map<string, Promise<LanguagePack>>();
 const loaded = new Map<string, LanguagePack>();
 const loadedListeners = new Set<() => void>();
@@ -166,6 +172,12 @@ export function onPackLoaded(onChange: () => void): () => void {
   return () => void loadedListeners.delete(onChange);
 }
 
+/*
+ * The lookups below are worked out once per pack object: pack content never
+ * changes while the page is open and draws read them every round. React's
+ * `cache()` lasts one server request and `useMemo` one component, and these
+ * run in both, outside components; the WeakMap lets an unused pack go.
+ */
 const askable = new WeakMap<
   LanguagePack,
   { words: WordItem[]; gaps: GapPrompt[] }

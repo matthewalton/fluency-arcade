@@ -7,20 +7,11 @@ import { itemStat } from "../schema";
 
 import "server-only";
 
-const itemIds = new Map<string, Set<string>>();
-
-/** Every item id in the pack, retired ones included (ids are never reused). Loads the pack on first use. */
+/** Every item id in the pack, retired ones included (ids are never reused). `loadPack` loads the pack once. */
 export async function loadItemIds(packId: string): Promise<Set<string>> {
-  let ids = itemIds.get(packId);
+  const pack = await loadPack(packId);
 
-  if (!ids) {
-    const pack = await loadPack(packId);
-
-    ids = new Set([...pack.words, ...pack.grammar].map((i) => i.id));
-    itemIds.set(packId, ids);
-  }
-
-  return ids;
+  return new Set([...pack.words, ...pack.grammar].map((i) => i.id));
 }
 
 /**

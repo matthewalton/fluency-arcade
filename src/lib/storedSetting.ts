@@ -22,6 +22,7 @@ export function storedSetting<T extends string>(
   values: readonly T[],
   fallback: T,
 ) {
+  /** The subscribers `useSyncExternalStore` needs; browser storage has no change event in its own tab. */
   const listeners = new Set<() => void>();
   /** The value set this page load, kept in case storage refuses the write. */
   let chosen: T | null = null;
