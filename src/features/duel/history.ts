@@ -39,7 +39,7 @@ export async function duelsSent(): Promise<void> {
  * The account's missed items for these prompt kinds, in one read (null for a
  * guest), once any duel still being sent is in, so a duel just left counts.
  */
-export async function loadMissed(
+async function loadMissed(
   packId: string,
   promptKinds: readonly PromptKind[],
 ): Promise<MissedLists | null> {

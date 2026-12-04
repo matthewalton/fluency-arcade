@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { loadMissed } from "../duel/history";
+import { loadMissedOrOffline } from "../duel/history";
 import { MISSED_KINDS } from "../wordbook/wordbookFilter";
 import type { MissedLists } from "./missedLists";
 
@@ -28,14 +28,11 @@ export function useLastMissed(
 
     let live = true;
     const load = async () => {
-      try {
-        const lists = await loadMissed(packId, MISSED_KINDS);
+      // Offline (undefined): the count stays hidden and practice stays off.
+      const lists = await loadMissedOrOffline(packId, MISSED_KINDS);
 
-        if (live && lists) {
-          setLoaded({ key, lists });
-        }
-      } catch {
-        // Offline: the count stays hidden and practice stays off.
+      if (live && lists) {
+        setLoaded({ key, lists });
       }
     };
 
