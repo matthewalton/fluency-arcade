@@ -1,0 +1,100 @@
+{
+  "id": "ja-en",
+  "target": {
+    "name": "Japanese",
+    "nativeName": "日本語",
+    "code": "ja",
+    "dir": "ltr",
+    "script": "japanese",
+    "keyboards": {
+      "iphone": "Japanese > Kana or Romaji",
+      "android": "Japanese"
+    },
+    "wordBreak": "normal",
+    "voices": [
+      { "name": "Kyoko", "gender": "female" },
+      { "name": "Otoya", "gender": "male" },
+      { "name": "Nanami", "gender": "female" },
+      { "name": "Keita", "gender": "male" },
+      { "name": "Google 日本語", "gender": "female" }
+    ]
+  },
+  "base": {
+    "name": "English",
+    "nativeName": "English",
+    "code": "en",
+    "dir": "ltr",
+    "script": "latin"
+  },
+  "flag": [
+    {
+      "fill": "#FBF7FC",
+      "rects": [
+        [0, 0, 24, 16]
+      ]
+    },
+    {
+      "fill": "#BC002D",
+      "rects": [
+        [10, 3, 4, 1],
+        [9, 4, 6, 1],
+        [8, 5, 8, 1],
+        [7, 6, 10, 4],
+        [8, 10, 8, 1],
+        [9, 11, 6, 1],
+        [10, 12, 4, 1]
+      ]
+    }
+  ],
+  "fonts": {
+    "words": {
+      "family": "Jua",
+      "google": "Jua",
+      "fallback": "sans-serif",
+      "fallbackFaces": [
+        {
+          "local": ["Arial"],
+          "sizeAdjust": "99.9%",
+          "ascentOverride": "80.08%",
+          "descentOverride": "20.02%",
+          "lineGapOverride": "25.03%"
+        },
+        {
+          "local": [
+            "Hiragino Sans W6",
+            "HiraginoSans-W6",
+            "Hiragino Maru Gothic ProN W4",
+            "HiraMaruProN-W4",
+            "Yu Gothic Bold",
+            "YuGothic-Bold",
+            "Meiryo Bold",
+            "Meiryo-Bold",
+            "Noto Sans CJK JP Bold",
+            "NotoSansCJKjp-Bold"
+          ],
+          "unicodeRange": "U+3000-303F, U+3040-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF",
+          "sizeAdjust": "100%",
+          "ascentOverride": "80%",
+          "descentOverride": "20%",
+          "lineGapOverride": "25%"
+        }
+      ]
+    }
+  },
+  "credits": [
+    {
+      "name": "JLPT vocabulary lists",
+      "author": "Jonathan Waller (tanos.co.uk)",
+      "url": "https://www.tanos.co.uk/jlpt/",
+      "licence": "CC BY",
+      "usage": "Word selection and tiers: JLPT N5, N4 and N3 words are tiers 1, 2 and 3."
+    },
+    {
+      "name": "JMdict",
+      "author": "Electronic Dictionary Research and Development Group",
+      "url": "https://www.edrdg.org/jmdict/j_jmdict.html",
+      "licence": "CC BY-SA 4.0",
+      "usage": "Reference for meanings and readings; English answers were written by hand."
+    }
+  ]
+}

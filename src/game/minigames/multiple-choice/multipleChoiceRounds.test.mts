@@ -182,3 +182,39 @@ describe("draws", () => {
     assert.deepEqual([...dealt].sort(), [...ids].sort());
   });
 });
+
+describe("readings in a choice round", () => {
+  const word = (
+    id: string,
+    target: string,
+    base: string[],
+    reading?: string,
+  ): WordItem => ({ kind: "word", id, tier: 1, target, base, reading });
+  const cat = word("cat", "猫", ["cat"], "ねこ");
+  const kana = [
+    word("dog", "犬", ["dog"], "いぬ"),
+    word("this", "これ", ["this"]),
+    word("book", "本", ["book"], "ほん"),
+  ];
+  const pack: LanguagePack = { ...packs[0], words: [cat, ...kana] };
+
+  it("gives each target-language option its reading, none for a kana-only one", () => {
+    const round = buildChoiceRound(pack, cat, "toTarget", false);
+
+    assert.deepEqual(round.readings, {
+      猫: "ねこ",
+      犬: "いぬ",
+      本: "ほん",
+    });
+    assert.equal(round.reveal.reading, "ねこ");
+    assert.equal(round.prompt.reading, undefined);
+  });
+
+  it("puts the reading on a target-language prompt, with no option readings", () => {
+    const round = buildChoiceRound(pack, cat, "toBase", false);
+
+    assert.equal(round.readings, undefined);
+    assert.equal(round.prompt.reading, "ねこ");
+    assert.equal(round.reveal.reading, undefined);
+  });
+});

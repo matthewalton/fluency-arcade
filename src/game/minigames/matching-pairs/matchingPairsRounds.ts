@@ -18,6 +18,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  targetText,
 } from "../../types.ts";
 import { sameAnswer } from "../shared/sameAnswer.ts";
 
@@ -32,7 +33,7 @@ export function pairOf(pack: LanguagePack, word: WordItem): MatchPair {
     itemId: word.id,
     tier: word.tier,
     word: langText(base, word.base[0]),
-    meaning: langText(target, word.target),
+    meaning: targetText(target, word),
   };
 }
 

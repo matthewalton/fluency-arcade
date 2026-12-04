@@ -37,6 +37,13 @@ export const wordItemSchema = z.strictObject({
   /** Other accepted target-language spellings, if any. */
   targetAlt: z.array(text).min(1).optional(),
   /**
+   * How the main form is read, in the script learners type, e.g. "たべる" for
+   * "食べる" or pinyin for Chinese. Shown in small text under the word wherever
+   * it appears, and accepted as an answer like the written form. Omit it when
+   * the word is written in that script already.
+   */
+  reading: text.optional(),
+  /**
    * Accepted base-language answers; the first is the main one, shown as the
    * prompt. A meaning with several senses names its sense in a clarifier,
    * "to lose (an item)", which is shown but optional to type.
@@ -109,7 +116,15 @@ const languageInfoSchema = z.strictObject({
    * keyboard of its own: an answer typed with none of its letters isn't sent,
    * and the first typing game shows how to add the keyboard.
    */
-  script: z.enum(["latin", "hangul"]),
+  script: z.enum(["latin", "hangul", "japanese", "han"]),
+  /**
+   * The keyboard's name in each phone's add-keyboard list, where it isn't
+   * just `name`, e.g. "Japanese > Kana or Romaji" on an iPhone. Shown in the
+   * one-time keyboard tip.
+   */
+  keyboards: z
+    .strictObject({ iphone: text.optional(), android: text.optional() })
+    .optional(),
   /**
    * CSS `word-break` for prompts in this language. Korean wants "keep-all"
    * (wrap at spaces); Japanese/Chinese want "normal". Defaults to "normal".

@@ -1,6 +1,11 @@
 import type { ComponentType } from "react";
 
-import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
+import type {
+  Item,
+  LanguageInfo,
+  LanguagePack,
+  TextDirection,
+} from "@/packs/types";
 
 import type { VersusBandView } from "../features/versus/versusBand";
 import type { DuelState } from "./duel";
@@ -13,16 +18,27 @@ export interface LangText {
   lang: string;
   dir: TextDirection;
   wordBreak?: LanguageInfo["wordBreak"];
+  /** A target-language word's reading, shown in small text under it; none for most words (`WordItem.reading`). */
+  reading?: string;
 }
 
 export function langText(info: LanguageInfo, text: string): LangText {
   return { text, lang: info.code, dir: info.dir, wordBreak: info.wordBreak };
 }
 
-/** The language a round is answered in: its attributes, its name and its script (for the keyboard). */
+/** An item's main target-language form as shown, with its reading if it is a word that has one. */
+export function targetText(info: LanguageInfo, item: Item): LangText {
+  const t = langText(info, item.target);
+
+  return item.kind === "word" && item.reading
+    ? { ...t, reading: item.reading }
+    : t;
+}
+
+/** The language a round is answered in: its attributes, its name, and its script and keyboard names (for the keyboard tip). */
 export type AnswerLang = Pick<
   LanguageInfo,
-  "code" | "dir" | "wordBreak" | "name" | "script"
+  "code" | "dir" | "wordBreak" | "name" | "script" | "keyboards"
 >;
 
 export function answerLang({
@@ -31,8 +47,9 @@ export function answerLang({
   wordBreak,
   name,
   script,
+  keyboards,
 }: LanguageInfo): AnswerLang {
-  return { code, dir, wordBreak, name, script };
+  return { code, dir, wordBreak, name, script, keyboards };
 }
 
 /**
@@ -62,6 +79,8 @@ export interface Round {
   answerLang: AnswerLang;
   /** For choice minigames; Sentence building's tiles. */
   options?: string[];
+  /** Multiple choice: each target-language option's reading, by its text; options without one are left out. */
+  readings?: Partial<Record<string, string>>;
   /** Sentence building: the punctuation that opens and ends the sentence, fixed around the tiles. Part of the prompt, so versus shows it before the result. */
   edges?: { start: string; end: string };
   /** Listening: the prompt is spoken, never written, until the round is over, and the fuse waits until it has been said once. */

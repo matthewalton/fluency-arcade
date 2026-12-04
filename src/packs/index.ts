@@ -6,6 +6,10 @@ import frEnFeedback from "./fr-en/feedback.json" with { type: "json" };
 import frEnGrammar from "./fr-en/grammar.json" with { type: "json" };
 import frEnMatching from "./fr-en/matching.json" with { type: "json" };
 import frEnMeta from "./fr-en/meta.json" with { type: "json" };
+import jaEnFeedback from "./ja-en/feedback.json" with { type: "json" };
+import jaEnGrammar from "./ja-en/grammar.json" with { type: "json" };
+import jaEnMatching from "./ja-en/matching.json" with { type: "json" };
+import jaEnMeta from "./ja-en/meta.json" with { type: "json" };
 import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
 import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
 import koEnMatching from "./ko-en/matching.json" with { type: "json" };
@@ -93,6 +97,20 @@ const PACKS: Record<string, PackEntry> = {
         .default as WordItem[],
       gaps: (await import("./pl-en/gaps.json", { with: { type: "json" } }))
         .default as GapPrompt[],
+    }),
+  },
+  "ja-en": {
+    shell: {
+      meta: jaEnMeta as PackMeta,
+      grammar: jaEnGrammar,
+      feedback: jaEnFeedback,
+      matching: jaEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./ja-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./ja-en/gaps.json", { with: { type: "json" } }))
+        .default,
     }),
   },
 };

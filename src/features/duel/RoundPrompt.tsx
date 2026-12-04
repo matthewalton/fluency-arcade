@@ -4,7 +4,11 @@ import { FUSE_SEGMENTS } from "@/config/game";
 import type { DuelState } from "@/game/duel";
 import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
 
-import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
+import {
+  LangSpan,
+  wordBreakStyle,
+  WordWithReading,
+} from "../../components/LangSpan";
 import { ComebackSparks } from "./ComebackSparks";
 import { FuseBar } from "./FuseBar";
 
@@ -66,7 +70,10 @@ export function RoundPrompt({
             {round.gap.after}
           </>
         ) : (
-          round.prompt.text
+          <WordWithReading
+            text={round.prompt.text}
+            reading={round.prompt.reading}
+          />
         )}
         {comeback && <ComebackSparks />}
       </p>
