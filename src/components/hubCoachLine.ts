@@ -1,12 +1,25 @@
-import { langText } from "@/game/types";
+import { type LangText, langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { CoachTip } from "@/lib/coachTip";
 import { findItem } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { type CoachLine, withNote, withWord } from "./CoachBubble";
 
 const s = strings.coach;
+
+/**
+ * A tip's pack word by its item id: the target word, or undefined once the
+ * pack no longer has the item. Null while the pack's words haven't loaded.
+ */
+type WordOf = ((itemId: string) => LangText | undefined) | null;
+
+/**
+ * Stands in for the pack word while the pack's words load: about a short
+ * word's width. The coach lays it out unseen, so the strip is reserved at
+ * about the tip's height before the word is there.
+ */
+const STAND_IN = "\u00a0".repeat(10);
 
 /**
  * A tip that names a pack word: its copy with the word in it (in player ink
@@ -15,22 +28,22 @@ const s = strings.coach;
  */
 function wordLine(
   tip: CoachTip & { itemId: string; note: string | null },
-  pack: LanguagePack | null,
+  wordOf: WordOf,
   line: Omit<CoachLine, "text">,
   copy: string,
   good = false,
 ): CoachLine | null {
-  if (!pack) {
+  if (!wordOf) {
     return null;
   }
 
-  const item = findItem(pack, tip.itemId);
+  const found = wordOf(tip.itemId);
 
-  if (!item) {
-    return lineFor({ kind: "nudge" }, pack);
+  if (!found) {
+    return lineWith({ kind: "nudge" }, null, null);
   }
 
-  const word = { ...langText(pack.meta.target, item.target), good };
+  const word = { ...found, good };
 
   return { ...line, text: withNote(withWord(copy, word), tip.note) };
 }
@@ -39,9 +52,37 @@ function wordLine(
  * What Stik says for a hub tip. Null while the tip names a pack word (or the
  * pack's language) and the pack hasn't loaded.
  */
-export function lineFor(
+export const lineFor = (
   tip: CoachTip,
   pack: LanguagePack | null,
+): CoachLine | null =>
+  lineWith(
+    tip,
+    pack &&
+      ((itemId) => {
+        const item = findItem(pack, itemId);
+
+        return item && langText(pack.meta.target, item.target);
+      }),
+    pack?.meta.target.name ?? null,
+  );
+
+/**
+ * The tip as it will read once the pack's words load, with a stand-in for its
+ * word, to size the coach until then.
+ */
+export const reserveFor = (tip: CoachTip, shell: PackShell) =>
+  lineWith(
+    tip,
+    () => langText(shell.meta.target, STAND_IN),
+    shell.meta.target.name,
+  );
+
+/** A hub tip's line, with its word and language name from these; null while either is. */
+function lineWith(
+  tip: CoachTip,
+  wordOf: WordOf,
+  language: string | null,
 ): CoachLine | null {
   switch (tip.kind) {
     case "guest":
@@ -51,7 +92,7 @@ export function lineFor(
     case "missed":
       return wordLine(
         tip,
-        pack,
+        wordOf,
         { tip, pose: "shrug" },
         fill(tip.count === 1 ? s.missedOnce : s.missed, { n: tip.count }),
       );
@@ -64,7 +105,7 @@ export function lineFor(
     case "gotDown":
       return wordLine(
         tip,
-        pack,
+        wordOf,
         { tip, pose: "cheer" },
         tip.count === 1 ? s.gotDownOne : fill(s.gotDown, { n: tip.count }),
         true,
@@ -80,14 +121,14 @@ export function lineFor(
         ],
       };
     case "direction":
-      return pack
+      return language
         ? {
             tip,
             pose: "idle",
             text: [
               fill(
                 tip.weaker === "toTarget" ? s.weakerToTarget : s.weakerToBase,
-                { language: pack.meta.target.name },
+                { language },
               ),
             ],
           }
@@ -95,7 +136,7 @@ export function lineFor(
     case "slow":
       return wordLine(
         tip,
-        pack,
+        wordOf,
         { tip, pose: "idle" },
         fill(s.slow, { n: tip.seconds }),
       );

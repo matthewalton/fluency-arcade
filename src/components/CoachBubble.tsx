@@ -82,20 +82,25 @@ const charCount = (text: readonly CoachPart[]) =>
  * holding one tip and at most one button. It loads like a chat message: dots
  * while `line` is null, then the bubble opens, the tip types in and the
  * button fades up. Its box is reserved at full height, so nothing around it
- * moves. Screen readers get the
+ * moves; the hub's strip on a phone or tablet is sized by the tip's text
+ * instead, laid out unseen before it types in. Screen readers get the
  * whole tip once, through a polite live region.
  */
 export function CoachBubble({
   line,
+  reserve,
   action,
   className,
 }: {
   line: CoachLine<object> | null;
+  /** Laid out unseen while `line` is null, so the strip already has the tip's size. */
+  reserve?: CoachLine<object> | null;
   action?: ReactNode;
   /** Sizes the reserved box for its screen, such as game over's shorter row. */
   className?: string;
 }) {
   const chars = line ? charCount(line.text) : 0;
+  const shown = line ?? reserve;
   const { phase, skip } = useCoachPhase(line && tipKey(line.tip), chars);
   const talking = phase === "typing" || phase === "done";
   const vars = {
@@ -128,10 +133,15 @@ export function CoachBubble({
             <i />
           </span>
         </div>
-        {line && (
-          <div className={c.content}>
+        {shown && (
+          <div
+            className={c.content}
+            data-fit={
+              charCount(shown.text) <= COACH.besideChars ? "beside" : "under"
+            }
+          >
             <p className={c.text} aria-hidden="true">
-              <TypedText text={line.text} />
+              <TypedText text={shown.text} />
             </p>
             {action && (
               <div className={c.action} inert={phase !== "done"}>
