@@ -63,7 +63,7 @@ export function Row({
   };
 
   return (
-    <li {...reveal} className={`${w.row} ${open ? w.rowOpen : ""}`}>
+    <li ref={reveal} className={`${w.row} ${open ? w.rowOpen : ""}`}>
       <Button
         className={w.head}
         onClick={onToggle}
