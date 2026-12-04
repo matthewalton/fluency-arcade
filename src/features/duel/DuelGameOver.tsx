@@ -4,8 +4,8 @@ import type { LanguagePack } from "@/packs/types";
 
 import { GameOverCoach } from "../coach/GameOverCoach";
 import { DailyResult } from "../daily/DailyResult";
+import { duelCoachGame } from "./duelCoachGame";
 import { GameOverPanel } from "./GameOverPanel";
-import { duelCoachGame } from "./usePrefetchGameOverTip";
 
 /** A solo duel's game over: the panel, the daily challenge's result when it is one, and Stik's coach row. */
 export function DuelGameOver({

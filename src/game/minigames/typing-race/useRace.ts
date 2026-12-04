@@ -3,6 +3,8 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { RACE, RULES } from "@/config/game";
 import { getBest, recordBest } from "@/features/account/progress";
+import { missedIds } from "@/features/coach/gameOverReads";
+import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import {
   loadMissedOrOffline,
   newDuelId,
@@ -13,7 +15,7 @@ import type { Difficulty } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
 
 import { initialRace, raceReducer, raceScore } from "./race";
-import { raceRecord } from "./raceRounds";
+import { raceRecord, raceRounds } from "./raceRounds";
 import {
   dealAhead,
   type RaceDraw,
@@ -36,7 +38,6 @@ export function useRace(
   const [state, dispatch] = useReducer(raceReducer, undefined, initialRace);
   // Whole seconds left on the clock: the HUD changes once a second, not every tick.
   const [secondsLeft, setSecondsLeft] = useState(RACE.runMs / 1000);
-  // Whether this run's send to word history has finished (also true for a guest, which sends nothing).
   const stateRef = useRef(state);
   const drawRef = useRef<RaceDraw | null>(null);
   // The account's missed Typing race items, worked in early (ADR 0010); null for a guest or while loading.
@@ -137,6 +138,15 @@ export function useRace(
       recordBest(packId, "typing-race", wpm);
     }
   }, [phase, wpm, packId]);
+
+  // A run has no last band: its missed items are final once their piece is
+  // typed, so game over's tip is read each time a missed piece is finished,
+  // before the send below.
+  usePrefetchGameOverReads(
+    packId,
+    phase === "playing" ? missedIds(raceRounds(state)) : null,
+    startedAt,
+  );
 
   // Word history: each run is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set at GO and cleared once sent.

@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
+import { missedIds } from "@/features/coach/gameOverReads";
+import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
 import type {
   Difficulty,
@@ -18,13 +20,13 @@ import type { LanguagePack } from "@/packs/types";
 
 import { useSoloDuelSounds } from "../sound/useSoloDuelSounds";
 import { DuelBoard } from "./DuelBoard";
+import { duelCoachGame } from "./duelCoachGame";
 import { DuelGameOver } from "./DuelGameOver";
 import { DuelModeBar } from "./DuelModeBar";
 import { Hud } from "./Hud";
 import { KeyboardTip } from "./KeyboardTip.tsx";
 import { NamePlate } from "./NamePlate";
 import { useKeyboardTip } from "./useKeyboardTip";
-import { usePrefetchGameOverTip } from "./usePrefetchGameOverTip";
 
 import styles from "./game.module.css";
 
@@ -72,7 +74,14 @@ export function Duel({
   const tip = useKeyboardTip(minigame, state.round.answerLang, start);
 
   useSoloDuelSounds(state, fuseLit);
-  usePrefetchGameOverTip(state, pack.meta.id);
+  // Game over's tip is read while the last answer's band plays.
+  const lastBand = state.phase === "resolving" && state.outcome?.gameOver;
+
+  usePrefetchGameOverReads(
+    pack.meta.id,
+    lastBand ? missedIds(duelCoachGame(state).rounds) : null,
+    state.startedAt,
+  );
   useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
   const lost = state.hurtKey > 0;
   const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
