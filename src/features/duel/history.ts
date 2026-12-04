@@ -4,7 +4,7 @@ import { HISTORY_LIMITS } from "@/config/game";
 import type { DailyStatus } from "@/features/daily/daily";
 import { roundsByGame } from "@/features/gauntlet/gauntlet";
 import type { DuelState } from "@/game/duel";
-import type { MinigameId } from "@/game/minigames/shared/ids";
+import type { MinigameId, RoundMinigameId } from "@/game/minigames/shared/ids";
 import type { Direction, PromptKind } from "@/game/types";
 import { type DuelRecord, recordDuel } from "@/server/history";
 import { loadDaily, loadMissedLists } from "@/server/reads";
@@ -114,7 +114,7 @@ export async function sendRun(
   packId: string,
   state: DuelState,
   endedAt: number,
-  directionOf: (game: MinigameId) => Direction | null,
+  directionOf: (game: RoundMinigameId) => Direction | null,
 ): Promise<void> {
   await Promise.all(
     roundsByGame(state.rounds).map(({ game, rounds }) =>

@@ -11,6 +11,7 @@ export const strings = {
     "multiple-choice": "Multiple choice",
     "sentence-building": "Sentence building",
     "matching-pairs": "Matching Pairs",
+    "typing-race": "Typing race",
     listening: "Listening",
   } as Record<string, string>,
   modesLabel: "Minigame",
@@ -364,6 +365,18 @@ export const strings = {
         "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
       ],
     },
+    "typing-race": {
+      description:
+        "Type {language} words or whole sentences against the clock, as fast and as accurately as you can.",
+      steps: [
+        "Type the words as fast as you can",
+        "Space moves on to the next word, even with a mistake",
+        "Right words before time runs out count",
+      ],
+      rules: [
+        "One minute, the same at every difficulty. Accents, capitals and punctuation must match.",
+      ],
+    },
     listening: {
       description:
         "Hear a word in {language} and pick what it means from four choices. Needs sound.",
@@ -633,6 +646,7 @@ export const strings = {
       gap: "Gap sentences",
       matchToTarget: "Pair with {language}",
       matchToBase: "Pair with {language}",
+      typing: "Typing race",
     } as Record<string, string>,
     meterAria: "{n}% right",
     rightInARow: "RIGHT IN A ROW",

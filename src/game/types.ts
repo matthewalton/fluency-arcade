@@ -5,7 +5,7 @@ import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
 import type { VersusBandView } from "../features/versus/versusBand";
 import type { DuelState } from "./duel";
 import type { AnimatingPair } from "./matchBoard";
-import type { MinigameId } from "./minigames/shared/ids";
+import type { RoundMinigameId } from "./minigames/shared/ids";
 
 /** A piece of text plus the language attributes it must be rendered with. */
 export interface LangText {
@@ -110,8 +110,8 @@ export type Direction = "toTarget" | "toBase";
 /** Matching pairs' prompt kinds, so the Wordbook can tell it from Word Strike; it asks matchToTarget, and only older duels have matchToBase. */
 type MatchKind = "matchToTarget" | "matchToBase";
 
-/** How a prompt asks about its item: translate either way, fill a gap, or pair it on a board. */
-export type PromptKind = Direction | "gap" | MatchKind;
+/** How a prompt asks about its item: translate either way, fill a gap, pair it on a board, or type it as shown (Typing race). */
+export type PromptKind = Direction | "gap" | MatchKind | "typing";
 
 /** Which tiers a duel draws from: Easy tier 1, Normal tiers 1–2, Hard every tier (ADR 0009). */
 export type Difficulty = "easy" | "normal" | "hard";
@@ -156,7 +156,7 @@ export interface PlayedRound {
   atMs: number;
   stage: number;
   /** Gauntlet: the minigame that dealt this round; a run mixes them. */
-  game?: MinigameId;
+  game?: RoundMinigameId;
 }
 
 /** A round the player lost, shown in the review list at game over. */
@@ -255,7 +255,7 @@ interface Practised {
 }
 
 interface MinigameRules {
-  id: MinigameId;
+  id: RoundMinigameId;
   /** Whether the base/target direction toggle applies. Keep in step with `FIXED_DIRECTION_MINIGAMES` in `minigames/ids.ts`. */
   usesDirection: boolean;
   /** Whether the difficulty switch applies. */
