@@ -1,6 +1,7 @@
 /* A word's reading, small under the word it reads (furigana-style ruby). */
 .ruby {
   ruby-position: under;
+  ruby-align: center;
 }
 
 .reading {
