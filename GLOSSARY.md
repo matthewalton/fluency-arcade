@@ -96,6 +96,10 @@ _Avoid_: Quitting, forfeiting, disconnecting
 An account's versus duels, read from the account menu's VERSUS RECORD: played, won, lost (and win rate from 5 played), head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
 _Avoid_: Stats, versus history, ladder
 
+**Open room**:
+A room made by FIND OPPONENT, waiting for a stranger learning the same language pack: PLAYER 1 waits with FINDING AN OPPONENT… and CANCEL instead of the room code, and can't CHANGE its settings. The next player to press FIND OPPONENT in that pack takes PLAYER 2 (one with the same game and difficulty first, oldest first), and from then on it is an ordinary room whose code is never shown. Two players who each made an open room are put in the older one within about 10 seconds. An open room nobody joins expires as any room does, with "Nobody turned up" and SEARCH AGAIN.
+_Avoid_: Lobby, queue
+
 **Room code**:
 The four letters that name a room, from consonants that can't be misread (no I, O, L, Y or vowels, so they never spell a word). Typed into the Versus area, or opened as the link `/versus/<code>`.
 _Avoid_: Room ID, PIN, invite code
@@ -200,7 +204,7 @@ The area screen at `/play` where the player chooses a minigame, its direction an
 _Avoid_: Title screen, solo menu
 
 **Versus area**:
-The area screen at `/versus`: the game grid (a card per versus minigame, then RANDOM; picking RANDOM shows a tick box on each game card for the games it draws from) and beside it the settings panel (the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings, then CREATE ROOM); under the panel, JOIN by room code and the versus record: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. The room settings dialog shows the same grid and panel, with DONE. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
+The area screen at `/versus`: the game grid (a card per versus minigame, then RANDOM; picking RANDOM shows a tick box on each game card for the games it draws from) and beside it the settings panel (the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings, then FIND OPPONENT over CREATE ROOM); under the panel, JOIN by room code and the versus record: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. The room settings dialog shows the same grid and panel, with DONE. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study area**:
