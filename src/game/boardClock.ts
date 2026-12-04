@@ -20,3 +20,15 @@ export function clockFor(
     ? clock
     : { boardId, deadline: now + totalMs };
 }
+
+/**
+ * What tells one board's clock from the next: its id, and in a Gauntlet run
+ * the round it was dealt in too. A run starts a Matching pairs draw per
+ * difficulty, each numbering its boards from "1", so the id alone could hand
+ * a new board an old deadline.
+ */
+export const boardClockId = (
+  boardId: string,
+  gauntletRound: number | null,
+): string =>
+  gauntletRound == null ? boardId : `${String(gauntletRound)}:${boardId}`;

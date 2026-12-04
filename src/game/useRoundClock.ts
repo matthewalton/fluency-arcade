@@ -2,7 +2,7 @@ import { type Dispatch, useEffect, useRef, useState } from "react";
 
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 
-import { type BoardClock, clockFor } from "./boardClock";
+import { type BoardClock, boardClockId, clockFor } from "./boardClock";
 import type { DuelAction, DuelState } from "./duel";
 
 /**
@@ -33,6 +33,7 @@ export function useRoundClock({
   // been said once, and a Gauntlet round's until its start band has shown.
   const { board } = state.round;
   const waiting = !state.promptSpoken || state.gauntlet?.intro === true;
+  const gauntletRound = state.gauntlet?.round ?? null;
 
   useEffect(() => {
     if (state.phase !== "playing" || waiting) {
@@ -47,7 +48,7 @@ export function useRoundClock({
     if (board) {
       boardClockRef.current = clockFor(
         boardClockRef.current,
-        board.id,
+        boardClockId(board.id, gauntletRound),
         performance.now(),
         total,
       );
@@ -72,7 +73,15 @@ export function useRoundClock({
     }, 50);
 
     return () => window.clearInterval(id);
-  }, [state.phase, state.round, state.fuseMs, board, waiting, dispatch]);
+  }, [
+    state.phase,
+    state.round,
+    state.fuseMs,
+    board,
+    waiting,
+    gauntletRound,
+    dispatch,
+  ]);
 
   // Matching pairs: each pair's animation ends on its own time, however many are running.
   const { animating } = state;
