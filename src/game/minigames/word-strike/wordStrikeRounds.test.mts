@@ -1,6 +1,7 @@
 /**
  * Unit tests for Word Strike's accepted answers and shown words with readings,
- * on made-up words under the Korean pack's settings.
+ * on made-up words under the Japanese pack's settings, plus the Chinese pack
+ * for pinyin.
  *
  *   pnpm test
  */
