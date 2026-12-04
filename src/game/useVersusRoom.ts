@@ -33,7 +33,12 @@ export type VersusRoomState =
   | { status: "error"; error: RoomError | "failed" }
   | { status: "ready"; seat: Seat; snapshot: RoomSnapshot };
 
-/** One join per code per page load, so a remount (React's strict mode) doesn't take the seat twice. */
+/**
+ * One join per code per page load, so a remount (React's strict mode) doesn't
+ * take the seat twice. Hand-rolled: a join takes a seat, so it is a mutation,
+ * and TanStack Query's mutations don't share one call between two mounts;
+ * holding the promise here does, and a failed join is dropped so a retry asks again.
+ */
 const joins = new Map<string, ReturnType<typeof joinRoom>>();
 
 async function seatToken(
@@ -177,7 +182,12 @@ export function useVersusRoom(code: string) {
   }, [code, apply]);
 
   const lastNudge = useRef(0);
-  /** Ask the server to catch up, e.g. a round's time is up. At most every NUDGE_MS. */
+  /**
+   * Ask the server to catch up, e.g. a round's time is up. At most every
+   * NUDGE_MS; an ask inside that is dropped, not delayed, since the frame asks
+   * again. A hand-written throttle: nothing installed has one, and the rival
+   * leaving resets it (`lastNudge`) so that ask always goes.
+   */
   const nudge = useCallback(() => {
     const t = Date.now();
 
@@ -219,7 +229,10 @@ export function useVersusRoom(code: string) {
     );
   }, [seated, code, apply, nudge]);
 
-  // Without the live connection, ask the server instead.
+  // Without the live connection, ask the server instead. A plain interval, not
+  // TanStack Query's `refetchInterval`: snapshots also come from Ably and from
+  // each action's reply, and `apply` keeps only the newest of all three by
+  // `seq`, so a query cache would be a second copy to keep in step.
   useEffect(() => {
     if (!seated || live) {
       return;

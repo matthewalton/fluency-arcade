@@ -1,7 +1,14 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import { promptKindsOf } from "@/game/minigames";
 import { loadMissed, newDuelId, sendDuel } from "@/lib/history";
@@ -52,12 +59,6 @@ export function useDuel(
   );
   // Whether this duel's send to word history has finished (also true for a guest, which sends nothing).
   const [settled, setSettled] = useState(false);
-
-  const roundRef = useRef(state.round);
-
-  useEffect(() => {
-    roundRef.current = state.round;
-  }, [state.round]);
 
   // Best score for this pack + minigame; a practice duel has none.
   useEffect(() => {
@@ -156,11 +157,7 @@ export function useDuel(
 
     void settle();
   }, [pack.meta.id, minigame, opts.direction, daily, queryClient]);
-  const sendRef = useRef(send);
-
-  useEffect(() => {
-    sendRef.current = send;
-  }, [send]);
+  const sendOnLeave = useEffectEvent(send);
 
   useEffect(() => {
     if (state.phase === "gameOver") {
@@ -169,11 +166,7 @@ export function useDuel(
   }, [state.phase, send]);
 
   // Leaving mid-duel (MENU) unmounts the duel; a closed tab loses it.
-  useEffect(() => {
-    const current = sendRef;
-
-    return () => current.current();
-  }, []);
+  useEffect(() => () => sendOnLeave(), []);
 
   /**
    * A fresh draw order for a new duel, with the missed items fixed as the duel
@@ -241,7 +234,9 @@ export function useDuel(
 
   const submit = useCallback(
     (answer: string, itemId?: string) => {
-      dispatch(answered(pack, minigame, roundRef.current, answer, itemId));
+      dispatch(
+        answered(pack, minigame, stateRef.current.round, answer, itemId),
+      );
     },
     [pack, minigame],
   );

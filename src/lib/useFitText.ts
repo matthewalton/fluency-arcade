@@ -20,6 +20,8 @@ export const FIT_STEPS_CHOICE: FitSteps = [1, 0.85, 0.72, 0.6, 0.5];
  * it independently. Falls back to the smallest step, where normal wrapping
  * takes over as a last resort.
  *
+ * Hand-rolled because CSS can't size text to its own width yet: container
+ * query units scale with the box, not with how long the word is.
  */
 export function useFitText(
   getElements: () => HTMLElement[],

@@ -1,4 +1,8 @@
-/** A Fisher–Yates shuffle; `random` is `Math.random` unless a seeded generator is given. */
+/**
+ * A Fisher–Yates shuffle; `random` is `Math.random` unless a seeded generator
+ * is given. Hand-written: the platform has no shuffle, and sorting with a random
+ * comparator isn't uniform.
+ */
 export function shuffle<T>(
   items: readonly T[],
   random: () => number = Math.random,

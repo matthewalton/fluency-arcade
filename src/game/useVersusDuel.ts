@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import { FUSE_SEGMENTS, RULES } from "@/config/game";
 
@@ -64,12 +71,6 @@ export function useVersusDuel({
   /** A shared board: the WRONG band's pips still lit while a wrong pair holds this seat off it; 0 when free to play. */
   const [pips, setPips] = useState(0);
 
-  const snapRef = useRef(snapshot);
-
-  useEffect(() => {
-    snapRef.current = snapshot;
-  }, [snapshot]);
-
   // What the reducer has been told so far.
   const done = useRef({
     countdown: false,
@@ -78,136 +79,143 @@ export function useVersusDuel({
     resolved: 0,
     over: false,
     resolvedAt: 0,
+    /** The round on screen as the server last described it, for `onSubmit`. */
+    current: undefined as VersusRound | undefined,
   });
 
-  useEffect(() => {
-    const frame = () => {
-      const s = snapRef.current;
-      const d = done.current;
-      const t = now();
-      const first = s.rounds.at(0);
+  const frame = useEffectEvent(() => {
+    const s = snapshot;
+    const d = done.current;
+    const t = now();
+    const first = s.rounds.at(0);
 
-      if (!first) {
-        return;
-      }
+    if (!first) {
+      return;
+    }
 
-      // A player left before the match was won: it ends now, mid-round or not.
-      if (s.forfeit) {
-        if (!d.over) {
-          dispatch({ type: "gameOver", forfeit: true });
-          d.over = true;
-        }
-
-        return;
-      }
-
-      if (!d.countdown) {
-        dispatch({ type: "countdown" });
-        d.countdown = true;
-      }
-
-      if (d.started === 0) {
-        const left = first.startsAt - t;
-        const target =
-          left > RULES.countdownGoMs
-            ? Math.min(
-                RULES.countdownFrom,
-                Math.ceil((left - RULES.countdownGoMs) / RULES.countdownBeatMs),
-              )
-            : 0;
-
-        while (d.count > target) {
-          dispatch({ type: "tick" });
-          d.count -= 1;
-        }
-      }
-
-      // Outcomes and prompts in order, as far as the server's clock has got.
-      for (;;) {
-        const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
-
-        if (current?.result && d.resolved < d.started) {
-          const { winner, reason } = current.result;
-
-          dispatch({
-            type: "resolve",
-            loser: loserSide(winner, seat),
-            reason,
-            given: given.current.get(current.n),
-            round: toRound(current),
-            at: performance.now(),
-          });
-          d.resolved += 1;
-          d.resolvedAt = performance.now();
-          continue;
-        }
-
-        const next = s.rounds.at(d.started);
-
-        if (next && t >= next.startsAt && d.resolved === d.started) {
-          const action = {
-            round: toRound(next),
-            at: performance.now(),
-            fuseMs: next.fuseMs,
-          };
-
-          dispatch(
-            d.started === 0
-              ? { type: "start", ...action }
-              : { type: "next", ...action },
-          );
-          d.started += 1;
-          setStarted(d.started);
-          setFuseLit(FUSE_SEGMENTS);
-          continue;
-        }
-
-        break;
-      }
-
-      const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
-
-      if (current && !current.result) {
-        const left = (current.deadline - t) / current.fuseMs;
-
-        // Listening: the first saying's lead is over, so the fuse is drawn running
-        // (the server set the deadline after it; the reducer ignores a repeat).
-        if (current.round.spoken && left <= 1) {
-          dispatch({ type: "spoken" });
-        }
-
-        setFuseLit(
-          Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))),
-        );
-        setPips(lockoutPips(current.board?.lockedUntil[seat] ?? null, t));
-
-        // Time's up: ask the server to end the round.
-        if (left <= 0) {
-          nudge();
-        }
-      } else if (current?.result && !s.winner && !s.rounds.at(d.started)) {
-        // Decided, but no next prompt yet: it may have been missed.
-        if (performance.now() - d.resolvedAt > RULES.revealMs + LATE_MS) {
-          nudge();
-        }
-      }
-
-      if (
-        s.winner &&
-        !d.over &&
-        d.resolved === s.rounds.length &&
-        performance.now() - d.resolvedAt >= RULES.revealMs
-      ) {
-        dispatch({ type: "gameOver" });
+    // A player left before the match was won: it ends now, mid-round or not.
+    if (s.forfeit) {
+      if (!d.over) {
+        dispatch({ type: "gameOver", forfeit: true });
         d.over = true;
       }
-    };
 
+      return;
+    }
+
+    if (!d.countdown) {
+      dispatch({ type: "countdown" });
+      d.countdown = true;
+    }
+
+    if (d.started === 0) {
+      const left = first.startsAt - t;
+      const target =
+        left > RULES.countdownGoMs
+          ? Math.min(
+              RULES.countdownFrom,
+              Math.ceil((left - RULES.countdownGoMs) / RULES.countdownBeatMs),
+            )
+          : 0;
+
+      while (d.count > target) {
+        dispatch({ type: "tick" });
+        d.count -= 1;
+      }
+    }
+
+    // Outcomes and prompts in order, as far as the server's clock has got.
+    for (;;) {
+      const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
+
+      if (current?.result && d.resolved < d.started) {
+        const { winner, reason } = current.result;
+
+        dispatch({
+          type: "resolve",
+          loser: loserSide(winner, seat),
+          reason,
+          given: given.current.get(current.n),
+          round: toRound(current),
+          at: performance.now(),
+        });
+        d.resolved += 1;
+        d.resolvedAt = performance.now();
+        continue;
+      }
+
+      const next = s.rounds.at(d.started);
+
+      if (next && t >= next.startsAt && d.resolved === d.started) {
+        const action = {
+          round: toRound(next),
+          at: performance.now(),
+          fuseMs: next.fuseMs,
+        };
+
+        dispatch(
+          d.started === 0
+            ? { type: "start", ...action }
+            : { type: "next", ...action },
+        );
+        d.started += 1;
+        setStarted(d.started);
+        setFuseLit(FUSE_SEGMENTS);
+        continue;
+      }
+
+      break;
+    }
+
+    const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
+
+    d.current = current;
+
+    if (current && !current.result) {
+      const left = (current.deadline - t) / current.fuseMs;
+
+      // Listening: the first saying's lead is over, so the fuse is drawn running
+      // (the server set the deadline after it; the reducer ignores a repeat).
+      if (current.round.spoken && left <= 1) {
+        dispatch({ type: "spoken" });
+      }
+
+      setFuseLit(
+        Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))),
+      );
+      setPips(lockoutPips(current.board?.lockedUntil[seat] ?? null, t));
+
+      // Time's up: ask the server to end the round.
+      if (left <= 0) {
+        nudge();
+      }
+    } else if (current?.result && !s.winner && !s.rounds.at(d.started)) {
+      // Decided, but no next prompt yet: it may have been missed.
+      if (performance.now() - d.resolvedAt > RULES.revealMs + LATE_MS) {
+        nudge();
+      }
+    }
+
+    if (
+      s.winner &&
+      !d.over &&
+      d.resolved === s.rounds.length &&
+      performance.now() - d.resolvedAt >= RULES.revealMs
+    ) {
+      dispatch({ type: "gameOver" });
+      d.over = true;
+    }
+  });
+
+  // An interval, not requestAnimationFrame: a hidden tab stops animation
+  // frames altogether, but its intervals still run (if slower), so the duel
+  // keeps up and still asks the server to end a round whose time is up.
+  useEffect(() => {
     frame();
     const id = window.setInterval(frame, FRAME_MS);
 
     return () => window.clearInterval(id);
-  }, [now, nudge, seat]);
+  }, []);
 
   /** The round on screen, as the server last described it. */
   const current = started > 0 ? (snapshot.rounds[started - 1] ?? null) : null;
@@ -215,8 +223,7 @@ export function useVersusDuel({
   /** Sends an answer; settles once the server has replied (or the send failed). */
   const onSubmit = useCallback(
     async (answer: string) => {
-      const { started: n } = done.current;
-      const r = n > 0 ? snapRef.current.rounds.at(n - 1) : undefined;
+      const r = done.current.current;
 
       // Answers before the prompt shows or after it is decided aren't sent.
       if (!r || r.result) {
