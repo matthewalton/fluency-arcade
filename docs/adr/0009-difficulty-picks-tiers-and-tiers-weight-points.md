@@ -4,7 +4,7 @@ Each item in a language pack has a **tier** from 1 (easiest) to 3 (hardest), set
 
 A right answer is worth `pointsPerHit × tier`, so 10, 20 or 30 points before the combo multiplier. There is still one best score per pack and minigame, not one per difficulty: a harder duel scores more because it asks harder items, which rewards picking Hard without splitting bests.
 
-Difficulty does not change the fuse; the fuse still shortens only by stage.
+Difficulty does not change the fuse; the fuse still shortens only by stage (a Gauntlet run, which has no difficulty setting, shortens it by its ladder instead, #356).
 
 For the Korean pack, tiers come from the grade in the list the words were already chosen from, 국립국어원's *한국어 학습용 어휘 목록* (2003): grade A is tier 1, B is tier 2, C is tier 3. The pack's existing 424 words are all grade A, so tier 2 and 3 words are added from grades B and C: frequent nouns with a clear English equivalent, leaving out abstract or awkward ones (-적 adjective-nouns, homographs that need context). Their English answers are drafted by hand and reviewed.
 

@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent } from "react";
 
-import { DIFFICULTIES } from "@/config/game";
+import { DIFFICULTIES, GAUNTLET_MODES } from "@/config/game";
 import { DESKTOP_QUERY } from "@/config/layout";
-import type { Minigame } from "@/game/types";
 import { keyOwnedElsewhere, numberKey } from "@/lib/keys";
 import { cardArrowMove } from "@/lib/singlePlayerCards";
 import type { SoloSettings } from "@/lib/soloSettings";
+
+import { GAUNTLET_ID, type SoloCard } from "./soloCards";
 
 /** Controls that handle the arrow keys themselves (a Radix group's own arrows), or the Reverse switch. */
 const OWNS_ARROWS = '[data-radix-collection-item], [role="switch"]';
@@ -22,14 +23,14 @@ export function useCardKeys({
   enabled,
   active,
   count,
-  settings: { difficulty, setDifficulty },
+  settings: { difficulty, setDifficulty, gauntletMode, setGauntletMode },
   step,
   pick,
   onPlay,
 }: {
   enabled: boolean;
-  /** The active card's minigame. */
-  active: Minigame;
+  /** The active card. */
+  active: SoloCard;
   /** How many cards there are. */
   count: number;
   settings: SoloSettings;
@@ -48,7 +49,7 @@ export function useCardKeys({
       ? undefined
       : cardArrowMove(e.key, {
           desktop: window.matchMedia(DESKTOP_QUERY).matches,
-          usesDifficulty: active.usesDifficulty,
+          usesDifficulty: active.id === GAUNTLET_ID || active.usesDifficulty,
         });
     const n = numberKey(e, count);
 
@@ -57,6 +58,14 @@ export function useCardKeys({
 
       if ("card" in move) {
         step(move.card);
+      } else if (active.id === GAUNTLET_ID) {
+        // Gauntlet's mode switch takes the difficulty's keys; stops at its ends.
+        const i = GAUNTLET_MODES.indexOf(gauntletMode) + move.difficulty;
+        const mode = i >= 0 ? GAUNTLET_MODES.at(i) : undefined;
+
+        if (mode) {
+          setGauntletMode(mode);
+        }
       } else {
         // Stops at the switch's ends.
         const i = DIFFICULTIES.indexOf(difficulty) + move.difficulty;

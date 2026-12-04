@@ -1,6 +1,12 @@
 "use client";
 
-import { DEFAULT_DIFFICULTY, DIFFICULTIES, SETTING_KEYS } from "@/config/game";
+import {
+  DEFAULT_DIFFICULTY,
+  DIFFICULTIES,
+  GAUNTLET_MODES,
+  SETTING_KEYS,
+} from "@/config/game";
+import type { GauntletMode } from "@/game/gauntlet";
 import type { Difficulty, Direction } from "@/game/types";
 
 import { storedSetting } from "./storedSetting";
@@ -13,7 +19,8 @@ const DIRECTIONS = [
 /**
  * The difficulty and direction last picked on the minigame cards, kept in
  * this browser (ADR 0011), so the Single player area and a new versus room
- * use them. A first visit gets Normal, base → target.
+ * use them, and the Gauntlet mode last picked. A first visit gets Normal,
+ * base → target, and a NORMAL Gauntlet.
  */
 const difficultySetting = storedSetting<Difficulty>(
   SETTING_KEYS.difficulty,
@@ -25,12 +32,19 @@ const directionSetting = storedSetting<Direction>(
   DIRECTIONS,
   "toTarget",
 );
+const gauntletModeSetting = storedSetting<GauntletMode>(
+  SETTING_KEYS.gauntletMode,
+  GAUNTLET_MODES,
+  GAUNTLET_MODES[0],
+);
 
 export interface SoloSettings {
   difficulty: Difficulty;
   direction: Direction;
   setDifficulty: (d: Difficulty) => void;
   setDirection: (d: Direction) => void;
+  gauntletMode: GauntletMode;
+  setGauntletMode: (m: GauntletMode) => void;
 }
 
 export function useSoloSettings(): SoloSettings {
@@ -39,5 +53,7 @@ export function useSoloSettings(): SoloSettings {
     direction: directionSetting.use(),
     setDifficulty: difficultySetting.set,
     setDirection: directionSetting.set,
+    gauntletMode: gauntletModeSetting.use(),
+    setGauntletMode: gauntletModeSetting.set,
   };
 }

@@ -15,7 +15,7 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
     return state;
   }
 
-  const { versus } = state;
+  const { versus, gauntlet } = state;
   const { board } = state.round;
   // The board as it stands, whatever the round the pick was made from carried.
   const round = board
@@ -46,8 +46,8 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
   let { score, combo } = state;
   let points = 0;
 
-  if (versus) {
-    // Versus keeps no score.
+  if (versus || gauntlet) {
+    // Versus keeps no score; a Gauntlet run counts rounds survived, below.
   } else if (action.loser === "rival") {
     combo += 1;
     points = RULES.pointsPerHit * round.tier * Math.min(combo, RULES.comboCap);
@@ -72,11 +72,24 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
     action.reason === "correct" &&
     round.board.locked.length + 1 >= round.board.pairs.length;
   const stageCleared =
-    !versus && (round.board ? boardCleared : hearts.rival === 0);
+    !versus && !gauntlet && (round.board ? boardCleared : hearts.rival === 0);
 
   if (stageCleared) {
     score += RULES.stageBonus;
   }
+
+  // A Gauntlet board is one round: survived once cleared, missed at its first wrong pair.
+  if (
+    gauntlet &&
+    action.reason === "correct" &&
+    (!round.board || boardCleared)
+  ) {
+    score += 1;
+  }
+
+  const roundEnds = gauntlet
+    ? pairing === "wrong" || boardCleared
+    : stageCleared;
 
   const lastItem =
     state.dailyTotal != null && state.rounds.length + 1 >= state.dailyTotal;
@@ -98,6 +111,7 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
         : Math.max(0, action.at - state.roundShownAt),
     atMs: Math.max(0, action.at - state.startedAt),
     stage: state.stage,
+    ...(gauntlet?.game ? { game: gauntlet.game } : {}),
   };
 
   const fxKey = state.fxKey + 1;
@@ -115,7 +129,7 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
       ]
     : state.animating;
   // A board that goes on never stops taking picks: the pair is scored and logged now, and animates on its own.
-  const boardGoesOn = pairing != null && !stageCleared && !gameOver;
+  const boardGoesOn = pairing != null && !roundEnds && !gameOver;
   const hurtKey =
     action.loser === "you" ? fxKey : boardGoesOn ? state.hurtKey : 0;
 

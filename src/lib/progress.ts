@@ -1,5 +1,7 @@
 "use client";
 
+import type { GauntletMode } from "@/game/gauntlet";
+import { saveGauntletRun } from "@/server/gauntlet";
 import { saveAccountBest } from "@/server/progress";
 
 import {
@@ -65,4 +67,29 @@ export function recordBest(packId: string, minigameId: string, score: number) {
 /** Whether a duel with this many rounds goes to word history: signed in, and at least one round. */
 export function recordsDuel(rounds: number): boolean {
   return sendsDuel(progress, rounds);
+}
+
+/**
+ * A finished Gauntlet run: saved to a signed-in account, where its id keeps a
+ * double send to one row. A guest's run isn't kept (ADR 0008).
+ */
+export function recordRun(run: {
+  id: string;
+  packId: string;
+  mode: GauntletMode;
+  rounds: number;
+}) {
+  if (!progress.signedIn) {
+    return;
+  }
+
+  const save = async () => {
+    try {
+      await saveGauntletRun(run);
+    } catch {
+      // Offline or signed out elsewhere: the run shows this time but isn't kept.
+    }
+  };
+
+  void save();
 }

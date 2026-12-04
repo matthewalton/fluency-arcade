@@ -27,13 +27,15 @@ export function AccountDataSection() {
         </li>
         <li>
           <strong>Your game data:</strong> your best score for each language and
-          minigame; your daily challenge streak; each duel you finish (language,
-          minigame, direction, score, stage reached, rounds, start and end
-          time); each round in it (the word or sentence asked, whether you were
-          right, wrong or out of time, the answer you gave and how long you
-          took); and totals for each word and sentence (right, wrong and
-          timed-out counts, when you first and last saw it and last missed it),
-          which make your Wordbook and missed-word practice.
+          minigame; your daily challenge streak; each Gauntlet run you finish
+          (language, mode, rounds survived and when it ended), which makes your
+          best run; each duel you finish (language, minigame, direction, score,
+          stage reached, rounds, start and end time); each round in it (the word
+          or sentence asked, whether you were right, wrong or out of time, the
+          answer you gave and how long you took); and totals for each word and
+          sentence (right, wrong and timed-out counts, when you first and last
+          saw it and last missed it), which make your Wordbook and missed-word
+          practice.
         </li>
         <li>
           <strong>Versus:</strong> your account in the room&apos;s seat, your

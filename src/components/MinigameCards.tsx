@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { Minigame } from "@/game/types";
+import { strings } from "@/i18n/strings";
 import { activeCardIndex } from "@/lib/singlePlayerCards";
 import type { SoloSettings } from "@/lib/soloSettings";
 import { stepIndex } from "@/lib/swipe";
@@ -15,6 +15,7 @@ import { MinigameCarousel } from "./MinigameCarousel";
 import { MinigameSide } from "./MinigameSide";
 import { SettingsButton } from "./SettingsButton";
 import { SettingsDialog } from "./SettingsDialog";
+import { GAUNTLET_ID, type SoloCard } from "./soloCards";
 import { useCardFocus } from "./useCardFocus";
 import { useCardKeys } from "./useCardKeys";
 
@@ -24,15 +25,27 @@ type Props = {
   pack: PackShell;
   /** The pack with its words and gaps; previews wait for it (their boxes keep their size). */
   content: LanguagePack | null;
-  minigames: Minigame[];
+  /** Gauntlet's card first, then each minigame the pack has content for. */
+  cards: SoloCard[];
   initialId: string;
   settings: SoloSettings;
   onPlay: (id: string) => void;
 };
 
+/** What the SETTINGS button shows: Gauntlet's mode, or the difficulty for a minigame that has one. */
+function settingShown(card: SoloCard, settings: SoloSettings): string | null {
+  if (card.id === GAUNTLET_ID) {
+    return strings.gauntlet.modes[settings.gauntletMode];
+  }
+
+  return card.usesDifficulty
+    ? strings.difficulty.names[settings.difficulty]
+    : null;
+}
+
 /**
- * The Single player area's contents: the minigame cards, one of them the
- * active card, with its settings and how-to panel.
+ * The Single player area's contents: the Gauntlet card and the minigame
+ * cards, one of them the active card, with its settings and how-to panel.
  *
  * On a desktop (board LayoutSet, LayoutSetCardDesk) a side column lists the
  * minigames and holds the settings and the how-to panel; the active card
@@ -49,30 +62,30 @@ type Props = {
 export function MinigameCards({
   pack,
   content,
-  minigames,
+  cards,
   initialId,
   settings,
   onPlay,
 }: Props) {
   const [activeIndex, setActiveIndex] = useState(() =>
-    activeCardIndex(minigames, initialId),
+    activeCardIndex(cards, initialId),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { direction, difficulty } = settings;
-  const active = minigames[activeIndex];
+  const active = cards[activeIndex];
   const { listButtons, playButton } = useCardFocus(activeIndex);
 
   const step = (delta: 1 | -1) =>
-    setActiveIndex((i) => stepIndex(i, delta, minigames.length));
+    setActiveIndex((i) => stepIndex(i, delta, cards.length));
 
   // A touch swipe on the carousel moves like the arrow keys; off while the
-  // settings dialog is open, and with one minigame there is nowhere to go.
-  const swipe = useSwipe(step, !settingsOpen && minigames.length > 1);
+  // settings dialog is open, and with one card there is nowhere to go.
+  const swipe = useSwipe(step, !settingsOpen && cards.length > 1);
 
   useCardKeys({
     enabled: !settingsOpen,
     active,
-    count: minigames.length,
+    count: cards.length,
     settings,
     step,
     pick: setActiveIndex,
@@ -84,7 +97,7 @@ export function MinigameCards({
       <MinigameSide
         pack={pack}
         content={content}
-        minigames={minigames}
+        cards={cards}
         activeIndex={activeIndex}
         settings={settings}
         settingsOpen={settingsOpen}
@@ -93,25 +106,26 @@ export function MinigameCards({
       />
 
       <SettingsButton
-        difficulty={active.usesDifficulty ? difficulty : null}
+        value={settingShown(active, settings)}
         onOpen={() => setSettingsOpen(true)}
       />
 
       <MinigameCarousel
         pack={pack}
         content={content}
-        minigames={minigames}
+        cards={cards}
         activeIndex={activeIndex}
         opts={{ direction, difficulty }}
+        mode={settings.gauntletMode}
         swipe={swipe}
         playRef={playButton}
         onPick={setActiveIndex}
         onPlay={onPlay}
       />
 
-      {minigames.length > 1 && (
+      {cards.length > 1 && (
         <CarouselBar
-          ids={minigames.map((m) => m.id)}
+          ids={cards.map((m) => m.id)}
           activeIndex={activeIndex}
           step={step}
         />
@@ -123,7 +137,7 @@ export function MinigameCards({
         <SettingsDialog
           pack={pack}
           content={content}
-          minigame={active}
+          card={active}
           settings={settings}
           onClose={() => setSettingsOpen(false)}
         />

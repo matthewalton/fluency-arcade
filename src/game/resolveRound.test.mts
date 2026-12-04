@@ -28,7 +28,7 @@ const round: Round = {
 
 function playing(extra: Partial<DuelState> = {}): DuelState {
   return {
-    ...initialDuel(round),
+    ...initialDuel(round, { minigame: "word-strike" }),
     phase: "playing",
     startedAt: 100,
     roundShownAt: 400,
@@ -38,7 +38,7 @@ function playing(extra: Partial<DuelState> = {}): DuelState {
 
 describe("resolveRound", () => {
   it("ignores a pick when no round is playing", () => {
-    const idle = initialDuel(round);
+    const idle = initialDuel(round, { minigame: "word-strike" });
 
     assert.equal(
       resolveRound(idle, { loser: "rival", reason: "correct", at: 1 }),

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InScreen } from "@/components/InScreen";
+import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { SinglePlayerScreen } from "@/components/SingleArea";
 import { siteCopy } from "@/config/site";
 import { strings } from "@/i18n/strings";
 import { indexedMetadata } from "@/lib/seo";
+import { loadGauntletBests } from "@/server/data/gauntlet";
+import { loadScreen } from "@/server/data/screen";
 
 export const metadata: Metadata = indexedMetadata(
   siteCopy(),
@@ -18,9 +20,21 @@ export const metadata: Metadata = indexedMetadata(
 export default function PlayPage() {
   return (
     <Suspense fallback={<AreaFallback screen="single" />}>
-      <InScreen>
-        <SinglePlayerScreen />
-      </InScreen>
+      <Area />
     </Suspense>
+  );
+}
+
+/** The Single player area, the account's best Gauntlet runs read alongside the account so they arrive together. */
+async function Area() {
+  const [screen, bestRuns] = await Promise.all([
+    loadScreen(),
+    loadGauntletBests(),
+  ]);
+
+  return (
+    <ScreenProvider {...screen}>
+      <SinglePlayerScreen bestRuns={bestRuns} />
+    </ScreenProvider>
   );
 }

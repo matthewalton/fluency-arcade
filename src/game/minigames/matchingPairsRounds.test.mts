@@ -353,11 +353,17 @@ describe("recordedDirection (a duel's direction as the server keeps it)", () => 
 
 describe("a board's fuse", () => {
   it("is one fuse for the whole board, shorter each stage down to the floor", () => {
-    assert.equal(boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard), 30_000);
-    assert.ok(
-      boardFuseMs(fuseForStage(4), MATCH.pairsPerBoard) <
-        boardFuseMs(fuseForStage(1), MATCH.pairsPerBoard),
+    assert.equal(
+      boardFuseMs(fuseForStage("matching-pairs", 1), MATCH.pairsPerBoard),
+      30_000,
     );
-    assert.equal(boardFuseMs(fuseForStage(99), MATCH.pairsPerBoard), 12_000);
+    assert.ok(
+      boardFuseMs(fuseForStage("matching-pairs", 4), MATCH.pairsPerBoard) <
+        boardFuseMs(fuseForStage("matching-pairs", 1), MATCH.pairsPerBoard),
+    );
+    assert.equal(
+      boardFuseMs(fuseForStage("matching-pairs", 99), MATCH.pairsPerBoard),
+      12_000,
+    );
   });
 });

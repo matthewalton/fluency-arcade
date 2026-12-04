@@ -1,4 +1,3 @@
-import type { Difficulty } from "@/game/types";
 import { strings } from "@/i18n/strings";
 
 import { Button } from "./ui/Button";
@@ -24,14 +23,15 @@ function SlidersIcon() {
 
 /**
  * The phone and tablet SETTINGS button above the carousel, showing the
- * difficulty for a minigame that has one; it opens the settings dialog.
+ * difficulty for a minigame that has one, or Gauntlet's mode; it opens the
+ * settings dialog.
  */
 export function SettingsButton({
-  difficulty,
+  value,
   onOpen,
 }: {
-  /** The difficulty to show, or null for a minigame without one. */
-  difficulty: Difficulty | null;
+  /** The setting to show (a difficulty or a mode), or null for a card without one. */
+  value: string | null;
   onOpen: () => void;
 }) {
   return (
@@ -42,11 +42,7 @@ export function SettingsButton({
     >
       <SlidersIcon />
       {strings.title.settings}
-      {difficulty && (
-        <span className={t.settingsValue}>
-          {strings.difficulty.names[difficulty]}
-        </span>
-      )}
+      {value && <span className={t.settingsValue}>{value}</span>}
     </Button>
   );
 }

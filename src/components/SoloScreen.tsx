@@ -11,12 +11,15 @@ import { usePackContent } from "@/lib/usePackContent";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
 import type { LanguagePack, PackShell } from "@/packs/types";
+import type { BestRuns } from "@/server/gauntletRuns";
 
 import { useChosenPack } from "./ChosenPack";
 import { Duel } from "./Duel";
+import { Gauntlet } from "./Gauntlet";
 import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { SignInDialog } from "./SignInDialog";
+import { GAUNTLET_ID } from "./soloCards";
 import { PortalRoot } from "./ui/PortalRoot";
 import { useSoloView } from "./useSoloView";
 
@@ -39,13 +42,16 @@ export interface SoloMenuProps {
 }
 
 /**
- * The screen that starts solo duels: loads the chosen pack and the session,
- * shows its menu (the Single player area), and swaps it for the duel until
- * MENU brings the menu back. The Wordbook's practice links land here too.
+ * The screen that starts solo duels and Gauntlet runs: loads the chosen pack
+ * and the session, shows its menu (the Single player area), and swaps it for
+ * the duel or run until MENU brings the menu back. The Wordbook's practice links land here too.
  */
 export function SoloScreen({
+  bestRuns,
   menu,
 }: {
+  /** The account's best Gauntlet run per mode; null for a guest. */
+  bestRuns: BestRuns | null;
   menu: (props: SoloMenuProps) => ReactNode;
 }) {
   const shell = useChosenPack();
@@ -88,6 +94,17 @@ export function SoloScreen({
           play,
           openSignIn,
         })
+      ) : view.minigameId === GAUNTLET_ID ? (
+        <Gauntlet
+          key={duel.run}
+          pack={pack}
+          games={minigames}
+          mode={settings.gauntletMode}
+          best={bestRuns?.[settings.gauntletMode] ?? null}
+          onMenu={toMenu}
+          account={account}
+          onOpenSignIn={openSignIn}
+        />
       ) : (
         <Duel
           key={duel.run}

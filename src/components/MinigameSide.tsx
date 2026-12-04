@@ -1,23 +1,24 @@
 import type { RefObject } from "react";
 
-import type { Minigame } from "@/game/types";
-import { strings } from "@/i18n/strings";
 import type { SoloSettings } from "@/lib/soloSettings";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
+import { GauntletSettings } from "./GauntletSettings";
 import { MinigameSettings } from "./MinigameSettings";
+import { cardName, GAUNTLET_ID, type SoloCard } from "./soloCards";
 import { Button } from "./ui/Button";
 
 import t from "./title.module.css";
 
 /**
- * The desktop side column: the list of minigames, the active one pressed,
- * and the active minigame's settings and how-to panel.
+ * The desktop side column: the list of cards (Gauntlet in the player's teal,
+ * then the minigames), the active one pressed, and the active card's
+ * settings and how-to panel.
  */
 export function MinigameSide({
   pack,
   content,
-  minigames,
+  cards,
   activeIndex,
   settings,
   settingsOpen,
@@ -26,7 +27,7 @@ export function MinigameSide({
 }: {
   pack: PackShell;
   content: LanguagePack | null;
-  minigames: Minigame[];
+  cards: SoloCard[];
   activeIndex: number;
   settings: SoloSettings;
   /** Whether the phone and tablet settings dialog is open. */
@@ -35,35 +36,40 @@ export function MinigameSide({
   buttons: RefObject<(HTMLButtonElement | null)[]>;
   onPick: (index: number) => void;
 }) {
+  const active = cards[activeIndex];
+
   return (
     <div className={t.side}>
       <div className={t.minigameList}>
-        {minigames.map((m, i) => (
+        {cards.map((m, i) => (
           <Button
             key={m.id}
             ref={(el) => {
               buttons.current[i] = el;
             }}
-            className={t.minigameButton}
+            className={`${t.minigameButton} ${m.id === GAUNTLET_ID ? t.gauntletButton : ""}`}
             aria-pressed={i === activeIndex}
             onClick={() => onPick(i)}
           >
-            {(strings.modes[m.id] ?? m.id).toUpperCase()}
+            {cardName(m).toUpperCase()}
           </Button>
         ))}
       </div>
       {/* Hidden under the dialog's copy while it is open (only on a phone or
           tablet, where the side column never shows), so a difficulty change
           plays one toggle sound, not two. */}
-      {!settingsOpen && (
-        <MinigameSettings
-          pack={pack}
-          content={content}
-          minigame={minigames[activeIndex]}
-          settings={settings}
-          place="side"
-        />
-      )}
+      {!settingsOpen &&
+        (active.id === GAUNTLET_ID ? (
+          <GauntletSettings settings={settings} place="side" />
+        ) : (
+          <MinigameSettings
+            pack={pack}
+            content={content}
+            minigame={active}
+            settings={settings}
+            place="side"
+          />
+        ))}
     </div>
   );
 }

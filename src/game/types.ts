@@ -155,6 +155,8 @@ export interface PlayedRound {
   /** When the round resolved, in ms since the duel's first prompt showed. */
   atMs: number;
   stage: number;
+  /** Gauntlet: the minigame that dealt this round; a run mixes them. */
+  game?: MinigameId;
 }
 
 /** A round the player lost, shown in the review list at game over. */
