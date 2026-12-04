@@ -1,6 +1,8 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, type SQL, sql } from "drizzle-orm";
 
 import { COUNTDOWN_MS, VERSUS } from "@/config/game";
+import type { Seat } from "@/game/versus";
+import { boardWinner } from "@/game/versusPairs";
 import { roundDeadline, roundFuseMs } from "@/game/versusRounds";
 
 import { getDb } from "./db";
@@ -19,6 +21,10 @@ import "server-only";
  * Dealing a room's rounds: the first once PLAYER 2 is in, then each next one
  * after the last is decided or runs out of time (ADR 0012).
  */
+
+/** Each seat's pairs column still holds as many pairs as read: claims only append, so nobody claimed since. */
+export const stillHolds = (claims: Record<Seat, readonly string[]>): SQL =>
+  sql`coalesce(cardinality(${versusRound.p1Pairs}), 0) = ${claims.p1.length} and coalesce(cardinality(${versusRound.p2Pairs}), 0) = ${claims.p2.length}`;
 
 export const loadRounds = (roomId: string) =>
   getDb()
@@ -78,7 +84,8 @@ export function dealFirstRound(room: Room, now: Date) {
 
 /**
  * Brings the room up to date: an open round past its deadline ends with
- * nobody right, and a decided round is followed by the next one, unless a
+ * nobody right (on a Matching pairs board, the seat with more pairs takes
+ * it), and a decided round is followed by the next one, unless a
  * player is out of hearts. Safe to run any number of times, from either player.
  */
 export async function advance(room: Room, now: Date): Promise<void> {
@@ -91,14 +98,22 @@ export async function advance(room: Room, now: Date): Promise<void> {
   }
 
   if (!last.outcome && last.deadline <= now) {
+    const claims = { p1: last.p1Pairs ?? [], p2: last.p2Pairs ?? [] };
+
+    // Only if no pair was claimed since the read: a claim sent just in time may still land first.
     await db
       .update(versusRound)
-      .set({ outcome: "timeout", resolvedAt: last.deadline })
+      .set({
+        outcome: "timeout",
+        winner: boardWinner(claims),
+        resolvedAt: last.deadline,
+      })
       .where(
         and(
           eq(versusRound.roomId, room.id),
           eq(versusRound.n, last.n),
           isNull(versusRound.outcome),
+          stillHolds(claims),
         ),
       );
     rounds = await loadRounds(room.id);

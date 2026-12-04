@@ -8,18 +8,19 @@ import { duelReducer, initialDuel } from "./duel";
 import type { Round } from "./types";
 import {
   loserSide,
-  type OwnPairs,
+  otherSeat,
   type RoomSnapshot,
   type Seat,
   type VersusRound,
 } from "./versus";
+import { lockoutPips } from "./versusPairsView";
 
 /** How often the controller catches the screen up with the server's clock. */
 const FRAME_MS = 50;
 /** Ask the server again if the next prompt hasn't come this long after its pause should have ended. */
 const LATE_MS = 1_000;
 
-/** No pairs locked in; one array for every render, so the board's focus effect keyed on it doesn't re-run. */
+/** No pairs claimed; one array for every render, so the board's focus effect keyed on it doesn't re-run. */
 const NO_KEYS: readonly string[] = [];
 
 /** A versus round as the duel reducer takes it; the answers stay empty until the round is decided. */
@@ -41,15 +42,12 @@ function toRound(r: VersusRound): Round {
 export function useVersusDuel({
   snapshot,
   seat,
-  own,
   now,
   submit,
   nudge,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
-  /** This seat's locked pairs on the newest Matching pairs boards, as its replies last said. */
-  own: readonly OwnPairs[];
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;
   nudge: () => void;
@@ -63,6 +61,8 @@ export function useVersusDuel({
   const given = useRef(new Map<number, string>());
   /** Rounds whose prompt has shown. */
   const [started, setStarted] = useState(0);
+  /** A shared board: the WRONG band's pips still lit while a wrong pair holds this seat off it; 0 when free to play. */
+  const [pips, setPips] = useState(0);
 
   const snapRef = useRef(snapshot);
 
@@ -179,6 +179,7 @@ export function useVersusDuel({
         setFuseLit(
           Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))),
         );
+        setPips(lockoutPips(current.board?.lockedUntil[seat] ?? null, t));
 
         // Time's up: ask the server to end the round.
         if (left <= 0) {
@@ -244,10 +245,12 @@ export function useVersusDuel({
     !current.result &&
     (current.answered.includes(seat) || pending === current.n);
 
-  /** This seat's tiles locked in on the board on screen. */
-  const ownKeys =
-    own.find((o) => o.match === snapshot.match && o.n === current?.n)?.keys ??
-    NO_KEYS;
+  /** The shared board on screen: each seat's claimed tiles, and how long a wrong pair still holds this seat off it. */
+  const board = {
+    mine: current?.board?.claimed[seat] ?? NO_KEYS,
+    theirs: current?.board?.claimed[otherSeat(seat)] ?? NO_KEYS,
+    pips: current?.result ? 0 : pips,
+  };
 
-  return { state, fuseLit, current, locked, ownKeys, onSubmit };
+  return { state, fuseLit, current, locked, board, onSubmit };
 }

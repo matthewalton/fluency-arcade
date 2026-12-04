@@ -5,7 +5,6 @@ import { VERSUS_MINIGAME_IDS } from "@/game/minigames/ids";
 import { isRoomCode, type RoomView, type Seat } from "@/game/versus";
 
 import { DIRECTIONS } from "./schema";
-import { ownPairsOf } from "./versusAnswer";
 import { findRoom } from "./versusRoom";
 import type { Room } from "./versusRules";
 import { broadcast, snapshotOf } from "./versusSnapshot";
@@ -80,5 +79,5 @@ export async function view(
     await broadcast(snapshot);
   }
 
-  return { ok: true, seat, snapshot, own: await ownPairsOf(room, seat) };
+  return { ok: true, seat, snapshot };
 }

@@ -66,6 +66,8 @@ export const VERSUS = {
   getReadyMs: 1_200,
   /** How long a round's outcome stays on screen before the next prompt. */
   roundPauseMs: 1_800,
+  /** Matching pairs: a wrong pair holds that player off the shared board this long. */
+  pairLockoutMs: 2_000,
   /** Longest player name shown; longer names are cut. */
   maxNameLength: 24,
   /** Most rounds dealt in one room, far more than a duel can last. */
@@ -99,6 +101,8 @@ export const MAX_TIER = { easy: 1, normal: 2, hard: 3 } as const;
 export const MATCH = {
   /** Pairs on a full board: 12 tiles. */
   pairsPerBoard: 6,
+  /** Versus: a board ends once a player has this many of its pairs, since the other can't catch up. */
+  pairsToWin: 4,
   /** A board's one fuse is this share of a round's fuse for each pair on it. */
   fuseShare: 0.5,
 } as const;

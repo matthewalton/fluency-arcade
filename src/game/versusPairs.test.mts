@@ -13,11 +13,14 @@ import { askableWords, loadPack } from "../packs/index.ts";
 import { sameAnswer } from "./minigames/sameAnswer.ts";
 import type { Round } from "./types.ts";
 import {
-  boardAnswer,
+  boardWinner,
+  claimedKeys,
+  claimPair,
+  isLockedOut,
   judgePair,
-  lockedKeys,
+  lockoutEndMs,
+  lockoutUntil,
   pairGiven,
-  revealedPairs,
   seatRound,
 } from "./versusPairs.ts";
 import {
@@ -231,29 +234,18 @@ describe("judgePair: the server judges a pair from its two tile keys", () => {
   });
 });
 
-describe("a seat's locked pairs and the board's result", () => {
+describe("claimedKeys: the tiles of a seat's claimed pairs", () => {
   const round = boardRound(5);
   const pairs = round.board?.pairs ?? [];
 
-  it("gives a seat the keys of the tiles of its own locked pairs only", () => {
+  it("gives the word tile's key, then its meaning's, for each claimed word", () => {
     const k = keysOf(round, 5, pairs[1].itemId);
 
-    assert.deepEqual(
-      lockedKeys(rankFor(5), [pairs[1].itemId]).sort(),
-      [k.word, k.meaning].sort(),
-    );
-    assert.deepEqual(lockedKeys(rankFor(5), []), []);
-  });
-
-  it("shows every pair with the result: the word tile's key, then its meaning's", () => {
-    assert.deepEqual(
-      revealedPairs(round, rankFor(5)),
-      pairs.map((p) => {
-        const k = keysOf(round, 5, p.itemId);
-
-        return [k.word, k.meaning];
-      }),
-    );
+    assert.deepEqual(claimedKeys(rankFor(5), [pairs[1].itemId]), [
+      k.word,
+      k.meaning,
+    ]);
+    assert.deepEqual(claimedKeys(rankFor(5), []), []);
   });
 });
 
@@ -270,43 +262,89 @@ describe("roundFuseMs: a board's one fuse", () => {
   });
 });
 
-describe("boardAnswer: what the server does with an answer on a board", () => {
-  const round = boardRound(6);
-  const [first, second] = round.board?.pairs ?? [];
+describe("claimPair: both players race on one board", () => {
+  const none = { p1: [], p2: [] };
 
-  it("locks a right pair in, the board cleared once all its pairs are", () => {
-    const k = keysOf(round, 6, first.itemId);
+  it("claims a free pair for the seat that sent it, and the board goes on", () => {
+    assert.deepEqual(claimPair(none, "p2", "a"), {
+      claims: { p1: [], p2: ["a"] },
+      ended: false,
+      winner: null,
+    });
+  });
 
+  it("refuses a pair already claimed: only the first claim on a tile counts", () => {
+    const first = claimPair(none, "p1", "a");
+
+    assert.ok(first);
+    assert.equal(claimPair(first.claims, "p2", "a"), null);
+    assert.equal(claimPair(first.claims, "p1", "a"), null);
+  });
+
+  it("ends the board as soon as a seat has 4 of the 6 pairs, and that seat wins it", () => {
+    assert.equal(MATCH.pairsToWin, 4);
     assert.deepEqual(
-      boardAnswer(round, rankFor(6), pairGiven(k.word, k.meaning)),
+      claimPair({ p1: ["a", "b", "c"], p2: ["d", "e"] }, "p1", "f"),
       {
-        kind: "lock",
-        itemId: first.itemId,
-        clearAt: MATCH.pairsPerBoard,
+        claims: { p1: ["a", "b", "c", "f"], p2: ["d", "e"] },
+        ended: true,
+        winner: "p1",
       },
+    );
+    assert.equal(
+      claimPair({ p1: ["a"], p2: ["b", "c"] }, "p2", "d")?.ended,
+      false,
     );
   });
 
-  it("puts the seat out of the round for a wrong pair", () => {
-    const a = keysOf(round, 6, first.itemId);
-    const b = keysOf(round, 6, second.itemId);
-
+  it("ends in a draw when all 6 are claimed at 3 each", () => {
     assert.deepEqual(
-      boardAnswer(round, rankFor(6), pairGiven(a.word, b.meaning)),
+      claimPair({ p1: ["a", "b", "c"], p2: ["d", "e"] }, "p2", "f"),
       {
-        kind: "out",
+        claims: { p1: ["a", "b", "c"], p2: ["d", "e", "f"] },
+        ended: true,
+        winner: null,
       },
     );
   });
+});
 
-  it("leaves a round with no board to the usual judging", () => {
-    const word = roomRound(
-      pack,
-      { ...pairsRoom, minigame: "word-strike" },
-      words[0].id,
-      rankFor(6),
+describe("boardWinner: who takes a board when its fuse runs out", () => {
+  it("is the seat with more pairs", () => {
+    assert.equal(boardWinner({ p1: ["a", "b"], p2: ["c"] }), "p1");
+    assert.equal(boardWinner({ p1: [], p2: ["c"] }), "p2");
+  });
+
+  it("is nobody at equal pairs: a draw, no heart breaks", () => {
+    assert.equal(boardWinner({ p1: ["a", "b"], p2: ["c", "d"] }), null);
+    assert.equal(boardWinner({ p1: [], p2: [] }), null);
+  });
+});
+
+describe("a wrong pair's lockout", () => {
+  const now = new Date("2026-12-03T10:00:00.000Z");
+
+  it("lasts 2 seconds from the wrong pair", () => {
+    assert.equal(VERSUS.pairLockoutMs, 2_000);
+    assert.equal(lockoutUntil(now), "2026-12-03T10:00:02.000Z");
+  });
+
+  it("holds the seat off the board until it ends", () => {
+    const until = lockoutUntil(now);
+
+    assert.equal(
+      isLockedOut(until, new Date("2026-12-03T10:00:01.999Z")),
+      true,
     );
+    assert.equal(
+      isLockedOut(until, new Date("2026-12-03T10:00:02.000Z")),
+      false,
+    );
+    assert.equal(isLockedOut(null, now), false);
+  });
 
-    assert.equal(boardAnswer(word, rankFor(6), "anything"), null);
+  it("tells the browser when it ends, by the server's clock", () => {
+    assert.equal(lockoutEndMs(lockoutUntil(now)), now.getTime() + 2_000);
+    assert.equal(lockoutEndMs(null), null);
   });
 });

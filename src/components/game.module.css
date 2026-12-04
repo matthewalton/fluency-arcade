@@ -1249,25 +1249,32 @@
   box-shadow: none;
 }
 
+/* Versus: a claimed pair takes a muted shade of its claimer's colour, blocked for both; the rival's border is dashed, so the two differ without colour too. */
+.matchMine,
+.matchTheirs,
+.matchMine:hover:not([aria-disabled="true"]),
+.matchTheirs:hover:not([aria-disabled="true"]) {
+  background: var(--player-pale);
+  border-color: var(--player-ink);
+  box-shadow: none;
+  animation: matchPop 240ms steps(3, end) both;
+}
+
+.matchTheirs,
+.matchTheirs:hover:not([aria-disabled="true"]) {
+  background: var(--rival-pale);
+  border-color: var(--rival-ink);
+  border-style: dashed;
+}
+
+/* Versus: one shared board, 4 by 3 from a tablet up and 2 by 6 on a phone, so long meanings fit. */
+.matchShared {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 /* A pair that has left the board keeps its place, so the others don't move. */
 .matchGap {
   border: 4px solid var(--strip);
-}
-
-/* Versus: a right pair pops, then after the hit pause (--leave-ms) its place is left like a gap. */
-.matchLeaving {
-  animation:
-    matchPop 240ms steps(3, end) both,
-    matchLeave 1ms steps(1, end) var(--leave-ms) forwards;
-}
-
-@keyframes matchLeave {
-  to {
-    color: transparent;
-    background: transparent;
-    border-color: var(--strip);
-    box-shadow: none;
-  }
 }
 
 @keyframes matchPop {
@@ -1308,6 +1315,10 @@
   .matchTile {
     font-size: calc(20px * var(--s));
   }
+
+  .matchShared {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1316,11 +1327,9 @@
   }
 
   .matchRight,
-  .matchWrong {
+  .matchWrong,
+  .matchMine,
+  .matchTheirs {
     animation: none;
-  }
-
-  .matchLeaving {
-    animation: matchLeave 1ms steps(1, end) var(--leave-ms) forwards;
   }
 }

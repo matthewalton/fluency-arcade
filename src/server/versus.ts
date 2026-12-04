@@ -13,7 +13,7 @@ import { subscribeToken } from "./ably";
 import { getAuth } from "./auth";
 import { getDb } from "./db";
 import { versusRoom } from "./schema";
-import { answer, ownPairsOf } from "./versusAnswer";
+import { answer } from "./versusAnswer";
 import { advance, dealFirstRound } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
 import { askRematch } from "./versusRematch";
@@ -204,12 +204,7 @@ export async function answerRound(
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
 
-  return {
-    ok: true,
-    seat: found.seat,
-    snapshot,
-    own: await ownPairsOf(room, found.seat),
-  };
+  return { ok: true, seat: found.seat, snapshot };
 }
 
 /** Presses REMATCH. When both players have, the next match starts in the same room with the room's settings. */

@@ -1,63 +1,80 @@
 /**
- * How a versus Matching pairs board shows in one browser: plain functions, so
- * `node --test` can check them. Each browser sees only its own progress.
+ * How a shared versus Matching pairs board shows in one browser: plain
+ * functions, so `node --test` can check them.
  */
-import type { BoardTile } from "./types.ts";
+import { VERSUS } from "../config/game.ts";
+
+/** Pips on the WRONG band, put out one by one as the lockout runs. */
+export const LOCKOUT_PIPS = 3;
+
+/** The lockout's pips still lit at `now` (server clock); 0 once it is over or with no wrong pair. */
+export function lockoutPips(until: number | null, now: number): number {
+  if (until == null || now >= until) {
+    return 0;
+  }
+
+  return Math.min(
+    LOCKOUT_PIPS,
+    Math.ceil(((until - now) / VERSUS.pairLockoutMs) * LOCKOUT_PIPS),
+  );
+}
 
 /**
- * "waiting": in a pair sent to the server and not judged yet. "right": locked
- * in, leaving the board. "gone": locked in before. "wrong": the pair that put
- * this player out. "dead": out of play, the board ended or this player is out.
+ * "waiting": in a pair sent to the server and not judged yet. "mine" and
+ * "theirs": claimed by this player or the rival, blocked for both. "wrong":
+ * in the pair that locked this player out. "dimmed": free, but this player is
+ * locked out. "dead": left unclaimed when the board ended.
  */
 export type PairTileState =
-  "free" | "waiting" | "right" | "gone" | "wrong" | "dead";
+  "free" | "waiting" | "mine" | "theirs" | "wrong" | "dimmed" | "dead";
 
-/** What one browser knows about its copy of the board. */
+type Pair = readonly [string, string];
+
+/** What one browser knows about the shared board. */
 export interface PairsBoard {
-  /** Keys of this seat's tiles the server locked in. */
-  own: readonly string[];
-  /** Those of them already locked in when the board showed: drawn as gaps, not leaving again. */
-  seenOwn: readonly string[];
-  /** The pairs this browser sent, as tile keys. */
-  sent: readonly (readonly [string, string])[];
+  /** Tile keys of the pairs this player claimed. */
+  mine: readonly string[];
+  /** Tile keys of the pairs the rival claimed. */
+  theirs: readonly string[];
+  /** The pairs this browser sent, oldest first, as tile keys. */
+  sent: readonly Pair[];
   /** Those of them still waiting for the server's reply; one whose send failed is picked again. */
-  flying: readonly (readonly [string, string])[];
-  /** A wrong pair put this player out of the round. */
-  out: boolean;
-  /** The round's result is in. */
+  flying: readonly Pair[];
+  /** A wrong pair holds this player off the board for now. */
+  lockedOut: boolean;
+  /** The board's result is in. */
   ended: boolean;
+}
+
+const claimed = (board: PairsBoard, key: string) =>
+  board.mine.includes(key) || board.theirs.includes(key);
+
+/** The pair that locked this player out: the last one sent with neither tile claimed. */
+export function wrongPair(board: PairsBoard): Pair | undefined {
+  if (!board.lockedOut) {
+    return undefined;
+  }
+
+  return board.sent.findLast((pair) => !pair.some((k) => claimed(board, k)));
 }
 
 /** How a tile stands. Only a "free" tile can be picked. */
 export function pairTileState(board: PairsBoard, key: string): PairTileState {
-  if (board.own.includes(key)) {
-    return board.seenOwn.includes(key) ? "gone" : "right";
+  if (board.mine.includes(key)) {
+    return "mine";
   }
 
-  const inPair = (pairs: PairsBoard["sent"]) =>
-    pairs.some((pair) => pair.includes(key));
-
-  if (board.out && !board.ended) {
-    return inPair(board.sent) ? "wrong" : "dead";
+  if (board.theirs.includes(key)) {
+    return "theirs";
   }
 
   if (board.ended) {
     return "dead";
   }
 
-  return inPair(board.flying) ? "waiting" : "free";
-}
-
-/** The tiles in their places: the board's own while it is on, and once its result shows the pairs, side by side, word then meaning. */
-export function shownTiles(
-  tiles: readonly BoardTile[],
-  pairs: readonly (readonly [string, string])[] | undefined,
-): readonly BoardTile[] {
-  if (!pairs) {
-    return tiles;
+  if (board.lockedOut) {
+    return wrongPair(board)?.includes(key) ? "wrong" : "dimmed";
   }
 
-  return pairs.flatMap((pair) =>
-    pair.flatMap((key) => tiles.filter((t) => t.key === key)),
-  );
+  return board.flying.some((pair) => pair.includes(key)) ? "waiting" : "free";
 }

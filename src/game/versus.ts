@@ -27,10 +27,10 @@ export interface VersusRound {
   /** Server clock, ms since the epoch. */
   startsAt: number;
   deadline: number;
-  /** Seats that have answered (wrong, while the round is open). */
+  /** Seats that have answered (wrong, while the round is open). Never set on a Matching pairs board. */
   answered: Seat[];
-  /** Matching pairs: how many pairs each seat has locked in on the board; never which. */
-  pairs: Record<Seat, number>;
+  /** A Matching pairs board, played by both seats at once. */
+  board?: BoardPlay;
   result: null | {
     /** Whose right answer arrived first; null when nobody's did. */
     winner: Seat | null;
@@ -38,17 +38,15 @@ export interface VersusRound {
     reason: Reason;
     accepted: string[];
     reveal: LangText;
-    /** Matching pairs: the board's pairs, as each word tile's key then its meaning tile's. */
-    pairs?: [string, string][];
   };
 }
 
-/** A seat's own pairs locked in on a Matching pairs board: its tiles' keys. Only that seat's browser gets them. */
-export interface OwnPairs {
-  match: number;
-  /** The round (board) they were locked in on. */
-  n: number;
-  keys: string[];
+/** Where a shared Matching pairs board stands. */
+interface BoardPlay {
+  /** The tile keys of each seat's claimed pairs: a word tile's key, then its meaning's. */
+  claimed: Record<Seat, string[]>;
+  /** When each seat's last wrong pair stops holding it off the board, by the server's clock; null with none. */
+  lockedUntil: Record<Seat, number | null>;
 }
 
 export interface RoomSnapshot {
@@ -119,8 +117,6 @@ export type RoomView =
       ok: true;
       seat: Seat;
       snapshot: RoomSnapshot;
-      /** Matching pairs: this seat's locked pairs on the newest boards (the one just ended stays on screen); absent when not told. */
-      own?: OwnPairs[];
     }
   | { ok: false; error: RoomError };
 
@@ -231,8 +227,9 @@ export function mayChangeSettings(room: {
  * The snapshot's `seq`. Each count only grows within a match, except REMATCH
  * presses, which a settings change cancels; the room's settings changes and
  * matches only ever grow. So the changes and the match count are weighted far
- * above everything a match can count up (under 1,000 at VERSUS.maxRounds), and
- * a later snapshot always has a higher seq.
+ * above everything a match can count up (under 10,000 at VERSUS.maxRounds,
+ * a Matching pairs board counting each claim), and a later snapshot always
+ * has a higher seq.
  */
 export function snapshotSeq(room: {
   match: number;
@@ -241,6 +238,7 @@ export function snapshotSeq(room: {
   /** REMATCH presses, players left. */
   rematch: number;
   left: number;
+  /** Per round: answers in (on a board, pairs claimed), and whether it is decided. */
   rounds: readonly { answered: number; decided: boolean }[];
 }): number {
   const counts =
@@ -252,33 +250,5 @@ export function snapshotSeq(room: {
       0,
     );
 
-  return room.match * 1_000_000 + room.settingsChanges * 1_000 + counts;
-}
-
-/**
- * A seat's locked pairs once a reply says them, by board: absent keeps what
- * it has; on the same board more pairs win, since replies to two pairs sent
- * together can arrive either way round; a board just ended stays beside the
- * next one; a later match replaces the lot.
- */
-export function newerOwn(
-  prev: readonly OwnPairs[],
-  next: readonly OwnPairs[] | undefined,
-): readonly OwnPairs[] {
-  if (!next) {
-    return prev;
-  }
-
-  const match = Math.max(...[...prev, ...next].map((o) => o.match));
-  const merged = new Map<number, OwnPairs>();
-
-  for (const o of [...prev, ...next]) {
-    const had = merged.get(o.n);
-
-    if (o.match === match && (!had || o.keys.length >= had.keys.length)) {
-      merged.set(o.n, o);
-    }
-  }
-
-  return [...merged.values()].sort((a, b) => a.n - b.n);
+  return room.match * 100_000_000 + room.settingsChanges * 10_000 + counts;
 }
