@@ -130,7 +130,7 @@ One thing the player learns in a language pack: a word, or a grammar point such 
 _Avoid_: Card, entry, vocab
 
 **Reading**:
-How a word written in characters learners may not read yet is pronounced, in the script they type: the kana under a Japanese word's kanji (食べる, たべる), pinyin for Chinese. Shown in small text under the word wherever it appears, and accepted as an answer like the written form. Words already written in that script have none.
+How a word written in characters learners may not read yet is pronounced: the kana under a Japanese word's kanji (食べる, たべる), the pinyin under a Chinese word (猫, māo). Shown in small text under the word wherever it appears. A reading in the script learners type (kana) is accepted as an answer like the written form; pinyin isn't, since Chinese is typed as characters. Words already written in that script have none.
 _Avoid_: Furigana, romanisation, pronunciation
 
 **Tier**:

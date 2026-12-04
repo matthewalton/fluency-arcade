@@ -37,10 +37,11 @@ export const wordItemSchema = z.strictObject({
   /** Other accepted target-language spellings, if any. */
   targetAlt: z.array(text).min(1).optional(),
   /**
-   * How the main form is read, in the script learners type, e.g. "たべる" for
-   * "食べる" or pinyin for Chinese. Shown in small text under the word wherever
-   * it appears, and accepted as an answer like the written form. Omit it when
-   * the word is written in that script already.
+   * How the main form is read, e.g. "たべる" for "食べる" or "māo" (pinyin)
+   * for "猫". Shown in small text under the word wherever
+   * it appears, and accepted as an answer like the written form when it is in
+   * the target's script (kana is, pinyin isn't). Omit it when the word is
+   * written in that script already.
    */
   reading: text.optional(),
   /**

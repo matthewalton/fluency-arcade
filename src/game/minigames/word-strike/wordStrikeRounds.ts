@@ -7,6 +7,7 @@ import { MAX_TIER } from "../../../config/game.ts";
 import { fill, strings } from "../../../i18n/strings.ts";
 import { normalizeAnswer } from "../../../lib/matching.ts";
 import { drawOrder } from "../../../lib/random.ts";
+import { isWrongScript } from "../../../lib/script.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
 import {
@@ -31,20 +32,21 @@ const promptKey = (text: string, pack: LanguagePack, lang: string) =>
 /**
  * Accepted answers are gathered across the whole pack, so homographs work:
  * 눈 accepts "eye" and "snow", and "teacher" accepts 선생님 and 선생. A word's
- * reading is accepted like its written form ("cat" takes 猫 or ねこ).
+ * reading is accepted like its written form when it is in the target's script
+ * ("cat" takes 猫 or ねこ); pinyin isn't, so "cat" takes only 猫.
  */
 export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
   const lang = pack.meta.base.code;
   const key = promptKey(prompt, pack, lang);
+  const typed = (reading: string | undefined) =>
+    reading && !isWrongScript(reading, pack.meta.target.script)
+      ? [reading]
+      : [];
 
   return unique(
     askableWords(pack)
       .filter((w) => w.base.some((b) => promptKey(b, pack, lang) === key))
-      .flatMap((w) => [
-        w.target,
-        ...(w.targetAlt ?? []),
-        ...(w.reading ? [w.reading] : []),
-      ]),
+      .flatMap((w) => [w.target, ...(w.targetAlt ?? []), ...typed(w.reading)]),
   );
 }
 
