@@ -13,6 +13,10 @@ import "server-only";
 export const hashToken = sha256Hex;
 export const newToken = () => randomBytes(24).toString("base64url");
 
+/**
+ * A new room code from `VERSUS.codeLetters`. Hand-written: `crypto.randomUUID`
+ * can't use a short custom alphabet, and `randomInt` keeps every letter equally likely.
+ */
 export function randomCode(): string {
   return Array.from(
     { length: VERSUS.codeLength },
