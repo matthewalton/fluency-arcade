@@ -128,13 +128,14 @@ export function boardWinner(claims: Claims): Seat | null {
 /**
  * A right pair claimed by `seat`: null when either seat already holds it (the
  * first claim the server receives wins the tiles). The board ends once the
- * seat has `pairsToWin` pairs, or once every pair is claimed, and the seat
- * with more pairs takes it.
+ * seat has `pairsToWin` pairs, or once all `pairs` on it are claimed (a board
+ * can deal fewer than a full one), and the seat with more pairs takes it.
  */
 export function claimPair(
   claims: Claims,
   seat: Seat,
   itemId: string,
+  pairs: number = MATCH.pairsPerBoard,
 ): { claims: Claims; ended: boolean; winner: Seat | null } | null {
   if (claims.p1.includes(itemId) || claims.p2.includes(itemId)) {
     return null;
@@ -143,7 +144,7 @@ export function claimPair(
   const next = { ...claims, [seat]: [...claims[seat], itemId] };
   const ended =
     next[seat].length >= MATCH.pairsToWin ||
-    next.p1.length + next.p2.length >= MATCH.pairsPerBoard;
+    next.p1.length + next.p2.length >= pairs;
 
   return {
     claims: next,
@@ -155,10 +156,6 @@ export function claimPair(
 /** When a wrong pair's lockout ends, as stored in the seat's answer column: an ISO time, so it compares as text too. */
 export const lockoutUntil = (now: Date): string =>
   new Date(now.getTime() + VERSUS.pairLockoutMs).toISOString();
-
-/** Whether a seat is still held off the board by a wrong pair at `now`. */
-export const isLockedOut = (until: string | null, now: Date): boolean =>
-  until != null && new Date(until) > now;
 
 /** A lockout's end by the server's clock, for the browsers; null with no wrong pair. */
 export const lockoutEndMs = (until: string | null): number | null =>

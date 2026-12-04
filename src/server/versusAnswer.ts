@@ -1,6 +1,5 @@
 import { and, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 
-import { MATCH } from "@/config/game";
 import type { Round } from "@/game/types";
 import type { Seat } from "@/game/versus";
 import { claimPair, judgePair, lockoutUntil } from "@/game/versusPairs";
@@ -139,11 +138,12 @@ async function answerOnBoard(
   }
 
   // Each lost race means the other seat claimed a pair, so a board's pairs bound the tries.
+  const pairs = round.board?.pairs.length ?? 0;
   let row: RoundRow | undefined = first;
 
-  for (let tries = 0; tries < MATCH.pairsPerBoard && row; tries++) {
+  for (let tries = 0; tries < pairs && row; tries++) {
     const claims = { p1: row.p1Pairs ?? [], p2: row.p2Pairs ?? [] };
-    const claim = claimPair(claims, seat, itemId);
+    const claim = claimPair(claims, seat, itemId, pairs);
 
     if (!claim || row.outcome) {
       return false;

@@ -16,7 +16,6 @@ import {
   boardWinner,
   claimedKeys,
   claimPair,
-  isLockedOut,
   judgePair,
   lockoutEndMs,
   lockoutUntil,
@@ -297,6 +296,21 @@ describe("claimPair: both players race on one board", () => {
     );
   });
 
+  it("ends once every pair on a smaller board is claimed, more pairs taking it", () => {
+    assert.deepEqual(
+      claimPair({ p1: ["a", "b"], p2: ["c", "d"] }, "p1", "e", 5),
+      {
+        claims: { p1: ["a", "b", "e"], p2: ["c", "d"] },
+        ended: true,
+        winner: "p1",
+      },
+    );
+    assert.equal(
+      claimPair({ p1: ["a", "b"], p2: ["c"] }, "p2", "d", 5)?.ended,
+      false,
+    );
+  });
+
   it("ends in a draw when all 6 are claimed at 3 each", () => {
     assert.deepEqual(
       claimPair({ p1: ["a", "b", "c"], p2: ["d", "e"] }, "p2", "f"),
@@ -327,20 +341,6 @@ describe("a wrong pair's lockout", () => {
   it("lasts 2 seconds from the wrong pair", () => {
     assert.equal(VERSUS.pairLockoutMs, 2_000);
     assert.equal(lockoutUntil(now), "2026-12-03T10:00:02.000Z");
-  });
-
-  it("holds the seat off the board until it ends", () => {
-    const until = lockoutUntil(now);
-
-    assert.equal(
-      isLockedOut(until, new Date("2026-12-03T10:00:01.999Z")),
-      true,
-    );
-    assert.equal(
-      isLockedOut(until, new Date("2026-12-03T10:00:02.000Z")),
-      false,
-    );
-    assert.equal(isLockedOut(null, now), false);
   });
 
   it("tells the browser when it ends, by the server's clock", () => {
