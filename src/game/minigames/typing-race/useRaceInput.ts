@@ -38,9 +38,15 @@ export function useRaceInput({
     }
 
     const composing = composingRef.current;
-    const wrong = splitTyped(input.value, composing).finished.find(isWrong);
+    const { finished } = splitTyped(input.value, composing);
+    const wrong = finished.find(isWrong);
 
-    setCaught((n) => (wrong === undefined ? 0 : n + 1));
+    // The hint stays until a word is finished on the right keyboard.
+    if (wrong !== undefined) {
+      setCaught((n) => n + 1);
+    } else if (finished.length > 0) {
+      setCaught(0);
+    }
 
     const rest = onType(wrong ?? input.value, composing);
 
