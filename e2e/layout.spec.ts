@@ -138,6 +138,7 @@ const versusRoom = (code: string): RoomView => {
       direction: "toTarget",
       difficulty: "normal",
       random: null,
+      open: false,
       played: { minigame: "sentence-building", direction: "toTarget" },
       players: { p1: { name: null }, p2: { name: null } },
       rounds: [
