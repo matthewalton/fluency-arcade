@@ -99,7 +99,11 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
   await page.goto("/play");
   await startWordStrike(page);
 
+  await expect(modeBar).toBeVisible();
+
   const before = (await modeBar.boundingBox())?.y;
+
+  expect(before).toBeDefined();
 
   await moveViewport(page, BOUNCE);
   // Give the page a render to follow the bounce, as it did before #424.
