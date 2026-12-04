@@ -32,14 +32,21 @@ export function HubFallback() {
   );
 }
 
-/** The screens outside a pack, always in the default interface language, so their fallback's words show. */
-const OUTSIDE_PACK = new Set<BarScreen>(["privacy", "terms", "credits"]);
-
-/** An area screen's fallback: its top bar (BACK, the title strip, the sound button) over its empty frame. */
-export function AreaFallback({ screen }: { screen: BarScreen }) {
+/**
+ * An area screen's fallback: its top bar (BACK, the title strip, the sound
+ * button) over its empty frame. Its words hold their place unseen, unless
+ * the screen is `outsidePack`, always in the default interface language.
+ */
+export function AreaFallback({
+  screen,
+  outsidePack = false,
+}: {
+  screen: BarScreen;
+  outsidePack?: boolean;
+}) {
   return (
     <div
-      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${OUTSIDE_PACK.has(screen) ? "" : n.shellText}`}
+      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${outsidePack ? "" : n.shellText}`}
     >
       <div
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}

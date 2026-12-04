@@ -21,7 +21,7 @@ export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
   return (
-    <Suspense fallback={<AreaFallback screen="terms" />}>
+    <Suspense fallback={<AreaFallback screen="terms" outsidePack />}>
       <InScreen outsidePack>
         <LegalScreen screen="terms" updated="2 December 2026">
           <PlayingTerms mail={mail} />

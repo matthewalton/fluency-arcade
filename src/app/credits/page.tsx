@@ -34,7 +34,7 @@ export default async function CreditsPage() {
   const t = await legalText();
 
   return (
-    <Suspense fallback={<AreaFallback screen="credits" />}>
+    <Suspense fallback={<AreaFallback screen="credits" outsidePack />}>
       <InScreen outsidePack>
         <LegalScreen screen="credits">
           <p>{t("creditsThanks", { game: GAME_NAME })}</p>
