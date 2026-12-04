@@ -803,9 +803,14 @@ a.way:hover {
 /* Breakpoints from src/config/layout.ts. The side column folds to the search
    and FILTER, which opens the rest in a dialog. */
 @media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
+  /* No floor of its own: the frame's floor (nav.module.css) scrolls the page
+     instead, so the pager always stays inside the panel. Positions the Anki
+     export. */
   .page {
+    position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 0;
   }
 
   .main {
@@ -815,7 +820,10 @@ a.way:hover {
   .side {
     flex-direction: row;
     gap: 8px;
-    padding: calc(16px * var(--s)) calc(16px * var(--s)) 0;
+
+    /* Room at the end for the Anki export (below). */
+    padding: calc(16px * var(--s)) calc(16px * var(--s) + var(--tool-h) + 8px) 0
+      calc(16px * var(--s));
 
     /* One short row here: no scroll box to clip its focus corners. */
     overflow: visible;
@@ -851,7 +859,23 @@ a.way:hover {
     background: var(--board);
   }
 
+  /* The Anki export joins the search and FILTER row, at its end: the line
+     above the list keeps only the BEST line, and is gone on MISSED. */
+  .export {
+    position: absolute;
+    inset-inline-end: calc(16px * var(--s));
+    top: calc(16px * var(--s));
+    width: var(--tool-h);
+    height: var(--tool-h);
+  }
+
   .listHead {
+    flex: none;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .listHead:has(.intro) {
     padding: calc(16px * var(--s)) calc(16px * var(--s)) 0;
   }
 
@@ -906,6 +930,43 @@ a.way:hover {
 
   .messageTitle {
     font-size: 26px;
+  }
+
+  /* Tighter gaps and shorter tabs, so the list gets most of the screen (#382). */
+  .book {
+    gap: 12px;
+  }
+
+  .tab {
+    min-height: 40px;
+  }
+
+  .side {
+    padding-top: 12px;
+  }
+
+  .export {
+    top: 12px;
+  }
+
+  .list {
+    margin-top: 8px;
+  }
+
+  /* A slimmer page row: the same controls, smaller. */
+  .pager {
+    gap: 12px;
+    padding: 4px 16px;
+  }
+
+  .pager .pageButton {
+    width: 40px;
+    min-height: 32px;
+    font-size: 18px;
+  }
+
+  .pageNumber {
+    font-size: 16px;
   }
 }
 
