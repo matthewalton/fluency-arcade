@@ -77,6 +77,49 @@ test("Word Strike fits above the phone keyboard", async ({ page }) => {
     .toBeGreaterThanOrEqual(visible.top);
 });
 
+/** The lines a piece of text is laid out on, from its line boxes' tops. */
+const textLines = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((el) => {
+    const range = document.createRange();
+
+    range.selectNodeContents(el);
+
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+      .size;
+  });
+
+test("the game header stays on one line at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/play");
+  const name = strings.modes["sentence-building"] ?? "";
+
+  // The longest minigame name. A phone swipes the carousel; its NEXT button
+  // is there only for a keyboard.
+  const card = page.getByRole("region", { name });
+
+  while (!(await card.isVisible())) {
+    await page.getByRole("button", { name: strings.title.next }).press("Enter");
+  }
+
+  await card.getByRole("button", { name: strings.title.play }).click();
+
+  const plate = page.getByRole("heading", { level: 1 });
+
+  await expect(plate).toHaveText(name.toUpperCase());
+  expect(await textLines(page, "main h1")).toBe(1);
+
+  // BACK, Stik's slot and the sound button share the bar's one row.
+  const back = await page
+    .getByRole("button", { name: strings.menuAria })
+    .boundingBox();
+  const sound = await page
+    .getByRole("button", { name: strings.sound.buttonAria })
+    .boundingBox();
+
+  expect(back?.y).toBe(sound?.y);
+  expect(await scrollsSideways(page)).toBe(false);
+});
+
 test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async ({
   page,
 }) => {
