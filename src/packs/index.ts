@@ -1,3 +1,4 @@
+import { withInterfaceText } from "../i18n/interfaceLang.ts";
 import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
 import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
 import esEnMatching from "./es-en/matching.json" with { type: "json" };
@@ -115,8 +116,9 @@ const PACKS: Record<string, PackEntry> = {
   },
 };
 
+/** The packs players can choose: a pack whose base language has no interface text yet stays hidden. */
 export function listPacks(): PackMeta[] {
-  return Object.values(PACKS).map((p) => p.shell.meta);
+  return withInterfaceText(Object.values(PACKS).map((p) => p.shell.meta));
 }
 
 /** Whether a value sent to the server names a language pack. */
