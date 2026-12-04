@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import type { RaceText } from "@/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@/game/types";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
@@ -9,6 +10,7 @@ import type { PackShell } from "@/packs/types";
 import {
   DifficultySwitch,
   DirectionSwitch,
+  RaceTextSwitch,
 } from "../settings/SettingsSwitches";
 
 import t from "../../components/title.module.css";
@@ -17,24 +19,31 @@ import g from "../versus/versusPick.module.css";
 /**
  * The settings beside the Versus game grid (round 37, VsPickD): DIFFICULTY,
  * DIRECTION and the panel's action (CREATE ROOM, or DONE in the room
- * settings dialog). DIRECTION applies to Word Strike only; its slot is
- * always kept, so nothing moves when it hides.
+ * settings dialog). DIRECTION applies to Word Strike only, and TEXT (WORDS
+ * or SENTENCES) to Typing race only; their slots are always kept, so
+ * nothing moves when they hide.
  */
 export function PickSettings({
   pack,
   difficulty,
   direction,
   showDirection,
+  raceText,
+  showRaceText,
   onDifficulty,
   onDirection,
+  onRaceText,
   children,
 }: {
   pack: PackShell;
   difficulty: Difficulty;
   direction: Direction;
   showDirection: boolean;
+  raceText: RaceText;
+  showRaceText: boolean;
   onDifficulty: (d: Difficulty) => void;
   onDirection: (d: Direction) => void;
+  onRaceText: (text: RaceText) => void;
   /** The action at the foot of the panel. */
   children: ReactNode;
 }) {
@@ -54,6 +63,15 @@ export function PickSettings({
       </span>
       <div className={`${g.direction} ${showDirection ? "" : g.hidden}`}>
         <DirectionSwitch pack={pack} value={direction} onChange={onDirection} />
+      </div>
+      <span
+        className={`${g.label} ${g.textLabel} ${showRaceText ? "" : g.hidden}`}
+        aria-hidden="true"
+      >
+        {strings.versus.text}
+      </span>
+      <div className={`${g.raceText} ${showRaceText ? "" : g.hidden}`}>
+        <RaceTextSwitch value={raceText} onChange={onRaceText} />
       </div>
       <div className={g.action}>{children}</div>
     </div>

@@ -7,6 +7,7 @@ import { createRoom, joinRoom } from "@/features/versus/server/versus";
 import { findOpponent } from "@/features/versus/server/versusSearch";
 import { isRoomCode } from "@/features/versus/versus";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
+import type { RaceText } from "@/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@/game/types";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
@@ -31,6 +32,7 @@ export function useRoomActions({
   random,
   direction,
   difficulty,
+  raceText,
 }: {
   pack: PackShell;
   minigame: VersusMinigameId;
@@ -38,6 +40,7 @@ export function useRoomActions({
   random: readonly VersusMinigameId[] | null;
   direction: Direction;
   difficulty: Difficulty;
+  raceText: RaceText;
 }) {
   const router = useRouter();
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
@@ -75,6 +78,7 @@ export function useRoomActions({
         random,
         direction,
         difficulty,
+        raceText,
       });
     } catch {
       taken = null;

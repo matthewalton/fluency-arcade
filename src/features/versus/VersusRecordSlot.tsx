@@ -58,8 +58,12 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
           {record.recent.slice(0, RECENT_SHOWN).map((m, i) => (
             // Fixed while shown, so the index is a stable key.
             <li key={i} className={ar.match}>
-              <span className={m.won ? ar.won : ar.lost}>
-                {m.won ? strings.versusRecord.won : strings.versusRecord.lost}
+              <span className={m.won ? ar.won : m.drawn ? ar.drawn : ar.lost}>
+                {m.won
+                  ? strings.versusRecord.won
+                  : m.drawn
+                    ? strings.versusRecord.draw
+                    : strings.versusRecord.lost}
               </span>
               <span className={ar.rival}>
                 {fill(s.versusRival, {
