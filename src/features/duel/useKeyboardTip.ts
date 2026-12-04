@@ -40,6 +40,6 @@ export function useKeyboardTip(
     start();
   };
 
-  // `language` is the open tip's language name; null while it is closed.
-  return { onStart, language: tipFor?.name ?? null, close: closeTip };
+  // `language` is the open tip's language; null while it is closed.
+  return { onStart, language: tipFor, close: closeTip };
 }

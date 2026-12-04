@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { wordBreakStyle } from "@/components/LangSpan";
+import { wordBreakStyle, WordWithReading } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { strings } from "@/i18n/strings";
 import { useEscape } from "@/lib/useEscape";
@@ -59,7 +59,7 @@ export function MatchTile({
       aria-disabled={!pickable || undefined}
       onClick={onPick}
     >
-      {text.text}
+      <WordWithReading text={text.text} reading={text.reading} />
       {claimedBy && <span className={styles.srOnly}>{claimedBy}</span>}
     </Button>
   );

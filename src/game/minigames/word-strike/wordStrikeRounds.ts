@@ -15,6 +15,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  targetText,
 } from "../../types.ts";
 
 const unique = (items: string[]) =>
@@ -29,7 +30,8 @@ const promptKey = (text: string, pack: LanguagePack, lang: string) =>
 
 /**
  * Accepted answers are gathered across the whole pack, so homographs work:
- * 눈 accepts "eye" and "snow", and "teacher" accepts 선생님 and 선생.
+ * 눈 accepts "eye" and "snow", and "teacher" accepts 선생님 and 선생. A word's
+ * reading is accepted like its written form ("cat" takes 猫 or ねこ).
  */
 export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
   const lang = pack.meta.base.code;
@@ -38,10 +40,15 @@ export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
   return unique(
     askableWords(pack)
       .filter((w) => w.base.some((b) => promptKey(b, pack, lang) === key))
-      .flatMap((w) => [w.target, ...(w.targetAlt ?? [])]),
+      .flatMap((w) => [
+        w.target,
+        ...(w.targetAlt ?? []),
+        ...(w.reading ? [w.reading] : []),
+      ]),
   );
 }
 
+/** Words that only share a reading (橋 and 箸, both はし) stay apart: the reading isn't one of the forms. */
 export function acceptedBases(pack: LanguagePack, word: WordItem): string[] {
   const forms = [word.target, ...(word.targetAlt ?? [])];
 
@@ -76,7 +83,7 @@ export function buildRound(
       hint: fill(strings.hintTypeIn, { language: target.name }),
       prompt: langText(base, word.base[0]),
       accepted: acceptedTargets(pack, word.base[0]),
-      reveal: langText(target, word.target),
+      reveal: targetText(target, word),
       answerLang: answerLang(target),
     };
   }
@@ -84,7 +91,7 @@ export function buildRound(
   return {
     ...ids,
     hint: fill(strings.hintTypeIn, { language: base.name }),
-    prompt: langText(target, word.target),
+    prompt: targetText(target, word),
     accepted: acceptedBases(pack, word),
     reveal: langText(base, word.base.slice(0, 3).join(" / ")),
     answerLang: answerLang(base),

@@ -2,7 +2,11 @@
 
 import { useRef } from "react";
 
-import { LangSpan, wordBreakStyle } from "@/components/LangSpan";
+import {
+  LangSpan,
+  wordBreakStyle,
+  WordWithReading,
+} from "@/components/LangSpan";
 import { fill, strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
@@ -87,7 +91,10 @@ export function ListeningFeedback({
         dir={round.prompt.dir}
         style={wordBreakStyle(round.prompt)}
       >
-        {round.prompt.text}
+        <WordWithReading
+          text={round.prompt.text}
+          reading={round.prompt.reading}
+        />
       </span>
       {outcome.loser !== "rival" && (
         <LangSpan t={round.reveal} className={styles.revealed} />

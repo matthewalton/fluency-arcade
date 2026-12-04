@@ -15,6 +15,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  targetText,
 } from "../../types.ts";
 import { sameAnswer } from "../shared/sameAnswer.ts";
 import {
@@ -116,6 +117,13 @@ export function choiceRound(
     (text) => isRight(text) || !fits(text),
   );
   const options = [word, ...wrong].map(shown);
+  const readings = toTarget
+    ? Object.fromEntries(
+        [word, ...wrong].flatMap((w) =>
+          w.reading ? [[w.target, w.reading]] : [],
+        ),
+      )
+    : {};
 
   return {
     itemId: word.id,
@@ -123,13 +131,12 @@ export function choiceRound(
     promptKind: direction,
     tier: word.tier,
     hint: strings.hintPickAnswer,
-    prompt: toTarget
-      ? langText(base, word.base[0])
-      : langText(target, word.target),
+    prompt: toTarget ? langText(base, word.base[0]) : targetText(target, word),
     accepted,
-    reveal: langText(answer, shown(word)),
+    reveal: toTarget ? targetText(target, word) : langText(base, word.base[0]),
     answerLang: answerLang(answer),
     options: random ? shuffle(options, random) : options,
+    ...(Object.keys(readings).length > 0 && { readings }),
   };
 }
 

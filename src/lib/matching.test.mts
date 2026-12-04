@@ -282,3 +282,17 @@ describe("clarifiers", () => {
     );
   });
 });
+
+describe("NFKC matching", () => {
+  const nfkc: MatchingSettings = { normalization: "NFKC" };
+
+  it("folds half-width and full-width forms", () => {
+    assert.ok(accepts(nfkc, "ja", ["カ"], "ｶ"));
+    assert.ok(accepts(nfkc, "ja", ["ガム"], "ｶﾞﾑ"));
+    assert.ok(accepts(nfkc, "en", ["cat"], "ｃａｔ"));
+  });
+
+  it("keeps hiragana and katakana apart", () => {
+    assert.ok(!accepts(nfkc, "ja", ["カ"], "か"));
+  });
+});

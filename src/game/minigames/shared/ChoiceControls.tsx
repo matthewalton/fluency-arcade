@@ -2,6 +2,7 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 
+import { WordWithReading } from "@/components/LangSpan";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { numberKey } from "@/lib/keys";
 import { useArrowFocus } from "@/lib/useArrowFocus";
@@ -132,7 +133,11 @@ export function ChoiceControls({
           disabled={!live}
           onClick={() => onSubmit(option)}
         >
-          {waiting ? "\u00A0" : option}
+          {waiting ? (
+            "\u00A0"
+          ) : (
+            <WordWithReading text={option} reading={round.readings?.[option]} />
+          )}
         </ChoiceButton>
       ))}
     </div>
