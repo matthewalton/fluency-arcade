@@ -1,5 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import { GAUNTLET } from "@/config/game";
 import { promptKindsOf } from "@/game/minigames";
@@ -133,11 +140,7 @@ export function useGauntlet(
 
     void settle();
   }, [pack.meta.id, mode, minigameOf, queryClient]);
-  const sendRef = useRef(send);
-
-  useEffect(() => {
-    sendRef.current = send;
-  }, [send]);
+  const sendOnLeave = useEffectEvent(send);
 
   useEffect(() => {
     if (state.phase === "gameOver") {
@@ -146,11 +149,7 @@ export function useGauntlet(
   }, [state.phase, send]);
 
   // Leaving mid-run (BACK) unmounts the run; a closed tab loses it.
-  useEffect(() => {
-    const current = sendRef;
-
-    return () => current.current();
-  }, []);
+  useEffect(() => () => sendOnLeave(), []);
 
   const advance = useCallback(() => {
     const draw = (drawRef.current ??= startDraw());
