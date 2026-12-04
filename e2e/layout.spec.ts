@@ -51,7 +51,13 @@ async function startWordStrike(page: Page) {
  */
 const KEYBOARD_UP = { top: 200, height: 370 };
 
-async function raiseKeyboard(page: Page) {
+/**
+ * Safari rubber-banding at the end of a scroll: the visible part keeps its
+ * full height and is reported 90px down.
+ */
+const BOUNCE = { top: 90, height: 844 };
+
+async function moveViewport(page: Page, area: typeof KEYBOARD_UP) {
   await page.evaluate(({ top, height }) => {
     const vv = window.visualViewport;
 
@@ -63,7 +69,7 @@ async function raiseKeyboard(page: Page) {
     Object.defineProperty(vv, "offsetTop", { get: () => top });
     vv.dispatchEvent(new Event("resize"));
     vv.dispatchEvent(new Event("scroll"));
-  }, KEYBOARD_UP);
+  }, area);
 }
 
 /** The game re-lays itself out on the next render, so both edges are polled. */
@@ -85,8 +91,33 @@ async function expectAboveKeyboard(page: Page, bottom: Locator) {
 test("Word Strike fits above the phone keyboard", async ({ page }) => {
   await page.goto("/play");
   await startWordStrike(page);
-  await raiseKeyboard(page);
+  await moveViewport(page, KEYBOARD_UP);
   await expectAboveKeyboard(page, page.getByRole("textbox"));
+});
+
+test("A duel stays put when Safari bounces with no keyboard", async ({
+  page,
+}) => {
+  const modeBar = page.getByRole("button", { name: en.menuAria }).locator("..");
+
+  await page.goto("/play");
+  await startWordStrike(page);
+
+  await expect(modeBar).toBeVisible();
+
+  const before = (await modeBar.boundingBox())?.y;
+
+  expect(before).toBeDefined();
+
+  await moveViewport(page, BOUNCE);
+  // Give the page a render to follow the bounce, as it did before #424.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  expect((await modeBar.boundingBox())?.y).toBe(before);
 });
 
 test("Typing race's text fits above the phone keyboard", async ({ page }) => {
@@ -106,7 +137,7 @@ test("Typing race's text fits above the phone keyboard", async ({ page }) => {
   await expect(
     page.getByRole("textbox", { name: en.race.inputLabel }),
   ).toBeEditable();
-  await raiseKeyboard(page);
+  await moveViewport(page, KEYBOARD_UP);
   // The text board ends where the play area does: the last line shown.
   await expectAboveKeyboard(
     page,

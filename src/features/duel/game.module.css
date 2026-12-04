@@ -24,11 +24,18 @@
   min-height: 0;
 }
 
+/* No rubber-band on a duel: iOS reports the bounce at the end of the review
+   list as a visual viewport offset, and the page would jump with it. */
+:global(html):has(.screen) {
+  overscroll-behavior: none;
+}
+
 /* A definite height, not just the minimum: the duel screen is a size container,
    and Chrome measures it as nothing tall without one, which would put the
    short-screen layout on every screen. Fixed at the visible area's top
-   (--vvtop): when iOS pans the view down to the answer input, the duel moves
-   with it instead of sitting above it, out of sight. */
+   (--vvtop, nonzero only while the keyboard is open): when iOS pans the view
+   down to the answer input, the duel moves with it instead of sitting above
+   it, out of sight. */
 .page:has(.screen) {
   position: fixed;
   inset-block-start: var(--vvtop, 0);
