@@ -4,7 +4,7 @@
  * controller deals text and runs the clock. Relative imports keep it
  * loadable by `node --test`.
  */
-import { RACE, RULES } from "../../../config/game.ts";
+import { FUSE_SEGMENTS, RACE, RULES } from "../../../config/game.ts";
 import type { Phase } from "../../types.ts";
 import type { RacePiece } from "./raceText.ts";
 import { isRightWord, splitTyped } from "./raceWord.ts";
@@ -212,57 +212,13 @@ export function raceScore(state: RaceState) {
   };
 }
 
-/** One round of the run in the round log: a word, or a whole sentence. */
-export interface RaceRound {
-  itemId: string;
-  promptId: string;
-  right: boolean;
-  given: string;
-  /** From the piece's first key to the Space that finished it. */
-  answerMs: number;
-  /** When it was finished, in ms since typing opened. */
-  atMs: number;
-}
-
 /**
- * The finished pieces as rounds: a sentence counts once under the item it
- * tests, wrong if any of its words was. A piece the clock cut off is left out.
+ * Seconds left as m:ss. Hand-written: `Intl.DurationFormat` isn't in every
+ * browser the game supports yet, and a clock under a minute needs no more.
  */
-export function raceRounds(state: RaceState): RaceRound[] {
-  return state.pieces.flatMap((piece, i): RaceRound[] => {
-    const done = state.done.filter((_, w) => state.words[w].piece === i);
-    const first = done.at(0);
-    const last = done.at(-1);
+export const clockText = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-    if (!first || !last || done.length < piece.words.length) {
-      return [];
-    }
-
-    return [
-      {
-        itemId: piece.itemId,
-        promptId: piece.promptId,
-        right: done.every((d) => d.right),
-        given: done.map((d) => d.typed).join(" "),
-        answerMs: last.endedAt - first.startedAt,
-        atMs: last.endedAt - state.startedAt,
-      },
-    ];
-  });
-}
-
-/** A mistyped word for the review list at game over. */
-export interface RaceMiss {
-  shown: string;
-  typed: string;
-  piece: RacePiece;
-}
-
-export const raceMisses = (state: RaceState): RaceMiss[] =>
-  state.done.flatMap((d, i) => {
-    const word = state.words[i];
-
-    return d.right
-      ? []
-      : [{ shown: word.text, typed: d.typed, piece: state.pieces[word.piece] }];
-  });
+/** The time bar's lit segments for this much time left, burning in from both ends like a fuse. */
+export const timeBarLit = (msLeft: number): number =>
+  Math.ceil((Math.max(0, msLeft) / RACE.runMs) * FUSE_SEGMENTS);

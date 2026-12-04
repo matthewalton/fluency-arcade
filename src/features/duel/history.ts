@@ -72,10 +72,6 @@ export function sendDuel(
   state: DuelState,
   endedAt: number,
 ): Promise<void> {
-  if (!recordsDuel(state.rounds.length)) {
-    return Promise.resolve();
-  }
-
   const { daily, ...rest } = meta;
   const record: DuelRecord = {
     id,
@@ -98,6 +94,19 @@ export function sendDuel(
       atMs: Math.round(p.atMs),
     })),
   };
+
+  return sendRecord(record);
+}
+
+/**
+ * Send a duel already shaped as word history keeps it (a Typing race run).
+ * A guest sends nothing, and a duel with no rounds isn't kept. Never rejects.
+ */
+export function sendRecord(record: DuelRecord): Promise<void> {
+  if (!recordsDuel(record.rounds.length)) {
+    return Promise.resolve();
+  }
+
   const sent = deliver(record);
 
   void track(sent);
