@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { WORDBOOK } from "@/config/game";
 import { langText, type PromptKind } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { dateText } from "@/lib/dates";
@@ -54,10 +55,12 @@ export function Details({
     s.none
   );
 
-  // Item stats already say whether wrong answers exist, so their section can
-  // hold its place while loading instead of popping in afterwards.
+  // Item stats already say whether wrong answers exist, so their section holds
+  // its place while loading: one line of chips, as tall as the real line.
   const wrongs = entry.kinds.reduce((n, k) => n + k.wrong, 0);
-  const placeholderChips = loading ? Math.min(wrongs, 3) : 0;
+  const placeholderChips = loading
+    ? Math.min(wrongs, WORDBOOK.wrongAnswersShown)
+    : 0;
 
   const stats: { label: string; value: ReactNode }[] = [
     { label: s.missedInARow, value: String(longestRun(entry.kinds, game)) },
@@ -94,10 +97,13 @@ export function Details({
         {placeholderChips > 0 && (
           <section className={w.section} aria-hidden="true">
             <h3 className={w.sectionLabel}>{s.wrongAnswers}</h3>
-            <ul className={w.givens}>
+            <ul className={`${w.givens} ${w.givensPending}`}>
               {Array.from({ length: placeholderChips }, (_, i) => (
                 <li key={i} className={w.given}>
-                  <span className={`${w.givenText} ${w.skeletonChip}`} />
+                  {/* A space in the pack's font, so the chip is as tall as a real one. */}
+                  <span className={`${w.givenText} ${w.skeletonChip}`}>
+                    &nbsp;
+                  </span>
                 </li>
               ))}
             </ul>

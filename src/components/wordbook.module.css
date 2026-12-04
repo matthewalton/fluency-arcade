@@ -705,8 +705,6 @@ a.way:hover {
 .skeletonChip {
   display: block;
   width: 3em;
-  height: 1.2em;
-  margin-block: 0.1em;
   background: var(--track);
   animation: skeletonBlink 960ms steps(1, end) infinite;
 }
@@ -730,6 +728,12 @@ a.way:hover {
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+/* Placeholder chips stay on one line, whatever their count. */
+.givensPending {
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .given {
