@@ -135,6 +135,16 @@
   background: var(--track);
 }
 
+/* The NEXT line, made for the dark game over, in ink on the light board. */
+.next {
+  --line: var(--muted);
+  --accent: var(--player-ink);
+  --btn-ink: var(--ink);
+  --btn-edge: var(--ink);
+
+  display: flex;
+}
+
 .table {
   font-size: calc(24px * var(--s));
   text-align: end;

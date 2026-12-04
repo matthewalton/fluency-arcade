@@ -84,22 +84,24 @@ export function VersusRaceOver({
           </span>
         </div>
         <ResultTable players={players} progress={progress} />
-        <RoomSettingsLine
-          settings={snapshot}
-          pack={pack}
-          content={pack}
-          label={strings.versus.next}
-          onChange={
-            mayChangeSettings({
-              seat,
-              joined: true,
-              won: matchEnded(snapshot),
-              left: snapshot.left,
-            })
-              ? onChange
-              : undefined
-          }
-        />
+        <div className={vr.next}>
+          <RoomSettingsLine
+            settings={snapshot}
+            pack={pack}
+            content={pack}
+            label={strings.versus.next}
+            onChange={
+              mayChangeSettings({
+                seat,
+                joined: true,
+                won: matchEnded(snapshot),
+                left: snapshot.left,
+              })
+                ? onChange
+                : undefined
+            }
+          />
+        </div>
         <div className={vr.reviews}>
           {players.map((player) => (
             <PlayerMisses
