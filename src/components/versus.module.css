@@ -511,6 +511,15 @@
   justify-content: flex-end;
 }
 
+/* A name and, on a shared Matching pairs board, that player's pairs: one line, the name truncating. */
+.hudSide > .hudWho {
+  display: flex;
+  flex-shrink: 1;
+  gap: calc(10px * var(--s));
+  align-items: center;
+  min-width: 0;
+}
+
 .rivalName {
   min-width: 0;
   max-width: calc(220px * var(--s));
@@ -525,6 +534,42 @@
 
 .bandOut {
   background: var(--line);
+}
+
+/* A wrong pair's lockout: its pips go out one by one. */
+.pips {
+  display: flex;
+  gap: calc(4px * var(--s));
+}
+
+.pip {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+  background: var(--board);
+}
+
+.pipLit {
+  background: var(--ink);
+}
+
+/* A player's pairs on a shared Matching pairs board, in their claimed tiles' colour: the rival's dashed, so the two differ without colour too. */
+.pairCount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(37px * var(--s));
+  height: calc(37px * var(--s));
+  font-size: calc(22px * var(--s));
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--player-pale);
+  border: 4px solid var(--player-ink);
+}
+
+.pairCountRival {
+  background: var(--rival-pale);
+  border-color: var(--rival-ink);
+  border-style: dashed;
 }
 
 /* Game over: the result on one side, rounds won by each player on the other. */
@@ -745,6 +790,17 @@
 
   .rivalName {
     max-width: 100%;
+  }
+
+  .hudSide > .hudWho {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .pairCount {
+    min-width: 29px;
+    height: 29px;
+    font-size: 17px;
   }
 }
 

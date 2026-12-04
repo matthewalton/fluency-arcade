@@ -453,7 +453,19 @@ export const strings = {
     /** Feedback bands. {rival} is the other player's name. */
     youFirst: "FIRST! {rival} LOSES A HEART",
     rivalFirst: "{rival} GOT IT FIRST",
-    rivalCleared: "{rival} CLEARED THE BOARD FIRST",
+    /** Matching pairs: the band once a shared board ends; the taker's pairs come first. */
+    boardWon: "YOU TAKE THE BOARD {mine}–{theirs}",
+    boardLost: "{rival} TAKES THE BOARD {theirs}–{mine}",
+    boardDraw: "DRAW {mine}–{theirs}",
+    boardTimeDraw: "TIME UP · DRAW {mine}–{theirs}",
+    /** A wrong pair holds this player off the shared board for a moment; the pips show how long. */
+    wrongPair: "WRONG",
+    lockoutAria: "Back in a moment",
+    /** The pair counts in the HUD. */
+    pairsAria: "{who}: {n} pairs",
+    /** After a claimed tile's text, for screen readers. */
+    yourPair: ", your pair",
+    rivalPair: ", {rival}'s pair",
     lockedOut: "WRONG · YOU ARE OUT THIS ROUND",
     bothSlow: "TOO SLOW, BOTH OF YOU · IT WAS",
     bothWrong: "WRONG, BOTH OF YOU · IT WAS",

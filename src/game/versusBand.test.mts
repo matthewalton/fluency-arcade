@@ -82,39 +82,59 @@ describe("versusBand", () => {
   });
 });
 
-describe("versusBand on a Matching pairs board", () => {
-  const onBoard = (o: Pick<Outcome, "loser" | "reason">) =>
+describe("versusBand on a shared Matching pairs board", () => {
+  const onBoard = (
+    o: Pick<Outcome, "loser" | "reason">,
+    you: number,
+    them: number,
+  ) =>
     versusBand({
       phase: "resolving",
       outcome: outcome(o),
       out: false,
       rivalName: rival,
-      board: true,
+      board: { you, rival: them, pips: 0 },
     });
 
-  it("cheers when this player cleared the board first", () => {
-    assert.deepEqual(onBoard({ loser: "rival", reason: "correct" }), {
+  it("cheers when this player took the board, with the pairs, theirs first", () => {
+    assert.deepEqual(onBoard({ loser: "rival", reason: "correct" }, 4, 2), {
       tone: "right",
-      label: fill(strings.versus.youFirst, { rival }),
+      label: "YOU TAKE THE BOARD 4–2",
       word: "cheer",
     });
   });
 
-  it("names the rival when they cleared it first, with no single answer to show", () => {
-    assert.deepEqual(onBoard({ loser: "you", reason: "correct" }), {
+  it("names the rival when they took it, with no single answer to show", () => {
+    assert.deepEqual(onBoard({ loser: "you", reason: "timeout" }, 1, 2), {
       tone: "wrong",
-      label: fill(strings.versus.rivalCleared, { rival }),
+      label: fill(strings.versus.boardLost, { rival, theirs: 2, mine: 1 }),
       word: null,
     });
   });
 
-  it("says TIME UP when nobody cleared it, both locked out or the fuse ran out", () => {
-    for (const reason of ["wrong", "timeout"] as const) {
-      assert.deepEqual(onBoard({ loser: null, reason }), {
-        tone: "none",
-        label: strings.timeUp,
-        word: null,
-      });
-    }
+  it("says DRAW at equal pairs, with TIME UP when the fuse ran out", () => {
+    assert.deepEqual(onBoard({ loser: null, reason: "correct" }, 3, 3), {
+      tone: "none",
+      label: "DRAW 3–3",
+      word: null,
+    });
+    assert.deepEqual(onBoard({ loser: null, reason: "timeout" }, 2, 2), {
+      tone: "none",
+      label: "TIME UP · DRAW 2–2",
+      word: null,
+    });
+  });
+
+  it("says WRONG with the lockout's pips left while a wrong pair holds this player off", () => {
+    assert.deepEqual(
+      versusBand({
+        phase: "playing",
+        outcome: null,
+        out: true,
+        rivalName: rival,
+        board: { you: 1, rival: 1, pips: 2 },
+      }),
+      { tone: "out", label: strings.versus.wrongPair, word: null, pips: 2 },
+    );
   });
 });

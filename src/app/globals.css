@@ -17,6 +17,10 @@
   --player-ink: #1e9c8a;
   --rival-ink: #e0284a;
 
+  /* Versus Matching pairs: the muted shades a claimed tile takes, the player's and the rival's. */
+  --player-pale: #b8eee5;
+  --rival-pale: #ffc7d0;
+
   /* A wrong answer shown back on the light board. */
   --wrong-ink: #b8203f;
 

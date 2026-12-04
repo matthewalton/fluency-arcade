@@ -1,9 +1,11 @@
 /**
- * Matching pairs in a versus room (ADR 0012): the board a round deals and how
- * its pairs are judged. Both browsers see the same tiles in the same places,
- * each with an opaque key and never its item id; which tiles pair is known
- * only to the server. Relative imports keep it loadable by `node --test`.
+ * Matching pairs in a versus room (ADR 0012): one shared board both players
+ * race on, how its pairs are judged and claimed, and when it ends. Both
+ * browsers see the same tiles in the same places, each with an opaque key and
+ * never its item id; which tiles pair is known only to the server until a
+ * pair is claimed. Relative imports keep it loadable by `node --test`.
  */
+import { MATCH, VERSUS } from "../config/game.ts";
 import { rankOrder } from "../lib/random.ts";
 import type { LanguagePack } from "../packs/types.ts";
 import {
@@ -12,6 +14,7 @@ import {
   tilesOf,
 } from "./minigames/matchingPairsRounds.ts";
 import type { BoardTile, Round } from "./types.ts";
+import type { Seat } from "./versus.ts";
 
 /** Joins a board's word ids into the one prompt id its round is dealt as. */
 export const BOARD_SEPARATOR = ",";
@@ -105,38 +108,55 @@ export function judgePair(
   return pair?.itemId ?? null;
 }
 
-/** The tile keys of a seat's own locked pairs (word ids), for that seat's browser only. */
-export const lockedKeys = (rank: Rank, locked: readonly string[]): string[] =>
-  locked.flatMap((itemId) => [
+/** The tile keys of claimed pairs (word ids): each word tile's key, then its meaning's. */
+export const claimedKeys = (rank: Rank, claimed: readonly string[]): string[] =>
+  claimed.flatMap((itemId) => [
     tileKey(rank, itemId, "word"),
     tileKey(rank, itemId, "meaning"),
   ]);
 
-/** The board's pairs, shown with the round's result: each word tile's key, then its meaning's. */
-export const revealedPairs = (round: Round, rank: Rank): [string, string][] =>
-  (round.board?.pairs ?? []).map((p) => [
-    tileKey(rank, p.itemId, "word"),
-    tileKey(rank, p.itemId, "meaning"),
-  ]);
+/** Each seat's claimed pairs on a board, as word ids. */
+export type Claims = Record<Seat, readonly string[]>;
+
+/** Who takes a board: the seat with more pairs; null at equal pairs, a draw. */
+export function boardWinner(claims: Claims): Seat | null {
+  const { p1, p2 } = claims;
+
+  return p1.length > p2.length ? "p1" : p2.length > p1.length ? "p2" : null;
+}
 
 /**
- * What the server does with an answer on a board: a right pair is locked in
- * for the seat, and the one that makes `clearAt` pairs clears the board and
- * wins the round (counted in the same UPDATE, so it is decided once); any
- * other pair puts the seat out of the round. Null for a round with no board.
+ * A right pair claimed by `seat`: null when either seat already holds it (the
+ * first claim the server receives wins the tiles). The board ends once the
+ * seat has `pairsToWin` pairs, or once all `pairs` on it are claimed (a board
+ * can deal fewer than a full one), and the seat with more pairs takes it.
  */
-export function boardAnswer(
-  round: Round,
-  rank: Rank,
-  given: string,
-): { kind: "lock"; itemId: string; clearAt: number } | { kind: "out" } | null {
-  if (!round.board) {
+export function claimPair(
+  claims: Claims,
+  seat: Seat,
+  itemId: string,
+  pairs: number = MATCH.pairsPerBoard,
+): { claims: Claims; ended: boolean; winner: Seat | null } | null {
+  if (claims.p1.includes(itemId) || claims.p2.includes(itemId)) {
     return null;
   }
 
-  const itemId = judgePair(round, rank, given);
+  const next = { ...claims, [seat]: [...claims[seat], itemId] };
+  const ended =
+    next[seat].length >= MATCH.pairsToWin ||
+    next.p1.length + next.p2.length >= pairs;
 
-  return itemId
-    ? { kind: "lock", itemId, clearAt: round.board.pairs.length }
-    : { kind: "out" };
+  return {
+    claims: next,
+    ended,
+    winner: ended ? boardWinner(next) : null,
+  };
 }
+
+/** When a wrong pair's lockout ends, as stored in the seat's answer column: an ISO time, so it compares as text too. */
+export const lockoutUntil = (now: Date): string =>
+  new Date(now.getTime() + VERSUS.pairLockoutMs).toISOString();
+
+/** A lockout's end by the server's clock, for the browsers; null with no wrong pair. */
+export const lockoutEndMs = (until: string | null): number | null =>
+  until == null ? null : new Date(until).getTime();

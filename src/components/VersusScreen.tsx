@@ -3,7 +3,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 
 import { COUNTDOWN_MS, DEFAULT_PACK_ID } from "@/config/game";
-import type { DuelState } from "@/game/duel";
 import { getVersusMinigame } from "@/game/minigames";
 import type { VersusMinigameId } from "@/game/minigames/ids";
 import { useVersusDuel } from "@/game/useVersusDuel";
@@ -11,7 +10,6 @@ import { useVersusRoom } from "@/game/useVersusRoom";
 import {
   hasForfeitedMatch,
   otherSeat,
-  type OwnPairs,
   type RoomSnapshot,
   type Seat,
   sincePlayed,
@@ -32,9 +30,9 @@ import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { seatName } from "./seatName";
 import { SoundButton } from "./SoundButton";
-import { HeartRow } from "./ui/PixelHeart";
 import { VersusBoard } from "./VersusBoard";
 import { VersusOver } from "./VersusGameOver";
+import { VersusHud } from "./VersusHud";
 import { VersusOverBar } from "./VersusOverBar";
 import { VersusWaiting } from "./VersusWaiting";
 
@@ -131,7 +129,6 @@ export function VersusScreen({ code }: { code: string }) {
         key={state.snapshot.match}
         snapshot={state.snapshot}
         seat={state.seat}
-        own={room.own}
         pack={content}
         now={room.now}
         submit={room.submit}
@@ -189,7 +186,6 @@ function RoomMessage({
 function VersusDuel({
   snapshot,
   seat,
-  own,
   pack,
   now,
   submit,
@@ -200,7 +196,6 @@ function VersusDuel({
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
-  own: readonly OwnPairs[];
   pack: LanguagePack;
   now: () => number;
   submit: (n: number, given: string) => Promise<void>;
@@ -209,18 +204,23 @@ function VersusDuel({
   changeSettings: (settings: RoomChoice) => Promise<void>;
   leave: () => void;
 }) {
-  const { state, fuseLit, current, locked, ownKeys, onSubmit } = useVersusDuel({
+  const { state, fuseLit, current, locked, board, onSubmit } = useVersusDuel({
     snapshot,
     seat,
-    own,
     now,
     submit,
     nudge,
   });
 
-  // Out of the round: this player's wrong answer has reached the server.
+  // Out of the round: this player's wrong answer (on a board, wrong pair) has reached the server.
   const lockedOut =
-    locked && current != null && current.answered.includes(seat);
+    (locked && current != null && current.answered.includes(seat)) ||
+    board.pips > 0;
+  // A shared Matching pairs board: each player's pairs, for the HUD and the band (game over has its own summary).
+  const pairs =
+    current?.board && state.phase !== "gameOver"
+      ? { you: board.mine.length / 2, rival: board.theirs.length / 2 }
+      : undefined;
 
   useDuelSounds({
     versus: true,
@@ -271,21 +271,21 @@ function VersusDuel({
         <SoundButton className={`${styles.modeSound} ${v.roomSound}`} />
       </div>
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
-        <VersusHud state={state} rivalName={rivalName} />
+        <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
         <VersusBoard
           state={state}
           pack={pack}
           minigame={getVersusMinigame(played.minigame)}
           fuseLit={fuseLit}
           locked={locked}
-          own={ownKeys}
-          pairs={current?.result?.pairs}
+          board={board}
+          rivalName={rivalName}
           band={versusBand({
             phase: state.phase,
             outcome: state.outcome,
             out: lockedOut,
             rivalName,
-            board: state.round.tiles != null,
+            board: pairs && { ...pairs, pips: board.pips },
           })}
           onSubmit={onSubmit}
           gameOverPanel={
@@ -308,58 +308,5 @@ function VersusDuel({
         />
       </div>
     </main>
-  );
-}
-
-/**
- * Your hearts pinned to the left edge, the other player's to the right, names on the inner side,
- * so a long name truncates instead of moving the hearts (ADR 0005: solo draws stage progress there instead).
- */
-function VersusHud({
-  state,
-  rivalName,
-}: {
-  state: DuelState;
-  rivalName: string;
-}) {
-  const { hearts, maxHearts, outcome, fxKey, phase } = state;
-  const breaking = (side: "you" | "rival") =>
-    phase === "resolving" && outcome?.loser === side ? hearts[side] : null;
-
-  return (
-    <div className={`${styles.hud} ${v.hud}`}>
-      <div className={`${styles.hudSide} ${v.hudSide}`}>
-        <HeartRow
-          count={hearts.you}
-          max={maxHearts}
-          color="var(--player)"
-          breakingIndex={breaking("you")}
-          fxKey={fxKey}
-          label={fill(strings.heartsAria, {
-            who: strings.you,
-            n: hearts.you,
-            max: maxHearts,
-          })}
-        />
-        <span className={styles.hudLabel}>{strings.you}</span>
-      </div>
-      <div className={`${styles.hudSide} ${v.hudSide} ${v.rivalSide}`}>
-        <span className={v.rivalName} title={rivalName}>
-          {rivalName}
-        </span>
-        <HeartRow
-          count={hearts.rival}
-          max={maxHearts}
-          color="var(--rival)"
-          breakingIndex={breaking("rival")}
-          fxKey={fxKey}
-          label={fill(strings.heartsAria, {
-            who: rivalName,
-            n: hearts.rival,
-            max: maxHearts,
-          })}
-        />
-      </div>
-    </div>
   );
 }
