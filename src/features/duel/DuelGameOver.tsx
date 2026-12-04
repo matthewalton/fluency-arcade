@@ -45,7 +45,15 @@ export function DuelGameOver({
       }
       coach={
         <GameOverCoach
-          state={state}
+          game={{
+            startedAt: state.startedAt,
+            rounds: state.rounds.map((r) => ({
+              itemId: r.round.itemId,
+              right: r.reason === "correct",
+            })),
+            newBest: state.newBest,
+            dailyDone: isDailyDone(state) ? (state.dailyTotal ?? 0) : null,
+          }}
           pack={pack}
           settled={settled}
           signedIn={signedIn}

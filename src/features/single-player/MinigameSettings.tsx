@@ -4,7 +4,7 @@ import { useId } from "react";
 
 import { RULES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import type { Minigame } from "@/game/types";
+import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
@@ -33,15 +33,17 @@ export function MinigameSettings({
   pack: PackShell;
   /** The pack with its words and gaps; the how-to steps wait for it. */
   content: LanguagePack | null;
-  minigame: Minigame;
+  minigame: AnyMinigame;
   settings: SoloSettings;
   place: "side" | "dialog";
 }) {
   const { difficulty, direction, setDifficulty, setDirection } = settings;
   const howToId = useId();
   const info = strings.minigameInfo[minigame.id];
+  // Combos and stages are a duel's; a minigame with its own screen has neither.
+  const shared = isRoundMinigame(minigame) ? strings.sharedRules : [];
   const rules = [
-    ...strings.sharedRules.map((r) =>
+    ...shared.map((r) =>
       fill(r, {
         cap: RULES.comboCap,
         hearts: RULES.startHearts,

@@ -14,7 +14,8 @@ export function DuelModeBar({
   name,
   onMenu,
 }: {
-  state: DuelState;
+  /** What Stik's pose follows; a Typing race run has no outcomes. */
+  state: Pick<DuelState, "phase" | "fxKey" | "outcome">;
   /** The minigame's name, or the daily challenge's tag. */
   name: string;
   onMenu: () => void;

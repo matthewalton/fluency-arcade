@@ -2,10 +2,11 @@ import type { ComponentType } from "react";
 
 import type { LanguageInfo, LanguagePack, TextDirection } from "@/packs/types";
 
+import type { Account } from "../features/account/useAccount";
 import type { VersusBandView } from "../features/versus/versusBand";
 import type { DuelState } from "./duel";
 import type { AnimatingPair } from "./matchBoard";
-import type { RoundMinigameId } from "./minigames/shared/ids";
+import type { MinigameId, RoundMinigameId } from "./minigames/shared/ids";
 
 /** A piece of text plus the language attributes it must be rendered with. */
 export interface LangText {
@@ -254,8 +255,9 @@ interface Practised {
   ) => RoundDraw;
 }
 
-interface MinigameRules {
-  id: RoundMinigameId;
+/** What every minigame has, whatever it plays: its card, settings and how-to. */
+interface MinigameBasics<Id extends MinigameId> {
+  id: Id;
   /** Whether the base/target direction toggle applies. Keep in step with `FIXED_DIRECTION_MINIGAMES` in `minigames/ids.ts`. */
   usesDirection: boolean;
   /** Whether the difficulty switch applies. */
@@ -264,6 +266,13 @@ interface MinigameRules {
   typesAnswers?: true;
   /** Whether the pack has anything for this minigame to ask; its card hides otherwise. */
   hasContent: (pack: LanguagePack) => boolean;
+  /** Static picture of a round, shown on its minigame card and the hub. */
+  Preview: ComponentType<ShowcaseProps>;
+  /** The three illustrated steps in the how-to panel. */
+  HowTo: ComponentType<ShowcaseProps>;
+}
+
+interface MinigameRules extends MinigameBasics<RoundMinigameId> {
   /** Deterministic sample shown on the idle screen. */
   sampleRound: (pack: LanguagePack, opts: MinigameOptions) => Round;
   /**
@@ -273,8 +282,32 @@ interface MinigameRules {
   startDraw: (pack: LanguagePack, opts: MinigameOptions) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
   pickRound?: (round: Round, itemId: string) => Round;
-  /** Static picture of a round, shown on its minigame card and the hub. */
-  Preview: ComponentType<ShowcaseProps>;
-  /** The three illustrated steps in the how-to panel. */
-  HowTo: ComponentType<ShowcaseProps>;
+  Screen?: never;
 }
+
+/** Props for a minigame that runs its own screen in place of a duel. */
+export interface MinigameScreenProps {
+  pack: LanguagePack;
+  difficulty: Difficulty;
+  account: Account;
+  onMenu: () => void;
+  /** Opens the sign-in dialog for a guest's coach tip. */
+  onOpenSignIn: () => void;
+}
+
+/**
+ * A minigame that runs its own screen instead of a duel of rounds, with no
+ * hearts, stages or fuse (Typing race). It has no practice duel, and the
+ * Gauntlet and versus never deal it.
+ */
+export interface ScreenMinigame extends MinigameBasics<"typing-race"> {
+  Screen: ComponentType<MinigameScreenProps>;
+  practiceItems?: never;
+}
+
+/** Any minigame in the registry: one dealt in rounds, or one with its own screen. */
+export type AnyMinigame = Minigame | ScreenMinigame;
+
+/** Whether the minigame is dealt in rounds, as a duel, the Gauntlet and versus need. */
+export const isRoundMinigame = (m: AnyMinigame): m is Minigame =>
+  m.Screen === undefined;

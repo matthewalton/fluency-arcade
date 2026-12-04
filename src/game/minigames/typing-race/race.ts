@@ -10,16 +10,16 @@ import type { RacePiece } from "./raceText.ts";
 import { isRightWord, splitTyped } from "./raceWord.ts";
 
 /** A run has no rounds to resolve: the ready screen, the countdown, typing, then game over. */
-export type RacePhase = Exclude<Phase, "resolving">;
+type RacePhase = Exclude<Phase, "resolving">;
 
 /** One word of the text, and the index of the piece it belongs to. */
-export interface RaceWord {
+interface RaceWord {
   text: string;
   piece: number;
 }
 
 /** A finished word: what was typed, whether it was right, and from its first key to its Space. */
-export interface DoneWord {
+interface DoneWord {
   typed: string;
   right: boolean;
   startedAt: number;
@@ -180,10 +180,13 @@ export function raceReducer(state: RaceState, action: RaceAction): RaceState {
 
       const { wpm } = raceScore(state);
 
+      const newBest = state.best != null && wpm > state.best;
+
       return {
         ...state,
         phase: "gameOver",
-        newBest: state.best != null && wpm > state.best,
+        best: newBest ? wpm : state.best,
+        newBest,
       };
     }
 

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { keyboardTip } from "@/features/duel/keyboardTip";
-import type { AnswerLang, Minigame } from "@/game/types";
+import type { AnswerLang, AnyMinigame } from "@/game/types";
 import { needsOwnKeyboard } from "@/lib/script";
 
 /**
@@ -11,7 +11,7 @@ import { needsOwnKeyboard } from "@/lib/script";
  * shared.
  */
 export function useKeyboardTip(
-  minigame: Minigame,
+  minigame: Pick<AnyMinigame, "typesAnswers">,
   /** The duel's answer language (its current round's; one per duel). */
   answerLang: AnswerLang,
   start: () => void,

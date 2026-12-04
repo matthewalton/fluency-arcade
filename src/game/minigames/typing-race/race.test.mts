@@ -205,6 +205,7 @@ describe("the scores", () => {
       );
 
     assert.equal(play(1).newBest, true);
+    assert.equal(play(1).best, 2);
     assert.equal(play(2).newBest, false);
     assert.equal(play(null).newBest, false);
   });

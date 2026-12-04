@@ -6,7 +6,7 @@ import type { Direction } from "@/game/types";
  * item) and keeps no best; it is asked in the way the Wordbook picked, without
  * changing the saved direction.
  */
-interface SoloPractice {
+export interface SoloPractice {
   direction: Direction;
   itemIds: readonly string[] | null;
 }
