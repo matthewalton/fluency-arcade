@@ -84,6 +84,8 @@ export interface Round {
   readings?: Partial<Record<string, string>>;
   /** Sentence building: the punctuation that opens and ends the sentence, fixed around the tiles. Part of the prompt, so versus shows it before the result. */
   edges?: { start: string; end: string };
+  /** Sentence building: the tiles join without spaces (the gap's sentence lists its `tiles`). */
+  joined?: true;
   /** Listening: the prompt is spoken, never written, until the round is over, and the fuse waits until it has been said once. */
   spoken?: boolean;
   /**

@@ -89,6 +89,14 @@ export const gapPromptSchema = z
      */
     orders: z.array(text).optional(),
     /**
+     * The filled sentence split into word tiles by hand, for a sentence
+     * written without spaces: Sentence building deals these instead of
+     * splitting on spaces, and joins them without spaces. Punctuation stays
+     * on its tile. `pnpm check:packs` checks they join to the sentence and
+     * that each order is made of them (`sentenceProblems`).
+     */
+    tiles: z.array(text).min(1).optional(),
+    /**
      * The sentence starts with a name ("Ana come…"), so Sentence building's
      * first tile keeps its capital; without it the tile is lower-case, so the
      * capital doesn't give the first word away.
