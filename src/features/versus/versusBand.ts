@@ -3,9 +3,9 @@
  * solo's feedback. Plain data, so the prompt board and a play area draw the
  * same thing. Relative imports keep it loadable by `node --test`.
  */
+import type { Translator } from "@/i18n/translator";
+
 import type { Outcome, Phase } from "../../game/types.ts";
-import type { Strings } from "../../i18n/en.ts";
-import { fill } from "../../i18n/fill.ts";
 
 export interface VersusBandView {
   /** right: you struck first; wrong: the rival did; none: nobody was right; out: you answered wrong and wait. */
@@ -29,7 +29,7 @@ function boardEndBand(
   outcome: Outcome,
   { you, rival }: BoardBand,
   rivalName: string,
-  strings: Strings,
+  t: Translator,
 ): VersusBandView {
   const pairs = { mine: you, theirs: rival };
 
@@ -37,22 +37,22 @@ function boardEndBand(
     case "rival":
       return {
         tone: "right",
-        label: fill(strings.versus.boardWon, pairs),
+        label: t("versus.boardWon", pairs),
         word: "cheer",
       };
     case "you":
       return {
         tone: "wrong",
-        label: fill(strings.versus.boardLost, { ...pairs, rival: rivalName }),
+        label: t("versus.boardLost", { ...pairs, rival: rivalName }),
         word: null,
       };
     case null:
       return {
         tone: "none",
-        label: fill(
+        label: t(
           outcome.reason === "timeout"
-            ? strings.versus.boardTimeDraw
-            : strings.versus.boardDraw,
+            ? "versus.boardTimeDraw"
+            : "versus.boardDraw",
           pairs,
         ),
         word: null,
@@ -77,16 +77,16 @@ export function versusBand(
     /** A shared Matching pairs board: a whole board, so no one answer to show. */
     board?: BoardBand;
   },
-  strings: Strings,
+  t: Translator,
 ): VersusBandView | null {
   if (phase === "resolving" && outcome && board) {
-    return boardEndBand(outcome, board, rivalName, strings);
+    return boardEndBand(outcome, board, rivalName, t);
   }
 
   if (phase === "playing" && out && board) {
     return {
       tone: "out",
-      label: strings.versus.wrongPair,
+      label: t("versus.wrongPair"),
       word: null,
       pips: board.pips,
     };
@@ -96,7 +96,7 @@ export function versusBand(
     if (outcome.loser === "rival") {
       return {
         tone: "right",
-        label: fill(strings.versus.youFirst, { rival: rivalName }),
+        label: t("versus.youFirst", { rival: rivalName }),
         word: "cheer",
       };
     }
@@ -104,7 +104,7 @@ export function versusBand(
     if (outcome.loser === "you") {
       return {
         tone: "wrong",
-        label: fill(strings.versus.rivalFirst, { rival: rivalName }),
+        label: t("versus.rivalFirst", { rival: rivalName }),
         word: "reveal",
       };
     }
@@ -113,14 +113,14 @@ export function versusBand(
       tone: "none",
       label:
         outcome.reason === "wrong"
-          ? strings.versus.bothWrong
-          : strings.versus.bothSlow,
+          ? t("versus.bothWrong")
+          : t("versus.bothSlow"),
       word: "reveal",
     };
   }
 
   if (phase === "playing" && out) {
-    return { tone: "out", label: strings.versus.lockedOut, word: null };
+    return { tone: "out", label: t("versus.lockedOut"), word: null };
   }
 
   return null;

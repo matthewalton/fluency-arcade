@@ -1,10 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { Account } from "@/features/account/useAccount";
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { useGauntlet } from "@/features/gauntlet/useGauntlet";
 import type { Minigame } from "@/game/types";
-import { useStrings } from "@/i18n/StringsProvider";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 import type { LanguagePack } from "@/packs/types";
@@ -43,7 +44,7 @@ export function Gauntlet({
   account: Account;
   onOpenSignIn: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const { state, minigame, fuseLit, start, submit, spoken } = useGauntlet(
     pack,
@@ -71,7 +72,7 @@ export function Gauntlet({
       <div
         className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
-        <NamePlate name={strings.gauntlet.name.toUpperCase()} />
+        <NamePlate name={t("gauntlet.name").toUpperCase()} />
         <GauntletHud state={state} />
         {state.phase === "gameOver" ? (
           <GauntletGameOver

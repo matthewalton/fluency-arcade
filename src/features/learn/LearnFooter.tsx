@@ -1,19 +1,21 @@
 import Link from "next/link";
 
 import { learnPacks, learnPath } from "@/features/learn/learnPage";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { PackShell } from "@/packs/types";
 
 import l from "./learn.module.css";
 
 /** The learn page's footer: the pack's credits and the other languages. */
-export function LearnFooter({
+export async function LearnFooter({
   packId,
   pack,
 }: {
   packId: string;
   pack: PackShell;
 }) {
+  const t = await getShellTranslations();
+
   const others = learnPacks().filter((p) => p.id !== packId);
   const credits = pack.meta.credits ?? [];
 
@@ -21,7 +23,7 @@ export function LearnFooter({
     <footer className={l.footer}>
       {credits.length > 0 && (
         <p className={l.credits}>
-          {defaultStrings.creditsLabel}{" "}
+          {t("creditsLabel")}{" "}
           {credits.map((c, i) => (
             <span key={c.url}>
               {i > 0 && "; "}
@@ -33,10 +35,7 @@ export function LearnFooter({
           ))}
         </p>
       )}
-      <nav
-        className={l.languages}
-        aria-label={defaultStrings.learn.otherLanguages}
-      >
+      <nav className={l.languages} aria-label={t("learn.otherLanguages")}>
         {others.map((p) => (
           <Link
             key={p.id}

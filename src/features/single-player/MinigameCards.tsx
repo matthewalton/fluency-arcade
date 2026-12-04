@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { activeCardIndex } from "@/features/single-player/singlePlayerCards";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import type { Strings } from "@/i18n/en";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
 import type { LanguagePack, PackShell } from "@/packs/types";
@@ -20,7 +20,7 @@ import { GAUNTLET_ID, type SoloCard } from "./soloCards";
 import { useCardFocus } from "./useCardFocus";
 import { useCardKeys } from "./useCardKeys";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 type Props = {
   pack: PackShell;
@@ -37,14 +37,14 @@ type Props = {
 function settingShown(
   card: SoloCard,
   settings: SoloSettings,
-  strings: Strings,
+  t: Translator,
 ): string | null {
   if (card.id === GAUNTLET_ID) {
-    return strings.gauntlet.modes[settings.gauntletMode];
+    return t(`gauntlet.modes.${settings.gauntletMode}`);
   }
 
   return card.usesDifficulty
-    ? strings.difficulty.names[settings.difficulty]
+    ? t(`difficulty.names.${settings.difficulty}`)
     : null;
 }
 
@@ -72,7 +72,7 @@ export function MinigameCards({
   settings,
   onPlay,
 }: Props) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [activeIndex, setActiveIndex] = useState(() =>
     activeCardIndex(cards, initialId),
@@ -100,7 +100,7 @@ export function MinigameCards({
   });
 
   return (
-    <div className={t.single}>
+    <div className={tm.single}>
       <MinigameSide
         pack={pack}
         content={content}
@@ -113,7 +113,7 @@ export function MinigameCards({
       />
 
       <SettingsButton
-        value={settingShown(active, settings, strings)}
+        value={settingShown(active, settings, t)}
         onOpen={() => setSettingsOpen(true)}
       />
 
@@ -138,7 +138,7 @@ export function MinigameCards({
         />
       )}
 
-      <CreditsLink pack={pack} className={t.credits} />
+      <CreditsLink pack={pack} className={tm.credits} />
 
       {settingsOpen && (
         <SettingsDialog

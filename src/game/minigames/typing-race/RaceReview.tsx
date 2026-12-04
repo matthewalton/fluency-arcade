@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import { CrossIcon } from "@/features/duel/ReviewIcons";
-import { useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -32,14 +33,14 @@ export function RaceReview({
   misses: RaceMiss[];
   pack: LanguagePack;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const { target, base } = pack.meta;
 
   return (
     <section className={go.review} aria-labelledby="race-review-heading">
       <h2 id="race-review-heading" className={go.heading}>
-        {strings.toReview}
+        {t("toReview")}
       </h2>
       <ol className={`${go.list} ${r.reviewList}`}>
         {misses.map((miss, i) => (
@@ -49,7 +50,7 @@ export function RaceReview({
             </span>
             <span className={`${go.line} ${r.reviewTyped}`}>
               <CrossIcon />
-              <span className={game.srOnly}>{strings.youAnswered}</span>
+              <span className={game.srOnly}>{t("youAnswered")}</span>
               <span lang={target.code} dir={target.dir}>
                 <TypedLetters shown={miss.shown} typed={miss.typed} />
               </span>

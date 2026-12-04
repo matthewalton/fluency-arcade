@@ -1,7 +1,7 @@
+import { useTranslations } from "next-intl";
+
 import { DAILY_ITEMS } from "@/config/game";
 import type { DailyStatus } from "@/features/daily/daily";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import styles from "../duel/gameOver.module.css";
 
@@ -19,7 +19,7 @@ export function DailyResult({
   status: DailyStatus | null;
   asked: boolean;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   if (!status) {
     return null;
@@ -28,13 +28,13 @@ export function DailyResult({
   return (
     <>
       <span className={styles.phrase}>
-        {fill(strings.daily.streakNow, { n: status.streak })}
+        {t("daily.streakNow", { n: status.streak })}
       </span>
       {!status.doneToday && (
         <span className={styles.note}>
           {asked
-            ? strings.daily.dayChanged
-            : fill(strings.daily.notDone, { n: DAILY_ITEMS })}
+            ? t("daily.dayChanged")
+            : t("daily.notDone", { n: DAILY_ITEMS })}
         </span>
       )}
     </>

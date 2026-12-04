@@ -1,6 +1,6 @@
 "use client";
 
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import type { MenuProps } from "../../components/MenuScreen";
 import { Button } from "../../components/ui/Button";
@@ -18,7 +18,7 @@ export function VersusRecordPanel({
   openSignIn,
   record,
 }: Pick<MenuProps, "account" | "openSignIn"> & { record: SlotRecord }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <section
@@ -30,11 +30,11 @@ export function VersusRecordPanel({
       ) : (
         <div className={ar.guestRow}>
           <h2 id="versus-record" className={ar.darkTitle}>
-            {strings.versusRecord.title}
+            {t("versusRecord.title")}
           </h2>
-          <p className={ar.darkBody}>{strings.versusArea.recordGuest}</p>
+          <p className={ar.darkBody}>{t("versusArea.recordGuest")}</p>
           <Button variant="outlined" className={ar.signIn} onClick={openSignIn}>
-            {strings.account.signIn}
+            {t("account.signIn")}
           </Button>
         </div>
       )}

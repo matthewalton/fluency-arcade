@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import type { Miss, Round } from "@/game/types";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import {
   LangSpan,
@@ -13,12 +14,12 @@ import styles from "./gameOver.module.css";
 
 /** The rounds lost, each as what was asked, the accepted answer and what the player did. */
 export function ReviewList({ misses }: { misses: Miss[] }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <section className={styles.review} aria-labelledby="review-heading">
       <h2 id="review-heading" className={styles.heading}>
-        {strings.toReview}
+        {t("toReview")}
       </h2>
       <ol className={styles.list}>
         {misses.map((miss, i) => (
@@ -30,7 +31,7 @@ export function ReviewList({ misses }: { misses: Miss[] }) {
 }
 
 function MissRow({ miss }: { miss: Miss }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const { round } = miss;
   // A gap round's own prompt is the answer's sentence, so its translation is what was asked.
@@ -55,13 +56,13 @@ function MissRow({ miss }: { miss: Miss }) {
       {miss.reason === "timeout" ? (
         <span className={`${styles.line} ${styles.slow}`}>
           <ClockIcon />
-          {strings.tooSlowShort}
+          {t("tooSlowShort")}
         </span>
       ) : (
         miss.given && (
           <span className={`${styles.line} ${styles.given}`}>
             <CrossIcon />
-            <span className={game.srOnly}>{strings.youAnswered}</span>
+            <span className={game.srOnly}>{t("youAnswered")}</span>
             <span
               className={styles.givenAnswer}
               lang={round.answerLang.code}

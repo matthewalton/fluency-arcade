@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { en } from "../i18n/en.ts";
+import { createTranslator } from "next-intl";
+
+import { en, type InterfaceText } from "../i18n/en.ts";
 import { dateText, dayText, timeLeftText, weekLeftText } from "./dates.ts";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -42,34 +47,31 @@ describe("dates in the interface language", () => {
 
 describe("timeLeftText", () => {
   it("gives whole hours, rounded down, from an hour up", () => {
-    assert.equal(timeLeftText(8 * HOUR + 37 * MIN, en), "8h");
-    assert.equal(timeLeftText(HOUR, en), "1h");
-    assert.equal(timeLeftText(23 * HOUR + 59 * MIN, en), "23h");
+    assert.equal(timeLeftText(8 * HOUR + 37 * MIN, t), "8h");
+    assert.equal(timeLeftText(HOUR, t), "1h");
+    assert.equal(timeLeftText(23 * HOUR + 59 * MIN, t), "23h");
   });
 
   it("gives minutes, rounded down, under an hour", () => {
-    assert.equal(timeLeftText(59 * MIN + 59_000, en), "59m");
-    assert.equal(timeLeftText(12 * MIN, en), "12m");
+    assert.equal(timeLeftText(59 * MIN + 59_000, t), "59m");
+    assert.equal(timeLeftText(12 * MIN, t), "12m");
   });
 
   it("never goes below zero", () => {
-    assert.equal(timeLeftText(30_000, en), "0m");
-    assert.equal(timeLeftText(-MIN, en), "0m");
+    assert.equal(timeLeftText(30_000, t), "0m");
+    assert.equal(timeLeftText(-MIN, t), "0m");
   });
 });
 
 describe("weekLeftText", () => {
   it("gives days and hours, rounded down, from a day up", () => {
-    assert.equal(
-      weekLeftText(4 * 24 * HOUR + 6 * HOUR + 59 * MIN, en),
-      "4D 6H",
-    );
-    assert.equal(weekLeftText(24 * HOUR, en), "1D 0H");
+    assert.equal(weekLeftText(4 * 24 * HOUR + 6 * HOUR + 59 * MIN, t), "4D 6H");
+    assert.equal(weekLeftText(24 * HOUR, t), "1D 0H");
   });
 
   it("gives hours, then minutes, in the last day", () => {
-    assert.equal(weekLeftText(23 * HOUR + 59 * MIN, en), "23H");
-    assert.equal(weekLeftText(12 * MIN, en), "12M");
-    assert.equal(weekLeftText(-MIN, en), "0M");
+    assert.equal(weekLeftText(23 * HOUR + 59 * MIN, t), "23H");
+    assert.equal(weekLeftText(12 * MIN, t), "12M");
+    assert.equal(weekLeftText(-MIN, t), "0M");
   });
 });

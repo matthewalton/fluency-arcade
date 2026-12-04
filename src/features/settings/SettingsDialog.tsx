@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Dialog } from "../../components/ui/Dialog";
@@ -11,7 +12,7 @@ import {
   type SoloCard,
 } from "../single-player/soloCards";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /** The phone and tablet settings dialog: the active card's settings and how-to panel. */
 export function SettingsDialog({
@@ -27,14 +28,14 @@ export function SettingsDialog({
   settings: SoloSettings;
   onClose: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <Dialog
-      title={cardName(card, strings).toUpperCase()}
-      closeLabel={strings.title.close}
+      title={cardName(card, t).toUpperCase()}
+      closeLabel={t("title.close")}
       onClose={onClose}
-      className={t.settingsDialogFrame}
+      className={tm.settingsDialogFrame}
     >
       {card.id === GAUNTLET_ID ? (
         <GauntletSettings settings={settings} place="dialog" />

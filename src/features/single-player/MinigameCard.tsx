@@ -1,14 +1,14 @@
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 
 import type { AnyMinigame, MinigameOptions } from "@/game/types";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
+import { infoId } from "@/i18n/translator";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /** The active minigame card: its preview, name, description and PLAY. */
 export function MinigameCard({
@@ -27,29 +27,30 @@ export function MinigameCard({
   playRef: Ref<HTMLButtonElement>;
   onPlay: (id: string) => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
-  const name = strings.modes[minigame.id] ?? minigame.id;
-  const info = strings.minigameInfo[minigame.id];
+  const name = t(`modes.${minigame.id}`);
   const Preview = minigame.Preview;
 
   return (
-    <Panel className={t.card} aria-label={name}>
-      <div className={t.previewBox}>
+    <Panel className={tm.card} aria-label={name}>
+      <div className={tm.previewBox}>
         {content && <Preview pack={content} opts={opts} />}
       </div>
-      <h2 className={t.cardName}>{name.toUpperCase()}</h2>
-      <p className={t.description}>
-        {fill(info.description, { language: pack.meta.target.name })}
+      <h2 className={tm.cardName}>{name.toUpperCase()}</h2>
+      <p className={tm.description}>
+        {t(`minigameInfo.${infoId(minigame)}.description`, {
+          language: pack.meta.target.name,
+        })}
       </p>
       <Button
         ref={playRef}
         variant="primary"
-        className={t.play}
+        className={tm.play}
         disabled={!content}
         onClick={() => onPlay(minigame.id)}
       >
-        {strings.title.play}
+        {t("title.play")}
       </Button>
     </Panel>
   );

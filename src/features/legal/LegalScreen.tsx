@@ -1,9 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { AreaScreen } from "../hub/AreaScreen";
 
@@ -29,7 +27,7 @@ export function LegalScreen({
       /** None: the Credits are generated. */ updated?: never;
     }
 ) & { children: ReactNode }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <AreaScreen screen={screen}>
@@ -37,7 +35,7 @@ export function LegalScreen({
         <article className={n.legalText}>
           {updated && (
             <p className={n.legalUpdated}>
-              {fill(strings.legal.lastUpdated, { date: updated })}
+              {t("legal.lastUpdated", { date: updated })}
             </p>
           )}
           {children}

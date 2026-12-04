@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
 import type {
@@ -8,7 +9,6 @@ import type {
 } from "@/features/wordbook/wordbookFilter";
 import { wordStatsQuery } from "@/features/wordbook/wordStats";
 import { langText, targetText } from "@/game/types";
-import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -114,9 +114,9 @@ function RowMeta({
   tab: WordbookTab;
   order: WordbookOrder;
 }) {
-  const strings = useStrings();
-  const lang = useInterfaceLang();
-  const { main, sub, tone } = rowMeta(entry, tab, order, strings, lang);
+  const t = useTranslations();
+  const lang = useLocale();
+  const { main, sub, tone } = rowMeta(entry, tab, order, t, lang);
 
   return (
     <span className={w.meta}>

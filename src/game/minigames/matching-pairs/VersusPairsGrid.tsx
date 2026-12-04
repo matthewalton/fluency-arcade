@@ -1,9 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type Dispatch, type SetStateAction, useState } from "react";
 
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import { useEscape } from "@/lib/useEscape";
 
 import { pairGiven } from "../../../features/versus/versusPairs";
@@ -80,7 +79,7 @@ export function VersusPairsGrid({
   /** Settles once the server has replied to the pair, or the send failed. */
   onSubmit: (answer: string) => Promise<void>;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [{ picked: pick0, sent, flying }, setPicks] = useState<Picks>(NO_PICKS);
   const lockedOut = pips > 0;
@@ -93,8 +92,8 @@ export function VersusPairsGrid({
     pick0 && pairTileState(board, pick0.itemId) === "free" ? pick0 : null;
   const gridRef = useTileFocus(phase, round.tiles, theirs);
   const claimedBy: Partial<Record<PairTileState, string>> = {
-    mine: strings.versus.yourPair,
-    theirs: fill(strings.versus.rivalPair, { rival: rivalName }),
+    mine: t("versus.yourPair"),
+    theirs: t("versus.rivalPair", { rival: rivalName }),
   };
 
   useEscape(() => setPicks((p) => ({ ...p, picked: null })), {
@@ -123,7 +122,7 @@ export function VersusPairsGrid({
       ref={gridRef}
       className={`${styles.matchGrid} ${styles.matchShared}`}
       role="group"
-      aria-label={strings.matchBoardLabel}
+      aria-label={t("matchBoardLabel")}
     >
       {(round.tiles ?? []).map(({ key, side, text }) => {
         const state = pairTileState(board, key);

@@ -1,5 +1,5 @@
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
-import type { Strings } from "@/i18n/en";
+import { modeName, type Translator } from "@/i18n/translator";
 
 /** Gauntlet's card id on the Single player list: it is not a minigame of its own. */
 export const GAUNTLET_ID = "gauntlet";
@@ -23,7 +23,5 @@ export const soloCards = (minigames: readonly AnyMinigame[]): SoloCard[] =>
     : [...minigames];
 
 /** The card's name as written, before it is upper-cased for a button. */
-export const cardName = (card: SoloCard, strings: Strings): string =>
-  card.id === GAUNTLET_ID
-    ? strings.gauntlet.name
-    : (strings.modes[card.id] ?? card.id);
+export const cardName = (card: SoloCard, t: Translator): string =>
+  card.id === GAUNTLET_ID ? t("gauntlet.name") : modeName(t, card.id);

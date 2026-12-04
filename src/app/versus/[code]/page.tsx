@@ -3,13 +3,17 @@ import { Suspense } from "react";
 
 import { cleanCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
-export const metadata: Metadata = {
-  title: defaultStrings.versusArea.title,
-  // Rooms expire: kept out of search, but crawlable so the noindex is read.
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return {
+    title: t("versusArea.title"),
+    // Rooms expire: kept out of search, but crawlable so the noindex is read.
+    robots: { index: false },
+  };
+}
 
 /** A versus room: the link a friend opens joins it directly. The room loads in the browser. */
 export default function VersusPage({ params }: PageProps<"/versus/[code]">) {

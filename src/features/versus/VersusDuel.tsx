@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import {
@@ -9,7 +10,7 @@ import {
 import { versusBand } from "@/features/versus/versusBand";
 import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
-import { useStrings } from "@/i18n/StringsProvider";
+import { modeName } from "@/i18n/translator";
 import type { LanguagePack } from "@/packs/types";
 
 import { NamePlate } from "../duel/NamePlate";
@@ -37,11 +38,11 @@ export function VersusDuel({
   pack: LanguagePack;
   room: DuelCalls;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const { state, fuseLit, locked, board, onSubmit, lockedOut, pairs } =
     useVersusRace(snapshot, seat, room);
-  const rivalName = seatName(snapshot, otherSeat(seat), strings);
+  const rivalName = seatName(snapshot, otherSeat(seat), t);
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
   // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
   const [seenChanges] = useState(snapshot.settingsChanges);
@@ -67,7 +68,7 @@ export function VersusDuel({
         leave={room.leave}
       />
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
-        <NamePlate name={(strings.modes[minigame] ?? minigame).toUpperCase()} />
+        <NamePlate name={modeName(t, minigame).toUpperCase()} />
         <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
         <VersusBoard
           state={state}
@@ -85,7 +86,7 @@ export function VersusDuel({
               rivalName,
               board: pairs && { ...pairs, pips: board.pips },
             },
-            strings,
+            t,
           )}
           onSubmit={onSubmit}
           gameOverPanel={

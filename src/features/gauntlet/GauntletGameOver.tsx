@@ -1,6 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import type { DuelState } from "@/game/duel";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { GameOverPanel } from "../duel/GameOverPanel";
@@ -28,8 +28,7 @@ export function GauntletGameOver({
   onMenu: () => void;
   onOpenSignIn?: () => void;
 }) {
-  const strings = useStrings();
-  const s = strings.gauntlet;
+  const t = useTranslations();
 
   const mode = state.gauntlet?.mode ?? "normal";
 
@@ -40,15 +39,15 @@ export function GauntletGameOver({
       onStart={onStart}
       onBack={onMenu}
       daily={null}
-      startLabel={s.startAgain}
+      startLabel={t("gauntlet.startAgain")}
       result={
         <>
           {state.score === 1
-            ? s.survivedOne
-            : fill(s.survived, { n: state.score })}
-          <span className={styles.tag}>{s.modes[mode]}</span>
+            ? t("gauntlet.survivedOne")
+            : t("gauntlet.survived", { n: state.score })}
+          <span className={styles.tag}>{t(`gauntlet.modes.${mode}`)}</span>
           {state.newBest && (
-            <span className={styles.newBest}>{strings.newBest}</span>
+            <span className={styles.newBest}>{t("newBest")}</span>
           )}
         </>
       }

@@ -1,6 +1,6 @@
+import type { Translator } from "@/i18n/translator";
+
 import type { DuelState } from "../../game/duel.ts";
-import type { Strings } from "../../i18n/en.ts";
-import { fill } from "../../i18n/fill.ts";
 
 /**
  * The band over the prompt after an outcome: its colour, its pixel label, and
@@ -25,7 +25,7 @@ export function feedbackBandContent(
     round,
     stage,
   }: Pick<DuelState, "phase" | "outcome" | "round" | "stage">,
-  strings: Strings,
+  t: Translator,
 ): FeedbackBandContent | null {
   if (phase !== "resolving" || !outcome) {
     return null;
@@ -34,14 +34,14 @@ export function feedbackBandContent(
   // One band, not CORRECT then a second band: the stage it leads to.
   const stageBand: FeedbackBandContent = {
     tone: "stage",
-    label: fill(strings.stageUp, { stage: stage + 1 }),
+    label: t("stageUp", { stage: stage + 1 }),
     word: "stageClear",
   };
 
   if (round.board) {
     // Matching pairs: a pair's result stays on its tiles; a band only when the board ends.
     if (outcome.reason === "timeout") {
-      return { tone: "wrong", label: strings.timeUp, word: null };
+      return { tone: "wrong", label: t("timeUp"), word: null };
     }
 
     return outcome.stageCleared ? stageBand : null;
@@ -50,7 +50,7 @@ export function feedbackBandContent(
   if (outcome.reason !== "correct") {
     return {
       tone: "wrong",
-      label: outcome.reason === "timeout" ? strings.tooSlow : strings.wrong,
+      label: outcome.reason === "timeout" ? t("tooSlow") : t("wrong"),
       word: "reveal",
     };
   }
@@ -60,6 +60,6 @@ export function feedbackBandContent(
   }
 
   return outcome.comeback
-    ? { tone: "right", label: strings.comeback, word: "comeback" }
-    : { tone: "right", label: strings.correct, word: "correct" };
+    ? { tone: "right", label: t("comeback"), word: "comeback" }
+    : { tone: "right", label: t("correct"), word: "correct" };
 }

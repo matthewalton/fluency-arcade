@@ -1,22 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { DIFFICULTIES } from "@/config/game";
 import { playPressSound } from "@/features/sound/sound";
 import type { Difficulty, Direction } from "@/game/types";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
 import { Button } from "../../components/ui/Button";
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /**
  * The three-way difficulty switch (board DifficultyRow), each option with its
- * signal bars. Its colours come from the `t.settings` block around it.
+ * signal bars. Its colours come from the `tm.settings` block around it.
  */
 export function DifficultySwitch({
   value,
@@ -25,27 +25,27 @@ export function DifficultySwitch({
   value: Difficulty;
   onChange: (d: Difficulty) => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <ToggleGroup
-      label={strings.difficulty.label}
+      label={t("difficulty.label")}
       options={DIFFICULTIES}
       value={value}
       onValueChange={onChange}
-      className={t.difficultySwitch}
-      optionClassName={(d) => `${t.difficultyOption} ${t[`difficulty_${d}`]}`}
+      className={tm.difficultySwitch}
+      optionClassName={(d) => `${tm.difficultyOption} ${tm[`difficulty_${d}`]}`}
       renderOption={(d, level) => (
         <>
-          <span className={t.difficultyBars} aria-hidden="true">
+          <span className={tm.difficultyBars} aria-hidden="true">
             {DIFFICULTIES.map((b, n) => (
               <span
                 key={b}
-                className={`${t.difficultyBar} ${n <= level ? t.difficultyBarOn : ""}`}
+                className={`${tm.difficultyBar} ${n <= level ? tm.difficultyBarOn : ""}`}
               />
             ))}
           </span>
-          {strings.difficulty.names[d]}
+          {t(`difficulty.names.${d}`)}
         </>
       )}
     />
@@ -55,7 +55,7 @@ export function DifficultySwitch({
 /**
  * The direction switch (board ToggleOutline): on means reversed, target →
  * base, and the label reads the way rounds are asked now. Its colours come
- * from the `t.settings` block around it.
+ * from the `tm.settings` block around it.
  */
 export function DirectionSwitch({
   pack,
@@ -66,7 +66,7 @@ export function DirectionSwitch({
   value: Direction;
   onChange: (d: Direction) => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const labelId = useId();
   const { base, target } = pack.meta;
@@ -76,20 +76,20 @@ export function DirectionSwitch({
     <Button
       role="switch"
       aria-checked={value === "toBase"}
-      aria-label={strings.directionSwitch}
+      aria-label={t("directionSwitch")}
       aria-describedby={labelId}
-      className={t.directionSwitch}
+      className={tm.directionSwitch}
       silent
       onClick={() => {
         onChange(value === "toTarget" ? "toBase" : "toTarget");
         playPressSound("toggle");
       }}
     >
-      <span id={labelId} className={t.directionLabel}>
+      <span id={labelId} className={tm.directionLabel}>
         <DirectionLabel from={from} to={to} />
       </span>
-      <span className={t.switchTrack} aria-hidden="true">
-        <span className={t.switchKnob} />
+      <span className={tm.switchTrack} aria-hidden="true">
+        <span className={tm.switchKnob} />
       </span>
     </Button>
   );

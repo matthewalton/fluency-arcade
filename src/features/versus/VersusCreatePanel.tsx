@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -25,12 +26,12 @@ export function VersusCreatePanel({
   settings: SoloSettings;
   showDirection: boolean;
 } & Pick<ReturnType<typeof useRoomActions>, "busy" | "find" | "create">) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <Panel className={g.panel} aria-labelledby="versus-create">
       <h2 id="versus-create" className={styles.srOnly}>
-        {strings.versus.createTitle}
+        {t("versus.createTitle")}
       </h2>
       <PickSettings
         pack={pack}
@@ -47,7 +48,7 @@ export function VersusCreatePanel({
           aria-busy={busy === "find" || undefined}
           onClick={() => void find()}
         >
-          {busy === "find" ? strings.versus.working : strings.versus.findButton}
+          {busy === "find" ? t("versus.working") : t("versus.findButton")}
         </Button>
         <Button
           variant="primary"
@@ -56,9 +57,7 @@ export function VersusCreatePanel({
           aria-busy={busy === "create" || undefined}
           onClick={() => void create()}
         >
-          {busy === "create"
-            ? strings.versus.working
-            : strings.versus.createButton}
+          {busy === "create" ? t("versus.working") : t("versus.createButton")}
         </Button>
       </PickSettings>
     </Panel>

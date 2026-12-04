@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import type { DailyStatus } from "@/features/daily/daily";
-import type { Strings } from "@/i18n/en";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
 
@@ -34,9 +33,9 @@ function Chevron() {
 }
 
 /** The card's name and its one line. */
-const cardText = (line: string, s: Strings["daily"]) => (
+const cardText = (line: string, t: Translator) => (
   <span className={n.cardText}>
-    <span className={n.cardName}>{s.tag}</span>
+    <span className={n.cardName}>{t("daily.tag")}</span>
     <span className={n.cardLine}>{line}</span>
   </span>
 );
@@ -69,8 +68,7 @@ export function DailyCard({
   serverNow: number;
   onOpenSignIn: () => void;
 }) {
-  const strings = useStrings();
-  const s = strings.daily;
+  const t = useTranslations();
 
   const { day, msLeft } = useUtcDay(serverNow);
   const router = useRouter();
@@ -88,14 +86,16 @@ export function DailyCard({
     return (
       <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
         <FlameIcon className={n.cardIcon} />
-        {cardText(s.guestLine, s)}
+        {cardText(t("daily.guestLine"), t)}
         <Chevron />
       </Button>
     );
   }
 
   const streak =
-    status.streak === 1 ? s.streakOne : fill(s.streak, { n: status.streak });
+    status.streak === 1
+      ? t("daily.streakOne")
+      : t("daily.streak", { n: status.streak });
 
   // Once done, the card is muted and has nothing to open until tomorrow's
   // challenge. The chevron stays, as in every state, so the card never changes
@@ -105,8 +105,8 @@ export function DailyCard({
       <div className={`${n.card} ${n.cardDaily} ${n.cardIdle} ${n.cardDone}`}>
         <FlameIcon className={n.cardIcon} />
         {cardText(
-          fill(s.next, { streak, time: timeLeftText(msLeft, strings) }),
-          s,
+          t("daily.next", { streak, time: timeLeftText(msLeft, t) }),
+          t,
         )}
         <Chevron />
       </div>
@@ -116,7 +116,7 @@ export function DailyCard({
   return (
     <Link href="/daily" className={`${n.card} ${n.cardDaily}`}>
       <FlameIcon className={n.cardIcon} />
-      {cardText(streak, s)}
+      {cardText(streak, t)}
       <Chevron />
     </Link>
   );

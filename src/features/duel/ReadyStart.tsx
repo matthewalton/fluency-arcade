@@ -1,6 +1,5 @@
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 
@@ -8,7 +7,7 @@ import styles from "./game.module.css";
 
 /** The ready screen: one START button, pressed by click, Enter or Space. */
 export function ReadyStart({ onStart }: { onStart: () => void }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -45,9 +44,9 @@ export function ReadyStart({ onStart }: { onStart: () => void }) {
         className={`${styles.goldButton} ${styles.startButton}`}
         onClick={onStart}
       >
-        {strings.start}
+        {t("start")}
       </Button>
-      <span className={styles.readyHint}>{strings.pressEnter}</span>
+      <span className={styles.readyHint}>{t("pressEnter")}</span>
     </div>
   );
 }

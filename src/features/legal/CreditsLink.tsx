@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /**
  * The Single player area's small Credits link: it opens a dialog with the
@@ -24,7 +24,7 @@ export function CreditsLink({
   pack: PackShell;
   className?: string;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [open, setOpen] = useState(false);
   const credits = pack.meta.credits ?? [];
@@ -36,21 +36,21 @@ export function CreditsLink({
   return (
     <>
       <Button
-        className={`${t.creditsLink} ${className ?? ""}`}
+        className={`${tm.creditsLink} ${className ?? ""}`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        {strings.title.credits}
+        {t("title.credits")}
       </Button>
       {open && (
         <Dialog
-          title={strings.title.creditsTitle}
-          closeLabel={strings.title.close}
+          title={t("title.creditsTitle")}
+          closeLabel={t("title.close")}
           onClose={() => setOpen(false)}
-          className={t.creditsDialog}
+          className={tm.creditsDialog}
         >
-          <p className={t.creditsLead}>{strings.creditsLabel}</p>
-          <ul className={t.creditsList}>
+          <p className={tm.creditsLead}>{t("creditsLabel")}</p>
+          <ul className={tm.creditsList}>
             {credits.map((c) => (
               <li key={c.url}>
                 <a href={c.url} target="_blank" rel="noreferrer">
@@ -60,8 +60,8 @@ export function CreditsLink({
               </li>
             ))}
           </ul>
-          <Link href="/credits" className={t.allCredits}>
-            {strings.title.allCredits}
+          <Link href="/credits" className={tm.allCredits}>
+            {t("title.allCredits")}
           </Link>
         </Dialog>
       )}

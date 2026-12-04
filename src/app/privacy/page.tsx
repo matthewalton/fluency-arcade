@@ -16,14 +16,14 @@ import { OperatorSection } from "@/features/legal/privacy/OperatorSection";
 import { ProcessorsSection } from "@/features/legal/privacy/ProcessorsSection";
 import { RetentionSection } from "@/features/legal/privacy/RetentionSection";
 import { RightsSection } from "@/features/legal/privacy/RightsSection";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = indexedMetadata(
-  siteCopy(),
-  "/privacy",
-  defaultStrings.legal.privacyTitle,
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return indexedMetadata(siteCopy(), "/privacy", t("legal.privacyTitle"));
+}
 
 /**
  * The Privacy Policy, one component per section. Every claim in them is

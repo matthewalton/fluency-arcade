@@ -1,5 +1,4 @@
-import type { Strings } from "../i18n/en.ts";
-import { fill } from "../i18n/fill.ts";
+import type { Translator } from "../i18n/translator.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -37,28 +36,27 @@ export function dateText(d: Date, lang: string): string {
  * an hour. Hand-written over `Intl.DurationFormat`, which is missing from
  * older Safari and from TypeScript's lib; the short forms are interface text.
  */
-export function timeLeftText(ms: number, strings: Strings): string {
+export function timeLeftText(ms: number, t: Translator): string {
   const total = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(total / 60);
 
-  return h > 0
-    ? fill(strings.daily.hours, { h })
-    : fill(strings.daily.minutes, { m: total });
+  return h > 0 ? t("daily.hours", { h }) : t("daily.minutes", { m: total });
 }
 
 /**
  * Time left in the leaderboard week, rounded down: days and hours ("4D 6H"),
  * hours ("6H") in the last day, minutes ("12M") in the last hour.
  */
-export function weekLeftText(ms: number, strings: Strings): string {
-  const s = strings.leaderboard;
+export function weekLeftText(ms: number, t: Translator): string {
   const total = Math.max(0, Math.floor(ms / 60_000));
   const h = Math.floor(total / 60);
   const d = Math.floor(h / 24);
 
   if (d > 0) {
-    return fill(s.days, { d, h: h % 24 });
+    return t("leaderboard.days", { d, h: h % 24 });
   }
 
-  return h > 0 ? fill(s.hours, { h }) : fill(s.minutes, { m: total });
+  return h > 0
+    ? t("leaderboard.hours", { h })
+    : t("leaderboard.minutes", { m: total });
 }

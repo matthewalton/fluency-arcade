@@ -1,21 +1,24 @@
-"use client";
-
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-import { useStrings } from "@/i18n/StringsProvider";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import n from "../../components/nav.module.css";
 
-/** The quiet Privacy, Terms and Credits links at the foot of the hub and the language step. */
-export function LegalLinks() {
-  const strings = useStrings();
-  const s = strings.legal;
+/**
+ * The quiet Privacy, Terms and Credits links at the foot of the hub and the
+ * language step. A server component, so its text is read on the server: a
+ * client screen gets it as a prop. `shell` is for the static shell, which is
+ * in the default interface language.
+ */
+export async function LegalLinks({ shell = false }: { shell?: boolean }) {
+  const t = shell ? await getShellTranslations() : await getTranslations();
 
   return (
-    <nav className={n.legalLinks} aria-label={s.linksLabel}>
-      <Link href="/privacy">{s.privacyLink}</Link>
-      <Link href="/terms">{s.termsLink}</Link>
-      <Link href="/credits">{s.creditsLink}</Link>
+    <nav className={n.legalLinks} aria-label={t("legal.linksLabel")}>
+      <Link href="/privacy">{t("legal.privacyLink")}</Link>
+      <Link href="/terms">{t("legal.termsLink")}</Link>
+      <Link href="/credits">{t("legal.creditsLink")}</Link>
     </nav>
   );
 }

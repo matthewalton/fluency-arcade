@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
@@ -8,9 +9,6 @@ import {
   type RoomSnapshot,
   type Seat,
 } from "@/features/versus/versus";
-import type { Strings } from "@/i18n/en";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button, buttonClass } from "../../components/ui/Button";
 import { seatName } from "./seatName";
@@ -38,10 +36,10 @@ export function VersusOverBar({
   changed: "game" | "settings" | null;
   leave: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const rival = otherSeat(seat);
-  const rivalName = seatName(snapshot, rival, strings);
+  const rivalName = seatName(snapshot, rival, t);
   const rivalGone = snapshot.left.includes(rival);
   const asked = snapshot.rematch.includes(seat);
   const rivalAsked = snapshot.rematch.includes(rival);
@@ -63,14 +61,11 @@ export function VersusOverBar({
     }
   };
 
-  const ask = askLine(
-    {
-      asked,
-      rivalAsked,
-      changed: seat === "p2" ? changed : null,
-    },
-    strings,
-  );
+  const ask = askLine({
+    asked,
+    rivalAsked,
+    changed: seat === "p2" ? changed : null,
+  });
   let note: ReactNode;
 
   if (rivalGone) {
@@ -81,17 +76,17 @@ export function VersusOverBar({
         className={buttonClass(`${styles.goldButton} ${v.overBack}`, "primary")}
         onClick={leave}
       >
-        {strings.versus.backToMenu}
+        {t("versus.backToMenu")}
       </Link>
     );
   } else if (ask) {
     note = (
       <span className={v.overAsk} role="status">
-        {fill(ask, { rival: rivalName })}
+        {t(ask, { rival: rivalName })}
       </span>
     );
   } else {
-    note = <span className={v.overNote}>{strings.versus.rematchNote}</span>;
+    note = <span className={v.overNote}>{t("versus.rematchNote")}</span>;
   }
 
   return (
@@ -105,38 +100,33 @@ export function VersusOverBar({
         disabled={rivalGone || asked || sending}
         aria-pressed={asked}
       >
-        {rivalGone ? strings.versus.rivalLeft : strings.versus.rematch}
+        {rivalGone ? t("versus.rivalLeft") : t("versus.rematch")}
       </Button>
     </div>
   );
 }
 
-/** The line beside REMATCH, if any: whose press it waits for, else that PLAYER 1 changed the settings. */
-function askLine(
-  {
-    asked,
-    rivalAsked,
-    changed,
-  }: {
-    asked: boolean;
-    rivalAsked: boolean;
-    changed: "game" | "settings" | null;
-  },
-  strings: Strings,
-): string | null {
+/** The line beside REMATCH, if any, by message key: whose press it waits for, else that PLAYER 1 changed the settings. */
+function askLine({
+  asked,
+  rivalAsked,
+  changed,
+}: {
+  asked: boolean;
+  rivalAsked: boolean;
+  changed: "game" | "settings" | null;
+}) {
   if (asked) {
-    return strings.versus.waitingForRival;
+    return "versus.waitingForRival";
   }
 
   if (rivalAsked) {
-    return strings.versus.rivalWantsRematch;
+    return "versus.rivalWantsRematch";
   }
 
   if (!changed) {
     return null;
   }
 
-  return changed === "game"
-    ? strings.versus.changedGame
-    : strings.versus.changedSettings;
+  return changed === "game" ? "versus.changedGame" : "versus.changedSettings";
 }

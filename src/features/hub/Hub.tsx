@@ -1,13 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import type { HubData } from "@/features/hub/server/data/hub";
 
-import { Brand } from "../../components/Brand";
 import { MenuScreen } from "../../components/MenuScreen";
 import { TopBar } from "../../components/TopBar";
 import { AccountCorner } from "../account/AccountCorner";
 import { DailyCard } from "../daily/DailyCard";
-import { LegalLinks } from "../legal/LegalLinks";
 import { HubCards } from "./HubCards";
 import { HubCoach } from "./HubCoach";
 
@@ -16,19 +16,24 @@ import { HubCoach } from "./HubCoach";
  * and the Privacy, Terms and Credits links under them. `hasDaily`: whether
  * the pack has a daily set today; `hub`: the account's daily status and
  * Stik's tip; both read on the server, so the hub's first render has them.
+ * `brand` and `legalLinks` are the server's `Brand` and `LegalLinks`.
  */
 export function HubScreen({
   hasDaily,
   hub,
+  brand,
+  legalLinks,
 }: {
   hasDaily: boolean;
   hub: HubData;
+  brand: ReactNode;
+  legalLinks: ReactNode;
 }) {
   return (
     <MenuScreen
       bar={({ pack, account, openSignIn }) => (
         <TopBar
-          lead={<Brand place="topBar" />}
+          lead={brand}
           account={
             <AccountCorner
               account={account}
@@ -63,7 +68,7 @@ export function HubScreen({
               )
             }
           />
-          <LegalLinks />
+          {legalLinks}
         </>
       )}
     </MenuScreen>

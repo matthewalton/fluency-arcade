@@ -1,10 +1,9 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
 import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { AnkiExportButton } from "./AnkiExportButton";
 import { useBook } from "./useBook";
@@ -28,8 +27,7 @@ export function TabTools({
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
 }) {
-  const strings = useStrings();
-  const s = strings.wordbook;
+  const t = useTranslations();
 
   const { pack } = useBook();
   const [exportFailed, setExportFailed] = useState(false);
@@ -39,7 +37,7 @@ export function TabTools({
       <div className={w.listHead}>
         {tab === "best" && (
           <p className={w.intro}>
-            {fill(s.bestIntro, { n: WORDBOOK.bestMinAnswers })}
+            {t("wordbook.bestIntro", { n: WORDBOOK.bestMinAnswers })}
           </p>
         )}
         <AnkiExportButton
@@ -52,7 +50,7 @@ export function TabTools({
       </div>
       {exportFailed && (
         <p className={`${w.intro} ${w.exportError}`} role="alert">
-          {s.ankiExportError}
+          {t("wordbook.ankiExportError")}
         </p>
       )}
     </>

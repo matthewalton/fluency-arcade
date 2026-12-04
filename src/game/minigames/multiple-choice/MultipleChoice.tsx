@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { useStrings } from "@/i18n/StringsProvider";
 import { askableWords } from "@/packs";
 
 import type { ShowcaseProps, StripMinigame } from "../../types";
@@ -15,7 +16,7 @@ import {
   startChoicePracticeDraw,
 } from "./multipleChoiceRounds";
 
-import t from "@/components/title.module.css";
+import tm from "@/components/title.module.css";
 
 /** The pack's first word, asked to the target language, with its options in the pack's order. */
 const sampleOf = (pack: ShowcaseProps["pack"]) =>
@@ -26,22 +27,22 @@ function MultipleChoicePreview({ pack }: ShowcaseProps) {
   const { prompt } = round;
 
   return (
-    <span className={t.preview}>
+    <span className={tm.preview}>
       <span
-        className={t.pvPrompt}
+        className={tm.pvPrompt}
         lang={prompt.lang}
         dir={prompt.dir}
         style={wordBreakStyle(prompt)}
       >
         {prompt.text}
       </span>
-      <span className={`${t.pvChips} ${t.pvChipsFour}`}>
+      <span className={`${tm.pvChips} ${tm.pvChipsFour}`}>
         {(round.options ?? []).map((o) => (
           <span
             key={o}
             lang={round.answerLang.code}
             dir={round.answerLang.dir}
-            className={`${t.pvChip} ${o === round.reveal.text ? t.pvChipOn : ""}`}
+            className={`${tm.pvChip} ${o === round.reveal.text ? tm.pvChipOn : ""}`}
           >
             {o}
           </span>
@@ -52,34 +53,33 @@ function MultipleChoicePreview({ pack }: ShowcaseProps) {
 }
 
 function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const round = sampleOf(pack);
   const { prompt } = round;
-  const steps = strings.minigameInfo["multiple-choice"].steps;
 
   return (
     <>
       <HowToStep
         n={1}
-        text={steps[0]}
+        text={t("minigameInfo.multiple-choice.steps.0")}
         visual={
-          <span className={t.stepPrompt} lang={prompt.lang} dir={prompt.dir}>
+          <span className={tm.stepPrompt} lang={prompt.lang} dir={prompt.dir}>
             {prompt.text}
           </span>
         }
       />
       <HowToStep
         n={2}
-        text={steps[1]}
+        text={t("minigameInfo.multiple-choice.steps.1")}
         visual={
-          <span className={t.stepChipsFour}>
+          <span className={tm.stepChipsFour}>
             {(round.options ?? []).map((o) => (
               <span
                 key={o}
                 lang={round.answerLang.code}
                 dir={round.answerLang.dir}
-                className={`${t.stepChip} ${o === round.reveal.text ? t.stepChipOn : ""}`}
+                className={`${tm.stepChip} ${o === round.reveal.text ? tm.stepChipOn : ""}`}
               >
                 {o}
               </span>
@@ -87,7 +87,11 @@ function MultipleChoiceHowTo({ pack }: ShowcaseProps) {
           </span>
         }
       />
-      <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
+      <HowToStep
+        n={3}
+        text={t("minigameInfo.multiple-choice.steps.2")}
+        visual={<StageProgressVisual />}
+      />
     </>
   );
 }

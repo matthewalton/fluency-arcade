@@ -1,10 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useId, useRef, useState } from "react";
 
 import type { Account } from "@/features/account/useAccount";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { type MenuDialog, MenuDialogs } from "../../components/MenuDialogs";
 import { useScreenAccount } from "../../components/ScreenAccount";
@@ -32,7 +31,7 @@ export function AccountCorner({
   packId: string;
   onOpenSignIn: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [menuOpenState, setMenuOpen] = useState(false);
   // The menu opens one dialog at a time: the versus record, username or delete account.
@@ -54,7 +53,7 @@ export function AccountCorner({
     return <SignInButton onClick={onOpenSignIn} />;
   }
 
-  const accountAria = fill(strings.account.accountAria, { name: user.name });
+  const accountAria = t("account.accountAria", { name: user.name });
 
   const openDialog = (next: MenuDialog) => {
     // The dialog hands focus back to what had it when it opened: the chip,

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { PRACTICE_MIN_MISSED } from "@/config/game";
@@ -10,8 +11,6 @@ import {
   type PracticeWay,
   wayName,
 } from "@/features/study/practiceWays";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
@@ -36,23 +35,22 @@ export function PractiseWays({ ways }: { ways: readonly PracticeWay[] }) {
 
 /** One way to practise: its name, how many missed items it has, and PRACTISE once it has enough. */
 function Way({ way }: { way: PracticeWay }) {
-  const strings = useStrings();
-  const s = strings.studyArea;
+  const t = useTranslations();
 
   const ready =
     typeof way.count === "number" && way.count >= PRACTICE_MIN_MISSED;
   const note =
     way.count == null
-      ? s.nothingKept
+      ? t("studyArea.nothingKept")
       : way.count === "loading"
-        ? strings.wordbook.loading
+        ? t("wordbook.loading")
         : ready
-          ? fill(s.missed, { n: way.count })
-          : fill(s.needs, { n: way.count, min: PRACTICE_MIN_MISSED });
-  const name = minigameName(way.minigame, strings);
-  const aria = fill(s.practiseAria, {
+          ? t("studyArea.missed", { n: way.count })
+          : t("studyArea.needs", { n: way.count, min: PRACTICE_MIN_MISSED });
+  const name = minigameName(way.minigame, t);
+  const aria = t("studyArea.practiseAria", {
     way: way.languages
-      ? fill(s.minigameWay, { minigame: name, way: wayName(way, strings) })
+      ? t("studyArea.minigameWay", { minigame: name, way: wayName(way, t) })
       : name,
   });
 
@@ -76,11 +74,11 @@ function Way({ way }: { way: PracticeWay }) {
           className={ar.practise}
           aria-label={aria}
         >
-          {s.practise}
+          {t("studyArea.practise")}
         </Link>
       ) : (
         <Button className={ar.practise} aria-label={aria} disabled>
-          {s.practise}
+          {t("studyArea.practise")}
         </Button>
       )}
     </li>

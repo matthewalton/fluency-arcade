@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 
-import {
-  interfaceLangOf,
-  readChosenPack,
-} from "@/features/language/server/chosenPack";
-import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
-import { StringsProvider } from "@/i18n/StringsProvider";
+import { readChosenPack } from "@/features/language/server/chosenPack";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 
 import { ChosenPackProvider } from "./ChosenPack";
 
@@ -22,11 +18,14 @@ export async function InChosenPack({
   children: ReactNode;
 }) {
   const packId = await readChosenPack();
-  const lang = outsidePack ? DEFAULT_INTERFACE_LANG : interfaceLangOf(packId);
 
   return (
     <ChosenPackProvider packId={packId}>
-      <StringsProvider lang={lang}>{children}</StringsProvider>
+      {outsidePack ? (
+        children
+      ) : (
+        <PackInterfaceText>{children}</PackInterfaceText>
+      )}
     </ChosenPackProvider>
   );
 }

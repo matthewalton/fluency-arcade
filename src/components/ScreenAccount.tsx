@@ -8,7 +8,6 @@ import {
   setSignedInProgress,
 } from "@/features/account/progress";
 import { shownPackId } from "@/features/language/packCookie";
-import { StringsProvider } from "@/i18n/StringsProvider";
 import type { Screen, ScreenAccount } from "@/server/data/screen";
 
 import { ChosenPackProvider } from "../features/language/ChosenPack";
@@ -17,14 +16,12 @@ const ScreenAccountContext = createContext<ScreenAccount | null>(null);
 
 /**
  * What a page's Suspense hole read on the server for every screen under it:
- * the chosen pack (ADR 0011), the interface language that follows it
- * (ADR 0001) and the player's account, there in the first
+ * the chosen pack (ADR 0011) and the player's account, there in the first
  * render. The account's best scores also go to `progress`, which a duel
  * reads when it starts and records new bests through.
  */
 export function ScreenProvider({
   packId,
-  interfaceLang,
   account,
   children,
 }: Screen & { children: ReactNode }) {
@@ -49,9 +46,7 @@ export function ScreenProvider({
 
   return (
     <ChosenPackProvider packId={packId}>
-      <StringsProvider lang={interfaceLang}>
-        <ScreenAccountContext value={account}>{children}</ScreenAccountContext>
-      </StringsProvider>
+      <ScreenAccountContext value={account}>{children}</ScreenAccountContext>
     </ChosenPackProvider>
   );
 }

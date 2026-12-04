@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { loadScreen } from "@/server/data/screen";
 
 import { ScreenProvider } from "./ScreenAccount";
@@ -20,13 +20,12 @@ export async function InScreen({
   const screen = await loadScreen();
 
   return (
-    <ScreenProvider
-      {...screen}
-      interfaceLang={
-        outsidePack ? DEFAULT_INTERFACE_LANG : screen.interfaceLang
-      }
-    >
-      {children}
+    <ScreenProvider {...screen}>
+      {outsidePack ? (
+        children
+      ) : (
+        <PackInterfaceText>{children}</PackInterfaceText>
+      )}
     </ScreenProvider>
   );
 }

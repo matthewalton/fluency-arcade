@@ -1,14 +1,14 @@
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import { Button } from "../../components/ui/Button";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /** Pixel sliders, the SETTINGS button's icon. */
 function SlidersIcon() {
   return (
     <svg
-      className={t.settingsIcon}
+      className={tm.settingsIcon}
       viewBox="0 0 9 9"
       shapeRendering="crispEdges"
       aria-hidden="true"
@@ -34,17 +34,17 @@ export function SettingsButton({
   value: string | null;
   onOpen: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <Button
-      className={t.settingsButton}
+      className={tm.settingsButton}
       aria-haspopup="dialog"
       onClick={onOpen}
     >
       <SlidersIcon />
-      {strings.title.settings}
-      {value && <span className={t.settingsValue}>{value}</span>}
+      {t("title.settings")}
+      {value && <span className={tm.settingsValue}>{value}</span>}
     </Button>
   );
 }

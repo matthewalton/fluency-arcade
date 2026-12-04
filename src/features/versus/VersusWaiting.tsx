@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { RULES } from "@/config/game";
@@ -12,9 +13,7 @@ import {
   type Seat,
 } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import type { Strings } from "@/i18n/en";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
@@ -69,7 +68,7 @@ export function VersusWaiting({
   onChange: (settings: RoomChoice) => Promise<void>;
   onLeave: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const rival = otherSeat(seat);
   const joined = snapshot.players[rival] != null;
@@ -92,15 +91,13 @@ export function VersusWaiting({
           <Link
             href="/"
             className={n.back}
-            aria-label={strings.nav.backAria}
+            aria-label={t("nav.backAria")}
             onClick={onLeave}
           >
-            &lt;<span className={n.backLabel}> {strings.nav.back}</span>
+            &lt;<span className={n.backLabel}> {t("nav.back")}</span>
           </Link>
         </div>
-        <h1 className={`${n.areaTitle} ${n.areaVersus}`}>
-          {strings.nav.versus}
-        </h1>
+        <h1 className={`${n.areaTitle} ${n.areaVersus}`}>{t("nav.versus")}</h1>
         <div className={n.barCorner}>
           <SoundButton className={n.barSound} />
         </div>
@@ -111,7 +108,7 @@ export function VersusWaiting({
 
         {joined ? (
           <span className={v.getReady} role="status">
-            {strings.versus.getReady}
+            {t("versus.getReady")}
           </span>
         ) : snapshot.open ? (
           <SearchingRow onCancel={onLeave} />
@@ -135,12 +132,12 @@ export function VersusWaiting({
   );
 }
 
-const seatNumber = (s: Seat, strings: Strings) =>
-  fill(strings.versus.player, { n: s === "p1" ? 1 : 2 });
+const seatNumber = (s: Seat, t: Translator) =>
+  t("versus.player", { n: s === "p1" ? 1 : 2 });
 
 /** The two player cards: you, and the rival's once they join (an empty, blinking card until then). */
 function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const rival = otherSeat(seat);
   const joined = snapshot.players[rival] != null;
@@ -149,66 +146,58 @@ function FaceOff({ snapshot, seat }: { snapshot: RoomSnapshot; seat: Seat }) {
     <div className={v.faceOff}>
       <section
         className={`${v.card} ${v.cardYou}`}
-        aria-label={seatNumber(seat, strings)}
+        aria-label={seatNumber(seat, t)}
       >
-        <span className={v.cardSeat}>{seatNumber(seat, strings)}</span>
-        <span className={v.cardName}>{strings.you}</span>
+        <span className={v.cardSeat}>{seatNumber(seat, t)}</span>
+        <span className={v.cardName}>{t("you")}</span>
         <Hearts
           n={RULES.startHearts}
           color="var(--player)"
-          label={fill(strings.heartsAria, {
-            who: strings.you,
+          label={t("heartsAria", {
+            who: t("you"),
             n: RULES.startHearts,
             max: RULES.startHearts,
           })}
         />
-        <span className={v.cardState}>{strings.versus.ready}</span>
+        <span className={v.cardState}>{t("versus.ready")}</span>
       </section>
 
       <span className={v.vs} aria-hidden="true">
-        {strings.versus.vs}
+        {t("versus.vs")}
       </span>
 
       {joined ? (
         <section
           className={`${v.card} ${v.cardRival}`}
-          aria-label={seatNumber(rival, strings)}
+          aria-label={seatNumber(rival, t)}
         >
-          <span className={v.cardSeat}>{seatNumber(rival, strings)}</span>
-          <span className={v.cardName}>
-            {seatName(snapshot, rival, strings)}
-          </span>
+          <span className={v.cardSeat}>{seatNumber(rival, t)}</span>
+          <span className={v.cardName}>{seatName(snapshot, rival, t)}</span>
           <Hearts
             n={RULES.startHearts}
             color="var(--rival)"
-            label={fill(strings.heartsAria, {
-              who: seatName(snapshot, rival, strings),
+            label={t("heartsAria", {
+              who: seatName(snapshot, rival, t),
               n: RULES.startHearts,
               max: RULES.startHearts,
             })}
           />
-          <span className={v.cardState}>{strings.versus.joined}</span>
+          <span className={v.cardState}>{t("versus.joined")}</span>
         </section>
       ) : (
         <section
           className={`${v.card} ${v.cardEmpty}`}
-          aria-label={seatNumber(rival, strings)}
+          aria-label={seatNumber(rival, t)}
         >
-          <span className={v.cardSeat}>{seatNumber(rival, strings)}</span>
+          <span className={v.cardSeat}>{seatNumber(rival, t)}</span>
           <span className={`${v.cardName} ${v.blink}`}>
-            {strings.versus.waiting}
+            {t("versus.waiting")}
           </span>
           <span className={v.emptyHearts}>
-            <Hearts
-              n={0}
-              color="var(--rival)"
-              label={strings.versus.emptySlot}
-            />
+            <Hearts n={0} color="var(--rival)" label={t("versus.emptySlot")} />
           </span>
           <span className={v.cardNote}>
-            {snapshot.open
-              ? strings.versus.findingBody
-              : strings.versus.waitingBody}
+            {snapshot.open ? t("versus.findingBody") : t("versus.waitingBody")}
           </span>
         </section>
       )}

@@ -1,7 +1,5 @@
 import Link from "next/link";
-
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { MenuItem } from "../../components/ui/Menu";
@@ -18,20 +16,20 @@ export function WordbookRow({
   /** Where the row leads (`useWordbookHref`). */
   href: string;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   // The row shows the missed count as a bare number; its label says what it counts.
   const wordbookAria = !missed
     ? undefined
     : missed === 1
-      ? strings.wordbook.missedRowAriaOne
-      : fill(strings.wordbook.missedRowAria, { n: missed });
+      ? t("wordbook.missedRowAriaOne")
+      : t("wordbook.missedRowAria", { n: missed });
 
   return (
     <MenuItem asChild>
       <Link href={href} className={a.menuRow} aria-label={wordbookAria}>
         <BookIcon className={a.wordbookIcon} />
-        <span className={a.menuRowName}>{strings.wordbook.title}</span>
+        <span className={a.menuRowName}>{t("wordbook.title")}</span>
         {missed ? <span className={a.menuWordbookCount}>{missed}</span> : null}
         <span aria-hidden="true">&gt;</span>
       </Link>

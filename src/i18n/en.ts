@@ -1,10 +1,11 @@
 /**
- * The English interface text: the default interface language, and the source
- * of the shape every other language's set is checked against (each declared
- * `satisfies Strings` in its own file, `src/i18n/<code>.ts`), so
- * a missing or extra key fails the type check. Templates use {name}
- * placeholders; see `fill` / `FillTemplate`. Read it through `useStrings()`
- * on the client or `stringsFor` on the server, never directly.
+ * The English interface text: the default interface language, and the shape
+ * every other language's messages are checked against (each declared
+ * `satisfies InterfaceText` in its own file, `src/i18n/<code>.ts`), so a
+ * missing or extra key fails the type check. Messages use ICU syntax
+ * ({name} arguments). Read through next-intl (`useTranslations`,
+ * `getTranslations`), never directly; `request.ts` loads only the current
+ * interface language's set.
  */
 export const en = {
   modes: {
@@ -406,14 +407,20 @@ export const en = {
         "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
       ],
     },
-  } as Record<
+  } satisfies Record<
     string,
-    { description: string; steps: [string, string, string]; rules: string[] }
+    {
+      description: string;
+      steps: readonly [string, string, string];
+      rules: readonly string[];
+    }
   >,
-  sharedRules: [
-    "Right answers in a row build a combo: up to {cap}× points.",
-    "Get {hearts} right to fill the stage bar and reach the next stage. Each stage gives you {step} second less to answer.",
-  ],
+  /** A duel's rules, under every round minigame's own. */
+  sharedRules: {
+    combo: "Right answers in a row build a combo: up to {cap}× points.",
+    stages:
+      "Get {hearts} right to fill the stage bar and reach the next stage. Each stage gives you {step} second less to answer.",
+  },
   creditsLabel: "Word data:",
   sound: {
     buttonAria: "Sound effects",
@@ -523,7 +530,8 @@ export const en = {
     full: "This room is full",
     errorBody: "Check the code with your friend, or make a room of your own.",
     title: "VERSUS",
-    roomCode: "ROOM {code}",
+    /** The room tag over a versus room; <room> sets the code apart. */
+    roomCode: "ROOM <room>{code}</room>",
     player: "PLAYER {n}",
     guest: "GUEST",
     ready: "READY",
@@ -759,13 +767,13 @@ export const en = {
     creditsPacks: "LANGUAGE PACKS",
     creditsLibraries: "LIBRARIES",
     creditsFonts: "FONTS",
-    /** A pack source on the Credits page; {name} links to it. */
-    creditSource: "{author}, {name} ({licence})",
-    /** A library or font on the Credits page; {name} links to it. */
-    creditItem: "{name} ({licence})",
-    /** The sign-in dialog's consent line; {terms} and {privacy} are links. */
-    consent: "By signing in you agree to the {terms} and {privacy}.",
-    consentPrivacy: "Privacy Policy",
+    /** A pack source on the Credits page; <link> links to it. */
+    creditSource: "{author}, <link>{name}</link> ({licence})",
+    /** A library or font on the Credits page; <link> links to it, when it has a page. */
+    creditItem: "<link>{name}</link> ({licence})",
+    /** The sign-in dialog's consent line; <terms> and <privacy> are links. */
+    consent:
+      "By signing in you agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     lastUpdated: "Last updated: {date}",
   },
   /**
@@ -806,5 +814,5 @@ type Widen<T> = T extends string
   ? string
   : { readonly [K in keyof T]: Widen<T[K]> };
 
-/** One interface language's text: the English set's shape, with any wording. */
-export type Strings = Widen<typeof en>;
+/** One interface language's messages: the English set's shape, with any wording. */
+export type InterfaceText = Widen<typeof en>;

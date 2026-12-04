@@ -1,12 +1,14 @@
 import type { GameSample } from "@/features/learn/learnPage";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import { LangSpan } from "../../components/LangSpan";
 
 import l from "./learn.module.css";
 
 /** A minigame card's real item, drawn like a small picture of a round. */
-export function LearnGameSample({ sample }: { sample: GameSample }) {
+export async function LearnGameSample({ sample }: { sample: GameSample }) {
+  const t = await getShellTranslations();
+
   switch (sample.id) {
     case "word-strike":
       return (
@@ -47,7 +49,7 @@ export function LearnGameSample({ sample }: { sample: GameSample }) {
         <span
           className={l.sampleTiles}
           role="group"
-          aria-label={defaultStrings.learn.pairsLabel}
+          aria-label={t("learn.pairsLabel")}
         >
           {sample.tiles.map((tile) => (
             <LangSpan

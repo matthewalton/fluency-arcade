@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 
 import { WORDBOOK } from "@/config/game";
@@ -9,9 +10,7 @@ import {
   wordbookHref,
   type WordbookPlace,
 } from "@/features/wordbook/wordbookUrl";
-import type { Strings } from "@/i18n/en";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { Filters } from "./Filters";
@@ -26,34 +25,39 @@ import { WordbookLink } from "./WordbookLink";
 import w from "./wordbook.module.css";
 
 /** The line in place of a tab with no items in it yet; null when it has some. */
-function emptyTab(book: Wordbook, tab: WordbookTab, s: Strings["wordbook"]) {
+function emptyTab(book: Wordbook, tab: WordbookTab, t: Translator) {
   if (tab === "missed") {
     return book.missedCount === 0 ? (
-      <Message title={s.noMissesTitle} text={s.noMissesBody} />
+      <Message
+        title={t("wordbook.noMissesTitle")}
+        text={t("wordbook.noMissesBody")}
+      />
     ) : null;
   }
 
   return book.bestCount === 0 ? (
     <Message
-      title={s.noBestTitle}
-      text={fill(s.noBestBody, { n: WORDBOOK.bestMinAnswers })}
+      title={t("wordbook.noBestTitle")}
+      text={t("wordbook.noBestBody", { n: WORDBOOK.bestMinAnswers })}
     />
   ) : null;
 }
 
 /** No row matches the search and filters; CLEAR FILTERS goes back to the plain list. */
 function NoMatches({ nav }: { nav: WordbookNav }) {
-  const strings = useStrings();
-  const s = strings.wordbook;
+  const t = useTranslations();
 
   return (
-    <Message title={s.noMatchesTitle} text={s.noMatchesBody}>
+    <Message
+      title={t("wordbook.noMatchesTitle")}
+      text={t("wordbook.noMatchesBody")}
+    >
       <WordbookLink
         href={nav.clearHref}
         className={w.plain}
         onClick={nav.forget}
       >
-        {s.clearFilters}
+        {t("wordbook.clearFilters")}
       </WordbookLink>
     </Message>
   );
@@ -80,11 +84,11 @@ export function TabPage({
   matches: WordbookEntry[] | "loading" | null;
   nav: WordbookNav;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
   const { pack } = useBook();
   const id = useId();
   const { asked } = nav;
-  const empty = emptyTab(book, loaded.query.tab, strings.wordbook);
+  const empty = emptyTab(book, loaded.query.tab, t);
   const listRef = useRef<HTMLOListElement>(null);
   // The list asked for: a new page, ORDER, search or filter changes it.
   const listed = wordbookHref(asked);

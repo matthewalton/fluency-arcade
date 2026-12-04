@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { WORDBOOK } from "@/config/game";
@@ -14,9 +15,7 @@ import {
 } from "@/features/wordbook/wordbookFilter";
 import { wordbookRows } from "@/features/wordbook/wordbookRows";
 import type { WordbookPlace } from "@/features/wordbook/wordbookUrl";
-import type { Strings } from "@/i18n/en";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 
 import { TabList, TabPanel, Tabs } from "../../components/ui/Tabs";
 import { itemFacts } from "./itemFacts";
@@ -34,12 +33,12 @@ function tabCount(
   book: Wordbook,
   tab: WordbookTab,
   matches: { tab: WordbookTab; n: number } | null,
-  s: Strings["wordbook"],
+  t: Translator,
 ) {
   const total = tab === "missed" ? book.missedCount : book.bestCount;
 
   return matches?.tab === tab
-    ? fill(s.filteredCount, { n: matches.n, total })
+    ? t("wordbook.filteredCount", { n: matches.n, total })
     : total;
 }
 
@@ -118,8 +117,7 @@ export function Book({
   /** Stik's weekly summary; null for a failed read. */
   summary: WeekTip | null;
 }) {
-  const strings = useStrings();
-  const s = strings.wordbook;
+  const t = useTranslations();
 
   const { pack } = useBook();
   const router = useRouter();
@@ -154,19 +152,19 @@ export function Book({
         activationMode="manual"
         className={w.book}
       >
-        <TabList label={s.tabsLabel} className={w.tabs}>
-          {TABS.map((t) => (
-            <TabLink key={t} tab={t} nav={nav}>
-              {t === "missed" ? s.missed : s.best}
+        <TabList label={t("wordbook.tabsLabel")} className={w.tabs}>
+          {TABS.map((tab) => (
+            <TabLink key={tab} tab={tab} nav={nav}>
+              {tab === "missed" ? t("wordbook.missed") : t("wordbook.best")}
               <span className={w.tabCount}>
                 {tabCount(
                   book,
-                  t,
+                  tab,
                   rows.matches && {
                     tab: loaded.query.tab,
                     n: rows.matches.length,
                   },
-                  s,
+                  t,
                 )}
               </span>
             </TabLink>

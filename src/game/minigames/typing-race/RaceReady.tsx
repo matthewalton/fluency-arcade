@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { ReadyStart } from "@/features/duel/ReadyStart";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { RACE_TEXTS, type RaceText } from "./raceText";
 
@@ -18,17 +19,17 @@ export function RaceReady({
   onText: (text: RaceText) => void;
   onStart: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <div className={r.ready}>
       <ToggleGroup
-        label={strings.race.textLabel}
+        label={t("race.textLabel")}
         options={RACE_TEXTS}
         value={text}
         onValueChange={onText}
         className={r.textSwitch}
-        renderOption={(option) => strings.race.texts[option]}
+        renderOption={(option) => t(`race.texts.${option}`)}
       />
       <ReadyStart onStart={onStart} />
     </div>

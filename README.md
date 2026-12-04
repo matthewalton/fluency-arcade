@@ -18,7 +18,7 @@ Without a `.env.local` the game runs as guest-only; SIGN IN shows but can't comp
 | Path | What lives there |
 | --- | --- |
 | `src/config/game.ts` | Game name, default pack id, duel rules (hearts, fuse, scoring) |
-| `src/i18n/` | All interface text: one set per interface language (`en.ts` first), read through `useStrings()` or `stringsFor` |
+| `src/i18n/` | All interface text: one next-intl messages file per interface language (`en.ts` first), loaded by `request.ts` and read through `useTranslations()` or `getTranslations()` |
 | `src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json` |
 | `src/packs/schema.ts` | Pack schemas (zod); `src/packs/types.ts` infers the types from them |
 | `src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
@@ -77,7 +77,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 2. Every pack's words font is Jua (`meta.json` → `fonts.words`, copy it from another pack); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). `fallbackFaces` are local fonts resized to Jua's metrics, one per script (Arial for Latin, a system Korean font for Hangul, system Japanese fonts for kana and kanji), so text doesn't shift when Jua arrives.
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.
-5. Register it in `src/packs/index.ts`. The language step lists it by itself once its base language has interface text (`src/i18n/interfaceLang.ts`), and a minigame's card shows only if the pack has content for it. A new base language needs its interface text: a `src/i18n/<code>.ts` set declared `satisfies Strings`, added to `interfaceLang.ts` and `interfaceText.ts`. A language page (`/learn/<language>`) is built only for a pack learned from English.
+5. Register it in `src/packs/index.ts`. The language step lists it by itself once its base language has interface text (`src/i18n/interfaceLang.ts`), and a minigame's card shows only if the pack has content for it. A new base language needs its interface text: a `src/i18n/<code>.ts` messages file declared `satisfies InterfaceText`, added to `interfaceLang.ts` and to the loaders in `request.ts`. A language page (`/learn/<language>`) is built only for a pack learned from English.
 6. Run `pnpm check:packs`.
 
 ## Adding a minigame

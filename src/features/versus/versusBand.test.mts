@@ -7,10 +7,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createTranslator } from "next-intl";
+
 import type { Outcome } from "../../game/types.ts";
-import { en } from "../../i18n/en.ts";
-import { fill } from "../../i18n/fill.ts";
+import { en, type InterfaceText } from "../../i18n/en.ts";
 import { versusBand } from "./versusBand.ts";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 const outcome = (o: Pick<Outcome, "loser" | "reason">): Outcome => ({
   ...o,
@@ -28,14 +32,14 @@ const resolving = (o: Pick<Outcome, "loser" | "reason">) =>
       out: false,
       rivalName: rival,
     },
-    en,
+    t,
   );
 
 describe("versusBand", () => {
   it("cheers when this player struck first", () => {
     assert.deepEqual(resolving({ loser: "rival", reason: "correct" }), {
       tone: "right",
-      label: fill(en.versus.youFirst, { rival }),
+      label: t("versus.youFirst", { rival }),
       word: "cheer",
     });
   });
@@ -43,7 +47,7 @@ describe("versusBand", () => {
   it("names the rival when they struck first, with the answer", () => {
     assert.deepEqual(resolving({ loser: "you", reason: "correct" }), {
       tone: "wrong",
-      label: fill(en.versus.rivalFirst, { rival }),
+      label: t("versus.rivalFirst", { rival }),
       word: "reveal",
     });
   });
@@ -70,7 +74,7 @@ describe("versusBand", () => {
           out: true,
           rivalName: rival,
         },
-        en,
+        t,
       ),
       { tone: "out", label: en.versus.lockedOut, word: null },
     );
@@ -85,7 +89,7 @@ describe("versusBand", () => {
           out: false,
           rivalName: rival,
         },
-        en,
+        t,
       ),
       null,
     );
@@ -106,7 +110,7 @@ describe("versusBand on a shared Matching pairs board", () => {
         rivalName: rival,
         board: { you, rival: them, pips: 0 },
       },
-      en,
+      t,
     );
 
   it("cheers when this player took the board, with the pairs, theirs first", () => {
@@ -120,7 +124,7 @@ describe("versusBand on a shared Matching pairs board", () => {
   it("names the rival when they took it, with no single answer to show", () => {
     assert.deepEqual(onBoard({ loser: "you", reason: "timeout" }, 1, 2), {
       tone: "wrong",
-      label: fill(en.versus.boardLost, { rival, theirs: 2, mine: 1 }),
+      label: t("versus.boardLost", { rival, theirs: 2, mine: 1 }),
       word: null,
     });
   });
@@ -148,7 +152,7 @@ describe("versusBand on a shared Matching pairs board", () => {
           rivalName: rival,
           board: { you: 1, rival: 1, pips: 2 },
         },
-        en,
+        t,
       ),
       { tone: "out", label: en.versus.wrongPair, word: null, pips: 2 },
     );

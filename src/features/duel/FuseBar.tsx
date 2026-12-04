@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
+
 import { FUSE_SEGMENTS } from "@/config/game";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import styles from "./game.module.css";
 
@@ -21,7 +22,7 @@ export function FuseBar({
   waiting?: boolean;
   className?: string;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const mid = (FUSE_SEGMENTS - 1) / 2;
 
@@ -29,7 +30,7 @@ export function FuseBar({
     <div
       className={`${styles.fuse} ${edge ? styles.fuseEdge : ""} ${active ? "" : styles.fuseIdle} ${waiting ? styles.fuseWaiting : ""} ${className}`}
       role="meter"
-      aria-label={strings.timeLeftAria}
+      aria-label={t("timeLeftAria")}
       aria-valuemin={0}
       aria-valuemax={FUSE_SEGMENTS}
       aria-valuenow={lit}

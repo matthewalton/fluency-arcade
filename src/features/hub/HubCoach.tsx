@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useLayoutEffect, useState } from "react";
 
 import type { CoachTip } from "@/features/coach/coachTip";
 import { showMinigame } from "@/features/single-player/minigameLink";
 import { useSoloSettings } from "@/features/single-player/soloSettings";
 import type { Direction } from "@/game/types";
-import type { Strings } from "@/i18n/en";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button, buttonClass } from "../../components/ui/Button";
@@ -32,35 +32,35 @@ const link = (href: string, label: string, onClick?: () => void) => (
 /** The tip's button into what it suggests; none for a celebration. */
 function tipAction(
   tip: CoachTip | undefined,
-  strings: Strings,
+  t: Translator,
   on: {
     signIn: () => void;
     practise: () => void;
     direction: (d: Direction) => void;
   },
 ): ReactNode {
-  const s = strings.coach;
-
   switch (tip?.kind) {
     case "guest":
       return (
         <Button variant="primary" onClick={on.signIn}>
-          {s.signIn}
+          {t("coach.signIn")}
         </Button>
       );
     case "missed":
       return (
         <Button variant="primary" aria-haspopup="dialog" onClick={on.practise}>
-          {strings.practice.button}
+          {t("practice.button")}
         </Button>
       );
     case "streak":
-      return link("/daily", s.playDaily);
+      return link("/daily", t("coach.playDaily"));
     case "untried":
-      return link("/play", s.tryIt, () => showMinigame(tip.minigameId));
+      return link("/play", t("coach.tryIt"), () =>
+        showMinigame(tip.minigameId),
+      );
     // Word Strike with the weaker direction chosen, as the player's own setting.
     case "direction":
-      return link("/play", s.play, () => {
+      return link("/play", t("coach.play"), () => {
         on.direction(tip.weaker);
         showMinigame("word-strike");
       });
@@ -72,7 +72,7 @@ function tipAction(
     case "slow":
     case "best":
     case "nudge":
-      return link("/play", s.play);
+      return link("/play", t("coach.play"));
   }
 }
 
@@ -97,7 +97,7 @@ export function HubCoach({
   userId: string | null;
   onOpenSignIn: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [practising, setPractising] = useState(false);
   const { setDirection } = useSoloSettings();
@@ -105,11 +105,11 @@ export function HubCoach({
   // The hub is kept (hidden) while the practice duel it opened plays: come
   // back to it with the chooser closed.
   useLayoutEffect(() => () => setPractising(false), []);
-  const line = lineFor(tip, content, strings);
+  const line = lineFor(tip, content, t);
   // A word tip waits for the pack's words; until then its strip and button
   // are laid out unseen with a stand-in word, so nothing moves when it comes.
-  const shown = line ?? reserveFor(tip, shell, strings);
-  const action = tipAction(shown?.tip, strings, {
+  const shown = line ?? reserveFor(tip, shell, t);
+  const action = tipAction(shown?.tip, t, {
     signIn: onOpenSignIn,
     practise: () => setPractising(true),
     direction: setDirection,

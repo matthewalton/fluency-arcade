@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { practiceWays } from "@/features/study/practiceWays";
 import type { StudyData } from "@/features/study/server/data/missed";
 import type { Wordbook } from "@/features/wordbook/server/wordbook";
 import { langText, targetText } from "@/game/types";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -49,8 +48,7 @@ function StudyArea({
   openSignIn,
   study,
 }: ContentAreaProps & { study: StudyData }) {
-  const strings = useStrings();
-  const s = strings.studyArea;
+  const t = useTranslations();
 
   const guest = !account.user;
   const book = study?.book ?? null;
@@ -66,7 +64,7 @@ function StudyArea({
           <div className={ar.darkHead}>
             <BookIcon className={ar.darkIcon} />
             <h2 id="study-wordbook" className={ar.darkTitle}>
-              {strings.wordbook.title}
+              {t("wordbook.title")}
             </h2>
           </div>
           {book && book.missedCount > 0 && (
@@ -75,7 +73,7 @@ function StudyArea({
           <div className={ar.wordbookFoot}>
             {book && (
               <span className={ar.counts}>
-                {fill(s.counts, {
+                {t("studyArea.counts", {
                   missed: book.missedCount,
                   best: book.bestCount,
                 })}
@@ -83,11 +81,11 @@ function StudyArea({
             )}
             {!guest ? (
               <Link href={wordbookHref} className={ar.openWordbook}>
-                {s.openWordbook}
+                {t("studyArea.openWordbook")}
               </Link>
             ) : (
               <Button className={ar.openWordbook} disabled>
-                {s.openWordbook}
+                {t("studyArea.openWordbook")}
               </Button>
             )}
           </div>
@@ -104,7 +102,7 @@ function StudyArea({
               <path fill="var(--player)" d={HEART_PATH} />
             </svg>
             <h2 id="study-practise" className={ar.darkTitle}>
-              {s.practiseTitle}
+              {t("studyArea.practiseTitle")}
             </h2>
           </div>
           <PractiseWays ways={ways} />
@@ -116,36 +114,34 @@ function StudyArea({
 
 /** A guest's SIGN IN banner over the dimmed area. */
 function GuestBanner({ openSignIn }: { openSignIn: () => void }) {
-  const strings = useStrings();
-  const s = strings.studyArea;
+  const t = useTranslations();
 
   return (
     <Panel className={ar.banner} aria-labelledby="study-sign-in">
       <span className={ar.bannerText}>
         <h2 id="study-sign-in" className={ar.panelTitle}>
-          {s.guestTitle}
+          {t("studyArea.guestTitle")}
         </h2>
-        <p className={ar.panelBody}>{s.guestBody}</p>
+        <p className={ar.panelBody}>{t("studyArea.guestBody")}</p>
       </span>
       <Button
         variant="primary"
         className={ar.bannerButton}
         onClick={openSignIn}
       >
-        {strings.account.signIn}
+        {t("account.signIn")}
       </Button>
     </Panel>
   );
 }
 
 function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
-  const strings = useStrings();
-  const s = strings.studyArea;
+  const t = useTranslations();
 
   const { target, base } = pack.meta;
 
   return (
-    <ul className={ar.missedList} aria-label={s.latestMissed}>
+    <ul className={ar.missedList} aria-label={t("studyArea.latestMissed")}>
       {book.entries.slice(0, MISSED_SHOWN).map((entry) => {
         const item = findItem(pack, entry.itemId);
 
@@ -163,7 +159,7 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
             />
             <LangSpan t={langText(base, baseWord)} className={ar.missedBase} />
             <span className={ar.missedCount}>
-              {fill(s.missedTimes, { n: entry.misses })}
+              {t("studyArea.missedTimes", { n: entry.misses })}
             </span>
           </li>
         );

@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
   type Board,
   isYou,
@@ -5,7 +7,6 @@ import {
   type YourRow,
 } from "@/features/leaderboard/leaderboard";
 import type { LangText } from "@/game/types";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
@@ -34,8 +35,7 @@ export function LeaderboardBoard({
   resetsIn: string;
   onOpenSignIn: () => void;
 }) {
-  const strings = useStrings();
-  const s = strings.leaderboard;
+  const t = useTranslations();
 
   return (
     <TabPanel
@@ -44,10 +44,10 @@ export function LeaderboardBoard({
       className={`${lb.board} ${period === "week" ? lb.boardWeek : ""}`}
     >
       <div className={lb.head}>
-        <h2 className={lb.title}>{s.periods[period]}</h2>
+        <h2 className={lb.title}>{t(`leaderboard.periods.${period}`)}</h2>
         {period === "week" && <span className={lb.reset}>{resetsIn}</span>}
         <LangSpan t={language} className={lb.language} />
-        <span className={lb.roundsLabel}>{s.rounds}</span>
+        <span className={lb.roundsLabel}>{t("leaderboard.rounds")}</span>
       </div>
       {board.top.length > 0 ? (
         <ol className={lb.list}>
@@ -68,8 +68,11 @@ export function LeaderboardBoard({
         </ol>
       ) : (
         <div className={lb.empty}>
-          <p className={lb.emptyText}>{s.empty}</p>
-          <GauntletLink label={s.start} className={lb.rowButton} />
+          <p className={lb.emptyText}>{t("leaderboard.empty")}</p>
+          <GauntletLink
+            label={t("leaderboard.start")}
+            className={lb.rowButton}
+          />
         </div>
       )}
       <span className={lb.dots} aria-hidden="true" />
@@ -86,26 +89,25 @@ function PinnedRow({
   you: YourRow;
   onOpenSignIn: () => void;
 }) {
-  const strings = useStrings();
-  const s = strings.leaderboard;
+  const t = useTranslations();
 
   return (
     <div
       className={`${lb.you} ${you.kind === "ranked" ? lb.youRanked : ""}`}
       role="group"
-      aria-label={s.yourRow}
+      aria-label={t("leaderboard.yourRow")}
     >
       <span className={lb.rank}>
-        {you.kind === "ranked" ? you.rank : s.noRank}
+        {you.kind === "ranked" ? you.rank : t("leaderboard.noRank")}
       </span>
       <span
         className={`${lb.name} ${lb.youName} ${you.kind === "signIn" ? lb.youGuest : ""}`}
       >
-        {you.kind === "signIn" ? s.you : you.username}
+        {you.kind === "signIn" ? t("leaderboard.you") : you.username}
       </span>
       {you.kind === "ranked" && <span className={lb.score}>{you.rounds}</span>}
       {you.kind === "start" && (
-        <GauntletLink label={s.start} className={lb.rowButton} />
+        <GauntletLink label={t("leaderboard.start")} className={lb.rowButton} />
       )}
       {you.kind === "signIn" && (
         <Button
@@ -113,7 +115,7 @@ function PinnedRow({
           className={`${lb.rowButton} ${lb.signIn}`}
           onClick={onOpenSignIn}
         >
-          {s.signIn}
+          {t("leaderboard.signIn")}
         </Button>
       )}
     </div>

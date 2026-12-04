@@ -1,7 +1,7 @@
+import { useTranslations } from "next-intl";
+
 import type { ProviderId } from "@/features/account/providers";
 import type { LinkResult } from "@/features/account/useAccount";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { MenuItem } from "../../components/ui/Menu";
@@ -51,7 +51,7 @@ export function AccountMenu({
   onSignOut: () => Promise<void>;
   onOpenDelete: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <>
@@ -63,24 +63,24 @@ export function AccountMenu({
       <VersusRecordRow onOpen={onOpenRecord} />
       <UsernameRow username={username} onOpen={onOpenUsername} />
       <p id={noteId} className={a.menuNote}>
-        {strings.account.savedNote}
+        {t("account.savedNote")}
       </p>
       <SignInMethods linked={linked} onLink={onLink} />
       {linkResult?.error && (
         <p className={a.linkError} role="alert">
-          {fill(
+          {t(
             linkResult.error === "taken"
-              ? strings.account.linkTaken
-              : strings.account.linkFailed,
+              ? "account.linkTaken"
+              : "account.linkFailed",
             {
-              provider: strings.account.providers[linkResult.provider],
+              provider: t(`account.providers.${linkResult.provider}`),
             },
           )}
         </p>
       )}
       {signOutFailed && (
         <p className={a.linkError} role="alert">
-          {strings.account.signOutFailed}
+          {t("account.signOutFailed")}
         </p>
       )}
       <MenuItem
@@ -92,13 +92,11 @@ export function AccountMenu({
         }}
       >
         <Button variant="outlined" className={a.signOut}>
-          {strings.account.signOut}
+          {t("account.signOut")}
         </Button>
       </MenuItem>
       <MenuItem asChild onSelect={onOpenDelete}>
-        <Button className={a.deleteItem}>
-          {strings.account.delete.menuItem}
-        </Button>
+        <Button className={a.deleteItem}>{t("account.delete.menuItem")}</Button>
       </MenuItem>
     </>
   );

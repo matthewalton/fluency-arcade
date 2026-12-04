@@ -1,4 +1,4 @@
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { MenuLink } from "../../components/MenuLink";
@@ -17,14 +17,14 @@ export function RoomMessage({
   body?: string;
   quiet?: boolean;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   if (!quiet) {
     return (
       <ErrorMessage
-        name={strings.versus.title}
+        name={t("versus.title")}
         title={title}
-        body={body ?? strings.versus.errorBody}
+        body={body ?? t("versus.errorBody")}
       />
     );
   }
@@ -33,7 +33,7 @@ export function RoomMessage({
     <main className={v.wait}>
       <div className={styles.modeBar}>
         <MenuLink />
-        <span className={styles.duelName}>{strings.versus.title}</span>
+        <span className={styles.duelName}>{t("versus.title")}</span>
         <SoundButton className={styles.modeSound} />
       </div>
       <div className={v.message} role="status">

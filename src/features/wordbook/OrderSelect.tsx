@@ -1,15 +1,16 @@
+import { useTranslations } from "next-intl";
+
 import { ORDERS, type WordbookOrder } from "@/features/wordbook/wordbookFilter";
-import type { Strings } from "@/i18n/en";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 
 import w from "./wordbook.module.css";
 
-const orderNames = (s: Strings["wordbook"]): Record<WordbookOrder, string> => ({
-  newest: s.newest,
-  oldest: s.oldest,
-  most: s.mostMissed,
-  slowest: s.slowest,
-  tooSlow: s.tooSlowOrder,
+const orderNames = (t: Translator): Record<WordbookOrder, string> => ({
+  newest: t("wordbook.newest"),
+  oldest: t("wordbook.oldest"),
+  most: t("wordbook.mostMissed"),
+  slowest: t("wordbook.slowest"),
+  tooSlow: t("wordbook.tooSlowOrder"),
 });
 
 /** The ORDER the select's value names (it only ever holds one of the options). */
@@ -24,12 +25,11 @@ export function OrderSelect({
   value: WordbookOrder;
   onChange: (order: WordbookOrder) => void;
 }) {
-  const strings = useStrings();
-  const s = strings.wordbook;
+  const t = useTranslations();
 
   return (
     <label className={w.order}>
-      <span className={w.orderLabel}>{s.order}</span>
+      <span className={w.orderLabel}>{t("wordbook.order")}</span>
       <span data-focus-field>
         <select
           className={w.orderSelect}
@@ -38,7 +38,7 @@ export function OrderSelect({
         >
           {ORDERS.map((o) => (
             <option key={o} value={o}>
-              {orderNames(s)[o]}
+              {orderNames(t)[o]}
             </option>
           ))}
         </select>

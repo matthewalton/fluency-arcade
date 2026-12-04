@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useSpeaks } from "@/features/sound/useVoices";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
@@ -37,7 +37,7 @@ export function RoomSettingsLine({
   label?: string;
   onChange?: (settings: RoomChoice) => Promise<void>;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [open, setOpen] = useState(false);
   const { base, target } = pack.meta;
@@ -48,24 +48,24 @@ export function RoomSettingsLine({
     <div className={v.settingsRow}>
       <span className={v.settings}>
         {label && <span className={v.settingsLabel}>{label}</span>}
-        {settings.random && `${strings.versus.random} · `}
-        {strings.modes[settings.minigame].toUpperCase()} ·{" "}
+        {settings.random && `${t("versus.random")} · `}
+        {t(`modes.${settings.minigame}`).toUpperCase()} ·{" "}
         {settings.minigame === "word-strike" && (
           <>
             <DirectionLabel from={from} to={to} /> ·{" "}
           </>
         )}
-        {strings.difficulty.names[settings.difficulty]}
+        {t(`difficulty.names.${settings.difficulty}`)}
       </span>
       {onChange && (
         <Button
           variant="outlined"
           className={v.changeButton}
-          aria-label={strings.versus.changeAria}
+          aria-label={t("versus.changeAria")}
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          {strings.versus.change}
+          {t("versus.change")}
         </Button>
       )}
       {open && onChange && (
@@ -101,7 +101,7 @@ function RoomSettingsDialog({
   onChange: (settings: RoomChoice) => Promise<void>;
   onClose: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const speaks = useSpeaks(pack.meta.target.code);
   const { shown, picked, ticks, dealable, send, pick, tick } = useRoomChoice(
@@ -113,15 +113,15 @@ function RoomSettingsDialog({
 
   return (
     <Dialog
-      title={strings.versus.settingsTitle}
-      closeLabel={strings.title.close}
+      title={t("versus.settingsTitle")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={g.dialogFrame}
     >
       <div className={g.dialogBody}>
         <section className={g.games} aria-labelledby="room-game">
           <h3 id="room-game" className={g.gamesTitle}>
-            {strings.versus.game}
+            {t("versus.game")}
           </h3>
           <div className={g.scroll}>
             <GameCards
@@ -152,7 +152,7 @@ function RoomSettingsDialog({
           }}
         >
           <Button variant="primary" className={g.go} onClick={onClose}>
-            {strings.versus.done}
+            {t("versus.done")}
           </Button>
         </PickSettings>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
+
 import { getPackShell } from "@/packs";
 
 import { useChosenPackId } from "../features/language/ChosenPack";
@@ -15,7 +16,7 @@ import styles from "../features/duel/game.module.css";
  * chosen pack's font. It needs no pack, so it is its own fallback too.
  */
 export function NotFoundScreen() {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const id = useChosenPackId();
   const pack = id == null ? null : getPackShell(id);
@@ -23,10 +24,7 @@ export function NotFoundScreen() {
   return (
     <div className={styles.page} style={pack ? packVars(pack) : undefined}>
       {pack && <PackFonts pack={pack} />}
-      <ErrorMessage
-        title={strings.notFound.title}
-        body={strings.notFound.body}
-      />
+      <ErrorMessage title={t("notFound.title")} body={t("notFound.body")} />
     </div>
   );
 }

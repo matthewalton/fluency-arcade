@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { type ProviderId, PROVIDERS } from "@/features/account/providers";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
-import { Template } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 
@@ -26,7 +24,7 @@ export function SignInDialog({
   onClose: () => void;
   onSignIn: (provider: ProviderId) => Promise<boolean>;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [failed, setFailed] = useState(false);
@@ -55,13 +53,13 @@ export function SignInDialog({
 
   return (
     <Dialog
-      title={strings.account.panelTitle}
-      closeLabel={strings.title.close}
+      title={t("account.panelTitle")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={a.dialog}
       initialFocus={first}
     >
-      <p className={a.body}>{strings.account.panelBody}</p>
+      <p className={a.body}>{t("account.panelBody")}</p>
       <div ref={providers} className={a.providers}>
         {PROVIDERS.map((p, i) => (
           <Button
@@ -74,8 +72,8 @@ export function SignInDialog({
           >
             <ProviderMark provider={p} className={a.mark} />
             <span>
-              {fill(strings.account.continueWith, {
-                provider: strings.account.providers[p],
+              {t("account.continueWith", {
+                provider: t(`account.providers.${p}`),
               }).toUpperCase()}
             </span>
           </Button>
@@ -83,22 +81,17 @@ export function SignInDialog({
       </div>
       {failed && (
         <p className={a.error} role="alert">
-          {strings.account.signInFailed}
+          {t("account.signInFailed")}
         </p>
       )}
       <p className={a.consent}>
-        <Template
-          text={strings.legal.consent}
-          values={{
-            terms: <Link href="/terms">{strings.legal.termsLink}</Link>,
-            privacy: (
-              <Link href="/privacy">{strings.legal.consentPrivacy}</Link>
-            ),
-          }}
-        />
+        {t.rich("legal.consent", {
+          terms: (chunks) => <Link href="/terms">{chunks}</Link>,
+          privacy: (chunks) => <Link href="/privacy">{chunks}</Link>,
+        })}
       </p>
       <Button className={a.guest} onClick={onClose}>
-        {strings.account.keepGuest}
+        {t("account.keepGuest")}
       </Button>
     </Dialog>
   );

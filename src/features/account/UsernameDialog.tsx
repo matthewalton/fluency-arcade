@@ -1,9 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef } from "react";
 
 import { USERNAME } from "@/config/game";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -24,8 +24,7 @@ export function UsernameDialog({
   username: string;
   onClose: () => void;
 }) {
-  const strings = useStrings();
-  const s = strings.account.username;
+  const t = useTranslations();
 
   const field = useRef<HTMLInputElement>(null);
   const problemId = useId();
@@ -33,8 +32,8 @@ export function UsernameDialog({
 
   return (
     <Dialog
-      title={s.title}
-      closeLabel={strings.title.close}
+      title={t("account.username.title")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={a.usernameDialog}
       initialFocus={field}
@@ -45,7 +44,7 @@ export function UsernameDialog({
             ref={field}
             name="username"
             className={a.usernameInput}
-            aria-label={s.label}
+            aria-label={t("account.username.label")}
             aria-invalid={failure ? true : undefined}
             aria-describedby={failure ? problemId : undefined}
             defaultValue={tried}
@@ -60,7 +59,7 @@ export function UsernameDialog({
         </span>
         {failure && (
           <p id={problemId} className={a.error} role="alert">
-            {s.problems[failure]}
+            {t(`account.username.problems.${failure}`)}
           </p>
         )}
         <div className={a.dialogActions}>
@@ -70,7 +69,7 @@ export function UsernameDialog({
             disabled={saving}
             onClick={onClose}
           >
-            {s.cancel}
+            {t("account.username.cancel")}
           </Button>
           <Button
             type="submit"
@@ -79,7 +78,7 @@ export function UsernameDialog({
             disabled={saving}
             aria-busy={saving || undefined}
           >
-            {saving ? s.saving : s.save}
+            {saving ? t("account.username.saving") : t("account.username.save")}
           </Button>
         </div>
       </form>

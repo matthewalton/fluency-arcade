@@ -1,11 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import { isWrongScript } from "@/lib/script";
 
 import type { ControlsProps } from "../../types";
@@ -20,7 +19,7 @@ export function WordStrikeControls({
   onSubmit,
   locked = false,
 }: ControlsProps) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -77,14 +76,14 @@ export function WordStrikeControls({
         >
           <TextInput
             ref={inputRef}
-            label={strings.inputLabel}
+            label={t("inputLabel")}
             freshKey={freshKey}
             onEnter={submitNow}
             onInput={onInput}
             className={styles.answerInput}
             lang={round.answerLang.code}
             dir={round.answerLang.dir}
-            placeholder={fill(strings.hintTypeIn, { language })}
+            placeholder={t("hintTypeIn", { language })}
             // Locked out of a versus round, the input stays enabled (read-only) so
             // it keeps focus and a phone keyboard stays open for the next round.
             disabled={!inGame}
@@ -101,11 +100,11 @@ export function WordStrikeControls({
           silent
           disabled={phase !== "playing" || locked}
         >
-          {strings.go}
+          {t("go")}
         </Button>
       </div>
       <p id={hintId} className={k.hint} role="status">
-        {hinted && fill(strings.switchKeyboard, { language })}
+        {hinted && t("switchKeyboard", { language })}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { WORDBOOK } from "@/config/game";
@@ -5,8 +6,6 @@ import {
   filtersOn,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { Button } from "../../components/ui/Button";
 import { FilterDialog } from "./FilterDialog";
@@ -31,20 +30,19 @@ export function Filters({
   tab: WordbookTab;
   showOrder: boolean;
 }) {
-  const strings = useStrings();
-  const s = strings.wordbook;
+  const t = useTranslations();
 
   const [open, setOpen] = useState(false);
   const { filters } = nav.asked;
   const on = filtersOn(filters);
 
   return (
-    <aside className={w.side} aria-label={s.toolsLabel}>
+    <aside className={w.side} aria-label={t("wordbook.toolsLabel")}>
       <span data-focus-field>
         <input
           type="search"
           className={w.search}
-          aria-label={s.search}
+          aria-label={t("wordbook.search")}
           autoComplete="off"
           spellCheck={false}
           maxLength={WORDBOOK.searchMax}
@@ -66,11 +64,11 @@ export function Filters({
       <Button
         className={`${w.filterOpen} ${on > 0 ? w.filterOn : ""}`}
         aria-haspopup="dialog"
-        aria-label={on > 0 ? fill(s.filterOn, { n: on }) : undefined}
+        aria-label={on > 0 ? t("wordbook.filterOn", { n: on }) : undefined}
         onClick={() => setOpen(true)}
       >
         {funnel}
-        {s.filterButton}
+        {t("wordbook.filterButton")}
         {on > 0 && <span className={w.filterCount}>{on}</span>}
       </Button>
       {open && (

@@ -1,6 +1,5 @@
 import Link from "next/link";
-
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import { buttonClass } from "./ui/Button";
 
@@ -15,16 +14,16 @@ export function MenuLink({
   label?: string;
   onLeave?: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <Link
       href="/"
       className={buttonClass(`${styles.modeButton} ${v.menuLink}`)}
-      aria-label={strings.menuAria}
+      aria-label={t("menuAria")}
       onClick={onLeave}
     >
-      &lt; {label ?? strings.menu}
+      &lt; {label ?? t("menu")}
     </Link>
   );
 }

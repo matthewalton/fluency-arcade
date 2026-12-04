@@ -1,10 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { VersusRecord } from "@/features/versus/versusRecord";
-import { fill } from "@/i18n/fill";
-import { useInterfaceLang, useStrings } from "@/i18n/StringsProvider";
 import { dateText } from "@/lib/dates";
 
 import { Button } from "../../components/ui/Button";
@@ -24,9 +23,8 @@ export type SlotRecord = VersusRecord | null | "failed";
  * record dialog.
  */
 export function RecordSlot({ record: read }: { record: SlotRecord }) {
-  const strings = useStrings();
-  const s = strings.versusArea;
-  const lang = useInterfaceLang();
+  const t = useTranslations();
+  const lang = useLocale();
 
   const [open, setOpen] = useState(false);
   const failed = read === "failed";
@@ -36,37 +34,39 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
     <>
       <div className={ar.darkHead}>
         <h2 id="versus-record" className={ar.darkTitle}>
-          {strings.versusRecord.title}
+          {t("versusRecord.title")}
         </h2>
         {record && (
           <span className={ar.tally}>
-            <span className={ar.won}>{fill(s.wins, { n: record.won })}</span>
+            <span className={ar.won}>
+              {t("versusArea.wins", { n: record.won })}
+            </span>
             {" · "}
             <span className={ar.lost}>
-              {fill(s.losses, { n: record.lost })}
+              {t("versusArea.losses", { n: record.lost })}
             </span>
           </span>
         )}
       </div>
       {failed && (
         <p className={ar.darkBody} role="alert">
-          {s.recordFailed}
+          {t("versusArea.recordFailed")}
         </p>
       )}
       {!failed && !record && (
-        <p className={ar.darkBody}>{strings.versusRecord.empty}</p>
+        <p className={ar.darkBody}>{t("versusRecord.empty")}</p>
       )}
       {record && (
-        <ol className={ar.recent} aria-label={strings.versusRecord.recent}>
+        <ol className={ar.recent} aria-label={t("versusRecord.recent")}>
           {record.recent.slice(0, RECENT_SHOWN).map((m, i) => (
             // Fixed while shown, so the index is a stable key.
             <li key={i} className={ar.match}>
               <span className={m.won ? ar.won : ar.lost}>
-                {m.won ? strings.versusRecord.won : strings.versusRecord.lost}
+                {m.won ? t("versusRecord.won") : t("versusRecord.lost")}
               </span>
               <span className={ar.rival}>
-                {fill(s.versusRival, {
-                  name: (m.rival ?? strings.versus.guest).toUpperCase(),
+                {t("versusArea.versusRival", {
+                  name: (m.rival ?? t("versus.guest")).toUpperCase(),
                 })}
               </span>
               <span className={ar.when}>{dateText(m.endedAt, lang)}</span>
@@ -81,7 +81,7 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          {s.fullRecord}
+          {t("versusArea.fullRecord")}
         </Button>
       )}
       {open && <VersusRecordDialog onClose={() => setOpen(false)} />}

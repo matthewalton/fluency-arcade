@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { wordBreakStyle, WordWithReading } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
-import { useStrings } from "@/i18n/StringsProvider";
 import { useEscape } from "@/lib/useEscape";
 
 import {
@@ -72,7 +72,7 @@ export function MatchingPairsControls({
   outcome,
   onSubmit,
 }: ControlsProps) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const board = round.board;
   // The tile picked first, kept while its board is on: a new board has new tiles.
@@ -129,7 +129,7 @@ export function MatchingPairsControls({
       ref={gridRef}
       className={styles.matchGrid}
       role="group"
-      aria-label={strings.matchBoardLabel}
+      aria-label={t("matchBoardLabel")}
     >
       {board.tiles.map(({ itemId, side }) => {
         const id = tileId(itemId, side);

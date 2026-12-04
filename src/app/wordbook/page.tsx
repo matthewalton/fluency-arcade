@@ -12,13 +12,17 @@ import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
 import { isFiltering } from "@/features/wordbook/wordbookFilter";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
-export const metadata: Metadata = {
-  title: defaultStrings.wordbook.pageTitle,
-  // Account-only: kept out of search, but crawlable so the noindex is read.
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return {
+    title: t("wordbook.pageTitle"),
+    // Account-only: kept out of search, but crawlable so the noindex is read.
+    robots: { index: false },
+  };
+}
 
 /**
  * The Wordbook: the shell is static; the top bar and frame stream in once

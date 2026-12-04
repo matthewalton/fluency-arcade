@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans } from "next/font/google";
+import { getMessages } from "next-intl/server";
 
 import { QueryProvider } from "@/components/QueryProvider";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { fill } from "@/fonts/fill";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
+import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
 import { SHARE_CARD } from "@/lib/seo";
 
 import "./globals.css";
@@ -47,14 +49,19 @@ export const viewport: Viewport = {
   themeColor: "#2A2440",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Named, so no cookie is read: the shell is static (ADR 0011).
+  const messages = await getMessages({ locale: DEFAULT_INTERFACE_LANG });
+
   return (
     <html
       lang={DEFAULT_INTERFACE_LANG}
       className={`${pixel.variable} ${fill.variable}`}
     >
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <ShellInterfaceText messages={messages}>
+          <QueryProvider>{children}</QueryProvider>
+        </ShellInterfaceText>
       </body>
     </html>
   );

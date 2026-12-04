@@ -1,6 +1,5 @@
 import type { LearnContent } from "@/features/learn/learnPage";
-import { fill } from "@/i18n/fill";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { languageList } from "@/lib/seo";
 import type { PackShell } from "@/packs/types";
 
@@ -8,10 +7,8 @@ import { LearnPlay } from "./LearnPlay";
 
 import l from "./learn.module.css";
 
-const s = defaultStrings.learn;
-
 /** The page's opening: the language's own name, what the pack holds, and PLAY. */
-export function LearnHero({
+export async function LearnHero({
   packId,
   pack,
   counts,
@@ -20,19 +17,21 @@ export function LearnHero({
   pack: PackShell;
   counts: LearnContent["counts"];
 }) {
+  const t = await getShellTranslations();
+
   const { target, base } = pack.meta;
   const parts = [
-    fill(s.words, { n: counts.words, language: target.name }),
+    t("learn.words", { n: counts.words, language: target.name }),
     ...(counts.sentences > 0
-      ? [fill(s.sentences, { n: counts.sentences })]
+      ? [t("learn.sentences", { n: counts.sentences })]
       : []),
-    ...(counts.grammar > 0 ? [fill(s.grammar, { n: counts.grammar })] : []),
+    ...(counts.grammar > 0 ? [t("learn.grammar", { n: counts.grammar })] : []),
   ];
 
   return (
     <section className={l.hero}>
       <span className={l.eyebrow}>
-        {fill(s.eyebrow, {
+        {t("learn.eyebrow", {
           language: target.name.toUpperCase(),
           base: base.name.toUpperCase(),
         })}
@@ -40,7 +39,9 @@ export function LearnHero({
       <h1 className={l.name} lang={target.code} dir={target.dir}>
         {target.nativeName}
       </h1>
-      <p className={l.lead}>{fill(s.lead, { counts: languageList(parts) })}</p>
+      <p className={l.lead}>
+        {t("learn.lead", { counts: languageList(parts) })}
+      </p>
       <LearnPlay packId={packId} size="hero" />
     </section>
   );

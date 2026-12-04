@@ -1,13 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   HowToStep,
   PreviewFuse,
   StageProgressVisual,
 } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import { askableWords } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -27,7 +27,7 @@ import {
   startPracticeDraw,
 } from "./wordStrikeRounds";
 
-import t from "@/components/title.module.css";
+import tm from "@/components/title.module.css";
 
 /** The pack's first word as prompt and typed answer, in the chosen direction. */
 function sample(
@@ -54,20 +54,20 @@ function WordStrikePreview({ pack, opts }: ShowcaseProps) {
   const { prompt, answer } = sample(pack, opts);
 
   return (
-    <span className={t.preview}>
+    <span className={tm.preview}>
       <span
-        className={t.pvPrompt}
+        className={tm.pvPrompt}
         lang={prompt.lang}
         dir={prompt.dir}
         style={wordBreakStyle(prompt)}
       >
         {prompt.text}
       </span>
-      <span className={t.pvInput}>
+      <span className={tm.pvInput}>
         <span lang={answer.lang} dir={answer.dir}>
           {answer.text}
         </span>
-        <span className={t.pvCaret} />
+        <span className={tm.pvCaret} />
       </span>
       <PreviewFuse lit={9} />
     </span>
@@ -75,35 +75,38 @@ function WordStrikePreview({ pack, opts }: ShowcaseProps) {
 }
 
 function WordStrikeHowTo({ pack, opts }: ShowcaseProps) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const { prompt, answer, answerName } = sample(pack, opts);
-  const steps = strings.minigameInfo["word-strike"].steps;
 
   return (
     <>
       <HowToStep
         n={1}
-        text={steps[0]}
+        text={t("minigameInfo.word-strike.steps.0")}
         visual={
-          <span className={t.stepPrompt} lang={prompt.lang} dir={prompt.dir}>
+          <span className={tm.stepPrompt} lang={prompt.lang} dir={prompt.dir}>
             {prompt.text}
           </span>
         }
       />
       <HowToStep
         n={2}
-        text={fill(steps[1], { language: answerName })}
+        text={t("minigameInfo.word-strike.steps.1", { language: answerName })}
         visual={
           <>
-            <span className={t.stepInput} lang={answer.lang} dir={answer.dir}>
+            <span className={tm.stepInput} lang={answer.lang} dir={answer.dir}>
               {answer.text}
             </span>
-            <span className={t.stepKey}>ENTER</span>
+            <span className={tm.stepKey}>ENTER</span>
           </>
         }
       />
-      <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
+      <HowToStep
+        n={3}
+        text={t("minigameInfo.word-strike.steps.2")}
+        visual={<StageProgressVisual />}
+      />
     </>
   );
 }

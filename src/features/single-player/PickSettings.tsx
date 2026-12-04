@@ -1,9 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { Difficulty, Direction } from "@/game/types";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import {
@@ -11,7 +11,7 @@ import {
   DirectionSwitch,
 } from "../settings/SettingsSwitches";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 import g from "../versus/versusPick.module.css";
 
 /**
@@ -38,12 +38,12 @@ export function PickSettings({
   /** The action at the foot of the panel. */
   children: ReactNode;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
-    <div className={`${t.settings} ${g.settings}`}>
+    <div className={`${tm.settings} ${g.settings}`}>
       <span className={g.label} aria-hidden="true">
-        {strings.difficulty.label.toUpperCase()}
+        {t("difficulty.label").toUpperCase()}
       </span>
       <div className={g.difficulty}>
         <DifficultySwitch value={difficulty} onChange={onDifficulty} />
@@ -52,7 +52,7 @@ export function PickSettings({
         className={`${g.label} ${g.directionLabel} ${showDirection ? "" : g.hidden}`}
         aria-hidden="true"
       >
-        {strings.versus.direction}
+        {t("versus.direction")}
       </span>
       <div className={`${g.direction} ${showDirection ? "" : g.hidden}`}>
         <DirectionSwitch pack={pack} value={direction} onChange={onDirection} />

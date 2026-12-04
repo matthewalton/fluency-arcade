@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
   GAMES,
   isFiltering,
@@ -5,7 +7,6 @@ import {
   WHENS,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
 import { gameName, runName, tierName, whenName } from "./filterNames";
@@ -68,8 +69,7 @@ export function FilterFields({
   /** Runs as CLEAR FILTERS is followed, after the tab's memory is forgotten. */
   onClear?: () => void;
 }) {
-  const strings = useStrings();
-  const s = strings.wordbook;
+  const t = useTranslations();
 
   const { filters, query } = nav.asked;
   const { tiers, refine } = nav;
@@ -79,15 +79,15 @@ export function FilterFields({
     <>
       {showOrder && <OrderSelect value={query.order} onChange={nav.reorder} />}
       <Group
-        label={s.gameFilter}
+        label={t("wordbook.gameFilter")}
         cols={2}
         options={GAMES}
         value={filters.game}
         onChange={(game) => refine({ ...filters, game })}
-        renderOption={(g) => gameName(g, strings)}
+        renderOption={(g) => gameName(g, t)}
       />
       <Group
-        label={s.difficultyFilter}
+        label={t("wordbook.difficultyFilter")}
         cols={wide && tierOptions.length === 4 ? 4 : 2}
         options={tierOptions}
         value={String(filters.tier)}
@@ -98,26 +98,26 @@ export function FilterFields({
           })
         }
         renderOption={(v) =>
-          v === "all" ? s.filterAll : tierName(Number(v), strings)
+          v === "all" ? t("wordbook.filterAll") : tierName(Number(v), t)
         }
       />
       {tab === "missed" && (
         <>
           <Group
-            label={s.whenFilter}
+            label={t("wordbook.whenFilter")}
             cols={3}
             options={WHENS}
             value={filters.when}
             onChange={(when) => refine({ ...filters, when })}
-            renderOption={(v) => whenName(v, strings)}
+            renderOption={(v) => whenName(v, t)}
           />
           <Group
-            label={s.runFilter}
+            label={t("wordbook.runFilter")}
             cols={3}
             options={RUNS}
             value={filters.run}
             onChange={(run) => refine({ ...filters, run })}
-            renderOption={(v) => runName(v, strings)}
+            renderOption={(v) => runName(v, t)}
           />
         </>
       )}
@@ -130,7 +130,7 @@ export function FilterFields({
             onClear?.();
           }}
         >
-          {s.clearFilters}
+          {t("wordbook.clearFilters")}
         </WordbookLink>
       )}
     </>

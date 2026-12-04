@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { Brand } from "@/components/Brand";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { HubFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
@@ -13,6 +14,8 @@ import {
   hasDailySet,
   readChosenPack,
 } from "@/features/language/server/chosenPack";
+import { LegalLinks } from "@/features/legal/LegalLinks";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
@@ -39,7 +42,10 @@ async function Entry() {
   if (packId == null) {
     return (
       <ChosenPackProvider packId={null}>
-        <LanguageStep />
+        <LanguageStep
+          brand={<Brand place="languageStep" />}
+          legalLinks={<LegalLinks />}
+        />
       </ChosenPackProvider>
     );
   }
@@ -52,7 +58,14 @@ async function Entry() {
 
   return (
     <ScreenProvider {...screen}>
-      <HubScreen hasDaily={hasDaily} hub={hub} />
+      <PackInterfaceText>
+        <HubScreen
+          hasDaily={hasDaily}
+          hub={hub}
+          brand={<Brand place="topBar" />}
+          legalLinks={<LegalLinks />}
+        />
+      </PackInterfaceText>
     </ScreenProvider>
   );
 }

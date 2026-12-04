@@ -1,25 +1,24 @@
 import type { GameSample } from "@/features/learn/learnPage";
-import { fill } from "@/i18n/fill";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import { LearnGameSample } from "./LearnGameSample";
 
 import l from "./learn.module.css";
 
-const s = defaultStrings.learn;
-
 /** Each card's colour, in turn (board A, Hero). */
 const CARD_TONES = [l.toneAccent, l.tonePlayer, l.toneRival];
 
 /** The learn page's minigame cards, each with a real item from the pack. */
-export function LearnGames({ games }: { games: GameSample[] }) {
+export async function LearnGames({ games }: { games: GameSample[] }) {
+  const t = await getShellTranslations();
+
   return (
     <section
       className={`${l.section} ${l.gamesSection}`}
       aria-labelledby="learn-games"
     >
       <h2 id="learn-games" className={l.heading}>
-        {fill(s.games, { n: games.length })}
+        {t("learn.games", { n: games.length })}
       </h2>
       <ul className={l.games}>
         {games.map((game, i) => (
@@ -29,9 +28,11 @@ export function LearnGames({ games }: { games: GameSample[] }) {
           >
             <span className={l.gameText}>
               <span className={l.gameName}>
-                {defaultStrings.modes[game.id].toUpperCase()}
+                {t(`modes.${game.id}`).toUpperCase()}
               </span>
-              <span className={l.gameLine}>{s.gameLines[game.id]}</span>
+              <span className={l.gameLine}>
+                {t(`learn.gameLines.${game.id}`)}
+              </span>
             </span>
             <LearnGameSample sample={game} />
           </li>

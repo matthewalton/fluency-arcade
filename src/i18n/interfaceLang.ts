@@ -2,7 +2,7 @@
  * The **interface language** is the chosen pack's base language (ADR 0001):
  * the interface text, `<html lang>` and date formats follow it. Each language
  * with an interface text set is listed here with its text direction, and has
- * a set in `interfaceText.ts`.
+ * a messages file loaded in `request.ts`.
  */
 const INTERFACE_DIRS = { en: "ltr" } as const satisfies Record<
   string,
@@ -29,3 +29,10 @@ export const interfaceDir = (lang: InterfaceLang) => INTERFACE_DIRS[lang];
 export const withInterfaceText = <T extends { base: { code: string } }>(
   packs: T[],
 ): T[] => packs.filter((p) => hasInterfaceText(p.base.code));
+
+/**
+ * The time zone next-intl is told, the same on the server and the client.
+ * Its date formatting goes unused: dates follow the player's own calendar
+ * through `Intl` in `src/lib/dates.ts`.
+ */
+export const INTL_TIME_ZONE = "UTC";

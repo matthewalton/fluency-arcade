@@ -1,6 +1,5 @@
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
-import { Template } from "../../components/LangSpan";
 import { MenuLink } from "../../components/MenuLink";
 import { SoundButton } from "../sound/SoundButton";
 
@@ -15,19 +14,18 @@ export function VersusModeBar({
   code: string | null;
   leave: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <div className={styles.modeBar}>
-      <MenuLink label={strings.nav.back} onLeave={leave} />
+      <MenuLink label={t("nav.back")} onLeave={leave} />
       {/* Kept empty without a code, so the sound button stays at the end. */}
       <span className={v.roomTag}>
-        {code && (
-          <Template
-            text={strings.versus.roomCode}
-            values={{ code: <span className={v.roomTagCode}>{code}</span> }}
-          />
-        )}
+        {code &&
+          t.rich("versus.roomCode", {
+            code,
+            room: (chunks) => <span className={v.roomTagCode}>{chunks}</span>,
+          })}
       </span>
       <SoundButton className={`${styles.modeSound} ${v.roomSound}`} />
     </div>

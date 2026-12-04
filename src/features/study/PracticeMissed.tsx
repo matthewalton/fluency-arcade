@@ -1,10 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 
 import { PRACTICE_MIN_MISSED } from "@/config/game";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -31,7 +30,7 @@ export function PracticeMissed({
   userId: string;
   only: readonly string[] | "loading" | null;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const ways = usePracticeWays(pack, userId, only);
   const [open, setOpen] = useState(false);
@@ -46,7 +45,7 @@ export function PracticeMissed({
   if (!ways || only === "loading") {
     return (
       <Button variant="primary" disabled aria-busy={only === "loading"}>
-        {strings.practice.button}
+        {t("practice.button")}
       </Button>
     );
   }
@@ -58,13 +57,13 @@ export function PracticeMissed({
         disabled
         aria-label={
           only.length === 0
-            ? strings.practice.filteredNone
-            : fill(strings.practice.filteredTooFew, {
+            ? t("practice.filteredNone")
+            : t("practice.filteredTooFew", {
                 n: PRACTICE_MIN_MISSED,
               })
         }
       >
-        {strings.practice.button}
+        {t("practice.button")}
       </Button>
     ) : null;
   }
@@ -76,7 +75,7 @@ export function PracticeMissed({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        {strings.practice.button}
+        {t("practice.button")}
       </Button>
       {open && (
         <PracticeChooserDialog

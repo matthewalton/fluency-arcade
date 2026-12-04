@@ -1,4 +1,4 @@
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import { TrophyIcon } from "../../components/icons/TrophyIcon";
 import { Button } from "../../components/ui/Button";
@@ -8,13 +8,13 @@ import a from "../account/account.module.css";
 
 /** The account menu's VERSUS RECORD row, opening the versus record. */
 export function VersusRecordRow({ onOpen }: { onOpen: () => void }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <MenuItem asChild onSelect={onOpen}>
       <Button className={a.menuRow}>
         <TrophyIcon className={a.trophyIcon} />
-        <span className={a.menuRowName}>{strings.versusRecord.title}</span>
+        <span className={a.menuRowName}>{t("versusRecord.title")}</span>
         <span aria-hidden="true">&gt;</span>
       </Button>
     </MenuItem>

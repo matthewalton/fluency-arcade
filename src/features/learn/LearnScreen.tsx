@@ -1,5 +1,5 @@
 import type { LearnContent } from "@/features/learn/learnPage";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { PackShell } from "@/packs/types";
 
 import { Brand } from "../../components/Brand";
@@ -20,7 +20,7 @@ import l from "./learn.module.css";
  * minigame with a real item, words by difficulty, grammar points, and PLAY.
  * Rendered on the server; everything on it comes from the pack.
  */
-export function LearnScreen({
+export async function LearnScreen({
   packId,
   pack,
   content,
@@ -29,12 +29,14 @@ export function LearnScreen({
   pack: PackShell;
   content: LearnContent;
 }) {
+  const t = await getShellTranslations();
+
   return (
     <div className={l.page} style={packVars(pack)}>
       <PackFonts pack={pack} />
       <header className={l.bar}>
-        <Brand place="publicPage" />
-        <span className={l.free}>{defaultStrings.learn.free}</span>
+        <Brand place="publicPage" shell />
+        <span className={l.free}>{t("learn.free")}</span>
       </header>
 
       <main className={l.main}>

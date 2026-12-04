@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { Strings } from "@/i18n/en";
-import { useStrings } from "@/i18n/StringsProvider";
+import type { Translator } from "@/i18n/translator";
 import { useEscape } from "@/lib/useEscape";
 
 import { TopBar } from "../../components/TopBar";
@@ -18,31 +18,33 @@ export type BarScreen =
   Area | "wordbook" | "leaderboard" | "privacy" | "terms" | "credits";
 
 /** Each screen's title, title strip colour and where BACK goes. */
-function screens(strings: Strings) {
-  const s = strings.nav;
-
+function screens(t: Translator) {
   return {
-    single: { name: s.single, strip: n.areaSingle, back: "/" },
-    versus: { name: s.versus, strip: n.areaVersus, back: "/" },
-    study: { name: s.study, strip: n.areaStudy, back: "/" },
+    single: { name: t("nav.single"), strip: n.areaSingle, back: "/" },
+    versus: { name: t("nav.versus"), strip: n.areaVersus, back: "/" },
+    study: { name: t("nav.study"), strip: n.areaStudy, back: "/" },
     wordbook: {
-      name: strings.wordbook.title,
+      name: t("wordbook.title"),
       strip: n.areaStudy,
       back: "/study",
     },
-    leaderboard: { name: s.leaderboard, strip: n.areaLeaderboard, back: "/" },
+    leaderboard: {
+      name: t("nav.leaderboard"),
+      strip: n.areaLeaderboard,
+      back: "/",
+    },
     privacy: {
-      name: strings.legal.privacyTitle.toUpperCase(),
+      name: t("legal.privacyTitle").toUpperCase(),
       strip: n.areaLegal,
       back: "/",
     },
     terms: {
-      name: strings.legal.termsTitle.toUpperCase(),
+      name: t("legal.termsTitle").toUpperCase(),
       strip: n.areaLegal,
       back: "/",
     },
     credits: {
-      name: strings.legal.creditsTitle.toUpperCase(),
+      name: t("legal.creditsTitle").toUpperCase(),
       strip: n.areaLegal,
       back: "/",
     },
@@ -68,19 +70,18 @@ export function AreaBar({
   /** The `AccountCorner`; none in a page's fallback, before the account is read. */
   account?: ReactNode;
 }) {
-  const strings = useStrings();
-  const s = strings.nav;
+  const t = useTranslations();
 
   const router = useRouter();
-  const { name, strip, back } = screens(strings)[screen];
+  const { name, strip, back } = screens(t)[screen];
 
   useEscape(() => router.push(back));
 
   return (
     <TopBar
       lead={
-        <Link href={back} className={n.back} aria-label={s.backAria}>
-          &lt;<span className={n.backLabel}> {s.back}</span>
+        <Link href={back} className={n.back} aria-label={t("nav.backAria")}>
+          &lt;<span className={n.backLabel}> {t("nav.back")}</span>
         </Link>
       }
       title={<h1 className={`${n.areaTitle} ${strip}`}>{name}</h1>}

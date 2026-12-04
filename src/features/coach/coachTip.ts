@@ -123,6 +123,12 @@ export const tipKey = (tip: object) => `coach:${JSON.stringify(tip)}`;
  */
 export type CoachPart = string | (LangText & { good?: boolean });
 
+/**
+ * The `{word}` argument when formatting a tip's message: it formats as the
+ * slot itself, which `withWord` then fills with the tagged pack word.
+ */
+export const WORD_SLOT = { word: "{word}" };
+
 /** A tip's copy with its `{word}` replaced by the pack word. */
 export function withWord(copy: string, word: LangText): CoachPart[] {
   const [before = "", after = ""] = copy.split("{word}");

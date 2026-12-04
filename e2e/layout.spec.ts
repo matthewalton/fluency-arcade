@@ -1,9 +1,12 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { createTranslator } from "next-intl";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import type { RoomView } from "../src/features/versus/versus";
-import { en } from "../src/i18n/en";
-import { fill } from "../src/i18n/fill";
+import { en, type InterfaceText } from "../src/i18n/en";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 /**
  * The language the tests' guest has already picked, so `/` is the hub. Its
@@ -88,7 +91,7 @@ test("Typing race's text fits above the phone keyboard", async ({ page }) => {
   await page.goto("/play");
   // Its card is off screen in the carousel: choose it as a tap on its edge would.
   await page
-    .getByRole("button", { name: fill(en.title.choose, { name }) })
+    .getByRole("button", { name: t("title.choose", { name }) })
     .dispatchEvent("click");
   await page
     .getByRole("region", { name })

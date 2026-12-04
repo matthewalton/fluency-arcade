@@ -7,14 +7,14 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
 import { LegalScreen } from "@/features/legal/LegalScreen";
-import { defaultStrings } from "@/i18n/interfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = indexedMetadata(
-  siteCopy(),
-  "/terms",
-  defaultStrings.legal.termsTitle,
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return indexedMetadata(siteCopy(), "/terms", t("legal.termsTitle"));
+}
 
 /** The Terms of Service. Long prose, so it lives here rather than in the interface text (`src/i18n/`). */
 export default function TermsPage() {
@@ -33,7 +33,9 @@ export default function TermsPage() {
 }
 
 /** Who runs the game, accounts, fair play and what other players see. */
-function PlayingTerms({ mail }: { mail: ReactNode }) {
+async function PlayingTerms({ mail }: { mail: ReactNode }) {
+  const t = await getShellTranslations();
+
   return (
     <>
       <h2>Who runs {GAME_NAME}</h2>
@@ -55,7 +57,7 @@ function PlayingTerms({ mail }: { mail: ReactNode }) {
         in with Google, GitHub or Discord; we never see your password there.
         Keep access to that sign-in account safe, since anyone who has it can
         use your {GAME_NAME} account. What we keep and why is in the{" "}
-        <Link href="/privacy">{defaultStrings.legal.privacyTitle}</Link>.
+        <Link href="/privacy">{t("legal.privacyTitle")}</Link>.
       </p>
 
       <h2>Fair play</h2>

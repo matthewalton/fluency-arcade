@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useLayoutEffect, useReducer, useRef } from "react";
 
 import { createRoom, joinRoom } from "@/features/versus/server/versus";
@@ -8,7 +9,6 @@ import { findOpponent } from "@/features/versus/server/versusSearch";
 import { isRoomCode } from "@/features/versus/versus";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@/game/types";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { PackShell } from "@/packs/types";
 
 import { roomActionsReducer, START } from "./roomActions";
@@ -39,7 +39,7 @@ export function useRoomActions({
   direction: Direction;
   difficulty: Difficulty;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const router = useRouter();
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
@@ -95,15 +95,13 @@ export function useRoomActions({
     dispatch({
       type: "failed",
       error:
-        busy === "find"
-          ? strings.versus.findFailed
-          : strings.versus.createFailed,
+        busy === "find" ? t("versus.findFailed") : t("versus.createFailed"),
     });
   };
 
   const join = async (code: string) => {
     if (!isRoomCode(code)) {
-      dispatch({ type: "failed", error: strings.versus.missing });
+      dispatch({ type: "failed", error: t("versus.missing") });
 
       return;
     }
@@ -132,10 +130,10 @@ export function useRoomActions({
     dispatch({
       type: "failed",
       error: !joined
-        ? strings.versus.joinFailed
+        ? t("versus.joinFailed")
         : joined.error === "full"
-          ? strings.versus.full
-          : strings.versus.missing,
+          ? t("versus.full")
+          : t("versus.missing"),
     });
   };
 

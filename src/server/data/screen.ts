@@ -1,12 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import { shownPackId } from "@/features/language/packCookie";
-import type { InterfaceLang } from "@/i18n/interfaceLang";
 
-import {
-  interfaceLangOf,
-  readChosenPack,
-} from "../../features/language/server/chosenPack";
+import { readChosenPack } from "../../features/language/server/chosenPack";
 import { readMissedCount } from "../../features/wordbook/server/data/wordbookItems";
 import { WORDBOOK_TAG } from "../../features/wordbook/server/wordbookPage";
 import { loadBests } from "./bests";
@@ -28,8 +24,6 @@ export type ScreenAccount = {
 export type Screen = {
   /** The pack the `wd-pack` cookie names; null before a language is chosen (ADR 0011). */
   packId: string | null;
-  /** The chosen pack's base language, which the interface text follows (ADR 0001). */
-  interfaceLang: InterfaceLang;
   account: ScreenAccount;
 };
 
@@ -50,10 +44,9 @@ export async function loadScreen(): Promise<Screen> {
     readChosenPack(),
     getCurrentUser(),
   ]);
-  const interfaceLang = interfaceLangOf(packId);
 
   if (!user) {
-    return { packId, interfaceLang, account: GUEST };
+    return { packId, account: GUEST };
   }
 
   const shown = shownPackId(packId);
@@ -62,5 +55,5 @@ export async function loadScreen(): Promise<Screen> {
     loadMissedCount(user.id, shown),
   ]);
 
-  return { packId, interfaceLang, account: { user, bests, missedCount } };
+  return { packId, account: { user, bests, missedCount } };
 }

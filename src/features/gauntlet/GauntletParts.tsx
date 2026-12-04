@@ -1,8 +1,8 @@
+import { useTranslations } from "next-intl";
+
 import { GAUNTLET } from "@/config/game";
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import type { RoundMinigameId } from "@/game/minigames/shared/ids";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { GameIcon } from "../../components/icons/GameIcon";
 import { HeartRow } from "../../components/ui/PixelHeart";
@@ -17,7 +17,7 @@ export function ModeHearts({
   mode: GauntletMode;
   className?: string;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const n = GAUNTLET.hearts[mode];
 
@@ -30,9 +30,7 @@ export function ModeHearts({
         breakingIndex={null}
         fxKey={0}
         label={
-          n === 1
-            ? strings.gauntlet.heartAria
-            : fill(strings.gauntlet.heartsAria, { n })
+          n === 1 ? t("gauntlet.heartAria") : t("gauntlet.heartsAria", { n })
         }
       />
     </span>

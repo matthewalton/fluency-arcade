@@ -1,11 +1,15 @@
 // Relative imports, so `node --test` can load it (hubCoachLine.test.mts).
 import { type LangText, langText } from "../../game/types.ts";
-import type { Strings } from "../../i18n/en.ts";
-import { fill } from "../../i18n/fill.ts";
+import { modeName, type Translator } from "../../i18n/translator.ts";
 import { findItem } from "../../packs/index.ts";
 import type { LanguagePack, PackShell } from "../../packs/types.ts";
 import type { CoachLine } from "../coach/CoachBubble.tsx";
-import { type CoachTip, withNote, withWord } from "../coach/coachTip.ts";
+import {
+  type CoachTip,
+  withNote,
+  withWord,
+  WORD_SLOT,
+} from "../coach/coachTip.ts";
 
 /**
  * A tip's pack word by its item id: the target word, or undefined once the
@@ -30,7 +34,7 @@ function wordLine(
   wordOf: WordOf,
   line: Omit<CoachLine, "text">,
   copy: string,
-  strings: Strings,
+  t: Translator,
   good = false,
 ): CoachLine | null {
   if (!wordOf) {
@@ -40,7 +44,7 @@ function wordLine(
   const found = wordOf(tip.itemId);
 
   if (!found) {
-    return lineWith({ kind: "nudge" }, null, null, strings);
+    return lineWith({ kind: "nudge" }, null, null, t);
   }
 
   const word = { ...found, good };
@@ -55,7 +59,7 @@ function wordLine(
 export const lineFor = (
   tip: CoachTip,
   pack: LanguagePack | null,
-  strings: Strings,
+  t: Translator,
 ): CoachLine | null =>
   lineWith(
     tip,
@@ -66,19 +70,19 @@ export const lineFor = (
         return item && langText(pack.meta.target, item.target);
       }),
     pack?.meta.target.name ?? null,
-    strings,
+    t,
   );
 
 /**
  * The tip as it will read once the pack's words load, with a stand-in for its
  * word, to size the coach until then.
  */
-export const reserveFor = (tip: CoachTip, shell: PackShell, strings: Strings) =>
+export const reserveFor = (tip: CoachTip, shell: PackShell, t: Translator) =>
   lineWith(
     tip,
     () => langText(shell.meta.target, STAND_IN),
     shell.meta.target.name,
-    strings,
+    t,
   );
 
 /** A hub tip's line, with its word and language name from these; null while either is. */
@@ -86,36 +90,42 @@ function lineWith(
   tip: CoachTip,
   wordOf: WordOf,
   language: string | null,
-  strings: Strings,
+  t: Translator,
 ): CoachLine | null {
-  const s = strings.coach;
-
   switch (tip.kind) {
     case "guest":
-      return { tip, pose: "wave", text: [s.guest] };
+      return { tip, pose: "wave", text: [t("coach.guest")] };
     case "welcome":
-      return { tip, pose: "wave", text: [s.welcome] };
+      return { tip, pose: "wave", text: [t("coach.welcome")] };
     case "missed":
       return wordLine(
         tip,
         wordOf,
         { tip, pose: "shrug" },
-        fill(tip.count === 1 ? s.missedOnce : s.missed, { n: tip.count }),
-        strings,
+        tip.count === 1
+          ? t("coach.missedOnce", WORD_SLOT)
+          : t("coach.missed", { ...WORD_SLOT, n: tip.count }),
+        t,
       );
     case "streak":
       return {
         tip,
         pose: "cheer",
-        text: [tip.days === 1 ? s.streakOne : fill(s.streak, { n: tip.days })],
+        text: [
+          tip.days === 1
+            ? t("coach.streakOne")
+            : t("coach.streak", { n: tip.days }),
+        ],
       };
     case "gotDown":
       return wordLine(
         tip,
         wordOf,
         { tip, pose: "cheer" },
-        tip.count === 1 ? s.gotDownOne : fill(s.gotDown, { n: tip.count }),
-        strings,
+        tip.count === 1
+          ? t("coach.gotDownOne", WORD_SLOT)
+          : t("coach.gotDown", { ...WORD_SLOT, n: tip.count }),
+        t,
         true,
       );
     case "untried":
@@ -123,8 +133,8 @@ function lineWith(
         tip,
         pose: "wave",
         text: [
-          fill(s.untried, {
-            game: strings.modes[tip.minigameId] ?? tip.minigameId,
+          t("coach.untried", {
+            game: modeName(t, tip.minigameId),
           }),
         ],
       };
@@ -134,8 +144,10 @@ function lineWith(
             tip,
             pose: "idle",
             text: [
-              fill(
-                tip.weaker === "toTarget" ? s.weakerToTarget : s.weakerToBase,
+              t(
+                tip.weaker === "toTarget"
+                  ? "coach.weakerToTarget"
+                  : "coach.weakerToBase",
                 { language },
               ),
             ],
@@ -146,21 +158,21 @@ function lineWith(
         tip,
         wordOf,
         { tip, pose: "idle" },
-        fill(s.slow, { n: tip.seconds }),
-        strings,
+        t("coach.slow", { ...WORD_SLOT, n: tip.seconds }),
+        t,
       );
     case "best":
       return {
         tip,
         pose: "cheer",
         text: [
-          fill(s.best, {
-            game: strings.modes[tip.minigameId] ?? tip.minigameId,
+          t("coach.best", {
+            game: modeName(t, tip.minigameId),
             n: tip.score,
           }),
         ],
       };
     case "nudge":
-      return { tip, pose: "idle", text: [s.nudge] };
+      return { tip, pose: "idle", text: [t("coach.nudge")] };
   }
 }

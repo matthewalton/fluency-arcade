@@ -1,6 +1,6 @@
 import type { RoomSnapshot, Seat } from "@/features/versus/versus";
-import type { Strings } from "@/i18n/en";
+import type { Translator } from "@/i18n/translator";
 
 /** A seat's name as the room shows it: the account's name, or GUEST. */
-export const seatName = (s: RoomSnapshot, seat: Seat, strings: Strings) =>
-  (s.players[seat]?.name ?? strings.versus.guest).toUpperCase();
+export const seatName = (s: RoomSnapshot, seat: Seat, t: Translator) =>
+  (s.players[seat]?.name ?? t("versus.guest")).toUpperCase();

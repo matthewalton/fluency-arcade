@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import type { Account } from "@/features/account/useAccount";
@@ -11,7 +12,7 @@ import type {
   MinigameOptions,
 } from "@/game/types";
 import { type DailyRun, useDuel } from "@/game/useDuel";
-import { useStrings } from "@/i18n/StringsProvider";
+import { modeName } from "@/i18n/translator";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 import type { LanguagePack } from "@/packs/types";
@@ -56,7 +57,7 @@ export function Duel({
   account,
   onOpenSignIn,
 }: DuelProps) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const opts: MinigameOptions = useMemo(
     () => ({ direction, difficulty }),
@@ -93,11 +94,7 @@ export function Duel({
         className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
         <NamePlate
-          name={
-            daily
-              ? strings.daily.tag
-              : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()
-          }
+          name={daily ? t("daily.tag") : modeName(t, minigame.id).toUpperCase()}
         />
         <Hud state={state} />
         {state.phase === "gameOver" ? (

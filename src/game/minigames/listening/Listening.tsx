@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import { useStrings } from "@/i18n/StringsProvider";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
 import type { Minigame, ShowcaseProps } from "../../types";
@@ -9,7 +10,7 @@ import { HAS_CONTENT } from "../shared/content";
 import { ListeningPlayArea } from "./ListeningPlayArea";
 import { sampleListeningRound, startListeningDraw } from "./listeningRounds";
 
-import t from "@/components/title.module.css";
+import tm from "@/components/title.module.css";
 
 import styles from "./listening.module.css";
 
@@ -39,45 +40,47 @@ function Meanings({
 
 function ListeningPreview(props: ShowcaseProps) {
   return (
-    <span className={t.preview}>
+    <span className={tm.preview}>
       <span className={styles.pvSpeaker}>
         <ListenIcon saying className={styles.pvSpeakerIcon} />
       </span>
       <Meanings
         {...props}
-        chips={`${t.pvChips} ${t.pvChipsFour}`}
-        chip={t.pvChip}
-        chipOn={t.pvChipOn}
+        chips={`${tm.pvChips} ${tm.pvChipsFour}`}
+        chip={tm.pvChip}
+        chipOn={tm.pvChipOn}
       />
     </span>
   );
 }
 
 function ListeningHowTo(props: ShowcaseProps) {
-  const strings = useStrings();
-
-  const steps = strings.minigameInfo.listening.steps;
+  const t = useTranslations();
 
   return (
     <>
       <HowToStep
         n={1}
-        text={steps[0]}
+        text={t("minigameInfo.listening.steps.0")}
         visual={<ListenIcon saying className={styles.stepSpeaker} />}
       />
       <HowToStep
         n={2}
-        text={steps[1]}
+        text={t("minigameInfo.listening.steps.1")}
         visual={
           <Meanings
             {...props}
-            chips={t.stepChipsFour}
-            chip={t.stepChip}
-            chipOn={t.stepChipOn}
+            chips={tm.stepChipsFour}
+            chip={tm.stepChip}
+            chipOn={tm.stepChipOn}
           />
         }
       />
-      <HowToStep n={3} text={steps[2]} visual={<StageProgressVisual />} />
+      <HowToStep
+        n={3}
+        text={t("minigameInfo.listening.steps.2")}
+        visual={<StageProgressVisual />}
+      />
     </>
   );
 }

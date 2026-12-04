@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { useRoomActions } from "@/features/versus/useRoomActions";
 import type { SearchSettings } from "@/features/versus/useVersusRoom";
-import { useStrings } from "@/i18n/StringsProvider";
 import { getPackShell } from "@/packs";
 
 import { Button, buttonClass } from "../../components/ui/Button";
@@ -19,7 +19,7 @@ export function SearchExpired({
 }: {
   search: SearchSettings;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   const { busy, error, find } = useRoomActions({
     pack: getPackShell(packId),
@@ -34,14 +34,14 @@ export function SearchExpired({
           href="/versus"
           className={buttonClass(`${styles.modeButton} ${v.menuLink}`)}
         >
-          &lt; {strings.nav.back}
+          &lt; {t("nav.back")}
         </Link>
-        <span className={styles.duelName}>{strings.versus.title}</span>
+        <span className={styles.duelName}>{t("versus.title")}</span>
         <SoundButton className={styles.modeSound} />
       </div>
       <div className={v.message}>
-        <h1 className={v.messageTitle}>{strings.versus.nobodyCame}</h1>
-        <p className={v.messageBody}>{strings.versus.nobodyCameBody}</p>
+        <h1 className={v.messageTitle}>{t("versus.nobodyCame")}</h1>
+        <p className={v.messageBody}>{t("versus.nobodyCameBody")}</p>
         <Button
           variant="primary"
           className={styles.goldButton}
@@ -49,9 +49,7 @@ export function SearchExpired({
           aria-busy={busy === "find" || undefined}
           onClick={() => void find()}
         >
-          {busy === "find"
-            ? strings.versus.working
-            : strings.versus.searchAgain}
+          {busy === "find" ? t("versus.working") : t("versus.searchAgain")}
         </Button>
         {error && (
           <p className={v.messageBody} role="alert">

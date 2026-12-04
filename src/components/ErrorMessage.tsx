@@ -1,6 +1,5 @@
 import Link from "next/link";
-
-import { useStrings } from "@/i18n/StringsProvider";
+import { useTranslations } from "next-intl";
 
 import { ErrorStik } from "../features/coach/Stik.tsx";
 import { SoundButton } from "../features/sound/SoundButton";
@@ -24,7 +23,7 @@ export function ErrorMessage({
   title: string;
   body: string;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <main className={v.wait}>
@@ -38,7 +37,7 @@ export function ErrorMessage({
         <h1 className={v.messageTitle}>{title}</h1>
         <p className={v.messageBody}>{body}</p>
         <Link href="/" className={buttonClass(styles.goldButton, "primary")}>
-          {strings.versus.backToMenu}
+          {t("versus.backToMenu")}
         </Link>
       </div>
     </main>

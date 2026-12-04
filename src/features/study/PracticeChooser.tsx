@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { startPractice } from "@/features/study/practiceLink";
@@ -9,8 +10,6 @@ import {
   type PracticeWay,
   wayName,
 } from "@/features/study/practiceWays";
-import { fill } from "@/i18n/fill";
-import { useStrings } from "@/i18n/StringsProvider";
 import type { LanguagePack } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
@@ -50,20 +49,20 @@ export function PracticeChooserDialog({
   only: readonly string[] | null;
   onClose: () => void;
 }) {
-  const strings = useStrings();
+  const t = useTranslations();
 
   return (
     <Dialog
-      title={strings.practice.chooserTitle}
-      closeLabel={strings.title.close}
+      title={t("practice.chooserTitle")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={w.chooser}
     >
-      <p className={w.chooserBody}>{strings.practice.chooserBody}</p>
-      <ul className={w.ways} aria-label={strings.practice.waysLabel}>
+      <p className={w.chooserBody}>{t("practice.chooserBody")}</p>
+      <ul className={w.ways} aria-label={t("practice.waysLabel")}>
         {ways.map((way) => {
-          const aria = fill(strings.practice.wayAria, {
-            way: wayName(way, strings),
+          const aria = t("practice.wayAria", {
+            way: wayName(way, t),
             n: way.count,
           });
           const inner = (
@@ -75,12 +74,12 @@ export function PracticeChooserDialog({
                     to={way.languages[1]}
                   />
                 ) : (
-                  minigameName(way.minigame, strings).toUpperCase()
+                  minigameName(way.minigame, t).toUpperCase()
                 )}
               </span>
               {way.count < PRACTICE_MIN_MISSED && (
                 <span className={w.wayHint}>
-                  {fill(strings.practice.tooFew, { n: PRACTICE_MIN_MISSED })}
+                  {t("practice.tooFew", { n: PRACTICE_MIN_MISSED })}
                 </span>
               )}
               <span className={w.wayCount}>{way.count}</span>
