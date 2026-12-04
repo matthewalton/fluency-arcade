@@ -18,6 +18,8 @@ import { GAP_MARKER } from "../../../packs/types.ts";
 import { dealAhead, racePool, startRaceDraw } from "./raceText.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
+/** Packs with gap sentences; one without deals words for SENTENCES (tested below). */
+const sentencePacks = packs.filter((p) => askableGaps(p).length > 0);
 
 describe("the WORDS text", () => {
   it("is each word's target form, from the difficulty's tiers only", () => {
@@ -51,7 +53,7 @@ describe("the WORDS text", () => {
 
 describe("the SENTENCES text", () => {
   it("is each gap sentence with its gap filled in, split into words", () => {
-    for (const pack of packs) {
+    for (const pack of sentencePacks) {
       const pool = racePool(pack, "sentences", "hard");
 
       assert.equal(pool.length, askableGaps(pack).length, pack.meta.id);
@@ -72,7 +74,7 @@ describe("the SENTENCES text", () => {
   });
 
   it("counts a sentence as the tier of the item it tests", () => {
-    for (const pack of packs) {
+    for (const pack of sentencePacks) {
       for (const piece of racePool(pack, "sentences", "easy")) {
         assert.ok(itemTier(pack, piece.itemId) <= MAX_TIER.easy);
       }
