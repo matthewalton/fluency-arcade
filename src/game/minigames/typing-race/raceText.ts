@@ -4,6 +4,7 @@
  * with no React; relative imports keep it loadable by `node --test`.
  */
 import { MAX_TIER, type RACE_TEXTS } from "../../../config/game.ts";
+import { withoutClarifier } from "../../../lib/matching.ts";
 import { drawOrder } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type {
@@ -18,7 +19,7 @@ import { fullSentence } from "../sentence-building/sentenceBuildingRounds.ts";
 /** WORDS or SENTENCES, picked before START (in versus, with the room's settings). */
 export type RaceText = (typeof RACE_TEXTS)[number];
 
-/** One dealt piece of text: a word item's target form, or a gap sentence filled in. */
+/** One dealt piece of text: a word item's target form (without its context), or a gap sentence filled in. */
 export interface RacePiece {
   /** The item it counts under in word history. */
   itemId: string;
@@ -40,7 +41,7 @@ const typedWords = (text: string): string[] =>
 export const wordPiece = (word: WordItem): RacePiece => ({
   itemId: word.id,
   promptId: word.id,
-  words: typedWords(word.target),
+  words: typedWords(withoutClarifier(word.target)),
 });
 
 export const gapPiece = (gap: GapPrompt): RacePiece => ({

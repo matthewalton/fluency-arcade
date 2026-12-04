@@ -9,6 +9,7 @@ import type { LanguagePack } from "@/packs/types";
 import type { ScreenMinigame, ShowcaseProps } from "../../types";
 import { HAS_CONTENT } from "../shared/content";
 import { RaceScreen } from "./RaceScreen";
+import { wordPiece } from "./raceText";
 
 import tm from "@/components/title.module.css";
 
@@ -22,7 +23,7 @@ const PREVIEW_LIT = 14;
 const sampleWords = (pack: LanguagePack) =>
   askableWords(pack)
     .slice(0, 6)
-    .map((w) => w.target);
+    .map((w) => wordPiece(w).words.join(" "));
 
 /** A word half typed: its first letter in ink, the caret, the rest still to type. */
 function HalfTyped({ word }: { word: string }) {

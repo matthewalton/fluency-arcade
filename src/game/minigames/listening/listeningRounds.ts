@@ -3,6 +3,7 @@
  * with `node --test`. Relative imports keep it loadable there.
  */
 import { MAX_TIER, RULES } from "../../../config/game.ts";
+import { withoutClarifier } from "../../../lib/matching.ts";
 import { seededRandom } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
@@ -11,6 +12,23 @@ import {
   choiceDraw,
   choiceRound,
 } from "../multiple-choice/multipleChoiceRounds.ts";
+
+/** A word's target forms as they are said: a clarifier, "bat (animal)", is not read out. */
+const saidForms = (word: WordItem) =>
+  [word.target, ...(word.targetAlt ?? [])].map(withoutClarifier);
+
+/**
+ * The meanings of every word that sounds like this one: "bat (animal)" and
+ * "bat (sports)" can't be told apart by ear, so either meaning is right.
+ */
+function heardBases(pack: LanguagePack, word: WordItem): string[] {
+  const said = new Set(saidForms(word));
+  const bases = askableWords(pack)
+    .filter((w) => saidForms(w).some((form) => said.has(form)))
+    .flatMap((w) => w.base);
+
+  return [...new Set(bases)];
+}
 
 /**
  * A word as Listening asks it: the target word spoken, its meaning picked
@@ -25,7 +43,7 @@ export function buildListeningRound(
   fits: (text: string) => boolean = () => true,
 ): Round {
   return {
-    ...choiceRound(pack, word, "toBase", random, fits),
+    ...choiceRound(pack, word, "toBase", random, fits, heardBases(pack, word)),
     spoken: true,
   };
 }

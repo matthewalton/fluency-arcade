@@ -19,6 +19,18 @@ import {
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
 
 describe("buildListeningRound", () => {
+  it("takes every meaning of a word that sounds the same, as context can't be heard", async () => {
+    const pack = await loadPack("en-ko");
+    const bat = askableWords(pack).find((w) => w.target === "bat (animal)");
+
+    assert.ok(bat);
+    const round = buildListeningRound(pack, bat, null);
+
+    assert.ok(round.accepted.includes("박쥐"));
+    assert.ok(round.accepted.includes("방망이"));
+    assert.equal(round.options?.includes("방망이"), false);
+  });
+
   for (const pack of packs) {
     it(`${pack.meta.id}: speaks the target word and deals four distinct meanings, one right`, () => {
       for (const word of askableWords(pack)) {

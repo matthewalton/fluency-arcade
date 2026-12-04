@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { MAX_TIER } from "../../../config/game.ts";
+import { withoutClarifier } from "../../../lib/matching.ts";
 import {
   askableGaps,
   itemTier,
@@ -15,13 +16,21 @@ import {
   loadPack,
 } from "../../../packs/index.ts";
 import { GAP_MARKER } from "../../../packs/types.ts";
-import { dealAhead, racePool, startRaceDraw } from "./raceText.ts";
+import { dealAhead, racePool, startRaceDraw, wordPiece } from "./raceText.ts";
 
 const packs = await Promise.all(listPacks().map((m) => loadPack(m.id)));
 /** Packs with gap sentences; one without deals words for SENTENCES (tested below). */
 const sentencePacks = packs.filter((p) => askableGaps(p).length > 0);
 
 describe("the WORDS text", () => {
+  it("leaves a word's context out of what is typed", async () => {
+    const pack = await loadPack("en-ko");
+    const bat = pack.words.find((w) => w.target === "bat (animal)");
+
+    assert.ok(bat);
+    assert.deepEqual(wordPiece(bat).words, ["bat"]);
+  });
+
   it("is each word's target form, from the difficulty's tiers only", () => {
     for (const pack of packs) {
       const pool = racePool(pack, "words", "easy");
@@ -33,7 +42,7 @@ describe("the WORDS text", () => {
 
         assert.ok(word, piece.itemId);
         assert.equal(piece.promptId, word.id);
-        assert.equal(piece.words.join(" "), word.target);
+        assert.equal(piece.words.join(" "), withoutClarifier(word.target));
         assert.ok(word.tier <= MAX_TIER.easy);
         assert.ok(!word.retired);
       }

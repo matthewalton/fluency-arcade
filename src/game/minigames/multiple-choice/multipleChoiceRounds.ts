@@ -97,14 +97,18 @@ export function choiceRound(
   direction: Direction,
   random: (() => number) | null,
   fits: (text: string) => boolean,
+  /** The right answers, where the minigame takes more than the way round does. */
+  rightAnswers?: string[],
 ): Round {
   const { target, base } = pack.meta;
   const toTarget = direction === "toTarget";
   const shown = (w: WordItem) => (toTarget ? w.target : w.base[0]);
   const answer = toTarget ? target : base;
-  const accepted = toTarget
-    ? acceptedTargets(pack, word.base[0])
-    : acceptedBases(pack, word);
+  const accepted =
+    rightAnswers ??
+    (toTarget
+      ? acceptedTargets(pack, word.base[0])
+      : acceptedBases(pack, word));
   const isRight = (text: string) =>
     isAcceptedAnswer(text, accepted, pack.matching, answer.code);
   const wrong = distractors(
