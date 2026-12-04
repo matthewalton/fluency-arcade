@@ -46,6 +46,13 @@ const gap = (
     orders,
     keepCapital,
   }) as GapPrompt;
+/** A gap whose sentence has no spaces, split into tiles by hand. */
+const tiledGap = (
+  sentence: string,
+  answer: string,
+  tiles: string[],
+  orders?: string[],
+): GapPrompt => ({ ...gap(sentence, answer, orders), tiles });
 
 describe("tiles", () => {
   const tiles = (g: GapPrompt) =>
@@ -104,21 +111,78 @@ describe("the board's sentence", () => {
   });
 });
 
+describe("a sentence split into tiles by hand", () => {
+  const round = (g: GapPrompt) => buildSentenceRound(packs[0], g, false);
+
+  it("deals the listed tiles, without the opening and final punctuation", () => {
+    assert.deepEqual(
+      round(
+        tiledGap("私___学生です。", "は", ["私", "は", "学生", "です", "。"]),
+      ).options,
+      ["私", "は", "学生", "です"],
+    );
+    assert.deepEqual(
+      round(
+        tiledGap("「猫___好きです。」", "が", [
+          "「猫",
+          "が",
+          "好き",
+          "です。」",
+        ]),
+      ).options,
+      ["猫", "が", "好き", "です"],
+    );
+  });
+
+  it("joins the placed tiles without spaces, inside the punctuation", () => {
+    const r = round(
+      tiledGap("私___学生です。", "は", ["私", "は", "学生", "です。"]),
+    );
+
+    assert.equal(builtSentence(r, [0, 1, 2, 3]), "私は学生です。");
+    assert.equal(builtSentence(r, [2, 1, 0, 3]), "学生は私です。");
+  });
+
+  it("accepts the sentence and its listed orders built from the tiles", () => {
+    const g = tiledGap(
+      "毎朝コーヒー___飲みます。",
+      "を",
+      ["毎朝", "コーヒー", "を", "飲みます。"],
+      ["コーヒーを毎朝飲みます。"],
+    );
+    const r = round(g);
+    const isRight = (placed: number[]) =>
+      isAcceptedAnswer(
+        builtSentence(r, placed),
+        r.accepted,
+        packs[0].matching,
+        packs[0].meta.target.code,
+      );
+
+    assert.ok(isRight([0, 1, 2, 3]));
+    assert.ok(isRight([1, 2, 0, 3]));
+    assert.ok(!isRight([2, 1, 0, 3]));
+  });
+
+  it("counts its tiles for the length filter", () => {
+    assert.equal(isBuildable(tiledGap("a___", "b", ["a", "b"])), false);
+    assert.equal(
+      isBuildable(tiledGap("a___c。", "b", ["a", "b", "c", "。"])),
+      true,
+    );
+  });
+});
+
 describe("splitting a sentence", () => {
   it("fills the blank with the answer and splits on spaces, punctuation staying on its word", () => {
     const g = gap("El perro ___ negro.", "es");
 
     assert.equal(fullSentence(g), "El perro es negro.");
-    assert.deepEqual(sentenceWords(fullSentence(g)), [
-      "El",
-      "perro",
-      "es",
-      "negro.",
-    ]);
+    assert.deepEqual(sentenceWords(g), ["El", "perro", "es", "negro."]);
   });
 
   it("ignores doubled spaces", () => {
-    assert.deepEqual(sentenceWords("a  b c"), ["a", "b", "c"]);
+    assert.deepEqual(sentenceWords(gap("a  b ___", "c")), ["a", "b", "c"]);
   });
 });
 
@@ -148,7 +212,7 @@ describe("the length filter", () => {
       assert.ok(gaps.length > 0);
 
       for (const g of gaps) {
-        const n = sentenceWords(fullSentence(g)).length;
+        const n = buildSentenceRound(pack, g, false).options?.length ?? 0;
 
         assert.ok(
           n >= RULES.sentenceWords.min && n <= RULES.sentenceWords.max,
@@ -449,6 +513,33 @@ describe("checking a sentence's orders", () => {
   it("flags an order with other final punctuation", () => {
     assert.equal(check(["Ptaki śpiewają rano!"]).length, 1);
     assert.equal(check(["Ptaki śpiewają rano"]).length, 1);
+  });
+
+  it("flags tiles that don't join to the filled sentence", () => {
+    const check = (tiles: string[]) =>
+      sentenceProblems(tiledGap("私___学生です。", "は", tiles));
+
+    assert.deepEqual(check(["私", "は", "学生", "です", "。"]), []);
+    assert.equal(check(["私", "は", "学生", "です"]).length, 1);
+    assert.equal(check(["私", "は", "学生", "だ。"]).length, 1);
+  });
+
+  it("passes orders made of the same tiles, and flags any other", () => {
+    const check = (orders: string[]) =>
+      sentenceProblems(
+        tiledGap(
+          "毎朝コーヒー___飲みます。",
+          "を",
+          ["毎朝", "コーヒー", "を", "飲みます。"],
+          orders,
+        ),
+      );
+
+    assert.deepEqual(check(["コーヒーを毎朝飲みます。"]), []);
+    assert.equal(check(["コーヒーを毎晩飲みます。"]).length, 1);
+    assert.equal(check(["コーヒーを飲みます。"]).length, 1);
+    assert.equal(check(["毎朝コーヒーを飲みます。"]).length, 1);
+    assert.equal(check(["コーヒーを毎朝飲みます！"]).length, 1);
   });
 
   for (const p of packs) {
