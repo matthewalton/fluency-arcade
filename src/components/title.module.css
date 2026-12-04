@@ -928,14 +928,18 @@
 
 /* ---------- Gauntlet on the Single player list (round 38, option A2) ---------- */
 
-/* Gauntlet stands out in the player's teal, with a hard glow ring. */
+/* Gauntlet stands out in the player's teal, with a hard glow ring. The
+   focus corners clear the ring, and the pressed button's shadow past it. */
 .gauntletButton {
+  --glow: calc(8px * var(--s));
+  --focus-border: calc(4px + var(--glow));
+
   color: var(--player);
-  background: #22344a;
+  background: color-mix(in srgb, var(--player) 12%, var(--screen));
   border-color: var(--player);
   box-shadow:
     0 0 0 4px var(--ink),
-    0 0 0 8px rgb(61 214 192 / 30%);
+    0 0 0 var(--glow) color-mix(in srgb, var(--player) 30%, transparent);
 }
 
 .gauntletButton:hover {
@@ -943,12 +947,14 @@
 }
 
 .gauntletButton[aria-pressed="true"] {
+  --focus-shadow: calc(2px * var(--s) + 4px);
+
   color: var(--ink);
   background: var(--player);
   border-color: var(--player);
   box-shadow:
     0 0 0 4px var(--ink),
-    0 0 0 8px rgb(61 214 192 / 35%),
+    0 0 0 var(--glow) color-mix(in srgb, var(--player) 35%, transparent),
     calc(10px * var(--s)) calc(10px * var(--s)) 0 4px #000;
 }
 
@@ -961,6 +967,7 @@
   border-color: var(--player);
   box-shadow:
     0 0 0 4px var(--ink),
-    0 0 0 calc(10px * var(--s)) rgb(61 214 192 / 30%),
+    0 0 0 calc(10px * var(--s))
+      color-mix(in srgb, var(--player) 30%, transparent),
     calc(12px * var(--s)) calc(12px * var(--s)) 0 4px var(--player);
 }
