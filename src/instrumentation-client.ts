@@ -10,7 +10,8 @@ Sentry.init({
   // Noise we can't fix: browser quirks and requests cut off while offline.
   ignoreErrors: [
     "ResizeObserver loop",
-    "Failed to fetch",
+    // Exact, so "Failed to fetch dynamically imported module" (a tab on an older deploy) still reports.
+    /^Failed to fetch$/,
     "NetworkError when attempting to fetch resource",
     "Load failed",
     "AbortError",
