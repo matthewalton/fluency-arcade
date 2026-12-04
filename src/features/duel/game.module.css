@@ -167,6 +167,8 @@
    the hearts and the score and takes no height of its own; narrow, it takes
    its own strip above the HUD row (below). Never wraps. */
 .namePlate {
+  --plate-h: calc(34px * var(--s));
+
   position: relative;
   z-index: 1;
   box-sizing: border-box;
@@ -174,9 +176,11 @@
   flex: none;
   align-items: center;
   align-self: center;
-  height: calc(34px * var(--s));
+  height: var(--plate-h);
   padding: calc(3px * var(--s)) calc(17px * var(--s)) 0;
-  margin: -4px 0 calc(-34px * var(--s) + 4px);
+
+  /* Over the board's 4px top border, and no height of its own in the flow. */
+  margin: -4px 0 calc(4px - var(--plate-h));
   font-size: calc(16px * var(--s));
   font-weight: 700;
   line-height: 1;
@@ -943,7 +947,8 @@
   }
 
   .namePlate {
-    height: 36px;
+    --plate-h: 36px;
+
     padding: 4px 14px 0;
     font-size: 15px;
   }
@@ -1044,7 +1049,8 @@
 
   /* The smallest plate that keeps the longest name on one line. */
   .namePlate {
-    height: 26px;
+    --plate-h: 26px;
+
     padding: 4px 10px 0;
     font-size: calc(12px * var(--s));
   }
