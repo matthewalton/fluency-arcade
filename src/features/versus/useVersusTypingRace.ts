@@ -117,11 +117,16 @@ export function useVersusTypingRace(
 
     sending.current = true;
 
-    // No try/finally: `sendWords` never rejects (a failed send refreshes the room instead).
-    await sendWords(
-      from,
-      state.done.slice(from).map((d) => d.typed),
-    );
+    // A catch, not `finally`: the React Compiler can't compile `finally`.
+    try {
+      await sendWords(
+        from,
+        state.done.slice(from).map((d) => d.typed),
+      );
+    } catch {
+      // `sendWords` refreshes the room itself on a failed send; this only frees the next send.
+    }
+
     sending.current = false;
 
     // Taken: the server's new count runs the effect again if more words wait.
@@ -143,11 +148,18 @@ export function useVersusTypingRace(
 
   useEffect(() => () => window.clearTimeout(retryRef.current), []);
 
+  const nowFromEffect = useEffectEvent(now);
+
   useEffect(() => {
-    if (!sending.current && !over && finished > sentTo && now() < deadline) {
+    if (
+      !sending.current &&
+      !over &&
+      finished > sentTo &&
+      nowFromEffect() < deadline
+    ) {
       void sendNew();
     }
-  }, [finished, sentTo, over, sends, deadline, now]);
+  }, [finished, sentTo, over, sends, deadline]);
 
   /** What the input holds now; returns the word still being typed. */
   const type = (value: string, composing: string): string => {

@@ -233,8 +233,13 @@ export function useVersusDuel({
 
     given.current.set(r.n, answer);
 
-    // No try/finally: `submit` never rejects (a failed send refreshes the room instead).
-    await submit(r.n, answer);
+    // A catch, not `finally`: the React Compiler can't compile `finally`.
+    try {
+      await submit(r.n, answer);
+    } catch {
+      // `submit` refreshes the room itself on a failed send; this only unlocks the round.
+    }
+
     setPending(null);
   };
 
