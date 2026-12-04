@@ -24,12 +24,18 @@ interface SoloView {
 type SoloViewAction =
   | { type: "play"; minigameId: string; practice?: SoloPractice }
   | { type: "menu" }
+  /** A hub tip opens the menu at this minigame's card. */
+  | { type: "show"; minigameId: string }
   | { type: "newVisit" };
 
-/** The view after the player plays a minigame, goes back to the menu, or the kept page is shown again by a link. */
+/** The view after the player plays a minigame, goes back to the menu, follows a hub tip to a card, or the kept page is shown again by a link. */
 export function soloView(view: SoloView, action: SoloViewAction): SoloView {
   if (action.type === "menu") {
     return { ...view, duel: null };
+  }
+
+  if (action.type === "show") {
+    return { minigameId: action.minigameId, duel: null };
   }
 
   // Coming back by a link (not back or forward) never shows a practice duel from an earlier visit.

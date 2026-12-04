@@ -1,16 +1,11 @@
 import type { RoomView } from "@/game/versus";
 
 import { ownPairsOf } from "./versusAnswer";
+import { advance } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
 import { refused, seated } from "./versusRequest";
-import {
-  advance,
-  broadcast,
-  checkPresence,
-  recordMatch,
-  reload,
-  snapshotOf,
-} from "./versusRoom";
+import { checkPresence, reload } from "./versusRoom";
+import { broadcast, recordMatch, snapshotOf } from "./versusSnapshot";
 
 import "server-only";
 

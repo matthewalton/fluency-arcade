@@ -97,6 +97,21 @@ export const strings = {
   hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
   inputLabel: "Your answer",
+  /** Under the answer input: the answer was typed with none of its language's letters, so it wasn't sent. */
+  switchKeyboard: "Switch to your {language} keyboard",
+  /** The one-time tip before the first game typed in a language with a keyboard of its own. */
+  keyboardTip: {
+    title: "{language} keyboard",
+    lead: "Answers here are typed in {language}. Add its keyboard once:",
+    iphone: "iPhone / iPad",
+    iphoneSteps:
+      "Settings > General > Keyboard > Keyboards > Add New Keyboard > {language}",
+    android: "Android",
+    androidSteps: "Gboard > Settings > Languages > Add keyboard > {language}",
+    switchKeys: "Switch with the globe key.",
+    close: "Close",
+    done: "GOT IT",
+  },
   correct: "CORRECT",
   wrong: "THE ANSWER WAS",
   tooSlow: "TOO SLOW · IT WAS",
@@ -176,6 +191,20 @@ export const strings = {
     playDaily: "PLAY DAILY",
     best: "Your best in {game} is {n}. Can you beat it?",
     nudge: "Play a few rounds and I'll find you something to work on.",
+    /** Got it down: {n} is how many words came off the missed list this week. */
+    gotDown:
+      "You've got {word} down. {n} words off your missed list this week!",
+    gotDownOne:
+      "You've got {word} down. That's off your missed list this week!",
+    untried: "You haven't tried {game} yet.",
+    tryIt: "TRY IT",
+    /** Weaker direction: {language} is the pack's target language. */
+    weakerToTarget:
+      "You read {language} well, but recalling it is harder. Try meaning → word.",
+    weakerToBase:
+      "You recall {language} well, but reading it is harder. Try word → meaning.",
+    /** Slow word: {n} is the median seconds the player takes to answer it right. */
+    slow: "You know {word}, but it takes you {n} seconds. Quick rounds will speed it up.",
     /** Game over: {n} is the most right answers in a row this game. */
     overBest: "Your best game yet, with {n} right in a row.",
     overBestShort: "Your best game yet!",
@@ -359,6 +388,24 @@ export const strings = {
     savedNote: "Your best scores and wordbook are saved to your account.",
     signOut: "SIGN OUT",
     signOutFailed: "Signing out didn't work. Try again.",
+    /** The account menu's USERNAME row, and the dialog that changes it. */
+    username: {
+      title: "USERNAME",
+      rowAria: "Username: {name}. Change it",
+      label: "Username",
+      cancel: "CANCEL",
+      save: "SAVE",
+      saving: "SAVING…",
+      problems: {
+        short: "At least 3 characters.",
+        long: "16 characters at most.",
+        characters: "Use only letters A–Z, digits, spaces, - and _.",
+        spaces: "No space at the start or end.",
+        blocked: "That name isn't allowed. Try another.",
+        taken: "Already taken. Try another.",
+        failed: "Your username wasn't saved. Try again.",
+      },
+    },
     /** The account menu's last item, and the dialog it opens. */
     delete: {
       menuItem: "DELETE ACCOUNT",

@@ -37,8 +37,9 @@ function SingleArea({
           />
         }
       />
+      {/* Keyed by the last minigame too, so a hub tip that opens a card starts the cards there. */}
       <MinigameCards
-        key={pack.meta.id}
+        key={`${pack.meta.id}:${lastId}`}
         pack={pack}
         content={content}
         cards={soloCards(minigames)}

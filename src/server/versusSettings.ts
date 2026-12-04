@@ -5,13 +5,9 @@ import { settingsChange, settleChoice } from "@/game/versusRounds";
 import { loadPack } from "@/packs";
 
 import { refused, roomSettings, seated, view } from "./versusRequest";
-import {
-  changeSettings,
-  recordMatch,
-  reload,
-  settingsOf,
-  snapshotOf,
-} from "./versusRoom";
+import { changeSettings, reload } from "./versusRoom";
+import { settingsOf } from "./versusRules";
+import { recordMatch, snapshotOf } from "./versusSnapshot";
 
 /**
  * PLAYER 1 changes the room's game (or RANDOM's ticked games, which draw a

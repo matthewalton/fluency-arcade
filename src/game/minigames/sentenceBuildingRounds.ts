@@ -12,6 +12,7 @@ import {
   type LanguagePack,
 } from "../../packs/types.ts";
 import {
+  answerLang,
   type Difficulty,
   langText,
   type MinigameOptions,
@@ -239,11 +240,7 @@ export function buildSentenceRound(
       ...(gap.orders ?? []).filter((o) => usesTheTiles(gap, o)),
     ],
     reveal: langText(target, sentence),
-    answerLang: {
-      code: target.code,
-      dir: target.dir,
-      wordBreak: target.wordBreak,
-    },
+    answerLang: answerLang(target),
     options: random ? shuffleTiles(words) : words,
     edges: edgePunctuation(sentence),
   };

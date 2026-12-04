@@ -22,7 +22,7 @@ const word: Round = {
   prompt: { ...lang, text: "w" },
   accepted: ["w!"],
   reveal: { ...lang, text: "w!" },
-  answerLang: { code: "xx", dir: "ltr" },
+  answerLang: { code: "xx", dir: "ltr", name: "Test", script: "latin" },
 };
 const pair = (itemId: string) => ({
   itemId,

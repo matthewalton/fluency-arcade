@@ -39,7 +39,7 @@ function roundOf(itemId: string, board = false): Round {
     prompt: { ...lang, text: itemId },
     accepted: [itemId],
     reveal: { ...lang, text: itemId },
-    answerLang: { code: "xx", dir: "ltr" },
+    answerLang: { code: "xx", dir: "ltr", name: "Test", script: "latin" },
     ...(board ? { board: { id: "1", pairs: [], tiles: [], locked: [] } } : {}),
   };
 }

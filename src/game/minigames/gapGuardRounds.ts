@@ -13,6 +13,7 @@ import {
   type LanguagePack,
 } from "../../packs/types.ts";
 import {
+  answerLang,
   type Difficulty,
   langText,
   type Round,
@@ -39,7 +40,7 @@ export function buildGapRound(
     translation: langText(base, gap.translation),
     accepted: [gap.answer],
     reveal: langText(target, gap.answer),
-    answerLang: { code: target.code, dir: target.dir },
+    answerLang: answerLang(target),
     options: options.slice(),
   };
 }

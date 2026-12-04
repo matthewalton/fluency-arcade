@@ -7,16 +7,17 @@ import { buildableGaps } from "./sentenceBuildingRounds.ts";
 /**
  * Whether the pack has anything for each minigame to ask; its card hides
  * otherwise. Plain functions, so a server page can tell which minigames a
- * pack supports without loading their components.
+ * pack supports without loading their components. In the minigame list's
+ * order (`MINIGAMES`), which Stik's not-tried-yet tip follows.
  */
 export const HAS_CONTENT = {
   "word-strike": (pack) => askableWords(pack).length > 0,
   "gap-guard": (pack) => askableGaps(pack).length > 0,
   // Enough words for the right option and the wrong ones.
   "multiple-choice": (pack) => askableWords(pack).length >= RULES.choiceOptions,
-  "matching-pairs": (pack) => askableWords(pack).length >= MATCH.pairsPerBoard,
   // Only gap sentences of 3 to 8 words are used.
   "sentence-building": (pack) => buildableGaps(pack).length > 0,
+  "matching-pairs": (pack) => askableWords(pack).length >= MATCH.pairsPerBoard,
   // Multiple choice's options; whether a voice speaks the language is known only in the browser.
   listening: (pack) => askableWords(pack).length >= RULES.choiceOptions,
 } as const satisfies Record<MinigameId, (pack: LanguagePack) => boolean>;

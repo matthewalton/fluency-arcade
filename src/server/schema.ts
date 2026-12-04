@@ -5,6 +5,7 @@
  * the versus rooms, which belong to no account (ADR 0012), and the versus
  * record finished matches leave for the accounts that played them.
  */
+import { sql } from "drizzle-orm";
 import {
   bigserial,
   boolean,
@@ -15,6 +16,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -50,15 +52,24 @@ const updatedAt = () =>
     .defaultNow()
     .$onUpdate(() => new Date());
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  image: text("image"),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text("image"),
+    /**
+     * The account's username (a Better Auth additional field), unique ignoring
+     * case. Null only until an account made before usernames first reads it.
+     */
+    username: text("username"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("user_username_lower_idx").on(sql`lower(${t.username})`)],
+);
 
 export const session = pgTable(
   "session",

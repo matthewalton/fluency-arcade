@@ -178,6 +178,20 @@ export const DAILY_ITEMS = 10;
 export const COACH = {
   /** Misses count toward "this week" over this many days back. */
   weekDays: 7,
+  /** Got it down: a once-missed word right this many times in a row, the last of them this week. */
+  gotDownStreak: 3,
+  /** Weaker direction: rounds of each direction counted over this many days... */
+  directionDays: 30,
+  /** ...at least this many of each... */
+  directionRounds: 20,
+  /** ...with one direction's right-answer rate this many points lower. */
+  directionGap: 15,
+  /** Slow word: right answers counted over this many days... */
+  slowDays: 14,
+  /** ...at least this many of them... */
+  slowRights: 3,
+  /** ...with a median answer time of this many ms or more. */
+  slowMs: 4000,
   /** The loading dots stay up at least this long, so they never flash. */
   dotsMinMs: 500,
   /** The bubble opens from the dots to full size. */
@@ -191,3 +205,6 @@ export const COACH = {
   /** ...over this long. */
   buttonMs: 240,
 } as const;
+
+/** How long a username may be, in characters (#364). */
+export const USERNAME = { min: 3, max: 16 } as const;

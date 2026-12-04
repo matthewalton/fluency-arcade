@@ -82,8 +82,15 @@
     {
       "idx": 11,
       "version": "7",
+      "when": 1796338150101,
+      "tag": "0011_user_username",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
       "when": 1796340331287,
-      "tag": "0011_gauntlet_run",
+      "tag": "0012_gauntlet_run",
       "breakpoints": true
     }
   ]

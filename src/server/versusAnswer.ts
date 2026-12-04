@@ -7,16 +7,14 @@ import { loadPack } from "@/packs";
 
 import { getDb } from "./db";
 import { versusRound } from "./schema";
-import {
-  leftOf,
-  loadRounds,
-  rankOf,
-  type Room,
-  roundFor,
-  utc,
-} from "./versusRoom";
+import { loadRounds } from "./versusDeal";
+import { leftOf, rankOf, type Room, roundFor } from "./versusRules";
 
 import "server-only";
+
+/** A timestamp for raw SQL on our `timestamp` (UTC, no time zone) columns. */
+const utc = (d: Date) =>
+  sql`(${d.toISOString()}::timestamptz at time zone 'UTC')`;
 
 /**
  * Judging answers in a versus room (ADR 0012). Each decision is one
