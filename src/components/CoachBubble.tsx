@@ -4,8 +4,12 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { COACH } from "@/config/game";
 import type { StikPose } from "@/game/stik";
-import type { LangText } from "@/game/types";
-import { type CoachPart, type CoachTip, tipKey } from "@/lib/coachTip";
+import {
+  type CoachPart,
+  type CoachTip,
+  fitsBeside,
+  tipKey,
+} from "@/lib/coachTip";
 
 import { LangSpan, wordBreakStyle } from "./LangSpan";
 import { Stik } from "./Stik";
@@ -24,19 +28,6 @@ export type CoachLine<Tip extends object = CoachTip> = {
   pose: StikPose;
   text: readonly CoachPart[];
 };
-
-/** A tip's copy with its `{word}` replaced by the pack word. */
-export function withWord(copy: string, word: LangText): CoachPart[] {
-  const [before = "", after = ""] = copy.split("{word}");
-
-  return [before, word, after];
-}
-
-/** A tip's text with the word note after it, as a second sentence; null adds nothing. */
-export const withNote = (
-  text: readonly CoachPart[],
-  note: string | null,
-): CoachPart[] => (note ? [...text, ` ${note}`] : [...text]);
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
@@ -136,9 +127,7 @@ export function CoachBubble({
         {shown && (
           <div
             className={c.content}
-            data-fit={
-              charCount(shown.text) <= COACH.besideChars ? "beside" : "under"
-            }
+            data-fit={fitsBeside(shown.text) ? "beside" : "under"}
           >
             <p className={c.text} aria-hidden="true">
               <TypedText text={shown.text} />

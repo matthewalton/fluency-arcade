@@ -1,10 +1,10 @@
-import { type LangText, langText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
-import type { CoachTip } from "@/lib/coachTip";
-import { findItem } from "@/packs";
-import type { LanguagePack, PackShell } from "@/packs/types";
-
-import { type CoachLine, withNote, withWord } from "./CoachBubble";
+// Relative imports, so `node --test` can load it (hubCoachLine.test.mts).
+import { type LangText, langText } from "../game/types.ts";
+import { fill, strings } from "../i18n/strings.ts";
+import { type CoachTip, withNote, withWord } from "../lib/coachTip.ts";
+import { findItem } from "../packs/index.ts";
+import type { LanguagePack, PackShell } from "../packs/types.ts";
+import type { CoachLine } from "./CoachBubble.tsx";
 
 const s = strings.coach;
 
