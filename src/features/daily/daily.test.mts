@@ -16,6 +16,7 @@ import {
   dailyStatusOf,
   dailyWords,
   dayBefore,
+  hubDailyStatus,
   isDailyRun,
   msUntilNextDay,
   secondsUntilNextDay,
@@ -246,5 +247,26 @@ describe("dailyStatusOf", () => {
       dailyStatusOf({ lastDay: "2026-12-03", current: 5 }, now),
       { day: "2026-12-03", streak: 5, doneToday: true },
     );
+  });
+});
+
+describe("hubDailyStatus", () => {
+  const status = { day: "2026-12-04", streak: 6, doneToday: true };
+
+  it("keeps the account's status when the pack has a daily today", () => {
+    assert.deepEqual(hubDailyStatus(status, true), status);
+  });
+
+  it("shows a streak of 0, not done, when the pack has no daily today", () => {
+    assert.deepEqual(hubDailyStatus(status, false), {
+      day: "2026-12-04",
+      streak: 0,
+      doneToday: false,
+    });
+  });
+
+  it("keeps a guest's null either way", () => {
+    assert.equal(hubDailyStatus(null, true), null);
+    assert.equal(hubDailyStatus(null, false), null);
   });
 });
