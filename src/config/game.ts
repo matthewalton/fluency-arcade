@@ -154,6 +154,12 @@ export const DAILY_ITEMS = 10;
 
 /** Stik the stats coach: the hub tip's window, and the coach bubble's timings (design round 33). */
 export const COACH = {
+  /**
+   * On a phone, a hub tip this many characters or shorter keeps its button
+   * beside it: about three lines, Stik's height in the strip. A longer one
+   * puts the button under the text.
+   */
+  besideChars: 48,
   /** Misses count toward "this week" over this many days back. */
   weekDays: 7,
   /** Got it down: a once-missed word right this many times in a row, the last of them this week. */

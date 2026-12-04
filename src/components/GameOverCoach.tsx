@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { type DuelState, isDailyDone } from "@/game/duel";
 import { langText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
+import { withNote, withWord } from "@/lib/coachTip";
 import { type GameOverTip, gameOverTip } from "@/lib/gameOverTip";
 import type { DailyLoad } from "@/lib/useDailyStatus";
 import { useMissTotals } from "@/lib/useMissTotals";
@@ -14,7 +15,7 @@ import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
 import { BookIcon } from "./BookIcon";
-import { CoachBubble, type CoachLine, withNote, withWord } from "./CoachBubble";
+import { CoachBubble, type CoachLine } from "./CoachBubble";
 import { Button } from "./ui/Button";
 import { useWordbookHref } from "./wordbook/useWordbookHref";
 
