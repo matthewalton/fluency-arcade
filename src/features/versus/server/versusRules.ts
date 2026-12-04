@@ -19,7 +19,7 @@ import {
  */
 
 export type Room = typeof versusRoom.$inferSelect;
-type RoundRow = typeof versusRound.$inferSelect;
+export type RoundRow = typeof versusRound.$inferSelect;
 type Left = Pick<Room, "p1Left" | "p2Left">;
 
 export const sha256Hex = (text: string) =>

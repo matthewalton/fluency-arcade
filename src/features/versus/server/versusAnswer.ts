@@ -13,7 +13,13 @@ import { loadPack } from "@/packs";
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
 import { stillHolds } from "./versusDeal";
-import { leftOf, rankOf, type Room, roundFor } from "./versusRules";
+import {
+  leftOf,
+  rankOf,
+  type Room,
+  roundFor,
+  type RoundRow,
+} from "./versusRules";
 
 import "server-only";
 
@@ -26,8 +32,6 @@ const utc = (d: Date) =>
  * conditional UPDATE on the round, so whichever request the database runs
  * first wins and a repeat changes nothing.
  */
-
-type RoundRow = typeof versusRound.$inferSelect;
 
 export const loadRow = async (room: Room, n: number) =>
   (
