@@ -1,9 +1,9 @@
-import { and, asc, count, desc, eq, gt, gte, isNotNull } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { GauntletMode } from "@/game/gauntlet";
 import {
   type Board,
+  type BoardEntry,
   type Period,
   type Place,
   rankBoard,
@@ -14,15 +14,12 @@ import { weekStart } from "@/lib/week";
 
 import { readChosenPack } from "../chosenPack";
 import { getDb } from "../db";
-import { gauntletRun, user } from "../schema";
+import { placeQuery, topRunsQuery } from "../leaderboardQueries";
 import { GAUNTLET_TAG } from "./gauntlet";
 import { readNow } from "./hub";
 import { getCurrentUser } from "./user";
 
 import "server-only";
-
-/** How many best runs a board lists. */
-const TOP = 10;
 
 /** Every board for the chosen pack, by mode and period. */
 export type Leaderboards = {
@@ -32,59 +29,20 @@ export type Leaderboards = {
 };
 
 /**
- * Each account's best run in a pack and mode, since `since` (an ISO time) or
- * ever: its highest run, and when it first reached it, so ties go to who got
- * there first.
- */
-function bestRuns(packId: string, mode: GauntletMode, since: string | null) {
-  const db = getDb();
-
-  return db.$with("best").as(
-    db
-      .selectDistinctOn([gauntletRun.userId], {
-        userId: gauntletRun.userId,
-        rounds: gauntletRun.rounds,
-        reachedAt: gauntletRun.finishedAt,
-      })
-      .from(gauntletRun)
-      .where(
-        and(
-          eq(gauntletRun.packId, packId),
-          eq(gauntletRun.mode, mode),
-          since === null
-            ? undefined
-            : gte(gauntletRun.finishedAt, new Date(since)),
-        ),
-      )
-      .orderBy(
-        gauntletRun.userId,
-        desc(gauntletRun.rounds),
-        asc(gauntletRun.finishedAt),
-      ),
-  );
-}
-
-/**
- * A board's top 10, ranked. Public, the same for every viewer, so one copy
- * on the server serves everyone for a minute.
+ * A board's top 10, ranked. Public, the same for every viewer: one copy on
+ * the server serves everyone for a minute, and a saved run (`GAUNTLET_TAG`)
+ * refreshes it, so a new best shows in the list as soon as in your row.
  */
 async function readTop(
   packId: string,
   mode: GauntletMode,
   since: string | null,
-) {
+): Promise<BoardEntry[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(GAUNTLET_TAG);
 
-  const best = bestRuns(packId, mode, since);
-  const rows = await getDb()
-    .with(best)
-    .select({ username: user.username, rounds: best.rounds })
-    .from(best)
-    .innerJoin(user, eq(user.id, best.userId))
-    .where(isNotNull(user.username))
-    .orderBy(desc(best.rounds), asc(best.reachedAt))
-    .limit(TOP);
+  const rows = await topRunsQuery(getDb(), packId, mode, since);
 
   return rankBoard(
     rows.flatMap((r) =>
@@ -107,25 +65,7 @@ async function readPlace(
   cacheLife("minutes");
   cacheTag(GAUNTLET_TAG);
 
-  const best = bestRuns(packId, mode, since);
-  const db = getDb();
-  const mine = db
-    .$with("mine")
-    .as(
-      db
-        .select({ rounds: best.rounds })
-        .from(best)
-        .where(eq(best.userId, userId)),
-    );
-  const ahead = db
-    .$with("ahead")
-    .as(db.select({ rounds: best.rounds }).from(best));
-  const rows = await db
-    .with(best, mine, ahead)
-    .select({ rounds: mine.rounds, ahead: count(ahead.rounds) })
-    .from(mine)
-    .leftJoin(ahead, gt(ahead.rounds, mine.rounds))
-    .groupBy(mine.rounds);
+  const rows = await placeQuery(getDb(), userId, packId, mode, since);
 
   return rows.at(0) ?? null;
 }
