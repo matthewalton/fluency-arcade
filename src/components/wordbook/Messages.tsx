@@ -20,7 +20,7 @@ export function WordbookLoading() {
   return (
     <>
       {/* Stik's weekly summary loads with the page: its dots until then. */}
-      <CoachBubble line={null} className={c.week} />
+      <CoachBubble line={null} className={`${c.week} ${c.strip}`} />
       <div className={w.panel}>
         <p className={w.loading}>{s.loading}</p>
       </div>

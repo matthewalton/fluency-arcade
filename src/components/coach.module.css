@@ -4,8 +4,8 @@
  * tip is laid out at its final width from the start, so nothing moves.
  * Desktop: the bubble sits at Stik's feet and grows right and up. Phone:
  * Stik stands at the top and the bubble hangs from him, growing right then
- * down, with the button under the text. The hub's coach on a phone or tablet
- * portrait is one strip instead (round 40, at the end).
+ * down, with the button under the text. The hub's and the Wordbook's coach
+ * on a phone or tablet portrait is one strip instead (round 40, at the end).
  */
 .coach {
   display: flex;
@@ -342,14 +342,14 @@
 
 /*
  * The hub where its cards stack, on a phone or a tablet held upright (round
- * 40, option A): one strip as wide as the cards, with their edge and shadow,
- * Stik standing inside it on the left and the tip beside him. It is only as
- * tall as its content: the tip is laid out from the start, unseen until it
- * types in, so nothing below moves. Breakpoints from src/config/layout.ts
+ * 40, option A), and the Wordbook there too (#382): one strip as wide as the
+ * cards, with their edge and shadow, Stik standing inside it on the left and
+ * the tip beside him. It is only as tall as its content: the tip is laid out
+ * from the start, unseen until it types in, so nothing below moves. Breakpoints from src/config/layout.ts
  * (600 and 1200px), as the hub's cards (nav.module.css).
  */
 @media (600px <= width < 1200px) and (orientation: portrait), (width < 600px) {
-  .coach.hub {
+  .coach.strip {
     gap: calc(16px * var(--s));
     align-items: stretch;
     height: auto;
@@ -359,20 +359,25 @@
     box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--line);
   }
 
-  .coach.hub .stik {
+  /* The Wordbook's strip keeps its gap above the tabs clear of its shadow. */
+  .coach.week.strip {
+    margin-bottom: calc(16px * var(--s));
+  }
+
+  .coach.strip .stik {
     --stik-px: 2px;
 
     align-self: flex-end;
     margin: 0;
   }
 
-  .coach.hub .region {
+  .coach.strip .region {
     display: flex;
     align-items: center;
   }
 
   /* The strip is the bubble: only its dots are left, where the tip will be. */
-  .coach.hub .region .bubble {
+  .coach.strip .region .bubble {
     inset: 0;
     width: auto;
     height: auto;
@@ -382,11 +387,11 @@
     transition: none;
   }
 
-  .coach.hub .tail {
+  .coach.strip .tail {
     display: none;
   }
 
-  .coach.hub .dots {
+  .coach.strip .dots {
     top: 50%;
     bottom: auto;
     left: 0;
@@ -394,7 +399,7 @@
   }
 
   /* A button too wide to leave the text 7em beside it goes under it. */
-  .coach.hub .region .content {
+  .coach.strip .region .content {
     position: static;
     flex: 1;
     flex-flow: row wrap;
@@ -403,11 +408,11 @@
     padding: calc(14px * var(--s)) 0;
   }
 
-  .coach.hub .content .text {
+  .coach.strip .content .text {
     flex: 1 1 7em;
   }
 
-  .coach.hub .content .action {
+  .coach.strip .content .action {
     align-self: center;
     margin-inline-start: auto;
   }
@@ -415,21 +420,21 @@
 
 /* A phone's strip: a long tip puts its button under the text, at the right. */
 @media (width < 600px) {
-  .coach.hub {
+  .coach.strip {
     gap: 12px;
     padding: 0 14px 0 8px;
   }
 
-  .coach.hub .region .content {
+  .coach.strip .region .content {
     padding: 12px 0;
   }
 
-  .coach.hub .region .content[data-fit="under"] {
+  .coach.strip .region .content[data-fit="under"] {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .coach.hub .content[data-fit="under"] .action {
+  .coach.strip .content[data-fit="under"] .action {
     align-self: flex-end;
   }
 }
