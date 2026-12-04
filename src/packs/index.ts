@@ -120,7 +120,7 @@ const PACKS: Record<string, PackEntry> = {
   "zh-en": {
     shell: {
       meta: zhEnMeta as PackMeta,
-      grammar: zhEnGrammar,
+      grammar: zhEnGrammar as GrammarItem[],
       feedback: zhEnFeedback,
       matching: zhEnMatching as MatchingSettings,
     },
@@ -128,7 +128,7 @@ const PACKS: Record<string, PackEntry> = {
       words: (await import("./zh-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
       gaps: (await import("./zh-en/gaps.json", { with: { type: "json" } }))
-        .default,
+        .default as GapPrompt[],
     }),
   },
 };

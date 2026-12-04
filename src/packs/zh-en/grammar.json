@@ -1,1 +1,19 @@
-[]
+[
+  { "id": "grammar.shi", "kind": "grammar", "target": "是", "base": "object, 'is' (am, are)", "tier": 1 },
+  { "id": "grammar.de", "kind": "grammar", "target": "的", "base": "possession ('s)", "tier": 1 },
+  { "id": "grammar.bu-mei", "kind": "grammar", "target": "不/没", "base": "not (is, will) vs not (have, did)", "tier": 1 },
+  { "id": "grammar.ma", "kind": "grammar", "target": "吗", "base": "yes-or-no question", "tier": 1 },
+  { "id": "grammar.measure-one", "kind": "grammar", "target": "个/本/只/张", "base": "measure words: people and things, books, animals, flat things", "tier": 1 },
+  { "id": "grammar.zai", "kind": "grammar", "target": "在", "base": "at, in (location)", "tier": 1 },
+  { "id": "grammar.hen", "kind": "grammar", "target": "很", "base": "'is' before an adjective", "tier": 1 },
+  { "id": "grammar.le", "kind": "grammar", "target": "了", "base": "completed action", "tier": 2 },
+  { "id": "grammar.guo", "kind": "grammar", "target": "过", "base": "have ever done (experience)", "tier": 2 },
+  { "id": "grammar.modals", "kind": "grammar", "target": "想/要/会/能", "base": "would like to, want, can (skill), can (able)", "tier": 2 },
+  { "id": "grammar.he-ye", "kind": "grammar", "target": "和/也", "base": "and (joins nouns) vs also", "tier": 2 },
+  { "id": "grammar.measure-two", "kind": "grammar", "target": "杯/件/条/双", "base": "measure words: cups, clothes and matters, long things, pairs", "tier": 2 },
+  { "id": "grammar.de-three", "kind": "grammar", "target": "的/得/地", "base": "describing a noun, how an action goes, how it's done", "tier": 3 },
+  { "id": "grammar.zhe", "kind": "grammar", "target": "着", "base": "ongoing state (-ing)", "tier": 3 },
+  { "id": "grammar.ba", "kind": "grammar", "target": "把", "base": "moves the object before the verb", "tier": 3 },
+  { "id": "grammar.bi", "kind": "grammar", "target": "比", "base": "than (comparison)", "tier": 3 },
+  { "id": "grammar.yinwei", "kind": "grammar", "target": "因为…所以…", "base": "because …, so …", "tier": 3 }
+]
