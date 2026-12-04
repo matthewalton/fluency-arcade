@@ -932,3 +932,14 @@
 .legalLinks a:hover {
   color: var(--board);
 }
+
+/* A pack screen's fallback, before the chosen pack is read: the interface
+   language isn't known yet, so its words hold their place unseen rather than
+   show in English and switch language when the screen streams in. */
+.shellText :is(.cardText, .backLabel, .legalLinks) {
+  visibility: hidden;
+}
+
+.shellText .areaTitle {
+  color: transparent;
+}

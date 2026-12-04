@@ -16,8 +16,9 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /**
  * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
- * `daily`, the daily challenge's card, then LEADERBOARD. None of it depends on the pack, so a
- * page's fallback shows the same cards. Keys (`useHubKeys`): the arrow keys
+ * `daily`, the daily challenge's card, then LEADERBOARD. None of it depends on
+ * the pack, so a page's fallback shows the same cards, their words unseen
+ * until the interface language is known. Keys (`useHubKeys`): the arrow keys
  * move between the cards, V opens the Versus area.
  */
 export function HubCards({ daily }: { daily: ReactNode }) {

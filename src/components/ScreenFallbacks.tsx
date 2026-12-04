@@ -18,10 +18,10 @@ import n from "./nav.module.css";
  * the screen prefetched with the pack.
  */
 
-/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card waiting for its line, and the legal links; no account yet. */
+/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card waiting for its line, and the legal links; no account yet. Their words hold their place unseen until the interface language is known. */
 export function HubFallback() {
   return (
-    <div className={`${styles.page} ${n.menuScale}`}>
+    <div className={`${styles.page} ${n.menuScale} ${n.shellText}`}>
       <div className={n.screen}>
         <TopBar lead={<Brand place="topBar" shell />} />
         <CoachBubble line={null} className={c.strip} />
@@ -32,11 +32,14 @@ export function HubFallback() {
   );
 }
 
+/** The screens outside a pack, always in the default interface language, so their fallback's words show. */
+const OUTSIDE_PACK = new Set<BarScreen>(["privacy", "terms", "credits"]);
+
 /** An area screen's fallback: its top bar (BACK, the title strip, the sound button) over its empty frame. */
 export function AreaFallback({ screen }: { screen: BarScreen }) {
   return (
     <div
-      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale}`}
+      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${OUTSIDE_PACK.has(screen) ? "" : n.shellText}`}
     >
       <div
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
