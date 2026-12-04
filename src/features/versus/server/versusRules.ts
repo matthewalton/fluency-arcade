@@ -29,6 +29,7 @@ export const settingsOf = (room: Room): RoomSettings => ({
   minigame: room.minigame,
   direction: room.direction,
   difficulty: room.difficulty,
+  raceText: room.raceText,
 });
 
 /** What a round dealt now keeps, so it is rebuilt as played after a settings change. */
@@ -73,10 +74,19 @@ export function playedOf(room: Room, first: RoundRow | undefined) {
   return { minigame, direction };
 }
 
-export function heartsOf(
-  rounds: Pick<RoundRow, "winner">[],
-): Record<Seat, number> {
-  const hearts = { p1: RULES.startHearts, p2: RULES.startHearts };
+/** Rounds as the match's score reads them. */
+type ScoredRound = Pick<RoundRow, "winner" | "outcome" | "minigame">;
+
+/**
+ * A Typing race match is its one race, decided at its deadline: one heart
+ * each, the loser's broken; a tie, with nobody ahead, is a draw.
+ */
+const isRace = (rounds: readonly ScoredRound[]) =>
+  rounds.at(0)?.minigame === "typing-race";
+
+export function heartsOf(rounds: readonly ScoredRound[]): Record<Seat, number> {
+  const start = isRace(rounds) ? 1 : RULES.startHearts;
+  const hearts = { p1: start, p2: start };
 
   for (const r of rounds) {
     if (r.winner) {
@@ -87,30 +97,52 @@ export function heartsOf(
   return hearts;
 }
 
-export const heartsWinner = (hearts: Record<Seat, number>): Seat | null =>
+/** Where the match stands: hearts left, and whether it ended in a draw (a Typing race tie). */
+export interface MatchScore {
+  hearts: Record<Seat, number>;
+  drawn: boolean;
+}
+
+export const scoreOf = (rounds: readonly ScoredRound[]): MatchScore => ({
+  hearts: heartsOf(rounds),
+  drawn: isRace(rounds) && rounds.some((r) => r.outcome != null && !r.winner),
+});
+
+const heartsWinner = (hearts: Record<Seat, number>): Seat | null =>
   hearts.p1 <= 0 ? "p2" : hearts.p2 <= 0 ? "p1" : null;
+
+/** Whether the match is over by play: a player out of hearts, or a draw. */
+export const matchOver = (score: MatchScore): boolean =>
+  score.drawn || heartsWinner(score.hearts) != null;
 
 export const leftOf = (room: Left): Seat[] => [
   ...(room.p1Left ? ["p1" as const] : []),
   ...(room.p2Left ? ["p2" as const] : []),
 ];
 
-/** The seat that lost the match by leaving before it was won: the one who left, while the other stays. */
-export function forfeitOf(
+/**
+ * Whether an open round past its deadline is ended now (nobody right in
+ * time; a board or a race to whoever is ahead). Never once a seat has left:
+ * the match is already over, and judging the round then could hand the win
+ * to the leaver.
+ */
+export const endsAtDeadline = (
   room: Left,
-  hearts: Record<Seat, number>,
-): Seat | null {
+  round: Pick<RoundRow, "outcome" | "deadline">,
+  now: Date,
+): boolean =>
+  !round.outcome && round.deadline <= now && leftOf(room).length === 0;
+
+/** The seat that lost the match by leaving before it was over: the one who left, while the other stays. */
+export function forfeitOf(room: Left, score: MatchScore): Seat | null {
   const left = leftOf(room);
 
-  return !heartsWinner(hearts) && left.length === 1 ? left[0] : null;
+  return !matchOver(score) && left.length === 1 ? left[0] : null;
 }
 
-/** Who won the match: the last player with hearts, or the one who stayed when the other left. */
-export function winnerOf(
-  room: Left,
-  hearts: Record<Seat, number>,
-): Seat | null {
-  const forfeit = forfeitOf(room, hearts);
+/** Who won the match: the last player with hearts, or the one who stayed when the other left; null for a draw. */
+export function winnerOf(room: Left, score: MatchScore): Seat | null {
+  const forfeit = forfeitOf(room, score);
 
-  return heartsWinner(hearts) ?? (forfeit ? otherSeat(forfeit) : null);
+  return heartsWinner(score.hearts) ?? (forfeit ? otherSeat(forfeit) : null);
 }

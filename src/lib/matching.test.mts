@@ -14,6 +14,7 @@ import plEn from "../packs/pl-en/matching.json" with { type: "json" };
 import plWords from "../packs/pl-en/words.json" with { type: "json" };
 import { matchingSettingsSchema } from "../packs/schema.ts";
 import type { MatchingSettings } from "../packs/types.ts";
+import zhEn from "../packs/zh-en/matching.json" with { type: "json" };
 import { isAcceptedAnswer, normalizeAnswer } from "./matching.ts";
 
 const fr = matchingSettingsSchema.parse(frEn);
@@ -21,6 +22,7 @@ const es = matchingSettingsSchema.parse(esEn);
 const ko = matchingSettingsSchema.parse(koEn);
 const pl = matchingSettingsSchema.parse(plEn);
 const ja = matchingSettingsSchema.parse(jaEn);
+const zh = matchingSettingsSchema.parse(zhEn);
 
 const accepts = (
   settings: MatchingSettings,
@@ -314,5 +316,23 @@ describe("Japanese answers", () => {
   it("ignores English articles and verb markers", () => {
     assert.ok(accepts(ja, "en", ["to eat"], "eat"));
     assert.ok(accepts(ja, "en", ["cat"], "a cat"));
+  });
+});
+
+describe("Chinese answers", () => {
+  it("folds full-width letters and the ideographic space", () => {
+    assert.ok(accepts(zh, "en", ["cat"], "ｃａｔ"));
+    assert.ok(accepts(zh, "zh-CN", ["你好"], "你好\u3000"));
+  });
+
+  it("takes the characters, never the pinyin", () => {
+    assert.ok(accepts(zh, "zh-CN", ["猫"], "猫"));
+    assert.ok(!accepts(zh, "zh-CN", ["猫"], "māo"));
+    assert.ok(!accepts(zh, "zh-CN", ["猫"], "mao"));
+  });
+
+  it("ignores English articles and verb markers", () => {
+    assert.ok(accepts(zh, "en", ["to eat"], "eat"));
+    assert.ok(accepts(zh, "en", ["cat"], "a cat"));
   });
 });

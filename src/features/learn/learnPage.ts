@@ -1,7 +1,7 @@
 import { DIFFICULTIES, MAX_TIER } from "../../config/game.ts";
 import { buildChoiceRound } from "../../game/minigames/multiple-choice/multipleChoiceRounds.ts";
 import {
-  sampleSentenceRound,
+  sampleSentence,
   sentenceWords,
 } from "../../game/minigames/sentence-building/sentenceBuildingRounds.ts";
 import { HAS_CONTENT } from "../../game/minigames/shared/content.ts";
@@ -160,11 +160,11 @@ function gameSample(pack: LanguagePack, id: CardId): GameSample {
     }
 
     case "sentence-building": {
-      const sentence = sampleSentenceRound(pack).reveal.text;
-
       return {
         id,
-        words: sentenceWords(sentence).map((w) => langText(target, w)),
+        words: sentenceWords(sampleSentence(pack)).map((w) =>
+          langText(target, w),
+        ),
       };
     }
   }

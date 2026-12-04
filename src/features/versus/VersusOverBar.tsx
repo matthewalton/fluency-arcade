@@ -86,7 +86,13 @@ export function VersusOverBar({
       </span>
     );
   } else {
-    note = <span className={v.overNote}>{t("versus.rematchNote")}</span>;
+    const race = snapshot.played.minigame === "typing-race";
+
+    note = (
+      <span className={v.overNote}>
+        {t(race ? "versus.rematchNoteRace" : "versus.rematchNote")}
+      </span>
+    );
   }
 
   return (

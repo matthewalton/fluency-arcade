@@ -51,7 +51,7 @@ export function RaceHud({
 }
 
 /** A pixel clock beside the time left. */
-function ClockIcon() {
+export function ClockIcon() {
   return (
     <svg
       viewBox="0 0 9 9"

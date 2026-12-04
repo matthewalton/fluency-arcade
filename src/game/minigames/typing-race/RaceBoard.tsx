@@ -28,6 +28,7 @@ export function RaceBoard({
   text,
   onType,
   onEnter,
+  rivalAt,
 }: {
   state: RaceState;
   pack: LanguagePack;
@@ -35,6 +36,8 @@ export function RaceBoard({
   /** What the input holds and the syllable being composed; returns what the input keeps. */
   onType: (value: string, composing: string) => string;
   onEnter: () => void;
+  /** Versus: the word the rival is on; absent solo. */
+  rivalAt?: number;
 }) {
   const t = useTranslations();
 
@@ -68,7 +71,11 @@ export function RaceBoard({
             lang={target.code}
             dir={target.dir}
           >
-            <RaceWords state={state} currentRef={currentRef} />
+            <RaceWords
+              state={state}
+              currentRef={currentRef}
+              rivalAt={rivalAt}
+            />
           </span>
         )}
       </label>

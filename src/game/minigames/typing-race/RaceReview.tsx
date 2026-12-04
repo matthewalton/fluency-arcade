@@ -29,20 +29,28 @@ function meaningOf(pack: LanguagePack, miss: RaceMiss): string {
 export function RaceReview({
   misses,
   pack,
+  heading,
+  headingId = "race-review-heading",
+  listClassName = r.reviewList,
 }: {
   misses: RaceMiss[];
   pack: LanguagePack;
+  /** Versus shows a list per player, each with its own heading. */
+  heading?: string;
+  headingId?: string;
+  /** The list's columns: solo's two or three, versus's one per player. */
+  listClassName?: string;
 }) {
   const t = useTranslations();
 
   const { target, base } = pack.meta;
 
   return (
-    <section className={go.review} aria-labelledby="race-review-heading">
-      <h2 id="race-review-heading" className={go.heading}>
-        {t("toReview")}
+    <section className={go.review} aria-labelledby={headingId}>
+      <h2 id={headingId} className={go.heading}>
+        {heading ?? t("toReview")}
       </h2>
-      <ol className={`${go.list} ${r.reviewList}`}>
+      <ol className={`${go.list} ${listClassName}`}>
         {misses.map((miss, i) => (
           <li key={i} className={go.row}>
             <span className={r.reviewWord} lang={target.code} dir={target.dir}>

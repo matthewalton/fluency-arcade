@@ -37,10 +37,11 @@ export const wordItemSchema = z.strictObject({
   /** Other accepted target-language spellings, if any. */
   targetAlt: z.array(text).min(1).optional(),
   /**
-   * How the main form is read, in the script learners type, e.g. "たべる" for
-   * "食べる" or pinyin for Chinese. Shown in small text under the word wherever
-   * it appears, and accepted as an answer like the written form. Omit it when
-   * the word is written in that script already.
+   * How the main form is read, e.g. "たべる" for "食べる" or "māo" (pinyin)
+   * for "猫". Shown in small text under the word wherever
+   * it appears, and accepted as an answer like the written form when it is in
+   * the target's script (kana is, pinyin isn't). Omit it when the word is
+   * written in that script already.
    */
   reading: text.optional(),
   /**
@@ -87,6 +88,14 @@ export const gapPromptSchema = z
      * check:packs` checks them (`sentenceProblems`).
      */
     orders: z.array(text).optional(),
+    /**
+     * The filled sentence split into word tiles by hand, for a sentence
+     * written without spaces: Sentence building deals these instead of
+     * splitting on spaces, and joins them without spaces. Punctuation stays
+     * on its tile. `pnpm check:packs` checks they join to the sentence and
+     * that each order is made of them (`sentenceProblems`).
+     */
+    tiles: z.array(text).min(1).optional(),
     /**
      * The sentence starts with a name ("Ana come…"), so Sentence building's
      * first tile keeps its capital; without it the tile is lower-case, so the

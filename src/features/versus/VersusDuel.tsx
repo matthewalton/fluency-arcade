@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
+import { useStrangerSeat } from "@/features/versus/useStrangerSeat";
 import {
   otherSeat,
   type RoomSnapshot,
@@ -8,8 +9,8 @@ import {
   sincePlayed,
 } from "@/features/versus/versus";
 import { versusBand } from "@/features/versus/versusBand";
-import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
+import type { RoundVersusMinigameId } from "@/game/minigames/shared/ids";
 import { modeName } from "@/i18n/translator";
 import type { LanguagePack } from "@/packs/types";
 
@@ -24,19 +25,20 @@ import { VersusOverBar } from "./VersusOverBar";
 
 import styles from "../duel/game.module.css";
 
-const noSubscribe = () => () => {};
-
 /** The race: the solo duel board, or the minigame's play area, with the other player's hearts on the right. */
 export function VersusDuel({
   snapshot,
   seat,
   pack,
   room,
+  minigame,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
   pack: LanguagePack;
   room: DuelCalls;
+  /** The game the match is played in (`snapshot.played`). */
+  minigame: RoundVersusMinigameId;
 }) {
   const t = useTranslations();
 
@@ -46,13 +48,7 @@ export function VersusDuel({
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
   // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
   const [seenChanges] = useState(snapshot.settingsChanges);
-  // A room FIND OPPONENT paired never shows its code: there is nobody else to invite.
-  const stranger = useSyncExternalStore(
-    noSubscribe,
-    () => isStrangerSeat(snapshot.code),
-    () => false,
-  );
-  const { minigame } = snapshot.played;
+  const stranger = useStrangerSeat(snapshot.code);
 
   return (
     <main className={styles.screen}>

@@ -51,7 +51,7 @@ export function BuiltSentence({
   return (
     <div
       ref={ref}
-      className={`${styles.built} ${mark} ${outcome?.comeback ? game.promptComeback : ""}`}
+      className={`${styles.built} ${round.joined ? styles.joined : ""} ${mark} ${outcome?.comeback ? game.promptComeback : ""}`}
       role="group"
       aria-label={t("sentence.answerRow")}
       lang={round.answerLang.code}

@@ -74,7 +74,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 ## Adding a language pack
 
 1. Copy `src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
-2. Every pack's words font is Jua (`meta.json` → `fonts.words`, copy it from another pack); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). `fallbackFaces` are local fonts resized to Jua's metrics, one per script (Arial for Latin, a system Korean font for Hangul, system Japanese fonts for kana and kanji), so text doesn't shift when Jua arrives.
+2. Every pack's words font is Jua (`meta.json` → `fonts.words`, copy it from another pack); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). `fallbackFaces` are local fonts resized to Jua's metrics, one per script (Arial for Latin, a system Korean font for Hangul, system Japanese fonts for kana and kanji, system Chinese fonts for Chinese characters), so text doesn't shift when Jua arrives.
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.
 5. Register it in `src/packs/index.ts`. The language step lists it by itself once its base language has interface text (`src/i18n/interfaceLang.ts`), and a minigame's card shows only if the pack has content for it. A new base language needs its interface text: a `src/i18n/<code>.ts` messages file declared `satisfies InterfaceText`, added to `interfaceLang.ts` and to the loaders in `request.ts`. A language page (`/learn/<language>`) is built only for a pack learned from English.
@@ -149,3 +149,10 @@ Credits are also in `src/packs/pl-en/meta.json` and shown under the game screen.
 - English answers and readings: written by hand, with [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (Electronic Dictionary Research and Development Group) as reference. CC BY-SA 4.0.
 
 Credits are also in `src/packs/ja-en/meta.json` and shown under the game screen.
+
+## Credits (Chinese pack)
+
+- Word selection, tiers and pinyin readings: drkameleon's [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (HSK 2.0 lists): HSK 1 and 2 words are tier 1, HSK 3 tier 2 and HSK 4 tier 3 (ADR 0009). MIT.
+- English answers: written by hand, with [CC-CEDICT](https://cc-cedict.org/wiki/) (MDBG) as reference for meanings and readings. CC BY-SA 4.0.
+
+Credits are also in `src/packs/zh-en/meta.json` and shown under the game screen.

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import {
+  matchEnded,
   mayChangeSettings,
   otherSeat,
   type RoomSnapshot,
@@ -92,7 +93,7 @@ export function VersusOver({
           mayChangeSettings({
             seat,
             joined: true,
-            won: snapshot.winner != null,
+            won: matchEnded(snapshot),
             left: snapshot.left,
           })
             ? onChange

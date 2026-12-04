@@ -15,6 +15,8 @@ import {
   type Picked,
   pressPick,
 } from "@/game/gameCards";
+import type { VersusMinigameId } from "@/game/minigames/shared/ids";
+import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
 
 import type { MenuProps } from "../../components/MenuScreen";
 import { AreaScreen } from "../hub/AreaScreen";
@@ -56,6 +58,7 @@ function VersusArea({
 
   const settings = useSoloSettings();
   const { direction, difficulty } = settings;
+  const raceText = raceTextSetting.use();
   const { remembered, remember } = useRandomGames();
   // The game picked last stays picked under RANDOM, for when RANDOM is pressed again.
   const [picked, setPicked] = useState<Picked>({
@@ -64,18 +67,21 @@ function VersusArea({
   });
 
   const speaks = useSpeaks(pack.meta.target.code);
-  const dealable = dealableHere(content, { direction, difficulty }, speaks);
+  const roomSettings = { direction, difficulty, raceText };
+  const dealable = dealableHere(content, roomSettings, speaks);
   // Word Strike always has words at every difficulty.
   const game = dealable(picked.game) ? picked.game : "word-strike";
   const random = picked.random && canPickRandom(dealable);
   const ticked = shownTicks(dealable, remembered);
+  // Whether the room may play this game: it is picked, or ticked under RANDOM.
+  const plays = (m: VersusMinigameId) =>
+    random ? ticked.includes(m) : game === m;
   const { busy, error, clearError, find, create, join } = useRoomActions({
     pack,
     // RANDOM's game is drawn by the server; Word Strike stands in for it here.
     minigame: random ? "word-strike" : game,
     random: random ? ticked : null,
-    direction,
-    difficulty,
+    ...roomSettings,
   });
 
   return (
@@ -104,9 +110,9 @@ function VersusArea({
         <VersusCreatePanel
           pack={pack}
           settings={settings}
-          showDirection={
-            random ? ticked.includes("word-strike") : game === "word-strike"
-          }
+          showDirection={plays("word-strike")}
+          raceText={raceText}
+          showRaceText={plays("typing-race")}
           busy={busy}
           find={find}
           create={create}

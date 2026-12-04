@@ -9,7 +9,7 @@ import { sentenceBuilding } from "./sentence-building/SentenceBuilding";
 import {
   MINIGAME_PROMPT_KINDS,
   promptKindFor,
-  type VersusMinigameId,
+  type RoundVersusMinigameId,
 } from "./shared/ids";
 import { typingRace } from "./typing-race/TypingRace";
 import { wordStrike } from "./word-strike/WordStrike";
@@ -30,7 +30,7 @@ export function getMinigame(id: string): AnyMinigame {
   return MINIGAMES.find((m) => m.id === id) ?? MINIGAMES[0];
 }
 
-const VERSUS_MINIGAMES: Record<VersusMinigameId, Minigame> = {
+const VERSUS_MINIGAMES: Record<RoundVersusMinigameId, Minigame> = {
   "word-strike": wordStrike,
   "gap-guard": gapGuard,
   "multiple-choice": multipleChoice,
@@ -39,7 +39,7 @@ const VERSUS_MINIGAMES: Record<VersusMinigameId, Minigame> = {
   listening,
 };
 
-export const getVersusMinigame = (id: VersusMinigameId): Minigame =>
+export const getVersusMinigame = (id: RoundVersusMinigameId): Minigame =>
   VERSUS_MINIGAMES[id];
 
 /** The minigames the pack has content for, in registry order. */

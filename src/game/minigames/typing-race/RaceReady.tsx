@@ -3,9 +3,10 @@
 import { useTranslations } from "next-intl";
 
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
+import { RACE_TEXTS } from "@/config/game";
 import { ReadyStart } from "@/features/duel/ReadyStart";
 
-import { RACE_TEXTS, type RaceText } from "./raceText";
+import type { RaceText } from "./raceText";
 
 import r from "./race.module.css";
 

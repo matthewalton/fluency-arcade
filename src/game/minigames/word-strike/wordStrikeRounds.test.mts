@@ -1,6 +1,7 @@
 /**
  * Unit tests for Word Strike's accepted answers and shown words with readings,
- * on made-up words under the Korean pack's settings.
+ * on made-up words under the Japanese pack's settings, plus the Chinese pack
+ * for pinyin.
  *
  *   pnpm test
  */
@@ -15,7 +16,8 @@ import {
   buildRound,
 } from "./wordStrikeRounds.ts";
 
-const ko = await loadPack("ko-en");
+const ja = await loadPack("ja-en");
+const zh = await loadPack("zh-en");
 
 const word = (
   id: string,
@@ -29,7 +31,7 @@ const bridge = word("bridge", "橋", ["bridge"], "はし");
 const chopsticks = word("chopsticks", "箸", ["chopsticks"], "はし");
 const kanaOnly = word("this", "これ", ["this"]);
 const pack: LanguagePack = {
-  ...ko,
+  ...ja,
   words: [cat, bridge, chopsticks, kanaOnly],
 };
 
@@ -40,6 +42,10 @@ describe("readings in accepted answers", () => {
 
   it("adds nothing for a word written only in kana", () => {
     assert.deepEqual(acceptedTargets(pack, "this"), ["これ"]);
+  });
+
+  it("leaves out a reading not written in the target script, such as pinyin", () => {
+    assert.deepEqual(acceptedTargets(zh, "cat"), ["猫"]);
   });
 
   it("never joins words that only share a reading", () => {

@@ -251,7 +251,8 @@
   letter-spacing: 4px;
 }
 
-.directionLabel {
+.directionLabel,
+.textLabel {
   margin-top: calc(4px * var(--s));
 }
 
@@ -263,11 +264,12 @@
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-.direction {
+.direction,
+.raceText {
   display: flex;
 }
 
-/* DIRECTION hides but keeps its space, so nothing moves. */
+/* DIRECTION and TEXT hide but keep their space, so nothing moves. */
 .hidden {
   visibility: hidden;
 }
@@ -519,7 +521,8 @@
   }
 
   .label,
-  .difficulty {
+  .difficulty,
+  .raceText {
     grid-column: 1 / -1;
   }
 
@@ -528,7 +531,8 @@
     letter-spacing: 3px;
   }
 
-  .directionLabel {
+  .directionLabel,
+  .textLabel {
     display: none;
   }
 
