@@ -503,6 +503,7 @@ export const strings = {
     waitingBody: "Your friend joins with the code below.",
     /** The waiting room of an open room, in place of the code; the ellipsis is animated after it. */
     finding: "FINDING AN OPPONENT",
+    findingDots: "…",
     findingBody: "Someone learning the same language will join here.",
     cancel: "CANCEL",
     /** An open room nobody joined has expired. */

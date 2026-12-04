@@ -13,7 +13,7 @@ export function SearchingRow({ onCancel }: { onCancel: () => void }) {
       <span className={v.finding} role="status">
         {strings.versus.finding}
         <span className={v.findingDots} aria-hidden="true">
-          ...
+          {strings.versus.findingDots}
         </span>
       </span>
       <Link
