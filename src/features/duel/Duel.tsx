@@ -22,6 +22,7 @@ import { DuelGameOver } from "./DuelGameOver";
 import { DuelModeBar } from "./DuelModeBar";
 import { Hud } from "./Hud";
 import { KeyboardTip } from "./KeyboardTip.tsx";
+import { NamePlate } from "./NamePlate";
 import { useKeyboardTip } from "./useKeyboardTip";
 
 import styles from "./game.module.css";
@@ -84,19 +85,18 @@ export function Duel({
           aria-hidden="true"
         />
       )}
-      <DuelModeBar
-        state={state}
-        name={
-          daily
-            ? strings.daily.tag
-            : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()
-        }
-        onMenu={onMenu}
-      />
+      <DuelModeBar state={state} onMenu={onMenu} />
       {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
       <div
         className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
+        <NamePlate
+          name={
+            daily
+              ? strings.daily.tag
+              : (strings.modes[minigame.id] ?? minigame.id).toUpperCase()
+          }
+        />
         <Hud state={state} />
         {state.phase === "gameOver" ? (
           <DuelGameOver

@@ -493,7 +493,6 @@ export const strings = {
     full: "This room is full",
     errorBody: "Check the code with your friend, or make a room of your own.",
     title: "VERSUS",
-    titleMinigame: "VERSUS · {minigame}",
     roomCode: "ROOM {code}",
     player: "PLAYER {n}",
     guest: "GUEST",
