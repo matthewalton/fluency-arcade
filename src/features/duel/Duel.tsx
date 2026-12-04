@@ -24,6 +24,7 @@ import { Hud } from "./Hud";
 import { KeyboardTip } from "./KeyboardTip.tsx";
 import { NamePlate } from "./NamePlate";
 import { useKeyboardTip } from "./useKeyboardTip";
+import { usePrefetchGameOverTip } from "./usePrefetchGameOverTip";
 
 import styles from "./game.module.css";
 
@@ -71,6 +72,7 @@ export function Duel({
   const tip = useKeyboardTip(minigame, state.round.answerLang, start);
 
   useSoloDuelSounds(state, fuseLit);
+  usePrefetchGameOverTip(state, pack.meta.id);
   useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
   const lost = state.hurtKey > 0;
   const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
@@ -97,7 +99,6 @@ export function Duel({
           <DuelGameOver
             state={state}
             pack={pack}
-            settled={settled}
             signedIn={account.user != null}
             daily={daily != null}
             dailyLoad={dailyLoad}

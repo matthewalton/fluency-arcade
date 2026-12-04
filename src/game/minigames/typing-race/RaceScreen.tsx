@@ -44,7 +44,7 @@ export function RaceScreen({
   const t = useTranslations();
 
   const text = raceTextSetting.useValue();
-  const { state, secondsLeft, settled, start, type, enter } = useRace(
+  const { state, secondsLeft, start, type, enter } = useRace(
     pack,
     difficulty,
     text,
@@ -95,7 +95,6 @@ export function RaceScreen({
           <RaceGameOver
             state={state}
             pack={pack}
-            settled={settled}
             signedIn={account.user != null}
             onStart={tip.onStart}
             onOpenSignIn={onOpenSignIn}

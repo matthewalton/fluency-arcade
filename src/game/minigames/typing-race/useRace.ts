@@ -37,7 +37,6 @@ export function useRace(
   // Whole seconds left on the clock: the HUD changes once a second, not every tick.
   const [secondsLeft, setSecondsLeft] = useState(RACE.runMs / 1000);
   // Whether this run's send to word history has finished (also true for a guest, which sends nothing).
-  const [settled, setSettled] = useState(false);
   const stateRef = useRef(state);
   const drawRef = useRef<RaceDraw | null>(null);
   // The account's missed Typing race items, worked in early (ADR 0010); null for a guest or while loading.
@@ -88,7 +87,6 @@ export function useRace(
 
     drawRef.current = draw;
     runIdRef.current = newDuelId();
-    setSettled(false);
     setSecondsLeft(RACE.runMs / 1000);
     dispatch({
       type: "start",
@@ -154,7 +152,6 @@ export function useRace(
     const record = raceRecord(id, packId, stateRef.current, performance.now());
     const settle = async () => {
       await sendRecord(record);
-      setSettled(true);
       // The Wordbook's open rows ask the round log again for this run's words.
       await queryClient.invalidateQueries({ queryKey: [WORD_STATS_KEY] });
     };
@@ -200,5 +197,5 @@ export function useRace(
   /** Enter finishes the word typed so far, as Space does. */
   const enter = () => dispatch({ type: "enter", at: performance.now() });
 
-  return { state, secondsLeft, settled, start, type, enter };
+  return { state, secondsLeft, start, type, enter };
 }

@@ -1,93 +1,24 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { withNote, withWord, WORD_SLOT } from "@/features/coach/coachTip";
+import { gameOverReadsQuery, missedIds } from "@/features/coach/gameOverReads";
 import { type GameOverTip, gameOverTip } from "@/features/coach/gameOverTip";
-import { useMissTotals } from "@/features/coach/useMissTotals";
-import { useWordNote } from "@/features/coach/useWordNote";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import { langText } from "@/game/types";
 import type { Translator } from "@/i18n/translator";
-import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { Button } from "../../components/ui/Button";
 import { useWordbookHref } from "../wordbook/useWordbookHref";
-import { CoachBubble, type CoachLine } from "./CoachBubble";
+import { CoachBubble } from "./CoachBubble";
+import { lineFor } from "./gameOverLine";
 
 import a from "../account/account.module.css";
 import c from "./coach.module.css";
-
-/**
- * What Stik says for a game over tip; `game` makes each game's tip play in,
- * and `note` is the word note of the word it names (null for none).
- */
-function lineFor(
-  tip: GameOverTip,
-  pack: LanguagePack,
-  game: number,
-  note: string | null,
-  t: Translator,
-): CoachLine<GameOverTip & { game: number }> {
-  const said = (pose: CoachLine["pose"], text: CoachLine["text"]) => ({
-    tip: { ...tip, game },
-    pose,
-    text,
-  });
-
-  switch (tip.kind) {
-    case "best":
-      return said("cheer", [
-        tip.run > 1
-          ? t("coach.overBest", { n: tip.run })
-          : t("coach.overBestShort"),
-      ]);
-    case "daily":
-      return said("cheer", [
-        t("coach.overDaily", {
-          right: tip.right,
-          total: tip.total,
-          n: tip.streak,
-        }),
-      ]);
-    case "missedAgain":
-    case "missed":
-
-    case "guestMissed": {
-      const item = findItem(pack, tip.itemId);
-      const copy = {
-        missedAgain: t("coach.overMissedAgain", WORD_SLOT),
-        missed: t("coach.overMissed", WORD_SLOT),
-        guestMissed: t("coach.overGuestMissed", WORD_SLOT),
-      }[tip.kind];
-
-      // Item ids never go away (ADR 0007); if one did, Stik says the general tip.
-      if (!item) {
-        return lineFor(
-          { kind: tip.kind === "guestMissed" ? "guest" : "general" },
-          pack,
-          game,
-          null,
-          t,
-        );
-      }
-
-      return said(
-        "shrug",
-        withNote(withWord(copy, langText(pack.meta.target, item.target)), note),
-      );
-    }
-
-    case "general":
-      return said("idle", [t("coach.overGeneral")]);
-    case "guest":
-      return said("wave", [t("coach.guest")]);
-  }
-}
 
 /** The game just played, as Stik's tip reads it: a duel, a Gauntlet run or a Typing race run. */
 export interface CoachGame {
@@ -103,20 +34,18 @@ export interface CoachGame {
 /**
  * Stik's coach row at game over (round 33, option A): one tip about the game
  * just played, under the result. A tip about a word opens the Wordbook, a
- * guest's asks to sign in, and a good game's has no button.
+ * guest's asks to sign in, and a good game's has no button. Laid out at the
+ * tip's own size before the tip shows, so the review list never moves.
  */
 export function GameOverCoach({
   game: played,
   pack,
-  settled,
   signedIn,
   daily,
   onOpenSignIn,
 }: {
   game: CoachGame;
   pack: LanguagePack;
-  /** The game is in word history, so the account's totals include it. */
-  settled: boolean;
   /** Null while the session loads. */
   signedIn: boolean | null;
   /** A daily challenge's status, undefined while it loads; null for any other duel, where it doesn't apply. */
@@ -127,40 +56,51 @@ export function GameOverCoach({
   const t = useTranslations();
 
   const game = played.startedAt;
+  const packId = pack.meta.id;
   const { rounds, newBest, dailyDone } = played;
-  const totals = useMissTotals(
-    pack.meta.id,
-    rounds.filter((r) => !r.right).map((r) => r.itemId),
-    game,
-    signedIn,
-    settled,
-  );
+  // Usually read while the last answer's band played (usePrefetchGameOverTip).
+  const missed = missedIds(rounds);
+  const { data } = useQuery(gameOverReadsQuery(packId, missed, game));
+  const reads = missed.length === 0 ? { totals: null, notes: {} } : data;
+  // A guest's are null (ADR 0008); an account's null only if its session ended meanwhile.
+  const totals =
+    signedIn === false
+      ? null
+      : signedIn === null || reads === undefined
+        ? undefined
+        : (reads.totals ?? {});
   const counted =
     daily?.status?.doneToday && dailyDone != null
       ? { total: dailyDone, streak: daily.status.streak }
       : null;
-  const tip =
-    totals === undefined || daily === undefined
-      ? null
-      : gameOverTip({ rounds, newBest, daily: counted }, totals);
-  const note = useWordNote(
-    pack.meta.id,
-    tip && "itemId" in tip ? tip.itemId : null,
+  // Until the totals and the daily status are in, the tip they will most
+  // likely give (an account's, a word missed for the first time, a daily
+  // challenge that counted) holds the strip's size.
+  const tip = gameOverTip(
+    {
+      rounds,
+      newBest,
+      daily:
+        daily === undefined && dailyDone != null
+          ? { total: dailyDone, streak: 1 }
+          : counted,
+    },
+    totals === undefined ? {} : totals,
   );
-  const line =
-    tip && note !== undefined ? lineFor(tip, pack, game, note, t) : null;
-  const wordbookHref = useWordbookHref(pack.meta.id);
-  // A good game's tip has no button, so its row is shorter on a phone. Known
-  // before the tip loads (an account's new best or finished daily), so the
-  // reserved box keeps its height when the tip arrives.
-  const quiet = tip
-    ? tip.kind === "best" || tip.kind === "daily"
-    : signedIn === true && (newBest || dailyDone != null);
+  const known =
+    totals !== undefined && reads !== undefined && daily !== undefined;
+  const note = "itemId" in tip ? (reads?.notes[tip.itemId] ?? null) : null;
+  const reserve = lineFor(tip, pack, game, note, t);
+  const line = known ? reserve : null;
+  const wordbookHref = useWordbookHref(packId);
+  // A good game's tip has no button, so its bubble is shorter on desktop.
+  const quiet = tip.kind === "best" || tip.kind === "daily";
 
   return (
     <CoachBubble
       line={line}
-      action={line && actionFor(line.tip, wordbookHref, t, onOpenSignIn)}
+      reserve={reserve}
+      action={actionFor(tip, wordbookHref, t, onOpenSignIn)}
       className={`${c.over} ${quiet ? c.overQuiet : ""}`}
     />
   );
