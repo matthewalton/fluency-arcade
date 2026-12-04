@@ -29,6 +29,10 @@ import type {
   PackShell,
   WordItem,
 } from "./types";
+import zhEnFeedback from "./zh-en/feedback.json" with { type: "json" };
+import zhEnGrammar from "./zh-en/grammar.json" with { type: "json" };
+import zhEnMatching from "./zh-en/matching.json" with { type: "json" };
+import zhEnMeta from "./zh-en/meta.json" with { type: "json" };
 
 /**
  * Pack registry: game code reads pack content only through here. To add a
@@ -110,6 +114,20 @@ const PACKS: Record<string, PackEntry> = {
       words: (await import("./ja-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
       gaps: (await import("./ja-en/gaps.json", { with: { type: "json" } }))
+        .default,
+    }),
+  },
+  "zh-en": {
+    shell: {
+      meta: zhEnMeta as PackMeta,
+      grammar: zhEnGrammar,
+      feedback: zhEnFeedback,
+      matching: zhEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./zh-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./zh-en/gaps.json", { with: { type: "json" } }))
         .default,
     }),
   },

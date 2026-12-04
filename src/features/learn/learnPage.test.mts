@@ -48,6 +48,7 @@ describe("packIdForSlug", () => {
     assert.equal(packIdForSlug("french"), "fr-en");
     assert.equal(packIdForSlug("polish"), "pl-en");
     assert.equal(packIdForSlug("japanese"), "ja-en");
+    assert.equal(packIdForSlug("chinese"), "zh-en");
   });
 
   it("is null for an unknown slug", () => {
@@ -64,6 +65,7 @@ describe("learnPaths", () => {
       "/learn/french",
       "/learn/polish",
       "/learn/japanese",
+      "/learn/chinese",
     ]);
   });
 });
