@@ -4,6 +4,8 @@ import type { Script } from "@/packs/types";
 const OWN_LETTERS: Record<Script, RegExp | null> = {
   latin: null,
   hangul: /\p{Script=Hangul}/u,
+  japanese: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
+  han: /\p{Script=Han}/u,
 };
 
 /** Whether a script needs a keyboard of its own (anything but Latin). */

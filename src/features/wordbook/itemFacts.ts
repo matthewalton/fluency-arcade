@@ -15,7 +15,12 @@ export function itemFacts(
 
     const words =
       item.kind === "word"
-        ? [item.target, ...(item.targetAlt ?? []), ...item.base]
+        ? [
+            item.target,
+            ...(item.targetAlt ?? []),
+            ...(item.reading ? [item.reading] : []),
+            ...item.base,
+          ]
         : [item.target, item.base];
 
     return { tier: item.tier, words };

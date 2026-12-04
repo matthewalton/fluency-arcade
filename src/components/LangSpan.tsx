@@ -2,7 +2,34 @@ import type { CSSProperties, ReactNode } from "react";
 
 import type { LangText } from "@/game/types";
 
-/** Inline text tagged with its language and direction. */
+import styles from "./reading.module.css";
+
+/**
+ * A word's text, with its reading in small text under it when it has one
+ * (furigana-style ruby). Goes inside an element that sets `lang`.
+ */
+export function WordWithReading({
+  text,
+  reading,
+}: {
+  text: string;
+  reading?: string;
+}) {
+  if (!reading) {
+    return text;
+  }
+
+  return (
+    <ruby className={styles.ruby}>
+      {text}
+      <rp>(</rp>
+      <rt className={styles.reading}>{reading}</rt>
+      <rp>)</rp>
+    </ruby>
+  );
+}
+
+/** Inline text tagged with its language and direction, and its reading under it if it has one. */
 export function LangSpan({
   t,
   className,
@@ -12,7 +39,7 @@ export function LangSpan({
 }) {
   return (
     <span lang={t.lang} dir={t.dir} className={className}>
-      {t.text}
+      <WordWithReading text={t.text} reading={t.reading} />
     </span>
   );
 }

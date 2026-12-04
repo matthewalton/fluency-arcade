@@ -26,6 +26,7 @@ import {
 import { sameAnswer } from "../shared/sameAnswer.ts";
 import {
   matchPool,
+  pairOf,
   sampleBoard,
   startMatchDraw,
 } from "./matchingPairsRounds.ts";
@@ -370,5 +371,29 @@ describe("a board's fuse", () => {
       boardFuseMs(fuseForStage("matching-pairs", 99), MATCH.pairsPerBoard),
       12_000,
     );
+  });
+});
+
+describe("pairOf", () => {
+  const pack = packs[0];
+  const word = (target: string, reading?: string): WordItem => ({
+    kind: "word",
+    id: target,
+    tier: 1,
+    target,
+    base: ["cat"],
+    reading,
+  });
+
+  it("puts the word's reading on its target-language tile", () => {
+    const pair = pairOf(pack, word("猫", "ねこ"));
+
+    assert.equal(pair.meaning.text, "猫");
+    assert.equal(pair.meaning.reading, "ねこ");
+    assert.equal(pair.word.reading, undefined);
+  });
+
+  it("has no reading for a word written only in kana", () => {
+    assert.equal(pairOf(pack, word("ねこ")).meaning.reading, undefined);
   });
 });

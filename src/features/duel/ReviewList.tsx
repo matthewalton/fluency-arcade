@@ -1,7 +1,11 @@
 import type { Miss, Round } from "@/game/types";
 import { strings } from "@/i18n/strings";
 
-import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
+import {
+  LangSpan,
+  wordBreakStyle,
+  WordWithReading,
+} from "../../components/LangSpan";
 import { ClockIcon, CrossIcon, TickIcon } from "./ReviewIcons";
 
 import game from "./game.module.css";
@@ -37,7 +41,7 @@ function MissRow({ miss }: { miss: Miss }) {
           dir={asked.dir}
           style={wordBreakStyle(asked)}
         >
-          {asked.text}
+          <WordWithReading text={asked.text} reading={asked.reading} />
         </span>
       )}
       <span className={`${styles.line} ${styles.answer}`}>

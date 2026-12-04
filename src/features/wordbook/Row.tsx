@@ -7,7 +7,7 @@ import type {
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
 import { wordStatsQuery } from "@/features/wordbook/wordStats";
-import { langText } from "@/game/types";
+import { langText, targetText } from "@/game/types";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -79,7 +79,7 @@ export function Row({
         aria-controls={`${id}-details`}
       >
         <span className={w.words}>
-          <LangSpan t={langText(target, item.target)} className={w.target} />
+          <LangSpan t={targetText(target, item)} className={w.target} />
           <LangSpan t={langText(base, baseWord)} className={w.base} />
         </span>
         <span className={w.meta}>

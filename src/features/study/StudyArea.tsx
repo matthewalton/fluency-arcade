@@ -5,7 +5,7 @@ import Link from "next/link";
 import { practiceWays } from "@/features/study/practiceWays";
 import type { StudyData } from "@/features/study/server/data/missed";
 import type { Wordbook } from "@/features/wordbook/server/wordbook";
-import { langText } from "@/game/types";
+import { langText, targetText } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
@@ -145,7 +145,7 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
         return (
           <li key={entry.itemId} className={ar.missedRow}>
             <LangSpan
-              t={langText(target, item.target)}
+              t={targetText(target, item)}
               className={ar.missedTarget}
             />
             <LangSpan t={langText(base, baseWord)} className={ar.missedBase} />

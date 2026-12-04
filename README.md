@@ -74,7 +74,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 ## Adding a language pack
 
 1. Copy `src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
-2. Every pack's words font is Jua (`meta.json` → `fonts.words`, copy it from another pack); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). `fallbackFaces` are local fonts resized to Jua's metrics, one per script (Arial for Latin, a system Korean font for Hangul), so text doesn't shift when Jua arrives.
+2. Every pack's words font is Jua (`meta.json` → `fonts.words`, copy it from another pack); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). `fallbackFaces` are local fonts resized to Jua's metrics, one per script (Arial for Latin, a system Korean font for Hangul, system Japanese fonts for kana and kanji), so text doesn't shift when Jua arrives.
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.
 5. Register it in `src/packs/index.ts`. The language step lists it by itself, and a minigame's card shows only if the pack has content for it.
@@ -142,3 +142,10 @@ Credits are also in `src/packs/fr-en/meta.json` and shown under the game screen.
 - English answers and gap sentences: written by hand, with [English Wiktionary](https://en.wiktionary.org/) as reference for meanings and inflection tables. CC BY-SA 4.0.
 
 Credits are also in `src/packs/pl-en/meta.json` and shown under the game screen.
+
+## Credits (Japanese pack)
+
+- Word selection and tiers: Jonathan Waller's [JLPT vocabulary lists](https://www.tanos.co.uk/jlpt/) (tanos.co.uk): N5, N4 and N3 words are tiers 1, 2 and 3 (ADR 0009). CC BY.
+- English answers and readings: written by hand, with [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (Electronic Dictionary Research and Development Group) as reference. CC BY-SA 4.0.
+
+Credits are also in `src/packs/ja-en/meta.json` and shown under the game screen.

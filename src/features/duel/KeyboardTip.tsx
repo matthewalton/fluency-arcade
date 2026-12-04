@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 
+import type { AnswerLang } from "@/game/types";
 import { fill, strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
@@ -19,8 +20,8 @@ export function KeyboardTip({
   language,
   onDone,
 }: {
-  /** The answer language's name, e.g. "Korean"; null while the tip is closed. */
-  language: string | null;
+  /** The answer language; null while the tip is closed. */
+  language: Pick<AnswerLang, "name" | "keyboards"> | null;
   onDone: () => void;
 }) {
   const done = useRef<HTMLButtonElement>(null);
@@ -30,7 +31,9 @@ export function KeyboardTip({
     return null;
   }
 
-  const steps = (template: string) => fill(template, { language });
+  const { name, keyboards } = language;
+  const steps = (template: string, keyboard = name) =>
+    fill(template, { language: name, keyboard });
 
   return (
     <Dialog
@@ -43,11 +46,11 @@ export function KeyboardTip({
       <p className={k.tipText}>{steps(s.lead)}</p>
       <section className={k.tipSection}>
         <h3 className={k.tipHeading}>{s.iphone}</h3>
-        <p className={k.tipText}>{steps(s.iphoneSteps)}</p>
+        <p className={k.tipText}>{steps(s.iphoneSteps, keyboards?.iphone)}</p>
       </section>
       <section className={k.tipSection}>
         <h3 className={k.tipHeading}>{s.android}</h3>
-        <p className={k.tipText}>{steps(s.androidSteps)}</p>
+        <p className={k.tipText}>{steps(s.androidSteps, keyboards?.android)}</p>
       </section>
       <p className={k.tipText}>{s.switchKeys}</p>
       <Button

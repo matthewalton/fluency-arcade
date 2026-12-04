@@ -124,9 +124,9 @@ export const strings = {
     lead: "Answers here are typed in {language}. Add its keyboard once:",
     iphone: "iPhone / iPad",
     iphoneSteps:
-      "Settings > General > Keyboard > Keyboards > Add New Keyboard > {language}",
+      "Settings > General > Keyboard > Keyboards > Add New Keyboard > {keyboard}",
     android: "Android",
-    androidSteps: "Gboard > Settings > Languages > Add keyboard > {language}",
+    androidSteps: "Gboard > Settings > Languages > Add keyboard > {keyboard}",
     switchKeys: "Switch with the globe key.",
     close: "Close",
     done: "GOT IT",
