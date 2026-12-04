@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
 import type { LangText } from "@/game/types";
 
@@ -46,25 +46,4 @@ export function LangSpan({
 
 export function wordBreakStyle(t: Pick<LangText, "wordBreak">): CSSProperties {
   return { wordBreak: t.wordBreak ?? "normal" };
-}
-
-/** Render a strings template, substituting {name} with React nodes. */
-export function Template({
-  text,
-  values,
-}: {
-  text: string;
-  values: Record<string, ReactNode>;
-}) {
-  const parts = text.split(/(\{\w+\})/g);
-
-  return (
-    <>
-      {parts.map((part, i) => {
-        const m = /^\{(\w+)\}$/.exec(part);
-
-        return <span key={i}>{m && m[1] in values ? values[m[1]] : part}</span>;
-      })}
-    </>
-  );
 }

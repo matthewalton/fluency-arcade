@@ -1,17 +1,21 @@
+import { useTranslations } from "next-intl";
+
 import type { GauntletRun } from "@/features/gauntlet/gauntlet";
-import { fill, strings } from "@/i18n/strings";
+import { modeName } from "@/i18n/translator";
 
 import g from "../gauntlet/gauntlet.module.css";
 
 /** As a Gauntlet round starts (round 38, option A): a dark band across the board with the round's number and its game's name. */
 export function RoundStart({ run }: { run: GauntletRun }) {
-  const name = run.game ? (strings.modes[run.game] ?? run.game) : "";
+  const t = useTranslations();
+
+  const name = run.game ? modeName(t, run.game) : "";
 
   return (
     <div className={g.roundStart} role="status">
       <div key={run.round} className={g.band}>
         <span className={g.bandRound}>
-          {fill(strings.gauntlet.roundStart, { n: run.round })}
+          {t("gauntlet.roundStart", { n: run.round })}
         </span>
         <span className={g.bandGame}>{name.toUpperCase()}</span>
       </div>

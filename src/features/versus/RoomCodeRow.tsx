@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { GAME_NAME } from "@/config/game";
 import { PHONE_QUERY } from "@/config/layout";
-import { fill, strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 
@@ -18,6 +18,8 @@ const canShare = () =>
 
 /** The room code in four tiles and the button that copies (or, on a phone, shares) its link. */
 export function RoomCodeRow({ code }: { code: string }) {
+  const t = useTranslations();
+
   const share = useSyncExternalStore(noSubscribe, canShare, () => false);
   const [copied, setCopied] = useState(false);
 
@@ -27,7 +29,7 @@ export function RoomCodeRow({ code }: { code: string }) {
     if (share) {
       try {
         await navigator.share({
-          title: fill(strings.versus.shareTitle, { game: GAME_NAME }),
+          title: t("versus.shareTitle", { game: GAME_NAME }),
           url,
         });
 
@@ -48,11 +50,11 @@ export function RoomCodeRow({ code }: { code: string }) {
 
   return (
     <div className={v.codeRow}>
-      <span className={v.codeHeading}>{strings.versus.codeHeading}</span>
+      <span className={v.codeHeading}>{t("versus.codeHeading")}</span>
       <span
         className={v.codeTiles}
         role="img"
-        aria-label={fill(strings.versus.codeAria, {
+        aria-label={t("versus.codeAria", {
           letters: Array.from(code).join(" "),
         })}
       >
@@ -69,10 +71,10 @@ export function RoomCodeRow({ code }: { code: string }) {
         aria-live="polite"
       >
         {copied
-          ? strings.versus.copied
+          ? t("versus.copied")
           : share
-            ? strings.versus.shareLink
-            : strings.versus.copyLink}
+            ? t("versus.shareLink")
+            : t("versus.copyLink")}
       </Button>
     </div>
   );

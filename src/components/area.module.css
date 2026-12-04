@@ -132,6 +132,10 @@
   color: #ff8fa3;
 }
 
+.drawn {
+  color: #d6c9dd;
+}
+
 .recent {
   display: flex;
   flex-direction: column;

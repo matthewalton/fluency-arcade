@@ -1,13 +1,19 @@
+import { useTranslations } from "next-intl";
+
 import { RULES } from "@/config/game";
 import type { DuelState } from "@/game/duel";
-import { fill, padScore, strings } from "@/i18n/strings";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 
 import styles from "./game.module.css";
 
+/** A score as the four digits the game shows (0110). */
+const padScore = (score: number) => String(score).padStart(4, "0");
+
 /** Top of the board: your hearts, the score, and stage progress underneath. */
 export function Hud({ state }: { state: DuelState }) {
+  const t = useTranslations();
+
   const {
     hearts,
     maxHearts,
@@ -37,15 +43,15 @@ export function Hud({ state }: { state: DuelState }) {
     <>
       <div className={styles.hud}>
         <div className={styles.hudSide}>
-          <span className={styles.hudLabel}>{strings.you}</span>
+          <span className={styles.hudLabel}>{t("you")}</span>
           <HeartRow
             count={hearts.you}
             max={maxHearts}
             color="var(--player)"
             breakingIndex={breaking}
             fxKey={hurtKey}
-            label={fill(strings.heartsAria, {
-              who: strings.you,
+            label={t("heartsAria", {
+              who: t("you"),
               n: hearts.you,
               max: maxHearts,
             })}
@@ -54,24 +60,24 @@ export function Hud({ state }: { state: DuelState }) {
         <div className={styles.scoreBox} aria-live="polite">
           {state.practice || state.dailyTotal != null ? (
             <span className={styles.best}>
-              {state.practice ? strings.practice.tag : strings.daily.tag}
+              {state.practice ? t("practice.tag") : t("daily.tag")}
             </span>
           ) : (
             state.best != null && (
               <span className={styles.best}>
-                {fill(strings.best, { score: padScore(state.best) })}
+                {t("best", { score: padScore(state.best) })}
               </span>
             )
           )}
           <span className={styles.scoreRow}>
             {scored && (
               <span key={`pts-${scored.key}`} className={styles.pointsTag}>
-                {fill(strings.pointsLabel, { points: scored.points })}
+                {t("pointsLabel", { points: scored.points })}
               </span>
             )}
             <span
               className={styles.score}
-              aria-label={`${strings.score} ${state.score}`}
+              aria-label={`${t("score")} ${state.score}`}
             >
               {padScore(state.score)}
             </span>
@@ -89,6 +95,8 @@ export function Hud({ state }: { state: DuelState }) {
  * one of the CPU rival's hearts (ADR 0005); the reducer still counts hearts.
  */
 function StageProgress({ state, stage }: { state: DuelState; stage: number }) {
+  const t = useTranslations();
+
   const max = state.maxHearts;
   const done = max - state.hearts.rival;
   // On a comeback the chunk that just broke glints before it settles.
@@ -99,7 +107,7 @@ function StageProgress({ state, stage }: { state: DuelState; stage: number }) {
     <div
       className={styles.stageProgress}
       role="meter"
-      aria-label={fill(strings.stageProgressAria, { stage, n: done, max })}
+      aria-label={t("stageProgressAria", { stage, n: done, max })}
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={done}

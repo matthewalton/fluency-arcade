@@ -2,7 +2,7 @@ import { wayOf } from "../../game/minigames/shared/ids.ts";
 import type { PromptKind } from "../../game/types.ts";
 
 /** A Wordbook tab's game filter: every game, or one minigame (Word Strike covers both directions). */
-export const GAMES = ["all", "word-strike", "gap", "match"] as const;
+export const GAMES = ["all", "word-strike", "gap", "match", "typing"] as const;
 export type GameFilter = (typeof GAMES)[number];
 
 /** Whether a prompt kind belongs to the game. */
@@ -13,6 +13,7 @@ export const GAME_MINIGAME = {
   "word-strike": "word-strike",
   gap: "gap-guard",
   match: "matching-pairs",
+  typing: "typing-race",
 } as const;
 
 /** The Wordbook's two tabs. */
@@ -172,6 +173,7 @@ export const MISSED_KINDS = [
   "gap",
   "matchToTarget",
   "matchToBase",
+  "typing",
 ] as const satisfies readonly PromptKind[];
 
 /**

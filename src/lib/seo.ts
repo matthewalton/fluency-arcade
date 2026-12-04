@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 
 import { DIFFICULTIES, VERSUS } from "../config/game.ts";
-import { fill, strings } from "../i18n/strings.ts";
-
-const s = strings.seo;
+import type { Translator } from "../i18n/translator.ts";
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
 export const INDEXED_PATHS = [
@@ -17,47 +15,45 @@ export const INDEXED_PATHS = [
 ] as const;
 export type IndexedPath = (typeof INDEXED_PATHS)[number];
 
-/** "Korean, Spanish and French". */
-export function languageList(names: readonly string[]): string {
-  if (names.length < 2) {
-    return names.join("");
-  }
-
-  return (
-    names.slice(0, -1).join(s.listComma) + s.listAnd + names[names.length - 1]
-  );
-}
+/** "Korean, Spanish, and French", in the interface language `locale`. */
+export const languageList = (names: readonly string[], locale: string) =>
+  new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 
 /**
  * Every SEO text, built from the game's name and the target languages of
  * the packs in the registry (ADR 0001), so a rename or a new pack updates
- * them all.
+ * them all. `t` and `locale` are the interface language's: titles,
+ * descriptions and share cards are in the static shell, so the default one.
  */
-export function seoCopy(game: string, languageNames: readonly string[]) {
-  const languages = languageList(languageNames);
+export function seoCopy(
+  game: string,
+  languageNames: readonly string[],
+  { t, locale }: { t: Translator; locale: string },
+) {
+  const languages = languageList(languageNames, locale);
 
   return {
     game,
-    homeTitle: fill(s.homeTitle, { game, languages }),
-    tagline: fill(s.tagline, { languages }),
-    cardAlt: fill(s.cardAlt, { game, languages }),
+    homeTitle: t("seo.homeTitle", { game, languages }),
+    tagline: t("seo.tagline", { languages }),
+    cardAlt: t("seo.cardAlt", { game, languages }),
     descriptions: {
-      "/": fill(s.homeDescription, { game, languages }),
-      "/play": fill(s.playDescription, {
-        wordStrike: strings.modes["word-strike"],
-        gapGuard: strings.modes["gap-guard"],
+      "/": t("seo.homeDescription", { game, languages }),
+      "/play": t("seo.playDescription", {
+        wordStrike: t("modes.word-strike"),
+        gapGuard: t("modes.gap-guard"),
         difficulties: DIFFICULTIES.length,
       }),
-      "/versus": fill(s.versusDescription, { n: VERSUS.codeLength }),
-      "/study": s.studyDescription,
-      "/privacy": fill(s.privacyDescription, { game }),
-      "/terms": fill(s.termsDescription, { game }),
-      "/credits": fill(s.creditsDescription, { game }),
+      "/versus": t("seo.versusDescription", { n: VERSUS.codeLength }),
+      "/study": t("seo.studyDescription"),
+      "/privacy": t("seo.privacyDescription", { game }),
+      "/terms": t("seo.termsDescription", { game }),
+      "/credits": t("seo.creditsDescription", { game }),
     } satisfies Record<IndexedPath, string>,
     /** A language's public page (`/learn/korean`), by the target language's English name. */
     learn: (language: string) => ({
-      title: fill(s.learnTitle, { language }),
-      description: fill(s.learnDescription, {
+      title: t("seo.learnTitle", { language }),
+      description: t("seo.learnDescription", {
         game,
         language,
         difficulties: DIFFICULTIES.length,

@@ -23,10 +23,10 @@ export function HubFallback() {
   return (
     <div className={`${styles.page} ${n.menuScale}`}>
       <div className={n.screen}>
-        <TopBar lead={<Brand place="topBar" />} />
+        <TopBar lead={<Brand place="topBar" shell />} />
         <CoachBubble line={null} className={c.strip} />
         <HubCards daily={<DailyCardFrame />} />
-        <LegalLinks />
+        <LegalLinks shell />
       </div>
     </div>
   );

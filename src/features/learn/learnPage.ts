@@ -1,12 +1,13 @@
 import { DIFFICULTIES, MAX_TIER } from "../../config/game.ts";
 import { buildChoiceRound } from "../../game/minigames/multiple-choice/multipleChoiceRounds.ts";
 import {
-  sampleSentenceRound,
+  sampleSentence,
   sentenceWords,
 } from "../../game/minigames/sentence-building/sentenceBuildingRounds.ts";
 import { HAS_CONTENT } from "../../game/minigames/shared/content.ts";
 import type { MinigameId } from "../../game/minigames/shared/ids.ts";
 import { type Difficulty, type LangText, langText } from "../../game/types.ts";
+import { DEFAULT_INTERFACE_LANG } from "../../i18n/interfaceLang.ts";
 import {
   askableGaps,
   askableWords,
@@ -36,13 +37,26 @@ export function learnSlug(languageName: string): string {
 export const learnPath = (languageName: string) =>
   `/learn/${learnSlug(languageName)}`;
 
-/** Every pack's page, in registry order. */
+/**
+ * Whether a pack gets a language page: only packs learned from English, as
+ * the pages are in English and a reverse pack's page would clash with an
+ * English pack's (`/learn/english`).
+ */
+export const isLearnPack = (pack: { base: { code: string } }) =>
+  pack.base.code === DEFAULT_INTERFACE_LANG;
+
+/** The packs with a language page, in registry order. */
+export const learnPacks = () => listPacks().filter(isLearnPack);
+
+/** Every language page, in registry order. */
 export const learnPaths = () =>
-  listPacks().map((p) => learnPath(p.target.name));
+  learnPacks().map((p) => learnPath(p.target.name));
 
 /** The pack whose page this slug names, or null for none. */
 export function packIdForSlug(slug: string): string | null {
-  return listPacks().find((p) => learnSlug(p.target.name) === slug)?.id ?? null;
+  return (
+    learnPacks().find((p) => learnSlug(p.target.name) === slug)?.id ?? null
+  );
 }
 
 /** A word and its meaning, each tagged with its language. */
@@ -74,9 +88,10 @@ export interface DifficultySample {
 
 /**
  * The minigames the page shows. Not Listening: it needs a voice on the
- * player's device, which a page built on the server can't know.
+ * player's device, which a page built on the server can't know. Not Typing
+ * race either, which has no board for this page yet.
  */
-type CardId = Exclude<MinigameId, "listening">;
+type CardId = Exclude<MinigameId, "listening" | "typing-race">;
 
 /** The minigame cards' order, as on the agreed board: the word games, then the sentence ones. */
 const CARD_ORDER: readonly CardId[] = [
@@ -145,11 +160,11 @@ function gameSample(pack: LanguagePack, id: CardId): GameSample {
     }
 
     case "sentence-building": {
-      const sentence = sampleSentenceRound(pack).reveal.text;
-
       return {
         id,
-        words: sentenceWords(sentence).map((w) => langText(target, w)),
+        words: sentenceWords(sampleSentence(pack)).map((w) =>
+          langText(target, w),
+        ),
       };
     }
   }

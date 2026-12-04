@@ -1,0 +1,38 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
+import { RACE_TEXTS } from "@/config/game";
+import { ReadyStart } from "@/features/duel/ReadyStart";
+
+import type { RaceText } from "./raceText";
+
+import r from "./race.module.css";
+
+/** Before START (board TrReady): the WORDS / SENTENCES switch over START. */
+export function RaceReady({
+  text,
+  onText,
+  onStart,
+}: {
+  text: RaceText;
+  onText: (text: RaceText) => void;
+  onStart: () => void;
+}) {
+  const t = useTranslations();
+
+  return (
+    <div className={r.ready}>
+      <ToggleGroup
+        label={t("race.textLabel")}
+        options={RACE_TEXTS}
+        value={text}
+        onValueChange={onText}
+        className={r.textSwitch}
+        renderOption={(option) => t(`race.texts.${option}`)}
+      />
+      <ReadyStart onStart={onStart} />
+    </div>
+  );
+}

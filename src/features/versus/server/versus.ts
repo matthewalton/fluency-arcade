@@ -2,8 +2,9 @@
 
 import { z } from "zod";
 
-import { HISTORY_LIMITS, VERSUS } from "@/config/game";
+import { HISTORY_LIMITS, RACE, VERSUS } from "@/config/game";
 import {
+  matchEnded,
   roomChannel,
   type RoomView,
   seatClientId,
@@ -13,6 +14,7 @@ import { subscribeToken } from "../../../server/ably";
 import { answer } from "./versusAnswer";
 import { advance } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
+import { addRaceWords } from "./versusRace";
 import { askRematch } from "./versusRematch";
 import { refused, roomCode, seated, view } from "./versusRequest";
 import { closeLater, findRoom, leave, reload } from "./versusRoom";
@@ -32,6 +34,18 @@ import { broadcast, recordMatch, snapshotOf } from "./versusSnapshot";
  * as it now stands.
  * Making a room and taking its seats is in `versusSeats.ts`.
  */
+
+/** A race's words as the browser sends them: where they start, and each as typed. */
+const raceWords = z.strictObject({
+  from: z
+    .int()
+    .min(0)
+    .max(RACE.versusWords * 2),
+  words: z
+    .array(z.string().min(1).max(HISTORY_LIMITS.maxGivenLength))
+    .min(1)
+    .max(RACE.versusWords),
+});
 
 /**
  * Makes a room with the maker's settings (CREATE ROOM). Returns its code and
@@ -111,7 +125,7 @@ export async function answerRound(
   await advance(found.room, now);
   const { room, snapshot } = await settledSnapshot(found.room, now);
 
-  if (snapshot.winner) {
+  if (matchEnded(snapshot)) {
     await closeLater(room, now);
   }
 
@@ -119,6 +133,38 @@ export async function answerRound(
   await recordMatch(room, snapshot, now);
 
   return { ok: true, seat: found.seat, snapshot };
+}
+
+/**
+ * A Typing race seat's words finished since word `from`, as typed, sent as
+ * each word is finished. The server judges them; the reply and both
+ * browsers get the race's progress.
+ */
+export async function sendRaceWords(
+  rawCode: unknown,
+  rawToken: unknown,
+  from: unknown,
+  words: unknown,
+): Promise<RoomView> {
+  const now = new Date();
+  const found = await seated(rawCode, rawToken, now);
+
+  if ("error" in found) {
+    return refused(found);
+  }
+
+  const sent = raceWords.safeParse({ from, words });
+  const changed =
+    sent.success &&
+    (await addRaceWords(
+      found.room,
+      found.seat,
+      sent.data.from,
+      sent.data.words,
+      now,
+    ));
+
+  return view(found.room, found.seat, now, changed);
 }
 
 /** Presses REMATCH. When both players have, the next match starts in the same room with the room's settings. */

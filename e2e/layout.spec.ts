@@ -1,8 +1,12 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { createTranslator } from "next-intl";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import type { RoomView } from "../src/features/versus/versus";
-import { strings } from "../src/i18n/strings";
+import { en, type InterfaceText } from "../src/i18n/en";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 /**
  * The language the tests' guest has already picked, so `/` is the hub. Its
@@ -26,27 +30,24 @@ const scrollsSideways = (page: Page) =>
   );
 
 const wordStrike = (page: Page) =>
-  page.getByRole("region", { name: strings.modes["word-strike"] });
+  page.getByRole("region", { name: en.modes["word-strike"] });
 
 /** Starts a Word Strike duel from Single player, the answer input ready. */
 async function startWordStrike(page: Page) {
-  await wordStrike(page)
-    .getByRole("button", { name: strings.title.play })
-    .click();
-  await page.getByRole("button", { name: strings.start }).click();
+  await wordStrike(page).getByRole("button", { name: en.title.play }).click();
+  await page.getByRole("button", { name: en.start }).click();
   // PACK's one-time keyboard tip comes first.
-  await page.getByRole("button", { name: strings.keyboardTip.done }).click();
+  await page.getByRole("button", { name: en.keyboardTip.done }).click();
   await expect(page.getByRole("textbox")).toBeEnabled();
 }
 
-test("Word Strike fits above the phone keyboard", async ({ page }) => {
-  await page.goto("/play");
-  await startWordStrike(page);
+/**
+ * An iPhone keyboard: the visible part of the page shrinks to 370px and
+ * Safari pans it 200px down; the layout viewport stays at full height.
+ */
+const KEYBOARD_UP = { top: 200, height: 370 };
 
-  // An iPhone keyboard: the visible part of the page shrinks to 370px and
-  // Safari pans it 200px down; the layout viewport stays at full height.
-  const visible = { top: 200, height: 370 };
-
+async function raiseKeyboard(page: Page) {
   await page.evaluate(({ top, height }) => {
     const vv = window.visualViewport;
 
@@ -58,24 +59,55 @@ test("Word Strike fits above the phone keyboard", async ({ page }) => {
     Object.defineProperty(vv, "offsetTop", { get: () => top });
     vv.dispatchEvent(new Event("resize"));
     vv.dispatchEvent(new Event("scroll"));
-  }, visible);
+  }, KEYBOARD_UP);
+}
 
-  const answer = page.getByRole("textbox");
-  const modeBar = page
-    .getByRole("button", { name: strings.menuAria })
-    .locator("..");
+/** The game re-lays itself out on the next render, so both edges are polled. */
+async function expectAboveKeyboard(page: Page, bottom: Locator) {
+  const modeBar = page.getByRole("button", { name: en.menuAria }).locator("..");
 
-  // The duel re-lays itself out on the next render, so both are polled.
   await expect
     .poll(async () => {
-      const box = await answer.boundingBox();
+      const box = await bottom.boundingBox();
 
       return box ? box.y + box.height : Infinity;
     })
-    .toBeLessThanOrEqual(visible.top + visible.height);
+    .toBeLessThanOrEqual(KEYBOARD_UP.top + KEYBOARD_UP.height);
   await expect
     .poll(async () => (await modeBar.boundingBox())?.y ?? -Infinity)
-    .toBeGreaterThanOrEqual(visible.top);
+    .toBeGreaterThanOrEqual(KEYBOARD_UP.top);
+}
+
+test("Word Strike fits above the phone keyboard", async ({ page }) => {
+  await page.goto("/play");
+  await startWordStrike(page);
+  await raiseKeyboard(page);
+  await expectAboveKeyboard(page, page.getByRole("textbox"));
+});
+
+test("Typing race's text fits above the phone keyboard", async ({ page }) => {
+  const name = en.modes["typing-race"];
+
+  await page.goto("/play");
+  // Its card is off screen in the carousel: choose it as a tap on its edge would.
+  await page
+    .getByRole("button", { name: t("title.choose", { name }) })
+    .dispatchEvent("click");
+  await page
+    .getByRole("region", { name })
+    .getByRole("button", { name: en.title.play })
+    .click();
+  await page.getByRole("button", { name: en.start }).click();
+  await page.getByRole("button", { name: en.keyboardTip.done }).click();
+  await expect(
+    page.getByRole("textbox", { name: en.race.inputLabel }),
+  ).toBeEditable();
+  await raiseKeyboard(page);
+  // The text board ends where the play area does: the last line shown.
+  await expectAboveKeyboard(
+    page,
+    page.locator("label").filter({ hasText: en.race.textLabel }),
+  );
 });
 
 /** The lines a piece of text is laid out on, from its line boxes' tops. */
@@ -92,20 +124,20 @@ const textLines = (page: Page, selector: string) =>
 test("the game header stays on one line at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/play");
-  const name = strings.modes["sentence-building"] ?? "";
+  const name = en.modes["sentence-building"];
 
   // The longest minigame name. A phone swipes the carousel; its NEXT button
   // is there only for a keyboard.
   const card = page.getByRole("region", { name });
 
   while (!(await card.isVisible())) {
-    await page.getByRole("button", { name: strings.title.next }).press("Enter");
+    await page.getByRole("button", { name: en.title.next }).press("Enter");
   }
 
   // The carousel slides; PLAY is clicked once the card has stopped in view.
   await expect(card).toBeInViewport({ ratio: 1 });
-  await card.getByRole("button", { name: strings.title.play }).click();
-  await expect(page.getByRole("button", { name: strings.start })).toBeVisible();
+  await card.getByRole("button", { name: en.title.play }).click();
+  await expect(page.getByRole("button", { name: en.start })).toBeVisible();
 
   const plate = page.getByRole("main").getByRole("heading", { level: 1 });
 
@@ -114,10 +146,10 @@ test("the game header stays on one line at 360px", async ({ page }) => {
 
   // BACK, Stik's slot and the sound button share the bar's one row.
   const back = await page
-    .getByRole("button", { name: strings.menuAria })
+    .getByRole("button", { name: en.menuAria })
     .boundingBox();
   const sound = await page
-    .getByRole("button", { name: strings.sound.buttonAria })
+    .getByRole("button", { name: en.sound.buttonAria })
     .boundingBox();
 
   expect(back?.y).toBe(sound?.y);
@@ -137,6 +169,7 @@ const versusRoom = (code: string): RoomView => {
       minigame: "sentence-building",
       direction: "toTarget",
       difficulty: "normal",
+      raceText: "words",
       random: null,
       open: false,
       played: { minigame: "sentence-building", direction: "toTarget" },
@@ -149,7 +182,6 @@ const versusRoom = (code: string): RoomView => {
             promptId: "e2e",
             tier: 1,
             promptKind: "toTarget",
-            hint: "",
             prompt: { text: "I drink coffee", lang: "en", dir: "ltr" },
             answerLang: {
               code: "ko",
@@ -169,6 +201,7 @@ const versusRoom = (code: string): RoomView => {
       ],
       hearts: { p1: 3, p2: 3 },
       winner: null,
+      draw: false,
       forfeit: null,
       match: 1,
       settingsChanges: 0,
@@ -193,7 +226,7 @@ test("the versus header stays on one line at 360px", async ({ page }) => {
   );
   await page.goto(`/versus/${code}`);
 
-  const name = strings.modes["sentence-building"] ?? "";
+  const name = en.modes["sentence-building"];
   const plate = page.getByRole("main").getByRole("heading", { level: 1 });
 
   // Only the minigame's name, with no VERSUS in front.
@@ -201,9 +234,9 @@ test("the versus header stays on one line at 360px", async ({ page }) => {
   expect(await textLines(page, "main h1")).toBe(1);
 
   // BACK, the room code and the sound button share the bar's one row.
-  const back = page.getByRole("link", { name: strings.menuAria });
+  const back = page.getByRole("link", { name: en.menuAria });
   const room = page.getByText(code, { exact: true });
-  const sound = page.getByRole("button", { name: strings.sound.buttonAria });
+  const sound = page.getByRole("button", { name: en.sound.buttonAria });
 
   await expect(room).toBeVisible();
   expect(await textLines(page, `text=${code}`)).toBe(1);
@@ -217,9 +250,9 @@ test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async (
   await page.goto("/");
   const coach = page
     .getByRole("status")
-    .filter({ hasText: strings.coach.guest })
+    .filter({ hasText: en.coach.guest })
     .locator("..");
-  const single = page.getByRole("link", { name: strings.nav.single });
+  const single = page.getByRole("link", { name: en.nav.single });
 
   await expect(coach).toBeInViewport({ ratio: 1 });
   await expect(single).toBeInViewport({ ratio: 1 });
@@ -227,9 +260,7 @@ test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async (
 
 test("no screen scrolls sideways", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("link", { name: strings.nav.single }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: en.nav.single })).toBeVisible();
   expect(await scrollsSideways(page)).toBe(false);
 
   await page.goto("/play");

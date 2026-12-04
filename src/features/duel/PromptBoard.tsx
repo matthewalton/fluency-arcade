@@ -1,8 +1,8 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { FUSE_SEGMENTS } from "@/config/game";
 import type { DuelState } from "@/game/duel";
-import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 
 import { FeedbackBand } from "./FeedbackBand";
@@ -36,6 +36,8 @@ export function PromptBoard({
   /** Matching pairs: the tiles, shown under the board's fuse in place of the prompt. */
   grid?: ReactNode;
 }) {
+  const t = useTranslations();
+
   const { round, phase } = state;
   // Matching pairs: solo's board, or a versus board's tiles.
   const onBoard = round.board != null || round.tiles != null;
@@ -52,7 +54,7 @@ export function PromptBoard({
             key={state.count}
             className={state.count > 0 ? styles.countNumber : styles.countGo}
           >
-            {state.count > 0 ? state.count : strings.countdownGo}
+            {state.count > 0 ? state.count : t("countdownGo")}
           </span>
         )}
       </div>

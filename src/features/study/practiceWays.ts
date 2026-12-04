@@ -2,14 +2,14 @@ import type { MissedLists } from "@/features/study/missedLists";
 import type { PracticeKind } from "@/features/study/practiceLink";
 import { minigamesFor, practiceCount } from "@/game/minigames";
 import { promptKindFor } from "@/game/minigames/shared/ids";
-import type { Direction, Minigame } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import type { AnyMinigame, Direction } from "@/game/types";
+import { modeName, type Translator } from "@/i18n/translator";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
 /** One way to practise: a directional minigame's prompt kind or another minigame, with how many missed items it would ask. */
 export type PracticeWay = {
   kind: PracticeKind;
-  minigame: Minigame;
+  minigame: AnyMinigame;
   /** Word Strike's direction, as from and to languages; absent for a minigame without one. */
   languages?: readonly [LanguageInfo, LanguageInfo];
   /** "loading" until the account's missed list for this kind loads; null for a guest, who keeps none. */
@@ -26,7 +26,7 @@ export function practiceWays(
   missed: MissedLists | null,
 ): PracticeWay[] {
   const { base, target } = pack.meta;
-  const countOf = (minigame: Minigame, direction: Direction) =>
+  const countOf = (minigame: AnyMinigame, direction: Direction) =>
     missed == null
       ? null
       : (practiceCount(minigame, pack, missed, direction) ?? "loading");
@@ -56,13 +56,14 @@ export function practiceWays(
   });
 }
 
-export const minigameName = (m: Minigame) => strings.modes[m.id] ?? m.id;
+export const minigameName = (m: AnyMinigame, t: Translator) =>
+  modeName(t, m.id);
 
 /** A way's name, read out: "English to Korean", or the minigame's name. */
-export const wayName = (way: PracticeWay) =>
+export const wayName = (way: PracticeWay, t: Translator) =>
   way.languages
-    ? fill(strings.practice.directionWay, {
+    ? t("practice.directionWay", {
         from: way.languages[0].name,
         to: way.languages[1].name,
       })
-    : minigameName(way.minigame);
+    : minigameName(way.minigame, t);

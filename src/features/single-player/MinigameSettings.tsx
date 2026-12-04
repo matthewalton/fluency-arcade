@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { RULES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import type { Minigame } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
 import {
@@ -13,7 +13,10 @@ import {
   DirectionSwitch,
 } from "../settings/SettingsSwitches";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
+
+/** A duel's rules, under every round minigame's own, by message key. */
+const SHARED_RULES = ["sharedRules.combo", "sharedRules.stages"] as const;
 
 /**
  * One minigame's settings and how-to panel: the difficulty switch, the
@@ -33,35 +36,39 @@ export function MinigameSettings({
   pack: PackShell;
   /** The pack with its words and gaps; the how-to steps wait for it. */
   content: LanguagePack | null;
-  minigame: Minigame;
+  minigame: AnyMinigame;
   settings: SoloSettings;
   place: "side" | "dialog";
 }) {
+  const t = useTranslations();
+
   const { difficulty, direction, setDifficulty, setDirection } = settings;
   const howToId = useId();
-  const info = strings.minigameInfo[minigame.id];
+  // Combos and stages are a duel's; a minigame with its own screen has neither.
+  const shared = isRoundMinigame(minigame) ? SHARED_RULES : [];
+  const rule = t(`minigameInfo.${minigame.id}.rule`);
   const rules = [
-    ...strings.sharedRules.map((r) =>
-      fill(r, {
+    ...shared.map((key) =>
+      t(key, {
         cap: RULES.comboCap,
         hearts: RULES.startHearts,
         step: RULES.fuseStepMs / 1000,
       }),
     ),
-    ...info.rules,
+    ...(rule ? [rule] : []),
   ];
   const HowTo = minigame.HowTo;
   const Heading = place === "side" ? "h2" : "h3";
 
   return (
     <div
-      className={`${t.settings} ${place === "side" ? t.settingsSide : t.settingsDialog}`}
+      className={`${tm.settings} ${place === "side" ? tm.settingsSide : tm.settingsDialog}`}
     >
       {minigame.usesDifficulty && (
-        <div className={t.difficulty}>
+        <div className={tm.difficulty}>
           {place === "side" && (
-            <span className={t.difficultyLabel} aria-hidden="true">
-              {strings.difficulty.label.toUpperCase()}
+            <span className={tm.difficultyLabel} aria-hidden="true">
+              {t("difficulty.label").toUpperCase()}
             </span>
           )}
           <DifficultySwitch value={difficulty} onChange={setDifficulty} />
@@ -76,14 +83,14 @@ export function MinigameSettings({
         />
       )}
 
-      <section className={t.howTo} aria-labelledby={howToId}>
-        <Heading id={howToId} className={t.howToTitle}>
-          {strings.title.howTo}
+      <section className={tm.howTo} aria-labelledby={howToId}>
+        <Heading id={howToId} className={tm.howToTitle}>
+          {t("title.howTo")}
         </Heading>
-        <ol className={t.steps}>
+        <ol className={tm.steps}>
           {content && <HowTo pack={content} opts={{ direction, difficulty }} />}
         </ol>
-        <ul className={t.rules}>
+        <ul className={tm.rules}>
           {rules.map((r) => (
             <li key={r}>{r}</li>
           ))}

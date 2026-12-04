@@ -13,7 +13,7 @@ import { SHARE_CARD } from "@/lib/seo";
  * on the dark grid. The logo is public/brand/logo-card.png, the 92×34 art
  * scaled ×10 with nearest neighbour, as the card can't scale pixel art.
  */
-const copy = siteCopy();
+const copy = await siteCopy();
 
 export const alt = copy.cardAlt;
 export const size = { width: SHARE_CARD.width, height: SHARE_CARD.height };

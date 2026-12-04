@@ -7,9 +7,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createTranslator } from "next-intl";
+
 import type { Outcome } from "../../game/types.ts";
-import { fill, strings } from "../../i18n/strings.ts";
+import { en, type InterfaceText } from "../../i18n/en.ts";
 import { versusBand } from "./versusBand.ts";
+
+const messages: InterfaceText = en;
+const t = createTranslator({ locale: "en", messages });
 
 const outcome = (o: Pick<Outcome, "loser" | "reason">): Outcome => ({
   ...o,
@@ -20,18 +25,21 @@ const outcome = (o: Pick<Outcome, "loser" | "reason">): Outcome => ({
 });
 const rival = "PLAYER 2";
 const resolving = (o: Pick<Outcome, "loser" | "reason">) =>
-  versusBand({
-    phase: "resolving",
-    outcome: outcome(o),
-    out: false,
-    rivalName: rival,
-  });
+  versusBand(
+    {
+      phase: "resolving",
+      outcome: outcome(o),
+      out: false,
+      rivalName: rival,
+    },
+    t,
+  );
 
 describe("versusBand", () => {
   it("cheers when this player struck first", () => {
     assert.deepEqual(resolving({ loser: "rival", reason: "correct" }), {
       tone: "right",
-      label: fill(strings.versus.youFirst, { rival }),
+      label: t("versus.youFirst", { rival }),
       word: "cheer",
     });
   });
@@ -39,7 +47,7 @@ describe("versusBand", () => {
   it("names the rival when they struck first, with the answer", () => {
     assert.deepEqual(resolving({ loser: "you", reason: "correct" }), {
       tone: "wrong",
-      label: fill(strings.versus.rivalFirst, { rival }),
+      label: t("versus.rivalFirst", { rival }),
       word: "reveal",
     });
   });
@@ -47,36 +55,42 @@ describe("versusBand", () => {
   it("says nobody was right, both wrong or both too slow, with the answer", () => {
     assert.deepEqual(resolving({ loser: null, reason: "wrong" }), {
       tone: "none",
-      label: strings.versus.bothWrong,
+      label: en.versus.bothWrong,
       word: "reveal",
     });
     assert.deepEqual(resolving({ loser: null, reason: "timeout" }), {
       tone: "none",
-      label: strings.versus.bothSlow,
+      label: en.versus.bothSlow,
       word: "reveal",
     });
   });
 
   it("shows the locked line while this player is out of an open round", () => {
     assert.deepEqual(
-      versusBand({
-        phase: "playing",
-        outcome: null,
-        out: true,
-        rivalName: rival,
-      }),
-      { tone: "out", label: strings.versus.lockedOut, word: null },
+      versusBand(
+        {
+          phase: "playing",
+          outcome: null,
+          out: true,
+          rivalName: rival,
+        },
+        t,
+      ),
+      { tone: "out", label: en.versus.lockedOut, word: null },
     );
   });
 
   it("shows nothing while the round is open and this player is still in", () => {
     assert.equal(
-      versusBand({
-        phase: "playing",
-        outcome: null,
-        out: false,
-        rivalName: rival,
-      }),
+      versusBand(
+        {
+          phase: "playing",
+          outcome: null,
+          out: false,
+          rivalName: rival,
+        },
+        t,
+      ),
       null,
     );
   });
@@ -88,13 +102,16 @@ describe("versusBand on a shared Matching pairs board", () => {
     you: number,
     them: number,
   ) =>
-    versusBand({
-      phase: "resolving",
-      outcome: outcome(o),
-      out: false,
-      rivalName: rival,
-      board: { you, rival: them, pips: 0 },
-    });
+    versusBand(
+      {
+        phase: "resolving",
+        outcome: outcome(o),
+        out: false,
+        rivalName: rival,
+        board: { you, rival: them, pips: 0 },
+      },
+      t,
+    );
 
   it("cheers when this player took the board, with the pairs, theirs first", () => {
     assert.deepEqual(onBoard({ loser: "rival", reason: "correct" }, 4, 2), {
@@ -107,7 +124,7 @@ describe("versusBand on a shared Matching pairs board", () => {
   it("names the rival when they took it, with no single answer to show", () => {
     assert.deepEqual(onBoard({ loser: "you", reason: "timeout" }, 1, 2), {
       tone: "wrong",
-      label: fill(strings.versus.boardLost, { rival, theirs: 2, mine: 1 }),
+      label: t("versus.boardLost", { rival, theirs: 2, mine: 1 }),
       word: null,
     });
   });
@@ -127,14 +144,17 @@ describe("versusBand on a shared Matching pairs board", () => {
 
   it("says WRONG with the lockout's pips left while a wrong pair holds this player off", () => {
     assert.deepEqual(
-      versusBand({
-        phase: "playing",
-        outcome: null,
-        out: true,
-        rivalName: rival,
-        board: { you: 1, rival: 1, pips: 2 },
-      }),
-      { tone: "out", label: strings.versus.wrongPair, word: null, pips: 2 },
+      versusBand(
+        {
+          phase: "playing",
+          outcome: null,
+          out: true,
+          rivalName: rival,
+          board: { you: 1, rival: 1, pips: 2 },
+        },
+        t,
+      ),
+      { tone: "out", label: en.versus.wrongPair, word: null, pips: 2 },
     );
   });
 });

@@ -38,6 +38,15 @@
   overflow: hidden;
 }
 
+/* A sentence written without spaces: placed tiles sit close, apart only by their underlines. */
+.joined {
+  column-gap: calc(2px * var(--s));
+}
+
+.joined .word {
+  padding-inline: 0;
+}
+
 .word,
 .cursor,
 .edge {

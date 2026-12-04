@@ -1,16 +1,14 @@
+import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
-import { strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { GameTiles, ModeHearts } from "./GauntletParts";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 import g from "./gauntlet.module.css";
-
-const s = strings.gauntlet;
 
 /**
  * The active Gauntlet card (round 38, option A2): game tiles around a big
@@ -29,10 +27,19 @@ export function GauntletCard({
   playRef: Ref<HTMLButtonElement>;
   onPlay: () => void;
 }) {
+  const t = useTranslations();
+
   return (
-    <Panel className={`${t.card} ${t.gauntletCard}`} aria-label={s.name}>
-      <div className={`${t.previewBox} ${g.preview}`}>
-        <span className={g.previewRow} role="img" aria-label={s.previewAria}>
+    <Panel
+      className={`${tm.card} ${tm.gauntletCard}`}
+      aria-label={t("gauntlet.name")}
+    >
+      <div className={`${tm.previewBox} ${g.preview}`}>
+        <span
+          className={g.previewRow}
+          role="img"
+          aria-label={t("gauntlet.previewAria")}
+        >
           <GameTiles
             games={["word-strike", "gap-guard"]}
             className={g.cardTile}
@@ -47,16 +54,16 @@ export function GauntletCard({
         </span>
         <ModeHearts mode={mode} className={g.cardHearts} />
       </div>
-      <h2 className={t.cardName}>{s.name.toUpperCase()}</h2>
-      <p className={t.description}>{s.description}</p>
+      <h2 className={tm.cardName}>{t("gauntlet.name").toUpperCase()}</h2>
+      <p className={tm.description}>{t("gauntlet.description")}</p>
       <Button
         ref={playRef}
         variant="primary"
-        className={t.play}
+        className={tm.play}
         disabled={!ready}
         onClick={onPlay}
       >
-        {strings.title.play}
+        {t("title.play")}
       </Button>
     </Panel>
   );

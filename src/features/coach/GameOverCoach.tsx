@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { withNote, withWord } from "@/features/coach/coachTip";
+import { withNote, withWord, WORD_SLOT } from "@/features/coach/coachTip";
 import { type GameOverTip, gameOverTip } from "@/features/coach/gameOverTip";
 import { useMissTotals } from "@/features/coach/useMissTotals";
 import { useWordNote } from "@/features/coach/useWordNote";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import { type DuelState, isDailyDone } from "@/game/duel";
 import { langText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import type { Translator } from "@/i18n/translator";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -22,8 +22,6 @@ import { CoachBubble, type CoachLine } from "./CoachBubble";
 import a from "../account/account.module.css";
 import c from "./coach.module.css";
 
-const s = strings.coach;
-
 /**
  * What Stik says for a game over tip; `game` makes each game's tip play in,
  * and `note` is the word note of the word it names (null for none).
@@ -33,6 +31,7 @@ function lineFor(
   pack: LanguagePack,
   game: number,
   note: string | null,
+  t: Translator,
 ): CoachLine<GameOverTip & { game: number }> {
   const said = (pose: CoachLine["pose"], text: CoachLine["text"]) => ({
     tip: { ...tip, game },
@@ -43,11 +42,13 @@ function lineFor(
   switch (tip.kind) {
     case "best":
       return said("cheer", [
-        tip.run > 1 ? fill(s.overBest, { n: tip.run }) : s.overBestShort,
+        tip.run > 1
+          ? t("coach.overBest", { n: tip.run })
+          : t("coach.overBestShort"),
       ]);
     case "daily":
       return said("cheer", [
-        fill(s.overDaily, {
+        t("coach.overDaily", {
           right: tip.right,
           total: tip.total,
           n: tip.streak,
@@ -59,9 +60,9 @@ function lineFor(
     case "guestMissed": {
       const item = findItem(pack, tip.itemId);
       const copy = {
-        missedAgain: s.overMissedAgain,
-        missed: s.overMissed,
-        guestMissed: s.overGuestMissed,
+        missedAgain: t("coach.overMissedAgain", WORD_SLOT),
+        missed: t("coach.overMissed", WORD_SLOT),
+        guestMissed: t("coach.overGuestMissed", WORD_SLOT),
       }[tip.kind];
 
       // Item ids never go away (ADR 0007); if one did, Stik says the general tip.
@@ -71,6 +72,7 @@ function lineFor(
           pack,
           game,
           null,
+          t,
         );
       }
 
@@ -81,10 +83,21 @@ function lineFor(
     }
 
     case "general":
-      return said("idle", [s.overGeneral]);
+      return said("idle", [t("coach.overGeneral")]);
     case "guest":
-      return said("wave", [s.guest]);
+      return said("wave", [t("coach.guest")]);
   }
+}
+
+/** The game just played, as Stik's tip reads it: a duel, a Gauntlet run or a Typing race run. */
+export interface CoachGame {
+  /** Tells games apart, so each game's tip plays in: when it started. */
+  startedAt: number;
+  /** Each round played, in order: the item it asked and whether it was right. */
+  rounds: { itemId: string; right: boolean }[];
+  newBest: boolean;
+  /** A daily challenge that asked all of its items: how many it asked. Null for any other game. */
+  dailyDone: number | null;
 }
 
 /**
@@ -93,14 +106,14 @@ function lineFor(
  * guest's asks to sign in, and a good game's has no button.
  */
 export function GameOverCoach({
-  state,
+  game: played,
   pack,
   settled,
   signedIn,
   daily,
   onOpenSignIn,
 }: {
-  state: DuelState;
+  game: CoachGame;
   pack: LanguagePack;
   /** The game is in word history, so the account's totals include it. */
   settled: boolean;
@@ -111,11 +124,10 @@ export function GameOverCoach({
   /** Opens the sign-in dialog; absent where guests never play (the daily challenge). */
   onOpenSignIn?: () => void;
 }) {
-  const game = state.startedAt;
-  const rounds = state.rounds.map((r) => ({
-    itemId: r.round.itemId,
-    right: r.reason === "correct",
-  }));
+  const t = useTranslations();
+
+  const game = played.startedAt;
+  const { rounds, newBest, dailyDone } = played;
   const totals = useMissTotals(
     pack.meta.id,
     rounds.filter((r) => !r.right).map((r) => r.itemId),
@@ -124,31 +136,31 @@ export function GameOverCoach({
     settled,
   );
   const counted =
-    daily?.status?.doneToday && isDailyDone(state)
-      ? { total: state.dailyTotal ?? 0, streak: daily.status.streak }
+    daily?.status?.doneToday && dailyDone != null
+      ? { total: dailyDone, streak: daily.status.streak }
       : null;
   const tip =
     totals === undefined || daily === undefined
       ? null
-      : gameOverTip({ rounds, newBest: state.newBest, daily: counted }, totals);
+      : gameOverTip({ rounds, newBest, daily: counted }, totals);
   const note = useWordNote(
     pack.meta.id,
     tip && "itemId" in tip ? tip.itemId : null,
   );
   const line =
-    tip && note !== undefined ? lineFor(tip, pack, game, note) : null;
+    tip && note !== undefined ? lineFor(tip, pack, game, note, t) : null;
   const wordbookHref = useWordbookHref(pack.meta.id);
   // A good game's tip has no button, so its row is shorter on a phone. Known
   // before the tip loads (an account's new best or finished daily), so the
   // reserved box keeps its height when the tip arrives.
   const quiet = tip
     ? tip.kind === "best" || tip.kind === "daily"
-    : signedIn === true && (state.newBest || isDailyDone(state));
+    : signedIn === true && (newBest || dailyDone != null);
 
   return (
     <CoachBubble
       line={line}
-      action={line && actionFor(line.tip, wordbookHref, onOpenSignIn)}
+      action={line && actionFor(line.tip, wordbookHref, t, onOpenSignIn)}
       className={`${c.over} ${quiet ? c.overQuiet : ""}`}
     />
   );
@@ -158,6 +170,7 @@ export function GameOverCoach({
 function actionFor(
   tip: GameOverTip,
   wordbookHref: string,
+  t: Translator,
   onOpenSignIn?: () => void,
 ): ReactNode {
   switch (tip.kind) {
@@ -167,7 +180,7 @@ function actionFor(
       return (
         <Link href={wordbookHref} className={a.wordbookButton}>
           <BookIcon className={a.wordbookIcon} />
-          {strings.wordbook.gameOverLink}
+          {t("wordbook.gameOverLink")}
         </Link>
       );
     case "guestMissed":
@@ -175,7 +188,7 @@ function actionFor(
       return (
         onOpenSignIn && (
           <Button variant="primary" onClick={onOpenSignIn}>
-            {s.signIn}
+            {t("coach.signIn")}
           </Button>
         )
       );

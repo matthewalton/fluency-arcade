@@ -1,10 +1,10 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { strings } from "@/i18n/strings";
 
 import styles from "@/features/duel/game.module.css";
 
@@ -18,6 +18,8 @@ export default function ErrorPage({
 }: {
   error: Error & { digest?: string };
 }) {
+  const t = useTranslations();
+
   useEffect(() => {
     // The player sees the message; the cause goes to Sentry. A server error (it has a digest) was already reported by the server, with its real stack.
     if (!error.digest) {
@@ -27,7 +29,7 @@ export default function ErrorPage({
 
   return (
     <div className={styles.page}>
-      <ErrorMessage title={strings.error.title} body={strings.error.body} />
+      <ErrorMessage title={t("error.title")} body={t("error.body")} />
     </div>
   );
 }

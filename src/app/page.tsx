@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { Brand } from "@/components/Brand";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { HubFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
@@ -13,12 +14,16 @@ import {
   hasDailySet,
   readChosenPack,
 } from "@/features/language/server/chosenPack";
+import { LegalLinks } from "@/features/legal/LegalLinks";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
-const copy = siteCopy();
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = await siteCopy();
 
-export const metadata: Metadata = indexedMetadata(copy, "/", copy.homeTitle);
+  return indexedMetadata(copy, "/", copy.homeTitle);
+}
 
 /**
  * The shell is static; the screen streams in once the chosen pack and the
@@ -39,7 +44,10 @@ async function Entry() {
   if (packId == null) {
     return (
       <ChosenPackProvider packId={null}>
-        <LanguageStep />
+        <LanguageStep
+          brand={<Brand place="languageStep" />}
+          legalLinks={<LegalLinks />}
+        />
       </ChosenPackProvider>
     );
   }
@@ -52,7 +60,14 @@ async function Entry() {
 
   return (
     <ScreenProvider {...screen}>
-      <HubScreen hasDaily={hasDaily} hub={hub} />
+      <PackInterfaceText>
+        <HubScreen
+          hasDaily={hasDaily}
+          hub={hub}
+          brand={<Brand place="topBar" />}
+          legalLinks={<LegalLinks />}
+        />
+      </PackInterfaceText>
     </ScreenProvider>
   );
 }

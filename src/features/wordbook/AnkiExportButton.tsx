@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
@@ -6,7 +7,6 @@ import type {
   WordbookOrder,
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -14,8 +14,6 @@ import { Tooltip } from "../../components/ui/Tooltip";
 import { deckIcon } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
-
-const s = strings.wordbook;
 
 /**
  * The Anki export, a small icon button with a tooltip: builds the `.apkg` of
@@ -40,6 +38,8 @@ export function AnkiExportButton({
   filtered: WordbookEntry[] | "loading" | null;
   onFail: (failed: boolean) => void;
 }) {
+  const t = useTranslations();
+
   const [busy, setBusy] = useState(false);
   const none = Array.isArray(filtered) && filtered.length === 0;
 
@@ -61,7 +61,7 @@ export function AnkiExportButton({
         throw new Error("The Wordbook list didn't load for the Anki export.");
       }
 
-      await exportAnkiDeck(pack, entries, tab, new Date());
+      await exportAnkiDeck(pack, entries, tab, new Date(), t);
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
       console.warn(error);
@@ -71,7 +71,11 @@ export function AnkiExportButton({
     }
   };
 
-  const label = busy ? s.ankiExporting : none ? s.ankiExportNone : s.ankiExport;
+  const label = busy
+    ? t("wordbook.ankiExporting")
+    : none
+      ? t("wordbook.ankiExportNone")
+      : t("wordbook.ankiExport");
 
   return (
     <Tooltip text={label}>

@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "next-intl";
+
 import type { WordbookDetail } from "@/features/wordbook/server/data/wordbookDetail";
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
 import {
@@ -5,7 +7,6 @@ import {
   longestRun,
 } from "@/features/wordbook/wordbookFilter";
 import { langText, type PromptKind } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
 import { dateText } from "@/lib/dates";
 import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
@@ -15,7 +16,6 @@ import { useRevealOpen } from "./useRevealOpen";
 
 import w from "./wordbook.module.css";
 
-const s = strings.wordbook;
 const METER_SQUARES = 5;
 
 /** The language a prompt kind's answer is given in. */
@@ -39,6 +39,9 @@ export function Details({
   game: GameFilter;
   detail: WordbookDetail | "failed";
 }) {
+  const t = useTranslations();
+  const lang = useLocale();
+
   const reveal = useRevealOpen();
   const { target, base } = pack.meta;
   const languageOf: LanguageOf = (kind) =>
@@ -46,17 +49,23 @@ export function Details({
   const ready = detail === "failed" ? null : detail;
 
   const stats: { label: string; value: string }[] = [
-    { label: s.missedInARow, value: String(longestRun(entry.kinds, game)) },
     {
-      label: s.rightInARow,
-      value: ready ? String(ready.rightInARow) : s.none,
+      label: t("wordbook.missedInARow"),
+      value: String(longestRun(entry.kinds, game)),
     },
-    { label: s.tooSlow, value: String(entry.timeouts) },
     {
-      label: s.averageAnswer,
-      value: ready ? secondsText(ready.averageMs) : s.none,
+      label: t("wordbook.rightInARow"),
+      value: ready ? String(ready.rightInARow) : t("wordbook.none"),
     },
-    { label: s.firstSeen, value: dateText(entry.firstSeenAt) },
+    { label: t("wordbook.tooSlow"), value: String(entry.timeouts) },
+    {
+      label: t("wordbook.averageAnswer"),
+      value: ready ? secondsText(ready.averageMs, t) : t("wordbook.none"),
+    },
+    {
+      label: t("wordbook.firstSeen"),
+      value: dateText(entry.firstSeenAt, lang),
+    },
   ];
 
   return (
@@ -89,9 +98,11 @@ function ByPrompt({
   entry: WordbookEntry;
   languageOf: LanguageOf;
 }) {
+  const t = useTranslations();
+
   return (
     <section className={w.section}>
-      <h3 className={w.sectionLabel}>{s.byPrompt}</h3>
+      <h3 className={w.sectionLabel}>{t("wordbook.byPrompt")}</h3>
       <ul className={w.kinds}>
         {entry.kinds.map((k) => {
           const total = k.right + k.wrong + k.timeouts;
@@ -102,14 +113,16 @@ function ByPrompt({
           return (
             <li key={k.kind} className={w.kind}>
               <span className={w.kindName}>
-                {fill(s.promptKinds[k.kind], {
+                {t(`wordbook.promptKinds.${k.kind}`, {
                   language: languageOf(k.kind).name,
                 })}
               </span>
               <span
                 className={w.meter}
                 role="img"
-                aria-label={fill(s.meterAria, { n: percent(k.right, total) })}
+                aria-label={t("wordbook.meterAria", {
+                  n: percent(k.right, total),
+                })}
               >
                 {Array.from({ length: METER_SQUARES }, (_, i) => (
                   <span
@@ -119,7 +132,7 @@ function ByPrompt({
                 ))}
               </span>
               <span className={w.kindCount}>
-                {fill(s.rightOf, { right: k.right, total })}
+                {t("wordbook.rightOf", { right: k.right, total })}
               </span>
             </li>
           );
@@ -137,9 +150,11 @@ function WrongAnswers({
   detail: WordbookDetail;
   languageOf: LanguageOf;
 }) {
+  const t = useTranslations();
+
   return (
     <section className={w.section}>
-      <h3 className={w.sectionLabel}>{s.wrongAnswers}</h3>
+      <h3 className={w.sectionLabel}>{t("wordbook.wrongAnswers")}</h3>
       <ul className={w.givens}>
         {detail.wrongAnswers.map((g) => (
           <li key={`${g.kind}:${g.given}`} className={w.given}>
@@ -150,9 +165,9 @@ function WrongAnswers({
             {g.count > 1 && (
               <span
                 className={w.givenCount}
-                aria-label={fill(s.timesAria, { n: g.count })}
+                aria-label={t("wordbook.timesAria", { n: g.count })}
               >
-                {fill(s.times, { n: g.count })}
+                {t("wordbook.times", { n: g.count })}
               </span>
             )}
           </li>

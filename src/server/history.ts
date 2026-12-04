@@ -21,6 +21,7 @@ import { WORDBOOK_TAG } from "../features/wordbook/server/wordbookPage";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { isDuplicate } from "./dbErrors";
+import { namesPrompt, type PackPrompts, packPrompts } from "./roundPrompt";
 import {
   dailyStreak,
   DIRECTIONS,
@@ -74,20 +75,14 @@ const duelSchema = z.strictObject({
 export type DuelRecord = z.infer<typeof duelSchema>;
 type RoundRecord = DuelRecord["rounds"][number];
 
-const lookups = new WeakMap<
-  LanguagePack,
-  { words: Set<string>; gapTests: Map<string, string> }
->();
+const lookups = new WeakMap<LanguagePack, PackPrompts>();
 
-/** Word ids, and the item each gap prompt tests, retired ones included (ids are never reused). */
-function lookup(pack: LanguagePack) {
+/** The pack's prompts, retired ones included (ids are never reused). */
+function lookup(pack: LanguagePack): PackPrompts {
   let found = lookups.get(pack);
 
   if (!found) {
-    found = {
-      words: new Set(pack.words.map((w) => w.id)),
-      gapTests: new Map(pack.gaps.map((g) => [g.id, g.tests])),
-    };
+    found = packPrompts(pack);
     lookups.set(pack, found);
   }
 
@@ -119,12 +114,7 @@ function isValidRound(
     return false;
   }
 
-  const { words, gapTests } = lookup(pack);
-
-  // Matching pairs asks words, like Word Strike.
-  return r.promptKind === "gap"
-    ? gapTests.get(r.promptId) === r.itemId
-    : r.promptId === r.itemId && words.has(r.itemId);
+  return namesPrompt(lookup(pack), r);
 }
 
 /** The parts of a duel the daily checks look at. */

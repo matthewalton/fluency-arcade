@@ -1,12 +1,10 @@
 import type { LearnContent } from "@/features/learn/learnPage";
 import type { Difficulty } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import { LangSpan } from "../../components/LangSpan";
 
 import l from "./learn.module.css";
-
-const s = strings.learn;
 
 /** How many of a difficulty's three bars are lit, and its colour. */
 const DIFFICULTY_LOOK: Record<Difficulty, { lit: number; tone: string }> = {
@@ -19,18 +17,20 @@ const DIFFICULTY_LOOK: Record<Difficulty, { lit: number; tone: string }> = {
 const BAR_TOPS = [5, 3, 0];
 
 /** The learn page's words by difficulty: a count and sample words per tier. */
-export function LearnWords({
+export async function LearnWords({
   difficulties,
 }: {
   difficulties: LearnContent["difficulties"];
 }) {
+  const t = await getShellTranslations();
+
   return (
     <section
       className={`${l.section} ${l.wordsSection}`}
       aria-labelledby="learn-words"
     >
       <h2 id="learn-words" className={l.heading}>
-        {s.wordsHeading}
+        {t("learn.wordsHeading")}
       </h2>
       <div className={l.tiers}>
         {difficulties.map(({ difficulty, count, samples }) => {
@@ -41,11 +41,11 @@ export function LearnWords({
               <div className={l.tierHead}>
                 <h3 className={l.tierName}>
                   <DifficultyBars lit={look.lit} />
-                  {strings.difficulty.names[difficulty]}
+                  {t(`difficulty.names.${difficulty}`)}
                 </h3>
                 <span
                   className={l.tierCount}
-                  aria-label={fill(s.wordsCount, { n: count })}
+                  aria-label={t("learn.wordsCount", { n: count })}
                 >
                   {count}
                 </span>

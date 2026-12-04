@@ -44,6 +44,7 @@ describe("gameCards", () => {
         ["multiple-choice", false, "hidden"],
         ["sentence-building", false, "hidden"],
         ["matching-pairs", false, "hidden"],
+        ["typing-race", false, "hidden"],
         ["listening", false, "hidden"],
         ["random", false, "hidden"],
       ],
@@ -66,6 +67,7 @@ describe("gameCards", () => {
         ["multiple-choice", false, "on"],
         ["sentence-building", false, "off"],
         ["matching-pairs", false, "off"],
+        ["typing-race", false, "off"],
         ["listening", false, "off"],
         ["random", true, "hidden"],
       ],
@@ -94,6 +96,7 @@ describe("gameCards", () => {
         ["multiple-choice", false],
         ["sentence-building", false],
         ["matching-pairs", false],
+        ["typing-race", false],
         ["listening", false],
         ["random", false],
       ],
@@ -106,6 +109,7 @@ describe("gameCards", () => {
         ["multiple-choice", true],
         ["sentence-building", true],
         ["matching-pairs", true],
+        ["typing-race", true],
         ["listening", true],
         ["random", true],
       ],
@@ -130,6 +134,7 @@ describe("gameCards in a browser with no voice for the pack's language", () => {
         "multiple-choice",
         "sentence-building",
         "matching-pairs",
+        "typing-race",
         "random",
       ],
     );
@@ -139,7 +144,11 @@ describe("gameCards in a browser with no voice for the pack's language", () => {
 const pack = await loadPack("ko-en");
 
 describe("dealableHere: what this browser offers", () => {
-  const room = { direction: "toTarget", difficulty: "easy" } as const;
+  const room = {
+    direction: "toTarget",
+    difficulty: "easy",
+    raceText: "words",
+  } as const;
 
   it("offers Listening only with a voice for the pack's language", () => {
     assert.equal(dealableHere(pack, room, true)("listening"), true);

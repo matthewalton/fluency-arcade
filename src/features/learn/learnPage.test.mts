@@ -10,6 +10,7 @@ import { describe, it } from "node:test";
 import { loadPack } from "../../packs/index.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import {
+  isLearnPack,
   learnContent,
   learnPaths,
   learnSlug,
@@ -48,6 +49,7 @@ describe("packIdForSlug", () => {
     assert.equal(packIdForSlug("french"), "fr-en");
     assert.equal(packIdForSlug("polish"), "pl-en");
     assert.equal(packIdForSlug("japanese"), "ja-en");
+    assert.equal(packIdForSlug("chinese"), "zh-en");
   });
 
   it("is null for an unknown slug", () => {
@@ -64,7 +66,15 @@ describe("learnPaths", () => {
       "/learn/french",
       "/learn/polish",
       "/learn/japanese",
+      "/learn/chinese",
     ]);
+  });
+});
+
+describe("isLearnPack", () => {
+  it("builds a page only for a pack learned from English", () => {
+    assert.equal(isLearnPack({ base: { code: "en" } }), true);
+    assert.equal(isLearnPack({ base: { code: "ko" } }), false);
   });
 });
 

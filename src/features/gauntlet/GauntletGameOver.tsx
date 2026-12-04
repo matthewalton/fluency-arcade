@@ -1,13 +1,12 @@
+import { useTranslations } from "next-intl";
+
 import type { DuelState } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 
 import { GameOverPanel } from "../duel/GameOverPanel";
 import { GauntletCoach } from "./GauntletCoach";
 
 import styles from "../duel/gameOver.module.css";
-
-const s = strings.gauntlet;
 
 /**
  * A Gauntlet run's game over (round 38, option A): the rounds survived, the
@@ -29,6 +28,8 @@ export function GauntletGameOver({
   onMenu: () => void;
   onOpenSignIn?: () => void;
 }) {
+  const t = useTranslations();
+
   const mode = state.gauntlet?.mode ?? "normal";
 
   return (
@@ -38,15 +39,15 @@ export function GauntletGameOver({
       onStart={onStart}
       onBack={onMenu}
       daily={null}
-      startLabel={s.startAgain}
+      startLabel={t("gauntlet.startAgain")}
       result={
         <>
           {state.score === 1
-            ? s.survivedOne
-            : fill(s.survived, { n: state.score })}
-          <span className={styles.tag}>{s.modes[mode]}</span>
+            ? t("gauntlet.survivedOne")
+            : t("gauntlet.survived", { n: state.score })}
+          <span className={styles.tag}>{t(`gauntlet.modes.${mode}`)}</span>
           {state.newBest && (
-            <span className={styles.newBest}>{strings.newBest}</span>
+            <span className={styles.newBest}>{t("newBest")}</span>
           )}
         </>
       }

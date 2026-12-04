@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
 import { FuseBar } from "@/features/duel/FuseBar";
-import { strings } from "@/i18n/strings";
 import { useFitHeight } from "@/lib/useFitText";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
@@ -41,6 +41,8 @@ function ListeningRound({
   locked = false,
   band,
 }: PlayAreaProps) {
+  const t = useTranslations();
+
   const { round, phase, outcome, promptSpoken } = state;
   // Versus: after a pick the meanings stay frozen until the round's result arrives.
   const live = phase === "playing" && !locked;
@@ -86,7 +88,7 @@ function ListeningRound({
       <div
         ref={meaningsRef}
         role="group"
-        aria-label={strings.listening.meaningsLabel}
+        aria-label={t("listening.meaningsLabel")}
         className={styles.meanings}
       >
         {options.map((option, i) => (
@@ -142,11 +144,13 @@ function ReplayButton({
   live: boolean;
   say: () => void;
 }) {
+  const t = useTranslations();
+
   return (
     <Button
       silent
       className={`${styles.replay} ${speaking ? styles.saying : ""}`}
-      aria-label={voiceless ? undefined : strings.listening.replayAria}
+      aria-label={voiceless ? undefined : t("listening.replayAria")}
       aria-disabled={!live || voiceless}
       onClick={live && !voiceless ? say : undefined}
     >
@@ -162,7 +166,7 @@ function ReplayButton({
       ) : (
         <ListenIcon saying={speaking} className={styles.speaker} />
       )}
-      {!voiceless && <span>{strings.listening.replay}</span>}
+      {!voiceless && <span>{t("listening.replay")}</span>}
     </Button>
   );
 }

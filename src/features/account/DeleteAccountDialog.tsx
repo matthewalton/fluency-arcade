@@ -1,16 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { DeleteFailure } from "@/features/account/deleteAccount";
-import { strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 
 import a from "./account.module.css";
-
-const s = strings.account.delete;
 
 /**
  * Asks before deleting the account, opened from the account menu. On
@@ -25,6 +23,8 @@ export function DeleteAccountDialog({
   /** Null once the account is deleted, else why it wasn't. */
   onDelete: () => Promise<DeleteFailure | null>;
 }) {
+  const t = useTranslations();
+
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<DeleteFailure | null>(null);
 
@@ -48,15 +48,17 @@ export function DeleteAccountDialog({
 
   return (
     <Dialog
-      title={s.title}
-      closeLabel={strings.title.close}
+      title={t("account.delete.title")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={a.deleteDialog}
     >
-      <p className={a.body}>{s.body}</p>
+      <p className={a.body}>{t("account.delete.body")}</p>
       {failure && (
         <p className={a.linkError} role="alert">
-          {failure === "signInAgain" ? s.signInAgain : s.failed}
+          {failure === "signInAgain"
+            ? t("account.delete.signInAgain")
+            : t("account.delete.failed")}
         </p>
       )}
       <div className={a.dialogActions}>
@@ -66,7 +68,7 @@ export function DeleteAccountDialog({
           disabled={busy}
           onClick={onClose}
         >
-          {s.cancel}
+          {t("account.delete.cancel")}
         </Button>
         <Button
           variant="outlined"
@@ -75,7 +77,7 @@ export function DeleteAccountDialog({
           aria-busy={busy || undefined}
           onClick={() => void confirm()}
         >
-          {busy ? s.deleting : s.confirm}
+          {busy ? t("account.delete.deleting") : t("account.delete.confirm")}
         </Button>
       </div>
     </Dialog>

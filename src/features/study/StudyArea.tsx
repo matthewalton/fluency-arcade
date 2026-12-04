@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { practiceWays } from "@/features/study/practiceWays";
 import type { StudyData } from "@/features/study/server/data/missed";
 import type { Wordbook } from "@/features/wordbook/server/wordbook";
 import { langText, targetText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
 import { findItem } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
@@ -21,8 +21,6 @@ import { useWordbookHref } from "../wordbook/useWordbookHref";
 import { PractiseWays } from "./PractiseWays";
 
 import ar from "../../components/area.module.css";
-
-const s = strings.studyArea;
 
 /** Missed items the Wordbook panel lists on a desktop. */
 const MISSED_SHOWN = 3;
@@ -50,6 +48,8 @@ function StudyArea({
   openSignIn,
   study,
 }: ContentAreaProps & { study: StudyData }) {
+  const t = useTranslations();
+
   const guest = !account.user;
   const book = study?.book ?? null;
   const ways = practiceWays(pack, study?.missed ?? null);
@@ -57,30 +57,14 @@ function StudyArea({
 
   return (
     <main className={ar.body}>
-      {guest && (
-        <Panel className={ar.banner} aria-labelledby="study-sign-in">
-          <span className={ar.bannerText}>
-            <h2 id="study-sign-in" className={ar.panelTitle}>
-              {s.guestTitle}
-            </h2>
-            <p className={ar.panelBody}>{s.guestBody}</p>
-          </span>
-          <Button
-            variant="primary"
-            className={ar.bannerButton}
-            onClick={openSignIn}
-          >
-            {strings.account.signIn}
-          </Button>
-        </Panel>
-      )}
+      {guest && <GuestBanner openSignIn={openSignIn} />}
 
       <div className={`${ar.studyPanels} ${guest ? ar.locked : ""}`}>
         <section className={ar.dark} aria-labelledby="study-wordbook">
           <div className={ar.darkHead}>
             <BookIcon className={ar.darkIcon} />
             <h2 id="study-wordbook" className={ar.darkTitle}>
-              {strings.wordbook.title}
+              {t("wordbook.title")}
             </h2>
           </div>
           {book && book.missedCount > 0 && (
@@ -89,7 +73,7 @@ function StudyArea({
           <div className={ar.wordbookFoot}>
             {book && (
               <span className={ar.counts}>
-                {fill(s.counts, {
+                {t("studyArea.counts", {
                   missed: book.missedCount,
                   best: book.bestCount,
                 })}
@@ -97,11 +81,11 @@ function StudyArea({
             )}
             {!guest ? (
               <Link href={wordbookHref} className={ar.openWordbook}>
-                {s.openWordbook}
+                {t("studyArea.openWordbook")}
               </Link>
             ) : (
               <Button className={ar.openWordbook} disabled>
-                {s.openWordbook}
+                {t("studyArea.openWordbook")}
               </Button>
             )}
           </div>
@@ -118,7 +102,7 @@ function StudyArea({
               <path fill="var(--player)" d={HEART_PATH} />
             </svg>
             <h2 id="study-practise" className={ar.darkTitle}>
-              {s.practiseTitle}
+              {t("studyArea.practiseTitle")}
             </h2>
           </div>
           <PractiseWays ways={ways} />
@@ -128,11 +112,36 @@ function StudyArea({
   );
 }
 
+/** A guest's SIGN IN banner over the dimmed area. */
+function GuestBanner({ openSignIn }: { openSignIn: () => void }) {
+  const t = useTranslations();
+
+  return (
+    <Panel className={ar.banner} aria-labelledby="study-sign-in">
+      <span className={ar.bannerText}>
+        <h2 id="study-sign-in" className={ar.panelTitle}>
+          {t("studyArea.guestTitle")}
+        </h2>
+        <p className={ar.panelBody}>{t("studyArea.guestBody")}</p>
+      </span>
+      <Button
+        variant="primary"
+        className={ar.bannerButton}
+        onClick={openSignIn}
+      >
+        {t("account.signIn")}
+      </Button>
+    </Panel>
+  );
+}
+
 function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
+  const t = useTranslations();
+
   const { target, base } = pack.meta;
 
   return (
-    <ul className={ar.missedList} aria-label={s.latestMissed}>
+    <ul className={ar.missedList} aria-label={t("studyArea.latestMissed")}>
       {book.entries.slice(0, MISSED_SHOWN).map((entry) => {
         const item = findItem(pack, entry.itemId);
 
@@ -150,7 +159,7 @@ function MissedList({ pack, book }: { pack: LanguagePack; book: Wordbook }) {
             />
             <LangSpan t={langText(base, baseWord)} className={ar.missedBase} />
             <span className={ar.missedCount}>
-              {fill(s.missedTimes, { n: entry.misses })}
+              {t("studyArea.missedTimes", { n: entry.misses })}
             </span>
           </li>
         );

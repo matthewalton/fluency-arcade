@@ -7,8 +7,9 @@
 import JSZip from "jszip";
 import type { SqlJsStatic } from "sql.js";
 
+import type { Translator } from "@/i18n/translator";
+
 import { GAME_NAME } from "../../config/game.ts";
-import { fill, strings } from "../../i18n/strings.ts";
 import { GAP_MARKER, type LanguagePack } from "../../packs/types.ts";
 import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import {
@@ -77,6 +78,8 @@ export async function buildApkg(
   tab: WordbookTab,
   now: Date,
   SQL: SqlJsStatic,
+  /** The interface text, for the note type's and the deck's names. */
+  t: Translator,
 ): Promise<Uint8Array> {
   const { items, gaps } = ankiCards(pack, entries, tab);
   const ms = now.getTime();
@@ -117,7 +120,7 @@ export async function buildApkg(
     ),
     [GAP_NOTE_TYPE_ID]: noteType(
       GAP_NOTE_TYPE_ID,
-      fill(strings.wordbook.ankiClozeType, { game: GAME_NAME }),
+      t("wordbook.ankiClozeType", { game: GAME_NAME }),
       1,
       ["Text", "Translation", "Back Extra"],
       {
@@ -134,7 +137,7 @@ export async function buildApkg(
     [deckId]: {
       id: deckId,
       name: ankiDeckName(pack),
-      desc: fill(strings.wordbook.ankiDeckDesc[tab], {
+      desc: t(`wordbook.ankiDeckDesc.${tab}`, {
         game: GAME_NAME,
         date: localDate(now),
       }),

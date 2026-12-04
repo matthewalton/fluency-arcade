@@ -5,7 +5,6 @@
  * player may pair any tile. The draw keeps the board between rounds.
  */
 import { MATCH, MAX_TIER } from "../../../config/game.ts";
-import { strings } from "../../../i18n/strings.ts";
 import { type Draw, drawOrder, shuffle } from "../../../lib/random.ts";
 import { wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
@@ -45,7 +44,6 @@ export function boardRound(pack: LanguagePack, board: MatchBoard): Round {
   return {
     ...pairFields(lead),
     promptKind: "matchToTarget",
-    hint: strings.matchBoardLabel,
     answerLang: answerLang(target),
     board,
   };

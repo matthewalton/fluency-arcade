@@ -1,4 +1,4 @@
-import { strings } from "@/i18n/strings";
+import { useTranslations } from "next-intl";
 
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { MenuLink } from "../../components/MenuLink";
@@ -10,16 +10,22 @@ import v from "./versus.module.css";
 /** A room that can't be opened, or is still loading. */
 export function RoomMessage({
   title,
-  body = strings.versus.errorBody,
+  body,
   quiet,
 }: {
   title: string;
   body?: string;
   quiet?: boolean;
 }) {
+  const t = useTranslations();
+
   if (!quiet) {
     return (
-      <ErrorMessage name={strings.versus.title} title={title} body={body} />
+      <ErrorMessage
+        name={t("versus.title")}
+        title={title}
+        body={body ?? t("versus.errorBody")}
+      />
     );
   }
 
@@ -27,7 +33,7 @@ export function RoomMessage({
     <main className={v.wait}>
       <div className={styles.modeBar}>
         <MenuLink />
-        <span className={styles.duelName}>{strings.versus.title}</span>
+        <span className={styles.duelName}>{t("versus.title")}</span>
         <SoundButton className={styles.modeSound} />
       </div>
       <div className={v.message} role="status">

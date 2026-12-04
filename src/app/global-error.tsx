@@ -1,20 +1,34 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";
-import { strings, UI_LANG } from "@/i18n/strings";
+import { en } from "@/i18n/en";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
+import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
 
 import styles from "@/features/duel/game.module.css";
 
 import "./globals.css";
 
+function Message() {
+  const t = useTranslations();
+
+  return (
+    <div className={styles.page}>
+      <ErrorMessage title={t("error.title")} body={t("error.body")} />
+    </div>
+  );
+}
+
 /**
  * An error in the root layout itself, which `error.tsx` can't catch: the same
- * message as the error page, in a document of its own.
+ * message as the error page, in a document of its own. With no root layout to
+ * read the messages on the server, it imports the default language's itself.
  */
 export default function GlobalError({
   error,
@@ -29,11 +43,14 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang={UI_LANG} className={`${pixel.variable} ${fill.variable}`}>
+    <html
+      lang={DEFAULT_INTERFACE_LANG}
+      className={`${pixel.variable} ${fill.variable}`}
+    >
       <body>
-        <div className={styles.page}>
-          <ErrorMessage title={strings.error.title} body={strings.error.body} />
-        </div>
+        <ShellInterfaceText messages={en}>
+          <Message />
+        </ShellInterfaceText>
       </body>
     </html>
   );

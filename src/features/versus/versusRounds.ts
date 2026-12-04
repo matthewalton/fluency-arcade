@@ -8,6 +8,7 @@ import {
   LISTENING,
   MATCH,
   MAX_TIER,
+  RACE,
   VERSUS,
   versusFuse,
 } from "../../config/game.ts";
@@ -30,6 +31,7 @@ import {
   VERSUS_MINIGAME_IDS,
   type VersusMinigameId,
 } from "../../game/minigames/shared/ids.ts";
+import type { RaceText } from "../../game/minigames/typing-race/raceText.ts";
 import {
   buildRound,
   promptCards,
@@ -40,12 +42,18 @@ import { drawOrder, rankOrder } from "../../lib/random.ts";
 import { wordsUpToTier } from "../../packs/index.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import { BOARD_SEPARATOR, rankedBoardRound } from "./versusPairs.ts";
+import { dealRace, raceRound } from "./versusRace.ts";
 
-/** A room's settings. Direction applies to Word Strike only: Multiple choice picks one per round, and the rest have none. */
+/**
+ * A room's settings. Direction applies to Word Strike only: Multiple choice
+ * picks one per round, and the rest have none. The text, WORDS or
+ * SENTENCES, applies to Typing race only.
+ */
 export interface RoomSettings {
   minigame: VersusMinigameId;
   direction: Direction;
   difficulty: Difficulty;
+  raceText: RaceText;
 }
 
 /** Whether a room with these settings has anything to deal. */
@@ -68,6 +76,9 @@ export function canDeal(pack: LanguagePack, settings: RoomSettings): boolean {
         HAS_CONTENT[settings.minigame](pack) &&
         choicePool(pack, settings).length > 0
       );
+    // A difficulty with no sentences deals words instead, as solo does.
+    case "typing-race":
+      return HAS_CONTENT["typing-race"](pack);
 
     default: {
       const unhandled: never = settings.minigame;
@@ -155,13 +166,14 @@ export const sameGames = (
 ) =>
   !a || !b ? !a === !b : a.length === b.length && a.every((m) => b.includes(m));
 
-/** Whether two choices are the same room: game (unless both are RANDOM), difficulty, direction and ticks. */
+/** Whether two choices are the same room: game (unless both are RANDOM), difficulty, direction, text and ticks. */
 export function isSameChoice(a: RoomChoice, b: RoomChoice): boolean {
   return (
     sameGames(a.random, b.random) &&
     (a.random != null || a.minigame === b.minigame) &&
     a.difficulty === b.difficulty &&
-    a.direction === b.direction
+    a.direction === b.direction &&
+    a.raceText === b.raceText
   );
 }
 
@@ -260,6 +272,10 @@ export function dealDraw(pack: LanguagePack, settings: RoomSettings): string[] {
 
       return deal(() => draw.next().id);
     }
+
+    // One race per match, its whole text one prompt id.
+    case "typing-race":
+      return [dealRace(pack, settings.raceText, settings.difficulty)];
 
     default: {
       const unhandled: never = settings.minigame;
@@ -360,6 +376,8 @@ export function roomRound(
       return rankedSentenceRound(pack, gapOf(promptId), rank);
     case "matching-pairs":
       return rankedBoardRound(pack, promptId, rank);
+    case "typing-race":
+      return raceRound(pack, promptId);
 
     default: {
       const unhandled: never = settings.minigame;
@@ -371,15 +389,21 @@ export function roomRound(
 
 /**
  * A round's fuse after this many hearts broken: the versus fuse, or for a
- * Matching pairs board, one fuse for the whole board built from it, as solo's.
+ * Matching pairs board, one fuse for the whole board built from it, as
+ * solo's; a Typing race runs solo's one clock.
  */
-export const roundFuseMs = (
+export function roundFuseMs(
   minigame: VersusMinigameId,
   heartsBroken: number,
-): number =>
-  minigame === "matching-pairs"
+): number {
+  if (minigame === "typing-race") {
+    return RACE.runMs;
+  }
+
+  return minigame === "matching-pairs"
     ? boardFuseMs(versusFuse(heartsBroken), MATCH.pairsPerBoard)
     : versusFuse(heartsBroken);
+}
 
 /**
  * When a round's fuse runs out (server clock, ms): `fuseMs` after its prompt

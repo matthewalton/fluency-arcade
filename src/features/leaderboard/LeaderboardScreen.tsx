@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { GAUNTLET_MODES } from "@/config/game";
@@ -8,7 +9,6 @@ import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { type Period, PERIODS } from "@/features/leaderboard/leaderboard";
 import type { Leaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { langText } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
 import { weekLeftText } from "@/lib/dates";
 import { useClock } from "@/lib/useClock";
 import { msUntilNextWeek } from "@/lib/week";
@@ -23,8 +23,6 @@ import { LeaderboardBoard } from "./LeaderboardBoard";
 
 import g from "../gauntlet/gauntlet.module.css";
 import lb from "./leaderboard.module.css";
-
-const s = strings.leaderboard;
 
 /** The mode in the URL (`?mode=ultra`), so a reload or the back button keeps it; NORMAL by default. */
 function useModeParam(): [GauntletMode, (mode: GauntletMode) => void] {
@@ -64,10 +62,12 @@ export function LeaderboardScreen({
 }: {
   leaderboards: Leaderboards;
 }) {
+  const t = useTranslations();
+
   const [mode, setMode] = useModeParam();
   const [period, setPeriod] = useState<Period>("week");
   const now = useClock(leaderboards.now);
-  const weekLeft = weekLeftText(msUntilNextWeek(new Date(now)));
+  const weekLeft = weekLeftText(msUntilNextWeek(new Date(now)), t);
 
   return (
     <AreaScreen screen="leaderboard">
@@ -80,7 +80,7 @@ export function LeaderboardScreen({
         return (
           <main className={lb.screen}>
             <ToggleGroup
-              label={strings.gauntlet.modeLabel}
+              label={t("gauntlet.modeLabel")}
               options={GAUNTLET_MODES}
               value={mode}
               onValueChange={setMode}
@@ -89,22 +89,22 @@ export function LeaderboardScreen({
               renderOption={(m) => (
                 <>
                   <ModeHearts mode={m} className={g.optionHearts} />
-                  {strings.gauntlet.modes[m]}
+                  {t(`gauntlet.modes.${m}`)}
                 </>
               )}
             />
             <LangSpan t={language} className={lb.screenLanguage} />
-            <GauntletLink label={s.play} className={lb.play} />
+            <GauntletLink label={t("leaderboard.play")} className={lb.play} />
             <Tabs
               tabs={PERIODS}
               value={period}
               onValueChange={setPeriod}
               className={lb.boards}
             >
-              <TabList label={s.periodLabel} className={lb.tabs}>
+              <TabList label={t("leaderboard.periodLabel")} className={lb.tabs}>
                 {PERIODS.map((p) => (
                   <Tab key={p} value={p} className={lb.tab}>
-                    {s.periods[p]}
+                    {t(`leaderboard.periods.${p}`)}
                     {p === "week" && (
                       <span className={lb.tabReset} aria-hidden="true">
                         {weekLeft}
@@ -119,7 +119,7 @@ export function LeaderboardScreen({
                   period={p}
                   board={leaderboards.boards[mode][p]}
                   language={language}
-                  resetsIn={fill(s.resetsIn, { time: weekLeft })}
+                  resetsIn={t("leaderboard.resetsIn", { time: weekLeft })}
                   onOpenSignIn={openSignIn}
                 />
               ))}

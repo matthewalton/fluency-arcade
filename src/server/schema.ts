@@ -20,7 +20,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { DIFFICULTIES, GAUNTLET_MODES } from "../config/game.ts";
+import { DIFFICULTIES, GAUNTLET_MODES, RACE_TEXTS } from "../config/game.ts";
 import { VERSUS_MINIGAME_IDS } from "../game/minigames/shared/ids.ts";
 import type { Direction, PromptKind, Reason } from "../game/types";
 
@@ -33,6 +33,7 @@ export const PROMPT_KINDS = [
   "gap",
   "matchToTarget",
   "matchToBase",
+  "typing",
 ] as const satisfies readonly PromptKind[];
 /** A round's outcome for the player: the duel's reason (correct, wrong, timeout). */
 export const OUTCOMES = [
@@ -42,8 +43,8 @@ export const OUTCOMES = [
 ] as const satisfies readonly Reason[];
 /** A versus room's two seats: PLAYER 1 made the room, PLAYER 2 joined it. */
 export const SEATS = ["p1", "p2"] as const;
-/** How a versus match was won: the loser ran out of hearts, or left before it was won. */
-export const MATCH_ENDS = ["hearts", "left"] as const;
+/** How a versus match ended: the loser ran out of hearts (or lost a Typing race), left before it was won, or a Typing race was a tie. */
+export const MATCH_ENDS = ["hearts", "left", "draw"] as const;
 
 const createdAt = () => timestamp("created_at").notNull().defaultNow();
 const updatedAt = () =>
@@ -278,7 +279,11 @@ export const versusRoom = pgTable(
     /** Word Strike only; a Gap Guard room keeps the maker's but ignores it. */
     direction: text("direction", { enum: DIRECTIONS }).notNull(),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull(),
-    /** Prompt ids in the order the rounds deal them: words in Word Strike, gap sentences in Gap Guard. */
+    /** Typing race only: WORDS or SENTENCES. Rooms made before Typing race rooms have WORDS. */
+    raceText: text("race_text", { enum: RACE_TEXTS })
+      .notNull()
+      .default("words"),
+    /** Prompt ids in the order the rounds deal them: words in Word Strike, gap sentences in Gap Guard; a Typing race's pieces of text. */
     draw: text("draw").array().notNull(),
     /** An account's name; null for a guest. */
     p1Name: text("p1_name"),
@@ -362,14 +367,17 @@ export const versusRound = pgTable(
     /** Matching pairs: the word ids of the pairs each player claimed on the shared board, in order; null before the first. */
     p1Pairs: text("p1_pairs").array(),
     p2Pairs: text("p2_pairs").array(),
+    /** Typing race: each player's finished words as typed, in order; null before the first. The server judges them against the dealt text. */
+    p1Typed: text("p1_typed").array(),
+    p2Typed: text("p2_typed").array(),
     resolvedAt: timestamp("resolved_at"),
   },
   (t) => [primaryKey({ columns: [t.roomId, t.n] })],
 );
 
 /**
- * One finished versus match, written once when it is won (hearts or left),
- * for the versus record. Kept after its room is deleted, so it names the
+ * One finished versus match, written once when it is won (hearts or left)
+ * or drawn (a Typing race tie), for the versus record. Kept after its room is deleted, so it names the
  * room only by id. A match nobody won (both left together) isn't recorded.
  */
 export const versusMatch = pgTable(
@@ -385,7 +393,8 @@ export const versusMatch = pgTable(
     p1Name: text("p1_name"),
     p2UserId: seatUserId("p2_user_id"),
     p2Name: text("p2_name"),
-    winner: text("winner", { enum: SEATS }).notNull(),
+    /** Null only for a draw: a Typing race tie. */
+    winner: text("winner", { enum: SEATS }),
     reason: text("reason", { enum: MATCH_ENDS }).notNull(),
     p1Hearts: integer("p1_hearts").notNull(),
     p2Hearts: integer("p2_hearts").notNull(),

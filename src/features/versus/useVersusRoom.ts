@@ -10,6 +10,7 @@ import {
   leaveRoom,
   listenToken,
   requestRematch,
+  sendRaceWords,
 } from "@/features/versus/server/versus";
 import { changeRoomSettings } from "@/features/versus/server/versusSettings";
 import { listenToRoom } from "@/features/versus/versusChannel";
@@ -129,11 +130,19 @@ export function useVersusRoom(code: string) {
           keepSeat(view.code, view.token, true);
           router.replace(`/versus/${view.code}`);
         } else if (view.error === "missing" && open) {
-          const { packId, minigame, random, direction, difficulty } = open;
+          const { packId, minigame, random, direction, difficulty, raceText } =
+            open;
 
           setState({
             status: "expired",
-            search: { packId, minigame, random, direction, difficulty },
+            search: {
+              packId,
+              minigame,
+              random,
+              direction,
+              difficulty,
+              raceText,
+            },
           });
         } else {
           setState({ status: "error", error: view.error });
@@ -304,6 +313,24 @@ export function useVersusRoom(code: string) {
     [code, apply, refresh],
   );
 
+  /** A Typing race seat's words finished since word `from`, as typed. */
+  const sendWords = useCallback(
+    async (from: number, words: readonly string[]) => {
+      const token = tokenRef.current;
+
+      if (!token) {
+        return;
+      }
+
+      try {
+        apply(await sendRaceWords(code, token, from, words));
+      } catch {
+        void refresh();
+      }
+    },
+    [code, apply, refresh],
+  );
+
   const rematch = useCallback(async () => {
     const token = tokenRef.current;
 
@@ -357,5 +384,14 @@ export function useVersusRoom(code: string) {
 
   const now = useCallback(() => Date.now() + offsetRef.current, []);
 
-  return { state, now, submit, nudge, rematch, changeSettings, leave };
+  return {
+    state,
+    now,
+    submit,
+    sendWords,
+    nudge,
+    rematch,
+    changeSettings,
+    leave,
+  };
 }

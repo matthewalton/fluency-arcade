@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { DIFFICULTIES } from "@/config/game";
+import { DIFFICULTIES, RACE_TEXTS } from "@/config/game";
 import { isRoomCode, type RoomView, type Seat } from "@/features/versus/versus";
 import { VERSUS_MINIGAME_IDS } from "@/game/minigames/shared/ids";
 
@@ -20,12 +20,13 @@ import "server-only";
 export const roomCode = z.string().refine(isRoomCode);
 const token = z.string().min(16).max(100);
 
-/** A room's game, difficulty and direction, and RANDOM's ticked games (`settleChoice` checks them against the pack). */
+/** A room's game, difficulty, direction and text, and RANDOM's ticked games (`settleChoice` checks them against the pack). */
 export const roomSettings = z.strictObject({
   minigame: z.enum(VERSUS_MINIGAME_IDS),
   random: z.array(z.enum(VERSUS_MINIGAME_IDS)).nullish(),
   direction: z.enum(DIRECTIONS),
   difficulty: z.enum(DIFFICULTIES),
+  raceText: z.enum(RACE_TEXTS),
 });
 
 type Seated = { room: Room; seat: Seat } | { error: "missing" | "left" };

@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { VERSUS } from "@/config/game";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
 import { cleanCode } from "@/features/versus/versus";
-import { strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 
@@ -18,6 +18,8 @@ export function VersusJoin({
   join,
   clearError,
 }: Pick<ReturnType<typeof useRoomActions>, "busy" | "join" | "clearError">) {
+  const t = useTranslations();
+
   const [code, setCode] = useState("");
 
   return (
@@ -30,10 +32,10 @@ export function VersusJoin({
       }}
     >
       <h2 id="versus-join" className={g.joinTitle}>
-        {strings.versus.joinTitle}
+        {t("versus.joinTitle")}
       </h2>
       <label htmlFor="versus-code" className={styles.srOnly}>
-        {strings.versus.codeLabel}
+        {t("versus.codeLabel")}
       </label>
       <span data-focus-field className={g.codeField}>
         <input
@@ -44,7 +46,7 @@ export function VersusJoin({
             setCode(cleanCode(e.target.value));
             clearError();
           }}
-          placeholder={strings.versus.codePlaceholder}
+          placeholder={t("versus.codePlaceholder")}
           maxLength={VERSUS.codeLength}
           autoComplete="off"
           autoCorrect="off"
@@ -69,7 +71,7 @@ export function VersusJoin({
         disabled={busy != null || code.length === 0}
         aria-busy={busy === "join" || undefined}
       >
-        {busy === "join" ? strings.versus.working : strings.versus.joinButton}
+        {busy === "join" ? t("versus.working") : t("versus.joinButton")}
       </Button>
     </form>
   );

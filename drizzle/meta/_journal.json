@@ -99,6 +99,13 @@
       "when": 1796386050736,
       "tag": "0013_versus_room_open_since",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796392969486,
+      "tag": "0014_versus_typing_race",
+      "breakpoints": true
     }
   ]
 }

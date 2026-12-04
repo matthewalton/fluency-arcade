@@ -1,7 +1,7 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { type DuelState, isDailyDone, missesOf } from "@/game/duel";
-import { fill, strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
@@ -12,21 +12,21 @@ import styles from "./gameOver.module.css";
 
 /** A duel's score, with its PRACTICE or DAILY tag, or NEW BEST. */
 function DuelScore({ state }: { state: DuelState }) {
+  const t = useTranslations();
+
   const tag = state.practice
-    ? strings.practice.tag
+    ? t("practice.tag")
     : state.dailyTotal != null
-      ? strings.daily.tag
+      ? t("daily.tag")
       : null;
 
   return (
     <>
-      {fill(strings.finalScore, { score: state.score })}
+      {t("finalScore", { score: state.score })}
       {tag ? (
         <span className={styles.tag}>{tag}</span>
       ) : (
-        state.newBest && (
-          <span className={styles.newBest}>{strings.newBest}</span>
-        )
+        state.newBest && <span className={styles.newBest}>{t("newBest")}</span>
       )}
     </>
   );
@@ -45,7 +45,7 @@ export function GameOverPanel({
   daily,
   coach,
   result,
-  startLabel = strings.start,
+  startLabel,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -59,6 +59,8 @@ export function GameOverPanel({
   result?: ReactNode;
   startLabel?: string;
 }) {
+  const t = useTranslations();
+
   const target = pack.meta.target;
   const misses = missesOf(state.rounds);
 
@@ -68,7 +70,7 @@ export function GameOverPanel({
         <div
           className={`${styles.header} ${misses.length === 0 ? styles.alone : ""}`}
         >
-          <span className={styles.title}>{strings.gameOver}</span>
+          <span className={styles.title}>{t("gameOver")}</span>
           <span className={styles.summary}>
             <span className={styles.score}>
               {result ?? <DuelScore state={state} />}
@@ -94,7 +96,7 @@ export function GameOverPanel({
                 autoFocus
                 onClick={onBack}
               >
-                &lt; {strings.nav.back}
+                &lt; {t("nav.back")}
               </Button>
             ) : (
               <Button
@@ -104,7 +106,7 @@ export function GameOverPanel({
                 autoFocus
                 onClick={onStart}
               >
-                {startLabel}
+                {startLabel ?? t("start")}
               </Button>
             )}
           </span>

@@ -1,9 +1,10 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 
 import type { RecentMatch, VersusRecord } from "@/features/versus/versusRecord";
-import { fill, strings } from "@/i18n/strings";
+import { modeName, type Translator } from "@/i18n/translator";
 import { dateText } from "@/lib/dates";
 import { loadVersusRecord } from "@/server/reads";
 
@@ -13,15 +14,13 @@ import { Dialog } from "../../components/ui/Dialog";
 import styles from "../duel/game.module.css";
 import r from "./versusRecord.module.css";
 
-const s = strings.versusRecord;
-
 type Load =
   | { status: "loading" }
   | { status: "failed" }
   | { status: "ready"; record: VersusRecord };
 
-const nameText = (name: string | null) =>
-  (name ?? strings.versus.guest).toUpperCase();
+const nameText = (name: string | null, t: Translator) =>
+  (name ?? t("versus.guest")).toUpperCase();
 
 /**
  * The account's versus record, opened from the account menu: totals,
@@ -29,6 +28,8 @@ const nameText = (name: string | null) =>
  * server each time it opens.
  */
 export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
+  const t = useTranslations();
+
   const [load, setLoad] = useState<Load>({ status: "loading" });
 
   useEffect(() => {
@@ -57,20 +58,22 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog
-      title={s.title}
-      closeLabel={strings.title.close}
+      title={t("versusRecord.title")}
+      closeLabel={t("title.close")}
       onClose={onClose}
       className={r.dialog}
     >
-      {load.status === "loading" && <p className={r.status}>{s.loading}</p>}
+      {load.status === "loading" && (
+        <p className={r.status}>{t("versusRecord.loading")}</p>
+      )}
       {load.status === "failed" && (
         <p className={r.sentence} role="alert">
-          {s.failed}
+          {t("versusRecord.failed")}
         </p>
       )}
       {load.status === "ready" &&
         (load.record.played === 0 ? (
-          <p className={r.sentence}>{s.empty}</p>
+          <p className={r.sentence}>{t("versusRecord.empty")}</p>
         ) : (
           <Record record={load.record} />
         ))}
@@ -82,21 +85,32 @@ const emptyRecord: VersusRecord = {
   played: 0,
   won: 0,
   lost: 0,
+  drawn: 0,
   winRate: null,
   headToHead: [],
   recent: [],
 };
 
 function Record({ record }: { record: VersusRecord }) {
+  const t = useTranslations();
+
   const headToHeadId = useId();
   const recentId = useId();
   const totals = [
-    { label: s.played, value: String(record.played) },
-    { label: s.won, value: String(record.won) },
-    { label: s.lost, value: String(record.lost) },
+    { label: t("versusRecord.played"), value: String(record.played) },
+    { label: t("versusRecord.won"), value: String(record.won) },
+    { label: t("versusRecord.lost"), value: String(record.lost) },
+    ...(record.drawn > 0
+      ? [{ label: t("versusRecord.drawn"), value: String(record.drawn) }]
+      : []),
     ...(record.winRate == null
       ? []
-      : [{ label: s.winRate, value: fill(s.percent, { n: record.winRate }) }]),
+      : [
+          {
+            label: t("versusRecord.winRate"),
+            value: t("versusRecord.percent", { n: record.winRate }),
+          },
+        ]),
   ];
 
   return (
@@ -112,18 +126,18 @@ function Record({ record }: { record: VersusRecord }) {
 
       <section className={r.section} aria-labelledby={headToHeadId}>
         <h3 id={headToHeadId} className={r.heading}>
-          {s.headToHead}
+          {t("versusRecord.headToHead")}
         </h3>
         {record.headToHead.length === 0 ? (
-          <p className={r.sentence}>{s.headToHeadNone}</p>
+          <p className={r.sentence}>{t("versusRecord.headToHeadNone")}</p>
         ) : (
           <ol className={r.rows}>
             {record.headToHead.map((h, i) => (
               // Fixed while the dialog is open, so the index is a stable key.
               <li key={i} className={r.row}>
-                <span className={r.name}>{nameText(h.name)}</span>
+                <span className={r.name}>{nameText(h.name, t)}</span>
                 <span className={r.wonLost}>
-                  {fill(s.wonLost, { won: h.won, lost: h.lost })}
+                  {t("versusRecord.wonLost", { won: h.won, lost: h.lost })}
                 </span>
               </li>
             ))}
@@ -133,7 +147,7 @@ function Record({ record }: { record: VersusRecord }) {
 
       <section className={r.section} aria-labelledby={recentId}>
         <h3 id={recentId} className={r.heading}>
-          {s.recent}
+          {t("versusRecord.recent")}
         </h3>
         <ol className={r.rows}>
           {record.recent.map((m, i) => (
@@ -148,17 +162,24 @@ function Record({ record }: { record: VersusRecord }) {
 
 /** One recent match: result, rival, minigame, hearts left and date. */
 function RecentMatchRow({ match }: { match: RecentMatch }) {
+  const t = useTranslations();
+  const lang = useLocale();
+
   return (
     <li className={r.row}>
-      <span className={match.won ? r.won : r.lost}>
-        {match.won ? s.won : s.lost}
+      <span className={match.won ? r.won : match.drawn ? r.drawn : r.lost}>
+        {match.won
+          ? t("versusRecord.won")
+          : match.drawn
+            ? t("versusRecord.draw")
+            : t("versusRecord.lost")}
       </span>
       <span className={r.match}>
-        <span className={r.name}>{nameText(match.rival)}</span>
+        <span className={r.name}>{nameText(match.rival, t)}</span>
         <span className={r.detail}>
-          {(strings.modes[match.minigame] ?? match.minigame).toUpperCase()}
+          {modeName(t, match.minigame).toUpperCase()}
           {match.reason === "left" &&
-            ` · ${match.won ? s.rivalLeft : s.youLeft}`}
+            ` · ${match.won ? t("versusRecord.rivalLeft") : t("versusRecord.youLeft")}`}
         </span>
       </span>
       <span className={r.hearts}>
@@ -171,16 +192,19 @@ function RecentMatchRow({ match }: { match: RecentMatch }) {
           <path fill="currentColor" d={HEART_PATH} />
         </svg>
         <span aria-hidden="true">
-          {fill(s.hearts, { mine: match.hearts, theirs: match.rivalHearts })}
+          {t("versusRecord.hearts", {
+            mine: match.hearts,
+            theirs: match.rivalHearts,
+          })}
         </span>
         <span className={styles.srOnly}>
-          {fill(s.heartsAria, {
+          {t("versusRecord.heartsAria", {
             mine: match.hearts,
             theirs: match.rivalHearts,
           })}
         </span>
       </span>
-      <span className={r.date}>{dateText(match.endedAt)}</span>
+      <span className={r.date}>{dateText(match.endedAt, lang)}</span>
     </li>
   );
 }

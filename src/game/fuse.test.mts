@@ -20,10 +20,14 @@ import { duelReducer, type DuelState, initialDuel } from "./duel.ts";
 import {
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
+  type RoundMinigameId,
 } from "./minigames/shared/ids.ts";
 import type { Round } from "./types.ts";
 
-const GAMES = Object.keys(MINIGAME_PROMPT_KINDS) as MinigameId[];
+/** Every minigame dealt in rounds; Typing race runs one clock instead of a fuse. */
+const GAMES = (Object.keys(MINIGAME_PROMPT_KINDS) as MinigameId[]).filter(
+  (game): game is RoundMinigameId => game !== "typing-race",
+);
 
 describe("the fuse table", () => {
   it("gives every minigame a start (also its Gauntlet Easy), a Gauntlet Normal and Difficult, and a floor", () => {
@@ -39,7 +43,7 @@ describe("the fuse table", () => {
   });
 
   it("fits each game's time to answer: Sentence building longest, Word Strike shorter than Listening", () => {
-    const start = (game: MinigameId) => FUSE[game].soloStartMs;
+    const start = (game: RoundMinigameId) => FUSE[game].soloStartMs;
 
     for (const game of GAMES) {
       assert.ok(start("sentence-building") >= start(game), game);
@@ -151,7 +155,6 @@ const word: Round = {
   promptId: "w",
   tier: 1,
   promptKind: "toTarget",
-  hint: "",
   prompt: { ...lang, text: "w" },
   accepted: ["w!"],
   reveal: { ...lang, text: "w!" },

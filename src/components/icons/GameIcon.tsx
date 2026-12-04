@@ -42,6 +42,13 @@ const ICONS: Record<
     d: "M0 0h3v3h-3zM0 4h3v3h-3zM5 4h3v3h-3z",
     d2: "M5 0h3v3h-3zM3 1h2v1h-2z",
   },
+  // Lines of text, the caret after the one being typed.
+  "typing-race": {
+    w: 8,
+    h: 7,
+    d: "M0 0h8v1h-8zM0 3h4v1h-4zM0 6h8v1h-8z",
+    d2: "M5 2h1v3h-1z",
+  },
   listening: {
     w: 8,
     h: 7,

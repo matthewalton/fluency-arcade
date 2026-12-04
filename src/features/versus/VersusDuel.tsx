@@ -1,5 +1,7 @@
-import { useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
+import { useStrangerSeat } from "@/features/versus/useStrangerSeat";
 import {
   otherSeat,
   type RoomSnapshot,
@@ -7,9 +9,9 @@ import {
   sincePlayed,
 } from "@/features/versus/versus";
 import { versusBand } from "@/features/versus/versusBand";
-import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
-import { strings } from "@/i18n/strings";
+import type { RoundVersusMinigameId } from "@/game/minigames/shared/ids";
+import { modeName } from "@/i18n/translator";
 import type { LanguagePack } from "@/packs/types";
 
 import { NamePlate } from "../duel/NamePlate";
@@ -23,33 +25,30 @@ import { VersusOverBar } from "./VersusOverBar";
 
 import styles from "../duel/game.module.css";
 
-const noSubscribe = () => () => {};
-
 /** The race: the solo duel board, or the minigame's play area, with the other player's hearts on the right. */
 export function VersusDuel({
   snapshot,
   seat,
   pack,
   room,
+  minigame,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
   pack: LanguagePack;
   room: DuelCalls;
+  /** The game the match is played in (`snapshot.played`). */
+  minigame: RoundVersusMinigameId;
 }) {
+  const t = useTranslations();
+
   const { state, fuseLit, locked, board, onSubmit, lockedOut, pairs } =
     useVersusRace(snapshot, seat, room);
-  const rivalName = seatName(snapshot, otherSeat(seat));
+  const rivalName = seatName(snapshot, otherSeat(seat), t);
   const lost = state.phase === "resolving" && state.outcome?.loser === "you";
   // The match's own game counts: PLAYER 1 may change the room's for the rematch at game over.
   const [seenChanges] = useState(snapshot.settingsChanges);
-  // A room FIND OPPONENT paired never shows its code: there is nobody else to invite.
-  const stranger = useSyncExternalStore(
-    noSubscribe,
-    () => isStrangerSeat(snapshot.code),
-    () => false,
-  );
-  const played = snapshot.played;
+  const stranger = useStrangerSeat(snapshot.code);
 
   return (
     <main className={styles.screen}>
@@ -65,27 +64,26 @@ export function VersusDuel({
         leave={room.leave}
       />
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
-        <NamePlate
-          name={(
-            strings.modes[played.minigame] ?? played.minigame
-          ).toUpperCase()}
-        />
+        <NamePlate name={modeName(t, minigame).toUpperCase()} />
         <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
         <VersusBoard
           state={state}
           pack={pack}
-          minigame={getVersusMinigame(played.minigame)}
+          minigame={getVersusMinigame(minigame)}
           fuseLit={fuseLit}
           locked={locked}
           board={board}
           rivalName={rivalName}
-          band={versusBand({
-            phase: state.phase,
-            outcome: state.outcome,
-            out: lockedOut,
-            rivalName,
-            board: pairs && { ...pairs, pips: board.pips },
-          })}
+          band={versusBand(
+            {
+              phase: state.phase,
+              outcome: state.outcome,
+              out: lockedOut,
+              rivalName,
+              board: pairs && { ...pairs, pips: board.pips },
+            },
+            t,
+          )}
           onSubmit={onSubmit}
           gameOverPanel={
             <VersusOver

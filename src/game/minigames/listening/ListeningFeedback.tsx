@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import {
@@ -7,7 +8,7 @@ import {
   wordBreakStyle,
   WordWithReading,
 } from "@/components/LangSpan";
-import { fill, strings } from "@/i18n/strings";
+import type { Translator } from "@/i18n/translator";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { VersusBandView } from "../../../features/versus/versusBand";
@@ -17,24 +18,24 @@ import type { Outcome } from "../../types";
 import styles from "./listening.module.css";
 
 /** The panel's label and colour: the STAGE or COMEBACK band's on a right answer that is one. */
-function bandOf(outcome: Outcome, stage: number) {
+function bandOf(outcome: Outcome, stage: number, t: Translator) {
   if (outcome.reason === "timeout") {
-    return { label: strings.tooSlow, tone: styles.wrong };
+    return { label: t("tooSlow"), tone: styles.wrong };
   }
 
   if (outcome.reason === "wrong") {
-    return { label: strings.wrong, tone: styles.wrong };
+    return { label: t("wrong"), tone: styles.wrong };
   }
 
   if (outcome.stageCleared) {
     return {
-      label: fill(strings.stageUp, { stage: stage + 1 }),
+      label: t("stageUp", { stage: stage + 1 }),
       tone: styles.stage,
     };
   }
 
   return {
-    label: outcome.comeback ? strings.comeback : strings.correct,
+    label: outcome.comeback ? t("comeback") : t("correct"),
     tone: styles.right,
   };
 }
@@ -74,11 +75,13 @@ export function ListeningFeedback({
   outcome: Outcome;
   band?: VersusBandView | null;
 }) {
+  const t = useTranslations();
+
   const { round } = state;
   const ref = useRef<HTMLDivElement | null>(null);
   const { label, tone } = band
     ? { label: band.label, tone: VERSUS_TONES[band.tone] }
-    : bandOf(outcome, state.stage);
+    : bandOf(outcome, state.stage, t);
 
   useFitHeight(ref, [state.fxKey]);
 

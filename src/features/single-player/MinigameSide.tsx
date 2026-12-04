@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 
 import type { SoloSettings } from "@/features/single-player/soloSettings";
@@ -8,7 +9,7 @@ import { GauntletSettings } from "../gauntlet/GauntletSettings";
 import { MinigameSettings } from "./MinigameSettings";
 import { cardName, GAUNTLET_ID, type SoloCard } from "./soloCards";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /**
  * The desktop side column: the list of cards (Gauntlet in the player's teal,
@@ -36,22 +37,24 @@ export function MinigameSide({
   buttons: RefObject<(HTMLButtonElement | null)[]>;
   onPick: (index: number) => void;
 }) {
+  const t = useTranslations();
+
   const active = cards[activeIndex];
 
   return (
-    <div className={t.side}>
-      <div className={t.minigameList}>
+    <div className={tm.side}>
+      <div className={tm.minigameList}>
         {cards.map((m, i) => (
           <Button
             key={m.id}
             ref={(el) => {
               buttons.current[i] = el;
             }}
-            className={`${t.minigameButton} ${m.id === GAUNTLET_ID ? t.gauntletButton : ""}`}
+            className={`${tm.minigameButton} ${m.id === GAUNTLET_ID ? tm.gauntletButton : ""}`}
             aria-pressed={i === activeIndex}
             onClick={() => onPick(i)}
           >
-            {cardName(m).toUpperCase()}
+            {cardName(m, t).toUpperCase()}
           </Button>
         ))}
       </div>

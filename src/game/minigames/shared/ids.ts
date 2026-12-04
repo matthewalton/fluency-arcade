@@ -11,11 +11,16 @@ export const MINIGAME_PROMPT_KINDS = {
   "matching-pairs": ["matchToTarget", "matchToBase"],
   // Rounds count under the gap sentence they build, so Gap Guard and Sentence building share missed items.
   "sentence-building": ["gap"],
+  // A shown word or sentence typed out: its own kind, so copying text never counts as a recall miss elsewhere.
+  "typing-race": ["typing"],
   // Always hear the target word and pick its meaning: Word Strike's target → base kind, as Multiple choice counts.
   listening: ["toBase"],
 } as const satisfies Record<string, readonly PromptKind[]>;
 
 export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
+
+/** The minigames dealt in rounds under a fuse: every one but Typing race, which runs one clock for the whole run. */
+export type RoundMinigameId = Exclude<MinigameId, "typing-race">;
 
 /**
  * The minigames whose duel asks every round the duel's one direction. Multiple
@@ -33,10 +38,14 @@ export const VERSUS_MINIGAME_IDS = [
   "multiple-choice",
   "sentence-building",
   "matching-pairs",
+  "typing-race",
   "listening",
 ] as const satisfies readonly MinigameId[];
 
 export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
+
+/** The versus minigames dealt in rounds, each judged as it is answered: every one but Typing race, one race per match. */
+export type RoundVersusMinigameId = Extract<VersusMinigameId, RoundMinigameId>;
 
 /**
  * The prompt kind a duel of this minigame asks: its direction, or gaps. Multiple
@@ -55,6 +64,8 @@ export function promptKindFor(
     case "gap-guard":
     case "sentence-building":
       return "gap";
+    case "typing-race":
+      return "typing";
     // One way only; older duels also have matchToBase rounds.
     case "matching-pairs":
       return "matchToTarget";
@@ -118,6 +129,8 @@ export function wayOf(kind: PromptKind): {
     case "matchToTarget":
     case "matchToBase":
       return { minigame: "matching-pairs", direction: null };
+    case "typing":
+      return { minigame: "typing-race", direction: null };
 
     default: {
       const unhandled: never = kind;

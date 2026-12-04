@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { enterHub } from "@/features/language/server/packChoice";
-import { strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 
@@ -19,6 +20,8 @@ export function LearnPlay({
   packId: string;
   size: "hero" | "closing";
 }) {
+  const t = useTranslations();
+
   return (
     <form action={enterHub.bind(null, packId)}>
       <Button
@@ -36,7 +39,7 @@ export function LearnPlay({
             d="M0 0h2v7h-2zM2 1h2v5h-2zM4 2h1v3h-1zM5 3h1v1h-1z"
           />
         </svg>
-        {strings.learn.play}
+        {t("learn.play")}
       </Button>
     </form>
   );

@@ -6,15 +6,16 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { loadGauntletBests } from "@/features/gauntlet/server/data/gauntlet";
 import { SinglePlayerScreen } from "@/features/single-player/SingleArea";
-import { strings } from "@/i18n/strings";
+import { PackInterfaceText } from "@/i18n/PackInterfaceText";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
-export const metadata: Metadata = indexedMetadata(
-  siteCopy(),
-  "/play",
-  strings.nav.singleTitle,
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getShellTranslations();
+
+  return indexedMetadata(await siteCopy(), "/play", t("nav.singleTitle"));
+}
 
 /** The shell is static; the screen streams in once the chosen pack and the account are read (ADR 0011). */
 export default function PlayPage() {
@@ -34,7 +35,9 @@ async function Area() {
 
   return (
     <ScreenProvider {...screen}>
-      <SinglePlayerScreen bestRuns={bestRuns} />
+      <PackInterfaceText>
+        <SinglePlayerScreen bestRuns={bestRuns} />
+      </PackInterfaceText>
     </ScreenProvider>
   );
 }

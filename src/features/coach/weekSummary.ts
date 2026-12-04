@@ -4,8 +4,9 @@
  * Stik speaks from it. Pure, so the server and the tests share it.
  */
 
+import type { Translator } from "@/i18n/translator";
+
 import type { LangText } from "../../game/types.ts";
-import { fill, strings } from "../../i18n/strings.ts";
 import { dayBefore } from "../daily/daily.ts";
 import type { CoachPart } from "./coachTip.ts";
 
@@ -107,7 +108,8 @@ export function weekTip(stats: WeekStats, today: string): WeekTip {
   };
 }
 
-const s = strings.coach;
+/** The `{missed}` and `{improved}` arguments when formatting a summary: each formats as its own slot, which `withWords` fills. */
+const WORD_SLOTS = { missed: "{missed}", improved: "{improved}" };
 
 /** `copy` with its `{missed}` and `{improved}` replaced by the pack words. */
 function withWords(
@@ -129,25 +131,28 @@ function wordsSentence(
   tip: Extract<WeekTip, { kind: "week" }>,
   missed: CoachPart | null,
   improved: CoachPart | null,
+  t: Translator,
 ): CoachPart[] {
   if (missed && improved) {
-    return withWords(s.weekBoth, { missed, improved });
+    return withWords(t("coach.weekBoth", WORD_SLOTS), { missed, improved });
   }
 
   if (missed) {
-    return withWords(s.weekMissed, { missed });
+    return withWords(t("coach.weekMissed", WORD_SLOTS), { missed });
   }
 
   // A most missed item the pack can't name: the week still had misses.
   if (tip.missed) {
-    return improved ? withWords(s.weekImproved, { improved }) : [];
+    return improved
+      ? withWords(t("coach.weekImproved", WORD_SLOTS), { improved })
+      : [];
   }
 
   if (improved) {
-    return withWords(s.weekCleanImproved, { improved });
+    return withWords(t("coach.weekCleanImproved", WORD_SLOTS), { improved });
   }
 
-  return [tip.playedThisWeek ? s.weekClean : s.weekQuiet];
+  return [tip.playedThisWeek ? t("coach.weekClean") : t("coach.weekQuiet")];
 }
 
 /**
@@ -158,9 +163,10 @@ function wordsSentence(
 export function weekLine(
   tip: WeekTip,
   word: (itemId: string) => LangText | null,
+  t: Translator,
 ): CoachPart[] {
   if (tip.kind === "welcome") {
-    return [s.welcome];
+    return [t("coach.welcome")];
   }
 
   const improved = tip.improved === null ? null : word(tip.improved);
@@ -168,16 +174,17 @@ export function weekLine(
     tip,
     tip.missed === null ? null : word(tip.missed),
     improved && { ...improved, good: true },
+    t,
   );
   const streak =
     tip.streak === null
       ? null
       : tip.streak === 1
-        ? s.weekStreakOne
-        : fill(s.weekStreak, { n: tip.streak });
+        ? t("coach.weekStreakOne")
+        : t("coach.weekStreak", { n: tip.streak });
 
   if (!streak) {
-    return first.length > 0 ? first : [s.nudge];
+    return first.length > 0 ? first : [t("coach.nudge")];
   }
 
   return first.length > 0 ? [...first, " ", streak] : [streak];

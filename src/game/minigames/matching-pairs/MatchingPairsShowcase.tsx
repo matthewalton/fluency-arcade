@@ -1,11 +1,12 @@
+import { useTranslations } from "next-intl";
+
 import { HowToStep, PreviewFuse } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { strings } from "@/i18n/strings";
 
 import type { MatchBoard, ShowcaseProps } from "../../types";
 import { matchPool, sampleBoard } from "./matchingPairsRounds";
 
-import t from "@/components/title.module.css";
+import tm from "@/components/title.module.css";
 
 /** The board on the ready screen and in the card previews: the pack's first words, in order. */
 export function sampleMatchBoard(
@@ -20,15 +21,15 @@ export function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
   const shown = pairs.slice(0, 3);
 
   return (
-    <span className={t.preview}>
-      <span className={t.pvMatch}>
+    <span className={tm.preview}>
+      <span className={tm.pvMatch}>
         {shown.map((p) => (
           <span
             key={`${p.itemId}-w`}
             lang={p.word.lang}
             dir={p.word.dir}
             style={wordBreakStyle(p.word)}
-            className={t.pvTile}
+            className={tm.pvTile}
           >
             {p.word.text}
           </span>
@@ -39,7 +40,7 @@ export function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
             lang={p.meaning.lang}
             dir={p.meaning.dir}
             style={wordBreakStyle(p.meaning)}
-            className={`${t.pvTile} ${i === 0 ? t.pvTileOn : ""}`}
+            className={`${tm.pvTile} ${i === 0 ? tm.pvTileOn : ""}`}
           >
             {p.meaning.text}
           </span>
@@ -51,20 +52,21 @@ export function MatchingPairsPreview({ pack, opts }: ShowcaseProps) {
 }
 
 export function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
+  const t = useTranslations();
+
   const [a, b] = sampleMatchBoard(pack, opts).pairs;
-  const steps = strings.minigameInfo["matching-pairs"].steps;
 
   return (
     <>
       <HowToStep
         n={1}
-        text={steps[0]}
+        text={t("minigameInfo.matching-pairs.steps.0")}
         visual={
           <span
             lang={a.word.lang}
             dir={a.word.dir}
             style={wordBreakStyle(a.word)}
-            className={t.stepChip}
+            className={tm.stepChip}
           >
             {a.word.text}
           </span>
@@ -72,20 +74,24 @@ export function MatchingPairsHowTo({ pack, opts }: ShowcaseProps) {
       />
       <HowToStep
         n={2}
-        text={steps[1]}
+        text={t("minigameInfo.matching-pairs.steps.1")}
         visual={[a, b].map((p) => (
           <span
             key={p.itemId}
             lang={p.meaning.lang}
             dir={p.meaning.dir}
             style={wordBreakStyle(p.meaning)}
-            className={`${t.stepChip} ${p === a ? t.stepChipOn : ""}`}
+            className={`${tm.stepChip} ${p === a ? tm.stepChipOn : ""}`}
           >
             {p.meaning.text}
           </span>
         ))}
       />
-      <HowToStep n={3} text={steps[2]} visual={<PreviewFuse lit={9} />} />
+      <HowToStep
+        n={3}
+        text={t("minigameInfo.matching-pairs.steps.2")}
+        visual={<PreviewFuse lit={9} />}
+      />
     </>
   );
 }

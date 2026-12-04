@@ -1,3 +1,4 @@
+import { withInterfaceText } from "../i18n/interfaceLang.ts";
 import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
 import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
 import esEnMatching from "./es-en/matching.json" with { type: "json" };
@@ -29,6 +30,10 @@ import type {
   PackShell,
   WordItem,
 } from "./types";
+import zhEnFeedback from "./zh-en/feedback.json" with { type: "json" };
+import zhEnGrammar from "./zh-en/grammar.json" with { type: "json" };
+import zhEnMatching from "./zh-en/matching.json" with { type: "json" };
+import zhEnMeta from "./zh-en/meta.json" with { type: "json" };
 
 /**
  * Pack registry: game code reads pack content only through here. To add a
@@ -102,7 +107,7 @@ const PACKS: Record<string, PackEntry> = {
   "ja-en": {
     shell: {
       meta: jaEnMeta as PackMeta,
-      grammar: jaEnGrammar,
+      grammar: jaEnGrammar as GrammarItem[],
       feedback: jaEnFeedback,
       matching: jaEnMatching as MatchingSettings,
     },
@@ -110,13 +115,28 @@ const PACKS: Record<string, PackEntry> = {
       words: (await import("./ja-en/words.json", { with: { type: "json" } }))
         .default as WordItem[],
       gaps: (await import("./ja-en/gaps.json", { with: { type: "json" } }))
+        .default as GapPrompt[],
+    }),
+  },
+  "zh-en": {
+    shell: {
+      meta: zhEnMeta as PackMeta,
+      grammar: zhEnGrammar,
+      feedback: zhEnFeedback,
+      matching: zhEnMatching as MatchingSettings,
+    },
+    loadContent: async () => ({
+      words: (await import("./zh-en/words.json", { with: { type: "json" } }))
+        .default as WordItem[],
+      gaps: (await import("./zh-en/gaps.json", { with: { type: "json" } }))
         .default,
     }),
   },
 };
 
+/** The packs players can choose: a pack whose base language has no interface text yet stays hidden. */
 export function listPacks(): PackMeta[] {
-  return Object.values(PACKS).map((p) => p.shell.meta);
+  return withInterfaceText(Object.values(PACKS).map((p) => p.shell.meta));
 }
 
 /** Whether a value sent to the server names a language pack. */

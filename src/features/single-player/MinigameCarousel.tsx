@@ -1,8 +1,8 @@
+import { useTranslations } from "next-intl";
 import type { CSSProperties, Ref } from "react";
 
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import type { MinigameOptions } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
 import type { useSwipe } from "@/lib/useSwipe";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
@@ -11,7 +11,7 @@ import { GauntletCard } from "../gauntlet/GauntletCard";
 import { MinigameCard } from "./MinigameCard";
 import { cardName, GAUNTLET_ID, type SoloCard } from "./soloCards";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 
 /**
  * The phone and tablet carousel of the Gauntlet and minigame cards: the active card in the
@@ -42,10 +42,12 @@ export function MinigameCarousel({
   onPick: (index: number) => void;
   onPlay: (id: string) => void;
 }) {
+  const t = useTranslations();
+
   return (
-    <div className={t.carousel} {...swipe}>
+    <div className={tm.carousel} {...swipe}>
       <div
-        className={t.track}
+        className={tm.track}
         style={{ "--index": activeIndex } as CSSProperties}
       >
         {cards.map((m, i) => {
@@ -71,19 +73,19 @@ export function MinigameCarousel({
             );
           }
 
-          const name = cardName(m);
+          const name = cardName(m, t);
 
           return (
             <Button
               key={m.id}
               // The name sits on the edge nearest the active card, where the card peeks out.
-              className={`${t.peek} ${i > activeIndex ? t.peekNext : t.peekPrev}`}
-              aria-label={fill(strings.title.choose, { name })}
+              className={`${tm.peek} ${i > activeIndex ? tm.peekNext : tm.peekPrev}`}
+              aria-label={t("title.choose", { name })}
               // Cards further off sit off screen: Tab skips them.
               tabIndex={Math.abs(i - activeIndex) === 1 ? undefined : -1}
               onClick={() => onPick(i)}
             >
-              <span className={t.peekName}>{name.toUpperCase()}</span>
+              <span className={tm.peekName}>{name.toUpperCase()}</span>
             </Button>
           );
         })}

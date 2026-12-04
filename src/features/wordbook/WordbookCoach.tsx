@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { weekLine, type WeekTip } from "@/features/coach/weekSummary";
 import { langText } from "@/game/types";
-import { strings } from "@/i18n/strings";
 import { findItem } from "@/packs";
 
 import { buttonClass } from "../../components/ui/Button";
@@ -26,12 +26,18 @@ export function WordbookCoach({
   /** The filtered MISSED items practice takes; see `PracticeMissed`. */
   only: readonly string[] | "loading" | null;
 }) {
-  const { pack, userId } = useBook();
-  const text = weekLine(tip, (itemId) => {
-    const item = findItem(pack, itemId);
+  const t = useTranslations();
 
-    return item ? langText(pack.meta.target, item.target) : null;
-  });
+  const { pack, userId } = useBook();
+  const text = weekLine(
+    tip,
+    (itemId) => {
+      const item = findItem(pack, itemId);
+
+      return item ? langText(pack.meta.target, item.target) : null;
+    },
+    t,
+  );
   const quiet = tip.kind === "week" && !tip.missed;
 
   return (
@@ -45,7 +51,7 @@ export function WordbookCoach({
       action={
         tip.kind === "welcome" ? (
           <Link href="/play" className={buttonClass(undefined, "primary")}>
-            {strings.coach.play}
+            {t("coach.play")}
           </Link>
         ) : (
           <PracticeMissed pack={pack} userId={userId} only={only} />

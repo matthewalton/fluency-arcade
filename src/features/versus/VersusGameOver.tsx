@@ -1,6 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
+  matchEnded,
   mayChangeSettings,
   otherSeat,
   type RoomSnapshot,
@@ -8,7 +11,6 @@ import {
   type Seat,
 } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import { fill, strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
 import { RoomSettingsLine } from "./RoomSettings";
@@ -33,6 +35,8 @@ export function VersusOver({
   pack: LanguagePack;
   onChange: (settings: RoomChoice) => Promise<void>;
 }) {
+  const t = useTranslations();
+
   const rival = otherSeat(seat);
   const won = snapshot.winner === seat;
   const left = snapshot.hearts[seat];
@@ -47,17 +51,17 @@ export function VersusOver({
       <div className={v.overSummary}>
         <span className={`${v.overTag} ${won ? v.overTagWin : v.overTagLose}`}>
           {won && snapshot.forfeit
-            ? strings.versus.rivalLeftTag
+            ? t("versus.rivalLeftTag")
             : won
               ? left === 1
-                ? strings.versus.oneHeartLeft
-                : fill(strings.versus.heartsLeft, { n: left })
-              : fill(strings.versus.rivalWins, {
-                  rival: seatName(snapshot, rival),
+                ? t("versus.oneHeartLeft")
+                : t("versus.heartsLeft", { n: left })
+              : t("versus.rivalWins", {
+                  rival: seatName(snapshot, rival, t),
                 })}
         </span>
         <span className={v.overTitle}>
-          {won ? strings.versus.youWin : strings.versus.youLose}
+          {won ? t("versus.youWin") : t("versus.youLose")}
         </span>
         {phrase && (
           <span
@@ -70,13 +74,13 @@ export function VersusOver({
         )}
       </div>
       <div className={v.roundsWon}>
-        <span className={v.roundsHeading}>{strings.versus.roundsWon}</span>
+        <span className={v.roundsHeading}>{t("versus.roundsWon")}</span>
         <span className={v.roundsRow}>
-          <span className={v.roundsYou}>{strings.you}</span>
+          <span className={v.roundsYou}>{t("you")}</span>
           <span className={v.roundsCount}>{rounds[seat]}</span>
         </span>
         <span className={v.roundsRow}>
-          <span className={v.roundsRival}>{seatName(snapshot, rival)}</span>
+          <span className={v.roundsRival}>{seatName(snapshot, rival, t)}</span>
           <span className={v.roundsCount}>{rounds[rival]}</span>
         </span>
       </div>
@@ -84,12 +88,12 @@ export function VersusOver({
         settings={snapshot}
         pack={pack}
         content={pack}
-        label={strings.versus.next}
+        label={t("versus.next")}
         onChange={
           mayChangeSettings({
             seat,
             joined: true,
-            won: snapshot.winner != null,
+            won: matchEnded(snapshot),
             left: snapshot.left,
           })
             ? onChange

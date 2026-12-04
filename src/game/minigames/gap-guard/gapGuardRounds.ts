@@ -4,7 +4,6 @@
  * keep it loadable by `node --test`.
  */
 import { MAX_TIER } from "../../../config/game.ts";
-import { strings } from "../../../i18n/strings.ts";
 import { drawOrder } from "../../../lib/random.ts";
 import { gapsUpToTier, itemTier } from "../../../packs/index.ts";
 import {
@@ -34,7 +33,6 @@ export function buildGapRound(
     promptId: gap.id,
     promptKind: "gap",
     tier: itemTier(pack, gap.tests),
-    hint: strings.hintFillGap,
     prompt: langText(target, gap.sentence),
     gap: { before, after },
     translation: langText(base, gap.translation),

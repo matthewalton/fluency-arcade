@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useRef } from "react";
-
-import { strings } from "@/i18n/strings";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
@@ -11,8 +10,6 @@ import { HEART_PATH } from "../../components/pixelHeart";
 import { useHubKeys } from "./useHubKeys";
 
 import n from "../../components/nav.module.css";
-
-const s = strings.nav;
 
 /** The 8×8 pixel play arrow, as an SVG path on a 0 0 8 8 viewBox, at its left edge like the other cards' icons. */
 const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
@@ -24,17 +21,19 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
  * move between the cards, V opens the Versus area.
  */
 export function HubCards({ daily }: { daily: ReactNode }) {
+  const t = useTranslations();
+
   const navRef = useRef<HTMLElement>(null);
 
   useHubKeys(navRef);
 
   return (
-    <nav ref={navRef} className={n.hub} aria-label={s.areasLabel}>
+    <nav ref={navRef} className={n.hub} aria-label={t("nav.areasLabel")}>
       <HubCard
         href="/play"
         className={n.cardSingle}
-        name={s.single}
-        line={s.singleLine}
+        name={t("nav.single")}
+        line={t("nav.singleLine")}
         icon={
           <svg
             viewBox="0 0 8 8"
@@ -49,8 +48,8 @@ export function HubCards({ daily }: { daily: ReactNode }) {
       <HubCard
         href="/versus"
         className={n.cardVersus}
-        name={s.versus}
-        line={s.versusLine}
+        name={t("nav.versus")}
+        line={t("nav.versusLine")}
         icon={
           <svg
             viewBox="0 0 7 6"
@@ -65,16 +64,16 @@ export function HubCards({ daily }: { daily: ReactNode }) {
       <HubCard
         href="/study"
         className={n.cardStudy}
-        name={s.study}
-        line={s.studyLine}
+        name={t("nav.study")}
+        line={t("nav.studyLine")}
         icon={<BookIcon className={n.cardIcon} />}
       />
       {daily}
       <HubCard
         href="/leaderboard"
         className={n.cardLeaderboard}
-        name={s.leaderboard}
-        line={s.leaderboardLine}
+        name={t("nav.leaderboard")}
+        line={t("nav.leaderboardLine")}
         icon={<PodiumIcon className={n.cardIcon} />}
       />
     </nav>

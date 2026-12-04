@@ -1,19 +1,20 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { GAUNTLET, GAUNTLET_MODES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import { fill, strings } from "@/i18n/strings";
 
 import { HowToStep } from "../../components/HowToParts";
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
 import { GameTiles, ModeHearts } from "./GauntletParts";
 
-import t from "../../components/title.module.css";
+import tm from "../../components/title.module.css";
 import g from "./gauntlet.module.css";
 
-const s = strings.gauntlet;
+/** The rules under the how-to steps, by message key. */
+const RULES = ["gauntlet.rules.0", "gauntlet.rules.1"] as const;
 
 /**
  * Gauntlet's options and how-to panel (round 38, option A2): the NORMAL /
@@ -28,40 +29,42 @@ export function GauntletSettings({
   settings: SoloSettings;
   place: "side" | "dialog";
 }) {
+  const t = useTranslations();
+
   const howToId = useId();
   const Heading = place === "side" ? "h2" : "h3";
 
   return (
     <div
-      className={`${t.settings} ${place === "side" ? t.settingsSide : t.settingsDialog}`}
+      className={`${tm.settings} ${place === "side" ? tm.settingsSide : tm.settingsDialog}`}
     >
-      <div className={t.difficulty}>
+      <div className={tm.difficulty}>
         {place === "side" && (
-          <span className={t.difficultyLabel} aria-hidden="true">
-            {s.modeLabel.toUpperCase()}
+          <span className={tm.difficultyLabel} aria-hidden="true">
+            {t("gauntlet.modeLabel").toUpperCase()}
           </span>
         )}
         <ToggleGroup
-          label={s.modeLabel}
+          label={t("gauntlet.modeLabel")}
           options={GAUNTLET_MODES}
           value={settings.gauntletMode}
           onValueChange={settings.setGauntletMode}
-          className={t.difficultySwitch}
-          optionClassName={() => `${t.difficultyOption} ${g.modeOption}`}
+          className={tm.difficultySwitch}
+          optionClassName={() => `${tm.difficultyOption} ${g.modeOption}`}
           renderOption={(mode) => (
             <>
               <ModeHearts mode={mode} className={g.optionHearts} />
-              {s.modes[mode]}
+              {t(`gauntlet.modes.${mode}`)}
             </>
           )}
         />
       </div>
 
-      <section className={t.howTo} aria-labelledby={howToId}>
-        <Heading id={howToId} className={t.howToTitle}>
-          {strings.title.howTo}
+      <section className={tm.howTo} aria-labelledby={howToId}>
+        <Heading id={howToId} className={tm.howToTitle}>
+          {t("title.howTo")}
         </Heading>
-        <ol className={t.steps}>
+        <ol className={tm.steps}>
           <HowToStep
             n={1}
             visual={
@@ -70,12 +73,12 @@ export function GauntletSettings({
                 className={g.stepTile}
               />
             }
-            text={s.steps[0]}
+            text={t("gauntlet.steps.0")}
           />
           <HowToStep
             n={2}
             visual={<ModeHearts mode="normal" className={g.stepHearts} />}
-            text={s.steps[1]}
+            text={t("gauntlet.steps.1")}
           />
           <HowToStep
             n={3}
@@ -86,15 +89,15 @@ export function GauntletSettings({
                 <span />
               </span>
             }
-            text={fill(s.steps[2], {
+            text={t("gauntlet.steps.2", {
               easy: GAUNTLET.easyRounds,
               normal: GAUNTLET.normalRounds,
             })}
           />
         </ol>
-        <ul className={t.rules}>
-          {s.rules.map((r) => (
-            <li key={r}>{fill(r, GAUNTLET.hearts)}</li>
+        <ul className={tm.rules}>
+          {RULES.map((rule) => (
+            <li key={rule}>{t(rule, GAUNTLET.hearts)}</li>
           ))}
         </ul>
       </section>

@@ -1,10 +1,10 @@
-import type { RoomView } from "@/features/versus/versus";
+import { matchEnded, type RoomView } from "@/features/versus/versus";
 
 import { advance } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
 import { moveWaiter } from "./versusOpenRooms";
 import { refused, seated } from "./versusRequest";
-import { checkPresence, reload } from "./versusRoom";
+import { checkPresence, closeLater, reload } from "./versusRoom";
 import { broadcast, recordMatch, snapshotOf } from "./versusSnapshot";
 
 import "server-only";
@@ -33,7 +33,7 @@ export async function roomState(
     }
   }
 
-  const before = (await snapshotOf(found.room, now)).seq;
+  const before = await snapshotOf(found.room, now);
   const room = (await checkPresence(found.room, now))
     ? await reload(found.room)
     : found.room;
@@ -42,7 +42,12 @@ export async function roomState(
   const settled = await settledSnapshot(room, now);
   const { snapshot } = settled;
 
-  if (snapshot.seq !== before || settled.room !== room) {
+  // A round past its deadline just ended the match here (every Typing race ends this way): the room closes later, as after a winning answer.
+  if (!matchEnded(before) && matchEnded(snapshot)) {
+    await closeLater(settled.room, now);
+  }
+
+  if (snapshot.seq !== before.seq || settled.room !== room) {
     await broadcast(snapshot);
   }
 

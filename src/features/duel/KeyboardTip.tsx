@@ -1,9 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import type { AnswerLang } from "@/game/types";
-import { fill, strings } from "@/i18n/strings";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -24,42 +24,49 @@ export function KeyboardTip({
   language: Pick<AnswerLang, "name" | "keyboards"> | null;
   onDone: () => void;
 }) {
+  const t = useTranslations();
+
   const done = useRef<HTMLButtonElement>(null);
-  const s = strings.keyboardTip;
 
   if (language == null) {
     return null;
   }
 
   const { name, keyboards } = language;
-  const steps = (template: string, keyboard = name) =>
-    fill(template, { language: name, keyboard });
 
   return (
     <Dialog
-      title={steps(s.title).toUpperCase()}
-      closeLabel={s.close}
+      title={t("keyboardTip.title", { language: name }).toUpperCase()}
+      closeLabel={t("keyboardTip.close")}
       onClose={onDone}
       className={k.tip}
       initialFocus={done}
     >
-      <p className={k.tipText}>{steps(s.lead)}</p>
+      <p className={k.tipText}>{t("keyboardTip.lead", { language: name })}</p>
       <section className={k.tipSection}>
-        <h3 className={k.tipHeading}>{s.iphone}</h3>
-        <p className={k.tipText}>{steps(s.iphoneSteps, keyboards?.iphone)}</p>
+        <h3 className={k.tipHeading}>{t("keyboardTip.iphone")}</h3>
+        <p className={k.tipText}>
+          {t("keyboardTip.iphoneSteps", {
+            keyboard: keyboards?.iphone ?? name,
+          })}
+        </p>
       </section>
       <section className={k.tipSection}>
-        <h3 className={k.tipHeading}>{s.android}</h3>
-        <p className={k.tipText}>{steps(s.androidSteps, keyboards?.android)}</p>
+        <h3 className={k.tipHeading}>{t("keyboardTip.android")}</h3>
+        <p className={k.tipText}>
+          {t("keyboardTip.androidSteps", {
+            keyboard: keyboards?.android ?? name,
+          })}
+        </p>
       </section>
-      <p className={k.tipText}>{s.switchKeys}</p>
+      <p className={k.tipText}>{t("keyboardTip.switchKeys")}</p>
       <Button
         ref={done}
         variant="primary"
         className={k.tipDone}
         onClick={onDone}
       >
-        {s.done}
+        {t("keyboardTip.done")}
       </Button>
     </Dialog>
   );

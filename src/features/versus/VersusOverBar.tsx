@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
@@ -8,7 +9,6 @@ import {
   type RoomSnapshot,
   type Seat,
 } from "@/features/versus/versus";
-import { fill, strings } from "@/i18n/strings";
 
 import { Button, buttonClass } from "../../components/ui/Button";
 import { seatName } from "./seatName";
@@ -36,8 +36,10 @@ export function VersusOverBar({
   changed: "game" | "settings" | null;
   leave: () => void;
 }) {
+  const t = useTranslations();
+
   const rival = otherSeat(seat);
-  const rivalName = seatName(snapshot, rival);
+  const rivalName = seatName(snapshot, rival, t);
   const rivalGone = snapshot.left.includes(rival);
   const asked = snapshot.rematch.includes(seat);
   const rivalAsked = snapshot.rematch.includes(rival);
@@ -74,17 +76,23 @@ export function VersusOverBar({
         className={buttonClass(`${styles.goldButton} ${v.overBack}`, "primary")}
         onClick={leave}
       >
-        {strings.versus.backToMenu}
+        {t("versus.backToMenu")}
       </Link>
     );
   } else if (ask) {
     note = (
       <span className={v.overAsk} role="status">
-        {fill(ask, { rival: rivalName })}
+        {t(ask, { rival: rivalName })}
       </span>
     );
   } else {
-    note = <span className={v.overNote}>{strings.versus.rematchNote}</span>;
+    const race = snapshot.played.minigame === "typing-race";
+
+    note = (
+      <span className={v.overNote}>
+        {t(race ? "versus.rematchNoteRace" : "versus.rematchNote")}
+      </span>
+    );
   }
 
   return (
@@ -98,13 +106,13 @@ export function VersusOverBar({
         disabled={rivalGone || asked || sending}
         aria-pressed={asked}
       >
-        {rivalGone ? strings.versus.rivalLeft : strings.versus.rematch}
+        {rivalGone ? t("versus.rivalLeft") : t("versus.rematch")}
       </Button>
     </div>
   );
 }
 
-/** The line beside REMATCH, if any: whose press it waits for, else that PLAYER 1 changed the settings. */
+/** The line beside REMATCH, if any, by message key: whose press it waits for, else that PLAYER 1 changed the settings. */
 function askLine({
   asked,
   rivalAsked,
@@ -113,20 +121,18 @@ function askLine({
   asked: boolean;
   rivalAsked: boolean;
   changed: "game" | "settings" | null;
-}): string | null {
+}) {
   if (asked) {
-    return strings.versus.waitingForRival;
+    return "versus.waitingForRival";
   }
 
   if (rivalAsked) {
-    return strings.versus.rivalWantsRematch;
+    return "versus.rivalWantsRematch";
   }
 
   if (!changed) {
     return null;
   }
 
-  return changed === "game"
-    ? strings.versus.changedGame
-    : strings.versus.changedSettings;
+  return changed === "game" ? "versus.changedGame" : "versus.changedSettings";
 }
