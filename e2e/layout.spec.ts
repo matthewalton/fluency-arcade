@@ -258,6 +258,20 @@ test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async (
   await expect(single).toBeInViewport({ ratio: 1 });
 });
 
+test("Stik's SIGN IN on the hub's strip opens sign-in", async ({ page }) => {
+  await page.goto("/");
+  const coach = page
+    .getByRole("status")
+    .filter({ hasText: en.coach.guest })
+    .locator("..");
+
+  // The button takes taps once the tip has finished typing.
+  await coach.getByRole("button", { name: en.coach.signIn }).tap();
+  await expect(
+    page.getByRole("dialog", { name: en.account.panelTitle }),
+  ).toBeVisible();
+});
+
 test("no screen scrolls sideways", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: en.nav.single })).toBeVisible();
