@@ -149,7 +149,7 @@ export interface SettledRoom extends RoomSettings {
 }
 
 /** The same games, in any order; null (one fixed game) only matches null. */
-const sameGames = (
+export const sameGames = (
   a: readonly VersusMinigameId[] | null | undefined,
   b: readonly VersusMinigameId[] | null | undefined,
 ) =>

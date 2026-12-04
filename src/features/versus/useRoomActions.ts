@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useReducer, useRef } from "react";
 
 import { createRoom, joinRoom } from "@/features/versus/server/versus";
+import { findOpponent } from "@/features/versus/server/versusSearch";
 import { isRoomCode } from "@/features/versus/versus";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@/game/types";
@@ -14,7 +15,7 @@ import { roomActionsReducer, START } from "./roomActions";
 import { keepSeat } from "./versusSeat";
 
 /**
- * CREATE ROOM and JOIN, shared by the hub's VERSUS panel and the Versus
+ * FIND OPPONENT, CREATE ROOM and JOIN, shared by the hub's VERSUS panel and the Versus
  * area. A room runs the given minigame (or draws one for each match from
  * RANDOM's ticked games) with the saved difficulty and
  * direction (the direction only counts for Word Strike) and the language
@@ -55,19 +56,20 @@ export function useRoomActions({
     [],
   );
 
-  const go = (roomCode: string, token: string) => {
-    keepSeat(roomCode, token);
+  const go = (roomCode: string, token: string, stranger = false) => {
+    keepSeat(roomCode, token, stranger);
     router.push(`/versus/${roomCode}`);
   };
 
-  const create = async () => {
+  /** FIND OPPONENT or CREATE ROOM: both take a seat with the panel's settings. */
+  const seat = async (busy: "find" | "create") => {
     const visit = departures.current;
 
-    dispatch({ type: "start", busy: "create" });
-    let made: Awaited<ReturnType<typeof createRoom>> | null;
+    dispatch({ type: "start", busy });
+    let taken: Awaited<ReturnType<typeof createRoom>>;
 
     try {
-      made = await createRoom({
+      taken = await (busy === "find" ? findOpponent : createRoom)({
         packId: pack.meta.id,
         minigame,
         random,
@@ -75,20 +77,26 @@ export function useRoomActions({
         difficulty,
       });
     } catch {
-      made = null;
+      taken = null;
     }
 
     if (departures.current !== visit) {
       return;
     }
 
-    if (made) {
-      go(made.code, made.token);
+    if (taken) {
+      go(taken.code, taken.token, busy === "find");
 
       return;
     }
 
-    dispatch({ type: "failed", error: strings.versus.createFailed });
+    dispatch({
+      type: "failed",
+      error:
+        busy === "find"
+          ? strings.versus.findFailed
+          : strings.versus.createFailed,
+    });
   };
 
   const join = async (code: string) => {
@@ -135,7 +143,8 @@ export function useRoomActions({
     clearError: () => {
       dispatch({ type: "cleared" });
     },
-    create,
+    find: () => seat("find"),
+    create: () => seat("create"),
     join,
   };
 }

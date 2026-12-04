@@ -23,6 +23,8 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   const { code } = await params;
+  const room = cleanCode(decodeURIComponent(code));
 
-  return <VersusScreen code={cleanCode(decodeURIComponent(code))} />;
+  // Keyed by the code: FIND OPPONENT can move a waiter to another room, which starts fresh.
+  return <VersusScreen key={room} code={room} />;
 }

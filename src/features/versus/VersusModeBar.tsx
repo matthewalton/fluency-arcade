@@ -8,14 +8,14 @@ import { SoundButton } from "../sound/SoundButton";
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
 
-/** The duel's top bar: the menu, VERSUS and the minigame, the room code and the sound switch. */
+/** The duel's top bar: the menu, VERSUS and the minigame, the room code (none in a room FIND OPPONENT paired) and the sound switch. */
 export function VersusModeBar({
   minigame,
   code,
   leave,
 }: {
   minigame: VersusMinigameId;
-  code: string;
+  code: string | null;
   leave: () => void;
 }) {
   return (
@@ -26,11 +26,14 @@ export function VersusModeBar({
           minigame: (strings.modes[minigame] ?? minigame).toUpperCase(),
         })}
       </span>
+      {/* Kept empty without a code, so the bar keeps its columns. */}
       <span className={v.roomTag}>
-        <Template
-          text={strings.versus.roomCode}
-          values={{ code: <span className={v.roomTagCode}>{code}</span> }}
-        />
+        {code && (
+          <Template
+            text={strings.versus.roomCode}
+            values={{ code: <span className={v.roomTagCode}>{code}</span> }}
+          />
+        )}
       </span>
       <SoundButton className={`${styles.modeSound} ${v.roomSound}`} />
     </div>
