@@ -1,0 +1,82 @@
+[
+  {
+    "name": "@neondatabase/serverless",
+    "licence": "MIT",
+    "url": "https://neon.com"
+  },
+  {
+    "name": "@sentry/nextjs",
+    "licence": "MIT",
+    "url": "https://github.com/getsentry/sentry-javascript/tree/master/packages/nextjs"
+  },
+  {
+    "name": "@tanstack/react-query",
+    "licence": "MIT",
+    "url": "https://tanstack.com/query"
+  },
+  {
+    "name": "@vercel/analytics",
+    "licence": "MIT",
+    "url": "github:vercel/analytics"
+  },
+  {
+    "name": "@vercel/speed-insights",
+    "licence": "Apache-2.0",
+    "url": "github:vercel/speed-insights"
+  },
+  {
+    "name": "better-auth",
+    "licence": "MIT",
+    "url": "https://better-auth.com"
+  },
+  {
+    "name": "drizzle-orm",
+    "licence": "Apache-2.0",
+    "url": "https://orm.drizzle.team"
+  },
+  {
+    "name": "jszip",
+    "licence": "MIT",
+    "url": "https://github.com/Stuk/jszip"
+  },
+  {
+    "name": "next",
+    "licence": "MIT",
+    "url": "https://nextjs.org"
+  },
+  {
+    "name": "next-intl",
+    "licence": "MIT",
+    "url": "https://next-intl.dev"
+  },
+  {
+    "name": "radix-ui",
+    "licence": "MIT",
+    "url": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "react",
+    "licence": "MIT",
+    "url": "https://react.dev/"
+  },
+  {
+    "name": "react-dom",
+    "licence": "MIT",
+    "url": "https://react.dev/"
+  },
+  {
+    "name": "server-only",
+    "licence": "MIT",
+    "url": "https://reactjs.org/"
+  },
+  {
+    "name": "sql.js",
+    "licence": "MIT",
+    "url": "http://github.com/sql-js/sql.js"
+  },
+  {
+    "name": "zod",
+    "licence": "MIT",
+    "url": "https://zod.dev"
+  }
+]

@@ -1,6 +1,6 @@
 /**
  * Unit tests for the Credits page's lists: every pack and every font it
- * loads is credited, and the libraries come from `package.json`.
+ * loads is credited, and a library's credit comes from its `package.json`.
  *
  *   pnpm test
  */
@@ -10,7 +10,7 @@ import { describe, it } from "node:test";
 import { FONT_CREDITS } from "../../config/credits.ts";
 import { listPacks } from "../../packs/index.ts";
 import type { PackMeta } from "../../packs/types.ts";
-import { libraryCredit, libraryCredits, missingCredits } from "./credits.ts";
+import { libraryCredit, missingCredits } from "./credits.ts";
 
 const credit = {
   name: "List",
@@ -112,15 +112,5 @@ describe("libraryCredit", () => {
         .licence,
       "MIT",
     );
-  });
-});
-
-describe("libraryCredits", () => {
-  it("lists each runtime dependency in package.json, and no dev tool", () => {
-    const names = libraryCredits(process.cwd()).map((c) => c.name);
-
-    assert.ok(names.includes("next") && names.includes("jszip"));
-    assert.ok(!names.includes("typescript"));
-    assert.deepEqual(names, [...names].sort());
   });
 });

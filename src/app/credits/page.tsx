@@ -7,7 +7,7 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { FONT_CREDITS } from "@/config/credits";
 import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
-import { libraryCredits } from "@/features/legal/credits";
+import { LIBRARY_CREDITS } from "@/features/legal/credits";
 import { LegalScreen } from "@/features/legal/LegalScreen";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { indexedMetadata } from "@/lib/seo";
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The Credits: every pack's sources from the registry, the runtime
- * libraries read from `package.json` at build time, and the fonts. Rendered
+ * libraries worked out from `package.json` before the build, and the fonts. Rendered
  * on the server, so the credits are in the HTML.
  */
 export default async function CreditsPage() {
@@ -61,7 +61,7 @@ export default async function CreditsPage() {
 
           <h2>{t("creditsLibraries")}</h2>
           <ul>
-            {libraryCredits(process.cwd()).map((lib) => (
+            {LIBRARY_CREDITS.map((lib) => (
               <li key={lib.name}>
                 {t.rich("creditItem", {
                   name: lib.name,

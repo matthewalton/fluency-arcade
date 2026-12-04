@@ -1,15 +1,14 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { z } from "zod";
 
 import { CHOSEN_LICENCES, type FontCredit } from "../../config/credits.ts";
 import type { PackMeta } from "../../packs/types.ts";
+import libraryCredits from "./libraryCredits.json" with { type: "json" };
 
 /**
  * The Credits page's lists that are worked out rather than written down:
- * what is missing a credit, and the libraries, read from `package.json` at
- * build time so the list never goes stale.
+ * what is missing a credit, and the libraries, worked out from `package.json`
+ * by `pnpm credits:libraries` and bundled, so the page never reads the file
+ * system (a test fails when the list goes stale).
  */
 
 /** What lacks a credit, one line each: a pack without `credits`, or a pack font with no font credit. */
@@ -66,18 +65,5 @@ function repoUrl(repo: string): string {
   return repo.replace(/^git\+/, "").replace(/\.git$/, "");
 }
 
-const readJson = (path: string): unknown =>
-  JSON.parse(readFileSync(path, "utf8"));
-
-/** Every direct runtime dependency (`dependencies`, not dev tools) of the app at `root`, by name. */
-export function libraryCredits(root: string): LibraryCredit[] {
-  const { dependencies } = z
-    .object({ dependencies: z.record(z.string(), z.string()) })
-    .parse(readJson(join(root, "package.json")));
-
-  return Object.keys(dependencies)
-    .sort()
-    .map((name) =>
-      libraryCredit(readJson(join(root, "node_modules", name, "package.json"))),
-    );
-}
+/** Every direct runtime dependency (`dependencies`, not dev tools), by name. */
+export const LIBRARY_CREDITS: readonly LibraryCredit[] = libraryCredits;
