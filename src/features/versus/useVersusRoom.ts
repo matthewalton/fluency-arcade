@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { VERSUS } from "@/config/game";
 import {
   answerRound,
   joinRoom,
@@ -28,10 +30,15 @@ const POLL_MS = 2_000;
 /** Least time between two catch-up asks (a round past its deadline, a late next round). */
 const NUDGE_MS = 400;
 
+/** What FIND OPPONENT searched with: the open room's pack and settings. */
+export type SearchSettings = RoomChoice & { packId: string };
+
 export type VersusRoomState =
   | { status: "loading" }
   | { status: "error"; error: RoomError | "failed" }
-  | { status: "ready"; seat: Seat; snapshot: RoomSnapshot };
+  | { status: "ready"; seat: Seat; snapshot: RoomSnapshot }
+  /** An open room nobody turned up to has expired; SEARCH AGAIN uses `search`. */
+  | { status: "expired"; search: SearchSettings };
 
 /**
  * One join per code per page load, so a remount (React's strict mode) doesn't
@@ -102,29 +109,52 @@ async function roomState(code: string, token: string): Promise<RoomView> {
  * tab knows it.
  */
 export function useVersusRoom(code: string) {
+  const router = useRouter();
   const [state, setState] = useState<VersusRoomState>({ status: "loading" });
+  // The newest open room's snapshot, so its expiry reads as "Nobody turned up", not a missing room.
+  const openRef = useRef<RoomSnapshot | null>(null);
   const tokenRef = useRef<string | null>(null);
   const seqRef = useRef(-1);
   const offsetRef = useRef(0);
   const seatRef = useRef<Seat | null>(null);
   const [live, setLive] = useState(false);
 
-  const apply = useCallback((view: RoomView) => {
-    if (!view.ok) {
-      setState({ status: "error", error: view.error });
+  const apply = useCallback(
+    (view: RoomView) => {
+      if (!view.ok) {
+        const open = openRef.current;
 
-      return;
-    }
+        if (view.error === "moved") {
+          // Paired with an older open room: this seat is in that room now.
+          keepSeat(view.code, view.token, true);
+          router.replace(`/versus/${view.code}`);
+        } else if (view.error === "missing" && open) {
+          const { packId, minigame, random, direction, difficulty } = open;
 
-    if (view.snapshot.seq < seqRef.current) {
-      return;
-    }
+          setState({
+            status: "expired",
+            search: { packId, minigame, random, direction, difficulty },
+          });
+        } else {
+          setState({ status: "error", error: view.error });
+        }
 
-    seqRef.current = view.snapshot.seq;
-    seatRef.current = view.seat;
-    offsetRef.current = view.snapshot.serverNow - Date.now();
-    setState({ status: "ready", seat: view.seat, snapshot: view.snapshot });
-  }, []);
+        return;
+      }
+
+      if (view.snapshot.seq < seqRef.current) {
+        return;
+      }
+
+      openRef.current = view.snapshot.open ? view.snapshot : null;
+
+      seqRef.current = view.snapshot.seq;
+      seatRef.current = view.seat;
+      offsetRef.current = view.snapshot.serverNow - Date.now();
+      setState({ status: "ready", seat: view.seat, snapshot: view.snapshot });
+    },
+    [router],
+  );
 
   const refresh = useCallback(async () => {
     const token = tokenRef.current;
@@ -242,6 +272,20 @@ export function useVersusRoom(code: string) {
 
     return () => window.clearInterval(id);
   }, [seated, live, refresh]);
+
+  // Waiting in an open room: ask now and then, so the server can pair this
+  // waiter with an older open room, and so its expiry is seen.
+  const searching = state.status === "ready" && state.snapshot.open;
+
+  useEffect(() => {
+    if (!searching) {
+      return;
+    }
+
+    const id = window.setInterval(() => void refresh(), VERSUS.searchRetryMs);
+
+    return () => window.clearInterval(id);
+  }, [searching, refresh]);
 
   const submit = useCallback(
     async (n: number, given: string) => {

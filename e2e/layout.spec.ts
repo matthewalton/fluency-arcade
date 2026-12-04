@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
+import type { RoomView } from "../src/features/versus/versus";
 import { fill, strings } from "../src/i18n/strings";
 
 /**
@@ -107,6 +108,139 @@ test("Typing race's text fits above the phone keyboard", async ({ page }) => {
     page,
     page.locator("label").filter({ hasText: strings.race.textLabel }),
   );
+});
+
+/** The lines a piece of text is laid out on, from its line boxes' tops. */
+const textLines = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((el) => {
+    const range = document.createRange();
+
+    range.selectNodeContents(el);
+
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+      .size;
+  });
+
+test("the game header stays on one line at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/play");
+  const name = strings.modes["sentence-building"] ?? "";
+
+  // The longest minigame name. A phone swipes the carousel; its NEXT button
+  // is there only for a keyboard.
+  const card = page.getByRole("region", { name });
+
+  while (!(await card.isVisible())) {
+    await page.getByRole("button", { name: strings.title.next }).press("Enter");
+  }
+
+  // The carousel slides; PLAY is clicked once the card has stopped in view.
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await card.getByRole("button", { name: strings.title.play }).click();
+  await expect(page.getByRole("button", { name: strings.start })).toBeVisible();
+
+  const plate = page.getByRole("main").getByRole("heading", { level: 1 });
+
+  await expect(plate).toHaveText(name.toUpperCase());
+  expect(await textLines(page, "main h1")).toBe(1);
+
+  // BACK, Stik's slot and the sound button share the bar's one row.
+  const back = await page
+    .getByRole("button", { name: strings.menuAria })
+    .boundingBox();
+  const sound = await page
+    .getByRole("button", { name: strings.sound.buttonAria })
+    .boundingBox();
+
+  expect(back?.y).toBe(sound?.y);
+  expect(await scrollsSideways(page)).toBe(false);
+});
+
+/** A versus room mid-match in Sentence building, the longest name. The tests run without a database, so the room's poll is answered here. */
+const versusRoom = (code: string): RoomView => {
+  const now = Date.now();
+
+  return {
+    ok: true,
+    seat: "p1",
+    snapshot: {
+      code,
+      packId: PACK,
+      minigame: "sentence-building",
+      direction: "toTarget",
+      difficulty: "normal",
+      random: null,
+      open: false,
+      played: { minigame: "sentence-building", direction: "toTarget" },
+      players: { p1: { name: null }, p2: { name: null } },
+      rounds: [
+        {
+          n: 1,
+          round: {
+            itemId: "e2e",
+            promptId: "e2e",
+            tier: 1,
+            promptKind: "toTarget",
+            hint: "",
+            prompt: { text: "I drink coffee", lang: "en", dir: "ltr" },
+            answerLang: {
+              code: "ko",
+              dir: "ltr",
+              name: "Korean",
+              script: "hangul",
+            },
+            options: ["저는", "커피를", "마셔요"],
+            edges: { start: "", end: "." },
+          },
+          fuseMs: 60_000,
+          startsAt: now - 1000,
+          deadline: now + 59_000,
+          answered: [],
+          result: null,
+        },
+      ],
+      hearts: { p1: 3, p2: 3 },
+      winner: null,
+      forfeit: null,
+      match: 1,
+      settingsChanges: 0,
+      rematch: [],
+      left: [],
+      seq: 1,
+      serverNow: now,
+    },
+  };
+};
+
+test("the versus header stays on one line at 360px", async ({ page }) => {
+  const code = "TKQX";
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  // This tab already holds PLAYER 1's seat.
+  await page.addInitScript((key) => {
+    sessionStorage.setItem(key, "e2e-seat");
+  }, `word-duel:versus:${code}`);
+  await page.route(`**/api/versus/${code}`, (route) =>
+    route.fulfill({ json: versusRoom(code) }),
+  );
+  await page.goto(`/versus/${code}`);
+
+  const name = strings.modes["sentence-building"] ?? "";
+  const plate = page.getByRole("main").getByRole("heading", { level: 1 });
+
+  // Only the minigame's name, with no VERSUS in front.
+  await expect(plate).toHaveText(name.toUpperCase());
+  expect(await textLines(page, "main h1")).toBe(1);
+
+  // BACK, the room code and the sound button share the bar's one row.
+  const back = page.getByRole("link", { name: strings.menuAria });
+  const room = page.getByText(code, { exact: true });
+  const sound = page.getByRole("button", { name: strings.sound.buttonAria });
+
+  await expect(room).toBeVisible();
+  expect(await textLines(page, `text=${code}`)).toBe(1);
+  expect((await back.boundingBox())?.y).toBe((await sound.boundingBox())?.y);
+  expect(await scrollsSideways(page)).toBe(false);
 });
 
 test("the hub shows Stik's strip and SINGLE PLAYER on the first screen", async ({

@@ -120,6 +120,10 @@ export const VERSUS = {
   codeLength: 4,
   /** A room nobody has joined expires after this long. */
   waitMs: 30 * 60_000,
+  /** An open room younger than this isn't closed for its maker missing from presence: their browser may still be connecting. */
+  openGraceMs: 15_000,
+  /** While waiting in an open room, the browser asks the server this often to pair it with an older one. */
+  searchRetryMs: 10_000,
   /** A joined room's code stays taken for this long while a match is on. */
   matchMs: 3 * 60 * 60_000,
   /** A room closes this long after its last match ended, unless a rematch starts. */

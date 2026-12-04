@@ -213,6 +213,41 @@
   background: var(--player);
 }
 
+/* An open room's waiting line, in place of the code: FINDING AN OPPONENT… and CANCEL. */
+.finding {
+  font-size: calc(24px * var(--s));
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 3px;
+}
+
+/* The ellipsis fills in a dot at a time. */
+.findingDots {
+  display: inline-block;
+  animation: findingDots 1.6s steps(4, jump-none) infinite;
+}
+
+@keyframes findingDots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* An outlined button (a link to the Versus area), not full width. */
+.cancelButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(50px * var(--s));
+  padding: 0 calc(24px * var(--s));
+  font-size: calc(18px * var(--s));
+  text-decoration: none;
+}
+
 .getReady {
   align-self: center;
   font-size: calc(32px * var(--s));
@@ -423,6 +458,10 @@
 
   .getReady {
     font-size: 26px;
+  }
+
+  .finding {
+    font-size: 20px;
   }
 
   .settings {
@@ -723,11 +762,8 @@
   }
 
   .roomTag {
-    display: none;
-  }
-
-  .roomTag + .roomSound {
-    margin-inline-start: auto;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .over {
@@ -805,7 +841,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .blink {
+  .blink,
+  .findingDots {
     animation: none;
   }
 }

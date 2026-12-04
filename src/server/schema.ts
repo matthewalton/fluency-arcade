@@ -304,8 +304,15 @@ export const versusRoom = pgTable(
     createdAt: createdAt(),
     joinedAt: timestamp("joined_at"),
     expiresAt: timestamp("expires_at").notNull(),
+    /** When FIND OPPONENT made the room, while it waits for a stranger (an open room); null once PLAYER 2 sits or it closes, and for a room made by CREATE ROOM. */
+    openSince: timestamp("open_since"),
   },
-  (t) => [index("versus_room_code_idx").on(t.code, t.expiresAt)],
+  (t) => [
+    index("versus_room_code_idx").on(t.code, t.expiresAt),
+    index("versus_room_open_idx")
+      .on(t.packId, t.openSince)
+      .where(sql`${t.openSince} is not null`),
+  ],
 );
 
 /**

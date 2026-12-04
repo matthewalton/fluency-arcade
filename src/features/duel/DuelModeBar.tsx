@@ -8,16 +8,13 @@ import { SoundButton } from "../sound/SoundButton";
 
 import styles from "./game.module.css";
 
-/** The bar above a solo duel's board: BACK, the duel's name, Stik's slot and the sound button. */
+/** The bar above a solo duel's board, controls only: BACK, Stik's slot and the sound button. The name is on the board's `NamePlate`. */
 export function DuelModeBar({
   state,
-  name,
   onMenu,
 }: {
   /** What Stik's pose follows; a Typing race run has no outcomes. */
   state: Pick<DuelState, "phase" | "fxKey" | "outcome">;
-  /** The minigame's name, or the daily challenge's tag. */
-  name: string;
   onMenu: () => void;
 }) {
   return (
@@ -29,7 +26,6 @@ export function DuelModeBar({
       >
         &lt; {strings.nav.back}
       </Button>
-      <span className={styles.duelName}>{name}</span>
       {/* Stik stands on the board's top edge, in a slot that keeps its room
           in the bar; at game over Stik leaves it for the coach row. */}
       <span className={styles.stikSlot}>

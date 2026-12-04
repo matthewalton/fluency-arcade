@@ -78,6 +78,8 @@ export interface RoomSnapshot {
   rematch: Seat[];
   /** Who has left the room. */
   left: Seat[];
+  /** An open room: FIND OPPONENT made it, and PLAYER 1 waits for a stranger. */
+  open: boolean;
   /** Grows with every change, so a browser can drop a snapshot older than the one it has. */
   seq: number;
   /** The server's clock when this snapshot was made. */
@@ -118,7 +120,9 @@ export type RoomView =
       seat: Seat;
       snapshot: RoomSnapshot;
     }
-  | { ok: false; error: RoomError };
+  | { ok: false; error: RoomError }
+  /** FIND OPPONENT paired this waiter with an older open room: their own room closed, and this seat is theirs now. */
+  | { ok: false; error: "moved"; code: string; token: string };
 
 /**
  * Whether a reply from the room's route handler is a room view: a refusal

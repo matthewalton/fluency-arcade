@@ -4,6 +4,7 @@ import { FUSE_SEGMENTS } from "@/config/game";
 import { DuelModeBar } from "@/features/duel/DuelModeBar";
 import { FuseBar } from "@/features/duel/FuseBar";
 import { KeyboardTip } from "@/features/duel/KeyboardTip.tsx";
+import { NamePlate } from "@/features/duel/NamePlate";
 import { useKeyboardTip } from "@/features/duel/useKeyboardTip";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import { answerLang, type MinigameScreenProps } from "@/game/types";
@@ -27,8 +28,9 @@ import r from "./race.module.css";
 const TYPES_ANSWERS = { typesAnswers: true } as const;
 
 /**
- * A Typing race run in the duel frame (board A): BACK, the title and sound in
- * the bar, then the HUD, the time bar and the page of text on the board.
+ * A Typing race run in the duel frame (board A, with round 41's header): BACK
+ * and sound in the bar, then the name plate, the HUD, the time bar and the
+ * page of text on the board.
  * Escape is BACK outside a live run.
  */
 export function RaceScreen({
@@ -71,12 +73,9 @@ export function RaceScreen({
 
   return (
     <main className={`${styles.screen} ${r.screen}`}>
-      <DuelModeBar
-        state={{ phase, fxKey: 0, outcome: null }}
-        name={strings.modes["typing-race"].toUpperCase()}
-        onMenu={onMenu}
-      />
+      <DuelModeBar state={{ phase, fxKey: 0, outcome: null }} onMenu={onMenu} />
       <div className={`${styles.board} ${r.board}`}>
+        <NamePlate name={strings.modes["typing-race"].toUpperCase()} />
         <RaceHud state={state} secondsLeft={secondsLeft} />
         <FuseBar
           lit={lit}

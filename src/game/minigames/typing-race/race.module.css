@@ -11,8 +11,10 @@
   --race-sentences: calc(27px * var(--s));
 }
 
-.board {
-  overflow: hidden;
+/* The name plate always takes its own strip: the HUD's three stats are too
+   wide to share a row with it. */
+.board > :first-child {
+  margin-block-end: 0;
 }
 
 /* ---------- HUD ---------- */

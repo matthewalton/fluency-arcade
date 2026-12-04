@@ -11,6 +11,7 @@ import type { LanguagePack } from "@/packs/types";
 
 import { DuelBoard } from "../duel/DuelBoard";
 import { DuelModeBar } from "../duel/DuelModeBar";
+import { NamePlate } from "../duel/NamePlate";
 import { RoundStart } from "../duel/RoundStart";
 import { useSoloDuelSounds } from "../sound/useSoloDuelSounds";
 import { GauntletGameOver } from "./GauntletGameOver";
@@ -63,15 +64,12 @@ export function Gauntlet({
           aria-hidden="true"
         />
       )}
-      <DuelModeBar
-        state={state}
-        name={strings.gauntlet.name.toUpperCase()}
-        onMenu={onMenu}
-      />
+      <DuelModeBar state={state} onMenu={onMenu} />
       {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
       <div
         className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
+        <NamePlate name={strings.gauntlet.name.toUpperCase()} />
         <GauntletHud state={state} />
         {state.phase === "gameOver" ? (
           <GauntletGameOver

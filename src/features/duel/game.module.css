@@ -88,15 +88,22 @@
 
 /* ---------- Mode bar ---------- */
 
+/* The bar above the board holds only the controls (design round 41, option
+   B): BACK on the left, Stik or the room code and the sound button on the
+   right. One height in every game, so nothing jumps between them. */
 .modeBar {
   display: flex;
-  flex-wrap: wrap;
   gap: calc(8px * var(--s));
   align-items: center;
+  height: max(44px, calc(38px * var(--s)));
 }
 
+/* BACK, and MENU on the room messages: a 44px tap target at least. */
 .modeButton {
-  padding: calc(6px * var(--s)) calc(12px * var(--s));
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 calc(12px * var(--s));
   font-size: calc(16px * var(--s));
   color: var(--board);
   border: 4px solid var(--line);
@@ -106,40 +113,35 @@
   border-color: var(--accent);
 }
 
-/* The sound button at the bar's end, stretched to MENU's height. */
+/* The sound button at the bar's end, as tall as BACK and as wide. */
 .modeSound {
   align-self: stretch;
   width: auto;
+  min-width: max(44px, calc(38px * var(--s)));
   height: auto;
   padding: 0 calc(6px * var(--s));
   margin-inline-start: auto;
   font-size: calc(16px * var(--s));
 }
 
-/* Stik's slot in a solo duel's mode bar, before the sound button (design
-   round 31, option C): it keeps the room Stik stands in, so the minigame
-   name never runs under Stik and Stik never covers the sound button. One art
-   pixel is a third of a heart pixel, rounded down to whole pixels: 1px on a
-   phone, 2px on a desktop, 3px at --s 2. */
+/* Stik's slot in a solo duel's bar, before the sound button (design round
+   31, option C): it keeps the room Stik stands in, so Stik never covers the
+   sound button. One art pixel is a third of a heart pixel, rounded down to
+   whole pixels, and never under 2px (round 41): 2px on a phone and a
+   desktop, 3px at --s 2. */
 .stikSlot {
-  --stik-px: round(down, var(--px) / 3, 1px);
+  --stik-px: max(2px, round(down, var(--px) / 3, 1px));
 
   position: relative;
   flex: none;
   align-self: stretch;
   width: calc(40 * var(--stik-px));
-  margin-inline-end: calc(8px * var(--s));
+  margin-inline: auto calc(8px * var(--s));
 }
 
-/* The bar stays on one line, so Stik always stands beside the sound button:
-   the name takes the room left over, wrapping onto a second line only on a
-   phone too narrow for it. */
-.modeBar:has(.stikSlot) {
-  flex-wrap: nowrap;
-}
-
-.modeBar:has(.stikSlot) .duelName {
-  flex: 1 1 0;
+/* The slot takes the bar's free space, so the sound button sits right after it. */
+.stikSlot + .modeSound {
+  margin-inline-start: 0;
 }
 
 /* Stik stands on the board's top edge, like a character on a platform: down
@@ -151,10 +153,58 @@
   bottom: calc(-1 * (var(--screen-gap) + 4px + 2 * var(--stik-px)));
 }
 
+/* The heading in the bar of a room message or an error page. */
 .duelName {
   font-size: calc(18px * var(--s));
   font-weight: 700;
   letter-spacing: 2px;
+}
+
+/* ---------- Name plate ---------- */
+
+/* The game's name on a dark plate set into the middle of the board's top
+   edge (round 41, option B). Wide enough, it sits over the HUD row between
+   the hearts and the score and takes no height of its own; narrow, it takes
+   its own strip above the HUD row (below). Never wraps. */
+.namePlate {
+  --plate-h: calc(34px * var(--s));
+
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  height: var(--plate-h);
+  padding: calc(3px * var(--s)) calc(17px * var(--s)) 0;
+
+  /* Over the board's 4px top border, and no height of its own in the flow. */
+  margin: -4px 0 calc(4px - var(--plate-h));
+  font-size: calc(16px * var(--s));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--board);
+  letter-spacing: 2px;
+  white-space: nowrap;
+  background: var(--ink);
+}
+
+/* Sharing the HUD row, each side keeps clear of the plate's middle third,
+   so a long rival name shrinks or wraps instead of running under it. */
+.namePlate + .hud > * {
+  max-width: calc(50% - 140px * var(--s));
+}
+
+/* Too narrow for the plate between the hearts and the score: its own strip. */
+@container duel (width < 800px) {
+  .namePlate {
+    margin-block-end: 0;
+  }
+
+  .namePlate + .hud > * {
+    max-width: none;
+  }
 }
 
 /* ---------- HUD ---------- */
@@ -875,16 +925,32 @@
 
   .modeBar {
     gap: 6px;
+    height: 60px;
   }
 
-  /* Just the bar's gap before the sound button, so SENTENCE BUILDING fits on one line at 390px. */
+  .modeButton {
+    flex: none;
+    align-self: center;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .modeSound {
+    align-self: center;
+    width: 44px;
+    height: 44px;
+  }
+
   .stikSlot {
     margin-inline-end: 0;
   }
 
-  .modeButton {
-    padding: 4px 7px;
-    font-size: 13px;
+  .namePlate {
+    --plate-h: 36px;
+
+    padding: 4px 14px 0;
+    font-size: 15px;
   }
 
   .hud {
@@ -966,22 +1032,27 @@
    The container is .screen's content box: 472px here is a visible height of
    about 520px on desktop (48px of padding) and 492px at phone width. */
 @container duel (max-height: 472px) {
+  /* Just the 44px tap targets, with no room around them. */
   .modeBar {
     gap: calc(6px * var(--s));
+    height: 44px;
   }
 
   .modeButton {
-    padding: calc(2px * var(--s)) calc(8px * var(--s));
     font-size: calc(13px * var(--s));
-  }
-
-  .duelName {
-    font-size: calc(14px * var(--s));
   }
 
   /* The bar is shorter here, so Stik takes its smallest scale and stays below the top of the page. */
   .stikSlot {
     --stik-px: 1px;
+  }
+
+  /* The smallest plate that keeps the longest name on one line. */
+  .namePlate {
+    --plate-h: 26px;
+
+    padding: 4px 10px 0;
+    font-size: calc(12px * var(--s));
   }
 
   .board {

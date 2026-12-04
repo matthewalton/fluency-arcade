@@ -81,7 +81,7 @@ export async function leave(
   if (empty) {
     await db
       .update(versusRoom)
-      .set({ expiresAt: now })
+      .set({ expiresAt: now, openSince: null })
       .where(eq(versusRoom.id, room.id));
   } else if (midMatch) {
     await closeLater(after, now);

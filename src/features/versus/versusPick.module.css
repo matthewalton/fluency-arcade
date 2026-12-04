@@ -278,7 +278,14 @@
   margin-top: calc(4px * var(--s));
 }
 
-/* CREATE ROOM and DONE. */
+/* The Versus area's panel: FIND OPPONENT above CREATE ROOM, one width. */
+.panel .action {
+  display: grid;
+  gap: calc(10px * var(--s));
+  justify-content: end;
+}
+
+/* FIND OPPONENT, CREATE ROOM and DONE. */
 .go {
   min-height: calc(60px * var(--s));
   padding: 0 calc(30px * var(--s));
