@@ -79,6 +79,8 @@ export function useVersusDuel({
     resolved: 0,
     over: false,
     resolvedAt: 0,
+    /** The round on screen as the server last described it, for `onSubmit`. */
+    current: undefined as VersusRound | undefined,
   });
 
   const frame = useEffectEvent(() => {
@@ -167,6 +169,8 @@ export function useVersusDuel({
 
     const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
 
+    d.current = current;
+
     if (current && !current.result) {
       const left = (current.deadline - t) / current.fuseMs;
 
@@ -219,8 +223,7 @@ export function useVersusDuel({
   /** Sends an answer; settles once the server has replied (or the send failed). */
   const onSubmit = useCallback(
     async (answer: string) => {
-      const { started: n } = done.current;
-      const r = n > 0 ? snapshot.rounds.at(n - 1) : undefined;
+      const r = done.current.current;
 
       // Answers before the prompt shows or after it is decided aren't sent.
       if (!r || r.result) {
@@ -240,7 +243,7 @@ export function useVersusDuel({
         setPending(null);
       }
     },
-    [snapshot, submit],
+    [submit],
   );
 
   // Out of the round: answered wrong (or waiting to hear back on an answer).
