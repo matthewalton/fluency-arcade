@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 
 import esEn from "../packs/es-en/matching.json" with { type: "json" };
 import frEn from "../packs/fr-en/matching.json" with { type: "json" };
+import jaEn from "../packs/ja-en/matching.json" with { type: "json" };
 import koEn from "../packs/ko-en/matching.json" with { type: "json" };
 import plEn from "../packs/pl-en/matching.json" with { type: "json" };
 import plWords from "../packs/pl-en/words.json" with { type: "json" };
@@ -19,6 +20,7 @@ const fr = matchingSettingsSchema.parse(frEn);
 const es = matchingSettingsSchema.parse(esEn);
 const ko = matchingSettingsSchema.parse(koEn);
 const pl = matchingSettingsSchema.parse(plEn);
+const ja = matchingSettingsSchema.parse(jaEn);
 
 const accepts = (
   settings: MatchingSettings,
@@ -294,5 +296,23 @@ describe("NFKC matching", () => {
 
   it("keeps hiragana and katakana apart", () => {
     assert.ok(!accepts(nfkc, "ja", ["カ"], "か"));
+  });
+});
+
+describe("Japanese answers", () => {
+  it("folds half-width katakana and full-width letters", () => {
+    assert.ok(accepts(ja, "ja", ["コーヒー"], "ｺｰﾋｰ"));
+    assert.ok(accepts(ja, "en", ["cat"], "ｃａｔ"));
+  });
+
+  it("takes the written form or the reading, never romaji", () => {
+    assert.ok(accepts(ja, "ja", ["食べる", "たべる"], "食べる"));
+    assert.ok(accepts(ja, "ja", ["食べる", "たべる"], "たべる"));
+    assert.ok(!accepts(ja, "ja", ["食べる", "たべる"], "taberu"));
+  });
+
+  it("ignores English articles and verb markers", () => {
+    assert.ok(accepts(ja, "en", ["to eat"], "eat"));
+    assert.ok(accepts(ja, "en", ["cat"], "a cat"));
   });
 });

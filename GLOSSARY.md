@@ -125,6 +125,10 @@ Which way a Word Strike round is translated: base → target or target → base.
 One thing the player learns in a language pack: a word, or a grammar point such as the object particle 을/를. Word history is kept per item, whichever minigame asked it.
 _Avoid_: Card, entry, vocab
 
+**Reading**:
+How a word written in characters learners may not read yet is pronounced, in the script they type: the kana under a Japanese word's kanji (食べる, たべる), pinyin for Chinese. Shown in small text under the word wherever it appears, and accepted as an answer like the written form. Words already written in that script have none.
+_Avoid_: Furigana, romanisation, pronunciation
+
 **Tier**:
 How hard an item is, from 1 (easiest) to 3, set in the language pack: a word's comes from its grade or frequency band in the source list, a grammar point's is set by hand in the order a course teaches it. A right answer is worth more points the higher its item's tier.
 _Avoid_: Grade (that is the source list's word for it), level
