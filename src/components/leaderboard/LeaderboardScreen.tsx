@@ -43,7 +43,11 @@ function useModeParam(): [GauntletMode, (mode: GauntletMode) => void] {
     const search = query.toString();
 
     // The boards for both modes are already here: change the URL only, no render on the server.
-    window.history.replaceState(null, "", search ? `?${search}` : "?");
+    window.history.replaceState(
+      null,
+      "",
+      search ? `?${search}` : window.location.pathname,
+    );
   };
 
   return [mode, setMode];

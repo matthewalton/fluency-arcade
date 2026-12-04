@@ -91,7 +91,9 @@ function PinnedRow({
       role="group"
       aria-label={s.yourRow}
     >
-      <span className={lb.rank}>{you.kind === "ranked" ? you.rank : "–"}</span>
+      <span className={lb.rank}>
+        {you.kind === "ranked" ? you.rank : s.noRank}
+      </span>
       <span
         className={`${lb.name} ${lb.youName} ${you.kind === "signIn" ? lb.youGuest : ""}`}
       >

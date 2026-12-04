@@ -176,6 +176,8 @@ export const strings = {
     /** The pinned row: the viewer's own place, or a sign-in prompt for a guest. */
     yourRow: "Your best run",
     you: "YOU",
+    /** The pinned row's rank with no run on the board. */
+    noRank: "–",
     signIn: "SIGN IN",
   },
   /** The daily challenge: its hub card, its duel and its game over. */
