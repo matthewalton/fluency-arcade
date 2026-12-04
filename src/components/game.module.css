@@ -58,11 +58,15 @@
   --screen-gap: calc(14px * var(--s));
 }
 
-/* Wrong answer: the edge of the whole page flashes pink-red. */
+/* Wrong answer: the edge of the whole page flashes pink-red. Fixed to the
+   visible area like the page (--vvtop, --vvh), not the layout viewport, so
+   with the keyboard open no edge sits under it. */
 .hurtFlash {
   position: fixed;
-  inset: 0;
+  inset-block-start: var(--vvtop, 0);
+  inset-inline: 0;
   z-index: 10;
+  height: var(--vvh, 100dvh);
   pointer-events: none;
   border: 8px solid var(--rival);
   opacity: 0;
