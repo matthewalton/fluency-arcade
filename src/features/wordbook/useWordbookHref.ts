@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { usePackContent } from "@/features/language/usePackContent";
 import { packTiers } from "@/features/wordbook/wordbookMemory";
 import { wordbookHref } from "@/features/wordbook/wordbookUrl";
@@ -14,7 +12,7 @@ import { useTabMemory } from "./useTabMemory";
  */
 export function useWordbookHref(packId: string): string {
   const content = usePackContent(packId);
-  const tiers = useMemo(() => (content ? packTiers(content) : []), [content]);
+  const tiers = content ? packTiers(content) : [];
 
   return wordbookHref(useTabMemory(packId, "missed", tiers));
 }

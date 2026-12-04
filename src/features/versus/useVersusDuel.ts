@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { FUSE_SEGMENTS, RULES } from "@/config/game";
 
@@ -225,28 +218,25 @@ export function useVersusDuel({
   const current = started > 0 ? (snapshot.rounds[started - 1] ?? null) : null;
 
   /** Sends an answer; settles once the server has replied (or the send failed). */
-  const onSubmit = useCallback(
-    async (answer: string) => {
-      const r = done.current.current;
+  const onSubmit = async (answer: string) => {
+    const r = done.current.current;
 
-      // Answers before the prompt shows or after it is decided aren't sent.
-      if (!r || r.result) {
-        return;
-      }
+    // Answers before the prompt shows or after it is decided aren't sent.
+    if (!r || r.result) {
+      return;
+    }
 
-      // A board's pairs are each their own answer: the rest of the board stays pickable meanwhile.
-      if (!r.round.tiles) {
-        setPending(r.n);
-      }
+    // A board's pairs are each their own answer: the rest of the board stays pickable meanwhile.
+    if (!r.round.tiles) {
+      setPending(r.n);
+    }
 
-      given.current.set(r.n, answer);
+    given.current.set(r.n, answer);
 
-      // No try/finally: `submit` never rejects (a failed send refreshes the room instead).
-      await submit(r.n, answer);
-      setPending(null);
-    },
-    [submit],
-  );
+    // No try/finally: `submit` never rejects (a failed send refreshes the room instead).
+    await submit(r.n, answer);
+    setPending(null);
+  };
 
   // Out of the round: answered wrong (or waiting to hear back on an answer).
   const locked =

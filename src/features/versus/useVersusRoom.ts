@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { VERSUS } from "@/config/game";
 import {
@@ -120,52 +120,49 @@ export function useVersusRoom(code: string) {
   const seatRef = useRef<Seat | null>(null);
   const [live, setLive] = useState(false);
 
-  const apply = useCallback(
-    (view: RoomView) => {
-      if (!view.ok) {
-        const open = openRef.current;
+  const apply = (view: RoomView) => {
+    if (!view.ok) {
+      const open = openRef.current;
 
-        if (view.error === "moved") {
-          // Paired with an older open room: this seat is in that room now.
-          keepSeat(view.code, view.token, true);
-          router.replace(`/versus/${view.code}`);
-        } else if (view.error === "missing" && open) {
-          const { packId, minigame, random, direction, difficulty, raceText } =
-            open;
+      if (view.error === "moved") {
+        // Paired with an older open room: this seat is in that room now.
+        keepSeat(view.code, view.token, true);
+        router.replace(`/versus/${view.code}`);
+      } else if (view.error === "missing" && open) {
+        const { packId, minigame, random, direction, difficulty, raceText } =
+          open;
 
-          setState({
-            status: "expired",
-            search: {
-              packId,
-              minigame,
-              random,
-              direction,
-              difficulty,
-              raceText,
-            },
-          });
-        } else {
-          setState({ status: "error", error: view.error });
-        }
-
-        return;
+        setState({
+          status: "expired",
+          search: {
+            packId,
+            minigame,
+            random,
+            direction,
+            difficulty,
+            raceText,
+          },
+        });
+      } else {
+        setState({ status: "error", error: view.error });
       }
 
-      if (view.snapshot.seq < seqRef.current) {
-        return;
-      }
+      return;
+    }
 
-      openRef.current = view.snapshot.open ? view.snapshot : null;
+    if (view.snapshot.seq < seqRef.current) {
+      return;
+    }
 
-      seqRef.current = view.snapshot.seq;
-      seatRef.current = view.seat;
-      offsetRef.current = view.snapshot.serverNow - Date.now();
-      setState({ status: "ready", seat: view.seat, snapshot: view.snapshot });
-    },
-    [router],
-  );
+    openRef.current = view.snapshot.open ? view.snapshot : null;
 
-  const refresh = useCallback(async () => {
+    seqRef.current = view.snapshot.seq;
+    seatRef.current = view.seat;
+    offsetRef.current = view.snapshot.serverNow - Date.now();
+    setState({ status: "ready", seat: view.seat, snapshot: view.snapshot });
+  };
+
+  const refresh = async () => {
     const token = tokenRef.current;
 
     if (!token) {
@@ -177,7 +174,11 @@ export function useVersusRoom(code: string) {
     } catch {
       // Offline for a moment; the next ask catches up.
     }
-  }, [code, apply]);
+  };
+
+  // The effects below run on their own deps, not on these functions' identity.
+  const applyFromEffect = useEffectEvent(apply);
+  const refreshFromEffect = useEffectEvent(refresh);
 
   // Take or retake the seat, then load the room.
   useEffect(() => {
@@ -187,7 +188,7 @@ export function useVersusRoom(code: string) {
       const view = await roomState(code, token);
 
       if (current) {
-        apply(view);
+        applyFromEffect(view);
       }
     };
     const enter = async () => {
@@ -218,7 +219,7 @@ export function useVersusRoom(code: string) {
     return () => {
       current = false;
     };
-  }, [code, apply]);
+  }, [code]);
 
   const lastNudge = useRef(0);
   /**
@@ -227,7 +228,7 @@ export function useVersusRoom(code: string) {
    * again. A hand-written throttle: nothing installed has one, and the rival
    * leaving resets it (`lastNudge`) so that ask always goes.
    */
-  const nudge = useCallback(() => {
+  const nudge = () => {
     const t = Date.now();
 
     if (t - lastNudge.current < NUDGE_MS) {
@@ -236,7 +237,8 @@ export function useVersusRoom(code: string) {
 
     lastNudge.current = t;
     void refresh();
-  }, [refresh]);
+  };
+  const nudgeFromEffect = useEffectEvent(nudge);
 
   // Listen, and be present, once seated.
   const seated = state.status === "ready";
@@ -255,18 +257,18 @@ export function useVersusRoom(code: string) {
       {
         onSnapshot: (snapshot) => {
           if (seatRef.current) {
-            apply({ ok: true, seat: seatRef.current, snapshot });
+            applyFromEffect({ ok: true, seat: seatRef.current, snapshot });
           }
         },
         // The other seat's presence went: the server decides whether that player has left.
         onLeave: () => {
           lastNudge.current = 0;
-          nudge();
+          nudgeFromEffect();
         },
         onOpen: setLive,
       },
     );
-  }, [seated, code, apply, nudge]);
+  }, [seated, code]);
 
   // Without the live connection, ask the server instead. A plain interval, not
   // TanStack Query's `refetchInterval`: snapshots also come from Ably and from
@@ -277,10 +279,10 @@ export function useVersusRoom(code: string) {
       return;
     }
 
-    const id = window.setInterval(() => void refresh(), POLL_MS);
+    const id = window.setInterval(() => void refreshFromEffect(), POLL_MS);
 
     return () => window.clearInterval(id);
-  }, [seated, live, refresh]);
+  }, [seated, live]);
 
   // Waiting in an open room: ask now and then, so the server can pair this
   // waiter with an older open room, and so its expiry is seen.
@@ -291,47 +293,44 @@ export function useVersusRoom(code: string) {
       return;
     }
 
-    const id = window.setInterval(() => void refresh(), VERSUS.searchRetryMs);
+    const id = window.setInterval(
+      () => void refreshFromEffect(),
+      VERSUS.searchRetryMs,
+    );
 
     return () => window.clearInterval(id);
-  }, [searching, refresh]);
+  }, [searching]);
 
-  const submit = useCallback(
-    async (n: number, given: string) => {
-      const token = tokenRef.current;
+  const submit = async (n: number, given: string) => {
+    const token = tokenRef.current;
 
-      if (!token) {
-        return;
-      }
+    if (!token) {
+      return;
+    }
 
-      try {
-        apply(await answerRound(code, token, n, given));
-      } catch {
-        void refresh();
-      }
-    },
-    [code, apply, refresh],
-  );
+    try {
+      apply(await answerRound(code, token, n, given));
+    } catch {
+      void refresh();
+    }
+  };
 
   /** A Typing race seat's words finished since word `from`, as typed. */
-  const sendWords = useCallback(
-    async (from: number, words: readonly string[]) => {
-      const token = tokenRef.current;
+  const sendWords = async (from: number, words: readonly string[]) => {
+    const token = tokenRef.current;
 
-      if (!token) {
-        return;
-      }
+    if (!token) {
+      return;
+    }
 
-      try {
-        apply(await sendRaceWords(code, token, from, words));
-      } catch {
-        void refresh();
-      }
-    },
-    [code, apply, refresh],
-  );
+    try {
+      apply(await sendRaceWords(code, token, from, words));
+    } catch {
+      void refresh();
+    }
+  };
 
-  const rematch = useCallback(async () => {
+  const rematch = async () => {
     const token = tokenRef.current;
 
     if (!token) {
@@ -343,28 +342,25 @@ export function useVersusRoom(code: string) {
     } catch {
       void refresh();
     }
-  }, [code, apply, refresh]);
+  };
 
   /** PLAYER 1 changes the room's game, difficulty and direction. */
-  const changeSettings = useCallback(
-    async (settings: RoomChoice) => {
-      const token = tokenRef.current;
+  const changeSettings = async (settings: RoomChoice) => {
+    const token = tokenRef.current;
 
-      if (!token) {
-        return;
-      }
+    if (!token) {
+      return;
+    }
 
-      try {
-        apply(await changeRoomSettings(code, token, settings));
-      } catch {
-        void refresh();
-      }
-    },
-    [code, apply, refresh],
-  );
+    try {
+      apply(await changeRoomSettings(code, token, settings));
+    } catch {
+      void refresh();
+    }
+  };
 
   /** Leaves the room for good (MENU): before the match is won, that loses it. */
-  const leave = useCallback(() => {
+  const leave = () => {
     const token = tokenRef.current;
 
     if (!token) {
@@ -380,9 +376,9 @@ export function useVersusRoom(code: string) {
     };
 
     void send();
-  }, [code]);
+  };
 
-  const now = useCallback(() => Date.now() + offsetRef.current, []);
+  const now = () => Date.now() + offsetRef.current;
 
   return {
     state,

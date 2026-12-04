@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 
 import { WORDBOOK } from "@/config/game";
 import type { WeekTip } from "@/features/coach/weekSummary";
@@ -122,7 +121,7 @@ export function Book({
   const { pack } = useBook();
   const router = useRouter();
   const nav = useWordbookNav({ loaded, book });
-  const facts = useMemo(() => itemFacts(pack), [pack]);
+  const facts = itemFacts(pack);
 
   if (!book) {
     return (
