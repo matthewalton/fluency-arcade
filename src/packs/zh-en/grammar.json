@@ -1,5 +1,5 @@
 [
-  { "id": "grammar.shi", "kind": "grammar", "target": "是", "base": "object, 'is' (am, are)", "tier": 1 },
+  { "id": "grammar.shi", "kind": "grammar", "target": "是", "base": "'is' (am, are) before a noun", "tier": 1 },
   { "id": "grammar.de", "kind": "grammar", "target": "的", "base": "possession ('s)", "tier": 1 },
   { "id": "grammar.bu-mei", "kind": "grammar", "target": "不/没", "base": "not (is, will) vs not (have, did)", "tier": 1 },
   { "id": "grammar.ma", "kind": "grammar", "target": "吗", "base": "yes-or-no question", "tier": 1 },
