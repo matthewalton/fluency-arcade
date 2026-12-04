@@ -13,10 +13,16 @@ import styles from "@/features/duel/game.module.css";
  * out like the 404, with Stik dizzy above the message and BACK TO MENU. It
  * sits outside the chosen pack's hole, so it shows no pack's words.
  */
-export default function ErrorPage({ error }: { error: unknown }) {
+export default function ErrorPage({
+  error,
+}: {
+  error: Error & { digest?: string };
+}) {
   useEffect(() => {
-    // The player sees the message; the cause goes to Sentry.
-    Sentry.captureException(error);
+    // The player sees the message; the cause goes to Sentry. A server error (it has a digest) was already reported by the server, with its real stack.
+    if (!error.digest) {
+      Sentry.captureException(error);
+    }
   }, [error]);
 
   return (
