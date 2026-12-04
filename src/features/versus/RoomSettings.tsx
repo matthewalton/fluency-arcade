@@ -53,6 +53,8 @@ export function RoomSettingsLine({
             <DirectionLabel from={from} to={to} /> ·{" "}
           </>
         )}
+        {settings.minigame === "typing-race" &&
+          `${strings.race.texts[settings.raceText]} · `}
         {strings.difficulty.names[settings.difficulty]}
       </span>
       {onChange && (
@@ -145,6 +147,15 @@ function RoomSettingsDialog({
           }}
           onDirection={(direction) => {
             send({ ...shown, direction });
+          }}
+          raceText={shown.raceText}
+          showRaceText={
+            shown.random
+              ? ticks(shown).includes("typing-race")
+              : shown.minigame === "typing-race"
+          }
+          onRaceText={(raceText) => {
+            send({ ...shown, raceText });
           }}
         >
           <Button variant="primary" className={g.go} onClick={onClose}>

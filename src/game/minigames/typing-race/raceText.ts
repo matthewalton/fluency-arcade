@@ -3,21 +3,20 @@
  * with its gap filled in) and their shuffled draw order. Plain functions
  * with no React; relative imports keep it loadable by `node --test`.
  */
-import { MAX_TIER } from "../../../config/game.ts";
+import { MAX_TIER, type RACE_TEXTS } from "../../../config/game.ts";
 import { drawOrder } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
-import type { LanguagePack, WordItem } from "../../../packs/types.ts";
+import type {
+  GapPrompt,
+  LanguagePack,
+  WordItem,
+} from "../../../packs/types.ts";
 import type { Difficulty } from "../../types.ts";
 import { gapPool } from "../gap-guard/gapGuardRounds.ts";
 import { fullSentence } from "../sentence-building/sentenceBuildingRounds.ts";
 
-/** WORDS or SENTENCES, picked before START. */
-export type RaceText = "words" | "sentences";
-
-export const RACE_TEXTS = [
-  "words",
-  "sentences",
-] as const satisfies readonly RaceText[];
+/** WORDS or SENTENCES, picked before START (in versus, with the room's settings). */
+export type RaceText = (typeof RACE_TEXTS)[number];
 
 /** One dealt piece of text: a word item's target form, or a gap sentence filled in. */
 export interface RacePiece {
@@ -38,10 +37,17 @@ export interface RacePiece {
 const typedWords = (text: string): string[] =>
   text.split(/\s+/u).filter(Boolean);
 
-const wordPiece = (word: WordItem): RacePiece => ({
+export const wordPiece = (word: WordItem): RacePiece => ({
   itemId: word.id,
   promptId: word.id,
   words: typedWords(word.target),
+});
+
+export const gapPiece = (gap: GapPrompt): RacePiece => ({
+  itemId: gap.tests,
+  promptId: gap.id,
+  words: typedWords(fullSentence(gap)),
+  translation: gap.translation,
 });
 
 /**
@@ -57,12 +63,7 @@ export function racePool(
   const pool =
     text === "words"
       ? wordsUpToTier(pack, MAX_TIER[difficulty]).map(wordPiece)
-      : gapPool(pack, difficulty).map((gap) => ({
-          itemId: gap.tests,
-          promptId: gap.id,
-          words: typedWords(fullSentence(gap)),
-          translation: gap.translation,
-        }));
+      : gapPool(pack, difficulty).map(gapPiece);
 
   return pool.length > 0 ? pool : askableWords(pack).map(wordPiece);
 }

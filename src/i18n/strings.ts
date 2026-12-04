@@ -112,6 +112,16 @@ export const strings = {
     oneWord: "1 WORD",
     previewAria: "Words typed against the clock",
     spaceKey: "SPACE",
+    /** Versus: each seat's words right in the HUD, and how far through the text each has typed. */
+    wordsRightAria: "{name}: {n} words right",
+    lanesAria: "Words finished: you {you}, {rival} {theirs}",
+    /** Versus game over. */
+    draw: "DRAW",
+    score: "{mine}–{theirs} WORDS",
+    player: "Player",
+    wordsRight: "WORDS",
+    accuracyHeading: "ACCURACY",
+    noMisses: "No mistyped words",
   },
   hintBuildSentence: "Put the words in order",
   matchBoardLabel: "Tiles to pair",
@@ -485,6 +495,9 @@ export const strings = {
     played: "PLAYED",
     won: "WON",
     lost: "LOST",
+    /** Typing race matches that ended level, in the totals once there is one; DRAW on a recent match. */
+    drawn: "DRAWN",
+    draw: "DRAW",
     winRate: "WIN RATE",
     percent: "{n}%",
     headToHead: "HEAD-TO-HEAD",
@@ -504,6 +517,8 @@ export const strings = {
     /** Over the game grid, and over the direction switch beside it. */
     game: "GAME",
     direction: "DIRECTION",
+    /** Typing race's WORDS / SENTENCES setting, in the room's settings panel. */
+    text: "TEXT",
     /** The game grid's last card: the room draws a new game from the ticked ones for each match. */
     random: "RANDOM",
     /** The game grid's name while RANDOM is picked: its game cards tick the games it draws from. */
@@ -581,6 +596,7 @@ export const strings = {
     /** Game over's answer bar. {rival} is the other player's name. */
     rematch: "REMATCH",
     rematchNote: "Same room, fresh hearts.",
+    rematchNoteRace: "Same room, a new text.",
     /** The room's settings: CHANGE opens the dialog (PLAYER 1 only); NEXT heads the line at game over. */
     change: "CHANGE",
     changeAria: "Change the room's game, difficulty and direction",

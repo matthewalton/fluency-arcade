@@ -16,6 +16,7 @@ import {
   pressPick,
 } from "@/game/gameCards";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
+import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
 import type { LanguagePack } from "@/packs/types";
 
 /**
@@ -39,7 +40,7 @@ export function useRoomChoice(
     shownTicks(dealableIn(s), s.random ?? remembered);
 
   const send = (next: RoomChoice) => {
-    const { minigame, difficulty, direction } = next;
+    const { minigame, difficulty, direction, raceText } = next;
     const dealable = dealableIn(next);
     const random = next.random && canPickRandom(dealable) ? ticks(next) : null;
     // Only the room's settings go to the server, never the rest of the
@@ -49,6 +50,7 @@ export function useRoomChoice(
       minigame: random || dealable(minigame) ? minigame : "word-strike",
       difficulty,
       direction,
+      raceText,
       random,
     };
 
@@ -59,6 +61,7 @@ export function useRoomChoice(
 
     solo.setDifficulty(difficulty);
     solo.setDirection(direction);
+    raceTextSetting.set(raceText);
     startTransition(async () => {
       show(settled);
       await onChange(settled);

@@ -133,7 +133,8 @@
 }
 
 .won,
-.lost {
+.lost,
+.drawn {
   flex: none;
   min-width: calc(58px * var(--s));
   padding: 2px 6px;
@@ -149,6 +150,10 @@
 
 .lost {
   background: var(--rival-ink);
+}
+
+.drawn {
+  background: var(--muted);
 }
 
 .hearts {

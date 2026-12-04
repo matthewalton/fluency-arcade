@@ -61,26 +61,31 @@ const gapRoom: RoomSettings = {
   minigame: "gap-guard",
   direction: "toTarget",
   difficulty: "easy",
+  raceText: "words",
 };
 const wordRoom: RoomSettings = {
   minigame: "word-strike",
   direction: "toTarget",
   difficulty: "easy",
+  raceText: "words",
 };
 const choiceRoom: RoomSettings = {
   minigame: "multiple-choice",
   direction: "toTarget",
   difficulty: "easy",
+  raceText: "words",
 };
 const listeningRoom: RoomSettings = {
   minigame: "listening",
   direction: "toTarget",
   difficulty: "easy",
+  raceText: "words",
 };
 const sentenceRoom: RoomSettings = {
   minigame: "sentence-building",
   direction: "toTarget",
   difficulty: "easy",
+  raceText: "words",
 };
 const byOption = (option: string) => option;
 const reversed = (option: string) => Array.from(option).reverse().join("");
@@ -688,7 +693,11 @@ describe("roundDeadline: when a round's fuse runs out", () => {
 
 describe("drawGame: a RANDOM room's game for the next match", () => {
   const pack = getPack("ko-en");
-  const room = { direction: "toTarget", difficulty: "easy" } as const;
+  const room = {
+    direction: "toTarget",
+    difficulty: "easy",
+    raceText: "words",
+  } as const;
   const all = ["word-strike", "gap-guard", "multiple-choice"] as const;
   /** Random numbers that land on each index of `n` in turn. */
   const each = (n: number) =>
@@ -750,7 +759,11 @@ describe("drawGame: a RANDOM room's game for the next match", () => {
 
 describe("canDealRandom: the at-least-two rule", () => {
   const pack = getPack("ko-en");
-  const room = { direction: "toTarget", difficulty: "easy" } as const;
+  const room = {
+    direction: "toTarget",
+    difficulty: "easy",
+    raceText: "words",
+  } as const;
 
   it("takes two or more dealable games", () => {
     assert.equal(canDealRandom(pack, room, ["word-strike", "gap-guard"]), true);
@@ -857,7 +870,11 @@ describe("settleChoice: the room a maker's choice makes", () => {
 
 describe("shownTicks: the game cards a RANDOM picker shows ticked", () => {
   const pack = getPack("ko-en");
-  const room = { direction: "toTarget", difficulty: "easy" } as const;
+  const room = {
+    direction: "toTarget",
+    difficulty: "easy",
+    raceText: "words",
+  } as const;
   const all = [
     "word-strike",
     "gap-guard",
@@ -892,7 +909,13 @@ describe("shownTicks: the game cards a RANDOM picker shows ticked", () => {
   it("ticks every dealable game when fewer than two remembered ones can deal", () => {
     assert.deepEqual(
       shownTicks(dealableIn(withoutGaps(pack)), ["word-strike", "gap-guard"]),
-      ["word-strike", "multiple-choice", "matching-pairs", "listening"],
+      [
+        "word-strike",
+        "multiple-choice",
+        "matching-pairs",
+        "typing-race",
+        "listening",
+      ],
     );
   });
 });

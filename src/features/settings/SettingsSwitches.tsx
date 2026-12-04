@@ -2,8 +2,9 @@
 
 import { useId } from "react";
 
-import { DIFFICULTIES } from "@/config/game";
+import { DIFFICULTIES, RACE_TEXTS } from "@/config/game";
 import { playPressSound } from "@/features/sound/sound";
+import type { RaceText } from "@/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@/game/types";
 import { strings } from "@/i18n/strings";
 import type { PackShell } from "@/packs/types";
@@ -88,5 +89,25 @@ export function DirectionSwitch({
         <span className={t.switchKnob} />
       </span>
     </Button>
+  );
+}
+
+/** Typing race's WORDS / SENTENCES switch, for a versus room. Its colours come from the `t.settings` block around it. */
+export function RaceTextSwitch({
+  value,
+  onChange,
+}: {
+  value: RaceText;
+  onChange: (text: RaceText) => void;
+}) {
+  return (
+    <ToggleGroup
+      label={strings.race.textLabel}
+      options={RACE_TEXTS}
+      value={value}
+      onValueChange={onChange}
+      optionClassName={() => `${t.difficultyOption} ${t.raceTextOption}`}
+      renderOption={(text) => strings.race.texts[text]}
+    />
   );
 }

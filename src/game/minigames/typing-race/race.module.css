@@ -191,6 +191,19 @@
   animation: caretBlink 1s steps(1, end) infinite;
 }
 
+/* Versus: where the rival has reached, a dashed mark in the rival's colour that doesn't blink. */
+.rivalCaret {
+  display: inline-block;
+  width: 3px;
+  height: 1.05em;
+  margin: 0 -1.5px;
+  vertical-align: -0.14em;
+  background: repeating-linear-gradient(
+    var(--rival-ink) 0 4px,
+    transparent 4px 7px
+  );
+}
+
 @keyframes caretBlink {
   50% {
     opacity: 0;

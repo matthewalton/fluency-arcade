@@ -19,7 +19,7 @@ export type RoomSeats = Pick<
 
 /**
  * The row to write for the room's current match, or null while nobody has
- * won it. The user ids come from the room, which took them from each
+ * won it (a Typing race draw is written with no winner). The user ids come from the room, which took them from each
  * player's session. Calling it again for the same match gives the same
  * room and match, the row's key, so the write happens once.
  */
@@ -27,11 +27,11 @@ export function matchRowOf(
   room: RoomSeats,
   snapshot: Pick<
     RoomSnapshot,
-    "winner" | "forfeit" | "hearts" | "match" | "played" | "players"
+    "winner" | "draw" | "forfeit" | "hearts" | "match" | "played" | "players"
   >,
   endedAt: Date,
 ): MatchRow | null {
-  if (!snapshot.winner || !snapshot.players.p2) {
+  if ((!snapshot.winner && !snapshot.draw) || !snapshot.players.p2) {
     return null;
   }
 
@@ -45,7 +45,7 @@ export function matchRowOf(
     p2UserId: room.p2UserId,
     p2Name: room.p2Name,
     winner: snapshot.winner,
-    reason: snapshot.forfeit ? "left" : "hearts",
+    reason: snapshot.forfeit ? "left" : snapshot.draw ? "draw" : "hearts",
     p1Hearts: snapshot.hearts.p1,
     p2Hearts: snapshot.hearts.p2,
     endedAt,
@@ -69,6 +69,8 @@ export type RecentMatch = {
   rival: string | null;
   minigame: VersusMinigameId;
   won: boolean;
+  /** A Typing race that ended level: neither won nor lost. */
+  drawn: boolean;
   reason: MatchEnd;
   hearts: number;
   rivalHearts: number;
@@ -79,6 +81,7 @@ export type VersusRecord = {
   played: number;
   won: number;
   lost: number;
+  drawn: number;
   /** Whole percent; null until VERSUS.recordWinRateFrom matches are played. */
   winRate: number | null;
   /** One row per rival account, most played first. */
@@ -97,6 +100,7 @@ export function versusRecordOf(
   userId: string,
 ): VersusRecord {
   let won = 0;
+  let drawn = 0;
   let played = 0;
   const rivals = new Map<string, HeadToHead>();
   const recent: RecentMatch[] = [];
@@ -114,6 +118,7 @@ export function versusRecordOf(
     // A deleted account's seat has no user and no name left, so it reads as a guest.
     const rivalName = mine ? m.p2Current : m.p1Current;
     const win = m.winner === seat;
+    const draw = m.winner == null;
 
     played += 1;
 
@@ -121,7 +126,12 @@ export function versusRecordOf(
       won += 1;
     }
 
-    if (rivalId) {
+    if (draw) {
+      drawn += 1;
+    }
+
+    // A draw counts in the totals only: neither player won it.
+    if (rivalId && !draw) {
       const h = rivals.get(rivalId) ?? {
         name: rivalName ?? "",
         won: 0,
@@ -142,6 +152,7 @@ export function versusRecordOf(
         rival: rivalName,
         minigame: m.minigame,
         won: win,
+        drawn: draw,
         reason: m.reason,
         hearts: mine ? m.p1Hearts : m.p2Hearts,
         rivalHearts: mine ? m.p2Hearts : m.p1Hearts,
@@ -158,7 +169,8 @@ export function versusRecordOf(
   return {
     played,
     won,
-    lost: played - won,
+    lost: played - won - drawn,
+    drawn,
     winRate:
       played >= VERSUS.recordWinRateFrom
         ? Math.round((won / played) * 100)

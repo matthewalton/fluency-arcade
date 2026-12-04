@@ -9,10 +9,10 @@ import { getDb } from "../../../server/db";
 import { versusRoom, versusRound } from "../../../server/schema";
 import { loadRounds, roundRow } from "./versusDeal";
 import {
-  heartsOf,
-  heartsWinner,
   leftOf,
+  matchOver,
   type Room,
+  scoreOf,
   settingsOf,
 } from "./versusRules";
 
@@ -35,7 +35,7 @@ export async function askRematch(
 
   const rounds = await loadRounds(room.id);
 
-  if (!heartsWinner(heartsOf(rounds))) {
+  if (!matchOver(scoreOf(rounds))) {
     return false;
   }
 

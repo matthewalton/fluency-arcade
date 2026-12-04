@@ -4,6 +4,7 @@
  */
 import { VERSUS } from "../../config/game.ts";
 import type { VersusMinigameId } from "../../game/minigames/shared/ids";
+import type { RaceText } from "../../game/minigames/typing-race/raceText.ts";
 import type {
   Difficulty,
   Direction,
@@ -12,6 +13,7 @@ import type {
   Round,
   Side,
 } from "../../game/types";
+import type { RaceProgress } from "./versusRace.ts";
 
 /** PLAYER 1 made the room; PLAYER 2 joined it. */
 export type Seat = "p1" | "p2";
@@ -31,6 +33,8 @@ export interface VersusRound {
   answered: Seat[];
   /** A Matching pairs board, played by both seats at once. */
   board?: BoardPlay;
+  /** A Typing race, both seats typing the round's text at once. */
+  race?: RacePlay;
   result: null | {
     /** Whose right answer arrived first; null when nobody's did. */
     winner: Seat | null;
@@ -49,6 +53,14 @@ interface BoardPlay {
   lockedUntil: Record<Seat, number | null>;
 }
 
+/** Where a Typing race stands. */
+export interface RacePlay {
+  /** Each seat's words finished, and how many of them the server judged right. */
+  progress: Record<Seat, RaceProgress>;
+  /** Each seat's finished words as typed, once the race is over, decided or left (for the mistyped words at game over); null before. */
+  typed: Record<Seat, string[]> | null;
+}
+
 export interface RoomSnapshot {
   code: string;
   packId: string;
@@ -57,6 +69,8 @@ export interface RoomSnapshot {
   /** Word Strike only. */
   direction: Direction;
   difficulty: Difficulty;
+  /** Typing race only: WORDS or SENTENCES. */
+  raceText: RaceText;
   /** A RANDOM room's ticked games, which a new game is drawn from for each match; null for one fixed game. */
   random: readonly VersusMinigameId[] | null;
   /** The game and direction the rounds shown were dealt with; the room's before the first round. */
@@ -66,8 +80,10 @@ export interface RoomSnapshot {
   /** Every round dealt so far, oldest first; the newest may not have started yet. */
   rounds: VersusRound[];
   hearts: Record<Seat, number>;
-  /** Set once a player's last heart breaks, or the other player leaves mid-match. */
+  /** Set once a player's last heart breaks (a Typing race is lost), or the other player leaves mid-match. */
   winner: Seat | null;
+  /** A Typing race that ended with nobody ahead: the match is over with no winner. */
+  draw: boolean;
   /** The seat that lost the match by leaving or dropping before it was won, if any. */
   forfeit: Seat | null;
   /** Counts the room's matches, from 1; a rematch adds one. */
@@ -197,6 +213,10 @@ export function hasForfeitedMatch(snapshot: {
 }): boolean {
   return snapshot.forfeit != null && snapshot.rounds.length > 0;
 }
+
+/** Whether the match is over: someone won it, or a Typing race ended in a draw. */
+export const matchEnded = (snapshot: Pick<RoomSnapshot, "winner" | "draw">) =>
+  snapshot.winner != null || snapshot.draw;
 
 export function roundsWon(snapshot: RoomSnapshot): Record<Seat, number> {
   const won = { p1: 0, p2: 0 };

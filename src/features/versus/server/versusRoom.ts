@@ -9,7 +9,7 @@ import { getDb } from "../../../server/db";
 import { versusRoom } from "../../../server/schema";
 import { seatNameClears } from "./seatNames";
 import { loadRounds } from "./versusDeal";
-import { heartsOf, heartsWinner, type Room } from "./versusRules";
+import { matchOver, type Room, scoreOf } from "./versusRules";
 
 import "server-only";
 
@@ -76,7 +76,7 @@ export async function leave(
 
   const empty = !after.p2Token || (after.p1Left && after.p2Left);
   const midMatch =
-    after.p2Token && !heartsWinner(heartsOf(await loadRounds(room.id)));
+    after.p2Token && !matchOver(scoreOf(await loadRounds(room.id)));
 
   if (empty) {
     await db

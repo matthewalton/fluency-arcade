@@ -38,6 +38,7 @@ const pairsRoom: RoomSettings = {
   minigame: "matching-pairs",
   direction: "toTarget",
   difficulty: "hard",
+  raceText: "words",
 };
 
 describe("dealDraw for a Matching pairs room", () => {

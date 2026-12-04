@@ -426,6 +426,11 @@
   letter-spacing: 1px;
 }
 
+/* Typing race's WORDS / SENTENCES: no signal bars, so room either side. */
+.raceTextOption {
+  padding-inline: calc(14px * var(--s));
+}
+
 .difficulty_easy[data-state="on"] {
   background: var(--player);
 }

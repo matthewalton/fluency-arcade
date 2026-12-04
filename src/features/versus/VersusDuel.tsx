@@ -9,6 +9,7 @@ import {
 import { versusBand } from "@/features/versus/versusBand";
 import { isStrangerSeat } from "@/features/versus/versusSeat";
 import { getVersusMinigame } from "@/game/minigames";
+import type { RoundVersusMinigameId } from "@/game/minigames/shared/ids";
 import { strings } from "@/i18n/strings";
 import type { LanguagePack } from "@/packs/types";
 
@@ -31,11 +32,14 @@ export function VersusDuel({
   seat,
   pack,
   room,
+  minigame,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
   pack: LanguagePack;
   room: DuelCalls;
+  /** The game the match is played in (`snapshot.played`). */
+  minigame: RoundVersusMinigameId;
 }) {
   const { state, fuseLit, locked, board, onSubmit, lockedOut, pairs } =
     useVersusRace(snapshot, seat, room);
@@ -49,7 +53,6 @@ export function VersusDuel({
     () => isStrangerSeat(snapshot.code),
     () => false,
   );
-  const played = snapshot.played;
 
   return (
     <main className={styles.screen}>
@@ -65,16 +68,12 @@ export function VersusDuel({
         leave={room.leave}
       />
       <div className={`${styles.board} ${lost ? styles.boardJolt : ""}`}>
-        <NamePlate
-          name={(
-            strings.modes[played.minigame] ?? played.minigame
-          ).toUpperCase()}
-        />
+        <NamePlate name={(strings.modes[minigame] ?? minigame).toUpperCase()} />
         <VersusHud state={state} rivalName={rivalName} pairs={pairs} />
         <VersusBoard
           state={state}
           pack={pack}
-          minigame={getVersusMinigame(played.minigame)}
+          minigame={getVersusMinigame(minigame)}
           fuseLit={fuseLit}
           locked={locked}
           board={board}

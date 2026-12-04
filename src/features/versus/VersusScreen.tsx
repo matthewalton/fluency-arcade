@@ -17,6 +17,7 @@ import { RoomMessage } from "./RoomMessage";
 import { SearchExpired } from "./SearchExpired";
 import { useCountdownReached } from "./useCountdownReached";
 import { VersusDuel } from "./VersusDuel";
+import { VersusTypingRace } from "./VersusTypingRace";
 import { VersusWaiting } from "./VersusWaiting";
 
 import n from "../../components/nav.module.css";
@@ -120,14 +121,25 @@ function RoomPhase({
     return <RoomMessage title={strings.versus.connecting} quiet />;
   }
 
-  // A rematch is a fresh duel controller: fresh hearts and the countdown again.
-  return (
+  const { minigame } = state.snapshot.played;
+
+  // A rematch is a fresh controller: fresh hearts (or a fresh text) and the countdown again.
+  return minigame === "typing-race" ? (
+    <VersusTypingRace
+      key={state.snapshot.match}
+      snapshot={state.snapshot}
+      seat={state.seat}
+      pack={content}
+      room={room}
+    />
+  ) : (
     <VersusDuel
       key={state.snapshot.match}
       snapshot={state.snapshot}
       seat={state.seat}
       pack={content}
       room={room}
+      minigame={minigame}
     />
   );
 }

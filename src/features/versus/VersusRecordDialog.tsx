@@ -82,6 +82,7 @@ const emptyRecord: VersusRecord = {
   played: 0,
   won: 0,
   lost: 0,
+  drawn: 0,
   winRate: null,
   headToHead: [],
   recent: [],
@@ -94,6 +95,9 @@ function Record({ record }: { record: VersusRecord }) {
     { label: s.played, value: String(record.played) },
     { label: s.won, value: String(record.won) },
     { label: s.lost, value: String(record.lost) },
+    ...(record.drawn > 0
+      ? [{ label: s.drawn, value: String(record.drawn) }]
+      : []),
     ...(record.winRate == null
       ? []
       : [{ label: s.winRate, value: fill(s.percent, { n: record.winRate }) }]),
@@ -150,8 +154,8 @@ function Record({ record }: { record: VersusRecord }) {
 function RecentMatchRow({ match }: { match: RecentMatch }) {
   return (
     <li className={r.row}>
-      <span className={match.won ? r.won : r.lost}>
-        {match.won ? s.won : s.lost}
+      <span className={match.won ? r.won : match.drawn ? r.drawn : r.lost}>
+        {match.won ? s.won : match.drawn ? s.draw : s.lost}
       </span>
       <span className={r.match}>
         <span className={r.name}>{nameText(match.rival)}</span>

@@ -29,7 +29,7 @@ const utc = (d: Date) =>
 
 type RoundRow = typeof versusRound.$inferSelect;
 
-const loadRow = async (room: Room, n: number) =>
+export const loadRow = async (room: Room, n: number) =>
   (
     await getDb()
       .select()
@@ -38,7 +38,7 @@ const loadRow = async (room: Room, n: number) =>
   ).at(0);
 
 /** Round `n` while answers count: undecided, started and before its deadline. */
-const openAt = (room: Room, n: number, now: Date) =>
+export const openAt = (room: Room, n: number, now: Date) =>
   and(
     eq(versusRound.roomId, room.id),
     eq(versusRound.n, n),
