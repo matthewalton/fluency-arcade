@@ -11,7 +11,11 @@ import {
 } from "react";
 
 import { getBest, recordBest } from "@/features/account/progress";
-import { loadMissed, newDuelId, sendDuel } from "@/features/duel/history";
+import {
+  loadMissedOrOffline,
+  newDuelId,
+  sendDuel,
+} from "@/features/duel/history";
 import { keepOnly } from "@/features/wordbook/wordbookFilter";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
@@ -83,30 +87,25 @@ export function useDuel(
     let live = true;
     // A minigame that picks its direction per round works in what was missed either way.
     const load = async () => {
-      try {
-        const lists = await loadMissed(
-          pack.meta.id,
-          promptKindsOf(minigame, direction),
-        );
+      const lists = await loadMissedOrOffline(
+        pack.meta.id,
+        promptKindsOf(minigame, direction),
+      );
 
-        if (!live) {
-          return;
-        }
-
-        const itemIds = lists
-          ? [...new Set(Object.values(lists).flat())]
-          : null;
-
-        loadedMissedRef.current = itemIds;
-
-        if (itemIds?.length) {
-          drawRef.current?.workIn(itemIds);
-        }
-
-        dispatch({ type: "loadLastMissed", itemIds });
-      } catch {
-        // Offline: no comebacks this time.
+      // Offline (undefined): no comebacks this time.
+      if (!live || lists === undefined) {
+        return;
       }
+
+      const itemIds = lists ? [...new Set(Object.values(lists).flat())] : null;
+
+      loadedMissedRef.current = itemIds;
+
+      if (itemIds?.length) {
+        drawRef.current?.workIn(itemIds);
+      }
+
+      dispatch({ type: "loadLastMissed", itemIds });
     };
 
     void load();
@@ -201,16 +200,18 @@ export function useDuel(
   }, [minigame, pack, opts, practice, daily, practiceOnly]);
 
   const advance = useCallback(() => {
-    drawRef.current ??= startDraw();
+    const draw = drawRef.current ?? startDraw();
+
+    drawRef.current = draw;
     const last = stateRef.current.rounds.at(-1);
 
     if (last) {
-      drawRef.current.settle?.(last.round, last.reason);
+      draw.settle?.(last.round, last.reason);
     }
 
     dispatch({
       type: "next",
-      round: drawRef.current.next(),
+      round: draw.next(),
       at: performance.now(),
     });
   }, [startDraw]);

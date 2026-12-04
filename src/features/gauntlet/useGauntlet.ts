@@ -10,7 +10,11 @@ import {
 
 import { GAUNTLET } from "@/config/game";
 import { recordRun } from "@/features/account/progress";
-import { loadMissed, newDuelId, sendRun } from "@/features/duel/history";
+import {
+  loadMissedOrOffline,
+  newDuelId,
+  sendRun,
+} from "@/features/duel/history";
 import type { MissedLists } from "@/features/study/missedLists";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
@@ -82,18 +86,17 @@ export function useGauntlet(
   useEffect(() => {
     let live = true;
     const load = async () => {
-      try {
-        const kinds = runGames.flatMap((g) =>
-          promptKindsOf(g, GAUNTLET.direction),
-        );
-        const lists = await loadMissed(pack.meta.id, [...new Set(kinds)]);
+      const kinds = runGames.flatMap((g) =>
+        promptKindsOf(g, GAUNTLET.direction),
+      );
+      // Offline (undefined): missed items aren't worked in early this run.
+      const lists = await loadMissedOrOffline(pack.meta.id, [
+        ...new Set(kinds),
+      ]);
 
-        if (live && lists) {
-          missedRef.current = lists;
-          drawRef.current?.workIn(missedOf);
-        }
-      } catch {
-        // Offline: missed items aren't worked in early this run.
+      if (live && lists) {
+        missedRef.current = lists;
+        drawRef.current?.workIn(missedOf);
       }
     };
 
@@ -152,7 +155,9 @@ export function useGauntlet(
   useEffect(() => () => sendOnLeave(), []);
 
   const advance = useCallback(() => {
-    const draw = (drawRef.current ??= startDraw());
+    const draw = drawRef.current ?? startDraw();
+
+    drawRef.current = draw;
     const { rounds, gauntlet } = stateRef.current;
     const last = rounds.at(-1);
 

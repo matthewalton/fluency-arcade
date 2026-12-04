@@ -125,7 +125,11 @@ export function useVersusDuel({
     }
 
     // Outcomes and prompts in order, as far as the server's clock has got.
-    for (;;) {
+    // A flag, not `for (;;)`: the React Compiler can't compile an endless `for`.
+    let stepped = true;
+
+    while (stepped) {
+      stepped = false;
       const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
 
       if (current?.result && d.resolved < d.started) {
@@ -141,6 +145,7 @@ export function useVersusDuel({
         });
         d.resolved += 1;
         d.resolvedAt = performance.now();
+        stepped = true;
         continue;
       }
 
@@ -161,10 +166,9 @@ export function useVersusDuel({
         d.started += 1;
         setStarted(d.started);
         setFuseLit(FUSE_SEGMENTS);
+        stepped = true;
         continue;
       }
-
-      break;
     }
 
     const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
@@ -237,11 +241,9 @@ export function useVersusDuel({
 
       given.current.set(r.n, answer);
 
-      try {
-        await submit(r.n, answer);
-      } finally {
-        setPending(null);
-      }
+      // No try/finally: `submit` never rejects (a failed send refreshes the room instead).
+      await submit(r.n, answer);
+      setPending(null);
     },
     [submit],
   );

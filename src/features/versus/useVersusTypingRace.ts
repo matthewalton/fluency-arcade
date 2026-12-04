@@ -128,14 +128,12 @@ export function useVersusTypingRace(
 
     sending.current = true;
 
-    try {
-      await sendWords(
-        from,
-        state.done.slice(from).map((d) => d.typed),
-      );
-    } finally {
-      sending.current = false;
-    }
+    // No try/finally: `sendWords` never rejects (a failed send refreshes the room instead).
+    await sendWords(
+      from,
+      state.done.slice(from).map((d) => d.typed),
+    );
+    sending.current = false;
 
     // Taken: the server's new count runs the effect again if more words wait.
     if (sentToRef.current !== from) {

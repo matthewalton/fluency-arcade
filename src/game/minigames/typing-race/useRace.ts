@@ -10,7 +10,11 @@ import {
 
 import { RACE, RULES } from "@/config/game";
 import { getBest, recordBest } from "@/features/account/progress";
-import { loadMissed, newDuelId, sendRecord } from "@/features/duel/history";
+import {
+  loadMissedOrOffline,
+  newDuelId,
+  sendRecord,
+} from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import type { Difficulty } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
@@ -60,20 +64,17 @@ export function useRace(
   useEffect(() => {
     let live = true;
     const load = async () => {
-      try {
-        const lists = await loadMissed(packId, ["typing"]);
+      // Offline (undefined): this run deals no missed items early.
+      const lists = await loadMissedOrOffline(packId, ["typing"]);
 
-        if (!live || !lists) {
-          return;
-        }
-
-        const itemIds = [...new Set(Object.values(lists).flat())];
-
-        missedRef.current = itemIds;
-        drawRef.current?.workIn(itemIds);
-      } catch {
-        // Offline: this run deals no missed items early.
+      if (!live || !lists) {
+        return;
       }
+
+      const itemIds = [...new Set(Object.values(lists).flat())];
+
+      missedRef.current = itemIds;
+      drawRef.current?.workIn(itemIds);
     };
 
     void load();
