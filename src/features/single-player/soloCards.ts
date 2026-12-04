@@ -1,4 +1,4 @@
-import type { AnyMinigame } from "@/game/types";
+import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { strings } from "@/i18n/strings";
 
 /** Gauntlet's card id on the Single player list: it is not a minigame of its own. */
@@ -13,11 +13,14 @@ const GAUNTLET_CARD: GauntletCard = { id: GAUNTLET_ID };
 export type SoloCard = GauntletCard | AnyMinigame;
 
 /**
- * The Single player cards: Gauntlet first, while at least two minigames can
- * deal (a run never deals the same game twice in a row), then each minigame.
+ * The Single player cards: Gauntlet first, while at least two minigames it
+ * deals in rounds can deal (a run never deals the same game twice in a row;
+ * it never deals Typing race), then each minigame.
  */
 export const soloCards = (minigames: readonly AnyMinigame[]): SoloCard[] =>
-  minigames.length >= 2 ? [GAUNTLET_CARD, ...minigames] : [...minigames];
+  minigames.filter(isRoundMinigame).length >= 2
+    ? [GAUNTLET_CARD, ...minigames]
+    : [...minigames];
 
 /** The card's name as written, before it is upper-cased for a button. */
 export const cardName = (card: SoloCard): string =>
