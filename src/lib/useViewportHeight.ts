@@ -17,16 +17,31 @@ type ViewportLike = Pick<VisualViewport, "height" | "offsetTop" | "scale">;
 const UNZOOMED = 0.01;
 
 /**
+ * The visible area is at least this much shorter than the layout viewport
+ * while the keyboard is open: more than Safari's toolbars, less than any
+ * phone keyboard.
+ */
+const KEYBOARD_MIN = 150;
+
+/**
  * Pinch-zoom shrinks and pans the visual viewport too: times its scale, only
  * the keyboard counts for the height, and a zoomed page stays at the top so
- * the player can pan around it.
+ * the player can pan around it. The page follows the visual viewport's top
+ * only while the keyboard is open: otherwise a nonzero top is Safari
+ * rubber-banding at the end of a scroll (the game over's review list), and
+ * following it would move the page against the finger.
  */
-export function visibleArea(vv: ViewportLike): VisibleArea {
+export function visibleArea(
+  vv: ViewportLike,
+  layoutHeight: number,
+): VisibleArea {
+  const height = Math.round(vv.height * vv.scale);
   const zoomed = Math.abs(vv.scale - 1) > UNZOOMED;
+  const keyboardOpen = layoutHeight - height >= KEYBOARD_MIN;
 
   return {
-    height: Math.round(vv.height * vv.scale),
-    top: zoomed ? 0 : Math.max(0, Math.round(vv.offsetTop)),
+    height,
+    top: keyboardOpen && !zoomed ? Math.max(0, Math.round(vv.offsetTop)) : 0,
   };
 }
 
@@ -49,7 +64,7 @@ function subscribe(onChange: () => void) {
 const read = () => {
   const vv = window.visualViewport;
 
-  return vv ? visibleArea(vv) : null;
+  return vv ? visibleArea(vv, document.documentElement.clientHeight) : null;
 };
 
 /** `null` means not known: on the server, or in a browser without `visualViewport`. */
