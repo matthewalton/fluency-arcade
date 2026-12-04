@@ -28,7 +28,7 @@ export type HubData = {
  * route keeps its shortest). The browser's clock takes over once the hub is up.
  */
 // eslint-disable-next-line @typescript-eslint/require-await -- "use cache" needs an async function.
-async function readNow(): Promise<number> {
+export async function readNow(): Promise<number> {
   "use cache: private";
   cacheLife("minutes");
 
