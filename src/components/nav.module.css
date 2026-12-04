@@ -79,6 +79,21 @@
     min-height: 100dvh;
     padding: 16px 16px 20px;
   }
+
+  /* The Wordbook's frame is tighter, to give its list more room (#382). */
+  .screen.wordbookFrame {
+    gap: 12px;
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+}
+
+/* Phone and tablet portrait: below this floor the Wordbook's page scrolls,
+   rather than its panel squeezing the list away (#382). */
+@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
+  .screen.wordbookFrame {
+    min-height: calc(600px * var(--s));
+  }
 }
 
 /* ---------- Brand ---------- */

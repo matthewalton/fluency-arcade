@@ -24,7 +24,7 @@ export function HubFallback() {
     <div className={`${styles.page} ${n.menuScale}`}>
       <div className={n.screen}>
         <TopBar lead={<Brand place="topBar" />} />
-        <CoachBubble line={null} className={c.hub} />
+        <CoachBubble line={null} className={c.strip} />
         <HubCards daily={<DailyCardFrame />} />
         <LegalLinks />
       </div>

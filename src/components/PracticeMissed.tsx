@@ -18,7 +18,8 @@ import { usePracticeWays } from "./usePracticeWays";
  * tab is filtered, `only` is its matches: counts and the duel's draw use just
  * those, and the button stays, disabled, when no way has enough. Null `only`
  * means no filter; "loading" is a filter whose matches haven't arrived, which
- * keeps the button disabled without fetching the missed lists again.
+ * keeps the button disabled without fetching the missed lists again. It is
+ * disabled, too, while the missed lists load.
  */
 export function PracticeMissed({
   pack,
@@ -36,13 +37,12 @@ export function PracticeMissed({
   // it with the chooser closed.
   useLayoutEffect(() => () => setOpen(false), []);
 
-  if (!ways) {
-    return null;
-  }
-
-  if (only === "loading") {
+  // Disabled until the counts arrive, so the phone's strip (sized by its
+  // content) already holds the button and the list under it stays put. Not
+  // busy: offline the counts never come, and practice just stays off.
+  if (!ways || only === "loading") {
     return (
-      <Button variant="primary" disabled aria-busy>
+      <Button variant="primary" disabled aria-busy={only === "loading"}>
         {strings.practice.button}
       </Button>
     );

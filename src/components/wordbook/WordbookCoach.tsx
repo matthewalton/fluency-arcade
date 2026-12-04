@@ -41,7 +41,7 @@ export function WordbookCoach({
         pose: tip.kind === "welcome" ? "wave" : quiet ? "cheer" : "idle",
         text,
       }}
-      className={c.week}
+      className={`${c.week} ${c.strip}`}
       action={
         tip.kind === "welcome" ? (
           <Link href="/play" className={buttonClass(undefined, "primary")}>
