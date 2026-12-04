@@ -8,7 +8,7 @@ import { singlePlayerCards } from "@/lib/singlePlayerCards";
 import { type SoloSettings, useSoloSettings } from "@/lib/soloSettings";
 import { type Account, useAccount } from "@/lib/useAccount";
 import { usePackContent } from "@/lib/usePackContent";
-import { useViewportHeight, viewportHeightVar } from "@/lib/useViewportHeight";
+import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { useVoices } from "@/lib/useVoices";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
@@ -63,7 +63,7 @@ export function SoloScreen({
   const [signInOpen, setSignInOpen] = useState(false);
   const openSignIn = () => setSignInOpen(true);
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
-  const viewportHeight = useViewportHeight();
+  const visible = useViewportHeight();
   const { view, play, toMenu } = useSoloView(pack, settings.direction);
   const { duel } = view;
   const inDuel = duel != null && pack != null;
@@ -73,7 +73,7 @@ export function SoloScreen({
       className={inDuel ? styles.page : `${styles.page} ${n.singleScale}`}
       style={{
         ...packVars(shell),
-        ...(inDuel ? viewportHeightVar(viewportHeight) : {}),
+        ...(inDuel ? viewportVars(visible) : {}),
       }}
     >
       <PackFonts pack={shell} />
