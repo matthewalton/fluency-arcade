@@ -154,6 +154,29 @@ export const strings = {
     versusLine: "Race a friend",
     study: "STUDY",
     studyLine: "Your Wordbook",
+    leaderboard: "LEADERBOARD",
+    leaderboardLine: "Top runs",
+  },
+  /** The Gauntlet leaderboards (`/leaderboard`): best runs per language and mode, this week and all time. */
+  leaderboard: {
+    /** The page title of `/leaderboard`. */
+    title: "Leaderboard",
+    periods: { week: "THIS WEEK", all: "ALL TIME" },
+    periodLabel: "Period",
+    /** Under THIS WEEK: the time to the Monday 00:00 UTC reset, from `days`, `hours` or `minutes`. */
+    resetsIn: "RESETS IN {time}",
+    days: "{d}D {h}H",
+    hours: "{h}H",
+    minutes: "{m}M",
+    rounds: "ROUNDS",
+    /** A board with no runs yet. */
+    empty: "No runs yet. Be the first!",
+    play: "PLAY GAUNTLET",
+    start: "START GAUNTLET",
+    /** The pinned row: the viewer's own place, or a sign-in prompt for a guest. */
+    yourRow: "Your best run",
+    you: "YOU",
+    signIn: "SIGN IN",
   },
   /** The daily challenge: its hub card, its duel and its game over. */
   daily: {

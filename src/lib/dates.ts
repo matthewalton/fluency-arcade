@@ -44,3 +44,20 @@ export function timeLeftText(ms: number): string {
     ? fill(strings.daily.hours, { h })
     : fill(strings.daily.minutes, { m: total });
 }
+
+/**
+ * Time left in the leaderboard week, rounded down: days and hours ("4D 6H"),
+ * hours ("6H") in the last day, minutes ("12M") in the last hour.
+ */
+export function weekLeftText(ms: number): string {
+  const s = strings.leaderboard;
+  const total = Math.max(0, Math.floor(ms / 60_000));
+  const h = Math.floor(total / 60);
+  const d = Math.floor(h / 24);
+
+  if (d > 0) {
+    return fill(s.days, { d, h: h % 24 });
+  }
+
+  return h > 0 ? fill(s.hours, { h }) : fill(s.minutes, { m: total });
+}
