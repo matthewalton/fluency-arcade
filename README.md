@@ -44,7 +44,7 @@ A pack's content is **items** (what the player learns) and **prompts** (one way 
 
 | File | Kind | Payload |
 | --- | --- | --- |
-| `words.json` | item, `word` | `target`, optional `targetAlt`, `base` (accepted answers, main one first; a vague meaning gets a clarifier, `to lose (an item)`, which players needn't type), `tier` (1 easiest to 3; ADR 0009) |
+| `words.json` | item, `word` | `target` (a word with more than one meaning gets context, `bat (animal)`, which players needn't type), optional `targetAlt`, `base` (accepted answers, main one first; a vague meaning gets a clarifier, `to lose (an item)`, which players needn't type), `tier` (1 easiest to 3; ADR 0009) |
 | `grammar.json` | item, `grammar` | `target` (e.g. `을/를`), `base` (short description), `tier` (1 easiest to 3, set by hand; ADR 0009) |
 | `gaps.json` | prompt, `gap` | `tests` (an item id), `sentence` with one `___`, `translation`, `answer`, `options` |
 
@@ -68,7 +68,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
   3. **Build-up hook** (the parts the word is made of, when real): "학교: 학 (learning, as in 학생) + 교 (school)."
   4. **False friend** (looks like an English word with another meaning): "Actuellement means currently, not actually."
   5. **Usage**: when the word is used, if that is what trips players up: "Used for cooked rice and for a meal, not raw rice (쌀)."
-- At most 90 characters, plain English, one or two short clauses. Target-language words are written in the pack's script, as the pack shows them. Every form or meaning quoted must be correct; the reviewer checks each one.
+- At most 90 characters, in plain words of the pack's base language (English in the packs learned from English), one or two short clauses. Target-language words are written in the pack's script, as the pack shows them. Every form or meaning quoted must be correct; the reviewer checks each one.
 - Never contradict the item's accepted answers (`base`), and never give away a different item's answer as this item's meaning.
 
 ## Adding a language pack
@@ -121,6 +121,12 @@ Two players race on Word Strike or Gap Guard in a private room (ADR 0012). The s
 - English answers: hand-edited, using glosses from [kengdic](https://github.com/garfieldnate/kengdic) (Joe Speigle and contributors) as reference. LGPL 2.0 or later; the repo README also offers MPL 2.0, and its `datapackage.json` lists CC BY-SA 3.0.
 
 Credits are also in `src/packs/ko-en/meta.json` and shown under the game screen.
+
+## Credits (English pack for Korean speakers)
+
+- Word selection and tiers: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave), English, OpenSubtitles 2018. CC BY-SA 4.0. Korean meanings, notes and sentences were written by hand.
+
+Credits are also in `src/packs/en-ko/meta.json` and shown under the game screen.
 
 ## Credits (Spanish pack)
 

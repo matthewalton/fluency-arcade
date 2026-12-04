@@ -11,6 +11,7 @@ import {
 import { LISTENING } from "@/config/game";
 import { useVoices } from "@/features/sound/useVoices";
 import { voiceForWord } from "@/features/sound/voices";
+import { withoutClarifier } from "@/lib/matching";
 import type { LanguageInfo } from "@/packs/types";
 
 import type { LangText } from "../../types";
@@ -56,7 +57,7 @@ export function useSpokenWord(
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(word.text);
+    const utterance = new SpeechSynthesisUtterance(withoutClarifier(word.text));
 
     utterance.lang = voice?.lang ?? word.lang;
     utterance.voice = voice ?? null;

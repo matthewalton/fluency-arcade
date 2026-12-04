@@ -6,7 +6,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { getPackShell, loadedPack, loadPack, onPackLoaded } from "./index.ts";
+import {
+  getPackShell,
+  listPacks,
+  loadedPack,
+  loadPack,
+  onPackLoaded,
+} from "./index.ts";
 
 describe("loadPack", () => {
   it("shares one fetch per pack, and announces its arrival once", async () => {
@@ -28,5 +34,13 @@ describe("loadPack", () => {
 
   it("throws for an unknown pack", () => {
     assert.throws(() => loadPack("xx-yy"), /Unknown language pack/);
+  });
+});
+
+describe("listPacks", () => {
+  it("hides English for Korean speakers until its interface text lands, though it loads", async () => {
+    assert.ok(!listPacks().some((p) => p.id === "en-ko"));
+    assert.equal(getPackShell("en-ko").meta.base.code, "ko");
+    assert.ok((await loadPack("en-ko")).words.length >= 600);
   });
 });
