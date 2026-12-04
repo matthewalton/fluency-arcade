@@ -11,12 +11,17 @@ import {
   DEFAULT_INTERFACE_LANG,
   hasInterfaceText,
   interfaceLangFor,
+  interfaceWordBreak,
   withInterfaceText,
 } from "./interfaceLang.ts";
 
 describe("interfaceLangFor", () => {
   it("is the pack's base language when it has interface text", () => {
     assert.equal(interfaceLangFor("en"), "en");
+  });
+
+  it("is Korean for a Korean-base pack", () => {
+    assert.equal(interfaceLangFor("ko"), "ko");
   });
 
   it("is the default before a pack is chosen", () => {
@@ -40,5 +45,15 @@ describe("withInterfaceText", () => {
       ["ko-en"],
     );
     assert.equal(hasInterfaceText("xx"), false);
+  });
+});
+
+describe("interfaceWordBreak", () => {
+  it("keeps Korean words whole when lines wrap", () => {
+    assert.equal(interfaceWordBreak("ko"), "keep-all");
+  });
+
+  it("is the normal line breaking for English", () => {
+    assert.equal(interfaceWordBreak("en"), "normal");
   });
 });
