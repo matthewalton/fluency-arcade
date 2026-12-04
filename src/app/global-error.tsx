@@ -1,0 +1,32 @@
+"use client";
+
+import * as Sentry from "@sentry/nextjs";
+import { useEffect } from "react";
+
+import { ErrorMessage } from "@/components/ErrorMessage";
+import { strings, UI_LANG } from "@/i18n/strings";
+
+import styles from "@/features/duel/game.module.css";
+
+import "./globals.css";
+
+/**
+ * An error in the root layout itself, which `error.tsx` can't catch: the same
+ * message as the error page, in a document of its own.
+ */
+export default function GlobalError({ error }: { error: unknown }) {
+  useEffect(() => {
+    // The player sees the message; the cause goes to Sentry.
+    Sentry.captureException(error);
+  }, [error]);
+
+  return (
+    <html lang={UI_LANG}>
+      <body>
+        <div className={styles.page}>
+          <ErrorMessage title={strings.error.title} body={strings.error.body} />
+        </div>
+      </body>
+    </html>
+  );
+}

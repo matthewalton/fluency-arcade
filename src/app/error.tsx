@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -14,8 +15,8 @@ import styles from "@/features/duel/game.module.css";
  */
 export default function ErrorPage({ error }: { error: unknown }) {
   useEffect(() => {
-    // The player sees the message; the cause goes to the browser console.
-    console.error(error);
+    // The player sees the message; the cause goes to Sentry.
+    Sentry.captureException(error);
   }, [error]);
 
   return (

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { headers } from "next/headers";
@@ -102,9 +103,12 @@ export function getAuth() {
   return instance;
 }
 
-/** The signed-in user's id for this request, or null for a guest. */
+/** The signed-in user's id for this request, or null for a guest. The request's Sentry events carry it (ADR 0020). */
 export async function currentUserId(): Promise<string | null> {
   const session = await getAuth().api.getSession({ headers: await headers() });
+  const id = session?.user.id ?? null;
 
-  return session?.user.id ?? null;
+  Sentry.setUser(id === null ? null : { id });
+
+  return id;
 }

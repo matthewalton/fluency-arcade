@@ -1,0 +1,9 @@
+import * as Sentry from "@sentry/nextjs";
+
+import { SENTRY_OPTIONS } from "@/config/sentry";
+
+Sentry.init({
+  ...SENTRY_OPTIONS,
+  // A server fallback that hides a failure from the player (a presence check, a session read) still logs it, so it reaches Sentry too.
+  integrations: [Sentry.captureConsoleIntegration({ levels: ["error"] })],
+});

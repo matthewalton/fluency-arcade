@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
@@ -63,5 +64,15 @@ async function readCurrentUser(): Promise<AccountUser | null> {
   };
 }
 
-/** The signed-in player for this request, read once per render. A request read, so it sits behind a page's `<Suspense>`. */
-export const getCurrentUser = cache(readCurrentUser);
+/**
+ * The signed-in player for this request, read once per render. A request
+ * read, so it sits behind a page's `<Suspense>`. The request's Sentry events
+ * carry the account id, nothing else about the player (ADR 0020).
+ */
+export const getCurrentUser = cache(async () => {
+  const current = await readCurrentUser();
+
+  Sentry.setUser(current && { id: current.id });
+
+  return current;
+});
