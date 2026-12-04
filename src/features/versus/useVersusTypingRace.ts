@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { FUSE_SEGMENTS, RACE, RULES } from "@/config/game";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
@@ -53,10 +45,7 @@ export function useVersusTypingRace(
   const [secondsLeft, setSecondsLeft] = useState(RACE.runMs / 1000);
   const race = snapshot.rounds.at(0);
   const promptId = race?.round.promptId;
-  const pieces = useMemo(
-    () => (promptId ? racePiecesOf(pack, promptId) : []),
-    [pack, promptId],
-  );
+  const pieces = promptId ? racePiecesOf(pack, promptId) : [];
   const over = matchEnded(snapshot);
 
   const frame = useEffectEvent(() => {
@@ -128,14 +117,17 @@ export function useVersusTypingRace(
 
     sending.current = true;
 
+    // A catch, not `finally`: the React Compiler can't compile `finally`.
     try {
       await sendWords(
         from,
         state.done.slice(from).map((d) => d.typed),
       );
-    } finally {
-      sending.current = false;
+    } catch {
+      // `sendWords` refreshes the room itself on a failed send; this only frees the next send.
     }
+
+    sending.current = false;
 
     // Taken: the server's new count runs the effect again if more words wait.
     if (sentToRef.current !== from) {
@@ -156,27 +148,28 @@ export function useVersusTypingRace(
 
   useEffect(() => () => window.clearTimeout(retryRef.current), []);
 
+  const nowFromEffect = useEffectEvent(now);
+
   useEffect(() => {
-    if (!sending.current && !over && finished > sentTo && now() < deadline) {
+    if (
+      !sending.current &&
+      !over &&
+      finished > sentTo &&
+      nowFromEffect() < deadline
+    ) {
       void sendNew();
     }
-  }, [finished, sentTo, over, sends, deadline, now]);
+  }, [finished, sentTo, over, sends, deadline]);
 
   /** What the input holds now; returns the word still being typed. */
-  const type = useCallback(
-    (value: string, composing: string): string => {
-      dispatch({ type: "input", value, composing, at: now() });
+  const type = (value: string, composing: string): string => {
+    dispatch({ type: "input", value, composing, at: now() });
 
-      return splitTyped(value, composing).rest;
-    },
-    [now],
-  );
+    return splitTyped(value, composing).rest;
+  };
 
   /** Enter finishes the word typed so far, as Space does. */
-  const enter = useCallback(
-    () => dispatch({ type: "enter", at: now() }),
-    [now],
-  );
+  const enter = () => dispatch({ type: "enter", at: now() });
 
   const { phase } = state;
   const lit = over

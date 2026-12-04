@@ -43,7 +43,7 @@ export function useRandomGames(): {
     dealable: (m: VersusMinigameId) => boolean,
   ) => void;
 } {
-  const stored = ticksSetting.use().split(",");
+  const stored = ticksSetting.useValue().split(",");
   const remembered = VERSUS_MINIGAME_IDS.filter((id) => stored.includes(id));
 
   return {

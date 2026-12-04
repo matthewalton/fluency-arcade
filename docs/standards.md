@@ -31,7 +31,7 @@ React 19 and Next.js 16 App Router. Read `node_modules/next/dist/docs/` before u
 - **Game rules live in the pure reducer**, controllers wire them to clocks and servers (`duelReducer` vs `useDuel`/`useVersusDuel`). Timed actions carry `at` so the reducer stays pure. Why: ADR 0002, versus reuses it, and it can be tested.
 - **Stable keys**: an id when a list can reorder, grow in the middle or shrink; an index only for lists fixed while shown (fuse segments, the review list at game over). Why: index keys on changing lists mix up state and effects.
 - **Stream only what is per request.** A page that needs a request value (the session, the pack's cookie, route params) wraps that part in `<Suspense>` so the shell stays static (`src/app/versus/[code]/page.tsx`), and reads its account data on the server in that hole, not through a server action after the page has loaded. Why: the shell renders at build time and paints at once.
-- **Memo only where it pays**: a `useMemo` that keeps an object prop stable for an effect's deps (`opts` in `GameScreen`) is fine; wrapping cheap components in `memo` is noise. Disabling `react-hooks/exhaustive-deps` needs a comment saying why. Why: memo has a cost and hides real dependency bugs.
+- **Disabling `react-hooks/exhaustive-deps` needs a comment saying why.** Why: it hides real dependency bugs. Memo is in section 10.
 
 ## 4. Simplicity and reuse
 
@@ -106,7 +106,7 @@ Next.js 16 App Router and React 19, written the way the version-matched docs say
 - **Server-side gates.** Auth and "already done" gates call `redirect()` or `notFound()` on the server, in the page or its Suspense hole, never a client redirect in an effect. Why: the wrong screen never paints, and the gate can't be skipped.
 - **Live reads as GET.** A read the browser repeats (polling a versus room) is a GET route handler in `src/app/api/`, not a server action. Why: server actions run one at a time per client, so a poll would queue in front of the player's next action.
 - **No `next/router`.** Navigation uses `next/navigation` and `Link`. Why: `next/router` is the Pages Router and doesn't work in the App Router.
-- **Manual memo**: until the React Compiler is on (#246), section 3's "memo only where it pays" holds; once it is on, no `useMemo`, `useCallback` or `memo` the compiler would do. Why: the compiler memoizes better, and hand-written memo is noise around it.
+- **No manual memo; the React Compiler handles it.** No `useMemo`, `useCallback` or `memo`, unless a comment says why the compiler doesn't cover that one. An effect that calls a function of the component doesn't list it as a dependency: it calls it through `useEffectEvent` (`applyFromEffect` in `useVersusRoom`). The compiler skips a whole component or hook over syntax it can't compile yet (`??=`, `for (;;)`, `try` without `catch` or with `finally`, `?:`/`&&`/`?.` inside a `try`), so keep that out of hooks and components (`loadMissedOrOffline` keeps the `try` out of the duel hooks). Why: the compiler memoizes better than hand-written memo, and an effect must not depend on memoization to run at the right time.
 
 ## Severity
 

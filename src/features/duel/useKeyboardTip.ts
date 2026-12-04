@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { keyboardTip } from "@/features/duel/keyboardTip";
 import type { AnswerLang, AnyMinigame } from "@/game/types";
@@ -19,7 +19,7 @@ export function useKeyboardTip(
   /** The language whose tip is open; null while it is closed. */
   const [tipFor, setTipFor] = useState<AnswerLang | null>(null);
 
-  const onStart = useCallback(() => {
+  const onStart = () => {
     const lang = minigame.typesAnswers ? answerLang : null;
 
     if (lang && needsOwnKeyboard(lang.script) && !keyboardTip.seen(lang.code)) {
@@ -29,7 +29,7 @@ export function useKeyboardTip(
     }
 
     start();
-  }, [minigame, answerLang, start]);
+  };
 
   const closeTip = () => {
     if (tipFor) {

@@ -39,13 +39,29 @@ export async function duelsSent(): Promise<void> {
  * The account's missed items for these prompt kinds, in one read (null for a
  * guest), once any duel still being sent is in, so a duel just left counts.
  */
-export async function loadMissed(
+async function loadMissed(
   packId: string,
   promptKinds: readonly PromptKind[],
 ): Promise<MissedLists | null> {
   await duelsSent();
 
   return loadMissedLists(packId, promptKinds);
+}
+
+/**
+ * `loadMissed`, or undefined when the read failed (offline). Hooks call this
+ * rather than catching themselves: the React Compiler skips a hook with
+ * conditionals inside a try block.
+ */
+export async function loadMissedOrOffline(
+  packId: string,
+  promptKinds: readonly PromptKind[],
+): Promise<MissedLists | null | undefined> {
+  try {
+    return await loadMissed(packId, promptKinds);
+  } catch {
+    return undefined;
+  }
 }
 
 /** The account's daily challenge status (null for a guest), once any duel still being sent is in, so a run just finished counts. */

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 /** Whether the room clock has reached `countdownAt` (null: no round dealt yet); once true it stays true. */
 export function useCountdownReached(
@@ -6,6 +6,7 @@ export function useCountdownReached(
   now: () => number,
 ) {
   const [reached, setReached] = useState(false);
+  const nowFromEffect = useEffectEvent(now);
 
   useEffect(() => {
     if (countdownAt == null || reached) {
@@ -13,7 +14,7 @@ export function useCountdownReached(
     }
 
     const check = () => {
-      if (now() >= countdownAt) {
+      if (nowFromEffect() >= countdownAt) {
         setReached(true);
       }
     };
@@ -22,7 +23,7 @@ export function useCountdownReached(
     const id = window.setInterval(check, 50);
 
     return () => window.clearInterval(id);
-  }, [countdownAt, reached, now]);
+  }, [countdownAt, reached]);
 
   return reached;
 }

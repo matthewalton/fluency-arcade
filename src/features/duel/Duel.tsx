@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 
 import type { Account } from "@/features/account/useAccount";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
@@ -59,10 +58,7 @@ export function Duel({
 }: DuelProps) {
   const t = useTranslations();
 
-  const opts: MinigameOptions = useMemo(
-    () => ({ direction, difficulty }),
-    [direction, difficulty],
-  );
+  const opts: MinigameOptions = { direction, difficulty };
   const { state, fuseLit, settled, start, submit, spoken } = useDuel(
     pack,
     minigame,

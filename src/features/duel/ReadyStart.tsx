@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { Button } from "../../components/ui/Button";
 
@@ -10,6 +10,7 @@ export function ReadyStart({ onStart }: { onStart: () => void }) {
   const t = useTranslations();
 
   const ref = useRef<HTMLButtonElement>(null);
+  const startFromEffect = useEffectEvent(onStart);
 
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -28,13 +29,13 @@ export function ReadyStart({ onStart }: { onStart: () => void }) {
       }
 
       e.preventDefault();
-      onStart();
+      startFromEffect();
     };
 
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [onStart]);
+  }, []);
 
   return (
     <div className={styles.ready}>

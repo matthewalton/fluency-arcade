@@ -123,15 +123,21 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
 test("Typing race's text fits above the phone keyboard", async ({ page }) => {
   const name = en.modes["typing-race"];
 
+  const card = page.getByRole("region", { name });
+
   await page.goto("/play");
-  // Its card is off screen in the carousel: choose it as a tap on its edge would.
-  await page
-    .getByRole("button", { name: t("title.choose", { name }) })
-    .dispatchEvent("click");
-  await page
-    .getByRole("region", { name })
-    .getByRole("button", { name: en.title.play })
-    .click();
+  // Its card is off screen in the carousel: choose it as a tap on its edge would,
+  // again until it takes, since a tap before hydration does nothing.
+  await expect(async () => {
+    if (!(await card.isVisible())) {
+      await page
+        .getByRole("button", { name: t("title.choose", { name }) })
+        .dispatchEvent("click", undefined, { timeout: 1000 });
+    }
+
+    await expect(card).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await card.getByRole("button", { name: en.title.play }).click();
   await page.getByRole("button", { name: en.start }).click();
   await page.getByRole("button", { name: en.keyboardTip.done }).click();
   await expect(

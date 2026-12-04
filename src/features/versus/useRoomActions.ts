@@ -71,10 +71,11 @@ export function useRoomActions({
     const visit = departures.current;
 
     dispatch({ type: "start", busy });
+    const take = busy === "find" ? findOpponent : createRoom;
     let taken: Awaited<ReturnType<typeof createRoom>>;
 
     try {
-      taken = await (busy === "find" ? findOpponent : createRoom)({
+      taken = await take({
         packId: pack.meta.id,
         minigame,
         random,

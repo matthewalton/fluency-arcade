@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { Account } from "@/features/account/useAccount";
 
@@ -43,11 +43,11 @@ export function AccountCorner({
   const noteId = useId();
   const { missedCount: missed } = useScreenAccount();
   const wordbookHref = useWordbookHref(packId);
-  const closeMenu = useCallback(() => {
+  const closeMenu = () => {
     setMenuOpen(false);
     setSignOutFailed(false);
     clearLinkResult();
-  }, [clearLinkResult]);
+  };
 
   if (!user) {
     return <SignInButton onClick={onOpenSignIn} />;

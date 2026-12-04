@@ -1,4 +1,10 @@
-import { type Dispatch, useEffect, useRef, useState } from "react";
+import {
+  type Dispatch,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 
@@ -97,6 +103,10 @@ export function useRoundClock({
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [animating, dispatch]);
 
+  // The hold and countdown timeouts below run on the duel's state, not on these functions' identity.
+  const beginFromEffect = useEffectEvent(begin);
+  const advanceFromEffect = useEffectEvent(advance);
+
   // After an outcome: hold it on screen, then the next prompt or game over.
   const { phase, outcome, fxKey } = state;
 
@@ -119,12 +129,12 @@ export function useRoundClock({
         dispatch({ type: "gameOver" });
       } else {
         setFuseLit(FUSE_SEGMENTS);
-        advance();
+        advanceFromEffect();
       }
     }, delay);
 
     return () => window.clearTimeout(t);
-  }, [phase, outcome, fxKey, advance, state.round.board, dispatch]);
+  }, [phase, outcome, fxKey, state.round.board, dispatch]);
 
   // Countdown: one beat per number, a shorter one on GO, then the first round.
   const { count } = state;
@@ -141,14 +151,14 @@ export function useRoundClock({
         } else {
           setFuseLit(FUSE_SEGMENTS);
           boardClockRef.current = null;
-          begin();
+          beginFromEffect();
         }
       },
       count > 0 ? RULES.countdownBeatMs : RULES.countdownGoMs,
     );
 
     return () => window.clearTimeout(t);
-  }, [phase, count, begin, dispatch]);
+  }, [phase, count, dispatch]);
 
   return fuseLit;
 }

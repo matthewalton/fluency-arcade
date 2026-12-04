@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useScreenAccount } from "@/components/ScreenAccount";
 import type { AccountUser } from "@/server/data/user";
@@ -110,7 +110,7 @@ export function useAccount(): Account {
   useEffect(stripLinkParams, []);
 
   // Signed out: no page this browser keeps may show the account any more.
-  const forget = useCallback(async () => {
+  const forget = async () => {
     try {
       await forgetAccount();
     } catch (error) {
@@ -118,9 +118,9 @@ export function useAccount(): Account {
       console.error(error);
       router.refresh();
     }
-  }, [router]);
+  };
 
-  const signIn = useCallback(async (provider: ProviderId) => {
+  const signIn = async (provider: ProviderId) => {
     // Back to the page the player signed in from (the hub, an area screen or the wordbook).
     const { error } = await authClient.signIn.social({
       provider,
@@ -128,9 +128,9 @@ export function useAccount(): Account {
     });
 
     return !error;
-  }, []);
+  };
 
-  const linkProvider = useCallback(async (provider: ProviderId) => {
+  const linkProvider = async (provider: ProviderId) => {
     setLinkResult(null);
     const back = `/?${LINK_PARAM}=${provider}`;
 
@@ -152,11 +152,11 @@ export function useAccount(): Account {
 
       return false;
     }
-  }, []);
+  };
 
-  const clearLinkResult = useCallback(() => setLinkResult(null), []);
+  const clearLinkResult = () => setLinkResult(null);
 
-  const signOut = useCallback(async () => {
+  const signOut = async () => {
     try {
       // Better Auth reports a refused sign-out in `error`, not by throwing.
       const { error } = await authClient.signOut();
@@ -177,9 +177,9 @@ export function useAccount(): Account {
     await forget();
 
     return true;
-  }, [forget]);
+  };
 
-  const deleteAccount = useCallback(async () => {
+  const deleteAccount = async () => {
     const { error } = await authClient.deleteUser();
 
     if (error) {
@@ -189,7 +189,7 @@ export function useAccount(): Account {
     await forget();
 
     return null;
-  }, [forget]);
+  };
 
   return {
     user,

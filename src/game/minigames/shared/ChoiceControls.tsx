@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useEffectEvent, useRef } from "react";
 
 import { WordWithReading } from "@/components/LangSpan";
 import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
@@ -27,6 +27,7 @@ export function useChoiceKeys(
   onSubmit: (answer: string) => void,
 ) {
   useArrowFocus(rowRef);
+  const submitFromEffect = useEffectEvent(onSubmit);
 
   useEffect(() => {
     if (!live) {
@@ -43,14 +44,14 @@ export function useChoiceKeys(
       const n = numberKey(e, options.length);
 
       if (n !== undefined) {
-        onSubmit(options[n - 1]);
+        submitFromEffect(options[n - 1]);
       }
     };
 
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [rowRef, live, options, onSubmit]);
+  }, [rowRef, live, options]);
 }
 
 /**
