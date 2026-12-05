@@ -446,7 +446,7 @@ export const ko = {
       blitz: "졌어요! 단어를 정말 잘 아네요.",
     },
     plate: "VS {rival} · {game}",
-    gotIt: "{rival} {seconds}초 만에 맞힘",
+    gotIt: "{rival} {seconds, number, ::.0}초 만에 맞힘",
     thinkingAria: "{rival} 답하는 중",
     missed: "틀림",
     wrongAria: "{rival} 오답: {answer}",

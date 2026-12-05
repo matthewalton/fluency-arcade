@@ -112,7 +112,7 @@ export function versusBand(
             ? t("versus.rivalFirst", { rival: rivalName })
             : t("bots.gotIt", {
                 rival: rivalName,
-                seconds: (rivalMs / 1000).toFixed(1),
+                seconds: rivalMs / 1000,
               }),
         word: "reveal",
       };

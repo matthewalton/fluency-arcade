@@ -535,8 +535,8 @@ export const en = {
     },
     /** The name plate over a bot game: the bot, then the game. */
     plate: "VS {rival} · {game}",
-    /** The band when the bot answers right first; seconds has one decimal. */
-    gotIt: "{rival} GOT IT IN {seconds}s",
+    /** The band when the bot answers right first, in seconds to one decimal. */
+    gotIt: "{rival} GOT IT IN {seconds, number, ::.0}s",
     /** The typing dots in the bot's bubble, for screen readers. */
     thinkingAria: "{rival} is answering",
     /** Beside the bot's name once it answered wrong this round. */
