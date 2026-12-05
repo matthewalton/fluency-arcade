@@ -306,3 +306,9 @@ _Avoid_: Word history page (word history is the data), mistakes, review list (th
 **Anki export**:
 A ready-made Anki deck (`.apkg`) of every item on the Wordbook's MISSED or BEST tab (all its pages, not just the page on screen; only the matches while the Wordbook is filtered), in the tab's current order, that opens straight into Anki (double-click, or File › Import) as the deck `<game name>::<target language>`. It carries its own two note types: one **item card** per item on `<game name>` (front the target, back every accepted answer or the grammar description) and, for an item missed in Gap Guard (from BEST: any item answered in Gap Guard), one **gap card** per gap sentence testing it on `<game name> Cloze` (the sentence with its blank as a cloze, `{{c1::answer}}`, its translation on the front, and the tested item on the back). Both tabs save into the same deck. Ids are stable: a note's guid comes from the item or prompt id, and the note types and deck have fixed ids, so an item on both tabs is one note and importing a later export updates the same notes and keeps their review history. Built in the browser, for accounts only, with its deck writer loaded on tap (ADR 0015). Known limit: notes imported earlier from #73's text file sit on the player's own Basic note type, and Anki skips an incoming note whose guid matches but whose note type differs, so those stay as they were until the player deletes them and imports again.
 _Avoid_: Deck, flashcard export, download
+
+## Development
+
+**E2E test**:
+A browser test in `e2e/` that plays the app the way a player does, through the real pages, on a desktop (Chromium) and a phone (WebKit), against a production build and the throwaway test database (ADR 0021). It waits on what the page shows (roles, text, URLs), never on fixed delays. A PR that adds or changes a player-facing flow adds or updates its E2E test.
+_Avoid_: Integration test, UI test, Playwright test (the tool, not the kind of test)

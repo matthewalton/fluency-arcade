@@ -9,6 +9,15 @@ pnpm dev      # http://localhost:3000
 
 CI (`.github/workflows/checks.yml`) runs on every pull request and push to `main`, on the Node version in `.nvmrc`, as parallel checks named for what they check: **Formatting and lint** (Prettier, ESLint, Stylelint), **Types** (tsc), **Unused code** (knip), **Unit tests** (`pnpm test`), **Pack content** (pack check) and **Production build** (`pnpm build`).
 
+**Browser tests** (`.github/workflows/browser-tests.yml`) run the E2E tests in `e2e/` on every pull request as two checks, **Browser tests (desktop Chromium)** and **Browser tests (phone WebKit)**: Playwright plays a production build as a guest would, against a throwaway Postgres behind Neon's local HTTP proxy, empty and migrated for each run (ADR 0021). Run them locally with Docker running:
+
+```bash
+pnpm test:e2e                                       # both projects
+pnpm test:e2e --project=desktop e2e/gauntlet.spec.ts # Playwright's arguments pass through
+```
+
+It starts the database (`e2e/compose.yml`), migrates it, builds and serves the app on port 3387 (or reuses a server already there), runs the tests and removes the database again. Shared helpers live in `e2e/fixtures/`; traces of failed tests are in `test-results/`.
+
 Rename the game in `src/config/game.ts` (`GAME_NAME`).
 
 Without a `.env.local` the game runs as guest-only; SIGN IN shows but can't complete. To work on accounts, see [Accounts](#accounts).
