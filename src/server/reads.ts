@@ -88,24 +88,58 @@ const missedSchema = z
   .min(1)
   .max(HISTORY_LIMITS.maxRounds);
 
+/** What game over's tip needs about the items one game missed. */
+export interface GameOverReads {
+  /**
+   * How often the account has missed each item in this pack (wrong answers
+   * and timeouts, every prompt kind); an item never played is left out.
+   * Null for a guest (ADR 0008).
+   */
+  totals: Partial<Record<string, number>> | null;
+  /** Each item's word note, for guests and accounts alike: notes are pack content. */
+  notes: Partial<Record<string, string>>;
+}
+
 /**
- * How often the signed-in account has missed each of these items in this
- * pack (wrong answers and timeouts, every prompt kind), for the game over
- * coach. An item never played is left out. Null for a guest (ADR 0008), a
- * pack that isn't one or ids that aren't a list of ids; the query reads only
- * the account's own rows, so an id the pack doesn't have finds nothing.
+ * What the game over coach needs about the items missed in one game, in one
+ * read so it lands in one go. Null for a pack that isn't one or ids that
+ * aren't a list of ids; the totals read only the account's own rows, so an
+ * id the pack doesn't have finds nothing.
  */
-export async function loadMissTotals(
+export async function loadGameOverReads(
   packId: unknown,
   itemIds: unknown,
-): Promise<Partial<Record<string, number>> | null> {
-  const userId = await currentUserId();
+): Promise<GameOverReads | null> {
   const ids = missedSchema.safeParse(itemIds);
 
-  if (!userId || !ids.success || !isPackId(packId)) {
+  if (!ids.success || !isPackId(packId)) {
     return null;
   }
 
+  const unique = [...new Set(ids.data)];
+  const [userId, allNotes] = await Promise.all([
+    currentUserId(),
+    readWordNotes(packId),
+  ]);
+  const notes = Object.fromEntries(
+    unique.flatMap((id) => {
+      const note = allNotes.get(id);
+
+      return note === undefined ? [] : [[id, note]];
+    }),
+  );
+
+  return {
+    totals: userId ? await missTotals(userId, packId, unique) : null,
+    notes,
+  };
+}
+
+async function missTotals(
+  userId: string,
+  packId: string,
+  itemIds: string[],
+): Promise<Partial<Record<string, number>>> {
   const rows = await getDb()
     .select({
       itemId: itemStat.itemId,
@@ -118,30 +152,10 @@ export async function loadMissTotals(
       and(
         eq(itemStat.userId, userId),
         eq(itemStat.packId, packId),
-        inArray(itemStat.itemId, [...new Set(ids.data)]),
+        inArray(itemStat.itemId, itemIds),
       ),
     )
     .groupBy(itemStat.itemId);
 
   return Object.fromEntries(rows.map((r) => [r.itemId, r.missed]));
-}
-
-const itemIdSchema = z.string().min(1).max(100);
-
-/**
- * The word note for the item game over's coach names, for guests and
- * accounts alike: notes are pack content, not account data. Null for an item
- * with no note, a pack with none, or input that isn't a pack and an item id.
- */
-export async function loadWordNote(
-  packId: unknown,
-  itemId: unknown,
-): Promise<string | null> {
-  const id = itemIdSchema.safeParse(itemId);
-
-  if (!isPackId(packId) || !id.success) {
-    return null;
-  }
-
-  return (await readWordNotes(packId)).get(id.data) ?? null;
 }

@@ -36,22 +36,26 @@ describe("gameOverTip: a guest's missed word", () => {
 
 describe("gameOverTip for an account", () => {
   it("names the word missed last this game, missed for the first time", () => {
-    assert.deepEqual(
-      gameOverTip(game([miss("a"), miss("b")]), { a: 1, b: 1 }),
-      {
-        kind: "missed",
-        itemId: "b",
-      },
-    );
+    assert.deepEqual(gameOverTip(game([miss("a"), miss("b")]), {}), {
+      kind: "missed",
+      itemId: "b",
+    });
   });
 
-  it("names a word missed before this game too, before this game's last miss", () => {
+  it("names a word missed in an earlier game", () => {
+    // The totals are read before this game is saved, so they hold earlier games only.
+    assert.deepEqual(gameOverTip(game([miss("a")]), { a: 1 }), {
+      kind: "missedAgain",
+      itemId: "a",
+    });
+  });
+
+  it("names the word missed most before this game, before this game's last miss", () => {
     // b was missed twice before this game, a once; c only now.
     assert.deepEqual(
       gameOverTip(game([miss("a"), miss("b"), miss("b"), miss("c")]), {
-        a: 2,
-        b: 4,
-        c: 1,
+        a: 1,
+        b: 2,
       }),
       { kind: "missedAgain", itemId: "b" },
     );
@@ -59,20 +63,20 @@ describe("gameOverTip for an account", () => {
 
   it("breaks a tie between words missed before by the later miss", () => {
     assert.deepEqual(
-      gameOverTip(game([miss("a"), miss("b"), right("c")]), { a: 3, b: 3 }),
+      gameOverTip(game([miss("a"), miss("b"), right("c")]), { a: 2, b: 2 }),
       { kind: "missedAgain", itemId: "b" },
     );
   });
 
   it("dates a word's tie by its latest miss this game", () => {
     assert.deepEqual(
-      gameOverTip(game([miss("b"), miss("a"), miss("b")]), { a: 2, b: 3 }),
+      gameOverTip(game([miss("b"), miss("a"), miss("b")]), { a: 1, b: 1 }),
       { kind: "missedAgain", itemId: "b" },
     );
   });
 
   it("takes a word missing from the totals as missed for the first time", () => {
-    // Offline: the totals didn't load, or this game wasn't saved.
+    // Offline: the totals didn't load.
     assert.deepEqual(gameOverTip(game([miss("a")]), {}), {
       kind: "missed",
       itemId: "a",

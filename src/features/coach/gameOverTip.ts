@@ -37,8 +37,7 @@ function longestRun(rounds: GameOverGame["rounds"]): number {
 
 /**
  * The item missed this game that the account missed most before it, or null
- * if none was missed before. `missTotals` already holds this game's rounds,
- * so this game's misses come off it; a tie goes to the later miss.
+ * if none was missed before. A tie goes to the later miss this game.
  */
 function missedAgain(
   rounds: GameOverGame["rounds"],
@@ -49,10 +48,8 @@ function missedAgain(
 
   for (const r of rounds) {
     if (!r.right) {
-      const count = (before.get(r.itemId) ?? missTotals[r.itemId] ?? 0) - 1;
-
       before.delete(r.itemId);
-      before.set(r.itemId, count);
+      before.set(r.itemId, missTotals[r.itemId] ?? 0);
     }
   }
 
@@ -71,8 +68,9 @@ function missedAgain(
  * The one tip after a game: a new best, then a daily challenge that counted,
  * then a word missed again, then the word missed last, then a general tip.
  * Null `missTotals` is a guest, whose tip comes from this game's rounds only
- * (ADR 0008); otherwise it is the account's misses per item, this game
- * included (an item not in it counts as never missed).
+ * (ADR 0008); otherwise it is the account's misses per item before this
+ * game, read before the game is saved (an item not in it counts as never
+ * missed).
  */
 export function gameOverTip(
   game: GameOverGame,
