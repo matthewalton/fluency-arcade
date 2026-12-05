@@ -1,18 +1,24 @@
-"use client";
-
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { AreaScreen } from "../hub/AreaScreen";
+import { DEFAULT_PACK_ID } from "@/config/game";
+import { getShellTranslations } from "@/i18n/shellTranslations";
+import { getPackShell } from "@/packs";
+
+import { PackFonts } from "../../components/PackFonts";
+import { packVars } from "../../components/packVars";
+import { AreaBar } from "../hub/AreaBar";
 
 import n from "../../components/nav.module.css";
+import styles from "../duel/game.module.css";
 
 /**
- * The Privacy Policy, the Terms of Service or the Credits under the shared top bar (BACK
- * to the hub, the page's title strip). The prose comes from the page, a
- * server component, so it is in the page's HTML, in the chosen pack's hole.
+ * The Privacy Policy, the Terms of Service or the Credits under the shared
+ * top bar (BACK to the hub, the page's title strip). Outside a pack: in the
+ * default interface language, and reading neither the chosen pack nor the
+ * account, so the whole page is static: the prose is in the default pack's
+ * word font, and the top bar has the sound button and no account corner.
  */
-export function LegalScreen({
+export async function LegalScreen({
   screen,
   updated,
   children,
@@ -27,11 +33,14 @@ export function LegalScreen({
       /** None: the Credits are generated. */ updated?: never;
     }
 ) & { children: ReactNode }) {
-  const t = useTranslations();
+  const t = await getShellTranslations();
+  const pack = getPackShell(DEFAULT_PACK_ID);
 
   return (
-    <AreaScreen screen={screen}>
-      {() => (
+    <div className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
+      <PackFonts pack={pack} />
+      <div className={n.screen}>
+        <AreaBar screen={screen} shell account={null} />
         <article className={n.legalText}>
           {updated && (
             <p className={n.legalUpdated}>
@@ -40,7 +49,7 @@ export function LegalScreen({
           )}
           {children}
         </article>
-      )}
-    </AreaScreen>
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { createContext, type ReactNode, use, useState } from "react";
 
 import { type Account, useAccount } from "@/features/account/useAccount";
 import { usePackContent } from "@/features/language/usePackContent";
@@ -15,45 +15,101 @@ import { PortalRoot } from "./ui/PortalRoot";
 import styles from "../features/duel/game.module.css";
 import n from "./nav.module.css";
 
-/** What a menu screen's top bar and contents get from the screen around them. */
-export interface AreaProps {
+/** What the parts of a menu screen read from the screen around them. */
+export interface MenuScreenValue {
   pack: PackShell;
+  /** The pack with its words and gaps; null until they have loaded. */
+  content: LanguagePack | null;
   account: Account;
   openSignIn: () => void;
 }
 
-/** What a menu screen's contents get: the above, and the pack with its words and gaps once they have loaded. */
-export interface MenuProps extends AreaProps {
-  content: LanguagePack | null;
-}
-
-/** An area that needs the pack's words and gaps: `pack` is the whole pack. */
-export type ContentAreaProps = Omit<AreaProps, "pack"> & { pack: LanguagePack };
+const MenuScreenContext = createContext<
+  (MenuScreenValue & { signInOpen: boolean; closeSignIn: () => void }) | null
+>(null);
 
 /**
- * A menu screen that plays no solo duel (the hub, the Versus and Study
- * areas, the Wordbook): loads the chosen pack's content, and puts its
- * top bar over its contents.
+ * The chosen pack, its content once loaded, the account and SIGN IN, for
+ * every client part of a menu screen (the hub, an area screen, the
+ * Wordbook, the Single player area). The screen's layout stays on the
+ * server and passes its parts as `children`; each client part reads this
+ * with `useMenuScreen`. `MenuSignIn` shows the sign-in dialog.
  */
-export function MenuScreen({
-  frameClassName,
-  bar,
-  children,
-}: {
-  /** A narrower page frame, such as the Wordbook's. */
-  frameClassName?: string;
-  bar: (props: AreaProps) => ReactNode;
-  children: (props: MenuProps) => ReactNode;
-}) {
+export function MenuScreenProvider({ children }: { children: ReactNode }) {
   const pack = useChosenPack();
   const content = usePackContent(pack.meta.id);
   const account = useAccount();
   const [signInOpen, setSignInOpen] = useState(false);
-  const props: AreaProps = {
-    pack,
-    account,
-    openSignIn: () => setSignInOpen(true),
-  };
+
+  return (
+    <MenuScreenContext
+      value={{
+        pack,
+        content,
+        account,
+        openSignIn: () => setSignInOpen(true),
+        signInOpen,
+        closeSignIn: () => setSignInOpen(false),
+      }}
+    >
+      {children}
+    </MenuScreenContext>
+  );
+}
+
+/** The menu screen around this part. Only under a `MenuScreenProvider`. */
+export function useMenuScreen(): MenuScreenValue {
+  const value = use(MenuScreenContext);
+
+  if (!value) {
+    throw new Error("useMenuScreen needs a MenuScreenProvider");
+  }
+
+  return value;
+}
+
+/** The sign-in dialog, while SIGN IN is open; inside the screen's `PortalRoot`, so it keeps the pack's fonts. */
+export function MenuSignIn() {
+  const value = use(MenuScreenContext);
+
+  if (!value?.signInOpen) {
+    return null;
+  }
+
+  return (
+    <SignInDialog onClose={value.closeSignIn} onSignIn={value.account.signIn} />
+  );
+}
+
+/**
+ * A menu screen that plays no solo duel (the hub, the area screens, the
+ * Wordbook): loads the chosen pack's content, and frames `children`, its
+ * top bar and contents, rendered on the server.
+ */
+export function MenuScreen({
+  frameClassName,
+  children,
+}: {
+  /** A narrower page frame, such as the Wordbook's. */
+  frameClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <MenuScreenProvider>
+      <MenuFrame frameClassName={frameClassName}>{children}</MenuFrame>
+    </MenuScreenProvider>
+  );
+}
+
+/** The menu screen's page, in its pack's fonts, with the sign-in dialog inside it. */
+function MenuFrame({
+  frameClassName,
+  children,
+}: {
+  frameClassName?: string;
+  children: ReactNode;
+}) {
+  const { pack } = useMenuScreen();
 
   return (
     <PortalRoot
@@ -61,16 +117,8 @@ export function MenuScreen({
       style={packVars(pack)}
     >
       <PackFonts pack={pack} />
-      <div className={`${n.screen} ${frameClassName ?? ""}`}>
-        {bar(props)}
-        {children({ ...props, content })}
-      </div>
-      {signInOpen && (
-        <SignInDialog
-          onClose={() => setSignInOpen(false)}
-          onSignIn={account.signIn}
-        />
-      )}
+      <div className={`${n.screen} ${frameClassName ?? ""}`}>{children}</div>
+      <MenuSignIn />
     </PortalRoot>
   );
 }

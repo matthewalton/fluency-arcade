@@ -1,5 +1,3 @@
-"use client";
-
 import { useSyncExternalStore } from "react";
 
 /** The stored value when it is one of the allowed values, else the fallback. */

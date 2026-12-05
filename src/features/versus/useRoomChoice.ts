@@ -1,5 +1,3 @@
-"use client";
-
 import { useOptimistic, useTransition } from "react";
 
 import { useSoloSettings } from "@/features/single-player/soloSettings";

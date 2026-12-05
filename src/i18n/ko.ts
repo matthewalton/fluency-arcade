@@ -142,7 +142,6 @@ export const ko = {
   stageProgressAria:
     "스테이지 {stage}: 다음 스테이지까지 {max}개 중 {n}개 정답",
   timeLeftAria: "남은 시간",
-  menu: "메뉴",
   menuAria: "메뉴로 돌아가기",
   nav: {
     languageHeading: "무엇을 배우나요?",

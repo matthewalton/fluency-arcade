@@ -9,8 +9,8 @@ import { showMinigame } from "@/features/single-player/minigameLink";
 import { useSoloSettings } from "@/features/single-player/soloSettings";
 import type { Direction } from "@/game/types";
 import type { Translator } from "@/i18n/translator";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
+import { useMenuScreen } from "../../components/MenuScreen";
 import { Button, buttonClass } from "../../components/ui/Button";
 import { CoachBubble } from "../coach/CoachBubble";
 import { PracticeChooser } from "../study/PracticeChooser";
@@ -83,21 +83,15 @@ function tipAction(
  * option A).
  */
 export function HubCoach({
-  shell,
-  content,
   tip,
-  userId,
-  onOpenSignIn,
 }: {
-  shell: PackShell;
-  content: LanguagePack | null;
   /** Read with the page, from the account's stats (or the guest tip). */
   tip: CoachTip;
-  /** Null for a guest. */
-  userId: string | null;
-  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
+
+  const { pack: shell, content, account, openSignIn } = useMenuScreen();
+  const userId = account.user?.id ?? null;
 
   const [practising, setPractising] = useState(false);
   const { setDirection } = useSoloSettings();
@@ -110,7 +104,7 @@ export function HubCoach({
   // are laid out unseen with a stand-in word, so nothing moves when it comes.
   const shown = line ?? reserveFor(tip, shell, t);
   const action = tipAction(shown?.tip, t, {
-    signIn: onOpenSignIn,
+    signIn: openSignIn,
     practise: () => setPractising(true),
     direction: setDirection,
   });

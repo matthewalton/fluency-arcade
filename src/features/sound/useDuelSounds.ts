@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 
 import { duelSounds, type SoundView } from "@/features/sound/duelSounds";

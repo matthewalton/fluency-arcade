@@ -11,6 +11,7 @@ import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
 
 import { FlameIcon } from "../../components/icons/FlameIcon";
+import { useMenuScreen } from "../../components/MenuScreen";
 import { Button } from "../../components/ui/Button";
 
 import n from "../../components/nav.module.css";
@@ -69,13 +70,13 @@ export function DailyCardFrame() {
 export function DailyCard({
   status,
   serverNow,
-  onOpenSignIn,
 }: {
   status: DailyStatus | null;
   serverNow: number;
-  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
+
+  const { openSignIn } = useMenuScreen();
 
   const { day, msLeft } = useUtcDay(serverNow);
   const router = useRouter();
@@ -91,7 +92,7 @@ export function DailyCard({
   // A guest sees the card with a sign-in prompt (ADR 0008).
   if (!status) {
     return (
-      <Button className={`${n.card} ${n.cardDaily}`} onClick={onOpenSignIn}>
+      <Button className={`${n.card} ${n.cardDaily}`} onClick={openSignIn}>
         <FlameIcon className={n.cardIcon} />
         {cardText(t("daily.guestLine"), t)}
         <Chevron />

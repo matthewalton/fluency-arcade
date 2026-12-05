@@ -25,7 +25,7 @@ export function HubFallback() {
       <div className={n.screen}>
         <TopBar lead={<Brand place="topBar" shell />} />
         <CoachBubble line={null} className={c.strip} />
-        <HubCards daily={<DailyCardFrame />} />
+        <HubCards daily={<DailyCardFrame />} shell />
         <LegalLinks shell />
       </div>
     </div>
@@ -34,24 +34,17 @@ export function HubFallback() {
 
 /**
  * An area screen's fallback: its top bar (BACK, the title strip, the sound
- * button) over its empty frame. Its words hold their place unseen, unless
- * the screen is `outsidePack`, always in the default interface language.
+ * button) over its empty frame. Its words hold their place unseen.
  */
-export function AreaFallback({
-  screen,
-  outsidePack = false,
-}: {
-  screen: BarScreen;
-  outsidePack?: boolean;
-}) {
+export function AreaFallback({ screen }: { screen: BarScreen }) {
   return (
     <div
-      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${outsidePack ? "" : n.shellText}`}
+      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${n.shellText}`}
     >
       <div
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
       >
-        <AreaBar screen={screen} />
+        <AreaBar screen={screen} shell />
       </div>
     </div>
   );

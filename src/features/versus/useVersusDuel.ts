@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { FUSE_SEGMENTS, RULES } from "@/config/game";

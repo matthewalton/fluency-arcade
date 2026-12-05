@@ -1,5 +1,3 @@
-"use client";
-
 import { SETTING_KEYS } from "../../config/game.ts";
 import { storedSetting } from "../../lib/storedSetting.ts";
 

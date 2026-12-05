@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
+import { AreaScreen } from "@/features/hub/AreaScreen";
 import { LeaderboardScreen } from "@/features/leaderboard/LeaderboardScreen";
 import { loadLeaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
@@ -38,7 +39,9 @@ async function Area() {
   return (
     <ScreenProvider {...screen}>
       <PackInterfaceText>
-        <LeaderboardScreen leaderboards={leaderboards} />
+        <AreaScreen screen="leaderboard">
+          <LeaderboardScreen leaderboards={leaderboards} />
+        </AreaScreen>
       </PackInterfaceText>
     </ScreenProvider>
   );

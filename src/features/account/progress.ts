@@ -1,5 +1,3 @@
-"use client";
-
 import { saveAccountBest } from "@/features/account/server/progress";
 import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { saveGauntletRun } from "@/features/gauntlet/server/gauntlet";

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import type { MenuProps } from "../../components/MenuScreen";
+import type { MenuScreenValue } from "../../components/MenuScreen";
 import { Button } from "../../components/ui/Button";
 import { RecordSlot, type SlotRecord } from "./VersusRecordSlot";
 
@@ -17,7 +17,7 @@ export function VersusRecordPanel({
   account,
   openSignIn,
   record,
-}: Pick<MenuProps, "account" | "openSignIn"> & { record: SlotRecord }) {
+}: Pick<MenuScreenValue, "account" | "openSignIn"> & { record: SlotRecord }) {
   const t = useTranslations();
 
   return (

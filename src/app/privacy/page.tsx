@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
-import { InScreen } from "@/components/InScreen";
-import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { LegalScreen } from "@/features/legal/LegalScreen";
 import { AccountDataSection } from "@/features/legal/privacy/AccountDataSection";
@@ -33,22 +30,18 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function PrivacyPage() {
   return (
-    <Suspense fallback={<AreaFallback screen="privacy" outsidePack />}>
-      <InScreen outsidePack>
-        <LegalScreen screen="privacy" updated="4 December 2026">
-          <OperatorSection />
-          <GuestSection />
-          <AccountDataSection />
-          <GoogleDataSection />
-          <LawfulBasisSection />
-          <ProcessorsSection />
-          <CookiesSection />
-          <RetentionSection />
-          <RightsSection />
-          <ChildrenSection />
-          <ChangesSection />
-        </LegalScreen>
-      </InScreen>
-    </Suspense>
+    <LegalScreen screen="privacy" updated="4 December 2026">
+      <OperatorSection />
+      <GuestSection />
+      <AccountDataSection />
+      <GoogleDataSection />
+      <LawfulBasisSection />
+      <ProcessorsSection />
+      <CookiesSection />
+      <RetentionSection />
+      <RightsSection />
+      <ChildrenSection />
+      <ChangesSection />
+    </LegalScreen>
   );
 }

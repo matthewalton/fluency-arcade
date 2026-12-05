@@ -1,5 +1,3 @@
-"use client";
-
 import type { MinigameId } from "@/game/minigames/shared/ids";
 import type { PromptKind } from "@/game/types";
 
