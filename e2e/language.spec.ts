@@ -1,17 +1,15 @@
-import { test as base } from "@playwright/test";
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
 import { PACK } from "./fixtures/guest";
 
-/** A first visit: no language picked yet, so no guest fixture. */
-const test = base;
-
+// A first visit: no language picked yet, so not the guest fixture's test.
 test("a first visit picks a language, lands on the hub and remembers it", async ({
   page,
   context,
   baseURL,
+  browserName,
 }) => {
   const spanish = page.getByRole("radio", { name: /SPANISH/ });
   const single = page.getByRole("link", { name: new RegExp(en.nav.single) });
@@ -40,7 +38,7 @@ test("a first visit picks a language, lands on the hub and remembers it", async 
 
   // WebKit drops a Secure cookie over http://localhost, where the tests run
   // (players are on https), so it gets the cookie the server sent.
-  if (!(await context.cookies()).some((c) => c.name === PACK_COOKIE)) {
+  if (browserName === "webkit") {
     await context.addCookies([
       { name: PACK_COOKIE, value: PACK, url: baseURL },
     ]);

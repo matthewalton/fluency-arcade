@@ -3,7 +3,8 @@ import { withoutClarifier } from "../../src/lib/matching";
 import gaps from "../../src/packs/es-en/gaps.json";
 import words from "../../src/packs/es-en/words.json";
 import { askableGaps, askableWords, getPackShell } from "../../src/packs/index";
-import { GAP_MARKER, type LanguagePack } from "../../src/packs/types";
+import { languagePackSchema } from "../../src/packs/schema";
+import { GAP_MARKER } from "../../src/packs/types";
 import { PACK } from "./guest";
 
 /**
@@ -11,11 +12,7 @@ import { PACK } from "./guest";
  * words would answer, so a test can answer right without guessing. The
  * files are PACK's.
  */
-const pack = {
-  ...getPackShell(PACK),
-  words,
-  gaps,
-} as LanguagePack;
+const pack = languagePackSchema.parse({ ...getPackShell(PACK), words, gaps });
 
 /** The pack's two languages' codes, as tiles carry them in `lang`. */
 export const LANGS = {
