@@ -97,6 +97,14 @@ describe("local realtime stand-in", () => {
     assert.ok(!stay.got.some((m) => m.action === 14));
   });
 
+  it("drops a token nobody uses within a minute", () => {
+    const ch = channel();
+    const token = grant(ch, `${ch}:p1`);
+
+    mock.timers.tick(60_000);
+    assert.equal(join(token, line().send), null);
+  });
+
   it("sends a heartbeat inside the idle interval, until the line closes", () => {
     const ch = channel();
     const a = line();

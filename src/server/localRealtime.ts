@@ -20,6 +20,8 @@ const A = {
 const LEAVE = 3;
 /** As Ably: a dropped client stays present this long, so a quick reconnect never reads as leaving. */
 const LINGER_MS = 15_000;
+/** A token nobody opened a line with is dropped after this. */
+const GRANT_TTL_MS = 60_000;
 /** Ably's `maxIdleInterval`: a heartbeat at least this often keeps the browser's line from reconnecting. */
 const IDLE_MS = 15_000;
 
@@ -54,7 +56,7 @@ const membersOf = (channel: string) => {
 };
 
 const tell = (channel: string, message: object) => {
-  for (const member of membersOf(channel).values()) {
+  for (const member of hub.channels.get(channel)?.values() ?? []) {
     for (const send of member.lines) {
       send(message);
     }
@@ -66,6 +68,7 @@ export function grant(channel: string, clientId: string): string {
   const token = crypto.randomUUID();
 
   hub.grants.set(token, { channel, clientId });
+  setTimeout(() => hub.grants.delete(token), GRANT_TTL_MS).unref();
 
   return token;
 }
@@ -108,6 +111,11 @@ export function join(token: string, send: Send): (() => void) | null {
 
     member.linger = setTimeout(() => {
       members.delete(clientId);
+
+      if (members.size === 0) {
+        hub.channels.delete(channel);
+      }
+
       tell(channel, {
         action: A.presence,
         channel,
@@ -134,5 +142,5 @@ export function publish(
 
 /** The client ids present on a channel right now. */
 export function presentClients(channel: string): Promise<Set<string>> {
-  return Promise.resolve(new Set(membersOf(channel).keys()));
+  return Promise.resolve(new Set(hub.channels.get(channel)?.keys()));
 }
