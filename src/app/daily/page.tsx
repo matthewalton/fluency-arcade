@@ -33,7 +33,7 @@ export default function DailyPage() {
   );
 }
 
-/** The static shell's skeleton of the daily duel, its words unseen until the interface language is known. */
+/** The static shell's skeleton of the daily duel. */
 async function Fallback() {
   const t = await getShellTranslations();
 

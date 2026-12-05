@@ -17,8 +17,17 @@ import { test as signedIn } from "./fixtures/signedIn";
  * in, so a second browser with it off keeps the skeleton on show.
  */
 
-/** The page at `url` as its static shell paints it, in a browser like `page`'s with JavaScript off. */
-async function staticShell(page: Page, browser: Browser, url: string) {
+/**
+ * The page at `url` as its static shell paints it, in a browser like `page`'s
+ * with JavaScript off. `status: false` for a fallback with no LOADING line
+ * (the hub's).
+ */
+async function staticShell(
+  page: Page,
+  browser: Browser,
+  url: string,
+  { status = true } = {},
+) {
   const {
     viewport,
     userAgent,
@@ -41,7 +50,11 @@ async function staticShell(page: Page, browser: Browser, url: string) {
   const shell = await context.newPage();
 
   await shell.goto(url);
-  await expect(shell.getByRole("status")).toHaveText(en.nav.loading);
+
+  if (status) {
+    await expect(shell.getByRole("status")).toHaveText(en.nav.loading);
+  }
+
   // Measured in the pixel font, as the loaded page is.
   await shell.evaluate(() => document.fonts.ready);
 
@@ -179,5 +192,39 @@ signedIn(
       page.getByRole("heading", { name: en.daily.tag, level: 1 }).locator(".."),
       page.getByRole("textbox", { name: en.inputLabel }),
     ]);
+  },
+);
+
+/** `text` is painted in the static shell: shown, and not drawn in a see-through colour. */
+async function expectPainted(shell: Page, text: string) {
+  const word = shell.getByText(text, { exact: true }).locator("visible=true");
+
+  await expect(word.first()).toBeVisible();
+  const colours = await word
+    .first()
+    .evaluate((el) => [
+      getComputedStyle(el).color,
+      getComputedStyle(el).webkitTextFillColor,
+    ]);
+
+  for (const colour of colours) {
+    expect(colour).not.toMatch(/rgba\(.*,\s*0\)|transparent/);
+  }
+}
+
+guest(
+  "fixed text is in the first paint: the hub's cards and a skeleton's words (#485)",
+  async ({ page, browser }) => {
+    await page.goto("/");
+    const hub = await staticShell(page, browser, "/", { status: false });
+
+    await expectPainted(hub, en.nav.single);
+    await expectPainted(hub, en.nav.singleLine);
+    await hub.context().close();
+
+    const single = await staticShell(page, browser, "/play");
+
+    await expectPainted(single, en.title.play);
+    await single.context().close();
   },
 );
