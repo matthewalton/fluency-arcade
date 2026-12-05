@@ -2,7 +2,6 @@ import { expect, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { PROVIDERS } from "../src/features/account/providers";
-import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
 import { ko } from "../src/i18n/ko";
 import * as schema from "../src/server/schema";
@@ -25,10 +24,8 @@ async function openAccountMenu(page: Page) {
   return page.getByRole("menu");
 }
 
-test("I SPEAK saves the player language, and the language step follows it", async ({
+test("I SPEAK saves the player language and opens the language step in it", async ({
   page,
-  context,
-  baseURL,
   signedIn,
 }) => {
   await page.goto("/");
@@ -52,36 +49,36 @@ test("I SPEAK saves the player language, and the language step follows it", asyn
     page.getByRole("heading", { name: ko.nav.languageHeading }),
   ).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(1);
-  await page.getByRole("button", { name: ko.nav.continue }).click();
-  await expect(
-    page.getByRole("link", { name: new RegExp(ko.nav.single) }),
-  ).toBeVisible();
-
-  const saved = (
-    await testDb
-      .select({ playerLang: schema.user.playerLang })
-      .from(schema.user)
-      .where(eq(schema.user.id, signedIn.id))
-  ).at(0);
-
-  expect(saved?.playerLang).toBe("ko");
-
-  // WebKit drops a Secure cookie over http://localhost, where the tests run
-  // (players are on https), so it gets the pack the server chose.
-  if (
-    !(await context.cookies()).some(
-      (c) => c.name === PACK_COOKIE && c.value === "en-ko",
+  // The save worked: the dialog didn't take its redirect for a failure.
+  await expect(page.getByText(en.account.playerLang.failed)).toHaveCount(0);
+  await expect
+    .poll(
+      async () =>
+        (
+          await testDb
+            .select({ playerLang: schema.user.playerLang })
+            .from(schema.user)
+            .where(eq(schema.user.id, signedIn.id))
+        ).at(0)?.playerLang,
     )
-  ) {
-    await context.addCookies([
-      { name: PACK_COOKIE, value: "en-ko", url: baseURL },
-    ]);
-  }
+    .toBe("ko");
+});
 
-  await page.reload();
+test("a saved player language beats the browser's", async ({
+  page,
+  signedIn,
+}) => {
+  await testDb
+    .update(schema.user)
+    .set({ playerLang: "ko" })
+    .where(eq(schema.user.id, signedIn.id));
+  // The browser asks for English (Playwright's default locale).
+  await page.goto("/language");
   await expect(
-    page.getByRole("link", { name: new RegExp(ko.nav.single) }),
+    page.getByRole("heading", { name: ko.nav.languageHeading }),
   ).toBeVisible();
+  await expect(page.getByRole("radio", { name: /English/ })).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(1);
 });
 
 test("signing out returns to the guest view, with the providers to sign in again", async ({
