@@ -20,9 +20,6 @@ import c from "../coach/coach.module.css";
 import styles from "../duel/game.module.css";
 import w from "./wordbook.module.css";
 
-/** Rows in the skeleton: a full page, as most Wordbooks have. */
-const ROWS = 20;
-
 /** Bar widths in `ch`, cycled so the rows don't look ruled: target, meaning, stat. */
 const BARS = [
   [4, 9, 3],
@@ -202,7 +199,7 @@ export async function BookSkeleton({
                   </span>
                 </div>
                 <ol className={w.list}>
-                  {Array.from({ length: ROWS }, (_, i) => (
+                  {Array.from({ length: WORDBOOK.pageSize }, (_, i) => (
                     <SkeletonRow key={i} bars={BARS[i % BARS.length]} />
                   ))}
                 </ol>
