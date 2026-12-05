@@ -21,3 +21,11 @@ export const SENTRY_OPTIONS = {
     stackFrameVariables: false,
   },
 } satisfies BrowserOptions;
+
+/**
+ * A warning Node prints itself ("(node:7) ExperimentalWarning: …", "(node:7)
+ * [DEP0040] DeprecationWarning: …"). Node writes it through `console.error`,
+ * so the server's console capture would report it as an error; it is about
+ * the runtime, not the game, so it is left out.
+ */
+export const NODE_WARNING = /^\(node:\d+\) (\[\w+\] )?\w*Warning: /;

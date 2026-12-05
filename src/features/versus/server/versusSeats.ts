@@ -1,4 +1,3 @@
-import { lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
@@ -15,6 +14,7 @@ import { getDb } from "../../../server/db";
 import { versusRoom } from "../../../server/schema";
 import { seatClaim, type SeatFrom } from "./seatClaim";
 import { dealFirstRound } from "./versusDeal";
+import { clearExpiredRooms } from "./versusExpired";
 import { roomSettings } from "./versusRequest";
 import { findRoom } from "./versusRoom";
 import type { Room } from "./versusRules";
@@ -92,10 +92,7 @@ export async function makeRoom(
     return null;
   }
 
-  const db = getDb();
-
-  // Expired rooms go, rounds and all: nothing is kept after a room is done.
-  await db.delete(versusRoom).where(lt(versusRoom.expiresAt, now));
+  await clearExpiredRooms(now);
 
   let code = randomCode();
 
@@ -105,17 +102,19 @@ export async function makeRoom(
 
   const secret = newToken();
 
-  await db.insert(versusRoom).values({
-    code,
-    packId,
-    ...room,
-    draw: dealDraw(pack, room),
-    p1Name: player.name,
-    p1UserId: player.userId,
-    p1Token: hashToken(secret),
-    expiresAt: new Date(now.getTime() + VERSUS.waitMs),
-    openSince: open ? now : null,
-  });
+  await getDb()
+    .insert(versusRoom)
+    .values({
+      code,
+      packId,
+      ...room,
+      draw: dealDraw(pack, room),
+      p1Name: player.name,
+      p1UserId: player.userId,
+      p1Token: hashToken(secret),
+      expiresAt: new Date(now.getTime() + VERSUS.waitMs),
+      openSince: open ? now : null,
+    });
 
   return { code, token: secret };
 }

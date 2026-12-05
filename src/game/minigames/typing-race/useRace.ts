@@ -3,6 +3,8 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { RACE, RULES } from "@/config/game";
 import { getBest, recordBest } from "@/features/account/progress";
+import { missedIds } from "@/features/coach/gameOverReads";
+import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import {
   loadMissedOrOffline,
   newDuelId,
@@ -13,7 +15,7 @@ import type { Difficulty } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
 
 import { initialRace, raceReducer, raceScore } from "./race";
-import { raceRecord } from "./raceRounds";
+import { raceRecord, raceRounds } from "./raceRounds";
 import {
   dealAhead,
   type RaceDraw,
@@ -36,8 +38,6 @@ export function useRace(
   const [state, dispatch] = useReducer(raceReducer, undefined, initialRace);
   // Whole seconds left on the clock: the HUD changes once a second, not every tick.
   const [secondsLeft, setSecondsLeft] = useState(RACE.runMs / 1000);
-  // Whether this run's send to word history has finished (also true for a guest, which sends nothing).
-  const [settled, setSettled] = useState(false);
   const stateRef = useRef(state);
   const drawRef = useRef<RaceDraw | null>(null);
   // The account's missed Typing race items, worked in early (ADR 0010); null for a guest or while loading.
@@ -88,7 +88,6 @@ export function useRace(
 
     drawRef.current = draw;
     runIdRef.current = newDuelId();
-    setSettled(false);
     setSecondsLeft(RACE.runMs / 1000);
     dispatch({
       type: "start",
@@ -110,13 +109,37 @@ export function useRace(
     return () => window.clearTimeout(t);
   }, [phase, count]);
 
+  // A run has no last band: its missed items are final once their piece is
+  // typed, so game over's tip is read each time a missed piece is finished,
+  // before the run is sent.
+  const tipRead = usePrefetchGameOverReads(
+    packId,
+    phase === "playing" ? missedIds(raceRounds(state)) : null,
+    startedAt,
+  );
+  const holdForTip = useEffectEvent(() => tipRead(RACE.tipHoldMs));
+
   // The clock runs from the first moment the player can type, not their first key.
   useEffect(() => {
     if (phase !== "playing") {
       return;
     }
 
+    let live = true;
     const end = startedAt + RACE.runMs;
+    // At 0:00 the board holds (typing no longer counts) while a miss's read
+    // is still on its way, so game over's strip is laid out at its tip's size.
+    const finish = async () => {
+      try {
+        await holdForTip();
+      } catch {
+        // Never thrown: the reads fall back themselves.
+      }
+
+      if (live) {
+        dispatch({ type: "timeUp" });
+      }
+    };
     const id = window.setInterval(() => {
       const left = end - performance.now();
 
@@ -124,11 +147,14 @@ export function useRace(
 
       if (left <= 0) {
         window.clearInterval(id);
-        dispatch({ type: "timeUp" });
+        void finish();
       }
     }, 100);
 
-    return () => window.clearInterval(id);
+    return () => {
+      live = false;
+      window.clearInterval(id);
+    };
   }, [phase, startedAt]);
 
   const { wpm } = raceScore(state);
@@ -154,7 +180,6 @@ export function useRace(
     const record = raceRecord(id, packId, stateRef.current, performance.now());
     const settle = async () => {
       await sendRecord(record);
-      setSettled(true);
       // The Wordbook's open rows ask the round log again for this run's words.
       await queryClient.invalidateQueries({ queryKey: [WORD_STATS_KEY] });
     };
@@ -200,5 +225,5 @@ export function useRace(
   /** Enter finishes the word typed so far, as Space does. */
   const enter = () => dispatch({ type: "enter", at: performance.now() });
 
-  return { state, secondsLeft, settled, start, type, enter };
+  return { state, secondsLeft, start, type, enter };
 }

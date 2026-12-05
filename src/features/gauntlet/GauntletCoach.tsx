@@ -81,7 +81,7 @@ export function GauntletCoach({
           )
         )
       }
-      className={c.over}
+      className={`${c.over} ${c.strip}`}
     />
   );
 }

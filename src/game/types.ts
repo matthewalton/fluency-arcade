@@ -252,7 +252,7 @@ export type StripMinigame = MinigameRules & Practised & StripView;
 
 /**
  * How a minigame deals a practice duel of an account's missed items, or
- * neither for one the Study area doesn't offer (Listening, for now).
+ * neither for one practice doesn't offer (Listening, for now).
  */
 type PracticeRules =
   Practised | { practiceItems?: never; startPracticeDraw?: never };

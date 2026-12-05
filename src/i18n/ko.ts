@@ -249,23 +249,6 @@ export const ko = {
     versusRival: "vs {name}",
     fullRecord: "전체 기록",
   },
-  studyArea: {
-    title: "학습",
-    guestTitle: "학습은 계정이 필요해요",
-    guestBody:
-      "로그인하면 틀린 단어가 모두 단어장에 모여 바로 연습할 수 있어요. 게스트도 나머지는 모두 플레이할 수 있어요.",
-    latestMissed: "최근 틀린 단어",
-    missedTimes: "{n}번 틀림",
-    counts: "틀림 {missed} · 최고 {best}",
-    openWordbook: "단어장 열기",
-    practiseTitle: "틀린 단어 연습",
-    nothingKept: "아직 저장된 단어 없음",
-    missed: "틀린 단어 {n}개",
-    needs: "{n}개 틀림, {min}개 필요",
-    practise: "연습",
-    practiseAria: "{way} 연습",
-    minigameWay: "{minigame}, {way}",
-  },
   title: {
     play: "플레이",
     choose: "{name} 선택",
@@ -663,8 +646,6 @@ export const ko = {
       "CPU 라이벌과 {wordStrike}(번역 입력) 또는 {gapGuard}(빠진 부분 고르기)로 대결하세요. 난이도 {difficulties}단계.",
     versusDescription:
       "비공개 방에서 친구와 경주하세요. {n}글자 방 코드를 공유하고 실시간으로 대결해요. 무료, 가입 필요 없음.",
-    studyDescription:
-      "틀린 단어를 모은 단어장과, 그 단어만으로 하는 연습 대결. 무료 계정에 저장돼요.",
     privacyDescription:
       "{game}가 저장하는 정보와 이유, 처리하는 곳, 계정과 데이터를 삭제하는 방법.",
     learnTitle: "아케이드 단어 게임으로 배우는 {language} 어휘",

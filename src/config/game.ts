@@ -134,6 +134,8 @@ export const VERSUS = {
   getReadyMs: 1_200,
   /** How long a round's outcome stays on screen before the next prompt. */
   roundPauseMs: 1_800,
+  /** A round a poll ends this long after its time ran out is reported as late: polls come every few seconds, so rounds aren't advancing. */
+  lateRoundMs: 10_000,
   /** Matching pairs: a wrong pair holds that player off the shared board this long. */
   pairLockoutMs: 2_000,
   /** Longest player name shown; longer names are cut. */
@@ -192,6 +194,8 @@ export const GAUNTLET = {
 export const RACE = {
   /** One clock for the whole run, the same at every difficulty, so WPM compares between runs. */
   runMs: 60_000,
+  /** The longest the board holds at 0:00 while game over's tip is still being read (a slow network), so Stik's strip has its size when the board appears. */
+  tipHoldMs: 1_500,
   /** Words dealt ahead of the caret; more are dealt whenever fewer are left. */
   wordsAhead: 60,
   /** Versus: the words dealt for a race, more than anyone can type in a run, since both play the same text. */

@@ -239,6 +239,9 @@ export function useVersusRoom(code: string) {
     void refresh();
   };
   const nudgeFromEffect = useEffectEvent(nudge);
+  const snapshotFromEffect = useEffectEvent(() =>
+    state.status === "ready" ? state.snapshot : null,
+  );
 
   // Listen, and be present, once seated.
   const seated = state.status === "ready";
@@ -266,6 +269,7 @@ export function useVersusRoom(code: string) {
           nudgeFromEffect();
         },
         onOpen: setLive,
+        snapshot: snapshotFromEffect,
       },
     );
   }, [seated, code]);

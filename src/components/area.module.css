@@ -1,40 +1,11 @@
 /*
- * The Versus and Study areas' contents (design canvas round 25,
- * LayoutSetVersus* and its round-23 phone and tablet-landscape boards; the
- * Study area has no board and follows the same grid). The Versus area's game
+ * The Versus area's contents (design canvas round 25, LayoutSetVersus* and
+ * its round-23 phone and tablet-landscape boards). The Versus area's game
  * grid and settings panel (round 37) are in versusPick.module.css. The frame and the top
  * bar are in nav.module.css. Breakpoints from src/config/layout.ts (600 and
  * 1200px).
  * Pixel rules: 4px borders, square corners, unblurred offset shadows, no motion.
  */
-
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: calc(24px * var(--s));
-  min-height: 0;
-
-  /* Room for the panels' shadows. */
-  padding: 0 10px 10px 0;
-}
-
-/* ---------- Light panels: the guest banner ---------- */
-
-.panelTitle {
-  margin: 0;
-  font-size: calc(19px * var(--s));
-  font-weight: 700;
-  letter-spacing: 3px;
-}
-
-.panelBody {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(17px * var(--s));
-  line-height: 1.4;
-  color: #4a4060;
-}
 
 .error {
   margin: 0;
@@ -43,34 +14,7 @@
   color: #ff8fa3;
 }
 
-.banner {
-  display: flex;
-  gap: calc(24px * var(--s));
-  align-items: center;
-  padding: calc(18px * var(--s)) calc(22px * var(--s));
-  border-color: var(--player);
-  box-shadow: 8px 8px 0 var(--player);
-}
-
-.bannerText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.banner .panelTitle {
-  font-size: calc(22px * var(--s));
-}
-
-.bannerButton {
-  flex: none;
-  min-height: 48px;
-  padding: 0 calc(22px * var(--s));
-  font-size: calc(20px * var(--s));
-}
-
-/* ---------- Dark panels: the versus record, the Wordbook, practice ---------- */
+/* ---------- Dark panels: the versus record ---------- */
 
 .dark {
   display: flex;
@@ -86,14 +30,6 @@
   display: flex;
   gap: 12px;
   align-items: center;
-}
-
-.darkIcon {
-  display: block;
-  flex: none;
-  width: calc(28px * var(--s));
-  height: calc(24px * var(--s));
-  color: var(--line);
 }
 
 .darkTitle {
@@ -212,201 +148,12 @@
   align-self: flex-start;
 }
 
-.studyPanels {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(24px * var(--s));
-  min-height: 0;
-}
-
-/* A guest's Wordbook and practice: shown dimmed, nothing to open. 0.55 is
-   the least that keeps the titles at 4.5:1 on the dark panels; the notes,
-   muted elsewhere, take the title colour here to stay above it too. */
-.locked {
-  opacity: 0.55;
-}
-
-.locked .wayNote {
-  color: var(--board);
-}
-
-/* The session is still loading: the panels wait, unseen and out of reach, for the banner (or none) above them. */
-.missedList,
-.ways {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.missedRow {
-  display: flex;
-  gap: 14px;
-  align-items: baseline;
-  padding: 6px 12px;
-  color: var(--ink);
-  background: var(--board);
-  border: 3px solid var(--ink);
-}
-
-.missedTarget {
-  font-family: var(--font-words);
-  font-size: calc(22px * var(--s));
-}
-
-.missedBase {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--font-words);
-  font-size: calc(16px * var(--s));
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.missedCount {
-  flex: none;
-  margin-inline-start: auto;
-  font-size: calc(14px * var(--s));
-  color: #b0213f;
-  letter-spacing: 1px;
-}
-
-.wordbookFoot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin-top: auto;
-}
-
-.counts {
-  font-size: calc(15px * var(--s));
-  color: var(--line);
-  letter-spacing: 1px;
-}
-
-.openWordbook,
-.practise {
-  --focus-shadow: 4px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-inline-start: auto;
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: 1px;
-  white-space: nowrap;
-  text-decoration: none;
-  border: 4px solid var(--ink);
-  box-shadow: 4px 4px 0 #000;
-}
-
-.openWordbook {
-  min-height: 46px;
-  padding: 0 calc(18px * var(--s));
-  font-size: calc(17px * var(--s));
-  background: var(--board);
-}
-
-.way {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 12px;
-  border: 3px solid #4e4670;
-}
-
-.wayText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.wayName {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  font-size: calc(17px * var(--s));
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-/* A Word Strike way's direction. */
-.chipDark {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 2px 8px;
-  font-size: calc(13px * var(--s));
-  font-weight: 400;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  border: 3px solid #4e4670;
-}
-
-.wayNote {
-  font-family: var(--font-words);
-  font-size: calc(14px * var(--s));
-  color: var(--line);
-}
-
-.practise {
-  flex: none;
-  min-height: 44px;
-  padding: 0 calc(16px * var(--s));
-  font-size: calc(16px * var(--s));
-  background: var(--accent);
-}
-
-.practise:disabled,
-.openWordbook:disabled {
-  background: var(--muted);
-  box-shadow: none;
-}
-
-/* ---------- One column: a phone, and a tablet in portrait ---------- */
-
-@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
-  .studyPanels {
-    flex: none;
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ---------- Phone ---------- */
 
 @media (width < 600px) {
-  .body {
-    gap: 16px;
-    padding: 0 8px 8px 0;
-  }
-
   /* The third of RECENT_SHOWN latest matches (VersusArea.tsx). */
-  .missedList,
   .match:nth-child(3) {
     display: none;
-  }
-
-  .panelTitle {
-    font-size: 18px;
-  }
-
-  .banner {
-    flex-direction: column;
-    gap: 12px;
-    align-items: stretch;
-    padding: 14px 16px 16px;
-  }
-
-  .banner .panelTitle {
-    font-size: 18px;
   }
 
   .dark {

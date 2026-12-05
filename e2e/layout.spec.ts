@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createTranslator } from "next-intl";
 
+import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import type { RoomView } from "../src/features/versus/versus";
 import { en, type InterfaceText } from "../src/i18n/en";
@@ -120,6 +121,32 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
   expect((await modeBar.boundingBox())?.y).toBe(before);
 });
 
+/**
+ * Waits for the carousel to stop sliding to `card`: no transform transition
+ * left on the card or the track around it. It slides in steps
+ * (steps() in CSS), so Playwright can take it as still between two steps and
+ * press PLAY there; the next step moves PLAY off the pointer before the
+ * release, and the press never plays (#433).
+ */
+async function expectCardStill(card: Locator) {
+  await expect
+    .poll(() =>
+      card.evaluate(
+        (el) =>
+          document
+            .getAnimations()
+            .filter(
+              (a) =>
+                a instanceof CSSTransition &&
+                a.transitionProperty === "transform" &&
+                a.effect instanceof KeyframeEffect &&
+                a.effect.target?.contains(el) === true,
+            ).length,
+      ),
+    )
+    .toBe(0);
+}
+
 test("Typing race's text fits above the phone keyboard", async ({ page }) => {
   const name = en.modes["typing-race"];
 
@@ -137,6 +164,7 @@ test("Typing race's text fits above the phone keyboard", async ({ page }) => {
 
     await expect(card).toBeVisible({ timeout: 1000 });
   }).toPass();
+  await expectCardStill(card);
   await card.getByRole("button", { name: en.title.play }).click();
   await page.getByRole("button", { name: en.start }).click();
   await page.getByRole("button", { name: en.keyboardTip.done }).click();
@@ -175,8 +203,8 @@ test("the game header stays on one line at 360px", async ({ page }) => {
     await page.getByRole("button", { name: en.title.next }).press("Enter");
   }
 
-  // The carousel slides; PLAY is clicked once the card has stopped in view.
-  await expect(card).toBeInViewport({ ratio: 1 });
+  // The carousel slides; PLAY is clicked once the card has stopped.
+  await expectCardStill(card);
   await card.getByRole("button", { name: en.title.play }).click();
   await expect(page.getByRole("button", { name: en.start })).toBeVisible();
 
@@ -305,6 +333,55 @@ test("Stik's SIGN IN on the hub's strip opens sign-in", async ({ page }) => {
   await expect(
     page.getByRole("dialog", { name: en.account.panelTitle }),
   ).toBeVisible();
+});
+
+/** Loses a Word Strike duel with a wrong answer for each heart, up to game over. */
+async function loseWordStrike(page: Page) {
+  await page.goto("/play");
+  await startWordStrike(page);
+  const input = page.getByRole("textbox");
+  const go = page.getByRole("button", { name: en.go });
+
+  for (let left = RULES.startHearts - 1; left >= 0; left--) {
+    // GO is live once the round is: typing before it is cleared.
+    await expect(go).toBeEnabled();
+    // A wrong answer in the answer's script: one in another script is not taken.
+    await input.fill("가가가");
+    await go.click();
+    // The next answer waits for this one's heart to break.
+    await expect(
+      page.getByRole("img", {
+        name: t("heartsAria", {
+          who: en.you,
+          n: left,
+          max: RULES.startHearts,
+        }),
+      }),
+    ).toBeVisible();
+  }
+
+  await expect(page.getByText(en.toReview)).toBeVisible();
+}
+
+test("Stik's strip at game over keeps TO REVIEW in place, and its SIGN IN opens sign-in", async ({
+  page,
+}) => {
+  await loseWordStrike(page);
+  const review = page.getByText(en.toReview);
+  // Its place in the layout: tapping the button may scroll the board.
+  const top = () =>
+    review.evaluate((e) =>
+      e instanceof HTMLElement ? e.offsetTop : Number.NaN,
+    );
+  const before = await top();
+
+  // The button takes taps once the tip has typed in; the strip already had
+  // the tip's size, so the list under it hasn't moved.
+  await page.getByRole("button", { name: en.coach.signIn }).tap();
+  await expect(
+    page.getByRole("dialog", { name: en.account.panelTitle }),
+  ).toBeVisible();
+  expect(await top()).toBe(before);
 });
 
 test("no screen scrolls sideways", async ({ page }) => {

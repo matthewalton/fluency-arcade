@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
+import { missedIds } from "@/features/coach/gameOverReads";
+import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
 import type {
   Difficulty,
@@ -18,6 +20,7 @@ import type { LanguagePack } from "@/packs/types";
 
 import { useSoloDuelSounds } from "../sound/useSoloDuelSounds";
 import { DuelBoard } from "./DuelBoard";
+import { duelCoachGame } from "./duelCoachGame";
 import { DuelGameOver } from "./DuelGameOver";
 import { DuelModeBar } from "./DuelModeBar";
 import { Hud } from "./Hud";
@@ -71,6 +74,14 @@ export function Duel({
   const tip = useKeyboardTip(minigame, state.round.answerLang, start);
 
   useSoloDuelSounds(state, fuseLit);
+  // Game over's tip is read while the last answer's band plays.
+  const lastBand = state.phase === "resolving" && state.outcome?.gameOver;
+
+  usePrefetchGameOverReads(
+    pack.meta.id,
+    lastBand ? missedIds(duelCoachGame(state).rounds) : null,
+    state.startedAt,
+  );
   useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
   const lost = state.hurtKey > 0;
   const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
@@ -97,7 +108,6 @@ export function Duel({
           <DuelGameOver
             state={state}
             pack={pack}
-            settled={settled}
             signedIn={account.user != null}
             daily={daily != null}
             dailyLoad={dailyLoad}

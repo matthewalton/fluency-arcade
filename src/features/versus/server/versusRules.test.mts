@@ -11,8 +11,10 @@ import {
   endsAtDeadline,
   forfeitOf,
   heartsOf,
+  lateRoundMs,
   matchOver,
   scoreOf,
+  stuckMidMatch,
   winnerOf,
 } from "./versusRules.ts";
 
@@ -124,5 +126,52 @@ describe("endsAtDeadline", () => {
   // A race or a Matching pairs board judged after a forfeit could hand the win to the leaver.
   it("never ends a round once a seat has left: the match is already over", () => {
     assert.ok(!endsAtDeadline({ p1Left: false, p2Left: true }, open, after));
+  });
+});
+
+describe("stuckMidMatch", () => {
+  const joined = { p2Token: "token", ...stayed };
+  const strike = (winner: "p1" | "p2" | null) => ({
+    winner,
+    outcome: winner ? ("correct" as const) : null,
+    minigame: "word-strike" as const,
+  });
+
+  it("is a joined room with no winner where both players stayed", () => {
+    assert.equal(stuckMidMatch(joined, [strike("p1"), strike(null)]), true);
+  });
+
+  it("is not a room nobody joined", () => {
+    assert.equal(stuckMidMatch({ ...joined, p2Token: null }, []), false);
+  });
+
+  it("is not a match already won", () => {
+    assert.equal(
+      stuckMidMatch(joined, [strike("p1"), strike("p1"), strike("p1")]),
+      false,
+    );
+  });
+
+  it("is not a match a player left", () => {
+    assert.equal(
+      stuckMidMatch({ ...joined, p2Left: true }, [strike(null)]),
+      false,
+    );
+  });
+
+  it("is not a Typing race that ended in a draw", () => {
+    assert.equal(stuckMidMatch(joined, race(null, "timeout")), false);
+  });
+});
+
+describe("lateRoundMs", () => {
+  const deadline = new Date(100_000);
+
+  it("is how long ago the round's time ran out, past the late threshold", () => {
+    assert.equal(lateRoundMs({ deadline }, new Date(112_500)), 12_500);
+  });
+
+  it("is null for a round ended within the threshold", () => {
+    assert.equal(lateRoundMs({ deadline }, new Date(110_000)), null);
   });
 });

@@ -21,14 +21,12 @@ import r from "./race.module.css";
 export function RaceGameOver({
   state,
   pack,
-  settled,
   signedIn,
   onStart,
   onOpenSignIn,
 }: {
   state: RaceState;
   pack: LanguagePack;
-  settled: boolean;
   signedIn: boolean;
   onStart: () => void;
   onOpenSignIn: () => void;
@@ -79,7 +77,6 @@ export function RaceGameOver({
             dailyDone: null,
           }}
           pack={pack}
-          settled={settled}
           signedIn={signedIn}
           daily={null}
           onOpenSignIn={onOpenSignIn}

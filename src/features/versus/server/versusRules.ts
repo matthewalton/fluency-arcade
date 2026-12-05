@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { RULES } from "../../../config/game.ts";
+import { RULES, VERSUS } from "../../../config/game.ts";
 import type { Round } from "../../../game/types.ts";
 import type { LanguagePack } from "../../../packs/types.ts";
 import type { versusRoom, versusRound } from "../../../server/schema.ts";
@@ -19,7 +19,7 @@ import {
  */
 
 export type Room = typeof versusRoom.$inferSelect;
-type RoundRow = typeof versusRound.$inferSelect;
+export type RoundRow = typeof versusRound.$inferSelect;
 type Left = Pick<Room, "p1Left" | "p2Left">;
 
 export const sha256Hex = (text: string) =>
@@ -145,4 +145,27 @@ export function winnerOf(room: Left, score: MatchScore): Seat | null {
   const forfeit = forfeitOf(room, score);
 
   return heartsWinner(score.hearts) ?? (forfeit ? otherSeat(forfeit) : null);
+}
+
+/**
+ * Whether an expired room was stuck mid-match: PLAYER 2 had joined, nobody
+ * won or drew, and neither seat left. A match that ends any of those ways
+ * closes the room itself, so expiring like this means it stopped advancing.
+ */
+export const stuckMidMatch = (
+  room: Left & Pick<Room, "p2Token">,
+  rounds: readonly ScoredRound[],
+): boolean =>
+  room.p2Token != null &&
+  leftOf(room).length === 0 &&
+  !matchOver(scoreOf(rounds));
+
+/** How late a round ended past its deadline, if later than `VERSUS.lateRoundMs`; null if on time. */
+export function lateRoundMs(
+  round: Pick<RoundRow, "deadline">,
+  now: Date,
+): number | null {
+  const late = now.getTime() - round.deadline.getTime();
+
+  return late > VERSUS.lateRoundMs ? late : null;
 }

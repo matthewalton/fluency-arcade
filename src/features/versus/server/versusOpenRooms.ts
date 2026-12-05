@@ -12,6 +12,7 @@ import type { RoomChoice } from "@/features/versus/versusRounds";
 import { presentClients } from "../../../server/ably";
 import { getDb } from "../../../server/db";
 import { versusRoom } from "../../../server/schema";
+import { reportVersusError } from "./versusHealth";
 import type { Room } from "./versusRules";
 import { type SeatPlayer, type TakenSeat, takeSeat } from "./versusSeats";
 
@@ -55,11 +56,11 @@ function openRooms(
 }
 
 /** The client ids on a room's channel; null if Ably couldn't say. */
-async function presentIn(code: string): Promise<Set<string> | null> {
+async function presentIn(room: Room): Promise<Set<string> | null> {
   try {
-    return await presentClients(roomChannel(code));
+    return await presentClients(roomChannel(room.code));
   } catch (e) {
-    console.error("versus: presence check failed", e);
+    reportVersusError("presence-failed", e, room);
 
     return null;
   }
@@ -77,7 +78,7 @@ const seatPorts = (player: SeatPlayer, now: Date) => ({
   presence: async (room: Room) =>
     makerPresence(
       room.openSince ?? now,
-      await presentIn(room.code),
+      await presentIn(room),
       seatClientId(room.code, "p1"),
       now,
     ),
