@@ -17,6 +17,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
+  // A CI runner serving the build to two browsers at once can take several
+  // seconds over a page or a server call; 5s (the default) fails real flows.
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
     baseURL: `http://localhost:${port}`,

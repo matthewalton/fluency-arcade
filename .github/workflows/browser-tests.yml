@@ -56,7 +56,8 @@ jobs:
 
       - name: Browser tests
         run: pnpm test:e2e --project=${{ matrix.project }}
-        # A placeholder, not a secret: Better Auth wants a non-default secret. The tests play as guests.
+        # A placeholder, not a secret: Better Auth wants a non-default secret, and the signed-in tests sign
+        # their test players' session cookies with it (ADR 0021).
         env:
           BETTER_AUTH_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
           # Ably's dev key, for Versus (ADR 0012). Without the secret the Versus tests skip.
