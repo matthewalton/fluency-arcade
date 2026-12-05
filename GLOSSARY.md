@@ -135,7 +135,7 @@ The language the player already knows, used for translations and answers in the 
 _Avoid_: Native language, L1
 
 **Interface language**:
-The language the game's own text (buttons, titles, the coach, dates) is shown in: the chosen language pack's base language, so the language step is the only choice. English before a language is chosen and on pages outside a pack (privacy, terms, credits, `/learn`, error pages). A pack is listed on the language step only once its base language has interface text. In code it is next-intl's **locale**, read from the chosen pack (ADR 0001); say interface language everywhere else.
+The language the game's own text (buttons, titles, the coach, dates) is shown in: the chosen language pack's base language, so the language step is the only choice. English before a language is chosen and on pages outside a pack (privacy, terms, credits, `/learn`, error pages). A pack is listed on the language step only once its base language has interface text. For now every listed pack is learned from English (ADR 0023). In code it is next-intl's **locale**, read from the chosen pack (ADR 0001); say interface language everywhere else.
 _Avoid_: UI language, app language
 
 **Direction**:

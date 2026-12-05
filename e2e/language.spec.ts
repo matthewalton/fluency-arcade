@@ -51,3 +51,22 @@ test("a first visit picks a language, lands on the hub and remembers it", async 
   await page.goto("/language");
   await expect(spanish).toBeChecked();
 });
+
+test("a cookie naming the hidden English for Korean speakers course falls back to the language step", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: PACK_COOKIE, value: "en-ko", url: baseURL },
+  ]);
+  await page.goto("/");
+
+  // English is the only base language for now (ADR 0023): the player picks a course again.
+  await expect(
+    page.getByRole("heading", { name: en.nav.languageHeading }),
+  ).toBeVisible();
+  await expect(page.getByRole("radio", { name: /SPANISH/ })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /English/ })).toHaveCount(0);
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+});
