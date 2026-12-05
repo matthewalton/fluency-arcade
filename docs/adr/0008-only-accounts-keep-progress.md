@@ -18,3 +18,7 @@ The word history page and the "past miss" effect only need item stats. The round
 ## Update: account data comes with the page (#248)
 
 An account's best scores, daily streak and missed items are read on the server with each page and cached in the browser's router only (`"use cache: private"`, ADR 0018), never in `localStorage`. A guest's pages read nothing: no session cookie, the same features.
+
+## Update: versus rounds count, written by the server (#425)
+
+Rounds played in a versus room count in each account seat's word history. The server writes them as each write on a round lands (an answer, a pair on a board, a Typing race's finished words, the deadline), never the browser, because a room's rounds are deleted on a rematch and the server already judges them; each conditional write lands once, so each round is recorded once. Each match is one `duel` row per account, scored 0 so versus never counts as a best score. `duel` carries a `mode` (`solo`, `versus`, `bot`; rows from before are `solo`), so the round log can tell them apart. A guest seat keeps nothing.

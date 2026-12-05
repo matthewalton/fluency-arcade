@@ -43,6 +43,8 @@ export const OUTCOMES = [
 ] as const satisfies readonly Reason[];
 /** A versus room's two seats: PLAYER 1 made the room, PLAYER 2 joined it. */
 export const SEATS = ["p1", "p2"] as const;
+/** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, or against a bot. */
+export const DUEL_MODES = ["solo", "versus", "bot"] as const;
 /** How a versus match ended: the loser ran out of hearts (or lost a Typing race), left before it was won, or a Typing race was a tie. */
 export const MATCH_ENDS = ["hearts", "left", "draw"] as const;
 
@@ -163,7 +165,7 @@ const userId = () =>
     .notNull()
     .references(() => user.id, { onDelete: "cascade" });
 
-/** One finished or abandoned duel played by an account. */
+/** One finished or abandoned duel played by an account, or its part of a versus match. */
 export const duel = pgTable(
   "duel",
   {
@@ -173,6 +175,8 @@ export const duel = pgTable(
     minigameId: text("minigame_id").notNull(),
     /** Null for minigames without a direction. */
     direction: text("direction", { enum: DIRECTIONS }),
+    /** Rows from before modes were kept are solo. */
+    mode: text("mode", { enum: DUEL_MODES }).notNull().default("solo"),
     score: integer("score").notNull(),
     stageReached: integer("stage_reached").notNull(),
     rounds: integer("rounds").notNull(),
