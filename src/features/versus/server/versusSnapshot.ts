@@ -12,8 +12,8 @@ import {
 import { matchRowOf } from "@/features/versus/versusRecord";
 import { loadPack } from "@/packs";
 
-import { publish } from "../../../server/ably";
 import { getDb } from "../../../server/db";
+import { publish } from "../../../server/realtime";
 import { versusMatch } from "../../../server/schema";
 import { loadRounds } from "./versusDeal";
 import { reportVersusError } from "./versusHealth";

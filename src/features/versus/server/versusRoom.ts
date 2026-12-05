@@ -4,8 +4,8 @@ import { VERSUS } from "@/config/game";
 import { roomChannel, type Seat, seatClientId } from "@/features/versus/versus";
 import type { settingsChange } from "@/features/versus/versusRounds";
 
-import { presentClients } from "../../../server/ably";
 import { getDb } from "../../../server/db";
+import { presentClients } from "../../../server/realtime";
 import { versusRoom } from "../../../server/schema";
 import { seatNameClears } from "./seatNames";
 import { loadRounds } from "./versusDeal";
