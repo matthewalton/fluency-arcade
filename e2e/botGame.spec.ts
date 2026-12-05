@@ -48,10 +48,10 @@ test("a bot game plays to game over, and the Versus area remembers BOT and the b
   await expect(page.getByText(en.versus.roundsWon)).toBeVisible();
   expect(sent.filter((s) => !s.includes("/_vercel/"))).toEqual([]);
 
-  // PLAY AGAIN starts the countdown against the same bot; BACK goes to the Versus area.
-  await again.click();
-  await expect(again).toBeHidden();
-  await page.goto("/versus");
+  // PLAY AGAIN has focus; BACK goes to the Versus area, which remembers BOT and the bot.
+  await expect(again).toBeFocused();
+  await page.getByRole("link", { name: en.bots.back, exact: true }).click();
+  await expect(page).toHaveURL(/\/versus$/);
   await expect(
     opponents.getByRole("radio", { name: en.bots.bot }),
   ).toHaveAttribute("aria-checked", "true");
