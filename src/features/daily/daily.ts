@@ -41,9 +41,11 @@ export function secondsUntilNextDay(now: Date): number {
 
 /**
  * A `cacheLife` that ends at the next UTC midnight, when a new challenge
- * starts. At least 5 minutes of it lets a page's prefetch carry the account
- * data that uses it, so the hub shows at once (#471); a server action that
- * changes what it shows (`updateTag`, a pack chosen) clears it sooner.
+ * starts, so the hub's account data is kept in the browser until then (#471);
+ * a server action that changes what it shows (`updateTag`, a pack chosen)
+ * clears it sooner. In the day's last 5 minutes it is too short for a
+ * prefetch to carry, so the hub may load again then; no floor, which would
+ * keep yesterday's daily card.
  */
 export function untilNextDay(now: Date) {
   const seconds = secondsUntilNextDay(now);
