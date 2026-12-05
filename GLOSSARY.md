@@ -119,7 +119,7 @@ A self-contained set of data for one target language learned from one base langu
 _Avoid_: Language, course, deck
 
 **Language step**:
-The screen for choosing a language: WHAT ARE YOU LEARNING?, one tile per language pack and CONTINUE, which remembers the language on this device and opens the hub. It is the first screen at `/` until a language is chosen, and the only place to choose another one: the hub's logo links to it (`/language`, with `< BACK` to the hub). There is no language chip in the top bar.
+The screen for choosing a language, in the **player language**: WHAT ARE YOU LEARNING?, one tile per language pack taught from the player language and CONTINUE, which remembers the language on this device and opens the hub. It is the first screen at `/` until a language is chosen, and the only place to choose another one: the hub's logo links to it (`/language`, with `< BACK` to the hub). There is no language chip in the top bar.
 _Avoid_: Onboarding, language picker, language chip, language switcher
 
 **Target language**:
@@ -130,8 +130,12 @@ _Avoid_: Foreign language, L2
 The language the player already knows, used for translations and answers in the reverse direction.
 _Avoid_: Native language, L1
 
+**Player language**:
+The base language a player speaks: one of the base languages with interface text, today English and Korean. For an account it is the language saved with I SPEAK in the account menu, if set; otherwise, and for guests, it is taken from the browser's `Accept-Language`, English when that names none of them. The language step is shown in it and lists only the packs taught from it (ADR 0022).
+_Avoid_: Native language, UI language, locale
+
 **Interface language**:
-The language the game's own text (buttons, titles, the coach, dates) is shown in: the chosen language pack's base language, so the language step is the only choice. English before a language is chosen and on pages outside a pack (privacy, terms, credits, `/learn`, error pages). A pack is listed on the language step only once its base language has interface text. In code it is next-intl's **locale**, read from the chosen pack (ADR 0001); say interface language everywhere else.
+The language the game's own text (buttons, titles, the coach, dates) is shown in: the chosen language pack's base language, so the language step is the only choice. The language step itself is in the **player language**. English before a language is chosen and on pages outside a pack (privacy, terms, credits, `/learn`, error pages). A pack is listed on the language step only once its base language has interface text. In code it is next-intl's **locale**, read from the chosen pack (ADR 0001); say interface language everywhere else.
 _Avoid_: UI language, app language
 
 **Direction**:
