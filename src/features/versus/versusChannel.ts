@@ -5,6 +5,7 @@ import {
   reportRoomFault,
   type RoomFault,
 } from "@/features/versus/versusFaults";
+import { LOCAL_REALTIME_PATH, type RealtimeGrant } from "@/lib/realtime";
 
 /**
  * A browser's line to its room's Ably channel (ADR 0012), spoken in
@@ -15,7 +16,8 @@ import {
  * connection (an expired token included) reconnects with a fresh token after
  * a short wait; Ably keeps a dropped seat present for 15 seconds, so a quick
  * reconnect is never seen as leaving. Each kind of fault is told once per
- * visit to Sentry, however many retries it takes.
+ * visit to Sentry, however many retries it takes. Off the live site the same
+ * messages come from the local stand-in over Server-Sent Events (ADR 0022).
  */
 const REALTIME = "wss://realtime.ably.io/";
 const RETRY_MS = 2_000;
@@ -41,6 +43,47 @@ const A = {
 /** Presence actions. */
 const P = { enter: 2, leave: 3 } as const;
 
+/** An open connection: Ably's WebSocket, or the local stand-in's event stream. */
+interface Line {
+  send: (data: string) => void;
+  close: () => void;
+}
+
+/** Opens the line a grant is for; `onData` gets each protocol message, `onDown` a dropped line. */
+function openLine(
+  grant: RealtimeGrant,
+  onData: (data: string) => void,
+  onDown: () => void,
+): Line {
+  if (grant.via === "local") {
+    const events = new EventSource(
+      `${LOCAL_REALTIME_PATH}/${encodeURIComponent(grant.token)}`,
+    );
+
+    events.onmessage = (e: MessageEvent<string>) => onData(e.data);
+    // EventSource would retry with the spent token; `onDown` reconnects with a fresh one.
+    events.onerror = onDown;
+
+    // The stand-in attaches and enters presence for the browser, so there is nothing to send.
+    return { send: () => undefined, close: () => events.close() };
+  }
+
+  const ws = new WebSocket(
+    `${REALTIME}?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(grant.token)}`,
+  );
+
+  ws.onmessage = (e: MessageEvent<string>) => onData(e.data);
+  ws.onclose = ws.onerror = onDown;
+
+  return {
+    send: (data) => ws.send(data),
+    close: () => {
+      ws.onclose = ws.onmessage = ws.onerror = null;
+      ws.close();
+    },
+  };
+}
+
 interface ProtocolMessage {
   action: number;
   channel?: string;
@@ -52,7 +95,7 @@ interface ProtocolMessage {
 
 export function listenToRoom(
   code: string,
-  getToken: () => Promise<string | null>,
+  getToken: () => Promise<RealtimeGrant | null>,
   handlers: {
     onSnapshot: (s: RoomSnapshot) => void;
     /** Someone else's presence left the channel: the server may want to know. */
@@ -63,7 +106,7 @@ export function listenToRoom(
   },
 ): () => void {
   const channel = roomChannel(code);
-  let socket: WebSocket | null = null;
+  let socket: Line | null = null;
   let retry: number | undefined;
   let idle: number | undefined;
   let idleMs = 15_000;
@@ -95,11 +138,8 @@ export function listenToRoom(
   const drop = () => {
     window.clearTimeout(idle);
 
-    if (socket) {
-      socket.onclose = socket.onmessage = socket.onerror = null;
-      socket.close();
-      socket = null;
-    }
+    socket?.close();
+    socket = null;
 
     handlers.onOpen(false);
   };
@@ -200,53 +240,50 @@ export function listenToRoom(
   };
 
   async function connect() {
-    let token: string | null;
+    let grant: RealtimeGrant | null;
 
     try {
-      token = await getToken();
+      grant = await getToken();
     } catch {
-      token = null;
+      grant = null;
     }
 
     if (stopped) {
       return;
     }
 
-    if (!token) {
+    if (!grant) {
       retry = window.setTimeout(() => void connect(), RETRY_MS);
 
       return;
     }
 
-    const url = `${REALTIME}?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(token)}`;
-    const ws = new WebSocket(url);
-
-    socket = ws;
     // This seat's own presence id, so its own comings and goings are ignored.
     let mine: string | null = null;
 
-    ws.onmessage = (e) => {
-      alive();
+    socket = openLine(
+      grant,
+      (data) => {
+        alive();
 
-      try {
-        const m = JSON.parse(e.data as string) as ProtocolMessage & {
-          connectionDetails?: { clientId?: string };
-        };
+        try {
+          const m = JSON.parse(data) as ProtocolMessage & {
+            connectionDetails?: { clientId?: string };
+          };
 
-        if (m.action === A.connected) {
-          mine = m.connectionDetails?.clientId ?? null;
+          if (m.action === A.connected) {
+            mine = m.connectionDetails?.clientId ?? null;
+          }
+
+          if (m.action !== A.heartbeat) {
+            onMessage(m, mine);
+          }
+        } catch {
+          // Not JSON; ignore it.
         }
-
-        if (m.action !== A.heartbeat) {
-          onMessage(m, mine);
-        }
-      } catch {
-        // Not JSON; ignore it.
-      }
-    };
-
-    ws.onclose = reconnect;
-    ws.onerror = reconnect;
+      },
+      reconnect,
+    );
     alive();
   }
 

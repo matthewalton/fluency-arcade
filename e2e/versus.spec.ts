@@ -12,8 +12,6 @@ import { test as signedIn } from "./fixtures/signedIn";
 import { escapeRegExp, t } from "./fixtures/text";
 import {
   duelHeading,
-  NO_ABLY_KEY_REASON,
-  noAblyKey,
   openVersus,
   press,
   rivalWins,
@@ -27,8 +25,6 @@ import {
  * other: two guests, then a test player against a guest. Each test waits on
  * what each player sees of the room.
  */
-test.skip(noAblyKey, NO_ABLY_KEY_REASON);
-
 const WORD_STRIKE = en.modes["word-strike"];
 
 /**
@@ -55,7 +51,12 @@ async function playToWin(winner: Page, loser: Page) {
 test("two guests play a room joined by its code, then a rematch", async ({
   page,
   secondGuest,
+  isMobile,
 }) => {
+  test.slow(
+    isMobile,
+    "Two browsers, a whole match, then a rematch: past 30s on a CI phone",
+  );
   const rival = await secondGuest();
 
   await openVersus(page);
@@ -186,7 +187,11 @@ versus(
     const code = await roomCode(page);
 
     await rival.goto("/versus");
-    await rival.getByRole("textbox", { name: en.versus.codeLabel }).fill(code);
+    const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
+
+    // Typed before React owns the field, the code is lost and JOIN stays off.
+    await expectHydrated(codeBox);
+    await codeBox.fill(code);
     await rival.getByRole("button", { name: en.versus.joinButton }).click();
 
     // The signed-in player answers first every round; the guest never does.

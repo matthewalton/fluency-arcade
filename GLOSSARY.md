@@ -112,6 +112,10 @@ _Avoid_: Lobby, queue
 The four letters that name a room, from consonants that can't be misread (no I, O, L, Y or vowels, so they never spell a word). Typed into the Versus area, or opened as the link `/versus/<code>`.
 _Avoid_: Room ID, PIN, invite code
 
+**Local realtime stand-in**:
+What carries versus snapshots and presence everywhere but the live site (development, demos, previews and E2E tests): channels and presence kept in the app server's memory and sent to the browser as Server-Sent Events, in place of Ably. Only the production deployment reaches Ably, since every client id that connects counts against its monthly active users (ADR 0022).
+_Avoid_: Mock Ably, fake Ably, Ably emulator
+
 ## Content
 
 **Language pack**:

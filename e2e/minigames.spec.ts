@@ -5,7 +5,7 @@ import { RACE, RULES } from "../src/config/game";
 import { en } from "../src/i18n/en";
 import {
   answersTo,
-  gapAnswer,
+  gapAnswers,
   LANGS,
   meaningsOf,
   sentenceWords,
@@ -107,11 +107,11 @@ async function answerChoices(
 test("Gap Guard", async ({ page }) => {
   await startDuel(page, en.modes["gap-guard"]);
   // The sentence with its gap, then its translation.
-  await answerChoices(page, choices(page), async () => [
-    gapAnswer(
+  await answerChoices(page, choices(page), async () =>
+    gapAnswers(
       await page.getByRole("main").getByRole("paragraph").nth(1).innerText(),
     ),
-  ]);
+  );
   await finish(page);
 });
 
@@ -243,4 +243,35 @@ test("Typing race", async ({ page }) => {
   await fastForwardTo(page, page.getByText(en.race.timesUp));
   await page.getByRole("button", { name: en.start }).click();
   await expect(input).toBeEditable();
+});
+
+test("Typing race counts every letter typed at speed", async ({ page }) => {
+  const text = page
+    .locator("label")
+    .filter({ hasText: en.race.textLabel })
+    .locator(`[lang='${LANGS.target}']`);
+  const input = page.getByRole("textbox", { name: en.race.inputLabel });
+  // An accent or tilde, which a keyboard may commit as text instead of a key.
+  const accented = (word: string) => word.normalize("NFD") !== word;
+
+  await startDuel(page, en.modes["typing-race"]);
+  await expect(text).toBeVisible();
+  await expectHydrated(input);
+  const words = await text.locator(":scope > span").allInnerTexts();
+  // At least four words, through the first accented one.
+  const upTo = Math.max(3, words.findIndex(accented));
+
+  if (!words.slice(0, upTo + 1).some(accented)) {
+    throw new Error(`No accented word in the text: ${words.join(" ")}`);
+  }
+
+  const right = words.slice(0, upTo + 1);
+
+  await input.pressSequentially(`${right.join(" ")} zzzz `);
+  // Every word typed right is right: only the last one is wrong.
+  const n = Math.round((right.length / (right.length + 1)) * 100);
+
+  await expect(
+    page.getByRole("img", { name: t("race.accuracyAria", { n }) }),
+  ).toBeVisible();
 });

@@ -169,13 +169,8 @@ export function isRoomView(value: unknown): value is RoomView {
 /** The request header a seat's token travels in when the browser asks for the room. */
 export const SEAT_TOKEN_HEADER = "x-seat-token";
 
-/**
- * The Ably channel a room's snapshots go out on. Local dev shares prod's Ably key, so in
- * development the channel is `versus:dev-<code>` (still inside the key's `versus:*`) and a dev
- * room never hears a prod room with the same code.
- */
-export const roomChannel = (code: string, nodeEnv = process.env.NODE_ENV) =>
-  nodeEnv === "development" ? `versus:dev-${code}` : `versus:${code}`;
+/** The realtime channel a room's snapshots go out on, inside the Ably key's `versus:*`. */
+export const roomChannel = (code: string) => `versus:${code}`;
 
 /** The Ably client id a seat's browser listens and is present as. */
 export const seatClientId = (code: string, seat: Seat) =>
