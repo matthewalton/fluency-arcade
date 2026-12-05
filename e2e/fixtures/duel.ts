@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 import { RULES } from "../../src/config/game";
 import { en } from "../../src/i18n/en";
+import { expectHydrated } from "./hydration";
 import { t } from "./text";
 
 /**
@@ -31,27 +32,75 @@ async function expectStill(page: Page, name: string) {
 }
 
 /**
+ * Brings the card named `name` to the front of Single player. A desktop picks it from the
+ * list. A phone moves the carousel on until the card is in front: players
+ * swipe, and its previous and next buttons are there for screen readers, so
+ * they are pressed from the keyboard.
+ */
+async function bringToFront(page: Page, name: string, choose: Locator) {
+  const card = page.getByRole("region", { name });
+  const next = page.getByRole("button", { name: en.title.next });
+  const pager = page.getByRole("img", {
+    name: new RegExp(t("title.pageOf", { n: "\\d+", total: "\\d+" })),
+  });
+
+  if (await card.isVisible()) {
+    return;
+  }
+
+  if (!(await next.isVisible())) {
+    await expectHydrated(choose);
+    await choose.click();
+
+    return;
+  }
+
+  // A card before the one in front peeks in from the left.
+  const before = ((await choose.boundingBox())?.x ?? 0) < 0;
+  const step = before
+    ? page.getByRole("button", { name: en.title.previous })
+    : next;
+
+  await expectHydrated(step);
+  // The pager's last number is how many cards there are: never more presses.
+  const total = Number(
+    /(\d+)\D*$/.exec((await pager.getAttribute("aria-label")) ?? "")?.[1],
+  );
+
+  for (let pressed = 0; !(await card.isVisible()); pressed++) {
+    if (!(pressed < total)) {
+      throw new Error(`No card on the carousel is named "${name}"`);
+    }
+
+    const at = (await pager.getAttribute("aria-label")) ?? "";
+
+    await step.press("Enter");
+    await expect(pager).not.toHaveAttribute("aria-label", at);
+  }
+}
+
+/**
  * Opens a minigame's or Gauntlet's card on Single player and presses its
- * button, up to the duel's START. A desktop picks it from the list; a phone
- * slides the carousel to it, again until it takes, since a tap before
- * hydration does nothing.
+ * button, up to the duel's START, from the hub as a player gets there.
  */
 export async function openCard(page: Page, name: string, button: string) {
   const card = page.getByRole("region", { name });
+  const single = page.getByRole("link", { name: new RegExp(en.nav.single) });
   const choose = page
     .getByRole("button", { name: t("title.choose", { name }) })
     .or(page.getByRole("button", { name: name.toUpperCase(), exact: true }));
+  const press = card.getByRole("button", { name: button });
 
-  await page.goto("/play");
-  await expect(async () => {
-    if (!(await card.isVisible())) {
-      await choose.dispatchEvent("click", undefined, { timeout: 1000 });
-    }
-
-    await expect(card).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await page.goto("/");
+  await expectHydrated(single);
+  await single.click();
+  await expect(page).toHaveURL("/play");
+  await expect(card.or(choose).first()).toBeVisible();
+  await bringToFront(page, name, choose);
+  await expect(card).toBeVisible();
   await expectStill(page, name);
-  await card.getByRole("button", { name: button }).click();
+  await expectHydrated(press);
+  await press.click();
 }
 
 /** Opens a minigame and starts a duel, up to its first round. */

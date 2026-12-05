@@ -1,9 +1,10 @@
+import { buildSentenceRound } from "../../src/game/minigames/sentence-building/sentenceBuildingRounds";
 import { acceptedTargets } from "../../src/game/minigames/word-strike/wordStrikeRounds";
 import { withoutClarifier } from "../../src/lib/matching";
 import gaps from "../../src/packs/es-en/gaps.json";
 import words from "../../src/packs/es-en/words.json";
 import { askableGaps, askableWords, getPackShell } from "../../src/packs/index";
-import { GAP_MARKER, type LanguagePack } from "../../src/packs/types";
+import type { LanguagePack } from "../../src/packs/types";
 import { PACK } from "./guest";
 
 /**
@@ -60,12 +61,6 @@ function gapFor(translation: string) {
 /** Gap Guard: the piece that fills the gap of the sentence with this translation. */
 export const gapAnswer = (translation: string) => gapFor(translation).answer;
 
-/** Sentence building: the sentence's words in order, lower case and without its punctuation. */
-export function sentenceWords(translation: string) {
-  const gap = gapFor(translation);
-
-  return gap.sentence
-    .replace(GAP_MARKER, gap.answer)
-    .split(" ")
-    .map((word) => word.replace(/^[¿¡]|[.?!,]$/g, "").toLowerCase());
-}
+/** Sentence building: the round's tiles in the sentence's order, as the board shows them unshuffled. */
+export const sentenceWords = (translation: string) =>
+  buildSentenceRound(pack, gapFor(translation), false).options ?? [];
