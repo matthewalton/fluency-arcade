@@ -129,21 +129,23 @@ body {
   margin: 0;
 }
 
-/* The dark grid covers the whole page: the game is the page, not a box on it. */
+/* The dark grid covers the whole page: the game is the page, not a box on it.
+   It is painted on the root, which always fills the viewport; a duel's body
+   has no height (`min-height: 0` in game.module.css), so a grid painted on it
+   would not show. */
 html {
-  background-color: var(--screen);
-}
-
-body {
-  min-height: 100dvh;
-  font-family: var(--font-pixel), sans-serif;
-  color: var(--board);
   background-color: var(--screen);
   background-image:
     linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
   background-attachment: fixed;
   background-size: 16px 16px;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-pixel), sans-serif;
+  color: var(--board);
   -webkit-font-smoothing: antialiased;
 }
 
