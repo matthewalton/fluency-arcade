@@ -18,9 +18,10 @@ export function TopBar({
   /** An area screen's coloured title strip; on a phone it drops under the bar. */
   title?: ReactNode;
   /**
-   * The `AccountCorner`; none in a page's fallback, before the account is
-   * read. The corner is then held empty, so the sound button and the account
-   * appear together and nothing in the bar moves.
+   * The `AccountCorner`. Undefined in a page's fallback, before the account
+   * is read: the corner is then held empty, so the sound button and the
+   * account appear together and nothing in the bar moves. Null on a page
+   * that reads no account (a legal page): the sound button alone.
    */
   account?: ReactNode;
 }) {
@@ -29,7 +30,7 @@ export function TopBar({
       <div className={n.barLead}>{lead}</div>
       {title}
       <div
-        className={`${n.barCorner} ${account == null ? n.barCornerWaiting : ""}`}
+        className={`${n.barCorner} ${account === undefined ? n.barCornerWaiting : ""}`}
       >
         <SoundButton className={n.barSound} />
         {account}

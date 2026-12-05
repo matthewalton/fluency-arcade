@@ -58,7 +58,7 @@ export async function AreaBar({
 }: {
   screen: BarScreen;
   shell?: boolean;
-  /** The `AccountCorner`; none in a page's fallback, before the account is read, or on a page that reads no account. */
+  /** The `AccountCorner`; undefined in a page's fallback, before the account is read; null on a page that reads no account. */
   account?: ReactNode;
 }) {
   const t = shell ? await getShellTranslations() : await getTranslations();
