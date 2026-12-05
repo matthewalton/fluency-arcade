@@ -456,6 +456,13 @@ export const en = {
         failed: "Your username wasn't saved. Try again.",
       },
     },
+    /** The account menu's I SPEAK row and the dialog it opens: the player language. */
+    playerLang: {
+      title: "I SPEAK",
+      rowAria: "I speak: {lang}. Change it",
+      label: "The language you speak",
+      failed: "Your language wasn't saved. Try again.",
+    },
     /** The account menu's last item, and the dialog it opens. */
     delete: {
       menuItem: "DELETE ACCOUNT",

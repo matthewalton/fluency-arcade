@@ -24,9 +24,17 @@ export const DEFAULT_INTERFACE_LANG: InterfaceLang = "en";
 export const hasInterfaceText = (code: string): code is InterfaceLang =>
   Object.hasOwn(INTERFACE_LANGS, code);
 
+/** Every interface language, in the order the I SPEAK dialog offers them as player languages. */
+export const INTERFACE_LANG_IDS: InterfaceLang[] =
+  Object.keys(INTERFACE_LANGS).filter(hasInterfaceText);
+
 /** The interface language for a chosen pack's base language; the default before a pack is chosen. */
 export const interfaceLangFor = (base: string | null): InterfaceLang =>
   base != null && hasInterfaceText(base) ? base : DEFAULT_INTERFACE_LANG;
+
+/** An interface language's name in its own words ("English", "한국어"), from `Intl`. */
+export const ownLanguageName = (lang: InterfaceLang): string =>
+  new Intl.DisplayNames([lang], { type: "language" }).of(lang) ?? lang;
 
 /** The text direction of an interface language. */
 export const interfaceDir = (lang: InterfaceLang) => INTERFACE_LANGS[lang].dir;

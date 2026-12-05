@@ -35,7 +35,7 @@ function AccountCorner({
   const t = useTranslations();
 
   const [menuOpenState, setMenuOpen] = useState(false);
-  // The menu opens one dialog at a time: the versus record, username or delete account.
+  // The menu opens one dialog at a time: the versus record, username, player language or delete account.
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const chip = useRef<HTMLButtonElement>(null);
@@ -79,6 +79,7 @@ function AccountCorner({
         <AccountMenu
           name={user.name}
           username={user.username}
+          playerLang={user.playerLang}
           noteId={noteId}
           linked={user.providers}
           missed={missed}
@@ -87,6 +88,7 @@ function AccountCorner({
           onLink={account.linkProvider}
           onOpenRecord={() => openDialog("record")}
           onOpenUsername={() => openDialog("username")}
+          onOpenPlayerLang={() => openDialog("playerLang")}
           signOutFailed={signOutFailed}
           onSignOut={async () => {
             // Signed out, the page renders again as a guest's; otherwise the menu says so.
@@ -98,6 +100,7 @@ function AccountCorner({
       <MenuDialogs
         dialog={dialog}
         username={user.username}
+        playerLang={user.playerLang}
         onClose={() => setDialog(null)}
         deleteAccount={account.deleteAccount}
       />

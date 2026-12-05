@@ -2,7 +2,9 @@ import { expect, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { PROVIDERS } from "../src/features/account/providers";
+import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
+import { ko } from "../src/i18n/ko";
 import * as schema from "../src/server/schema";
 import { PLAYER_NAME, signIn, test, testDb } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
@@ -22,6 +24,65 @@ async function openAccountMenu(page: Page) {
 
   return page.getByRole("menu");
 }
+
+test("I SPEAK saves the player language, and the language step follows it", async ({
+  page,
+  context,
+  baseURL,
+  signedIn,
+}) => {
+  await page.goto("/");
+  const menu = await openAccountMenu(page);
+
+  await menu
+    .getByRole("menuitem", {
+      name: t("account.playerLang.rowAria", { lang: "English" }),
+    })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: en.account.playerLang.title,
+  });
+
+  await dialog.getByRole("radio", { name: "한국어" }).click();
+  await dialog.getByRole("button", { name: en.account.username.save }).click();
+
+  // The chosen pack (Spanish) isn't taught from Korean: pick a course for it.
+  await expect(page).toHaveURL("/language");
+  await expect(
+    page.getByRole("heading", { name: ko.nav.languageHeading }),
+  ).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(1);
+  await page.getByRole("button", { name: ko.nav.continue }).click();
+  await expect(
+    page.getByRole("link", { name: new RegExp(ko.nav.single) }),
+  ).toBeVisible();
+
+  const saved = (
+    await testDb
+      .select({ playerLang: schema.user.playerLang })
+      .from(schema.user)
+      .where(eq(schema.user.id, signedIn.id))
+  ).at(0);
+
+  expect(saved?.playerLang).toBe("ko");
+
+  // WebKit drops a Secure cookie over http://localhost, where the tests run
+  // (players are on https), so it gets the pack the server chose.
+  if (
+    !(await context.cookies()).some(
+      (c) => c.name === PACK_COOKIE && c.value === "en-ko",
+    )
+  ) {
+    await context.addCookies([
+      { name: PACK_COOKIE, value: "en-ko", url: baseURL },
+    ]);
+  }
+
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: new RegExp(ko.nav.single) }),
+  ).toBeVisible();
+});
 
 test("signing out returns to the guest view, with the providers to sign in again", async ({
   page,

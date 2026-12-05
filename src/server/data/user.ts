@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 import { cache } from "react";
 
 import { linkedProviders, type ProviderId } from "@/features/account/providers";
+import { playerLangOf } from "@/features/language/playerLang";
+import type { InterfaceLang } from "@/i18n/interfaceLang";
 
 import { giveUsername } from "../../features/account/server/usernameStore";
 import { getAuth } from "../auth";
@@ -19,11 +21,13 @@ export type AccountUser = {
   name: string;
   /** The account's username, shown in the account menu (#364). */
   username: string;
+  /** The **player language**: the one saved on the account, else the browser's (I SPEAK in the account menu). */
+  playerLang: InterfaceLang;
   /** The sign-in methods linked to the account, in the sign-in panel's order. */
   providers: ProviderId[];
 };
 
-/** Updated when the player changes their username. */
+/** Updated when the player changes their username or player language. */
 export const USER_TAG = "user";
 
 /**
@@ -40,7 +44,8 @@ async function readCurrentUser(): Promise<AccountUser | null> {
   cacheLife("minutes");
   cacheTag(USER_TAG);
 
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
 
   if (!session) {
     return null;
@@ -53,13 +58,21 @@ async function readCurrentUser(): Promise<AccountUser | null> {
       .select({ providerId: account.providerId })
       .from(account)
       .where(eq(account.userId, id)),
-    db.select({ username: user.username }).from(user).where(eq(user.id, id)),
+    db
+      .select({ username: user.username, playerLang: user.playerLang })
+      .from(user)
+      .where(eq(user.id, id)),
   ]);
+  const row = users.at(0);
 
   return {
     id,
     name,
-    username: users.at(0)?.username ?? (await giveUsername(id, name)),
+    username: row?.username ?? (await giveUsername(id, name)),
+    playerLang: playerLangOf(
+      row?.playerLang ?? null,
+      requestHeaders.get("accept-language"),
+    ),
     providers: linkedProviders(rows.map((r) => r.providerId)),
   };
 }

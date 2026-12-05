@@ -382,6 +382,12 @@ export const ko = {
         failed: "닉네임이 저장되지 않았어요. 다시 해 보세요.",
       },
     },
+    playerLang: {
+      title: "사용 언어",
+      rowAria: "사용 언어: {lang}. 바꾸기",
+      label: "사용하는 언어",
+      failed: "언어가 저장되지 않았어요. 다시 해 보세요.",
+    },
     delete: {
       menuItem: "계정 삭제",
       title: "계정을 삭제할까요?",
