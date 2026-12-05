@@ -495,6 +495,57 @@ export const en = {
     rivalLeft: "RIVAL LEFT",
     youLeft: "YOU LEFT",
   },
+  /** Bot games (ADR 0021): the Versus area's BOT mode and a game against a bot. Bot names stay the same in every language (`BOTS`). */
+  bots: {
+    /** The switch over the Versus area's settings panel: a person in a room, or a bot. */
+    opponentAria: "Play against",
+    player: "PLAYER",
+    bot: "BOT",
+    /** The BOT panel's heading, for screen readers. */
+    panelTitle: "PLAY A BOT",
+    /** Over the row of bots, in place of DIFFICULTY. */
+    rival: "RIVAL",
+    play: "PLAY",
+    levels: {
+      easy: "EASY",
+      normal: "NORMAL",
+      hard: "HARD",
+      expert: "EXPERT",
+    },
+    /** Each bot's one-line personality. */
+    lines: {
+      pip: "Slow and careful. Takes its time, so you can too.",
+      dash: "Fast and sloppy. Answers first, often wrong.",
+      sage: "Never in a hurry, almost never wrong.",
+      blitz: "Quick and sharp. Beat it and you know your words.",
+    },
+    /** Game over: what the bot says when it wins. */
+    wins: {
+      pip: "Slow and steady got there first.",
+      dash: "Told you I was fast!",
+      sage: "Patience wins again.",
+      blitz: "Blink and you miss it.",
+    },
+    /** Game over: what the bot says when it loses. */
+    loses: {
+      pip: "Well played! I'll take my time again.",
+      dash: "Too fast for my own good, again.",
+      sage: "You knew them all. Impressive.",
+      blitz: "Beaten! You really know your words.",
+    },
+    /** The name plate over a bot game: the bot, then the game. */
+    plate: "VS {rival} · {game}",
+    /** The band when the bot answers right first; seconds has one decimal. */
+    gotIt: "{rival} GOT IT IN {seconds}s",
+    /** The typing dots in the bot's bubble, for screen readers. */
+    thinkingAria: "{rival} is answering",
+    /** Beside the bot's name once it answered wrong this round. */
+    missed: "MISSED",
+    /** The bot's wrong answer in its bubble, for screen readers. */
+    wrongAria: "{rival} answered {answer}: wrong",
+    playAgain: "PLAY AGAIN",
+    back: "BACK",
+  },
   versus: {
     panelTitle: "VERSUS",
     createTitle: "CREATE A ROOM",
