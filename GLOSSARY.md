@@ -67,7 +67,7 @@ The click, toggle, open and close sounds of the shared controls: a button press 
 _Avoid_: SFX, button sounds
 
 **Sound button**:
-The speaker button that turns sound effects and UI sounds on or off: first in the top bar's corner, and at the end of the duel's and the versus room's bar beside MENU.
+The speaker button that turns sound effects and UI sounds on or off: first in the top bar's corner, and at the end of the duel's and the versus room's bar beside BACK.
 _Avoid_: Mute button, volume
 
 **Best score**:
@@ -89,7 +89,7 @@ The next versus duel in the same room, with the room's settings as the NEXT line
 _Avoid_: Play again (that is solo), replay
 
 **Leaving**:
-A player leaves a room by pressing MENU, or by being gone (tab closed, connection lost) for 15 seconds. Leaving before a versus duel is won loses it: the other player sees "Rival left: you win". A player who has left can't come back to the room.
+A player leaves a room by pressing BACK, or by being gone (tab closed, connection lost) for 15 seconds. Leaving before a versus duel is won loses it: the other player sees "Rival left: you win". A player who has left can't come back to the room.
 _Avoid_: Quitting, forfeiting, disconnecting
 
 **Versus record**:

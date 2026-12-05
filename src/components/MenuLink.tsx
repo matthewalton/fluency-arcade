@@ -7,13 +7,7 @@ import styles from "../features/duel/game.module.css";
 import v from "../features/versus/versus.module.css";
 
 /** Back to the hub; `onLeave` gives up the seat first (leaving before a match is won loses it). */
-export function MenuLink({
-  label,
-  onLeave,
-}: {
-  label?: string;
-  onLeave?: () => void;
-}) {
+export function MenuLink({ onLeave }: { onLeave?: () => void }) {
   const t = useTranslations();
 
   return (
@@ -23,7 +17,7 @@ export function MenuLink({
       aria-label={t("menuAria")}
       onClick={onLeave}
     >
-      &lt; {label ?? t("menu")}
+      &lt; {t("nav.back")}
     </Link>
   );
 }

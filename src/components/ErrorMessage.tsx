@@ -11,7 +11,7 @@ import v from "../features/versus/versus.module.css";
 
 /**
  * A page that can't be shown (a versus room that can't be opened, a 404):
- * the bar with MENU and `name`, then Stik dizzy above the message and BACK
+ * the bar with BACK and `name`, then Stik dizzy above the message and BACK
  * TO MENU (design round 32, spot 3A).
  */
 export function ErrorMessage({
