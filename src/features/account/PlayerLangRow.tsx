@@ -25,7 +25,7 @@ export function PlayerLangRow({
         className={a.menuRow}
         aria-label={t("account.playerLang.rowAria", { lang: name })}
       >
-        <SpeechIcon className={a.podiumIcon} />
+        <SpeechIcon className={a.menuRowIcon} />
         <span className={a.menuRowName}>{t("account.playerLang.title")}</span>
         <span lang={playerLang} className={a.menuRowValue}>
           {name}

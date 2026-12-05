@@ -22,7 +22,7 @@ export function UsernameRow({
         className={a.menuRow}
         aria-label={t("account.username.rowAria", { name: username })}
       >
-        <PodiumIcon className={a.podiumIcon} />
+        <PodiumIcon className={a.menuRowIcon} />
         <span className={a.menuRowName}>{t("account.username.title")}</span>
         <span className={a.menuRowValue}>{username}</span>
         <span aria-hidden="true">&gt;</span>

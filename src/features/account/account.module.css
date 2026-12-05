@@ -436,7 +436,8 @@
   text-align: start;
 }
 
-.podiumIcon {
+/* The USERNAME and I SPEAK rows' icons. */
+.menuRowIcon {
   display: block;
   flex: none;
   width: calc(23px * var(--s));

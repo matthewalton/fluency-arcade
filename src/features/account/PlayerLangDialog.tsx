@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
@@ -36,7 +37,9 @@ export function PlayerLangDialog({
 
     try {
       saved = await changePlayerLang(picked);
-    } catch {
+    } catch (error) {
+      // The save's redirect to the language step is Next's to handle, not a failure.
+      unstable_rethrow(error);
       saved = false;
     }
 
