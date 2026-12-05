@@ -6,6 +6,7 @@ import { en } from "../src/i18n/en";
 import {
   answersTo,
   gapAnswer,
+  LANGS,
   meaningsOf,
   sentenceWords,
   targetFor,
@@ -143,71 +144,76 @@ test("Listening", async ({ page }) => {
 
 test("Sentence building", async ({ page }) => {
   const tiles = page.getByRole("group", { name: en.sentence.tileRow });
-  const check = page.getByRole("button", { name: en.sentence.check });
+
+  /** Places the round's tiles in the sentence's order, or back to front, checks it, and returns its translation. */
+  const build = async (order: "right" | "reversed") => {
+    await expect(tiles.getByRole("button").first()).toBeEnabled();
+    const translation = await prompt(page).innerText();
+    const words = sentenceWords(translation);
+
+    for (const word of order === "right" ? words : words.reverse()) {
+      await tiles
+        .getByRole("button", { name: word, exact: true })
+        .first()
+        .click();
+    }
+
+    await page.getByRole("button", { name: en.sentence.check }).click();
+
+    return translation;
+  };
 
   await startDuel(page, en.modes["sentence-building"]);
-  await expect(tiles.getByRole("button").first()).toBeEnabled();
+  const first = await build("right");
 
-  for (const word of sentenceWords(await prompt(page).innerText())) {
-    await tiles
-      .getByRole("button", { name: word, exact: true })
-      .first()
-      .click();
-  }
-
-  await check.click();
   await expect(band(page, en.correct)).toBeVisible();
 
-  // The next sentence, built back to front.
-  await expect(tiles.getByRole("button").first()).toBeEnabled();
-  const words = sentenceWords(await prompt(page).innerText()).reverse();
-
-  for (const word of words) {
-    await tiles
-      .getByRole("button", { name: word, exact: true })
-      .first()
-      .click();
-  }
-
-  await check.click();
+  // The next round's sentence.
+  await expect(prompt(page)).not.toHaveText(first);
+  await build("reversed");
   await expect(band(page, en.wrong)).toBeVisible();
   await finish(page);
 });
 
 test("Matching Pairs", async ({ page }) => {
   const board = page.getByRole("group", { name: en.matchBoardLabel });
-  const tile = (name: string) =>
-    board.getByRole("button", { name, exact: true });
+  // Each tile is in Spanish or English; a cognate ("horrible") is both.
+  const spanish = board.locator(`button[lang='${LANGS.target}']`);
+  const english = board.locator(`button[lang='${LANGS.base}']`);
+  const tile = (side: Locator, name: string) =>
+    side.getByText(name, { exact: true });
 
   await startDuel(page, en.modes["matching-pairs"]);
-  await expect(board.getByRole("button").first()).toBeEnabled();
-  const names = await board.getByRole("button").allInnerTexts();
-  // A Spanish word and its meaning; every tile is one or the other.
-  const [word, meaning] = names
-    .map((n) => [n, meaningsOf(n).find((m) => names.includes(m))] as const)
-    .find(([, m]) => m) ?? ["", undefined];
+  await expect(spanish.first()).toBeEnabled();
+  const words = await spanish.allInnerTexts();
+  const meanings = await english.allInnerTexts();
+  const meaningOf = (word: string) =>
+    meaningsOf(word).find((m) => meanings.includes(m));
+  const word = words.find(meaningOf) ?? "";
+  const meaning = meaningOf(word);
 
   if (!meaning) {
-    throw new Error(`No pair on the board: ${names.join(", ")}`);
+    throw new Error(
+      `No pair on the board: ${[...words, ...meanings].join(", ")}`,
+    );
   }
 
-  await tile(word).click();
-  await tile(meaning).click();
-  await expect(tile(word)).toBeDisabled();
+  await tile(spanish, word).click();
+  await tile(english, meaning).click();
+  await expect(tile(spanish, word)).toBeDisabled();
 
   // Another Spanish word with a meaning that isn't its own: a wrong pair.
-  const rest = names.filter((n) => n !== word && n !== meaning);
-  const other = rest.find((n) => meaningsOf(n).length > 0) ?? "";
-  const notItsMeaning = rest.find(
-    (n) => meaningsOf(n).length === 0 && !meaningsOf(other).includes(n),
+  const other = words.find((w) => w !== word) ?? "";
+  const notItsMeaning = meanings.find(
+    (m) => m !== meaning && !meaningsOf(other).includes(m),
   );
 
   if (!notItsMeaning) {
-    throw new Error(`No wrong pair on the board: ${names.join(", ")}`);
+    throw new Error(`No wrong pair on the board: ${meanings.join(", ")}`);
   }
 
-  await tile(other).click();
-  await tile(notItsMeaning).click();
+  await tile(spanish, other).click();
+  await tile(english, notItsMeaning).click();
   await finish(page);
 });
 

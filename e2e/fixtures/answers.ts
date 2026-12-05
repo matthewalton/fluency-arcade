@@ -17,6 +17,12 @@ const pack = {
   gaps,
 } as LanguagePack;
 
+/** The pack's two languages' codes, as tiles carry them in `lang`. */
+export const LANGS = {
+  target: pack.meta.target.code,
+  base: pack.meta.base.code,
+};
+
 /** A target-language answer the prompt (a meaning) accepts. */
 export function targetFor(prompt: string) {
   const answer = acceptedTargets(pack, prompt)[0];
