@@ -2,7 +2,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { PackFonts } from "@/components/PackFonts";
 import { packVars } from "@/components/packVars";
 import { readChosenPack } from "@/features/language/server/chosenPack";
 import { getPackShell } from "@/packs";
@@ -39,7 +38,6 @@ export async function PackInterfaceText({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider>
       <HtmlLang lang={locale} />
-      <PackFonts pack={pack} />
       <div
         lang={locale}
         dir={interfaceDir(locale)}

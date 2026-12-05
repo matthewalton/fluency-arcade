@@ -315,48 +315,15 @@ export const gapsUpToTier = (
 ): GapPrompt[] =>
   askableGaps(pack).filter((g) => itemTier(pack, g.tests) <= maxTier);
 
-/** Google Fonts stylesheet URL for the pack's font, or null if it is local. */
-export function packFontsHref(pack: PackShell): string | null {
-  const family = pack.meta.fonts.words.google;
-
-  if (!family) {
-    return null;
-  }
-
-  const query = `family=${encodeURIComponent(family).replace(/%20/g, "+")}`;
-
-  return `https://fonts.googleapis.com/css2?${query}&display=swap`;
-}
-
-type FontSpec = PackMeta["fonts"]["words"];
-
-const fallbackFamily = (spec: FontSpec) => `${spec.family} Fallback`;
-
 /**
- * The font's CSS stack: the font, then the fill font that draws the letters
- * it lacks (`--font-fill`, self-hosted in `src/fonts/fill.ts`, ADR 0003), then
- * its resized local fallbacks if it has any, then the generic fallback.
+ * The words font's CSS stack: the fill font that draws the letters Jua lacks
+ * (`--font-fill`, `src/fonts/fill.ts`; it has none of Jua's letters, so it
+ * goes first, ahead of the size-matched fallback `next/font` adds to Jua),
+ * then Jua (`--font-words-face`, `src/fonts/words.ts`), then the pack's
+ * system fonts for the characters neither has, then the generic fallback.
  */
-export function fontStack(spec: FontSpec): string {
-  const faces = spec.fallbackFaces ? `"${fallbackFamily(spec)}", ` : "";
+export function fontStack(systemFonts: readonly string[] | undefined): string {
+  const named = (systemFonts ?? []).map((name) => `"${name}", `).join("");
 
-  return `"${spec.family}", var(--font-fill), ${faces}${spec.fallback}`;
-}
-
-/** The `@font-face` rules for the font's resized local fallbacks, or null if it has none. */
-export function fallbackFaceCss(spec: FontSpec): string | null {
-  if (!spec.fallbackFaces) {
-    return null;
-  }
-
-  return spec.fallbackFaces
-    .map((face) => {
-      const src = face.local.map((name) => `local("${name}")`).join(",");
-      const range = face.unicodeRange
-        ? `unicode-range:${face.unicodeRange};`
-        : "";
-
-      return `@font-face{font-family:"${fallbackFamily(spec)}";src:${src};${range}size-adjust:${face.sizeAdjust};ascent-override:${face.ascentOverride};descent-override:${face.descentOverride};line-gap-override:${face.lineGapOverride}}`;
-    })
-    .join("");
+  return `var(--font-fill), var(--font-words-face), ${named}sans-serif`;
 }

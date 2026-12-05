@@ -8,6 +8,7 @@ import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";
+import { words } from "@/fonts/words";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
 import { SHARE_CARD } from "@/lib/seo";
@@ -55,7 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={DEFAULT_INTERFACE_LANG}
-      className={`${pixel.variable} ${fill.variable}`}
+      className={`${pixel.variable} ${fill.variable} ${words.variable}`}
     >
       <body>
         <ShellInterfaceText messages={messages}>

@@ -20,7 +20,6 @@ import {
   MenuSignIn,
   useMenuScreen,
 } from "../../components/MenuScreen";
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { PortalRoot } from "../../components/ui/PortalRoot";
 import { Duel } from "../duel/Duel";
@@ -82,7 +81,6 @@ function SoloView({
         ...(inDuel ? viewportVars(visible) : {}),
       }}
     >
-      <PackFonts pack={shell} />
       {!inDuel ? (
         <SoloMenuContext
           value={{ minigames, settings, lastId: view.minigameId, play }}

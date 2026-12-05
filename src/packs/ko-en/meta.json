@@ -93,28 +93,7 @@
     }
   ],
   "fonts": {
-    "words": {
-      "family": "Jua",
-      "google": "Jua",
-      "fallback": "sans-serif",
-      "fallbackFaces": [
-        {
-          "local": ["Arial"],
-          "sizeAdjust": "99.9%",
-          "ascentOverride": "80.08%",
-          "descentOverride": "20.02%",
-          "lineGapOverride": "25.03%"
-        },
-        {
-          "local": ["Apple SD Gothic Neo", "Malgun Gothic"],
-          "unicodeRange": "U+1100-11FF, U+3130-318F, U+AC00-D7AF",
-          "sizeAdjust": "101.18%",
-          "ascentOverride": "79.07%",
-          "descentOverride": "19.77%",
-          "lineGapOverride": "24.71%"
-        }
-      ]
-    }
+    "system": ["Apple SD Gothic Neo", "Malgun Gothic"]
   },
   "credits": [
     {

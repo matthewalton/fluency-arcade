@@ -11,7 +11,6 @@ import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import { getPackShell, listPacks } from "@/packs";
 import type { LanguagePack, PackShell } from "@/packs/types";
 
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { RoomMessage } from "./RoomMessage";
 import { SearchExpired } from "./SearchExpired";
@@ -52,7 +51,6 @@ export function VersusScreen({ code }: { code: string }) {
       className={`${styles.page} ${waiting ? n.menuScale : ""}`}
       style={{ ...packVars(pack), ...viewportVars(visible) }}
     >
-      <PackFonts pack={pack} />
       <RoomPhase room={room} waiting={waiting} pack={pack} content={content} />
     </div>
   );

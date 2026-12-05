@@ -1,13 +1,11 @@
 /**
- * Unit tests for the Credits page's lists: every pack and every font it
- * loads is credited, and a library's credit comes from its `package.json`.
+ * Unit tests for the Credits page's lists: every pack is credited, and a library's credit comes from its `package.json`.
  *
  *   pnpm test
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { FONT_CREDITS } from "../../config/credits.ts";
 import { listPacks } from "../../packs/index.ts";
 import type { PackMeta } from "../../packs/types.ts";
 import { libraryCredit, missingCredits } from "./credits.ts";
@@ -19,11 +17,7 @@ const credit = {
   licence: "CC0",
   usage: "Words.",
 };
-const pack = (
-  id: string,
-  family: string,
-  credits?: PackMeta["credits"],
-): PackMeta => ({
+const pack = (id: string, credits?: PackMeta["credits"]): PackMeta => ({
   id,
   credits,
   target: {
@@ -41,39 +35,22 @@ const pack = (
     script: "latin",
   },
   flag: [{ fill: "#FFFFFF", rects: [[0, 0, 24, 16]] }],
-  fonts: { words: { family, fallback: "sans-serif" } },
 });
-const fonts = [
-  { family: "Round", licence: "OFL", url: "https://example.com/round" },
-];
 
 describe("missingCredits", () => {
-  it("is empty when every pack has credits and its font a font credit", () => {
-    assert.deepEqual(
-      missingCredits([pack("aa-en", "Round", [credit])], fonts),
-      [],
-    );
+  it("is empty when every pack has credits", () => {
+    assert.deepEqual(missingCredits([pack("aa-en", [credit])]), []);
   });
 
   it("names a pack with no credits, or an empty list", () => {
-    assert.deepEqual(
-      missingCredits(
-        [pack("aa-en", "Round"), pack("bb-en", "Round", [])],
-        fonts,
-      ),
-      ["aa-en has no credits", "bb-en has no credits"],
-    );
-  });
-
-  it("names a font a pack loads without a font credit", () => {
-    assert.deepEqual(
-      missingCredits([pack("aa-en", "Square", [credit])], fonts),
-      ["aa-en loads Square, which has no font credit"],
-    );
+    assert.deepEqual(missingCredits([pack("aa-en"), pack("bb-en", [])]), [
+      "aa-en has no credits",
+      "bb-en has no credits",
+    ]);
   });
 
   it("finds nothing missing in the registry", () => {
-    assert.deepEqual(missingCredits(listPacks(), FONT_CREDITS), []);
+    assert.deepEqual(missingCredits(listPacks()), []);
   });
 });
 

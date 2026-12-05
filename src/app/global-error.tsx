@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";
+import { words } from "@/fonts/words";
 import { en } from "@/i18n/en";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
@@ -45,7 +46,7 @@ export default function GlobalError({
   return (
     <html
       lang={DEFAULT_INTERFACE_LANG}
-      className={`${pixel.variable} ${fill.variable}`}
+      className={`${pixel.variable} ${fill.variable} ${words.variable}`}
     >
       <body>
         <ShellInterfaceText messages={en}>

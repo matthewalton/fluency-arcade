@@ -4,7 +4,6 @@ import { DEFAULT_PACK_ID } from "@/config/game";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { getPackShell } from "@/packs";
 
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { AreaBar } from "../hub/AreaBar";
 
@@ -38,7 +37,6 @@ export async function LegalScreen({
 
   return (
     <div className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
-      <PackFonts pack={pack} />
       <div className={n.screen}>
         <AreaBar screen={screen} shell account={null} />
         <article className={n.legalText}>

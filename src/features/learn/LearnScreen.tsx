@@ -3,7 +3,6 @@ import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { PackShell } from "@/packs/types";
 
 import { Brand } from "../../components/Brand";
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { LearnFooter } from "./LearnFooter";
 import { LearnGames } from "./LearnGames";
@@ -33,7 +32,6 @@ export async function LearnScreen({
 
   return (
     <div className={l.page} style={packVars(pack)}>
-      <PackFonts pack={pack} />
       <header className={l.bar}>
         <Brand place="publicPage" shell />
         <span className={l.free}>{t("learn.free")}</span>

@@ -8,7 +8,6 @@ import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { SignInDialog } from "../features/account/SignInDialog";
 import { useChosenPack } from "../features/language/ChosenPack";
-import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 import { PortalRoot } from "./ui/PortalRoot";
 
@@ -116,7 +115,6 @@ function MenuFrame({
       className={`${styles.page} ${n.menuScale}`}
       style={packVars(pack)}
     >
-      <PackFonts pack={pack} />
       <div className={`${n.screen} ${frameClassName ?? ""}`}>{children}</div>
       <MenuSignIn />
     </PortalRoot>

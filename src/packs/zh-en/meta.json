@@ -65,37 +65,7 @@
     }
   ],
   "fonts": {
-    "words": {
-      "family": "Jua",
-      "google": "Jua",
-      "fallback": "sans-serif",
-      "fallbackFaces": [
-        {
-          "local": ["Arial"],
-          "sizeAdjust": "99.9%",
-          "ascentOverride": "80.08%",
-          "descentOverride": "20.02%",
-          "lineGapOverride": "25.03%"
-        },
-        {
-          "local": [
-            "PingFang SC Semibold",
-            "PingFangSC-Semibold",
-            "Microsoft YaHei Bold",
-            "MicrosoftYaHei-Bold",
-            "Noto Sans SC Bold",
-            "NotoSansSC-Bold",
-            "Noto Sans CJK SC Bold",
-            "NotoSansCJKsc-Bold"
-          ],
-          "unicodeRange": "U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF",
-          "sizeAdjust": "100%",
-          "ascentOverride": "80%",
-          "descentOverride": "20%",
-          "lineGapOverride": "25%"
-        }
-      ]
-    }
+    "system": ["PingFang SC Semibold", "PingFangSC-Semibold", "Microsoft YaHei Bold", "MicrosoftYaHei-Bold", "Noto Sans SC Bold", "NotoSansSC-Bold", "Noto Sans CJK SC Bold", "NotoSansCJKsc-Bold"]
   },
   "credits": [
     {
