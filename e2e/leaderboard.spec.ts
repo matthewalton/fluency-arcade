@@ -3,18 +3,22 @@ import { expect } from "@playwright/test";
 import { en } from "../src/i18n/en";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
-import { LEADERS } from "./fixtures/leaderboard";
+import { type Leader, LEADERS } from "./fixtures/leaderboard";
 
 test("the leaderboard lists each mode's best runs", async ({ page }) => {
   const link = page.getByRole("link", { name: new RegExp(en.nav.leaderboard) });
-  const row = (period: "week" | "all", mode: string) => {
+  const row = (period: "week" | "all", mode: Leader["mode"]) => {
     const leader = LEADERS.find((l) => l.mode === mode);
+
+    if (!leader) {
+      throw new Error(`No ${mode} leader is seeded`);
+    }
 
     return page
       .getByRole("tabpanel", { name: en.leaderboard.periods[period] })
       .getByRole("listitem")
-      .filter({ hasText: leader?.username })
-      .filter({ hasText: String(leader?.rounds) });
+      .filter({ hasText: leader.username })
+      .filter({ hasText: String(leader.rounds) });
   };
 
   await page.goto("/");
