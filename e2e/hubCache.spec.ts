@@ -1,16 +1,22 @@
 import { expect, type Page } from "@playwright/test";
 
+import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
+import { ko } from "../src/i18n/ko";
+import { playToGameOver, startDuel } from "./fixtures/duel";
 import { PACK, test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
+import { PLAYER_NAME, test as signedIn } from "./fixtures/signedIn";
+import { t } from "./fixtures/text";
 
 /**
  * The hub stays in the browser's router cache on the way back in the same
  * language (#471): no request for its data, and no fallback on the way.
  */
 
-const OTHER = /FRENCH/;
+/** English for Korean speakers: its hub is in Korean, so the new pack shows on the hub itself. */
+const OTHER = /한국어 사용자용/;
 
 /**
  * Counts what a return to the hub would show if it loaded again: requests
@@ -120,7 +126,9 @@ test("another language loads the hub again, in the new pack", async ({
   expect(chosen).not.toBe(PACK);
   await expect(page).toHaveURL("/");
   // The new pack's hub comes from the server, in the response that set it.
-  await expect(single(page)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(ko.nav.single) }),
+  ).toBeVisible();
 
   // WebKit drops a Secure cookie over http://localhost, where the tests run
   // (players are on https), so it gets the cookie the server sent.
@@ -137,3 +145,40 @@ test("another language loads the hub again, in the new pack", async ({
   await page.goto("/language");
   await expect(page.getByRole("radio", { name: OTHER })).toBeChecked();
 });
+
+/** The account menu's Wordbook row's label, which names the missed count; empty with none. */
+async function missedRow(page: Page) {
+  const account = page.getByRole("button", {
+    name: t("account.accountAria", { name: PLAYER_NAME }),
+  });
+
+  await expectHydrated(account);
+  await account.click();
+  const row = page.getByRole("menuitem", { name: /^wordbook/i });
+  const name = (await row.getAttribute("aria-label")) ?? "";
+
+  await page.keyboard.press("Escape");
+
+  return name;
+}
+
+signedIn(
+  "a finished game clears the cached hub, so it shows the game's misses",
+  async ({ page }) => {
+    await page.goto("/");
+    await expectHydrated(single(page));
+    const before = await missedRow(page);
+
+    expect(before).toBe("");
+
+    // From the hub, as a player gets there; the fuse runs out on every heart.
+    await startDuel(page, en.modes["word-strike"]);
+    await playToGameOver(page, RULES.startHearts);
+    await page.getByRole("button", { name: /Back to the menu/ }).click();
+    await expect(page).toHaveURL("/play");
+    await page.getByRole("link", { name: en.nav.backAria }).click();
+    await expect(single(page)).toBeVisible();
+
+    await expect.poll(() => missedRow(page)).toMatch(/missed word/);
+  },
+);
