@@ -36,7 +36,9 @@ test("signing out returns to the guest view, with the providers to sign in again
   await expect(signInButton(page)).toBeVisible();
   await expect(accountChip(page)).toBeHidden();
 
+  // Still a guest after a reload: the session is gone, not just hidden.
   await page.reload();
+  await expect(accountChip(page)).toBeHidden();
   await signInButton(page).click();
 
   // The providers are listed, never clicked: no test reaches a real provider.
