@@ -7,8 +7,9 @@ import { loadWeekSummary } from "@/features/coach/server/data/weekSummary";
 import { shownPackId } from "@/features/language/packCookie";
 import { readChosenPack } from "@/features/language/server/chosenPack";
 import { Book } from "@/features/wordbook/Book";
-import { WordbookLoading } from "@/features/wordbook/Messages";
+import { BookSkeleton } from "@/features/wordbook/BookSkeleton";
 import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
+import { TabSkeleton } from "@/features/wordbook/TabSkeleton";
 import { isFiltering } from "@/features/wordbook/wordbookFilter";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
@@ -25,16 +26,31 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The Wordbook: the shell is static; the top bar and frame stream in once
- * the chosen pack and the account are read (ADR 0018), and the page the URL names streams in
- * behind them, so the router caches and prefetches pages by URL.
+ * The Wordbook: the shell is static, its top bar over the book's skeleton;
+ * the top bar and frame stream in once the chosen pack and the account are
+ * read (ADR 0018), and the page the URL names streams in behind them, so the
+ * router caches and prefetches pages by URL. The skeleton holds its place
+ * until then.
  */
 export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
+  const skeleton = (
+    <TabSkeleton
+      missed={<BookSkeleton tab="missed" />}
+      best={<BookSkeleton tab="best" />}
+    />
+  );
+
   return (
-    <Suspense fallback={<AreaFallback screen="wordbook" />}>
+    <Suspense
+      fallback={
+        <AreaFallback screen="wordbook">
+          <BookSkeleton shell />
+        </AreaFallback>
+      }
+    >
       <InScreen>
-        <WordbookScreen>
-          <Suspense fallback={<WordbookLoading />}>
+        <WordbookScreen skeleton={skeleton}>
+          <Suspense fallback={skeleton}>
             <Page searchParams={searchParams} />
           </Suspense>
         </WordbookScreen>

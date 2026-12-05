@@ -509,6 +509,11 @@
   text-decoration: none;
 }
 
+/* In the static shell, the words hold their place unseen. */
+.shellWords :is(.menuLink, .roomName, .messageQuiet) {
+  color: transparent;
+}
+
 /* ---------- Versus duel ---------- */
 
 .menuLink {
