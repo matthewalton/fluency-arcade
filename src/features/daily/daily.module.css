@@ -36,8 +36,8 @@
 }
 
 .smallSquares > span {
-  width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
+  width: calc(16px * var(--s));
+  height: calc(16px * var(--s));
 
   /* The to-come colour on the dark panel (DdKit); never seen, as every item is asked by the end. */
   background: #4a4163;
@@ -50,32 +50,30 @@
   }
 }
 
-/* Under DAILY DONE, in the score's place: the squares and count, then the streak, each on its own line with room around it. */
-.result {
-  display: flex;
-  flex-direction: column;
-  gap: calc(18px * var(--s));
-  align-items: center;
-  padding-block: calc(10px * var(--s));
-}
-
 .count {
   display: flex;
-  gap: calc(12px * var(--s));
+  gap: calc(10px * var(--s));
   align-items: center;
-  font-size: calc(22px * var(--s));
+  font-size: calc(17px * var(--s));
   font-weight: 700;
 }
 
 .streak {
   display: flex;
-  gap: calc(12px * var(--s));
+  gap: calc(7px * var(--s));
   align-items: center;
   font-size: calc(46px * var(--s));
   font-weight: 700;
   line-height: 1;
   color: var(--accent);
   letter-spacing: 2px;
+}
+
+/* The day-changed note in the streak's place. */
+.note {
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
+  color: var(--line);
 }
 
 /* While the streak loads: the row keeps its size, so nothing moves when it arrives. */
@@ -92,7 +90,12 @@
 }
 
 @media (width < 600px) {
+  .count {
+    gap: 8px;
+  }
+
   .streak {
+    gap: 5px;
     font-size: 40px;
   }
 

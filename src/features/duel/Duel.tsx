@@ -96,7 +96,7 @@ export function Duel({
           aria-hidden="true"
         />
       )}
-      <DuelModeBar state={state} onMenu={onMenu} />
+      <DuelModeBar state={state} onMenu={onMenu} stikStays={daily != null} />
       {/* The two jolts are alike; taking turns on each miss replays it back to back, in every mode (a daily challenge breaks no heart of yours). */}
       <div
         className={`${styles.board} ${lost ? (missesOf(state.rounds).length % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
@@ -109,6 +109,7 @@ export function Duel({
           <DuelGameOver
             state={state}
             pack={pack}
+            minigame={minigame}
             signedIn={account.user != null}
             daily={daily != null}
             dailyLoad={dailyLoad}

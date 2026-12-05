@@ -6,7 +6,6 @@ import type { DuelState } from "@/game/duel";
 
 import { DailySquares } from "./DailySquares";
 
-import over from "../duel/gameOver.module.css";
 import styles from "./daily.module.css";
 
 /** The streak's pixel flame (round 45, DdKit): orange with a gold core. */
@@ -42,7 +41,7 @@ function StreakRow({ load }: { load: DailyLoad | undefined }) {
   }
 
   if (status && !status.doneToday) {
-    return <span className={over.note}>{t("daily.dayChanged")}</span>;
+    return <span className={styles.note}>{t("daily.dayChanged")}</span>;
   }
 
   return (
@@ -56,7 +55,7 @@ function StreakRow({ load }: { load: DailyLoad | undefined }) {
   );
 }
 
-/** A daily challenge's result under DAILY DONE, in the score's place: the items as small squares with the count right, then the streak on its own line. */
+/** A daily challenge's result under DAILY DONE: the items as small squares with the count right, then the streak. */
 export function DailyResult({
   state,
   load,
@@ -71,7 +70,7 @@ export function DailyResult({
   const right = squares.filter((s) => s === "right").length;
 
   return (
-    <span className={styles.result}>
+    <>
       <span className={styles.count}>
         <DailySquares
           small
@@ -83,6 +82,6 @@ export function DailyResult({
         </span>
       </span>
       <StreakRow load={load} />
-    </span>
+    </>
   );
 }
