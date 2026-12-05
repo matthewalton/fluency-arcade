@@ -24,6 +24,8 @@ test("a Versus win against a guest goes on the record", async ({
   browser,
   baseURL,
 }) => {
+  // Two browsers and a whole match.
+  test.slow();
   await page.goto("/versus");
   await page.getByRole("button", { name: en.versus.createButton }).click();
 
@@ -56,7 +58,10 @@ test("a Versus win against a guest goes on the record", async ({
     await go.click();
   }
 
-  await expect(page.getByText(en.versus.youWin)).toBeVisible();
+  // The win reaches the page by the room's next catch-up poll.
+  await expect(page.getByText(en.versus.youWin)).toBeVisible({
+    timeout: 15_000,
+  });
   await rivalContext.close();
 
   await page.goto("/versus");

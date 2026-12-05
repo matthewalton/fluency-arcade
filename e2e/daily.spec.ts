@@ -19,6 +19,8 @@ test("the daily, played to the end, is kept for the account", async ({
   baseURL,
   signedIn,
 }) => {
+  // Ten rounds, then three page loads.
+  test.slow();
   const input = page.getByRole("textbox", { name: en.inputLabel });
   const go = page.getByRole("button", { name: en.go });
 
