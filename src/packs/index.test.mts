@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 import {
   getPackShell,
   listPacks,
+  listPacksFor,
   loadedPack,
   loadPack,
   onPackLoaded,
@@ -42,5 +43,20 @@ describe("listPacks", () => {
     assert.ok(listPacks().some((p) => p.id === "en-ko"));
     assert.equal(getPackShell("en-ko").meta.base.code, "ko");
     assert.ok((await loadPack("en-ko")).words.length >= 600);
+  });
+});
+
+describe("listPacksFor", () => {
+  it("lists only the packs taught from the player language", () => {
+    assert.deepEqual(
+      listPacksFor("ko").map((p) => p.id),
+      ["en-ko"],
+    );
+    assert.deepEqual(
+      listPacksFor("en")
+        .map((p) => p.id)
+        .sort(),
+      ["es-en", "fr-en", "ja-en", "ko-en", "pl-en", "zh-en"],
+    );
   });
 });

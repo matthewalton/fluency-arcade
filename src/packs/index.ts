@@ -157,6 +157,10 @@ export function listPacks(): PackMeta[] {
   return withInterfaceText(Object.values(PACKS).map((p) => p.shell.meta));
 }
 
+/** The packs taught from a player language (its base language), for the language step. */
+export const listPacksFor = (playerLang: string): PackMeta[] =>
+  listPacks().filter((p) => p.base.code === playerLang);
+
 /** Whether a value sent to the server names a language pack. */
 export const isPackId = (id: unknown): id is string =>
   typeof id === "string" && Object.hasOwn(PACKS, id);
