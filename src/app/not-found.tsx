@@ -7,7 +7,7 @@ import { InChosenPack } from "@/features/language/InChosenPack";
 export default function NotFound() {
   return (
     <Suspense fallback={<NotFoundScreen />}>
-      <InChosenPack outsidePack>
+      <InChosenPack>
         <NotFoundScreen />
       </InChosenPack>
     </Suspense>

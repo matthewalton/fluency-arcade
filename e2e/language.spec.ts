@@ -68,5 +68,4 @@ test("a cookie naming the hidden English for Korean speakers course falls back t
   ).toBeVisible();
   await expect(page.getByRole("radio", { name: /SPANISH/ })).toBeVisible();
   await expect(page.getByRole("radio", { name: /English/ })).toHaveCount(0);
-  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
 });

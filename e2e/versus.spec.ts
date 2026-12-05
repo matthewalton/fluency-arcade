@@ -2,8 +2,8 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 
 import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
-import { learnPacks } from "../src/features/learn/learnPage";
 import { en } from "../src/i18n/en";
+import { listPacks } from "../src/packs";
 import { answersTo, targetFor } from "./fixtures/answers";
 import { prompt } from "./fixtures/duel";
 import { PACK } from "./fixtures/guest";
@@ -102,16 +102,15 @@ test("two guests play a room joined by its code, then a rematch", async ({
 
 /**
  * Open rooms pair strangers learning the same pack, so each worker running
- * this test learns its own pack (learned from English, so the interface
- * text is the tests'): tests running side by side (both projects,
+ * this test learns its own pack: tests running side by side (both projects,
  * or a repeat) can't take each other's room.
  */
 function openRoomPack(testInfo: TestInfo) {
-  const pack = learnPacks().at(testInfo.parallelIndex);
+  const pack = listPacks().at(testInfo.parallelIndex);
 
   if (!pack) {
     throw new Error(
-      `Only ${learnPacks().length} workers can run FIND OPPONENT side by side: run with fewer (--workers)`,
+      `Only ${listPacks().length} workers can run FIND OPPONENT side by side: run with fewer (--workers)`,
     );
   }
 

@@ -9,7 +9,6 @@ import { DailySkeleton } from "@/features/daily/DailySkeleton";
 import { loadDailyStatus } from "@/features/daily/server/data/daily";
 import { shownPackId } from "@/features/language/packCookie";
 import { hasDailySet } from "@/features/language/server/chosenPack";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
 
@@ -74,9 +73,7 @@ async function Daily() {
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <DailyScreen day={status.day} />
-      </PackInterfaceText>
+      <DailyScreen day={status.day} />
     </ScreenProvider>
   );
 }

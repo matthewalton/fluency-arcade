@@ -33,7 +33,7 @@ export default function LanguagePage() {
         />
       }
     >
-      <InChosenPack outsidePack>
+      <InChosenPack>
         <LanguageStep
           withBack
           brand={<Brand place="languageStep" shell />}

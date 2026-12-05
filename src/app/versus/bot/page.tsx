@@ -5,7 +5,6 @@ import { ScreenProvider } from "@/components/ScreenAccount";
 import { parseBotSetup } from "@/features/bot/botGame";
 import { BotScreen } from "@/features/bot/BotScreen";
 import { BotSkeleton } from "@/features/bot/BotSkeleton";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
 
@@ -54,9 +53,7 @@ async function Game({
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <BotScreen setup={parseBotSetup(params)} />
-      </PackInterfaceText>
+      <BotScreen setup={parseBotSetup(params)} />
     </ScreenProvider>
   );
 }

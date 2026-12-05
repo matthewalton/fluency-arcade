@@ -23,13 +23,11 @@ export function siteUrl(): URL {
 /** Whether this is the production deployment; previews and local builds must never be indexed. */
 export const isProductionSite = () => process.env.VERCEL_ENV === "production";
 
-/** The SEO texts for this build: the game's name and the target language of every pack taught from the default interface language, in that language. */
+/** The SEO texts for this build: the game's name and the target language of every pack, in English. */
 export const siteCopy = async () =>
   seoCopy(
     GAME_NAME,
-    listPacks()
-      .filter((p) => p.base.code === DEFAULT_INTERFACE_LANG)
-      .map((p) => p.target.name),
+    listPacks().map((p) => p.target.name),
     { t: await getShellTranslations(), locale: DEFAULT_INTERFACE_LANG },
   );
 

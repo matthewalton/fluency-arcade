@@ -1,4 +1,3 @@
-import { withInterfaceText } from "../i18n/interfaceLang.ts";
 import enKoFeedback from "./en-ko/feedback.json" with { type: "json" };
 import enKoGrammar from "./en-ko/grammar.json" with { type: "json" };
 import enKoMatching from "./en-ko/matching.json" with { type: "json" };
@@ -160,16 +159,13 @@ const PACKS: Record<string, PackEntry> = {
 };
 
 /**
- * The packs players can choose: a `hidden` pack, or one whose base language
- * has no interface text yet, is left out. A cookie, URL or server action
- * naming one is treated as an unknown pack.
+ * The packs players can choose: a `hidden` pack is left out, so a cookie, URL
+ * or server action naming one is treated as an unknown pack.
  */
 export function listPacks(): PackMeta[] {
-  return withInterfaceText(
-    Object.values(PACKS)
-      .filter((p) => !p.hidden)
-      .map((p) => p.shell.meta),
-  );
+  return Object.values(PACKS)
+    .filter((p) => !p.hidden)
+    .map((p) => p.shell.meta);
 }
 
 /** Whether a value sent to the server names a language pack. */

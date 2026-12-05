@@ -7,7 +7,6 @@ import { siteCopy } from "@/config/site";
 import { loadGauntletBests } from "@/features/gauntlet/server/data/gauntlet";
 import { SinglePlayerScreen } from "@/features/single-player/SingleArea";
 import { SingleSkeleton } from "@/features/single-player/SingleSkeleton";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
@@ -42,9 +41,7 @@ async function Area() {
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <SinglePlayerScreen bestRuns={bestRuns} />
-      </PackInterfaceText>
+      <SinglePlayerScreen bestRuns={bestRuns} />
     </ScreenProvider>
   );
 }

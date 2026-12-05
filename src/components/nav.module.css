@@ -498,13 +498,6 @@
   white-space: nowrap;
 }
 
-/* Who a pack taught from another language is for: in that language, so
-   letters the pixel font lacks come from the pack's words font. */
-.tileAudience {
-  font-family: var(--font-pixel), var(--font-words), sans-serif;
-  letter-spacing: 0;
-}
-
 .tile[data-state="on"] .tileName {
   color: #4a4060;
 }
