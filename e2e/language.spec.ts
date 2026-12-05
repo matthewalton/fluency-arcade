@@ -4,6 +4,7 @@ import { expect } from "@playwright/test";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
 import { PACK } from "./fixtures/guest";
+import { expectHydrated } from "./fixtures/hydration";
 
 /** A first visit: no language picked yet, so no guest fixture. */
 const test = base;
@@ -20,11 +21,9 @@ test("a first visit picks a language, lands on the hub and remembers it", async 
   await expect(
     page.getByRole("heading", { name: en.nav.languageHeading }),
   ).toBeVisible();
-  // Again until it takes: a tap before hydration does nothing.
-  await expect(async () => {
-    await spanish.click();
-    await expect(spanish).toBeChecked({ timeout: 1000 });
-  }).toPass();
+  await expectHydrated(spanish);
+  await spanish.click();
+  await expect(spanish).toBeChecked();
   const choice = page.waitForResponse(
     async (r) =>
       (await r.headerValue("set-cookie"))?.includes(PACK_COOKIE) === true,
