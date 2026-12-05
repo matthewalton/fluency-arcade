@@ -1,7 +1,7 @@
 "use client";
 
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import { useRoomActions } from "@/features/versus/useRoomActions";
+import type { useRoomActions } from "@/features/versus/useRoomActions";
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import type { RaceText } from "@/game/minigames/typing-race/raceText";
 
@@ -22,30 +22,19 @@ export function VersusPlayerSide({
   record,
   settings,
   raceText,
-  game,
-  random,
   plays,
+  room,
 }: {
   record: SlotRecord;
   settings: SoloSettings;
   raceText: RaceText;
-  game: VersusMinigameId;
-  /** RANDOM's ticked games; null for one fixed game. */
-  random: VersusMinigameId[] | null;
   /** Whether the room may play this game. */
   plays: (m: VersusMinigameId) => boolean;
+  /** The room calls, kept by the Versus area so one still pending lands there even if the switch has moved to BOT. */
+  room: ReturnType<typeof useRoomActions>;
 }) {
   const { pack, account, openSignIn } = useMenuScreen();
-  const { direction, difficulty } = settings;
-  const { busy, error, clearError, find, create, join } = useRoomActions({
-    pack,
-    // RANDOM's game is drawn by the server; Word Strike stands in for it here.
-    minigame: random ? "word-strike" : game,
-    random,
-    direction,
-    difficulty,
-    raceText,
-  });
+  const { busy, error, clearError, find, create, join } = room;
 
   return (
     <>

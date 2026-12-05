@@ -1,29 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 
 import { BOTS } from "@/config/game";
 import { useBotChoice } from "@/features/bot/botChoice";
 import { botSearch, isBotMinigame } from "@/features/bot/botGame";
 import { useSoloSettings } from "@/features/single-player/soloSettings";
-import { useSpeaks } from "@/features/sound/useVoices";
-import { useRandomGames } from "@/features/versus/randomGames";
-import { shownTicks } from "@/features/versus/versusRounds";
-import {
-  canPickRandom,
-  dealableHere,
-  type GamePick,
-  type Picked,
-  pressPick,
-} from "@/game/gameCards";
-import type { VersusMinigameId } from "@/game/minigames/shared/ids";
+import { useRoomActions } from "@/features/versus/useRoomActions";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
 
 import { useMenuScreen } from "../../components/MenuScreen";
 import { BotPanel } from "../bot/BotPanel";
 import { OpponentSwitch } from "../bot/OpponentSwitch";
 import { GameCards } from "./GameCards";
+import { useVersusPick } from "./useVersusPick";
 import { VersusPlayerSide } from "./VersusPlayerSide";
 import type { SlotRecord } from "./VersusRecordSlot";
 
@@ -46,32 +36,28 @@ export function VersusArea({ record }: { record: SlotRecord }) {
   const settings = useSoloSettings();
   const { direction, setDirection } = settings;
   const raceText = raceTextSetting.useValue();
-  const { remembered, remember } = useRandomGames();
   const { opponent, setOpponent, bot, setBot } = useBotChoice();
   const vsBot = opponent === "bot";
-  // The game picked last stays picked under RANDOM, for when RANDOM is pressed again.
-  const [picked, setPicked] = useState<Picked>({
-    game: "word-strike",
-    random: false,
+  const { game, random, ticked, dealable, speaks, plays, pick, tick } =
+    useVersusPick({
+      pack,
+      content,
+      settings: {
+        direction,
+        difficulty: vsBot ? BOTS[bot].difficulty : settings.difficulty,
+        raceText,
+      },
+      vsBot,
+    });
+  const room = useRoomActions({
+    pack,
+    // RANDOM's game is drawn by the server; Word Strike stands in for it here.
+    minigame: random ? "word-strike" : game,
+    random: random ? ticked : null,
+    direction,
+    difficulty: settings.difficulty,
+    raceText,
   });
-
-  const speaks = useSpeaks(pack.meta.target.code);
-  const difficulty = vsBot ? BOTS[bot].difficulty : settings.difficulty;
-  const dealsHere = dealableHere(
-    content,
-    { direction, difficulty, raceText },
-    speaks,
-  );
-  // Matching pairs and Typing race against bots are #445: greyed in BOT mode.
-  const dealable = (m: VersusMinigameId) =>
-    dealsHere(m) && (!vsBot || isBotMinigame(m));
-  // Word Strike always has words at every difficulty.
-  const game = dealable(picked.game) ? picked.game : "word-strike";
-  const random = picked.random && canPickRandom(dealable);
-  const ticked = shownTicks(dealable, remembered);
-  // Whether the match may play this game: it is picked, or ticked under RANDOM.
-  const plays = (m: VersusMinigameId) =>
-    random ? ticked.includes(m) : game === m;
 
   return (
     <main className={g.area}>
@@ -85,18 +71,18 @@ export function VersusArea({ record }: { record: SlotRecord }) {
             ticked={ticked}
             dealable={dealable}
             speaks={speaks}
-            onPick={(p: GamePick) => {
-              setPicked(pressPick({ game, random }, p));
-            }}
-            onTick={(t) => {
-              remember(t, dealable);
-            }}
+            onPick={pick}
+            onTick={tick}
           />
         </div>
       </section>
 
       <div className={g.side}>
-        <OpponentSwitch value={opponent} onChange={setOpponent} />
+        <OpponentSwitch
+          value={opponent}
+          onChange={setOpponent}
+          locked={room.busy != null}
+        />
         {vsBot && isBotMinigame(game) ? (
           <BotPanel
             pack={pack}
@@ -117,9 +103,8 @@ export function VersusArea({ record }: { record: SlotRecord }) {
             record={record}
             settings={settings}
             raceText={raceText}
-            game={game}
-            random={random ? ticked : null}
             plays={plays}
+            room={room}
           />
         )}
       </div>
