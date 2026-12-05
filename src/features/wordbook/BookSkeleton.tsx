@@ -1,7 +1,13 @@
 import { getTranslations } from "next-intl/server";
 
-import { DIFFICULTIES } from "@/config/game";
-import { GAMES, RUNS, WHENS } from "@/features/wordbook/wordbookFilter";
+import { DIFFICULTIES, WORDBOOK } from "@/config/game";
+import {
+  GAMES,
+  RUNS,
+  WHENS,
+  WORDBOOK_TABS,
+  type WordbookTab,
+} from "@/features/wordbook/wordbookFilter";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { Translator } from "@/i18n/translator";
 
@@ -55,20 +61,24 @@ function SkeletonGroup({
   );
 }
 
-/** The side column as MISSED's plain list has it: search, ORDER, the filters and (on a phone) FILTER. */
-function SkeletonTools({ t }: { t: Translator }) {
+/** The side column as a tab's plain list has it: search, ORDER and When and Run (MISSED only), Game, Difficulty and (on a phone) FILTER. */
+function SkeletonTools({ t, tab }: { t: Translator; tab: WordbookTab }) {
+  const missed = tab === "missed";
+
   return (
     <div className={w.side}>
       <span data-focus-field>
         <input type="search" className={w.search} tabIndex={-1} readOnly />
       </span>
       <div className={w.sideFields}>
-        <span className={w.order}>
-          <span className={w.orderLabel}>{t("wordbook.order")}</span>
-          <select className={w.orderSelect} tabIndex={-1}>
-            <option>{t("wordbook.newest")}</option>
-          </select>
-        </span>
+        {missed && (
+          <span className={w.order}>
+            <span className={w.orderLabel}>{t("wordbook.order")}</span>
+            <select className={w.orderSelect} tabIndex={-1}>
+              <option>{t("wordbook.newest")}</option>
+            </select>
+          </span>
+        )}
         <SkeletonGroup
           label={t("wordbook.gameFilter")}
           cols={2}
@@ -82,16 +92,20 @@ function SkeletonTools({ t }: { t: Translator }) {
             ...DIFFICULTIES.map((d) => t(`difficulty.names.${d}`)),
           ]}
         />
-        <SkeletonGroup
-          label={t("wordbook.whenFilter")}
-          cols={3}
-          options={WHENS.map((v) => whenName(v, t))}
-        />
-        <SkeletonGroup
-          label={t("wordbook.runFilter")}
-          cols={3}
-          options={RUNS.map((v) => runName(v, t))}
-        />
+        {missed && (
+          <>
+            <SkeletonGroup
+              label={t("wordbook.whenFilter")}
+              cols={3}
+              options={WHENS.map((v) => whenName(v, t))}
+            />
+            <SkeletonGroup
+              label={t("wordbook.runFilter")}
+              cols={3}
+              options={RUNS.map((v) => runName(v, t))}
+            />
+          </>
+        )}
       </div>
       <span className={`${u.button} ${w.filterOpen}`}>
         {funnel}
@@ -133,15 +147,25 @@ function SkeletonRow({ bars }: { bars: (typeof BARS)[number] }) {
 
 /**
  * The Wordbook while its page loads (boards LayoutSetWordbook*): Stik's
- * dots, the tabs, MISSED's tools and a page of row shapes, in the real
- * classes so the Book replaces it without anything moving. Inert: nothing in
- * it can be focused or pressed, and screen readers hear only LOADING. `shell`
- * is the page's static shell: it brings its own `<main>`, and its words hold
- * their place unseen until the interface language is known, as the top bar's
- * do. Without it, it fills the Wordbook's `<main>` once the pack is read.
+ * dots, the tabs, the tab's tools and line and a page of row shapes, in the
+ * real classes so the Book replaces it without anything moving. Inert:
+ * nothing in it can be focused or pressed, and screen readers hear only
+ * LOADING. `tab` is the tab the URL names, lit as the Book lights it; the
+ * static shell can't read the URL, so it shows MISSED's tools with neither
+ * lit. `shell` is the page's static shell: it brings its own `<main>`, and
+ * its words hold their place unseen until the interface language is known,
+ * as the top bar's do. Without it, it fills the Wordbook's `<main>` once the
+ * pack is read.
  */
-export async function BookSkeleton({ shell = false }: { shell?: boolean }) {
+export async function BookSkeleton({
+  shell = false,
+  tab,
+}: {
+  shell?: boolean;
+  tab?: WordbookTab;
+}) {
   const t = shell ? await getShellTranslations() : await getTranslations();
+  const shown = tab ?? "missed";
 
   const skeleton = (
     <>
@@ -152,20 +176,27 @@ export async function BookSkeleton({ shell = false }: { shell?: boolean }) {
         <CoachBubble line={null} className={`${c.week} ${c.strip}`} />
         <div className={w.book}>
           <div className={`${u.tabList} ${w.tabs}`}>
-            <span className={`${u.tab} ${w.tab}`}>
-              {t("wordbook.missed")}
-              <span className={`${w.bar} ${w.barCount}`} />
-            </span>
-            <span className={`${u.tab} ${w.tab}`}>
-              {t("wordbook.best")}
-              <span className={`${w.bar} ${w.barCount}`} />
-            </span>
+            {WORDBOOK_TABS.map((each) => (
+              <span
+                key={each}
+                className={`${u.tab} ${w.tab}`}
+                data-state={each === tab ? "active" : "inactive"}
+              >
+                {each === "missed" ? t("wordbook.missed") : t("wordbook.best")}
+                <span className={`${w.bar} ${w.barCount}`} />
+              </span>
+            ))}
           </div>
           <div className={w.panel}>
             <div className={w.page}>
-              <SkeletonTools t={t} />
+              <SkeletonTools t={t} tab={shown} />
               <div className={w.main}>
                 <div className={w.listHead}>
+                  {shown === "best" && (
+                    <p className={w.intro}>
+                      {t("wordbook.bestIntro", { n: WORDBOOK.bestMinAnswers })}
+                    </p>
+                  )}
                   <span className={w.export} aria-disabled="true">
                     {deckIcon}
                   </span>
