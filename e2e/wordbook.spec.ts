@@ -27,7 +27,8 @@ const MISSED_COUNT = MISSED_ONCE.length + 2;
 
 /**
  * Sets the order and filters: in the side column on a desktop, in the
- * ORDER AND FILTERS dialog behind FILTER on a phone.
+ * ORDER AND FILTERS dialog behind FILTER on a phone. Then waits until the list
+ * has loaded what was asked for, so the next change doesn't land mid-load.
  */
 async function withFilters(
   page: Page,
@@ -36,24 +37,29 @@ async function withFilters(
   const side = page.getByRole("complementary", {
     name: en.wordbook.toolsLabel,
   });
+  const list = page.getByRole("tabpanel").getByRole("list").first();
 
   if (
     await side.getByRole("combobox", { name: en.wordbook.order }).isVisible()
   ) {
     await set(side);
+  } else {
+    const dialog = page.getByRole("dialog", {
+      name: en.wordbook.filtersTitle,
+    });
 
-    return;
+    // FILTER, or FILTER with the count of filters on.
+    await side
+      .getByRole("button", {
+        name: new RegExp(`^${en.wordbook.filterButton}`),
+      })
+      .click();
+    await set(dialog);
+    await dialog.getByRole("button", { name: en.title.close }).click();
+    await expect(dialog).toBeHidden();
   }
 
-  const dialog = page.getByRole("dialog", { name: en.wordbook.filtersTitle });
-
-  // FILTER, or FILTER with the count of filters on.
-  await side
-    .getByRole("button", { name: new RegExp(`^${en.wordbook.filterButton}`) })
-    .click();
-  await set(dialog);
-  await dialog.getByRole("button", { name: en.title.close }).click();
-  await expect(dialog).toBeHidden();
+  await expect(list).not.toHaveAttribute("aria-busy", "true");
 }
 
 test.beforeEach(async ({ signedIn }) => {
