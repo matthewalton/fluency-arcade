@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, use } from "react";
+
+import { loadPack } from "@/packs";
 
 import { useMenuScreen } from "../../components/MenuScreen";
 import { GuestPrompt } from "./Messages";
@@ -10,36 +12,28 @@ import w from "./wordbook.module.css";
 
 /**
  * The Wordbook (boards LayoutSetWordbook*): an account's word history one
- * item at a time, in MISSED and BEST tabs over one panel, once the pack's
- * words have loaded; `skeleton` until then. A guest is asked to sign in.
+ * item at a time, in MISSED and BEST tabs over one panel. For an account it
+ * suspends until the pack's words have loaded (`WordbookScreen` shows the
+ * skeleton meanwhile); a guest is asked to sign in at once.
  */
-export function WordbookContents({
-  skeleton,
-  children,
-}: {
-  skeleton: ReactNode;
-  children: ReactNode;
-}) {
-  const { content: pack, account, openSignIn } = useMenuScreen();
+export function WordbookContents({ children }: { children: ReactNode }) {
+  const { pack: shell, account, openSignIn } = useMenuScreen();
   const userId = account.user?.id ?? null;
 
-  let body: ReactNode;
-
   if (!userId) {
-    body = (
+    return (
       <div className={w.panel}>
         <GuestPrompt onSignIn={openSignIn} />
       </div>
     );
-  } else if (!pack) {
-    body = skeleton;
-  } else {
-    body = (
-      <BookContext key={`${userId}:${pack.meta.id}`} value={{ pack, userId }}>
-        {children}
-      </BookContext>
-    );
   }
 
-  return <main className={w.body}>{body}</main>;
+  // One promise per pack (`loadPack` shares it), so `use` waits once.
+  const pack = use(loadPack(shell.meta.id));
+
+  return (
+    <BookContext key={`${userId}:${pack.meta.id}`} value={{ pack, userId }}>
+      {children}
+    </BookContext>
+  );
 }
