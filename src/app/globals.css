@@ -131,7 +131,8 @@ body {
 
 /* The dark grid covers the whole page: the game is the page, not a box on it.
    It is painted on the root, which always fills the viewport; a duel's body
-   is no taller than nothing (game.module.css), so a grid on it would not show. */
+   has no height (`min-height: 0` in game.module.css), so a grid painted on it
+   would not show. */
 html {
   background-color: var(--screen);
   background-image:
