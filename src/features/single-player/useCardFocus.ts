@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 
 import { focusAfterCardChange } from "@/features/single-player/singlePlayerCards";

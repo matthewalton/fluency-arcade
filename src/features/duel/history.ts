@@ -1,5 +1,3 @@
-"use client";
-
 import { HISTORY_LIMITS } from "@/config/game";
 import type { DailyStatus } from "@/features/daily/daily";
 import { roundsByGame } from "@/features/gauntlet/gauntlet";

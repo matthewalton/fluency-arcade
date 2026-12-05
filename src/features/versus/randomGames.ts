@@ -1,5 +1,3 @@
-"use client";
-
 import { SETTING_KEYS } from "@/config/game";
 import {
   VERSUS_MINIGAME_IDS,

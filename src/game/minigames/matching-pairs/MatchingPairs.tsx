@@ -1,5 +1,3 @@
-"use client";
-
 import { pickRound } from "../../matchBoard";
 import type { Minigame, RoundDraw } from "../../types";
 import { HAS_CONTENT } from "../shared/content";

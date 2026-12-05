@@ -1,5 +1,3 @@
-"use client";
-
 import { isUiSound, type SoundName, SOUNDS, type Voice } from "./soundBank.ts";
 import { soundOn, storeSoundOn } from "./soundSetting.ts";
 
