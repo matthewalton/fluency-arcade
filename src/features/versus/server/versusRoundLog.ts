@@ -6,6 +6,7 @@
  * relative imports keep it loadable by `node --test`.
  */
 import { HISTORY_LIMITS } from "../../../config/game.ts";
+import { promptKindFor } from "../../../game/minigames/shared/ids.ts";
 import type { RacePiece } from "../../../game/minigames/typing-race/raceText.ts";
 import { isRightWord } from "../../../game/minigames/typing-race/raceWord.ts";
 import type { PromptKind, Reason, Round } from "../../../game/types.ts";
@@ -99,11 +100,11 @@ export function answerLog(
       ];
 }
 
-/** A pair on a board asks its word as itself, as solo's Matching pairs does. */
+/** A pair on a board asks its word as itself, under the kind solo's Matching pairs counts it (it has no direction). */
 const pairAsked = (itemId: string): Asked => ({
   itemId,
   promptId: itemId,
-  promptKind: "matchToTarget",
+  promptKind: promptKindFor("matching-pairs", "toTarget"),
 });
 
 /**

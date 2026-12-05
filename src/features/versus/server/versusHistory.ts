@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 
 import type { Seat } from "@/features/versus/versus";
 import { racePiecesOf } from "@/features/versus/versusRace";
@@ -110,7 +111,7 @@ function accountWrite(
  * word history, in one transaction. A failed write is reported, never
  * thrown: the round itself has already landed.
  */
-export async function logRounds(
+async function writeRounds(
   room: Room,
   row: RoundRow,
   rounds: readonly SeatRound[],
@@ -137,15 +138,17 @@ export async function logRounds(
     return;
   }
 
-  // The players' next Wordbook visit reads the new rounds.
+  // The players' next Wordbook visit reads the new rounds. Only a server
+  // action can clear a browser's private copy, so an account whose own
+  // request didn't land the write (a rival's answer, the deadline in a
+  // poll) may see its cached page for the few minutes it is kept.
   revalidateTag(WORDBOOK_TAG, { expire: 0 });
 }
 
-/** A round ended at its deadline (`row` as it ended): too slow for whoever it counts against. */
-export async function logDeadline(room: Room, row: RoundRow): Promise<void> {
+async function writeDeadline(room: Room, row: RoundRow): Promise<void> {
   const round = roundFor(await loadPack(room.packId), room, row);
 
-  await logRounds(
+  await writeRounds(
     room,
     row,
     round.board
@@ -154,12 +157,7 @@ export async function logDeadline(room: Room, row: RoundRow): Promise<void> {
   );
 }
 
-/**
- * A Typing race seat's words that landed (`row` as it stood then): each
- * piece they finished. A piece is timed from the seat's last one, which
- * its recorded game's end keeps, or from the race's start.
- */
-export async function logRaceWords(
+async function writeRaceWords(
   room: Room,
   seat: Seat,
   row: RoundRow,
@@ -181,9 +179,46 @@ export async function logRaceWords(
   const since =
     last.at(0)?.endedAt ?? new Date(row.deadline.getTime() - row.fuseMs);
 
-  await logRounds(
+  await writeRounds(
     room,
     row,
     raceLog(racePiecesOf(pack, row.promptId), seat, from, typed, now, since),
   );
+}
+
+/*
+ * Each write is made after the response, so the round lands and reaches
+ * both players first: word history never changes the round.
+ */
+
+/** Adds rounds from one landed write on round `row` to each account seat's word history. */
+export function logRounds(
+  room: Room,
+  row: RoundRow,
+  rounds: readonly SeatRound[],
+): void {
+  after(() => writeRounds(room, row, rounds));
+}
+
+/** A round ended at its deadline (`row` as it ended): too slow for whoever it counts against. */
+export function logDeadline(room: Room, row: RoundRow): void {
+  after(() => writeDeadline(room, row));
+}
+
+/**
+ * A Typing race seat's words that landed (`row` as it stood then): each
+ * piece they finished. A piece is timed from the seat's last one, which
+ * its recorded game's end keeps, or from the race's start. Two sends close
+ * together can both read before the first is written; the second piece is
+ * then timed from the race's start.
+ */
+export function logRaceWords(
+  room: Room,
+  seat: Seat,
+  row: RoundRow,
+  from: number,
+  typed: readonly string[],
+  now: Date,
+): void {
+  after(() => writeRaceWords(room, seat, row, from, typed, now));
 }

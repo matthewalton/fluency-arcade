@@ -77,7 +77,7 @@ export async function addRaceWords(
     return false;
   }
 
-  await logRaceWords(room, seat, row, from, next, now);
+  logRaceWords(room, seat, row, from, next, now);
 
   return true;
 }

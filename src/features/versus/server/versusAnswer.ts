@@ -113,7 +113,7 @@ export async function answer(
     return false;
   }
 
-  await logRounds(room, landed, answerLog(landed, round, seat, now));
+  logRounds(room, landed, answerLog(landed, round, seat, now));
 
   return true;
 }
@@ -162,7 +162,7 @@ async function answerOnBoard(
       return false;
     }
 
-    await logPair(null);
+    logPair(null);
 
     return true;
   }
@@ -194,7 +194,7 @@ async function answerOnBoard(
       .returning({ n: versusRound.n });
 
     if (changed.length > 0) {
-      await logPair(itemId);
+      logPair(itemId);
 
       return true;
     }

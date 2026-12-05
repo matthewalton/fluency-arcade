@@ -131,7 +131,7 @@ export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
     const landed = timedOut.at(0);
 
     if (landed) {
-      await logDeadline(room, landed);
+      logDeadline(room, landed);
     }
 
     ended = landed ? last : null;
