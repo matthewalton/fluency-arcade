@@ -19,6 +19,8 @@ import { t } from "./fixtures/text";
 import { practiseButton, wordRow, wrongAnswer } from "./fixtures/wordbook";
 
 test("a game's misses go into the Wordbook", async ({ page }) => {
+  // A whole game, then the Wordbook and an opened row: past 30s on a CI phone.
+  test.slow();
   const input = page.getByRole("textbox", { name: en.inputLabel });
   const go = page.getByRole("button", { name: en.go });
 
