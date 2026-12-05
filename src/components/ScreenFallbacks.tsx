@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CoachBubble } from "../features/coach/CoachBubble";
 import { DailyCardFrame } from "../features/daily/DailyCard";
 import { AreaBar, type BarScreen } from "../features/hub/AreaBar";
@@ -34,9 +36,16 @@ export function HubFallback() {
 
 /**
  * An area screen's fallback: its top bar (BACK, the title strip, the sound
- * button) over its empty frame. Its words hold their place unseen.
+ * button) over its frame, empty or holding `children` (the screen's own
+ * skeleton). Its words hold their place unseen.
  */
-export function AreaFallback({ screen }: { screen: BarScreen }) {
+export function AreaFallback({
+  screen,
+  children,
+}: {
+  screen: BarScreen;
+  children?: ReactNode;
+}) {
   return (
     <div
       className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${n.shellText}`}
@@ -45,6 +54,7 @@ export function AreaFallback({ screen }: { screen: BarScreen }) {
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
       >
         <AreaBar screen={screen} shell />
+        {children}
       </div>
     </div>
   );

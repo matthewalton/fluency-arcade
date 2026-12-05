@@ -4,12 +4,20 @@ import { AreaScreen } from "../hub/AreaScreen";
 import { WordbookContents } from "./WordbookContents";
 
 /**
- * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the hub. `children` is the page the URL names, a `Book` from the server.
+ * `/wordbook`: the Wordbook, under the shared top bar; BACK goes to the hub.
+ * `children` is the page the URL names, a `Book` from the server; `skeleton`
+ * stands in for it until the pack's words have loaded.
  */
-export function WordbookScreen({ children }: { children: ReactNode }) {
+export function WordbookScreen({
+  skeleton,
+  children,
+}: {
+  skeleton: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <AreaScreen screen="wordbook">
-      <WordbookContents>{children}</WordbookContents>
+      <WordbookContents skeleton={skeleton}>{children}</WordbookContents>
     </AreaScreen>
   );
 }

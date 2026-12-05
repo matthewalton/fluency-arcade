@@ -6,26 +6,9 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { Button } from "../../components/ui/Button";
-import { CoachBubble } from "../coach/CoachBubble";
 import { ErrorStik } from "../coach/Stik.tsx";
 
-import c from "../coach/coach.module.css";
 import w from "./wordbook.module.css";
-
-/** The loading line under Stik's dots: the fallback while the page the URL names streams in. */
-export function WordbookLoading() {
-  const t = useTranslations();
-
-  return (
-    <>
-      {/* Stik's weekly summary loads with the page: its dots until then. */}
-      <CoachBubble line={null} className={`${c.week} ${c.strip}`} />
-      <div className={w.panel}>
-        <p className={w.loading}>{t("wordbook.loading")}</p>
-      </div>
-    </>
-  );
-}
 
 /** A book icon, a title and a line in place of the list, with its actions under them. */
 export function Message({
