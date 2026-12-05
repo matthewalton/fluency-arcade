@@ -7,13 +7,6 @@ import * as schema from "../src/server/schema";
 import { PLAYER_NAME, signIn, test, testDb } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 
-/**
- * How long signing out or deleting the account may take to reach the guest
- * view: one call to Better Auth, then the page rendered again, which a busy
- * CI runner can take several seconds over.
- */
-const AUTH_ROUND_TRIP_MS = 15_000;
-
 /** The top bar's account chip, which opens the account menu. */
 const accountChip = (page: Page) =>
   page.getByRole("button", {
@@ -40,7 +33,7 @@ test("signing out returns to the guest view, with the providers to sign in again
 
   await expect(menu.getByText(PLAYER_NAME.toUpperCase())).toBeVisible();
   await menu.getByRole("menuitem", { name: en.account.signOut }).click();
-  await expect(signInButton(page)).toBeVisible({ timeout: AUTH_ROUND_TRIP_MS });
+  await expect(signInButton(page)).toBeVisible();
   await expect(accountChip(page)).toBeHidden();
 
   await page.reload();
@@ -76,7 +69,7 @@ test("deleting the account removes it", async ({
     .getByRole("dialog", { name: en.account.delete.title })
     .getByRole("button", { name: en.account.delete.confirm })
     .click();
-  await expect(signInButton(page)).toBeVisible({ timeout: AUTH_ROUND_TRIP_MS });
+  await expect(signInButton(page)).toBeVisible();
   await expect
     .poll(() => testDb.$count(schema.user, eq(schema.user.id, signedIn.id)))
     .toBe(0);

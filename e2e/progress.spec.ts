@@ -15,7 +15,7 @@ import { PACK } from "./fixtures/guest";
 import { seedHistory, WORDS, wrong } from "./fixtures/history";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
-import { wordRow, wrongAnswer } from "./fixtures/wordbook";
+import { openWordbook, wordRow, wrongAnswer } from "./fixtures/wordbook";
 
 test("a game's misses go into the Wordbook", async ({ page }) => {
   const input = page.getByRole("textbox", { name: en.inputLabel });
@@ -52,7 +52,7 @@ test("Study practises the missed words", async ({ page, signedIn }) => {
   await seedHistory(signedIn.id, [
     { daysAgo: 0, rounds: missed.map((w) => wrong(w)) },
   ]);
-  await page.goto("/wordbook");
+  await openWordbook(page);
   await page.getByRole("button", { name: en.practice.button }).click();
   await page
     .getByRole("dialog", { name: en.practice.chooserTitle })

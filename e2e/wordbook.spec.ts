@@ -5,7 +5,12 @@ import { en } from "../src/i18n/en";
 import { right, seedHistory, WORDS, wrong, wrongGap } from "./fixtures/history";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
-import { wordRow, wordRows, wrongAnswer } from "./fixtures/wordbook";
+import {
+  openWordbook,
+  wordRow,
+  wordRows,
+  wrongAnswer,
+} from "./fixtures/wordbook";
 
 /**
  * The Wordbook on a test player's seeded word history: its tabs, pages,
@@ -67,7 +72,7 @@ test.beforeEach(async ({ signedIn }) => {
 });
 
 test("tabs and pages", async ({ page }) => {
-  await page.goto("/wordbook");
+  await openWordbook(page);
   await expect(
     page.getByRole("tab", { name: `${en.wordbook.missed} ${MISSED_COUNT}` }),
   ).toHaveAttribute("aria-selected", "true");
@@ -93,7 +98,7 @@ test("tabs and pages", async ({ page }) => {
 });
 
 test("order, filters and search", async ({ page }) => {
-  await page.goto("/wordbook");
+  await openWordbook(page);
   await expect(wordRows(page).first()).not.toContainText(MISSED_TWICE.target);
 
   await withFilters(page, (tools) =>
@@ -136,7 +141,7 @@ test("order, filters and search", async ({ page }) => {
 });
 
 test("a word opened to its stats", async ({ page }) => {
-  await page.goto("/wordbook?page=2");
+  await openWordbook(page, "/wordbook?page=2");
 
   const word = wordRow(page, MISSED_TWICE.target);
 

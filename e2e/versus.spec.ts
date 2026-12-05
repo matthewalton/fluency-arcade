@@ -50,18 +50,14 @@ test("a Versus win against a guest goes on the record", async ({
   let asked = "";
 
   for (let round = 0; round < RULES.startHearts; round++) {
-    // The first round comes after the room's countdown and a catch-up poll.
-    await expect(go).toBeEnabled({ timeout: 15_000 });
+    await expect(go).toBeEnabled();
     await expect(prompt(page)).not.toHaveText(asked);
     asked = await prompt(page).innerText();
     await input.fill(answersTo(asked)[0]);
     await go.click();
   }
 
-  // The win reaches the page by the room's next catch-up poll.
-  await expect(page.getByText(en.versus.youWin)).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(page.getByText(en.versus.youWin)).toBeVisible();
   await rivalContext.close();
 
   await page.goto("/versus");

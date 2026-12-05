@@ -1,4 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+
+import { en } from "../../src/i18n/en";
 
 /** The open Wordbook tab's rows, one per word. */
 export const wordRows = (page: Page) =>
@@ -18,3 +20,15 @@ export const wrongAnswer = (page: Page, given: string) =>
     .getByRole("tabpanel")
     .getByRole("listitem")
     .filter({ hasText: new RegExp(`^${escaped(given)}`) });
+
+/**
+ * Opens the Wordbook and waits until PRACTISE MISSED WORDS is enabled: the
+ * page has hydrated and read its counts, so the order and filters take a
+ * change. The player has missed words.
+ */
+export async function openWordbook(page: Page, path = "/wordbook") {
+  await page.goto(path);
+  await expect(
+    page.getByRole("button", { name: en.practice.button }),
+  ).toBeEnabled();
+}
