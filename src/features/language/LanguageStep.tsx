@@ -99,9 +99,11 @@ export function LanguageStep({
     }
 
     // A new pack redirects to the hub from the server; the same pack comes
-    // back, and a client navigation shows the hub the router keeps (#471).
+    // back, has its cookie renewed outside a server action, and a client
+    // navigation shows the hub the router keeps (#471).
     startEntering(async () => {
       await continueToHub(value);
+      void fetch("/api/chosen-pack", { method: "POST" });
       router.push("/");
     });
   };

@@ -1,15 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { PACK_COOKIE } from "@/features/language/packCookie";
-import { readChosenPack } from "@/features/language/server/chosenPack";
+import {
+  readChosenPack,
+  writeChosenPack,
+} from "@/features/language/server/chosenPack";
 import { listPacks } from "@/packs";
-
-/** How long the choice is kept: a year, renewed each time the player picks a language. */
-const YEAR_S = 365 * 24 * 60 * 60;
 
 const packIdSchema = z
   .string()
@@ -19,8 +17,8 @@ const packIdSchema = z
  * Remembers the language pack the player picked in the `wd-pack` cookie
  * (ADR 0011). Setting it re-renders the page, now in that pack, and clears
  * every page the browser's router keeps; the pack already chosen leaves the
- * cookie alone, so the cached hub shows at once (#471). The browser never
- * reads it, so it is HttpOnly. True when the cookie was set.
+ * cookie alone, so the cached hub shows at once (#471), and the browser
+ * renews it through `/api/chosen-pack` instead. True when the cookie was set.
  */
 export async function choosePack(id: unknown): Promise<boolean> {
   const packId = packIdSchema.parse(id);
@@ -29,13 +27,7 @@ export async function choosePack(id: unknown): Promise<boolean> {
     return false;
   }
 
-  (await cookies()).set(PACK_COOKIE, packId, {
-    maxAge: YEAR_S,
-    path: "/",
-    sameSite: "lax",
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-  });
+  await writeChosenPack(packId);
 
   return true;
 }

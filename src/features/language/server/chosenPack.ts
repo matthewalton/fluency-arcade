@@ -8,6 +8,23 @@ import { getPackShell, listPacks, loadPack } from "@/packs";
 
 import "server-only";
 
+/** How long the choice is kept: a year, renewed each time the player picks a language. */
+const YEAR_S = 365 * 24 * 60 * 60;
+
+/**
+ * Keeps `packId` in the `wd-pack` cookie for a year (ADR 0011). The browser
+ * never reads it, so it is HttpOnly. Call it with a known pack id.
+ */
+export async function writeChosenPack(packId: string): Promise<void> {
+  (await cookies()).set(PACK_COOKIE, packId, {
+    maxAge: YEAR_S,
+    path: "/",
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
 /**
  * The pack the `wd-pack` cookie names; null when the player hasn't picked a
  * language in this browser yet (or the cookie names a pack that is gone). A
