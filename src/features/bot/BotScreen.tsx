@@ -8,8 +8,8 @@ import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 
 import { MenuScreenProvider, useMenuScreen } from "../../components/MenuScreen";
 import { packVars } from "../../components/packVars";
-import { BotDuel } from "./BotDuel";
 import { botSearch, type BotSetup } from "./botGame";
+import { BotMatches } from "./BotMatches";
 import { BotSkeleton } from "./BotSkeleton";
 
 import styles from "../duel/game.module.css";
@@ -41,7 +41,7 @@ function BotView({ setup }: { setup: BotSetup }) {
       style={{ ...packVars(pack), ...viewportVars(visible) }}
     >
       {content ? (
-        <BotDuel
+        <BotMatches
           key={`${content.meta.id}?${botSearch(setup)}`}
           pack={content}
           setup={setup}
