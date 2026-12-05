@@ -3,7 +3,6 @@
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 
 import { MenuScreenProvider, useMenuScreen } from "../../components/MenuScreen";
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { BotDuel } from "./BotDuel";
 import { botSearch, type BotSetup } from "./botGame";
@@ -29,7 +28,6 @@ function BotView({ setup }: { setup: BotSetup }) {
       className={styles.page}
       style={{ ...packVars(pack), ...viewportVars(visible) }}
     >
-      <PackFonts pack={pack} />
       {content && (
         <BotDuel
           key={`${content.meta.id}?${botSearch(setup)}`}
