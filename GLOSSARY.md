@@ -16,7 +16,7 @@ _Avoid_: Lobby, start screen
 The 3, 2, 1, GO! after START and before the first round. It runs once per duel, not after a stage clear.
 
 **Rival**:
-The opponent whose hearts the player breaks. In solo play the rival is the CPU, and its hearts are drawn as stage progress rather than as hearts; in versus it is the other player, whose hearts are drawn as hearts.
+The opponent whose hearts the player breaks. In solo play the rival is the CPU, and its hearts are drawn as stage progress rather than as hearts; in versus it is the other player, whose hearts are drawn as hearts; in a **bot game** it is the **bot**.
 _Avoid_: Enemy, opponent, mascot
 
 **Stik**:
@@ -91,6 +91,14 @@ _Avoid_: Play again (that is solo), replay
 **Leaving**:
 A player leaves a room by pressing BACK, or by being gone (tab closed, connection lost) for 15 seconds. Leaving before a versus duel is won loses it: the other player sees "Rival left: you win". A player who has left can't come back to the room.
 _Avoid_: Quitting, forfeiting, disconnecting
+
+**Bot**:
+A rival with a name, a pixel face and a personality that a player can play versus against without a second person: PIP (Easy), DASH (Normal), SAGE (Hard) and BLITZ (Expert). A bot's level is also the difficulty its games deal from, so the player picks a bot instead of a difficulty. Its face shows one of four expressions (idle or thinking, pleased, annoyed, out). Bots are tuned in one table (`BOTS` in `src/config/game.ts`): when in the round's fuse each answers, how often it is right, and how many pretend guesses it makes. Stik is never a bot.
+_Avoid_: CPU (that is solo's rival), AI, computer player
+
+**Bot game**:
+A versus-style match against a **bot**, set up from the Versus area's BOT mode and played at `/versus/bot`: versus rules (3 hearts each, the versus fuse, the first right answer breaks the other side's heart, a wrong answer puts that side out of the round, no heart breaks if nobody is right in time) and the versus duel screen and game over, with PLAY AGAIN and BACK. While a round runs the bot's bubble shows typing dots; in Word Strike it also types **pretend guesses** (wrong words of the round's tier, held a moment then erased, never counted). A right answer shows how long it took ("DASH GOT IT IN 1.8s"); a wrong one shows in its bubble with a red X and MISSED by its name. It runs entirely in the browser and keeps nothing: no server, no versus record, no word history (ADR 0021). Word Strike, Gap Guard, Multiple choice, Sentence building and Listening; Matching pairs and Typing race against bots are #445.
+_Avoid_: CPU game, practice versus, offline versus
 
 **Versus record**:
 An account's versus duels, read from the account menu's VERSUS RECORD: played, won, lost (and win rate from 5 played), head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
@@ -212,7 +220,7 @@ The area screen at `/play` where the player chooses a minigame, its direction an
 _Avoid_: Title screen, solo menu
 
 **Versus area**:
-The area screen at `/versus`: the game grid (a card per versus minigame, then RANDOM; picking RANDOM shows a tick box on each game card for the games it draws from) and beside it the settings panel (the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings, then FIND OPPONENT over CREATE ROOM); under the panel, JOIN by room code and the versus record: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. The room settings dialog shows the same grid and panel, with DONE. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
+The area screen at `/versus`: the game grid (a card per versus minigame, then RANDOM; picking RANDOM shows a tick box on each game card for the games it draws from) and beside it the settings panel (the Single player area's difficulty switch and, for Word Strike, its direction switch, on the same remembered settings, then FIND OPPONENT over CREATE ROOM); under the panel, JOIN by room code and the versus record: for an account, the record in short with FULL RECORD; for a guest, a line and SIGN IN. A PLAYER | BOT switch sits on top of the panel (remembered in this browser, PLAYER first): BOT turns the panel teal, swaps the difficulty switch for the row of **bots** with the picked one's personality, hides JOIN and the record, greys the games bots don't play yet, and has one PLAY that starts a **bot game**. The room settings dialog shows the same grid and panel, with DONE. Side by side on a tablet in landscape and a desktop, one column on a phone and a tablet in portrait.
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study card**:
