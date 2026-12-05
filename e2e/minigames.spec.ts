@@ -21,6 +21,7 @@ import {
   startDuel,
 } from "./fixtures/duel";
 import { test } from "./fixtures/guest";
+import { t } from "./fixtures/text";
 
 /**
  * Each solo minigame from START to game over, as a guest: one right answer,
@@ -222,15 +223,22 @@ test("Typing race", async ({ page }) => {
   const input = page.getByRole("textbox", { name: en.race.inputLabel });
 
   await startDuel(page, en.modes["typing-race"]);
-  await expect(input).toBeEditable();
+  // The race has begun once its clock leaves 1:00; keys before that don't count.
+  await expect(page.getByRole("timer")).not.toHaveAccessibleName(
+    t("race.timeLeftAria", { n: RACE.runMs / 1000 }),
+  );
   const [first] = (await text.innerText())
     .replace(en.race.textLabel, "")
     .trim()
     .split(" ");
 
   await input.pressSequentially(`${first} zzzz `);
-  await page.clock.fastForward(RACE.runMs);
+  // One word right of two typed.
+  await expect(
+    page.getByRole("img", { name: t("race.accuracyAria", { n: 50 }) }),
+  ).toBeVisible();
   // The clock runs out: 60 seconds in one jump.
+  await page.clock.fastForward(RACE.runMs);
   await fastForwardTo(page, page.getByText(en.race.timesUp));
   await page.getByRole("button", { name: en.start }).click();
   await expect(input).toBeEditable();
