@@ -6,6 +6,8 @@ The E2E tests (#431) play the app the way a player does, on a desktop in Chromiu
 
 **No retries, and a flaky test is fixed or removed.** Playwright's retries are 0 and `forbidOnly` is on in CI. A test that fails now and then is fixed or removed in the same or the next PR, never re-run until green. Tests wait on real page states (roles, text, URLs), never on fixed delays; a fuse or the race clock is run down with Playwright's clock instead of waited for. Right answers are looked up in the pack's data in the repo, and the browser's speech is faked with one voice, so every run plays the same way on every browser.
 
+**Signed-in tests seed their own test player (#454).** The `signedIn` fixture makes a fresh account and session straight in the test database for each test, one per test so no test sees another's progress, and gives the browser the session's cookie, signed with `BETTER_AUTH_SECRET` the way Better Auth signs it (its own `makeSignature` and cookie name). A test that needs word history seeds it too (`e2e/fixtures/history.ts`). No provider is reached and the app has no sign-in path for tests; the provider buttons are only checked as listed in the sign-in dialog.
+
 **Sharding comes when a project's run passes about 10 minutes.** Until then each project is one job.
 
 ## Considered options
