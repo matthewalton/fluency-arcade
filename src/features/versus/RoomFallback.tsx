@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import { RoomMessage } from "./RoomMessage";
 
@@ -11,8 +9,8 @@ import styles from "../duel/game.module.css";
  * CONNECTING, the screen the room shows first, its words unseen until the
  * interface language is known.
  */
-export function RoomFallback() {
-  const t = useTranslations();
+export async function RoomFallback() {
+  const t = await getShellTranslations();
 
   return (
     <div className={styles.page}>
