@@ -4,7 +4,7 @@ import { getShellTranslations } from "@/i18n/shellTranslations";
 import { modeName, type Translator } from "@/i18n/translator";
 
 import { Skeleton } from "../../components/Skeleton";
-import { MINIGAME_PROMPT_KINDS } from "../../game/minigames/shared/ids";
+import { HAS_CONTENT } from "../../game/minigames/shared/content";
 import {
   DifficultySkeleton,
   DirectionSkeleton,
@@ -84,7 +84,8 @@ function CarouselBarSkeleton({ count }: { count: number }) {
 export async function SingleSkeleton() {
   const t = await getShellTranslations();
   const ids = singlePlayerCards(
-    Object.keys(MINIGAME_PROMPT_KINDS).map((id) => ({ id })),
+    // In the minigame list's order (`MINIGAMES`), as `HAS_CONTENT` keeps it.
+    Object.keys(HAS_CONTENT).map((id) => ({ id })),
     null,
     "",
   ).map((m) => m.id);
