@@ -103,6 +103,13 @@ export function isKindOf(
   );
 }
 
+/** The direction a duel of this minigame keeps, as solo sends it: the minigame's fixed one, or none. */
+export const duelDirection = (
+  minigame: MinigameId,
+  direction: Direction,
+): Direction | null =>
+  FIXED_DIRECTION_MINIGAMES.includes(minigame) ? direction : null;
+
 /**
  * A duel's direction as the server keeps it. Matching pairs had a direction
  * until #323, and a tab still on an older bundle sends one: its rounds are

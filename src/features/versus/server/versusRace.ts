@@ -13,6 +13,7 @@ import type { LanguagePack } from "@/packs/types";
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
 import { loadRow, openAt } from "./versusAnswer";
+import { logRaceWords } from "./versusHistory";
 import { leftOf, type Room, type RoundRow } from "./versusRules";
 
 import "server-only";
@@ -72,7 +73,13 @@ export async function addRaceWords(
     .where(and(openAt(room, 1, now), sql`${typedCount(seat)} = ${from}`))
     .returning({ n: versusRound.n });
 
-  return changed.length > 0;
+  if (changed.length === 0) {
+    return false;
+  }
+
+  await logRaceWords(room, seat, row, from, next, now);
+
+  return true;
 }
 
 /**
