@@ -14,7 +14,7 @@ import {
 
 import { enterHub } from "@/features/language/server/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
-import { getPackShell, listPacks } from "@/packs";
+import { getPackShell } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
 
 import { packVars } from "../../components/packVars";
@@ -63,19 +63,25 @@ function useTileKeys(mainRef: RefObject<HTMLElement | null>, go: () => void) {
  * The language step (boards LangPickC*, round 35): the first screen at `/`
  * until a language is chosen, and the only place to choose another one
  * (`/language`, from the hub's logo, with `< BACK` to the hub; board
- * LangPickCBack*). One flag tile per pack, the chosen one picked at first;
- * CONTINUE remembers the picked pack in its cookie and opens the hub. The
+ * LangPickCBack*). In the **player language**, one flag tile per pack taught
+ * from it (`packs`); the chosen pack is picked at first if it is one of them,
+ * else the first tile. CONTINUE remembers the picked pack in its cookie and opens the hub. The
  * Privacy, Terms and Credits links sit under CONTINUE: this is what `/`
  * renders for a first visit, so a signed-out visitor and Google's OAuth check
  * find them in its HTML. `brand` and `legalLinks` are the server's `Brand`
- * and `LegalLinks`.
+ * and `LegalLinks`. In the static shell (`shell`), before the player language
+ * is known, the words and tiles hold their place unseen.
  */
 export function LanguageStep({
+  packs,
   withBack = false,
+  shell = false,
   brand,
   legalLinks,
 }: {
+  packs: string[];
   withBack?: boolean;
+  shell?: boolean;
   brand: ReactNode;
   legalLinks: ReactNode;
 }) {
@@ -84,11 +90,14 @@ export function LanguageStep({
   // Null in the page's fallback, before the pack is read: no tile is picked yet.
   const chosen = useChosenPackId();
   // Only the player's own pick is state; until then the chosen pack is picked,
-  // which follows a pack carried over from old storage after the first render.
+  // which follows a pack carried over from old storage after the first render,
+  // or the first tile when the chosen pack isn't taught from the player language.
   const [picked, setPicked] = useState<string | null>(null);
-  const value = picked ?? chosen;
+  const value =
+    picked ??
+    (chosen == null ? null : packs.includes(chosen) ? chosen : packs.at(0)) ??
+    null;
   const [entering, startEntering] = useTransition();
-  const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
 
   const go = () => {
@@ -105,8 +114,8 @@ export function LanguageStep({
 
   return (
     <PortalRoot
-      className={`${styles.page} ${n.menuScale}`}
-      style={chosen == null ? undefined : packVars(getPackShell(chosen))}
+      className={`${styles.page} ${n.menuScale} ${shell ? n.shellText : ""}`}
+      style={value == null ? undefined : packVars(getPackShell(value))}
     >
       <main ref={mainRef} className={n.languageStep}>
         {withBack && (
@@ -146,12 +155,12 @@ export function LanguageStep({
 /**
  * One pack's tile (boards LangPickC*): its flag fills the top at 3:2, crisp on
  * the flag's grid, dimmed unless picked; under it a plate with the target
- * language's own name, in its own words and font, and its name in English,
- * or, for a pack taught from another language, who it is for in theirs.
+ * language's own name, in its own words and font, and its name in the
+ * player language (the pack's base language).
  */
 function PackTile({ id }: { id: string }) {
   const pack = getPackShell(id);
-  const { target, base, flag, audience } = pack.meta;
+  const { target, base, flag } = pack.meta;
 
   return (
     <>
@@ -172,17 +181,9 @@ function PackTile({ id }: { id: string }) {
         <span lang={target.code} dir={target.dir} className={n.tileNative}>
           {target.nativeName}
         </span>
-        {audience == null ? (
-          <span className={n.tileName}>{target.name.toUpperCase()}</span>
-        ) : (
-          <span
-            lang={base.code}
-            dir={base.dir}
-            className={`${n.tileName} ${n.tileAudience}`}
-          >
-            {audience}
-          </span>
-        )}
+        <span lang={base.code} dir={base.dir} className={n.tileName}>
+          {target.name.toUpperCase()}
+        </span>
       </span>
     </>
   );

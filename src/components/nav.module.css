@@ -388,6 +388,11 @@
   padding: 0 10px 10px 0;
 }
 
+/* A player language with one course: its tile alone, centred. */
+.tiles:not(:has(> :nth-child(2))) {
+  --cols: 1;
+}
+
 .tilesMany {
   --tile-w: 160px;
   --tile-gap: 17.6px;
@@ -496,13 +501,6 @@
   color: var(--line);
   letter-spacing: calc(var(--name-ls) * var(--s));
   white-space: nowrap;
-}
-
-/* Who a pack taught from another language is for: in that language, so
-   letters the pixel font lacks come from the pack's words font. */
-.tileAudience {
-  font-family: var(--font-pixel), var(--font-words), sans-serif;
-  letter-spacing: 0;
 }
 
 .tile[data-state="on"] .tileName {
@@ -935,8 +933,11 @@
 
 /* A pack screen's fallback, before the chosen pack is read: the interface
    language isn't known yet, so its words hold their place unseen rather than
-   show in English and switch language when the screen streams in. */
-.shellText :is(.cardText, .backLabel, .legalLinks) {
+   show in English and switch language when the screen streams in. The
+   language step's tiles wait too: which packs it offers follows the player
+   language. */
+.shellText
+  :is(.cardText, .backLabel, .legalLinks, .languageTitle, .tiles, .continue) {
   visibility: hidden;
 }
 

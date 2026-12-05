@@ -7,8 +7,7 @@ import { HubFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
 import { HubScreen } from "@/features/hub/Hub";
 import { loadHub } from "@/features/hub/server/data/hub";
-import { ChosenPackProvider } from "@/features/language/ChosenPack";
-import { LanguageStep } from "@/features/language/LanguageStep";
+import { PlayerLanguageStep } from "@/features/language/PlayerLanguageStep";
 import {
   currentUtcDay,
   hasDailySet,
@@ -42,14 +41,7 @@ async function Entry() {
   const packId = await readChosenPack();
 
   if (packId == null) {
-    return (
-      <ChosenPackProvider packId={null}>
-        <LanguageStep
-          brand={<Brand place="languageStep" />}
-          legalLinks={<LegalLinks />}
-        />
-      </ChosenPackProvider>
-    );
+    return <PlayerLanguageStep />;
   }
 
   const [screen, hub, hasDaily] = await Promise.all([

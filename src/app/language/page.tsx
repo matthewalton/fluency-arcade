@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Brand } from "@/components/Brand";
-import { InChosenPack } from "@/features/language/InChosenPack";
 import { LanguageStep } from "@/features/language/LanguageStep";
+import { PlayerLanguageStep } from "@/features/language/PlayerLanguageStep";
 import { LegalLinks } from "@/features/legal/LegalLinks";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { getShellTranslations } from "@/i18n/shellTranslations";
+import { listPacksFor } from "@/packs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getShellTranslations();
@@ -18,28 +20,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The shell is static; the screen streams in once the chosen pack is read
- * (ADR 0011). Outside the pack's interface language: the language step is
- * always in the default one, so a player can find their way back from any.
+ * The shell is static; the screen streams in once the player language and
+ * the chosen pack are read (ADR 0011, ADR 0022). The fallback's words and
+ * tiles hold their place unseen until then.
  */
 export default function LanguagePage() {
   return (
     <Suspense
       fallback={
         <LanguageStep
+          shell
           withBack
+          packs={listPacksFor(DEFAULT_INTERFACE_LANG).map((p) => p.id)}
           brand={<Brand place="languageStep" />}
           legalLinks={<LegalLinks shell />}
         />
       }
     >
-      <InChosenPack outsidePack>
-        <LanguageStep
-          withBack
-          brand={<Brand place="languageStep" shell />}
-          legalLinks={<LegalLinks shell />}
-        />
-      </InChosenPack>
+      <PlayerLanguageStep withBack />
     </Suspense>
   );
 }

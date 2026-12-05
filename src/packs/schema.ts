@@ -186,10 +186,10 @@ export const packMetaSchema = z.strictObject({
   /** The language the learner already knows. */
   base: languageInfoSchema,
   /**
-   * On the language step, in place of the target language's name: who the
-   * pack is for, in the base language, e.g. "한국어 사용자용". Set when the
-   * base isn't the default interface language, so the tile isn't taken for
-   * the pack that teaches the base language.
+   * On the Credits page, after the target language's own name: who the pack
+   * is for, in the base language, e.g. "한국어 사용자용". Set when the base
+   * isn't the default interface language, so the pack isn't taken for the
+   * one that teaches the base language.
    */
   audience: text.optional(),
   /**
