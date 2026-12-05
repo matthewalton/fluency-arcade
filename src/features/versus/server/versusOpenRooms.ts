@@ -9,8 +9,8 @@ import {
 import { roomChannel, seatClientId } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
 
-import { presentClients } from "../../../server/ably";
 import { getDb } from "../../../server/db";
+import { presentClients } from "../../../server/realtime";
 import { versusRoom } from "../../../server/schema";
 import { reportVersusError } from "./versusHealth";
 import type { Room } from "./versusRules";

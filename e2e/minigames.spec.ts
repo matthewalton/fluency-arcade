@@ -5,7 +5,7 @@ import { RACE, RULES } from "../src/config/game";
 import { en } from "../src/i18n/en";
 import {
   answersTo,
-  gapAnswer,
+  gapAnswers,
   LANGS,
   meaningsOf,
   sentenceWords,
@@ -107,11 +107,11 @@ async function answerChoices(
 test("Gap Guard", async ({ page }) => {
   await startDuel(page, en.modes["gap-guard"]);
   // The sentence with its gap, then its translation.
-  await answerChoices(page, choices(page), async () => [
-    gapAnswer(
+  await answerChoices(page, choices(page), async () =>
+    gapAnswers(
       await page.getByRole("main").getByRole("paragraph").nth(1).innerText(),
     ),
-  ]);
+  );
   await finish(page);
 });
 

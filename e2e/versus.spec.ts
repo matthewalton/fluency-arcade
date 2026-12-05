@@ -12,8 +12,6 @@ import { test as signedIn } from "./fixtures/signedIn";
 import { escapeRegExp, t } from "./fixtures/text";
 import {
   duelHeading,
-  NO_ABLY_KEY_REASON,
-  noAblyKey,
   openVersus,
   press,
   rivalWins,
@@ -27,8 +25,6 @@ import {
  * other: two guests, then a test player against a guest. Each test waits on
  * what each player sees of the room.
  */
-test.skip(noAblyKey, NO_ABLY_KEY_REASON);
-
 const WORD_STRIKE = en.modes["word-strike"];
 
 /**
