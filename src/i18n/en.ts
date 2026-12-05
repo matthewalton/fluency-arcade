@@ -17,7 +17,7 @@ export const en = {
     "gap-guard": "Gap Guard",
     "multiple-choice": "Multiple choice",
     "sentence-building": "Sentence building",
-    "matching-pairs": "Matching Pairs",
+    "matching-pairs": "Matching pairs",
     "typing-race": "Typing race",
     listening: "Listening",
   } satisfies Record<MinigameId, string>,
@@ -40,7 +40,7 @@ export const en = {
     ],
     rules: [
       "NORMAL gives you {normal} hearts; ULTRA gives you {ultra}, so one miss ends the run.",
-      "Your score is the rounds you survive. A Matching Pairs board is one round.",
+      "Your score is the rounds you survive. A Matching pairs board is one round.",
     ],
     /** The band across the board as a round starts, over the game's name. */
     roundStart: "ROUND {n}",
@@ -435,7 +435,7 @@ export const en = {
     linkTaken:
       "That {provider} sign-in already has its own account, so it can't be linked to this one.",
     linkFailed: "Linking {provider} didn't work. Try again.",
-    savedNote: "Your best scores and wordbook are saved to your account.",
+    savedNote: "Your best scores and Wordbook are saved to your account.",
     signOut: "SIGN OUT",
     signOutFailed: "Signing out didn't work. Try again.",
     /** The account menu's USERNAME row, and the dialog that changes it. */
@@ -696,7 +696,7 @@ export const en = {
     retry: "TRY AGAIN",
     guestTitle: "KEEP A WORDBOOK",
     guestBody:
-      "Sign in and every word you answer goes in your wordbook: the ones you keep missing, and the ones you know best. You can still play as a guest.",
+      "Sign in and every word you answer goes in your Wordbook: the ones you keep missing, and the ones you know best. You can still play as a guest.",
     emptyTitle: "NO WORDS YET",
     emptyBody:
       "Play a duel and the words you answer show up here: the ones to practise, and the ones you know best.",
