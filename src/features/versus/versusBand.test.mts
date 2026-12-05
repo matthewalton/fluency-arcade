@@ -52,6 +52,22 @@ describe("versusBand", () => {
     });
   });
 
+  it("says how long a bot took when it struck first, with the answer", () => {
+    assert.deepEqual(
+      versusBand(
+        {
+          phase: "resolving",
+          outcome: outcome({ loser: "you", reason: "correct" }),
+          out: false,
+          rivalName: "DASH",
+          rivalMs: 1_840,
+        },
+        t,
+      ),
+      { tone: "wrong", label: "DASH GOT IT IN 1.8s", word: "reveal" },
+    );
+  });
+
   it("says nobody was right, both wrong or both too slow, with the answer", () => {
     assert.deepEqual(resolving({ loser: null, reason: "wrong" }), {
       tone: "none",

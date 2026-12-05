@@ -550,6 +550,21 @@
   justify-content: flex-end;
 }
 
+/* A bot game: the bot's bubble on its own line under its hearts, its space always kept. */
+.hudBubbled {
+  flex-wrap: wrap;
+  row-gap: calc(8px * var(--s));
+}
+
+/* Past the name plate's reach, so the full width (the duel's `.namePlate + .hud > *` caps each side's). */
+.hud.hudBubbled > .hudBubbleRow {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: none;
+}
+
 /* A name and, on a shared Matching pairs board, that player's pairs: one line, the name truncating. */
 .hudSide > .hudWho {
   display: flex;

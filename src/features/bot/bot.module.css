@@ -1,0 +1,222 @@
+/* Bot games (round 43): the bot in the versus HUD and at game over, and BOT mode in the Versus area. */
+
+/* ---------- In game (CpuGameDots) ---------- */
+
+.hudFace {
+  flex: none;
+  width: calc(27px * var(--s));
+  height: calc(27px * var(--s));
+}
+
+/* Beside the bot's name once it answered wrong this round. */
+.missed {
+  padding: 2px calc(8px * var(--s));
+  font-size: calc(13px * var(--s));
+  color: var(--ink);
+  letter-spacing: 1px;
+  background: var(--line);
+}
+
+/* The bubble under the bot's hearts: dots, a pretend guess, or its wrong answer. */
+.bubble {
+  box-sizing: border-box;
+  display: flex;
+  gap: calc(6px * var(--s));
+  align-items: center;
+  max-width: min(100%, calc(360px * var(--s)));
+  min-height: calc(34px * var(--s));
+  padding: 3px calc(10px * var(--s));
+  color: var(--ink);
+  background: var(--track);
+  border: 3px solid var(--ink);
+}
+
+.bubbleEmpty {
+  visibility: hidden;
+}
+
+.bubbleWord {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-words);
+  font-size: calc(20px * var(--s));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bubbleWrong {
+  color: var(--rival-ink);
+}
+
+.bubbleWrong .bubbleWord {
+  color: var(--ink);
+}
+
+.cross {
+  flex: none;
+  width: calc(15px * var(--s));
+  height: calc(15px * var(--s));
+  shape-rendering: crispedges;
+}
+
+.dot {
+  width: calc(8px * var(--s));
+  height: calc(8px * var(--s));
+  background: var(--rival-ink);
+  animation: dotBlink 1.2s steps(1) infinite;
+}
+
+.dot2 {
+  animation-delay: 0.4s;
+}
+
+.dot3 {
+  animation-delay: 0.8s;
+}
+
+@keyframes dotBlink {
+  0% {
+    opacity: 1;
+  }
+
+  33%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+/* ---------- Game over ---------- */
+
+.overBot {
+  display: flex;
+  gap: calc(14px * var(--s));
+  align-items: center;
+}
+
+.overFace {
+  flex: none;
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
+}
+
+.overLine {
+  font-family: var(--font-words);
+  font-size: calc(18px * var(--s));
+  line-height: 1.3;
+  color: var(--board);
+}
+
+/* BACK to the Versus area, dark on the light answer strip. */
+.overBack {
+  --btn-ink: var(--ink);
+  --btn-edge: var(--ink);
+  --btn-hover-edge: var(--rival-ink);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(60px * var(--s));
+  padding: 0 calc(24px * var(--s));
+  font-size: calc(20px * var(--s));
+}
+
+/* ---------- The Versus area (CpuBDesk, CpuBPhone) ---------- */
+
+/* PLAYER | BOT over the settings panel, on the dark grid. */
+.opponents {
+  margin-right: 10px;
+}
+
+/* Two classes: above the shared toggle item's own colours. */
+.opponents .opponent {
+  min-height: calc(52px * var(--s));
+  font-size: calc(17px * var(--s));
+  color: var(--line);
+  letter-spacing: 3px;
+  background: var(--ink);
+  border-color: var(--line);
+}
+
+.opponents .opponent:hover {
+  background: #332c4e;
+}
+
+.opponents .opponent_player[data-state="on"] {
+  color: var(--ink);
+  background: var(--rival);
+}
+
+.opponents .opponent_bot[data-state="on"] {
+  color: var(--ink);
+  background: var(--player);
+}
+
+/* BOT mode: the panel's accent turns teal. */
+.panel {
+  border-color: var(--player);
+  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--player);
+}
+
+/* The bots in place of DIFFICULTY: joined like the difficulty buttons, the picked one yellow. */
+.bots {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.botOption {
+  flex-direction: column;
+  gap: calc(4px * var(--s));
+  min-width: 0;
+  padding: calc(8px * var(--s)) 2px;
+}
+
+.botFace {
+  width: calc(27px * var(--s));
+  height: calc(27px * var(--s));
+}
+
+.botName {
+  font-size: calc(15px * var(--s));
+  letter-spacing: 1px;
+}
+
+.botLevel {
+  padding: 1px calc(5px * var(--s));
+  font-size: calc(10px * var(--s));
+  color: var(--board);
+  letter-spacing: 1px;
+  background: var(--ink);
+}
+
+/* PLAY is a link to the bot game, drawn as the panel's button. */
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* The picked bot's personality, under the row. */
+.botLine {
+  min-height: 2.6em;
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  line-height: 1.3;
+  color: var(--set-sub);
+}
+
+/* Phone: the panel's settings are a two-column grid (versusPick); the line takes a row of its own. */
+@media (width < 600px) {
+  .botLine {
+    grid-column: 1 / -1;
+    min-height: 0;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
