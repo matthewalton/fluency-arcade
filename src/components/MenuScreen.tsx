@@ -94,18 +94,31 @@ export function MenuScreen({
   frameClassName?: string;
   children: ReactNode;
 }) {
-  const pack = useChosenPack();
-
   return (
     <MenuScreenProvider>
-      <PortalRoot
-        className={`${styles.page} ${n.menuScale}`}
-        style={packVars(pack)}
-      >
-        <PackFonts pack={pack} />
-        <div className={`${n.screen} ${frameClassName ?? ""}`}>{children}</div>
-        <MenuSignIn />
-      </PortalRoot>
+      <MenuFrame frameClassName={frameClassName}>{children}</MenuFrame>
     </MenuScreenProvider>
+  );
+}
+
+/** The menu screen's page, in its pack's fonts, with the sign-in dialog inside it. */
+function MenuFrame({
+  frameClassName,
+  children,
+}: {
+  frameClassName?: string;
+  children: ReactNode;
+}) {
+  const { pack } = useMenuScreen();
+
+  return (
+    <PortalRoot
+      className={`${styles.page} ${n.menuScale}`}
+      style={packVars(pack)}
+    >
+      <PackFonts pack={pack} />
+      <div className={`${n.screen} ${frameClassName ?? ""}`}>{children}</div>
+      <MenuSignIn />
+    </PortalRoot>
   );
 }
