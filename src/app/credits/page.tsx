@@ -34,7 +34,7 @@ export default async function CreditsPage() {
   const t = await legalText();
 
   return (
-    <Suspense fallback={<AreaFallback screen="credits" />}>
+    <Suspense fallback={<AreaFallback screen="credits" outsidePack />}>
       <InScreen outsidePack>
         <LegalScreen screen="credits">
           <p>{t("creditsThanks", { game: GAME_NAME })}</p>
@@ -42,7 +42,19 @@ export default async function CreditsPage() {
           <h2>{t("creditsPacks")}</h2>
           {listPacks().map((pack) => (
             <section key={pack.id}>
-              <h3>{pack.target.name}</h3>
+              <h3>
+                {pack.audience == null ? (
+                  pack.target.name
+                ) : (
+                  <>
+                    {pack.target.nativeName} (
+                    <span lang={pack.base.code} dir={pack.base.dir}>
+                      {pack.audience}
+                    </span>
+                    )
+                  </>
+                )}
+              </h3>
               <ul>
                 {(pack.credits ?? []).map((c) => (
                   <li key={c.url}>

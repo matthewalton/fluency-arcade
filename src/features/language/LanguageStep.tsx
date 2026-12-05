@@ -147,11 +147,12 @@ export function LanguageStep({
 /**
  * One pack's tile (boards LangPickC*): its flag fills the top at 3:2, crisp on
  * the flag's grid, dimmed unless picked; under it a plate with the target
- * language's own name, in its own words and font, and its name in English.
+ * language's own name, in its own words and font, and its name in English,
+ * or, for a pack taught from another language, who it is for in theirs.
  */
 function PackTile({ id }: { id: string }) {
   const pack = getPackShell(id);
-  const { target, flag } = pack.meta;
+  const { target, base, flag, audience } = pack.meta;
 
   return (
     <>
@@ -173,7 +174,17 @@ function PackTile({ id }: { id: string }) {
         <span lang={target.code} dir={target.dir} className={n.tileNative}>
           {target.nativeName}
         </span>
-        <span className={n.tileName}>{target.name.toUpperCase()}</span>
+        {audience == null ? (
+          <span className={n.tileName}>{target.name.toUpperCase()}</span>
+        ) : (
+          <span
+            lang={base.code}
+            dir={base.dir}
+            className={`${n.tileName} ${n.tileAudience}`}
+          >
+            {audience}
+          </span>
+        )}
       </span>
     </>
   );

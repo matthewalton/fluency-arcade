@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function PrivacyPage() {
   return (
-    <Suspense fallback={<AreaFallback screen="privacy" />}>
+    <Suspense fallback={<AreaFallback screen="privacy" outsidePack />}>
       <InScreen outsidePack>
         <LegalScreen screen="privacy" updated="4 December 2026">
           <OperatorSection />

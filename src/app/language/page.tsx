@@ -17,7 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The shell is static; the screen streams in once the chosen pack is read (ADR 0011). */
+/**
+ * The shell is static; the screen streams in once the chosen pack is read
+ * (ADR 0011). Outside the pack's interface language: the language step is
+ * always in the default one, so a player can find their way back from any.
+ */
 export default function LanguagePage() {
   return (
     <Suspense
@@ -29,11 +33,11 @@ export default function LanguagePage() {
         />
       }
     >
-      <InChosenPack>
+      <InChosenPack outsidePack>
         <LanguageStep
           withBack
-          brand={<Brand place="languageStep" />}
-          legalLinks={<LegalLinks />}
+          brand={<Brand place="languageStep" shell />}
+          legalLinks={<LegalLinks shell />}
         />
       </InChosenPack>
     </Suspense>
