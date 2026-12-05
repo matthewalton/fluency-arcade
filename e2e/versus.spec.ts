@@ -55,9 +55,12 @@ async function playToWin(winner: Page, loser: Page) {
 test("two guests play a room joined by its code, then a rematch", async ({
   page,
   secondGuest,
+  isMobile,
 }) => {
-  // Two browsers, a whole match, then a rematch: past 30s on a CI phone.
-  test.slow();
+  test.slow(
+    isMobile,
+    "Two browsers, a whole match, then a rematch: past 30s on a CI phone",
+  );
   const rival = await secondGuest();
 
   await openVersus(page);
