@@ -1,7 +1,7 @@
 # The E2E tests (ADR 0021), one check per browser project. Each job starts its own throwaway
 # Postgres behind Neon's local HTTP proxy, migrates it and throws it away with the job: nothing
-# here talks to Neon's cloud. Versus talks to Ably's, with its dev key. No retries: a flaky test is
-# fixed or removed (docs/standards.md §9).
+# here talks to Neon's cloud, and nothing talks to Ably: Versus uses the app's local stand-in
+# (ADR 0022). No retries: a flaky test is fixed or removed (docs/standards.md §9).
 name: Browser tests
 
 on:
@@ -60,8 +60,6 @@ jobs:
         # their test players' session cookies with it (ADR 0021).
         env:
           BETTER_AUTH_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
-          # Ably's dev key, for Versus (ADR 0012). Without the secret the Versus tests skip.
-          ABLY_API_KEY: ${{ secrets.ABLY_API_KEY }}
 
       - name: Upload traces
         if: failure()

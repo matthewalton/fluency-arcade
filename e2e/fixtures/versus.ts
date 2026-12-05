@@ -7,14 +7,6 @@ import { PACK, test as guestTest } from "./guest";
 import { expectHydrated } from "./hydration";
 import { t } from "./text";
 
-/**
- * Versus runs through Ably (ADR 0012), with Ably's dev key. CI gets it from
- * the ABLY_API_KEY secret, and a local run's server reads `.env.local`.
- */
-export const noAblyKey = Boolean(process.env.CI) && !process.env.ABLY_API_KEY;
-export const NO_ABLY_KEY_REASON =
-  "Versus needs the ABLY_API_KEY repository secret (Ably's dev key)";
-
 /** Every guest is GUEST to the other player. */
 const RIVAL = en.versus.guest;
 
