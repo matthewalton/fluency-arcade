@@ -197,11 +197,14 @@ describe("a daily duel", () => {
 
     assert.ok(isDailyDone(lostLast));
   });
-  it("ends early when all hearts break before the last item, and is not done", () => {
-    const early = play(["you", "you", "you"], 10);
+  it("keeps going through any number of misses, and is done at the last item", () => {
+    const misses = Array.from({ length: 9 }, () => "you" as const);
 
-    assert.equal(early.phase, "gameOver");
-    assert.ok(!isDailyDone(early));
+    assert.equal(play(misses, 10).phase, "playing");
+    const allMissed = play([...misses, "you"], 10);
+
+    assert.equal(allMissed.phase, "gameOver");
+    assert.ok(isDailyDone(allMissed));
   });
   it("is still being played before the last item, and never sets a best", () => {
     const mid = play(["rival", "you"], 10);
