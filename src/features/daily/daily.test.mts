@@ -13,6 +13,7 @@ import { seededShuffle } from "../../lib/random.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import {
   completedDay,
+  dailySquares,
   dailyStatusOf,
   dailyWords,
   dayBefore,
@@ -205,6 +206,29 @@ describe("a daily duel", () => {
 
     assert.equal(allMissed.phase, "gameOver");
     assert.ok(isDailyDone(allMissed));
+  });
+  it("marks one square per item: right, missed, the one asked, then those to come", () => {
+    assert.deepEqual(dailySquares(play(["rival", "you"], 4)), [
+      "right",
+      "missed",
+      "now",
+      "toCome",
+    ]);
+  });
+  it("marks no square as asked while a round's band shows, or at the end", () => {
+    const shown = duelReducer(play(["rival"], 3), {
+      type: "resolve",
+      loser: "you",
+      reason: "timeout",
+      at: 9,
+    });
+
+    assert.deepEqual(dailySquares(shown), ["right", "missed", "toCome"]);
+    assert.deepEqual(dailySquares(play(["rival", "you", "rival"])), [
+      "right",
+      "missed",
+      "right",
+    ]);
   });
   it("is still being played before the last item, and never sets a best", () => {
     const mid = play(["rival", "you"], 10);

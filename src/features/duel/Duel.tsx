@@ -96,9 +96,9 @@ export function Duel({
         />
       )}
       <DuelModeBar state={state} onMenu={onMenu} />
-      {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
+      {/* The two jolts are alike; taking turns replays it on misses back to back (a daily challenge breaks no heart of yours). */}
       <div
-        className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
+        className={`${styles.board} ${lost ? (state.hurtKey % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
         <NamePlate
           name={daily ? t("daily.tag") : modeName(t, minigame.id).toUpperCase()}
