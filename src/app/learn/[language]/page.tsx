@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { siteCopy } from "@/config/site";
 import {
@@ -41,9 +42,20 @@ export async function generateMetadata({
  * A language's public page (`/learn/korean`), for search and ads: not linked
  * from inside the app. Built at build time from the pack; no session.
  */
-export default async function LearnPage({
+export default function LearnPage({ params }: PageProps<"/learn/[language]">) {
+  // The params are read in a Suspense hole, so the route keeps a static shell
+  // to fall back on: without it, re-rendering the page after a sign-out
+  // (`forgetAccount` revalidates every page) fails.
+  return (
+    <Suspense>
+      <Learn params={params} />
+    </Suspense>
+  );
+}
+
+async function Learn({
   params,
-}: PageProps<"/learn/[language]">) {
+}: Pick<PageProps<"/learn/[language]">, "params">) {
   const id = await packFor(params);
   const pack = await loadPack(id);
 
