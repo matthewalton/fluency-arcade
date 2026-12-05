@@ -31,7 +31,8 @@ async function expectStill(page: Page, name: string) {
 }
 
 /**
- * Opens a minigame's or Gauntlet's card on Single player and presses its
+ * Goes from the hub to Single player, opens a minigame's or Gauntlet's card
+ * and presses its
  * button, up to the duel's START. A desktop picks it from the list; a phone
  * slides the carousel to it, again until it takes, since a tap before
  * hydration does nothing.
@@ -42,7 +43,10 @@ export async function openCard(page: Page, name: string, button: string) {
     .getByRole("button", { name: t("title.choose", { name }) })
     .or(page.getByRole("button", { name: name.toUpperCase(), exact: true }));
 
-  await page.goto("/play");
+  // From the hub, as a player gets there.
+  await page.goto("/");
+  await page.getByRole("link", { name: new RegExp(en.nav.single) }).click();
+  await expect(page).toHaveURL("/play");
   await expect(async () => {
     if (!(await card.isVisible())) {
       await choose.dispatchEvent("click", undefined, { timeout: 1000 });
