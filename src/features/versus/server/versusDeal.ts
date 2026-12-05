@@ -14,6 +14,7 @@ import {
   leftOf,
   matchOver,
   type Room,
+  type RoundRow,
   scoreOf,
 } from "./versusRules";
 
@@ -89,25 +90,28 @@ export function dealFirstRound(room: Room, now: Date) {
  * nobody right (on a Matching pairs board, the seat with more pairs takes
  * it; a Typing race goes to more words right), and a decided round is
  * followed by the next one, unless the match is over. Safe to run any
- * number of times, from either player.
+ * number of times, from either player. Returns the round it ended at its
+ * deadline, if this call is the one that ended it.
  */
-export async function advance(room: Room, now: Date): Promise<void> {
+export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
   const db = getDb();
   let rounds = await loadRounds(room.id);
   const last = rounds.at(-1);
 
   if (!last) {
-    return;
+    return null;
   }
 
+  let ended: RoundRow | null = null;
+
   if (endsAtDeadline(room, last, now) && last.minigame === "typing-race") {
-    await endRace(room, last);
+    ended = (await endRace(room, last)) ? last : null;
     rounds = await loadRounds(room.id);
   } else if (endsAtDeadline(room, last, now)) {
     const claims = { p1: last.p1Pairs ?? [], p2: last.p2Pairs ?? [] };
 
     // Only if no pair was claimed since the read: a claim sent just in time may still land first.
-    await db
+    const timedOut = await db
       .update(versusRound)
       .set({
         outcome: "timeout",
@@ -121,7 +125,10 @@ export async function advance(room: Room, now: Date): Promise<void> {
           isNull(versusRound.outcome),
           stillHolds(claims),
         ),
-      );
+      )
+      .returning({ n: versusRound.n });
+
+    ended = timedOut.length > 0 ? last : null;
     rounds = await loadRounds(room.id);
   }
 
@@ -132,7 +139,7 @@ export async function advance(room: Room, now: Date): Promise<void> {
     leftOf(room).length > 0 ||
     matchOver(scoreOf(rounds))
   ) {
-    return;
+    return ended;
   }
 
   const resolvedAt = latest.resolvedAt ?? now;
@@ -143,4 +150,6 @@ export async function advance(room: Room, now: Date): Promise<void> {
   const broken = rounds.filter((r) => r.winner).length;
 
   await dealRound(room, latest.n + 1, new Date(startsAt), broken);
+
+  return ended;
 }

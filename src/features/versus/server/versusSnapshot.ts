@@ -16,6 +16,7 @@ import { publish } from "../../../server/ably";
 import { getDb } from "../../../server/db";
 import { versusMatch } from "../../../server/schema";
 import { loadRounds } from "./versusDeal";
+import { reportVersusError } from "./versusHealth";
 import { racePlayOf } from "./versusRace";
 import {
   forfeitOf,
@@ -130,19 +131,19 @@ export async function snapshotOf(room: Room, now: Date): Promise<RoomSnapshot> {
   };
 }
 
-/** Sends the room's snapshot to both browsers. A failed send is logged: browsers also catch up by asking. */
+/** Sends the room's snapshot to both browsers. A failed send is reported: browsers also catch up by asking. */
 export async function broadcast(snapshot: RoomSnapshot): Promise<void> {
   try {
     await publish(roomChannel(snapshot.code), "room", snapshot);
   } catch (e) {
-    console.error("versus: publish failed", e);
+    reportVersusError("publish-failed", e, snapshot);
   }
 }
 
 /**
  * Once the room's current match is won, writes its row in the versus record.
  * Safe to repeat: the row's key is the room and match, so only the first
- * write lands. A failed write is logged, not thrown, so the room still
+ * write lands. A failed write is reported, not thrown, so the room still
  * plays on; the next catch-up for this room tries again.
  */
 export async function recordMatch(
@@ -159,6 +160,6 @@ export async function recordMatch(
   try {
     await getDb().insert(versusMatch).values(row).onConflictDoNothing();
   } catch (e) {
-    console.error("versus: recording the match failed", e);
+    reportVersusError("record-failed", e, room);
   }
 }
