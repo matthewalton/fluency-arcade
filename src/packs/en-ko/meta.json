@@ -54,6 +54,7 @@
     "script": "hangul",
     "wordBreak": "keep-all"
   },
+  "audience": "한국어 사용자용",
   "flag": [
     {
       "fill": "#FBF7FC",

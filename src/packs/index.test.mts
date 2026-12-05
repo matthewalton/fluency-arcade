@@ -38,8 +38,8 @@ describe("loadPack", () => {
 });
 
 describe("listPacks", () => {
-  it("hides English for Korean speakers until its interface text lands, though it loads", async () => {
-    assert.ok(!listPacks().some((p) => p.id === "en-ko"));
+  it("lists English for Korean speakers, now its Korean interface text is in", async () => {
+    assert.ok(listPacks().some((p) => p.id === "en-ko"));
     assert.equal(getPackShell("en-ko").meta.base.code, "ko");
     assert.ok((await loadPack("en-ko")).words.length >= 600);
   });

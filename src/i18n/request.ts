@@ -11,6 +11,7 @@ import { type InterfaceLang, INTL_TIME_ZONE } from "./interfaceLang";
 /** Each interface language's messages, loaded only when that language is shown. */
 const MESSAGES: Record<InterfaceLang, () => Promise<InterfaceText>> = {
   en: async () => (await import("./en")).en,
+  ko: async () => (await import("./ko")).ko,
 };
 
 /**

@@ -72,9 +72,9 @@ export function storedSetting<T extends string>(
   };
 
   /**
-   * The server snapshot, so static pages hydrate without a mismatch. Defined
-   * here, not inline in `useValue`: the React Compiler hoists an inline
-   * `() => fallback` out of this function, where `fallback` is undefined.
+   * The server snapshot is the fallback, so static pages hydrate without a
+   * mismatch. Declared out here: written inline in `useValue`, the React
+   * Compiler hoists it out of this closure, where `fallback` is undefined.
    */
   const readFallback = () => fallback;
 
