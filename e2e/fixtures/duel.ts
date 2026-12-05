@@ -32,12 +32,13 @@ async function expectStill(page: Page, name: string) {
 }
 
 /**
- * Brings `card` to the front of Single player. A desktop picks it from the
+ * Brings the card named `name` to the front of Single player. A desktop picks it from the
  * list. A phone moves the carousel on until the card is in front: players
  * swipe, and its previous and next buttons are there for screen readers, so
  * they are pressed from the keyboard.
  */
-async function bringToFront(page: Page, card: Locator, choose: Locator) {
+async function bringToFront(page: Page, name: string, choose: Locator) {
+  const card = page.getByRole("region", { name });
   const next = page.getByRole("button", { name: en.title.next });
   const pager = page.getByRole("img", {
     name: new RegExp(t("title.pageOf", { n: "\\d+", total: "\\d+" })),
@@ -61,8 +62,16 @@ async function bringToFront(page: Page, card: Locator, choose: Locator) {
     : next;
 
   await expectHydrated(step);
+  // The pager's last number is how many cards there are: never more presses.
+  const total = Number(
+    /(\d+)\D*$/.exec((await pager.getAttribute("aria-label")) ?? "")?.[1],
+  );
 
-  while (!(await card.isVisible())) {
+  for (let pressed = 0; !(await card.isVisible()); pressed++) {
+    if (!(pressed < total)) {
+      throw new Error(`No card on the carousel is named "${name}"`);
+    }
+
     const at = (await pager.getAttribute("aria-label")) ?? "";
 
     await step.press("Enter");
@@ -87,7 +96,7 @@ export async function openCard(page: Page, name: string, button: string) {
   await single.click();
   await expect(page).toHaveURL("/play");
   await expect(card.or(choose).first()).toBeVisible();
-  await bringToFront(page, card, choose);
+  await bringToFront(page, name, choose);
   await expect(card).toBeVisible();
   await expectStill(page, name);
   await expectHydrated(press);
