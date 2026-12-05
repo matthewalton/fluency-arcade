@@ -58,8 +58,11 @@ function gapFor(translation: string) {
   return gap;
 }
 
-/** Gap Guard: the piece that fills the gap of the sentence with this translation. */
-export const gapAnswer = (translation: string) => gapFor(translation).answer;
+/** Gap Guard: the pieces that fill the gap of a sentence with this translation (two sentences may share one, e.g. "The house is big."). */
+export const gapAnswers = (translation: string) =>
+  askableGaps(pack)
+    .filter((g) => g.translation === translation)
+    .map((g) => g.answer);
 
 /** Sentence building: the round's tiles in the sentence's order, as the board shows them unshuffled. */
 export const sentenceWords = (translation: string) =>
