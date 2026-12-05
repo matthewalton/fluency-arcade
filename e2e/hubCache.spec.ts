@@ -133,6 +133,7 @@ test("another language loads the hub again, in the new pack", async ({
     ]);
   }
 
-  await openLanguageStep(page);
+  // A fresh load: WebKit's prefetches were made before it had the cookie.
+  await page.goto("/language");
   await expect(page.getByRole("radio", { name: OTHER })).toBeChecked();
 });
