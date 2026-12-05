@@ -18,8 +18,7 @@ import {
 import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
 
-import type { MenuProps } from "../../components/MenuScreen";
-import { AreaScreen } from "../hub/AreaScreen";
+import { useMenuScreen } from "../../components/MenuScreen";
 import { GameCards } from "./GameCards";
 import { VersusCreatePanel } from "./VersusCreatePanel";
 import { VersusJoin } from "./VersusJoin";
@@ -29,15 +28,6 @@ import type { SlotRecord } from "./VersusRecordSlot";
 import ar from "../../components/area.module.css";
 import g from "./versusPick.module.css";
 
-/** `/versus`: the Versus area. `record`: the account's versus record, read with the page. */
-export function VersusAreaScreen({ record }: { record: SlotRecord }) {
-  return (
-    <AreaScreen screen="versus">
-      {(props) => <VersusArea {...props} record={record} />}
-    </AreaScreen>
-  );
-}
-
 /**
  * The Versus area (round 37, VsPickD*): the game grid, and beside it the
  * settings panel that makes a room with the game, difficulty and direction
@@ -45,16 +35,12 @@ export function VersusAreaScreen({ record }: { record: SlotRecord }) {
  * remembered ones), or RANDOM with the games ticked on the grid (remembered
  * in this browser); under the panel, JOIN by code and the versus record (for
  * a guest, a line and SIGN IN). A minigame with nothing to deal at that
- * difficulty is greyed.
+ * difficulty is greyed. `record`: the account's versus record, read with the page.
  */
-function VersusArea({
-  pack,
-  content,
-  account,
-  openSignIn,
-  record,
-}: MenuProps & { record: SlotRecord }) {
+export function VersusArea({ record }: { record: SlotRecord }) {
   const t = useTranslations();
+
+  const { pack, content, account, openSignIn } = useMenuScreen();
 
   const settings = useSoloSettings();
   const { direction, difficulty } = settings;

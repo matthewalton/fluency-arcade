@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { type ReactNode, Suspense } from "react";
+import type { ReactNode } from "react";
 
-import { InScreen } from "@/components/InScreen";
-import { AreaFallback } from "@/components/ScreenFallbacks";
 import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
 import { LegalScreen } from "@/features/legal/LegalScreen";
@@ -21,14 +19,10 @@ export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
   return (
-    <Suspense fallback={<AreaFallback screen="terms" />}>
-      <InScreen outsidePack>
-        <LegalScreen screen="terms" updated="2 December 2026">
-          <PlayingTerms mail={mail} />
-          <ServiceTerms mail={mail} />
-        </LegalScreen>
-      </InScreen>
-    </Suspense>
+    <LegalScreen screen="terms" updated="2 December 2026">
+      <PlayingTerms mail={mail} />
+      <ServiceTerms mail={mail} />
+    </LegalScreen>
   );
 }
 

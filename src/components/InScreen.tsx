@@ -7,25 +7,14 @@ import { ScreenProvider } from "./ScreenAccount";
 
 /**
  * A page's Suspense hole: reads the chosen pack and the player's account, and
- * renders `children` with them. `outsidePack` pages (privacy, terms, credits)
- * keep the default interface language whatever the pack.
+ * renders `children` with them, the interface in the pack's base language.
  */
-export async function InScreen({
-  outsidePack = false,
-  children,
-}: {
-  outsidePack?: boolean;
-  children: ReactNode;
-}) {
+export async function InScreen({ children }: { children: ReactNode }) {
   const screen = await loadScreen();
 
   return (
     <ScreenProvider {...screen}>
-      {outsidePack ? (
-        children
-      ) : (
-        <PackInterfaceText>{children}</PackInterfaceText>
-      )}
+      <PackInterfaceText>{children}</PackInterfaceText>
     </ScreenProvider>
   );
 }

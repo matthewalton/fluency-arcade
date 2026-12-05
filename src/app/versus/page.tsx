@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { AreaFallback } from "@/components/ScreenFallbacks";
 import { siteCopy } from "@/config/site";
+import { AreaScreen } from "@/features/hub/AreaScreen";
 import { loadVersusSlot } from "@/features/versus/server/data/versusRecord";
-import { VersusAreaScreen } from "@/features/versus/VersusArea";
+import { VersusArea } from "@/features/versus/VersusArea";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
@@ -33,7 +34,9 @@ async function Area() {
   return (
     <ScreenProvider {...screen}>
       <PackInterfaceText>
-        <VersusAreaScreen record={record} />
+        <AreaScreen screen="versus">
+          <VersusArea record={record} />
+        </AreaScreen>
       </PackInterfaceText>
     </ScreenProvider>
   );

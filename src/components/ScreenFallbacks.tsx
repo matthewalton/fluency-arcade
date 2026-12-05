@@ -25,7 +25,7 @@ export function HubFallback() {
       <div className={n.screen}>
         <TopBar lead={<Brand place="topBar" shell />} />
         <CoachBubble line={null} className={c.strip} />
-        <HubCards daily={<DailyCardFrame />} />
+        <HubCards daily={<DailyCardFrame />} shell />
         <LegalLinks shell />
       </div>
     </div>
@@ -41,7 +41,7 @@ export function AreaFallback({ screen }: { screen: BarScreen }) {
       <div
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
       >
-        <AreaBar screen={screen} />
+        <AreaBar screen={screen} shell />
       </div>
     </div>
   );

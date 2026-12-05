@@ -6,6 +6,7 @@ import { useId, useRef, useState } from "react";
 import type { Account } from "@/features/account/useAccount";
 
 import { type MenuDialog, MenuDialogs } from "../../components/MenuDialogs";
+import { useMenuScreen } from "../../components/MenuScreen";
 import { useScreenAccount } from "../../components/ScreenAccount";
 import { Menu } from "../../components/ui/Menu";
 import { useWordbookHref } from "../wordbook/useWordbookHref";
@@ -22,7 +23,7 @@ import a from "./account.module.css";
  * person icon, or the account's initial. The menu opens by itself on return
  * from linking a provider.
  */
-export function AccountCorner({
+function AccountCorner({
   account,
   packId,
   onOpenSignIn,
@@ -101,5 +102,18 @@ export function AccountCorner({
         deleteAccount={account.deleteAccount}
       />
     </>
+  );
+}
+
+/** A menu screen's corner, for the account and pack of the screen around it (`useMenuScreen`). */
+export function MenuAccountCorner() {
+  const { pack, account, openSignIn } = useMenuScreen();
+
+  return (
+    <AccountCorner
+      account={account}
+      packId={pack.meta.id}
+      onOpenSignIn={openSignIn}
+    />
   );
 }

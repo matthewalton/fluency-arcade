@@ -1,14 +1,14 @@
-"use client";
+import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { type ReactNode, useRef } from "react";
+import { getShellTranslations } from "@/i18n/shellTranslations";
 
+import { ArrowNav } from "../../components/ArrowNav";
 import { BookIcon } from "../../components/icons/BookIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { HEART_PATH } from "../../components/pixelHeart";
-import { useWordbookHref } from "../wordbook/useWordbookHref";
-import { useHubKeys } from "./useHubKeys";
+import { HubCard } from "./HubCard";
+import { RememberedStudyCard } from "./RememberedStudyCard";
 
 import n from "../../components/nav.module.css";
 
@@ -19,24 +19,29 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
  * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
  * `daily`, the daily challenge's card, then LEADERBOARD. STUDY opens the
  * Wordbook as this browser left it for `packId`; a page's fallback, with no
- * pack yet, shows the same cards with STUDY to plain `/wordbook`. Keys (`useHubKeys`): the arrow keys
- * move between the cards, V opens the Versus area.
+ * pack yet, shows the same cards with STUDY to plain `/wordbook`. Keys: the arrow keys
+ * move between the cards (`ArrowNav`), V opens the Versus area (`HotkeyLink`).
+ * `shell` is for the static shell, in the default interface language.
  */
-export function HubCards({
+export async function HubCards({
   daily,
   packId,
+  shell = false,
 }: {
   daily: ReactNode;
   packId?: string;
+  shell?: boolean;
 }) {
-  const t = useTranslations();
-
-  const navRef = useRef<HTMLElement>(null);
-
-  useHubKeys(navRef);
+  const t = shell ? await getShellTranslations() : await getTranslations();
+  const study = {
+    className: n.cardStudy,
+    name: t("nav.study"),
+    line: t("nav.studyLine"),
+    icon: <BookIcon className={n.cardIcon} />,
+  };
 
   return (
-    <nav ref={navRef} className={n.hub} aria-label={t("nav.areasLabel")}>
+    <ArrowNav className={n.hub} aria-label={t("nav.areasLabel")}>
       <HubCard
         href="/play"
         className={n.cardSingle}
@@ -55,6 +60,7 @@ export function HubCards({
       />
       <HubCard
         href="/versus"
+        hotkey="v"
         className={n.cardVersus}
         name={t("nav.versus")}
         line={t("nav.versusLine")}
@@ -70,9 +76,9 @@ export function HubCards({
         }
       />
       {packId ? (
-        <RememberedStudyCard packId={packId} />
+        <RememberedStudyCard packId={packId} {...study} />
       ) : (
-        <StudyCard href="/wordbook" />
+        <HubCard href="/wordbook" {...study} />
       )}
       {daily}
       <HubCard
@@ -82,62 +88,6 @@ export function HubCards({
         line={t("nav.leaderboardLine")}
         icon={<PodiumIcon className={n.cardIcon} />}
       />
-    </nav>
-  );
-}
-
-/** STUDY, to the Wordbook in the tab, search, filters and ORDER this browser remembers for the pack. */
-function RememberedStudyCard({ packId }: { packId: string }) {
-  return <StudyCard href={useWordbookHref(packId)} />;
-}
-
-/** STUDY: the hub card that opens the Wordbook. */
-function StudyCard({ href }: { href: string }) {
-  const t = useTranslations();
-
-  return (
-    <HubCard
-      href={href}
-      className={n.cardStudy}
-      name={t("nav.study")}
-      line={t("nav.studyLine")}
-      icon={<BookIcon className={n.cardIcon} />}
-    />
-  );
-}
-
-/** One area's card: its icon, name, one short line and a chevron, all one link. */
-function HubCard({
-  href,
-  className,
-  name,
-  line,
-  icon,
-}: {
-  href: string;
-  className: string;
-  name: string;
-  line: string;
-  icon: ReactNode;
-}) {
-  return (
-    <Link href={href} className={`${n.card} ${className}`}>
-      {icon}
-      <span className={n.cardText}>
-        <span className={n.cardName}>{name}</span>
-        <span className={n.cardLine}>{line}</span>
-      </span>
-      <svg
-        viewBox="0 0 3 5"
-        className={n.cardChevron}
-        shapeRendering="crispEdges"
-        aria-hidden="true"
-      >
-        <path
-          fill="currentColor"
-          d="M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1z"
-        />
-      </svg>
-    </Link>
+    </ArrowNav>
   );
 }

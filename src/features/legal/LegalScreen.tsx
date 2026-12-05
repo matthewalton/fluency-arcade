@@ -1,18 +1,19 @@
-"use client";
-
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { AreaScreen } from "../hub/AreaScreen";
+import { getShellTranslations } from "@/i18n/shellTranslations";
+
+import { AreaBar } from "../hub/AreaBar";
 
 import n from "../../components/nav.module.css";
+import styles from "../duel/game.module.css";
 
 /**
- * The Privacy Policy, the Terms of Service or the Credits under the shared top bar (BACK
- * to the hub, the page's title strip). The prose comes from the page, a
- * server component, so it is in the page's HTML, in the chosen pack's hole.
+ * The Privacy Policy, the Terms of Service or the Credits under the shared
+ * top bar (BACK to the hub, the page's title strip). Outside a pack: in the
+ * default interface language, and reading neither the chosen pack nor the
+ * account, so the whole page is static. The top bar's corner is held empty.
  */
-export function LegalScreen({
+export async function LegalScreen({
   screen,
   updated,
   children,
@@ -27,11 +28,12 @@ export function LegalScreen({
       /** None: the Credits are generated. */ updated?: never;
     }
 ) & { children: ReactNode }) {
-  const t = useTranslations();
+  const t = await getShellTranslations();
 
   return (
-    <AreaScreen screen={screen}>
-      {() => (
+    <div className={`${styles.page} ${n.menuScale}`}>
+      <div className={n.screen}>
+        <AreaBar screen={screen} shell />
         <article className={n.legalText}>
           {updated && (
             <p className={n.legalUpdated}>
@@ -40,7 +42,7 @@ export function LegalScreen({
           )}
           {children}
         </article>
-      )}
-    </AreaScreen>
+      </div>
+    </div>
   );
 }
