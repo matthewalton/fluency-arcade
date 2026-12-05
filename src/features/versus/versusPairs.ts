@@ -108,6 +108,30 @@ export function judgePair(
   return pair?.itemId ?? null;
 }
 
+/** The board's tiles a pair of tile keys names, as sent: each one's word id, side and text. */
+export function pairTiles(
+  round: Pick<Round, "board">,
+  rank: Rank,
+  given: string,
+): { itemId: string; side: TileSide; text: string }[] {
+  const tiles = (round.board?.pairs ?? []).flatMap((p) =>
+    (["word", "meaning"] as const).map((side) => ({
+      key: tileKey(rank, p.itemId, side),
+      itemId: p.itemId,
+      side,
+      text: p[side].text,
+    })),
+  );
+
+  return given.split(PAIR_SEPARATOR).flatMap((key) => {
+    const tile = tiles.find((t) => t.key === key);
+
+    return tile
+      ? [{ itemId: tile.itemId, side: tile.side, text: tile.text }]
+      : [];
+  });
+}
+
 /** The tile keys of claimed pairs (word ids): each word tile's key, then its meaning's. */
 export const claimedKeys = (rank: Rank, claimed: readonly string[]): string[] =>
   claimed.flatMap((itemId) => [

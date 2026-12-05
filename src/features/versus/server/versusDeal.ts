@@ -7,6 +7,7 @@ import { roundDeadline, roundFuseMs } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
+import { logDeadline } from "./versusHistory";
 import { endRace } from "./versusRace";
 import {
   dealtWith,
@@ -126,9 +127,14 @@ export async function advance(room: Room, now: Date): Promise<RoundRow | null> {
           stillHolds(claims),
         ),
       )
-      .returning({ n: versusRound.n });
+      .returning();
+    const landed = timedOut.at(0);
 
-    ended = timedOut.length > 0 ? last : null;
+    if (landed) {
+      logDeadline(room, landed);
+    }
+
+    ended = landed ? last : null;
     rounds = await loadRounds(room.id);
   }
 
