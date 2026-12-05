@@ -56,7 +56,7 @@ function StreakRow({ load }: { load: DailyLoad | undefined }) {
   );
 }
 
-/** A daily challenge's result under DAILY DONE: the items as small squares with the count right, then the streak. */
+/** A daily challenge's result under DAILY DONE, in the score's place: the items as small squares with the count right, then the streak on its own line. */
 export function DailyResult({
   state,
   load,
@@ -71,7 +71,7 @@ export function DailyResult({
   const right = squares.filter((s) => s === "right").length;
 
   return (
-    <>
+    <span className={styles.result}>
       <span className={styles.count}>
         <DailySquares
           small
@@ -83,6 +83,6 @@ export function DailyResult({
         </span>
       </span>
       <StreakRow load={load} />
-    </>
+    </span>
   );
 }

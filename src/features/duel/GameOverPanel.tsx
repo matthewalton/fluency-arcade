@@ -78,8 +78,9 @@ export function GameOverPanel({
       role="status"
     >
       <div className={styles.column}>
+        {/* Nothing to review, or a daily challenge's result: the header stands centred, one line each. */}
         <div
-          className={`${styles.header} ${misses.length === 0 ? styles.alone : ""}`}
+          className={`${styles.header} ${misses.length === 0 || dailyDone ? styles.alone : ""}`}
         >
           <span className={styles.title}>
             {dailyDone ? t("daily.done") : t("gameOver")}
