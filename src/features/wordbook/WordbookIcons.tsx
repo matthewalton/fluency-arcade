@@ -30,3 +30,15 @@ export const deckIcon = (
     />
   </svg>
 );
+
+/** The open/close chevron at a row's end. */
+export const chevron = (
+  <span className={w.chevron} aria-hidden="true">
+    <svg viewBox="0 0 7 4" shapeRendering="crispEdges">
+      <path
+        fill="currentColor"
+        d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1z"
+      />
+    </svg>
+  </span>
+);
