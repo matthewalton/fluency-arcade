@@ -18,7 +18,7 @@ export function VersusModeBar({
 
   return (
     <div className={styles.modeBar}>
-      <MenuLink label={t("nav.back")} onLeave={leave} />
+      <MenuLink onLeave={leave} />
       {/* Kept empty without a code, so the sound button stays at the end. */}
       <span className={v.roomTag}>
         {code &&

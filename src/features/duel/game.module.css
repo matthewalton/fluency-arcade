@@ -105,7 +105,7 @@
   height: max(44px, calc(38px * var(--s)));
 }
 
-/* BACK, and MENU on the room messages: a 44px tap target at least. */
+/* BACK: a 44px tap target at least. */
 .modeButton {
   display: flex;
   align-items: center;

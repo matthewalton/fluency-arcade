@@ -163,7 +163,6 @@ export const en = {
   stageProgressAria:
     "Stage {stage}: {n} of {max} right answers to the next stage",
   timeLeftAria: "Time left",
-  menu: "MENU",
   menuAria: "Back to the menu",
   /** The language step, the hub, the area screens and the top bar they share. */
   nav: {
