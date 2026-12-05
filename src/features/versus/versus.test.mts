@@ -17,16 +17,8 @@ import {
 } from "./versus.ts";
 
 describe("roomChannel", () => {
-  it("keeps prod channel names unchanged", () => {
-    assert.equal(roomChannel("ABCD", "production"), "versus:ABCD");
-  });
-
-  it("puts development rooms under versus:dev-, still inside the key's versus:*", () => {
-    assert.equal(roomChannel("ABCD", "development"), "versus:dev-ABCD");
-  });
-
-  it("treats the test run as prod", () => {
-    assert.equal(roomChannel("ABCD", "test"), "versus:ABCD");
+  it("names the room's channel inside the Ably key's versus:*", () => {
+    assert.equal(roomChannel("ABCD"), "versus:ABCD");
   });
 
   it("gives a seat's client id the same channel as its room", () => {

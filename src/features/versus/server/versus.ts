@@ -11,8 +11,9 @@ import {
   seatClientId,
 } from "@/features/versus/versus";
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
+import type { RealtimeGrant } from "@/lib/realtime";
 
-import { subscribeToken } from "../../../server/ably";
+import { listenGrant } from "../../../server/realtime";
 import { answer } from "./versusAnswer";
 import { advance } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
@@ -219,11 +220,11 @@ export async function leaveRoom(
   await recordMatch(room, snapshot, now);
 }
 
-/** A token that lets this seat's browser listen to its room's channel and be present on it, and nothing else. */
+/** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. */
 export async function listenToken(
   rawCode: unknown,
   rawToken: unknown,
-): Promise<string | null> {
+): Promise<RealtimeGrant | null> {
   const found = await seated(rawCode, rawToken, new Date());
 
   if ("error" in found) {
@@ -232,10 +233,5 @@ export async function listenToken(
 
   const { code: roomCode } = found.room;
 
-  return (
-    await subscribeToken(
-      roomChannel(roomCode),
-      seatClientId(roomCode, found.seat),
-    )
-  ).token;
+  return listenGrant(roomChannel(roomCode), seatClientId(roomCode, found.seat));
 }
