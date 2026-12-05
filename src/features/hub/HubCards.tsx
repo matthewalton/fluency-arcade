@@ -7,6 +7,7 @@ import { type ReactNode, useRef } from "react";
 import { BookIcon } from "../../components/icons/BookIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { HEART_PATH } from "../../components/pixelHeart";
+import { useWordbookHref } from "../wordbook/useWordbookHref";
 import { useHubKeys } from "./useHubKeys";
 
 import n from "../../components/nav.module.css";
@@ -16,11 +17,18 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /**
  * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
- * `daily`, the daily challenge's card, then LEADERBOARD. None of it depends on the pack, so a
- * page's fallback shows the same cards. Keys (`useHubKeys`): the arrow keys
+ * `daily`, the daily challenge's card, then LEADERBOARD. STUDY opens the
+ * Wordbook as this browser left it for `packId`; a page's fallback, with no
+ * pack yet, shows the same cards with STUDY to plain `/wordbook`. Keys (`useHubKeys`): the arrow keys
  * move between the cards, V opens the Versus area.
  */
-export function HubCards({ daily }: { daily: ReactNode }) {
+export function HubCards({
+  daily,
+  packId,
+}: {
+  daily: ReactNode;
+  packId?: string;
+}) {
   const t = useTranslations();
 
   const navRef = useRef<HTMLElement>(null);
@@ -61,13 +69,11 @@ export function HubCards({ daily }: { daily: ReactNode }) {
           </svg>
         }
       />
-      <HubCard
-        href="/study"
-        className={n.cardStudy}
-        name={t("nav.study")}
-        line={t("nav.studyLine")}
-        icon={<BookIcon className={n.cardIcon} />}
-      />
+      {packId ? (
+        <RememberedStudyCard packId={packId} />
+      ) : (
+        <StudyCard href="/wordbook" />
+      )}
       {daily}
       <HubCard
         href="/leaderboard"
@@ -77,6 +83,26 @@ export function HubCards({ daily }: { daily: ReactNode }) {
         icon={<PodiumIcon className={n.cardIcon} />}
       />
     </nav>
+  );
+}
+
+/** STUDY, to the Wordbook in the tab, search, filters and ORDER this browser remembers for the pack. */
+function RememberedStudyCard({ packId }: { packId: string }) {
+  return <StudyCard href={useWordbookHref(packId)} />;
+}
+
+/** STUDY: the hub card that opens the Wordbook. */
+function StudyCard({ href }: { href: string }) {
+  const t = useTranslations();
+
+  return (
+    <HubCard
+      href={href}
+      className={n.cardStudy}
+      name={t("nav.study")}
+      line={t("nav.studyLine")}
+      icon={<BookIcon className={n.cardIcon} />}
+    />
   );
 }
 

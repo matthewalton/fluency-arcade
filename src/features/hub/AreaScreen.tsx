@@ -9,8 +9,8 @@ import { AreaBar, type BarScreen } from "./AreaBar";
 import n from "../../components/nav.module.css";
 
 /**
- * A screen under the shared top bar that plays no solo duel (the Versus and
- * Study areas, the Wordbook): the top bar over its contents. The Wordbook's
+ * A screen under the shared top bar that plays no solo duel (the Versus
+ * area, the Wordbook): the top bar over its contents. The Wordbook's
  * frame is narrower on a desktop.
  */
 export function AreaScreen({

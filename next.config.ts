@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   reactCompiler: true,
   partialPrefetching: true,
+  // The Study page was removed (#434): old links and search results land on the Wordbook.
+  redirects() {
+    return [{ source: "/study", destination: "/wordbook", permanent: true }];
+  },
 };
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");

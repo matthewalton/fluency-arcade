@@ -60,6 +60,7 @@ export function HubScreen({
             onOpenSignIn={openSignIn}
           />
           <HubCards
+            packId={pack.meta.id}
             daily={
               <DailyCard
                 status={hubDailyStatus(hub.daily, hasDaily)}

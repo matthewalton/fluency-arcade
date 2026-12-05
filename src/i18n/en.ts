@@ -309,26 +309,6 @@ export const en = {
     versusRival: "vs {name}",
     fullRecord: "FULL RECORD",
   },
-  /** The Study area at `/study`. */
-  studyArea: {
-    /** The page title. */
-    title: "Study",
-    guestTitle: "STUDY NEEDS AN ACCOUNT",
-    guestBody:
-      "Sign in and every word you miss goes into your Wordbook, ready to practise. Guests can still play everything else.",
-    latestMissed: "Latest missed words",
-    missedTimes: "MISSED {n}",
-    counts: "MISSED {missed} · BEST {best}",
-    openWordbook: "OPEN WORDBOOK",
-    practiseTitle: "PRACTISE MISSED",
-    nothingKept: "Nothing kept yet",
-    missed: "{n} missed words",
-    needs: "{n} missed, needs {min}",
-    practise: "PRACTISE",
-    practiseAria: "Practise {way}",
-    /** A Word Strike way, read out: its minigame, then its direction. */
-    minigameWay: "{minigame}, {way}",
-  },
   title: {
     play: "PLAY",
     choose: "Choose {name}",
@@ -804,8 +784,6 @@ export const en = {
       "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
     versusDescription:
       "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
-    studyDescription:
-      "Your Wordbook of missed words, and practice duels of just those words. Kept with a free account.",
     privacyDescription:
       "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
     learnTitle: "Learn {language} vocabulary with arcade word games",
