@@ -1,0 +1,42 @@
+import { expect } from "@playwright/test";
+
+import { en } from "../src/i18n/en";
+import { expectHydrated } from "./fixtures/hydration";
+import { test } from "./fixtures/leaderboard";
+
+test("the leaderboard lists each mode's best runs", async ({
+  page,
+  leaders,
+}) => {
+  const link = page.getByRole("link", { name: new RegExp(en.nav.leaderboard) });
+  const row = (period: "week" | "all", mode: string) => {
+    const leader = leaders.find((l) => l.mode === mode);
+
+    return page
+      .getByRole("tabpanel", { name: en.leaderboard.periods[period] })
+      .getByRole("listitem")
+      .filter({ hasText: leader?.username })
+      .filter({ hasText: String(leader?.rounds) });
+  };
+
+  await page.goto("/");
+  await expectHydrated(link);
+  await link.click();
+  await expect(page).toHaveURL("/leaderboard");
+  await expect(row("week", "normal")).toBeVisible();
+
+  const ultra = page.getByRole("radio", { name: en.gauntlet.modes.ultra });
+
+  await expectHydrated(ultra);
+  await ultra.click();
+  await expect(row("week", "ultra")).toBeVisible();
+
+  // A desktop shows both periods side by side; a phone shows one, as tabs.
+  const all = page.getByRole("tab", { name: en.leaderboard.periods.all });
+
+  if (await all.isVisible()) {
+    await all.click();
+  }
+
+  await expect(row("all", "ultra")).toBeVisible();
+});
