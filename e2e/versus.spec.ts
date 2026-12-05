@@ -56,6 +56,9 @@ test("two guests play a room joined by its code, then a rematch", async ({
   page,
   secondGuest,
 }) => {
+  // Two browsers, a whole match and a rematch: paced by the duel's own
+  // reveals and countdowns, that runs close to 30s on phone WebKit.
+  test.slow();
   const rival = await secondGuest();
 
   await openVersus(page);
