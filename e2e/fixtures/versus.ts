@@ -1,14 +1,9 @@
-import {
-  type Browser,
-  expect,
-  type Page,
-  type TestInfo,
-} from "@playwright/test";
+import { type BrowserContext, expect, type Page } from "@playwright/test";
 
 import { RULES } from "../../src/config/game";
 import { PACK_COOKIE } from "../../src/features/language/packCookie";
 import { en } from "../../src/i18n/en";
-import { PACK } from "./guest";
+import { PACK, test as guestTest } from "./guest";
 import { expectHydrated } from "./hydration";
 import { t } from "./text";
 
@@ -24,21 +19,30 @@ export const NO_ABLY_KEY_REASON =
 const RIVAL = en.versus.guest;
 
 /**
- * A second guest in their own browser, on the same device as the test's
- * project, who has picked `pack`.
+ * A guest who opens Versus, and `secondGuest(pack)`: another guest in their
+ * own browser, on the same device as the test's project, who has picked
+ * `pack`. Their browsers close when the test ends, passed or failed.
  */
-export async function secondGuest(
-  browser: Browser,
-  testInfo: TestInfo,
-  pack = PACK,
-) {
-  const { baseURL, ...device } = testInfo.project.use;
-  const context = await browser.newContext({ ...device, baseURL });
+export const test = guestTest.extend<{
+  secondGuest: (pack?: string) => Promise<Page>;
+}>({
+  secondGuest: async ({ browser }, provide, testInfo) => {
+    const { baseURL, ...device } = testInfo.project.use;
+    const contexts: BrowserContext[] = [];
 
-  await context.addCookies([{ name: PACK_COOKIE, value: pack, url: baseURL }]);
+    await provide(async (pack = PACK) => {
+      const context = await browser.newContext({ ...device, baseURL });
 
-  return context.newPage();
-}
+      contexts.push(context);
+      await context.addCookies([
+        { name: PACK_COOKIE, value: pack, url: baseURL },
+      ]);
+
+      return context.newPage();
+    });
+    await Promise.all(contexts.map((c) => c.close()));
+  },
+});
 
 /** Opens the Versus area from the hub. */
 export async function openVersus(page: Page) {

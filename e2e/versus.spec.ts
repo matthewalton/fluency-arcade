@@ -5,7 +5,6 @@ import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { learnPacks } from "../src/features/learn/learnPage";
 import { en } from "../src/i18n/en";
 import { targetFor } from "./fixtures/answers";
-import { PACK, test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 import { t } from "./fixtures/text";
 import {
@@ -15,7 +14,7 @@ import {
   openVersus,
   press,
   rivalWins,
-  secondGuest,
+  test,
   versusHearts,
   versusOver,
 } from "./fixtures/versus";
@@ -55,9 +54,9 @@ async function playToWin(winner: Page, loser: Page) {
 
 test("two guests play a room joined by its code, then a rematch", async ({
   page,
-  browser,
-}, testInfo) => {
-  const rival = await secondGuest(browser, testInfo);
+  secondGuest,
+}) => {
+  const rival = await secondGuest();
 
   await openVersus(page);
   const wordStrike = page.getByRole("radio", { name: WORD_STRIKE });
@@ -98,8 +97,6 @@ test("two guests play a room joined by its code, then a rematch", async ({
   await expect(versusHearts(page, "rival", RULES.startHearts)).toBeVisible();
   await expect(versusHearts(rival, "you", RULES.startHearts)).toBeVisible();
   await expect(page).toHaveURL(`/versus/${code}`);
-
-  await rival.context().close();
 });
 
 /**
@@ -108,18 +105,24 @@ test("two guests play a room joined by its code, then a rematch", async ({
  * text is the tests'): tests running side by side (both projects,
  * or a repeat) can't take each other's room.
  */
-const openRoomPack = (testInfo: TestInfo) => {
-  const packs = learnPacks();
+function openRoomPack(testInfo: TestInfo) {
+  const pack = learnPacks().at(testInfo.parallelIndex);
 
-  return packs[testInfo.parallelIndex % packs.length]?.id ?? PACK;
-};
+  if (!pack) {
+    throw new Error(
+      `Only ${learnPacks().length} workers can run FIND OPPONENT side by side: run with fewer (--workers)`,
+    );
+  }
+
+  return pack.id;
+}
 
 test("a guest takes another guest's open room with FIND OPPONENT", async ({
   page,
-  browser,
+  secondGuest,
 }, testInfo) => {
   const pack = openRoomPack(testInfo);
-  const stranger = await secondGuest(browser, testInfo, pack);
+  const stranger = await secondGuest(pack);
 
   await page
     .context()
@@ -143,6 +146,4 @@ test("a guest takes another guest's open room with FIND OPPONENT", async ({
   await expect(
     versusHearts(stranger, "rival", RULES.startHearts),
   ).toBeVisible();
-
-  await stranger.context().close();
 });
