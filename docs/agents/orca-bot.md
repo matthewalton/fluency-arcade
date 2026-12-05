@@ -125,7 +125,7 @@ Each run:
 Every PR gets one review from a separate **reviewer worker** before it is ready. Reviews are comments: a reviewer never approves, requests changes or merges.
 
 1. Start the reviewer in the build worker's worktree (`--worktree` set to it), with the PR number, the issue number and these steps.
-2. The reviewer reads `docs/standards.md`, the issue's spec (its **Behaviour** and **Decisions**) and the PR's diff (`gh pr diff <n>`), opening the files around each change. It grades findings only on lines the PR changed; anything older can become a `found-by-bot` issue suggestion in its report to you.
+2. The reviewer reads `docs/standards.md`, the issue's spec (its **Behaviour** and **Decisions**) and the PR's diff (`gh pr diff <n>`), opening the files around each change. On any PR that adds or changes a page or its fallback, it checks the Loading states rule (`docs/standards.md` §3): the page loads throttled with no blank screen and nothing jumping or changing casing. It grades findings only on lines the PR changed; anything older can become a `found-by-bot` issue suggestion in its report to you.
 3. It posts **one comment review**: `gh pr review <n> --comment --body-file <file>`, in this shape:
 
    ```

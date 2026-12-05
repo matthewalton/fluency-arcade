@@ -16,6 +16,7 @@ import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
 import { OpenDetails } from "./OpenDetails";
 import { rowMeta } from "./rowText";
+import { chevron } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
 
@@ -83,14 +84,7 @@ export function Row({
           <LangSpan t={langText(base, baseWord)} className={w.base} />
         </span>
         <RowMeta entry={entry} tab={tab} order={order} />
-        <span className={w.chevron} aria-hidden="true">
-          <svg viewBox="0 0 7 4" shapeRendering="crispEdges">
-            <path
-              fill="currentColor"
-              d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1z"
-            />
-          </svg>
-        </span>
+        {chevron}
       </Button>
       {open && (
         <OpenDetails

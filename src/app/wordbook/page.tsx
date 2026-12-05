@@ -7,7 +7,7 @@ import { loadWeekSummary } from "@/features/coach/server/data/weekSummary";
 import { shownPackId } from "@/features/language/packCookie";
 import { readChosenPack } from "@/features/language/server/chosenPack";
 import { Book } from "@/features/wordbook/Book";
-import { WordbookLoading } from "@/features/wordbook/Messages";
+import { BookSkeleton } from "@/features/wordbook/BookSkeleton";
 import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
 import { isFiltering } from "@/features/wordbook/wordbookFilter";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
@@ -25,18 +25,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The Wordbook: the shell is static; the top bar and frame stream in once
- * the chosen pack and the account are read (ADR 0018), and the page the URL names streams in
- * behind them, so the router caches and prefetches pages by URL.
+ * The Wordbook: the shell is static, its top bar over the book's skeleton;
+ * the top bar and frame stream in once the chosen pack and the account are
+ * read (ADR 0018), and the page the URL names streams in behind them, so the
+ * router caches and prefetches pages by URL. `WordbookScreen`'s skeleton
+ * holds its place until then.
  */
 export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
   return (
-    <Suspense fallback={<AreaFallback screen="wordbook" />}>
+    <Suspense
+      fallback={
+        <AreaFallback screen="wordbook">
+          <BookSkeleton shell />
+        </AreaFallback>
+      }
+    >
       <InScreen>
         <WordbookScreen>
-          <Suspense fallback={<WordbookLoading />}>
-            <Page searchParams={searchParams} />
-          </Suspense>
+          <Page searchParams={searchParams} />
         </WordbookScreen>
       </InScreen>
     </Suspense>
