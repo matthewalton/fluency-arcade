@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -12,7 +13,7 @@ import {
   useTransition,
 } from "react";
 
-import { enterHub } from "@/features/language/server/packChoice";
+import { choosePack } from "@/features/language/server/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
@@ -90,14 +91,18 @@ export function LanguageStep({
   const [entering, startEntering] = useTransition();
   const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
+  const router = useRouter();
 
   const go = () => {
     if (entering || value == null) {
       return;
     }
 
+    // A client navigation, so the hub the router keeps shows at once when the
+    // pack is the same (#471); a new pack's cookie clears it first.
     startEntering(async () => {
-      await enterHub(value);
+      await choosePack(value);
+      router.push("/");
     });
   };
 
