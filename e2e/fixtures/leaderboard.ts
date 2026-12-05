@@ -7,7 +7,7 @@ import {
   TEST_DATABASE_URL,
 } from "../../src/server/localProxy";
 import { gauntletRun, user } from "../../src/server/schema";
-import { PACK, test as guestTest } from "./guest";
+import { PACK } from "./guest";
 
 neonConfig.fetchEndpoint = localProxyEndpoint(TEST_DATABASE_URL) ?? "";
 const db = drizzle(neon(TEST_DATABASE_URL));
@@ -19,7 +19,7 @@ export type Leader = {
   rounds: number;
 };
 
-const LEADERS: Leader[] = GAUNTLET_MODES.map((mode, i) => ({
+export const LEADERS: Leader[] = GAUNTLET_MODES.map((mode, i) => ({
   mode,
   username: `e2e_${mode}`,
   rounds: 20 + i,
@@ -27,10 +27,12 @@ const LEADERS: Leader[] = GAUNTLET_MODES.map((mode, i) => ({
 
 /**
  * One account per Gauntlet mode with a run in PACK this week, in the test
- * database. Kept if already there (fixed ids), so tests running side by side share them
- * and none depends on another having run first.
+ * database, kept if already there (fixed ids). Seeded before any test runs
+ * (`e2e/globalSetup.ts`): the server keeps a board's top 10 for minutes,
+ * and the hub prefetches the leaderboard, so rows seeded during a run might
+ * never show.
  */
-async function seedLeaders() {
+export async function seedLeaders() {
   for (const { mode, username, rounds } of LEADERS) {
     const id = `e2e-leader-${mode}`;
 
@@ -49,13 +51,4 @@ async function seedLeaders() {
       })
       .onConflictDoNothing();
   }
-
-  return LEADERS;
 }
-
-/** A guest, with the leaderboard's accounts seeded. */
-export const test = guestTest.extend<{ leaders: Leader[] }>({
-  leaders: async ({}, provide) => {
-    await provide(await seedLeaders());
-  },
-});

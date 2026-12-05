@@ -1,16 +1,14 @@
 import { expect } from "@playwright/test";
 
 import { en } from "../src/i18n/en";
+import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
-import { test } from "./fixtures/leaderboard";
+import { LEADERS } from "./fixtures/leaderboard";
 
-test("the leaderboard lists each mode's best runs", async ({
-  page,
-  leaders,
-}) => {
+test("the leaderboard lists each mode's best runs", async ({ page }) => {
   const link = page.getByRole("link", { name: new RegExp(en.nav.leaderboard) });
   const row = (period: "week" | "all", mode: string) => {
-    const leader = leaders.find((l) => l.mode === mode);
+    const leader = LEADERS.find((l) => l.mode === mode);
 
     return page
       .getByRole("tabpanel", { name: en.leaderboard.periods[period] })
