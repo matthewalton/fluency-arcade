@@ -52,6 +52,7 @@ test("Study practises the missed words", async ({ page, signedIn }) => {
   await seedHistory(signedIn.id, [
     { daysAgo: 0, rounds: missed.map((w) => wrong(w)) },
   ]);
+  // Straight to the Wordbook, not through the hub's STUDY card, until #468 is fixed.
   await openWordbook(page);
   await page.getByRole("button", { name: en.practice.button }).click();
   await page
