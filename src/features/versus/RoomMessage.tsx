@@ -7,15 +7,21 @@ import { SoundButton } from "../sound/SoundButton";
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
 
-/** A room that can't be opened, or is still loading. */
+/**
+ * A room that can't be opened, or is still loading. `shell` is the page's
+ * static shell: its words hold their place unseen until the interface
+ * language is known.
+ */
 export function RoomMessage({
   title,
   body,
   quiet,
+  shell = false,
 }: {
   title: string;
   body?: string;
   quiet?: boolean;
+  shell?: boolean;
 }) {
   const t = useTranslations();
 
@@ -30,10 +36,12 @@ export function RoomMessage({
   }
 
   return (
-    <main className={v.wait}>
+    <main className={`${v.wait} ${shell ? v.shellWords : ""}`}>
       <div className={styles.modeBar}>
         <MenuLink />
-        <span className={styles.duelName}>{t("versus.title")}</span>
+        <span className={`${styles.duelName} ${v.roomName}`}>
+          {t("versus.title")}
+        </span>
         <SoundButton className={styles.modeSound} />
       </div>
       <div className={v.message} role="status">
