@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -16,29 +15,6 @@ import { seatName } from "./seatName";
 
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
-
-/** Focus on REMATCH, or on the way back once the rival has left. */
-function useOverFocus(rivalGone: boolean) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const backRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    (rivalGone ? backRef.current : buttonRef.current)?.focus();
-  }, [rivalGone]);
-
-  return { buttonRef, backRef };
-}
-
-/**
- * Leaving game over, by MENU, the browser's Back or a swipe, reads the pages
- * again: the match's rounds reached word history after this player's own
- * requests (#425), so the hub the router keeps would miss them (#471).
- */
-function useRefreshOnLeave() {
-  const router = useRouter();
-
-  useEffect(() => () => router.refresh(), [router]);
-}
 
 /**
  * The answer bar at game over: REMATCH, which needs both players. Once the
@@ -68,9 +44,12 @@ export function VersusOverBar({
   const asked = snapshot.rematch.includes(seat);
   const rivalAsked = snapshot.rematch.includes(rival);
   const [sending, setSending] = useState(false);
-  const { buttonRef, backRef } = useOverFocus(rivalGone);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLAnchorElement>(null);
 
-  useRefreshOnLeave();
+  useEffect(() => {
+    (rivalGone ? backRef.current : buttonRef.current)?.focus();
+  }, [rivalGone]);
 
   const press = async () => {
     setSending(true);

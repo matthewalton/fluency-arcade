@@ -1,8 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { untilNextDay } from "@/features/daily/daily";
-
 import { getDb } from "../db";
 import { bestScore } from "../schema";
 
@@ -13,15 +11,14 @@ export const BESTS_TAG = "bests";
 
 /**
  * An account's best scores in one pack, by minigame id. Private: kept only
- * by this browser's router, until a best saved updates `BESTS_TAG` or the
- * UTC day turns over (#471).
+ * by this browser's router, until a best saved updates `BESTS_TAG`.
  */
 export async function loadBests(
   userId: string,
   packId: string,
 ): Promise<Record<string, number>> {
   "use cache: private";
-  cacheLife(untilNextDay(new Date()));
+  cacheLife("minutes");
   cacheTag(BESTS_TAG);
 
   const rows = await getDb()

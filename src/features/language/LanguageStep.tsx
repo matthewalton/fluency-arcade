@@ -13,7 +13,7 @@ import {
   useTransition,
 } from "react";
 
-import { continueToHub } from "@/features/language/server/packChoice";
+import { choosePack } from "@/features/language/server/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
@@ -98,12 +98,9 @@ export function LanguageStep({
       return;
     }
 
-    // A new pack redirects to the hub from the server; the same pack comes
-    // back, has its cookie renewed outside a server action, and a client
-    // navigation shows the hub the router keeps (#471).
+    // A client navigation, so the same pack shows the hub the router keeps (#471).
     startEntering(async () => {
-      await continueToHub(value);
-      void fetch("/api/chosen-pack", { method: "POST" });
+      await choosePack(value);
       router.push("/");
     });
   };

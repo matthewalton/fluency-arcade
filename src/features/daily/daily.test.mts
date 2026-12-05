@@ -22,7 +22,6 @@ import {
   secondsUntilNextDay,
   shownStreak,
   streakAfter,
-  untilNextDay,
   utcDay,
 } from "./daily.ts";
 
@@ -222,16 +221,6 @@ describe("secondsUntilNextDay", () => {
 
   it("rounds a part second up, so the cache never ends before midnight", () => {
     assert.equal(secondsUntilNextDay(new Date("2026-12-03T23:59:59.200Z")), 1);
-  });
-});
-
-describe("untilNextDay", () => {
-  it("keeps a cached read until the next UTC midnight, in the browser and on the server", () => {
-    assert.deepEqual(untilNextDay(new Date("2026-12-03T18:00:00Z")), {
-      stale: 6 * 60 * 60,
-      revalidate: 6 * 60 * 60,
-      expire: 6 * 60 * 60,
-    });
   });
 });
 

@@ -1,6 +1,5 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { z } from "zod";
 
 import { HISTORY_LIMITS, RACE, VERSUS } from "@/config/game";
@@ -10,7 +9,6 @@ import {
   type RoomView,
   seatClientId,
 } from "@/features/versus/versus";
-import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 import type { RealtimeGrant } from "@/lib/realtime";
 
 import { listenGrant } from "../../../server/realtime";
@@ -203,11 +201,6 @@ export async function leaveRoom(
   if ("error" in found) {
     return;
   }
-
-  // The match's rounds reached this account's word history after its own
-  // requests (#425): leaving clears the pages the browser's router keeps, so
-  // the hub it returns to shows them (#471).
-  updateTag(WORDBOOK_TAG);
 
   if (!(await leave(found.room, found.seat, now))) {
     return;

@@ -5,7 +5,6 @@ import { headers } from "next/headers";
 import { cache } from "react";
 
 import { linkedProviders, type ProviderId } from "@/features/account/providers";
-import { untilNextDay } from "@/features/daily/daily";
 
 import { giveUsername } from "../../features/account/server/usernameStore";
 import { getAuth } from "../auth";
@@ -32,16 +31,13 @@ export const USER_TAG = "user";
  * spares the database the session read (#238); the linked sign-in methods
  * are one more read, so the account menu opens fully drawn. Private, so a
  * page's prefetch can include it (a prerender may not wait on the database
- * outside a cache scope), kept by this browser's router until the UTC day
- * turns over (#471). Signing in is a full page load and signing out here
- * clears the router (`forgetAccount`), so neither shows the other's pages; a
- * sign-out on another device shows on this one's cached pages at the next
- * load or day, while every server action still checks the session. An account made
+ * outside a cache scope), kept by this browser's router for minutes like
+ * the cookie cache; signing out renders the page again. An account made
  * before usernames is given one here, on its first read (#364).
  */
 async function readCurrentUser(): Promise<AccountUser | null> {
   "use cache: private";
-  cacheLife(untilNextDay(new Date()));
+  cacheLife("minutes");
   cacheTag(USER_TAG);
 
   const session = await getAuth().api.getSession({ headers: await headers() });
