@@ -34,7 +34,6 @@ describe("packMetaSchema flag", () => {
     id: "xx-en",
     target: language,
     base: { ...language, code: "en" },
-    fonts: { words: { family: "Round", fallback: "sans-serif" } },
   };
   const withRect = (rect: number[]) => ({
     ...meta,

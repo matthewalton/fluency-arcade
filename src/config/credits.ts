@@ -1,11 +1,10 @@
 /**
- * Credits the packs and `package.json` can't give: every font the app or a
- * pack loads, and the licence we use of a dual-licensed library. A test
- * (`src/lib/credits.test.mts`) fails when a pack loads a font missing here.
+ * Credits the packs and `package.json` can't give: every font the app loads
+ * (`src/fonts/`), and the licence we use of a dual-licensed library.
  */
 
 export interface FontCredit {
-  /** The CSS font-family name, as a pack's `fonts.words.family` gives it. */
+  /** The font's family name, e.g. "Jua". */
   family: string;
   licence: string;
   /** Where the font comes from. */
@@ -14,7 +13,7 @@ export interface FontCredit {
 
 const OFL = "SIL Open Font License 1.1";
 
-/** The app font first, then every pack font, then the fill font (`src/fonts/fill.ts`). */
+/** The pixel font, the words font, then the fill font (`src/fonts/`). */
 export const FONT_CREDITS: readonly FontCredit[] = [
   {
     family: "Pixelify Sans",

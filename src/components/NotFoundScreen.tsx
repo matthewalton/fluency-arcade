@@ -6,7 +6,6 @@ import { getPackShell } from "@/packs";
 
 import { useChosenPackId } from "../features/language/ChosenPack";
 import { ErrorMessage } from "./ErrorMessage";
-import { PackFonts } from "./PackFonts";
 import { packVars } from "./packVars";
 
 import styles from "../features/duel/game.module.css";
@@ -23,7 +22,6 @@ export function NotFoundScreen() {
 
   return (
     <div className={styles.page} style={pack ? packVars(pack) : undefined}>
-      {pack && <PackFonts pack={pack} />}
       <ErrorMessage title={t("notFound.title")} body={t("notFound.body")} />
     </div>
   );

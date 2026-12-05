@@ -9,7 +9,6 @@ import { usePackContent } from "@/features/language/usePackContent";
 import { wordStrike } from "@/game/minigames/word-strike/WordStrike";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { PortalRoot } from "../../components/ui/PortalRoot";
 import { Duel } from "../duel/Duel";
@@ -41,7 +40,6 @@ export function DailyScreen({ day }: { day: string }) {
       className={styles.page}
       style={{ ...packVars(shell), ...viewportVars(visible) }}
     >
-      <PackFonts pack={shell} />
       {pack && (
         <Duel
           pack={pack}

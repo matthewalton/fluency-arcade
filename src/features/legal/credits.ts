@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CHOSEN_LICENCES, type FontCredit } from "../../config/credits.ts";
+import { CHOSEN_LICENCES } from "../../config/credits.ts";
 import type { PackMeta } from "../../packs/types.ts";
 import libraryCredits from "./libraryCredits.json" with { type: "json" };
 
@@ -11,19 +11,11 @@ import libraryCredits from "./libraryCredits.json" with { type: "json" };
  * system (a test fails when the list goes stale).
  */
 
-/** What lacks a credit, one line each: a pack without `credits`, or a pack font with no font credit. */
-export function missingCredits(
-  packs: readonly PackMeta[],
-  fonts: readonly FontCredit[],
-): string[] {
-  const credited = new Set(fonts.map((f) => f.family));
-
-  return packs.flatMap((p) => [
-    ...(p.credits?.length ? [] : [`${p.id} has no credits`]),
-    ...(credited.has(p.fonts.words.family)
-      ? []
-      : [`${p.id} loads ${p.fonts.words.family}, which has no font credit`]),
-  ]);
+/** What lacks a credit, one line each: a pack without `credits`. */
+export function missingCredits(packs: readonly PackMeta[]): string[] {
+  return packs.flatMap((p) =>
+    p.credits?.length ? [] : [`${p.id} has no credits`],
+  );
 }
 
 export interface LibraryCredit {

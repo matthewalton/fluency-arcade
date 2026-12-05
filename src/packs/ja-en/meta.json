@@ -47,39 +47,7 @@
     }
   ],
   "fonts": {
-    "words": {
-      "family": "Jua",
-      "google": "Jua",
-      "fallback": "sans-serif",
-      "fallbackFaces": [
-        {
-          "local": ["Arial"],
-          "sizeAdjust": "99.9%",
-          "ascentOverride": "80.08%",
-          "descentOverride": "20.02%",
-          "lineGapOverride": "25.03%"
-        },
-        {
-          "local": [
-            "Hiragino Sans W6",
-            "HiraginoSans-W6",
-            "Hiragino Maru Gothic ProN W4",
-            "HiraMaruProN-W4",
-            "Yu Gothic Bold",
-            "YuGothic-Bold",
-            "Meiryo Bold",
-            "Meiryo-Bold",
-            "Noto Sans CJK JP Bold",
-            "NotoSansCJKjp-Bold"
-          ],
-          "unicodeRange": "U+3000-303F, U+3040-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF",
-          "sizeAdjust": "100%",
-          "ascentOverride": "80%",
-          "descentOverride": "20%",
-          "lineGapOverride": "25%"
-        }
-      ]
-    }
+    "system": ["Hiragino Sans W6", "HiraginoSans-W6", "Hiragino Maru Gothic ProN W4", "HiraMaruProN-W4", "Yu Gothic Bold", "YuGothic-Bold", "Meiryo Bold", "Meiryo-Bold", "Noto Sans CJK JP Bold", "NotoSansCJKjp-Bold"]
   },
   "credits": [
     {

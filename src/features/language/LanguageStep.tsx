@@ -17,7 +17,6 @@ import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
 import { FLAG_GRID, flagPath } from "@/packs/flag";
 
-import { PackFonts } from "../../components/PackFonts";
 import { packVars } from "../../components/packVars";
 import { Button } from "../../components/ui/Button";
 import { PortalRoot } from "../../components/ui/PortalRoot";
@@ -170,7 +169,6 @@ function PackTile({ id }: { id: string }) {
         </svg>
       </span>
       <span className={n.tilePlate} style={packVars(pack)}>
-        <PackFonts pack={pack} />
         <span lang={target.code} dir={target.dir} className={n.tileNative}>
           {target.nativeName}
         </span>
