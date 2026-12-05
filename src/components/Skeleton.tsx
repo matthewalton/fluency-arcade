@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { fontStack } from "@/packs";
 
-import styles from "../features/duel/game.module.css";
 import s from "./skeleton.module.css";
 
 /**
@@ -23,7 +22,7 @@ export function Skeleton({
 }) {
   return (
     <>
-      <p className={styles.srOnly} role="status">
+      <p className={s.status} role="status">
         {status}
       </p>
       <div
