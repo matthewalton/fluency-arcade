@@ -110,3 +110,7 @@ export async function startAgain(page: Page) {
   await expect(gameOver(page)).toBeHidden();
   await expect(hearts(page, RULES.startHearts)).toBeVisible();
 }
+
+/** The round's prompt: the first paragraph on the board. */
+export const prompt = (page: Page) =>
+  page.getByRole("main").getByRole("paragraph").first();
