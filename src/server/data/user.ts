@@ -33,7 +33,10 @@ export const USER_TAG = "user";
  * are one more read, so the account menu opens fully drawn. Private, so a
  * page's prefetch can include it (a prerender may not wait on the database
  * outside a cache scope), kept by this browser's router until the UTC day
- * turns over (#471); signing out renders the page again. An account made
+ * turns over (#471). Signing in is a full page load and signing out here
+ * clears the router (`forgetAccount`), so neither shows the other's pages; a
+ * sign-out on another device shows on this one's cached pages at the next
+ * load or day, while every server action still checks the session. An account made
  * before usernames is given one here, on its first read (#364).
  */
 async function readCurrentUser(): Promise<AccountUser | null> {
