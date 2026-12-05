@@ -22,6 +22,17 @@ export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
 /** The minigames dealt in rounds under a fuse: every one but Typing race, which runs one clock for the whole run. */
 export type RoundMinigameId = Exclude<MinigameId, "typing-race">;
 
+/** What a bot game can run: the one-answer versus games (Matching pairs and Typing race against bots are #445). */
+export const BOT_MINIGAME_IDS = [
+  "word-strike",
+  "gap-guard",
+  "multiple-choice",
+  "sentence-building",
+  "listening",
+] as const satisfies readonly MinigameId[];
+
+export type BotMinigameId = (typeof BOT_MINIGAME_IDS)[number];
+
 /**
  * The minigames whose duel asks every round the duel's one direction. Multiple
  * choice picks a direction per round instead, so its duel has none, and
@@ -102,6 +113,13 @@ export function isKindOf(
     kind,
   );
 }
+
+/** The direction a duel of this minigame keeps, as solo sends it: the minigame's fixed one, or none. */
+export const duelDirection = (
+  minigame: MinigameId,
+  direction: Direction,
+): Direction | null =>
+  FIXED_DIRECTION_MINIGAMES.includes(minigame) ? direction : null;
 
 /**
  * A duel's direction as the server keeps it. Matching pairs had a direction

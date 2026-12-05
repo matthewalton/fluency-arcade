@@ -6,7 +6,6 @@ import { z } from "zod";
 
 import { HISTORY_LIMITS } from "@/config/game";
 import { completedDay, isDailyRun, utcDay } from "@/features/daily/daily";
-import { totalsByItem } from "@/features/wordbook/itemTotals";
 import {
   isKindOf,
   MINIGAME_PROMPT_KINDS,
@@ -21,12 +20,12 @@ import { WORDBOOK_TAG } from "../features/wordbook/server/wordbookPage";
 import { currentUserId } from "./auth";
 import { getDb } from "./db";
 import { isDuplicate } from "./dbErrors";
+import { addItemStats } from "./itemStats";
 import { namesPrompt, type PackPrompts, packPrompts } from "./roundPrompt";
 import {
   dailyStreak,
   DIRECTIONS,
   duel,
-  itemStat,
   OUTCOMES,
   PROMPT_KINDS,
   roundResult,
@@ -219,6 +218,7 @@ export async function recordDuel(input: unknown): Promise<void> {
         packId: d.packId,
         minigameId: d.minigameId,
         direction: d.direction,
+        mode: "solo",
         score: d.score,
         stageReached: d.stageReached,
         rounds: d.rounds.length,
@@ -240,29 +240,7 @@ export async function recordDuel(input: unknown): Promise<void> {
           at,
         })),
       ),
-      db
-        .insert(itemStat)
-        .values(
-          totalsByItem(rounds).map((t) => ({ userId, packId: d.packId, ...t })),
-        )
-        .onConflictDoUpdate({
-          target: [
-            itemStat.userId,
-            itemStat.packId,
-            itemStat.itemId,
-            itemStat.promptKind,
-          ],
-          set: {
-            right: sql`${itemStat.right} + excluded.right`,
-            wrong: sql`${itemStat.wrong} + excluded.wrong`,
-            timeouts: sql`${itemStat.timeouts} + excluded.timeouts`,
-            // A miss this duel resets the run; otherwise this duel's right answers extend it.
-            streak: sql`case when excluded.last_missed_at is null then ${itemStat.streak} + excluded.streak else excluded.streak end`,
-            lastOutcome: sql`excluded.last_outcome`,
-            lastSeenAt: sql`excluded.last_seen_at`,
-            lastMissedAt: sql`coalesce(excluded.last_missed_at, ${itemStat.lastMissedAt})`,
-          },
-        }),
+      addItemStats(userId, d.packId, rounds),
       ...(countedDay ? [keepStreak(userId, d.packId, countedDay)] : []),
     ]);
   } catch (error) {

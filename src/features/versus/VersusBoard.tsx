@@ -31,6 +31,7 @@ export function VersusBoard({
   rivalName,
   band,
   onSubmit,
+  onSpoken = byServerClock,
   gameOverPanel,
   overBar,
 }: {
@@ -45,6 +46,8 @@ export function VersusBoard({
   band: VersusBandView | null;
   /** Settles once the server has replied to the answer, or the send failed. */
   onSubmit: (answer: string) => Promise<void>;
+  /** A bot game: Listening's word has been said once, so its fuse starts. A room starts it by the server's clock. */
+  onSpoken?: () => void;
   gameOverPanel: ReactNode;
   overBar: ReactNode;
 }) {
@@ -58,7 +61,7 @@ export function VersusBoard({
         pack={pack}
         fuseLit={fuseLit}
         onSubmit={send}
-        onSpoken={byServerClock}
+        onSpoken={onSpoken}
         locked={locked}
         band={band}
       />

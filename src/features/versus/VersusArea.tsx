@@ -1,73 +1,62 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 
+import { BOTS } from "@/config/game";
+import { useBotChoice } from "@/features/bot/botChoice";
+import { botSearch, isBotMinigame } from "@/features/bot/botGame";
 import { useSoloSettings } from "@/features/single-player/soloSettings";
-import { useSpeaks } from "@/features/sound/useVoices";
-import { useRandomGames } from "@/features/versus/randomGames";
 import { useRoomActions } from "@/features/versus/useRoomActions";
-import { shownTicks } from "@/features/versus/versusRounds";
-import {
-  canPickRandom,
-  dealableHere,
-  type GamePick,
-  type Picked,
-  pressPick,
-} from "@/game/gameCards";
-import type { VersusMinigameId } from "@/game/minigames/shared/ids";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
 
 import { useMenuScreen } from "../../components/MenuScreen";
+import { BotPanel } from "../bot/BotPanel";
+import { OpponentSwitch } from "../bot/OpponentSwitch";
 import { GameCards } from "./GameCards";
-import { VersusCreatePanel } from "./VersusCreatePanel";
-import { VersusJoin } from "./VersusJoin";
-import { VersusRecordPanel } from "./VersusRecordPanel";
+import { useVersusPick } from "./useVersusPick";
+import { VersusPlayerSide } from "./VersusPlayerSide";
 import type { SlotRecord } from "./VersusRecordSlot";
 
-import ar from "../../components/area.module.css";
 import g from "./versusPick.module.css";
 
 /**
- * The Versus area (round 37, VsPickD*): the game grid, and beside it the
- * settings panel that makes a room with the game, difficulty and direction
- * picked (the difficulty and direction are the Single player area's
- * remembered ones), or RANDOM with the games ticked on the grid (remembered
- * in this browser); under the panel, JOIN by code and the versus record (for
- * a guest, a line and SIGN IN). A minigame with nothing to deal at that
- * difficulty is greyed. `record`: the account's versus record, read with the page.
+ * The Versus area (round 37, VsPickD*; round 43, CpuB*): the game grid, and
+ * beside it PLAYER | BOT over the settings panel. PLAYER makes a room with
+ * the game, difficulty and direction picked (the difficulty and direction
+ * are the Single player area's remembered ones), or RANDOM with the games
+ * ticked on the grid (remembered in this browser), with JOIN and the versus
+ * record under it. BOT plays a bot game instead: the bot's level is the
+ * difficulty, and only the one-answer games can be picked. A minigame with
+ * nothing to deal is greyed. `record`: the account's versus record, read with the page.
  */
 export function VersusArea({ record }: { record: SlotRecord }) {
   const t = useTranslations();
 
-  const { pack, content, account, openSignIn } = useMenuScreen();
-
+  const { pack, content } = useMenuScreen();
   const settings = useSoloSettings();
-  const { direction, difficulty } = settings;
+  const { direction, setDirection } = settings;
   const raceText = raceTextSetting.useValue();
-  const { remembered, remember } = useRandomGames();
-  // The game picked last stays picked under RANDOM, for when RANDOM is pressed again.
-  const [picked, setPicked] = useState<Picked>({
-    game: "word-strike",
-    random: false,
-  });
-
-  const speaks = useSpeaks(pack.meta.target.code);
-  const roomSettings = { direction, difficulty, raceText };
-  const dealable = dealableHere(content, roomSettings, speaks);
-  // Word Strike always has words at every difficulty.
-  const game = dealable(picked.game) ? picked.game : "word-strike";
-  const random = picked.random && canPickRandom(dealable);
-  const ticked = shownTicks(dealable, remembered);
-  // Whether the room may play this game: it is picked, or ticked under RANDOM.
-  const plays = (m: VersusMinigameId) =>
-    random ? ticked.includes(m) : game === m;
-  const { busy, error, clearError, find, create, join } = useRoomActions({
+  const { opponent, setOpponent, bot, setBot } = useBotChoice();
+  const vsBot = opponent === "bot";
+  const { game, random, ticked, dealable, speaks, plays, pick, tick } =
+    useVersusPick({
+      pack,
+      content,
+      settings: {
+        direction,
+        difficulty: vsBot ? BOTS[bot].difficulty : settings.difficulty,
+        raceText,
+      },
+      vsBot,
+    });
+  const room = useRoomActions({
     pack,
     // RANDOM's game is drawn by the server; Word Strike stands in for it here.
     minigame: random ? "word-strike" : game,
     random: random ? ticked : null,
-    ...roomSettings,
+    direction,
+    difficulty: settings.difficulty,
+    raceText,
   });
 
   return (
@@ -82,41 +71,42 @@ export function VersusArea({ record }: { record: SlotRecord }) {
             ticked={ticked}
             dealable={dealable}
             speaks={speaks}
-            onPick={(p: GamePick) => {
-              setPicked(pressPick({ game, random }, p));
-            }}
-            onTick={(t) => {
-              remember(t, dealable);
-            }}
+            onPick={pick}
+            onTick={tick}
           />
         </div>
       </section>
 
       <div className={g.side}>
-        <VersusCreatePanel
-          pack={pack}
-          settings={settings}
-          showDirection={plays("word-strike")}
-          raceText={raceText}
-          showRaceText={plays("typing-race")}
-          busy={busy}
-          find={find}
-          create={create}
+        <OpponentSwitch
+          value={opponent}
+          onChange={setOpponent}
+          locked={room.busy != null}
         />
-
-        <VersusJoin busy={busy} join={join} clearError={clearError} />
-
-        {error && (
-          <p className={ar.error} role="alert">
-            {error}
-          </p>
+        {vsBot && isBotMinigame(game) ? (
+          <BotPanel
+            pack={pack}
+            bot={bot}
+            onBot={setBot}
+            direction={direction}
+            onDirection={setDirection}
+            showDirection={plays("word-strike")}
+            href={`/versus/bot?${botSearch({
+              bot,
+              game,
+              random: random ? ticked.filter(isBotMinigame) : null,
+              direction,
+            })}`}
+          />
+        ) : (
+          <VersusPlayerSide
+            record={record}
+            settings={settings}
+            raceText={raceText}
+            plays={plays}
+            room={room}
+          />
         )}
-
-        <VersusRecordPanel
-          account={account}
-          openSignIn={openSignIn}
-          record={record}
-        />
       </div>
     </main>
   );

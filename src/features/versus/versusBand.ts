@@ -67,6 +67,7 @@ export function versusBand(
     outcome,
     out,
     rivalName,
+    rivalMs,
     board,
   }: {
     phase: Phase;
@@ -74,6 +75,8 @@ export function versusBand(
     /** This player answered wrong and is out of the open round; on a board, locked out for a moment. */
     out: boolean;
     rivalName: string;
+    /** A bot game: how long the bot took to answer, shown when it struck first. */
+    rivalMs?: number;
     /** A shared Matching pairs board: a whole board, so no one answer to show. */
     board?: BoardBand;
   },
@@ -104,7 +107,13 @@ export function versusBand(
     if (outcome.loser === "you") {
       return {
         tone: "wrong",
-        label: t("versus.rivalFirst", { rival: rivalName }),
+        label:
+          rivalMs == null
+            ? t("versus.rivalFirst", { rival: rivalName })
+            : t("bots.gotIt", {
+                rival: rivalName,
+                seconds: rivalMs / 1000,
+              }),
         word: "reveal",
       };
     }

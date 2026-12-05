@@ -7,14 +7,15 @@ import type { Room } from "./versusRules";
 import "server-only";
 
 /**
- * Versus room health reports to Sentry (#400, ADR 0020): Ably and versus
- * record failures as errors, rounds ending late and rooms stuck mid-match as
+ * Versus room health reports to Sentry (#400, ADR 0020): Ably, versus
+ * record and word history failures as errors, rounds ending late and rooms stuck mid-match as
  * warnings. Each carries `area: versus`, the kind, and the room's minigame
  * and match number; never a player's name. Errors are logged too, as the
  * fallbacks they come from always did.
  */
 
-type VersusError = "publish-failed" | "presence-failed" | "record-failed";
+type VersusError =
+  "publish-failed" | "presence-failed" | "record-failed" | "history-failed";
 type VersusWarning = "late-round" | "expired-mid-match";
 
 /** Reports of one kind a server instance sends per hour; the rest are dropped. */

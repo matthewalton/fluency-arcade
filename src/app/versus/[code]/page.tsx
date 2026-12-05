@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { RoomFallback } from "@/features/versus/RoomFallback";
 import { cleanCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
 import { PackInterfaceText } from "@/i18n/PackInterfaceText";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
   // The code is only known per request, so it streams in behind the static shell.
   return (
-    <Suspense>
+    <Suspense fallback={<RoomFallback />}>
       <Room params={params} />
     </Suspense>
   );

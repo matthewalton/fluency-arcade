@@ -13,6 +13,8 @@ import { loadPack } from "@/packs";
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
 import { stillHolds } from "./versusDeal";
+import { logRounds } from "./versusHistory";
+import { answerLog, pairLog } from "./versusRoundLog";
 import {
   leftOf,
   rankOf,
@@ -104,9 +106,16 @@ export async function answer(
           },
     )
     .where(and(openAt(room, n, now), isNull(mine)))
-    .returning({ n: versusRound.n });
+    .returning();
+  const landed = changed.at(0);
 
-  return changed.length > 0;
+  if (!landed) {
+    return false;
+  }
+
+  logRounds(room, landed, answerLog(landed, round, seat, now));
+
+  return true;
 }
 
 /**
@@ -133,7 +142,14 @@ async function answerOnBoard(
     openAt(room, first.n, now),
     or(isNull(mine), lt(mine, now.toISOString())),
   );
-  const itemId = judgePair(round, rankOf(room, first.n), given);
+  const rank = rankOf(room, first.n);
+  const itemId = judgePair(round, rank, given);
+  const logPair = (claimed: string | null) =>
+    logRounds(
+      room,
+      first,
+      pairLog(round, rank, seat, given, claimed, first, now),
+    );
 
   if (!itemId) {
     const changed = await db
@@ -142,7 +158,13 @@ async function answerOnBoard(
       .where(open)
       .returning({ n: versusRound.n });
 
-    return changed.length > 0;
+    if (changed.length === 0) {
+      return false;
+    }
+
+    logPair(null);
+
+    return true;
   }
 
   // Each lost race means the other seat claimed a pair, so a board's pairs bound the tries.
@@ -172,6 +194,8 @@ async function answerOnBoard(
       .returning({ n: versusRound.n });
 
     if (changed.length > 0) {
+      logPair(itemId);
+
       return true;
     }
 
