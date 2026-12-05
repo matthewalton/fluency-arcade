@@ -29,9 +29,14 @@ export async function GET(
       close?.();
     },
   });
-  const close = join(token, (m) =>
-    controller.enqueue(encoder.encode(`data: ${JSON.stringify(m)}\n\n`)),
-  );
+  const close = join(token, (m) => {
+    // A browser that left before `cancel` ran: close its line, so one gone browser never stops a publish reaching the rest.
+    try {
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify(m)}\n\n`));
+    } catch {
+      close?.();
+    }
+  });
 
   if (!close) {
     return notFound();
