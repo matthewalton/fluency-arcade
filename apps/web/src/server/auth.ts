@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo";
 import * as Sentry from "@sentry/nextjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -11,6 +12,9 @@ import { getDb } from "./db";
 import * as schema from "./schema";
 
 import "server-only";
+
+/** The mobile app's deep link scheme (`scheme` in `apps/mobile/app.json`). */
+const APP_SCHEME = "fluencyarcade://";
 
 const ENV_PREFIX: Record<ProviderId, string> = {
   google: "GOOGLE",
@@ -40,6 +44,12 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     socialProviders: socialProviders(),
+    // The mobile app signs in through Better Auth's Expo plugin: the provider's
+    // page opens in the system browser sheet and comes back to the app's
+    // scheme, and the app sends the same session cookie from its secure
+    // store (ADR 0006). The OAuth callback stays this server's.
+    plugins: [expo()],
+    trustedOrigins: [APP_SCHEME],
     // Session reads trust a signed copy of the session in a cookie for up to
     // 5 minutes instead of asking the database each time, so a revoked
     // session can last that long on a device (#238).
