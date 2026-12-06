@@ -7,6 +7,9 @@ export type InterfaceLang = "en";
 
 export const DEFAULT_INTERFACE_LANG: InterfaceLang = "en";
 
+/** The interface text's direction. */
+export const INTERFACE_DIR = "ltr";
+
 /**
  * The time zone next-intl is told, the same on the server and the client.
  * Its date formatting goes unused: dates follow the player's own calendar
