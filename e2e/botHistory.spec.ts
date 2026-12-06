@@ -30,8 +30,10 @@ test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
   // Out of the round after a wrong answer.
   await expect(go).toBeDisabled();
 
-  // Leaving the game sends it to word history; the Wordbook reads it once it is in.
-  const recorded = page.waitForResponse((r) => r.request().method() === "POST");
+  // Leaving the game sends it to word history (the record's server action); the Wordbook reads it once it is in.
+  const recorded = page.waitForResponse(
+    (r) => "next-action" in r.request().headers(),
+  );
 
   await page.getByRole("link", { name: en.menuAria }).click();
   await recorded;
