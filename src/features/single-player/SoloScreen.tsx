@@ -10,7 +10,14 @@ import {
   useSoloSettings,
 } from "@/features/single-player/soloSettings";
 import { useVoices } from "@/features/sound/useVoices";
-import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
+import type { MissedLists } from "@/features/study/missedLists";
+import { narrowMissed } from "@/features/wordbook/wordbookFilter";
+import {
+  getMinigame,
+  MINIGAMES,
+  minigamesFor,
+  practicePool,
+} from "@/game/minigames";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import type { LanguagePack } from "@/packs/types";
@@ -41,6 +48,8 @@ import styles from "../duel/game.module.css";
 export function SoloScreen(props: {
   /** The account's best Gauntlet run per mode; null for a guest. */
   bestRuns: BestRuns | null;
+  /** The account's missed items, read with the page so a practice duel has them before START; null for a guest. */
+  missed: MissedLists | null;
   menu: ReactNode;
 }) {
   return (
@@ -52,9 +61,11 @@ export function SoloScreen(props: {
 
 function SoloView({
   bestRuns,
+  missed,
   menu,
 }: {
   bestRuns: BestRuns | null;
+  missed: MissedLists | null;
   menu: ReactNode;
 }) {
   const { pack: shell, content: pack, account, openSignIn } = useMenuScreen();
@@ -105,6 +116,7 @@ function SoloView({
           pack={pack}
           settings={settings}
           practice={duel.practice}
+          missed={missed}
           account={account}
           onMenu={toMenu}
           onOpenSignIn={openSignIn}
@@ -121,6 +133,7 @@ function SoloGame({
   pack,
   settings,
   practice,
+  missed,
   account,
   onMenu,
   onOpenSignIn,
@@ -129,6 +142,7 @@ function SoloGame({
   pack: LanguagePack;
   settings: SoloSettings;
   practice: SoloPractice | undefined;
+  missed: MissedLists | null;
   account: Account;
   onMenu: () => void;
   onOpenSignIn: () => void;
@@ -145,14 +159,24 @@ function SoloGame({
     );
   }
 
+  // The missed items a practice duel deals: the Wordbook's filtered ones, when it was filtered.
+  const practiceItems =
+    practice &&
+    missed &&
+    practicePool(
+      minigame,
+      pack,
+      narrowMissed(missed, practice.itemIds),
+      practice.direction,
+    );
+
   return (
     <Duel
       pack={pack}
       minigame={minigame}
       direction={practice?.direction ?? settings.direction}
       difficulty={settings.difficulty}
-      practice={practice != null}
-      practiceOnly={practice?.itemIds ?? null}
+      practice={practiceItems?.length ? practiceItems : null}
       onMenu={onMenu}
       account={account}
       onOpenSignIn={onOpenSignIn}
