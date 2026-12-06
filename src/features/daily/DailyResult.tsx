@@ -26,18 +26,20 @@ function Flame() {
 
 /**
  * The streak after the count: the DAY <n> chip once the run is in, and a
- * chip of the same size while it loads.
+ * dot and chip of the same size, hidden, while it loads.
  */
 function StreakChip({ streak }: { streak: number | undefined }) {
   const t = useTranslations();
 
+  const loading = streak === undefined ? styles.placeholder : "";
+
   return (
     <>
-      <span className={styles.dot} aria-hidden="true">
+      <span className={`${styles.dot} ${loading}`} aria-hidden="true">
         ·
       </span>
       <span
-        className={`${styles.streak} ${streak === undefined ? styles.placeholder : ""}`}
+        className={`${styles.streak} ${loading}`}
         aria-hidden={streak === undefined ? true : undefined}
       >
         <Flame />
