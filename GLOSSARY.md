@@ -105,7 +105,7 @@ An account's versus duels, read from the account menu's VERSUS RECORD: played, w
 _Avoid_: Stats, versus history, ladder
 
 **Open room**:
-A room made by FIND OPPONENT, waiting for a stranger learning the same language pack: PLAYER 1 waits with FINDING AN OPPONENT… and CANCEL instead of the room code, and can't CHANGE its settings. The next player to press FIND OPPONENT in that pack takes PLAYER 2 (one with the same game and difficulty first, oldest first), and from then on it is an ordinary room whose code is never shown. Two players who each made an open room are put in the older one within about 10 seconds. An open room nobody joins expires as any room does, with "Nobody turned up" and SEARCH AGAIN.
+A room made by FIND OPPONENT, waiting for a stranger learning the same language pack: PLAYER 1 waits with FINDING AN OPPONENT… and CANCEL instead of the room code, and can't CHANGE its settings. The next player to press FIND OPPONENT in that pack takes PLAYER 2 (one with the same game and difficulty first, oldest first), and from then on it is an ordinary room whose code is never shown. Two players who each made an open room are put in the older one within about 10 seconds. After 20 seconds with nobody found, PLAY A BOT shows under the empty rival card while the search goes on: it leaves the room as CANCEL does and starts a **bot game** with the same game (or RANDOM's ticks) and direction, against PIP for Easy, DASH for Normal or SAGE for Hard. An open room nobody joins expires as any room does, with "Nobody turned up", SEARCH AGAIN and the same PLAY A BOT.
 _Avoid_: Lobby, queue
 
 **Room code**:
