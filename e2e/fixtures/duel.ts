@@ -95,6 +95,11 @@ export async function openCard(page: Page, name: string, button: string) {
   await expectHydrated(single);
   await single.click();
   await expect(page).toHaveURL("/play");
+  // The skeleton has the cards' names but not the carousel's NEXT, so a phone
+  // would read it as the desktop list: wait for the page to replace it.
+  await expect(
+    page.getByRole("status").filter({ hasText: en.nav.loading }),
+  ).toHaveCount(0);
   await expect(card.or(choose).first()).toBeVisible();
   await bringToFront(page, name, choose);
   await expect(card).toBeVisible();
