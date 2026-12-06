@@ -602,7 +602,6 @@ export const en = {
     nobodyCameBody:
       "Nobody else was looking for a match. Try again in a while.",
     searchAgain: "SEARCH AGAIN",
-    playBot: "PLAY A BOT",
     emptySlot: "Empty slot",
     vs: "VS",
     codeHeading: "ROOM CODE",

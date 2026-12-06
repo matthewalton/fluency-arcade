@@ -1,6 +1,6 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
-import { BOTS, RULES, VERSUS } from "../src/config/game";
+import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
 import { listPacks } from "../src/packs";
@@ -133,76 +133,19 @@ test("a guest takes another guest's open room with FIND OPPONENT", async ({
     .getByRole("status")
     .filter({ hasText: en.versus.finding });
 
-  const playBot = page.getByRole("link", { name: en.versus.playBot });
-
-  await page.clock.install();
   await openVersus(page);
   await press(page, en.versus.findButton);
   await expect(finding).toBeVisible();
   await expect(page).toHaveURL(/\/versus\/[A-Z]{4}$/);
 
-  // PLAY A BOT shows after a while; the search goes on.
-  await page.clock.fastForward(VERSUS.botOfferMs);
-  await expect(playBot).toBeVisible();
-
   await openVersus(stranger);
   await press(stranger, en.versus.findButton);
   await expect(stranger).toHaveURL(page.url());
   await expect(finding).toBeHidden();
-  await expect(playBot).toBeHidden();
   await expect(versusHearts(page, "rival", RULES.startHearts)).toBeVisible();
   await expect(
     versusHearts(stranger, "rival", RULES.startHearts),
   ).toBeVisible();
-});
-
-test("FIND OPPONENT offers PLAY A BOT after a while, a bot game with the same settings (#397)", async ({
-  page,
-  secondGuest,
-}, testInfo) => {
-  const pack = openRoomPack(testInfo);
-
-  await page
-    .context()
-    .addCookies([
-      { name: PACK_COOKIE, value: pack, url: testInfo.project.use.baseURL },
-    ]);
-  const playBot = page.getByRole("link", { name: en.versus.playBot });
-
-  await page.clock.install();
-  await openVersus(page);
-  await page.getByRole("radio", { name: en.difficulty.names.hard }).click();
-  await press(page, en.versus.findButton);
-  await expect(
-    page.getByRole("status").filter({ hasText: en.versus.finding }),
-  ).toBeVisible();
-  await expect(playBot).toHaveCount(0);
-
-  await expect(page).toHaveURL(/\/versus\/[A-Z]{4}$/);
-  const left = page.url();
-
-  await page.clock.fastForward(VERSUS.botOfferMs);
-  await playBot.click();
-  await expect(page).toHaveURL(
-    /\/versus\/bot\?bot=sage&game=word-strike&direction=toTarget$/,
-  );
-  await expect(
-    page.getByRole("heading", { level: 1, name: new RegExp(BOTS.sage.name) }),
-  ).toBeVisible();
-
-  // The room it left is closed: the next searcher opens a room of their own.
-  const stranger = await secondGuest(pack);
-
-  await openVersus(stranger);
-  await press(stranger, en.versus.findButton);
-  await expect(stranger).toHaveURL(/\/versus\/[A-Z]{4}$/);
-  await expect(
-    stranger.getByRole("status").filter({ hasText: en.versus.finding }),
-  ).toBeVisible();
-  expect(stranger.url()).not.toBe(left);
-  // CANCEL, so no later search finds this room.
-  await stranger.getByRole("link", { name: en.versus.cancel }).click();
-  await expect(stranger).toHaveURL("/versus");
 });
 
 /** The waiting room's code, read from its letters. */
