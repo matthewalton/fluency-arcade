@@ -33,7 +33,7 @@ export function AccountSettings() {
         <section className={p.section}>
           <h2 className={p.label}>{t("account.username.title")}</h2>
           <div className={p.usernameLine}>
-            <span className={p.username}>{user.username}</span>
+            <span className={p.username}>{user.username.toUpperCase()}</span>
             <Button
               className={p.change}
               aria-label={t("account.username.changeAria")}
