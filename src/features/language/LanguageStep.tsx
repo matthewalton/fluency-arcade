@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -90,9 +91,18 @@ export function LanguageStep({
   const [entering, startEntering] = useTransition();
   const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
+  const router = useRouter();
 
   const go = () => {
     if (entering || value == null) {
+      return;
+    }
+
+    // The pack already chosen: back to the hub the router keeps, with no
+    // server call, since setting the cookie in an action would clear it (#471).
+    if (value === chosen) {
+      router.push("/");
+
       return;
     }
 
