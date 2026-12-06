@@ -7,12 +7,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { VERSUS } from "@fluency-arcade/core/config/game";
+
 import {
   endsAtDeadline,
   forfeitOf,
   heartsOf,
   lateRoundMs,
   matchOver,
+  presenceDue,
   scoreOf,
   stuckMidMatch,
   winnerOf,
@@ -173,5 +176,23 @@ describe("lateRoundMs", () => {
 
   it("is null for a round ended within the threshold", () => {
     assert.equal(lateRoundMs({ deadline }, new Date(110_000)), null);
+  });
+});
+
+describe("presenceDue", () => {
+  const first = { startsAt: new Date(100_000) };
+  const after = (ms: number) => new Date(100_000 + ms);
+
+  it("is false before the first round is dealt", () => {
+    assert.equal(presenceDue(undefined, after(60_000)), false);
+  });
+
+  it("is false while a browser may still be connecting after the first prompt (#546)", () => {
+    assert.equal(presenceDue(first, after(0)), false);
+    assert.equal(presenceDue(first, after(VERSUS.seatGraceMs - 1)), false);
+  });
+
+  it("is true once the first prompt has shown for the grace", () => {
+    assert.equal(presenceDue(first, after(VERSUS.seatGraceMs)), true);
   });
 });

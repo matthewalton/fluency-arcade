@@ -10,7 +10,7 @@ import { versusRoom } from "../../../server/schema";
 import { seatNameClears } from "./seatNames";
 import { loadRounds } from "./versusDeal";
 import { reportVersusError } from "./versusHealth";
-import { matchOver, type Room, scoreOf } from "./versusRules";
+import { matchOver, presenceDue, type Room, scoreOf } from "./versusRules";
 
 import "server-only";
 
@@ -94,17 +94,16 @@ export async function leave(
 /**
  * Seats gone from the room's Ably presence leave it. Ably keeps a dropped
  * connection present for 15 seconds, so a player who comes back sooner never
- * shows as gone. Checked only once the match's first prompt has shown, so a
- * browser still connecting isn't taken for gone. Returns true if anyone left.
+ * shows as gone. Checked only once the match's first prompt has shown for a
+ * while (`presenceDue`), so a browser still connecting isn't taken for gone.
+ * Returns true if anyone left.
  */
 export async function checkPresence(room: Room, now: Date): Promise<boolean> {
   if (!room.p2Token || room.p1Left || room.p2Left) {
     return false;
   }
 
-  const first = (await loadRounds(room.id)).at(0);
-
-  if (!first || first.startsAt > now) {
+  if (!presenceDue((await loadRounds(room.id)).at(0), now)) {
     return false;
   }
 
