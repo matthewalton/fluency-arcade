@@ -172,22 +172,31 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
   test.slow();
   await seedMissed(signedIn.id);
   await openWordbook(page);
+  // The rival makes the room and waits in it; the player joins by its code
+  // from the hub, so the browser keeps the Wordbook it holds.
+  await rival.goto("/versus");
+  const wordStrike = rival.getByRole("radio", {
+    name: en.modes["word-strike"],
+  });
+
+  await expectHydrated(wordStrike);
+  await wordStrike.click();
+  await press(rival, en.versus.createButton);
+  await expect(rival).toHaveURL(/\/versus\/[A-Z]{4}$/);
+  const code = new URL(rival.url()).pathname.split("/").at(-1) ?? "";
+
   await backToHub(page);
   const versus = page.getByRole("link", { name: new RegExp(en.nav.versus) });
 
   await expectHydrated(versus);
   await versus.click();
   await expect(page).toHaveURL("/versus");
-  await press(page, en.versus.createButton);
-  await expect(page).toHaveURL(/\/versus\/[A-Z]{4}$/);
-  const code = new URL(page.url()).pathname.split("/").at(-1) ?? "";
-
-  await rival.goto("/versus");
-  const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
+  const codeBox = page.getByRole("textbox", { name: en.versus.codeLabel });
 
   await expectHydrated(codeBox);
   await codeBox.fill(code);
-  await press(rival, en.versus.joinButton);
+  await press(page, en.versus.joinButton);
+  await expect(page).toHaveURL(`/versus/${code}`);
 
   // The player misses the first word; the rival answers every word right.
   const input = page.getByRole("textbox", { name: en.inputLabel });
