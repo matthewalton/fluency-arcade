@@ -28,7 +28,9 @@ async function expectSignInOffer(page: Page, button: Locator) {
 test("the hub's VERSUS card, and its V key, ask a guest to sign in", async ({
   page,
 }) => {
-  const versus = page.getByRole("button", { name: new RegExp(en.nav.versus) });
+  const versus = page.getByRole("button", {
+    name: `${en.nav.versus} ${en.nav.versusGuestLine}`,
+  });
 
   await page.goto("/");
   await expectSignInOffer(page, versus);
@@ -40,13 +42,15 @@ test("the hub's VERSUS card, and its V key, ask a guest to sign in", async ({
 test("Versus and a room link send a guest back to the hub", async ({
   page,
 }) => {
-  const versus = page.getByRole("button", { name: new RegExp(en.nav.versus) });
+  const versus = page.getByRole("button", {
+    name: `${en.nav.versus} ${en.nav.versusGuestLine}`,
+  });
 
   await page.goto("/versus");
   await expect(page).toHaveURL("/");
   await expect(versus).toBeVisible();
 
-  await page.goto("/versus/ABCD");
+  await page.goto("/versus/BKTR");
   await expect(page).toHaveURL("/");
   await expect(versus).toBeVisible();
 });

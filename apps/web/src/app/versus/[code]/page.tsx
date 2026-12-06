@@ -29,16 +29,17 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 }
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
+  // Accounts only: a guest goes back to the hub from any room link, real or not.
+  if (!(await getCurrentUser())) {
+    redirect("/");
+  }
+
   const { code } = await params;
   const room = cleanCode(decodeURIComponent(code));
 
   // Too short to be a room code, as the old bot game's `/versus/bot` is (#525): not a page.
   if (!isRoomCode(room)) {
     notFound();
-  }
-
-  if (!(await getCurrentUser())) {
-    redirect("/");
   }
 
   // Keyed by the code: FIND OPPONENT can move a waiter to another room, which starts fresh.
