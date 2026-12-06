@@ -1,6 +1,6 @@
 /*
- * The daily challenge's squares and its DAILY DONE result (design canvas
- * round 45, option A; source board DdKit).
+ * The daily challenge's squares (design canvas round 45, option A; source
+ * board DdKit) and its DAILY DONE result (round 46, option B; R46Kit).
  */
 
 .squares {
@@ -15,13 +15,11 @@
   background: var(--track);
 }
 
-.squares > .right,
-.smallSquares > .right {
+.squares > .right {
   background: var(--player);
 }
 
-.squares > .missed,
-.smallSquares > .missed {
+.squares > .missed {
   background: var(--rival);
 }
 
@@ -29,78 +27,62 @@
   background: var(--accent);
 }
 
-/* At the end, on the dark panel: every square is filled, so the to-come colour never shows. */
-.smallSquares {
+/* DAILY DONE's count and streak chip (round 46, option B; desktop sizes are the board's divided by 1.4). */
+.stats {
   display: flex;
-  gap: calc(3px * var(--s));
-}
-
-.smallSquares > span {
-  width: calc(16px * var(--s));
-  height: calc(16px * var(--s));
-
-  /* The to-come colour on the dark panel (DdKit); never seen, as every item is asked by the end. */
-  background: #4a4163;
-}
-
-@media (width < 600px) {
-  .smallSquares > span {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-.count {
-  display: flex;
-  gap: calc(10px * var(--s));
+  gap: calc(11.5px * var(--s));
   align-items: center;
   font-size: calc(17px * var(--s));
   font-weight: 700;
+  line-height: 1;
+}
+
+.dot {
+  color: var(--muted);
 }
 
 .streak {
   display: flex;
   gap: calc(7px * var(--s));
   align-items: center;
-  font-size: calc(46px * var(--s));
-  font-weight: 700;
-  line-height: 1;
-  color: var(--accent);
-  letter-spacing: 2px;
+  padding: 4px 10px;
+  letter-spacing: 1px;
+  background: var(--accent);
+  border: 3px solid var(--ink);
 }
 
 /* The day-changed note in the streak's place. */
 .note {
   font-family: var(--font-words);
   font-size: calc(15px * var(--s));
-  color: var(--line);
+  color: var(--muted);
 }
 
-/* While the streak loads: the row keeps its size, so nothing moves when it arrives. */
+/* While the streak loads: the chip keeps its size, so nothing moves when it arrives. */
 .placeholder {
   visibility: hidden;
 }
 
-/* The flame's orange; its core is the accent gold. */
+/* The flame's orange; its core is the board's white. */
 .flame {
   flex: none;
-  width: calc(30px * var(--s));
-  height: calc(38.5px * var(--s));
+  width: calc(15px * var(--s));
+  height: calc(19px * var(--s));
   color: #ff8a3d;
 }
 
 @media (width < 600px) {
-  .count {
-    gap: 8px;
+  .stats {
+    gap: 10px;
+    font-size: 17px;
   }
 
   .streak {
-    gap: 5px;
-    font-size: 40px;
+    gap: 6px;
   }
 
   .flame {
-    width: 28px;
-    height: 36px;
+    width: 14px;
+    height: 18px;
   }
 }

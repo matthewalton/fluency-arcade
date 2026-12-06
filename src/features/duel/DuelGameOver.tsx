@@ -1,6 +1,5 @@
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
 import type { DuelState } from "@/game/duel";
-import type { Minigame } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
 
 import { GameOverCoach } from "../coach/GameOverCoach";
@@ -12,7 +11,6 @@ import { GameOverPanel } from "./GameOverPanel";
 export function DuelGameOver({
   state,
   pack,
-  minigame,
   signedIn,
   daily,
   dailyLoad,
@@ -22,7 +20,6 @@ export function DuelGameOver({
 }: {
   state: DuelState;
   pack: LanguagePack;
-  minigame: Minigame;
   signedIn: boolean;
   /** Whether this duel is the daily challenge. */
   daily: boolean;
@@ -31,17 +28,9 @@ export function DuelGameOver({
   onMenu: () => void;
   onOpenSignIn?: () => void;
 }) {
-  // A daily challenge always ends on DAILY DONE, drawn without Stik's row (round 45, DdADoneDesk).
+  // A daily challenge always ends on DAILY DONE, drawn without Stik's row (round 46, R46BDesk).
   if (daily) {
-    return (
-      <DailyDone
-        state={state}
-        pack={pack}
-        minigame={minigame}
-        load={dailyLoad}
-        onBack={onMenu}
-      />
-    );
+    return <DailyDone state={state} load={dailyLoad} onBack={onMenu} />;
   }
 
   return (
