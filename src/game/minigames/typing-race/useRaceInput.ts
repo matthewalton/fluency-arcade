@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { isWrongScript } from "@/lib/script";
 import type { Script } from "@/packs/types";
 
+import { keepCaretAtEnd } from "./raceCaret";
 import { splitTyped } from "./raceWord";
 
 /**
@@ -81,17 +82,4 @@ export function useRaceInput({
   };
 
   return { inputRef, caught, onInput, onEnter: enter, onComposingChange };
-}
-
-/**
- * Chromium can leave the caret at the start of the field after a letter is
- * committed as text rather than typed as a key (an accent from a dead key
- * or an IME), so the next letter would land in front of the word.
- */
-function keepCaretAtEnd(input: HTMLInputElement) {
-  const end = input.value.length;
-
-  if (input.selectionStart !== end || input.selectionEnd !== end) {
-    input.setSelectionRange(end, end);
-  }
 }
