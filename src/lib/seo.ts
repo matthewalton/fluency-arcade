@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 
-import { DIFFICULTIES, VERSUS } from "../config/game.ts";
+import { DIFFICULTIES } from "../config/game.ts";
 import type { Translator } from "../i18n/translator.ts";
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */
 export const INDEXED_PATHS = [
   "/",
   "/play",
-  "/versus",
   "/privacy",
   "/terms",
   "/credits",
@@ -43,7 +42,6 @@ export function seoCopy(
         gapGuard: t("modes.gap-guard"),
         difficulties: DIFFICULTIES.length,
       }),
-      "/versus": t("seo.versusDescription", { n: VERSUS.codeLength }),
       "/privacy": t("seo.privacyDescription", { game }),
       "/terms": t("seo.termsDescription", { game }),
       "/credits": t("seo.creditsDescription", { game }),
