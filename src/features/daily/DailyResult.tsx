@@ -4,11 +4,9 @@ import { dailySquares } from "@/features/daily/daily";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
 import type { DuelState } from "@/game/duel";
 
-import { DailySquares } from "./DailySquares";
-
 import styles from "./daily.module.css";
 
-/** The streak's pixel flame (round 45, DdKit): orange with a gold core. */
+/** The streak's pixel flame (round 46, R46Kit): orange with a white core, on the gold chip. */
 function Flame() {
   return (
     <svg
@@ -21,41 +19,39 @@ function Flame() {
         fill="currentColor"
         d="M3 0h1v1h-1zM3 1h2v1h-2zM2 2h3v1h-3zM2 3h4v1h-4zM1 4h5v1h-5zM0 5h7v3h-7zM1 8h5v1h-5z"
       />
-      <path fill="var(--accent)" d="M3 4h1v1h-1zM2 5h3v3h-3zM2 8h3v1h-3z" />
+      <path fill="var(--board)" d="M3 4h1v1h-1zM2 5h3v3h-3zM2 8h3v1h-3z" />
     </svg>
   );
 }
 
 /**
- * The streak under the squares: DAY <n> once the run is in, a row of the
- * same size while it loads, the day-changed note for a run that crossed
- * midnight, and nothing offline.
+ * The streak after the count: the DAY <n> chip once the run is in, and a
+ * chip of the same size while it loads.
  */
-function StreakRow({ load }: { load: DailyLoad | undefined }) {
+function StreakChip({ streak }: { streak: number | undefined }) {
   const t = useTranslations();
 
-  const status = load?.status;
-
-  if (status === null) {
-    return null;
-  }
-
-  if (status && !status.doneToday) {
-    return <span className={styles.note}>{t("daily.dayChanged")}</span>;
-  }
-
   return (
-    <span
-      className={`${styles.streak} ${status ? "" : styles.placeholder}`}
-      aria-hidden={status ? undefined : true}
-    >
-      <Flame />
-      {t("daily.day", { n: status?.streak ?? 0 })}
-    </span>
+    <>
+      <span className={styles.dot} aria-hidden="true">
+        ·
+      </span>
+      <span
+        className={`${styles.streak} ${streak === undefined ? styles.placeholder : ""}`}
+        aria-hidden={streak === undefined ? true : undefined}
+      >
+        <Flame />
+        {t("daily.day", { n: streak ?? 0 })}
+      </span>
+    </>
   );
 }
 
-/** A daily challenge's result under DAILY DONE: the items as small squares with the count right, then the streak. */
+/**
+ * A daily challenge's result under DAILY DONE: the count right, then the
+ * streak chip; offline, the count alone; for a run that crossed midnight,
+ * the day-changed note under the count.
+ */
 export function DailyResult({
   state,
   load,
@@ -68,20 +64,25 @@ export function DailyResult({
 
   const squares = dailySquares(state);
   const right = squares.filter((s) => s === "right").length;
+  const status = load?.status;
+  const dayChanged = status != null && !status.doneToday;
 
   return (
     <>
-      <span className={styles.count}>
-        <DailySquares
-          small
-          squares={squares}
-          label={t("daily.rightAria", { n: right, total: squares.length })}
-        />
-        <span aria-hidden="true">
+      <span className={styles.stats}>
+        <span
+          role="img"
+          aria-label={t("daily.rightAria", { n: right, total: squares.length })}
+        >
           {t("daily.count", { n: right, total: squares.length })}
         </span>
+        {status !== null && !dayChanged && (
+          <StreakChip streak={status?.streak} />
+        )}
       </span>
-      <StreakRow load={load} />
+      {dayChanged && (
+        <span className={styles.note}>{t("daily.dayChanged")}</span>
+      )}
     </>
   );
 }

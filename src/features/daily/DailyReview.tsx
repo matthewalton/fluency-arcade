@@ -11,25 +11,25 @@ import {
 import game from "../duel/game.module.css";
 import styles from "./dailyDone.module.css";
 
-/** DAILY DONE's TO REVIEW (round 45, option A, DdKit): each item missed as one white card, what was asked → the answer, and the player's answer struck out or TOO SLOW. */
+/** DAILY DONE's TO REVIEW (round 46, option B, R46Kit): each item missed as one plain row under a light rule, what was asked → the answer, and the player's answer struck out or TOO SLOW. */
 export function DailyReview({ misses }: { misses: Miss[] }) {
   const t = useTranslations();
 
   return (
-    <section className={styles.review} aria-labelledby="daily-review-heading">
+    <section aria-labelledby="daily-review-heading">
       <h2 id="daily-review-heading" className={styles.heading}>
         {t("toReview")}
       </h2>
       <ol className={styles.list}>
         {misses.map((miss, i) => (
-          <MissCard key={i} miss={miss} />
+          <MissRow key={i} miss={miss} />
         ))}
       </ol>
     </section>
   );
 }
 
-function MissCard({ miss }: { miss: Miss }) {
+function MissRow({ miss }: { miss: Miss }) {
   const t = useTranslations();
 
   const { round } = miss;
@@ -37,7 +37,7 @@ function MissCard({ miss }: { miss: Miss }) {
   const asked = round.gap ? round.translation : round.prompt;
 
   return (
-    <li className={styles.card}>
+    <li className={styles.row}>
       {asked && (
         <span
           className={styles.asked}

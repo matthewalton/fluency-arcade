@@ -106,7 +106,6 @@ export function Duel({
           <DuelGameOver
             state={state}
             pack={pack}
-            minigame={minigame}
             signedIn={account.user != null}
             daily={daily != null}
             dailyLoad={dailyLoad}
