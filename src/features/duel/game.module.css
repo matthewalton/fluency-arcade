@@ -472,6 +472,17 @@
   }
 }
 
+/* A duel's board while its words load: LOADING where the HUD, prompt and strip will be (#502). */
+.boardLoading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(20px * var(--s));
+  color: var(--muted);
+  letter-spacing: calc(2px * var(--s));
+}
+
 .countdownLive {
   display: contents;
 }

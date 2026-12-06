@@ -161,20 +161,17 @@ guest(
   },
 );
 
-signedIn(
-  "Daily: the board and the answer field don't move",
-  async ({ page, browser }) => {
-    await page.goto("/daily");
-    await expect(
-      page.getByRole("textbox", { name: en.inputLabel }),
-    ).toBeVisible();
+signedIn("Daily: BACK and the board don't move", async ({ page, browser }) => {
+  await page.goto("/daily");
+  await expect(
+    page.getByRole("textbox", { name: en.inputLabel }),
+  ).toBeVisible();
 
-    await expectNoShift(page, browser, "/daily", [
-      page.getByRole("heading", { name: en.daily.tag, level: 1 }).locator(".."),
-      page.getByRole("textbox", { name: en.inputLabel }),
-    ]);
-  },
-);
+  await expectNoShift(page, browser, "/daily", [
+    page.getByRole("button", { name: en.nav.back }),
+    page.getByRole("heading", { name: en.daily.tag, level: 1 }).locator(".."),
+  ]);
+});
 
 /** `text` is painted in the static shell: shown, and not drawn in a see-through colour. */
 async function expectPainted(shell: Page, text: string) {
@@ -207,6 +204,22 @@ guest(
 
     await expectPainted(single, en.title.play);
     await single.context().close();
+  },
+);
+
+signedIn(
+  "Daily: the game frame and LOADING are in the first paint (#502)",
+  async ({ page, browser }) => {
+    await page.goto("/");
+    const shell = await staticShell(page, browser, "/daily");
+    // With JavaScript off the streamed screen's own skeleton stays in Next's hidden div.
+    const frame = shell.locator("[inert]").filter({ visible: true });
+
+    await expect(frame.getByText(en.nav.back)).toBeVisible();
+    await expect(frame.locator("svg").first()).toBeVisible();
+    await expect(frame.locator("h1")).toHaveText(en.daily.tag);
+    await expect(frame.getByText(en.nav.loading)).toBeVisible();
+    await shell.context().close();
   },
 );
 
