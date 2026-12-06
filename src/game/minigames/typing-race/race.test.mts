@@ -291,6 +291,7 @@ describe("the run in word history", () => {
       packId: "ko-en",
       minigameId: "typing-race",
       direction: null,
+      mode: "solo",
       score: raceScore(state).wpm,
       stageReached: 1,
       durationMs: 60_000,

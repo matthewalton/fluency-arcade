@@ -65,6 +65,7 @@ export function raceRecord(
     packId,
     minigameId: "typing-race",
     direction: null,
+    mode: "solo",
     score: raceScore(state).wpm,
     stageReached: 1,
     durationMs,

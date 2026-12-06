@@ -30,6 +30,7 @@ import {
   PROMPT_KINDS,
   roundResult,
 } from "./schema";
+import { fitsMode, SENT_MODES } from "./sentMode";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;
@@ -61,6 +62,7 @@ const duelSchema = z.strictObject({
     Object.keys(MINIGAME_PROMPT_KINDS) as [MinigameId, ...MinigameId[]],
   ),
   direction: z.enum(DIRECTIONS).nullable(),
+  mode: z.enum(SENT_MODES),
   score: z.int().min(0).max(MAX_SCORE),
   stageReached: z.int().min(1).max(MAX_STAGE),
   /** From the first prompt to game over or leaving. */
@@ -134,6 +136,10 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
     ...parsed.data,
     direction: recordedDirection(parsed.data.minigameId, parsed.data.direction),
   };
+
+  if (!fitsMode(d)) {
+    return null;
+  }
 
   if (!listPacks().some((p) => p.id === d.packId)) {
     return null;
@@ -218,7 +224,7 @@ export async function recordDuel(input: unknown): Promise<void> {
         packId: d.packId,
         minigameId: d.minigameId,
         direction: d.direction,
-        mode: "solo",
+        mode: d.mode,
         score: d.score,
         stageReached: d.stageReached,
         rounds: d.rounds.length,
