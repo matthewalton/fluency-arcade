@@ -1,5 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "next": true,
-  "project": ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"]
+  "workspaces": {
+    ".": {},
+    "apps/web": {
+      "next": true,
+      "project": ["src/**/*.{ts,tsx,mts}", "scripts/**/*.{ts,mts}"]
+    },
+    "packages/core": {
+      "entry": ["src/**/*.test.mts", "scripts/*.mts"],
+      "project": ["src/**/*.{ts,mts}", "scripts/**/*.mts"],
+      "includeEntryExports": true
+    }
+  }
 }

@@ -24,7 +24,7 @@ jobs:
 
       # ESLint reads types, so it needs the route types too.
       - name: Generate route types
-        run: pnpm exec next typegen
+        run: pnpm typegen
 
       - name: Format
         run: pnpm format:check
@@ -43,10 +43,10 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Generate route types
-        run: pnpm exec next typegen
+        run: pnpm typegen
 
       - name: Type check
-        run: pnpm exec tsc --noEmit
+        run: pnpm typecheck
 
   unused-code:
     name: Unused code

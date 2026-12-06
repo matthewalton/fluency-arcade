@@ -1,0 +1,20 @@
+{
+  "name": "@fluency-arcade/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./packs/*.json": "./src/packs/*.json",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check:packs": "node scripts/checkPacks.mts",
+    "packs:ids": "node scripts/addPackIds.mts",
+    "test": "node --test \"src/**/*.test.mts\""
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
