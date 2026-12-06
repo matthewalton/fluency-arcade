@@ -1,5 +1,6 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { z } from "zod";
 
 import { HISTORY_LIMITS, RACE, VERSUS } from "@/config/game";
@@ -9,6 +10,7 @@ import {
   type RoomView,
   seatClientId,
 } from "@/features/versus/versus";
+import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 import type { RealtimeGrant } from "@/lib/realtime";
 
 import { listenGrant } from "../../../server/realtime";
@@ -132,6 +134,7 @@ export async function answerRound(
 
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
+  clearWordbookAtEnd(snapshot);
 
   return { ok: true, seat: found.seat, snapshot };
 }
@@ -165,7 +168,13 @@ export async function sendRaceWords(
       now,
     ));
 
-  return view(found.room, found.seat, now, changed);
+  const sentView = await view(found.room, found.seat, now, changed);
+
+  if (sentView.ok) {
+    clearWordbookAtEnd(sentView.snapshot);
+  }
+
+  return sentView;
 }
 
 /** Presses REMATCH. When both players have, the next match starts in the same room with the room's settings. */
@@ -202,6 +211,10 @@ export async function leaveRoom(
     return;
   }
 
+  // MENU, at game over or mid-match: the match's rounds are in this seat's
+  // word history, so its browser drops the Wordbook it keeps.
+  updateTag(WORDBOOK_TAG);
+
   if (!(await leave(found.room, found.seat, now))) {
     return;
   }
@@ -211,6 +224,18 @@ export async function leaveRoom(
 
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
+}
+
+/**
+ * A match this seat's action ended: its rounds are logged into word history
+ * after the response, so this browser drops the Wordbook its router keeps
+ * and its next visit reads them. Only at the end, since `updateTag` also
+ * renders the room again.
+ */
+function clearWordbookAtEnd(snapshot: Parameters<typeof matchEnded>[0]) {
+  if (matchEnded(snapshot)) {
+    updateTag(WORDBOOK_TAG);
+  }
 }
 
 /** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. */
