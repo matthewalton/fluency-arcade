@@ -1,4 +1,4 @@
-import { DIFFICULTIES, VERSUS } from "@fluency-arcade/core/config/game";
+import { DIFFICULTIES } from "@fluency-arcade/core/config/game";
 import type { Metadata } from "next";
 
 import type { Translator } from "../i18n/translator.ts";
@@ -7,7 +7,6 @@ import type { Translator } from "../i18n/translator.ts";
 export const INDEXED_PATHS = [
   "/",
   "/play",
-  "/versus",
   "/privacy",
   "/terms",
   "/credits",
@@ -43,7 +42,6 @@ export function seoCopy(
         gapGuard: t("modes.gap-guard"),
         difficulties: DIFFICULTIES.length,
       }),
-      "/versus": t("seo.versusDescription", { n: VERSUS.codeLength }),
       "/privacy": t("seo.privacyDescription", { game }),
       "/terms": t("seo.termsDescription", { game }),
       "/credits": t("seo.creditsDescription", { game }),

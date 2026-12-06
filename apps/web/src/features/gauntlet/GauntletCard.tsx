@@ -1,4 +1,5 @@
 import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 
@@ -12,7 +13,9 @@ import g from "./gauntlet.module.css";
 /**
  * The active Gauntlet card (round 38, option A2): game tiles around a big
  * "?", the mode's hearts, its name, description and PLAY, edged in the
- * player's teal with a hard glow ring.
+ * player's teal with a hard glow ring. LEADERBOARD beside PLAY opens the
+ * Gauntlet leaderboards, which have no hub card while they cover only
+ * Gauntlet.
  */
 export function GauntletCard({
   mode,
@@ -55,15 +58,20 @@ export function GauntletCard({
       </div>
       <h2 className={tm.cardName}>{t("gauntlet.name").toUpperCase()}</h2>
       <p className={tm.description}>{t("gauntlet.description")}</p>
-      <Button
-        ref={playRef}
-        variant="primary"
-        className={tm.play}
-        disabled={!ready}
-        onClick={onPlay}
-      >
-        {t("title.play")}
-      </Button>
+      <div className={tm.gauntletActions}>
+        <Link href="/leaderboard" className={tm.leaderboardLink}>
+          {t("nav.leaderboard")}
+        </Link>
+        <Button
+          ref={playRef}
+          variant="primary"
+          className={tm.play}
+          disabled={!ready}
+          onClick={onPlay}
+        >
+          {t("title.play")}
+        </Button>
+      </div>
     </Panel>
   );
 }

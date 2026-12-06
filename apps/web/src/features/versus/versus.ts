@@ -76,7 +76,7 @@ export interface RoomSnapshot {
   random: readonly VersusMinigameId[] | null;
   /** The game and direction the rounds shown were dealt with; the room's before the first round. */
   played: { minigame: VersusMinigameId; direction: Direction };
-  /** An account's name, or null for a guest. PLAYER 2 is absent until someone joins. */
+  /** The account's name, or null if blank or the account was deleted (shown as GUEST). PLAYER 2 is absent until someone joins. */
   players: { p1: { name: string | null }; p2: { name: string | null } | null };
   /** Every round dealt so far, oldest first; the newest may not have started yet. */
   rounds: VersusRound[];

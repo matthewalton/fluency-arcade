@@ -6,12 +6,17 @@ import { expectHydrated } from "./fixtures/hydration";
 
 /**
  * The daily challenge, the Wordbook and Study keep an account's history
- * (ADR 0008), so a guest is asked to sign in there. Playing them signed in
- * is covered by the account journeys.
+ * (ADR 0008), and Versus is for accounts only (#519): a guest's VERSUS and
+ * DAILY cards are locked, and the Wordbook asks a guest to sign in. Playing
+ * them signed in is covered by the account journeys and the Versus tests.
  */
 
 const signInDialog = (page: Page) =>
   page.getByRole("dialog", { name: en.account.panelTitle });
+
+/** A guest's locked hub card, announced as a link that is unavailable. */
+const lockedCard = (page: Page, name: string) =>
+  page.getByRole("link", { name: `${name} ${en.nav.guestLine}` });
 
 /** `button` opens the sign-in dialog, and KEEP PLAYING AS A GUEST closes it. */
 async function expectSignInOffer(page: Page, button: Locator) {
@@ -24,23 +29,46 @@ async function expectSignInOffer(page: Page, button: Locator) {
   await expect(signInDialog(page)).toBeHidden();
 }
 
+test("a guest's VERSUS and DAILY cards are locked, and V opens nothing", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  for (const name of [en.nav.versus, en.daily.tag]) {
+    const card = lockedCard(page, name);
+
+    await expectHydrated(card);
+    await expect(card).toBeDisabled();
+    await expect(card).not.toHaveAttribute("href");
+    await card.click({ force: true });
+  }
+
+  await page.keyboard.press("v");
+  await expect(signInDialog(page)).toBeHidden();
+  await expect(page).toHaveURL("/");
+});
+
+test("Versus and a room link send a guest back to the hub", async ({
+  page,
+}) => {
+  const versus = lockedCard(page, en.nav.versus);
+
+  await page.goto("/versus");
+  await expect(page).toHaveURL("/");
+  await expect(versus).toBeVisible();
+
+  await page.goto("/versus/BKTR");
+  await expect(page).toHaveURL("/");
+  await expect(versus).toBeVisible();
+});
+
 const wordbookPrompt = (page: Page) =>
   page.getByRole("main").getByText(en.wordbook.guestTitle);
-
-test("the hub's DAILY card asks a guest to sign in", async ({ page }) => {
-  await page.goto("/");
-  await expectSignInOffer(
-    page,
-    page.getByRole("button", { name: new RegExp(en.daily.guestLine) }),
-  );
-});
 
 test("the daily challenge sends a guest back to the hub", async ({ page }) => {
   await page.goto("/daily");
   await expect(page).toHaveURL("/");
-  await expect(
-    page.getByRole("button", { name: new RegExp(en.daily.guestLine) }),
-  ).toBeVisible();
+  await expect(lockedCard(page, en.daily.tag)).toBeVisible();
 });
 
 test("STUDY opens the Wordbook, which asks a guest to sign in", async ({

@@ -184,10 +184,11 @@ export const en = {
     singleLine: "Play solo",
     versus: "VERSUS",
     versusLine: "Race a friend",
+    /** The VERSUS and DAILY cards' line for a guest, whose card is locked. */
+    guestLine: "Sign in to play",
     study: "STUDY",
-    studyLine: "Your Wordbook",
+    studyLine: "Wordbook",
     leaderboard: "LEADERBOARD",
-    leaderboardLine: "Top runs",
     /** A page's skeleton, for screen readers while the page loads. */
     loading: "LOADING…",
   },
@@ -220,7 +221,6 @@ export const en = {
     tag: "DAILY",
     /** The page title of `/daily`. */
     title: "Daily challenge",
-    guestLine: "Sign in to play",
     streakOne: "1 day",
     streak: "{n} days",
     /** Today's daily is done: the streak, then the wait for the next one. `{time}` is whole hours, like "5h", or minutes under an hour. */
@@ -308,7 +308,6 @@ export const en = {
   versusArea: {
     /** The page title. */
     title: "Versus",
-    recordGuest: "Sign in to keep your wins and losses.",
     recordFailed:
       "Your versus record didn't load. Come back to this screen to try again.",
     wins: "W {n}",
@@ -805,8 +804,6 @@ export const en = {
       "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
     playDescription:
       "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
-    versusDescription:
-      "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     privacyDescription:
       "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
     learnTitle: "Learn {language} vocabulary with arcade word games",

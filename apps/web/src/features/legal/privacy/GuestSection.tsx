@@ -1,4 +1,4 @@
-/** What a guest leaves behind: browser settings, and anonymous Versus rooms. */
+/** What a guest leaves behind: browser settings only. */
 export function GuestSection() {
   return (
     <>
@@ -12,12 +12,8 @@ export function GuestSection() {
         local storage and are never sent to us.
       </p>
       <p>
-        If you play Versus as a guest, the room keeps the answers you give in
-        each round and a hashed secret that holds your seat (your browser keeps
-        the secret for that tab only). It has no name or account. A room expires
-        shortly after its last match, and expired rooms are deleted with their
-        rounds. The result of a finished match (who won and the hearts left) is
-        kept without your name.
+        Versus, like the daily challenge, needs an account, so no Versus room
+        keeps anything about a guest.
       </p>
     </>
   );

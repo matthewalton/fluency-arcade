@@ -1,4 +1,4 @@
-/** The pixel podium of the username row and the hub's LEADERBOARD card, its crown in the accent colour. */
+/** The pixel podium of the account menu's LEADERBOARD row, its crown in the accent colour. */
 export function PodiumIcon({ className }: { className?: string }) {
   return (
     <svg

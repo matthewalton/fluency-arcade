@@ -137,7 +137,7 @@ guest(
   },
 );
 
-guest(
+signedIn(
   "Versus: the game grid and the settings panel don't move",
   async ({ page, browser }) => {
     await page.goto("/versus");
@@ -207,6 +207,24 @@ guest(
   },
 );
 
+guest(
+  "the hub's first paint never guesses the VERSUS card's line (#519)",
+  async ({ page, browser }) => {
+    await page.goto("/");
+    const hub = await staticShell(page, browser, "/", { status: false });
+
+    await expectPainted(hub, en.nav.versus);
+
+    for (const line of [en.nav.versusLine, en.nav.guestLine]) {
+      await expect(
+        hub.getByText(line, { exact: true }).locator("visible=true"),
+      ).toHaveCount(0);
+    }
+
+    await hub.context().close();
+  },
+);
+
 signedIn(
   "Daily: the game frame and LOADING are in the first paint (#502)",
   async ({ page, browser }) => {
@@ -230,7 +248,6 @@ signedIn(
     await expect(
       page.getByRole("region", { name: en.versusRecord.title }),
     ).toContainText(en.versusRecord.empty);
-    await expect(page.getByText(en.versusArea.recordGuest)).toHaveCount(0);
 
     const shell = await staticShell(page, browser, "/versus");
 
@@ -238,9 +255,6 @@ signedIn(
       await expectPainted(shell, game.toUpperCase());
     }
 
-    await expect(
-      shell.getByText(en.versusArea.recordGuest).locator("visible=true"),
-    ).toHaveCount(0);
     await expect(
       shell
         .getByText(en.account.signIn, { exact: true })

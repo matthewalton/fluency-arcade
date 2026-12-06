@@ -180,7 +180,7 @@ A duel, for an account, that asks only its missed items for one prompt kind, any
 _Avoid_: Training, review mode, missed mode
 
 **Daily challenge**:
-A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It has no hearts of the player's: every run is one go at all 10 items, a miss (wrong or out of time) marks that item's square red and the run carries on, and it always ends on DAILY DONE with the streak, never GAME OVER. It counts as done once all 10 have been asked; leaving before the last item doesn't count, and the day can be started again. Its rounds go into word history, but it never keeps a best score; the HUD shows DAILY and 10 squares, one per item, in place of the stage bar. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
+A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It has no hearts of the player's: every run is one go at all 10 items, a miss (wrong or out of time) marks that item's square red and the run carries on, and it always ends on DAILY DONE with the streak, never GAME OVER. It counts as done once all 10 have been asked; leaving before the last item doesn't count, and the day can be started again. Its rounds go into word history, but it never keeps a best score; the HUD shows DAILY and 10 squares, one per item, in place of the stage bar. Started from the DAILY card on the hub; guests see the card muted, with "Sign in to play", and it opens nothing.
 _Avoid_: Daily duel, daily quiz
 
 **Streak**:
@@ -204,7 +204,7 @@ _Avoid_: Mode, game type
 The minigame in which the player types the translation of a word.
 
 **Hub**:
-The home screen at `/` once a language is chosen: the top bar over link cards (SINGLE PLAYER and VERSUS, one per area, then STUDY, which opens the Wordbook), each with its icon, name and one short line. The hub starts no duel itself; V opens the Versus area.
+The home screen at `/` once a language is chosen: the top bar over its cards: SINGLE PLAYER, VERSUS and DAILY together, then STUDY, which opens the Wordbook; each with its icon, name and one short line. A guest's VERSUS and DAILY cards are locked: muted, with "Sign in to play", and they open nothing. The hub starts no duel itself; V opens the Versus area for an account.
 _Avoid_: Title screen, menu, home page
 
 **Area**:
@@ -220,7 +220,7 @@ The area screen at `/versus`: the game grid (a card per versus minigame, then RA
 _Avoid_: Versus panel, versus dialog, lobby
 
 **Study card**:
-The hub's STUDY card ("Your Wordbook"): it opens the Wordbook directly. The Study area that once sat between them is gone (#434); `/study` permanently redirects to the Wordbook.
+The hub's STUDY card ("Wordbook"): it opens the Wordbook directly. The Study area that once sat between them is gone (#434); `/study` permanently redirects to the Wordbook.
 _Avoid_: Study area, Study page, review area
 
 **Top bar**:
@@ -294,7 +294,7 @@ The menu under the account chip in the top bar: the account's name, then shortcu
 The page at `/account` that holds an account's settings: its username with CHANGE, its sign-in methods (each LINKED with UNLINK, or LINK; the last one linked can't be unlinked) and DELETE ACCOUNT. Guests who open it land on the hub.
 
 **Leaderboard**:
-The Gauntlet best runs in one language pack and mode (NORMAL or ULTRA), opened from the hub's LEADERBOARD card: two boards, THIS WEEK (runs since Monday 00:00 UTC) and ALL TIME, each the top 10 by rounds survived (one best run per account, ties sharing a rank and ordered by who reached it first) and the viewer's own row pinned under it. Guests see the boards but have no row.
+The Gauntlet best runs in one language pack and mode (NORMAL or ULTRA), opened from LEADERBOARD on Gauntlet's card in the Single player area, at a Gauntlet game over, and in the account menu (the hub has no card for it while it covers only Gauntlet): two boards, THIS WEEK (runs since Monday 00:00 UTC) and ALL TIME, each the top 10 by rounds survived (one best run per account, ties sharing a rank and ordered by who reached it first) and the viewer's own row pinned under it. Guests see the boards but have no row.
 _Avoid_: Ranking, high scores, scoreboard
 
 **Word history**:

@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { and, asc, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
 
 import {
   makerPresence,
@@ -12,9 +12,10 @@ import type { RoomChoice } from "@/features/versus/versusRounds";
 import { getDb } from "../../../server/db";
 import { presentClients } from "../../../server/realtime";
 import { versusRoom } from "../../../server/schema";
+import type { SeatPlayer } from "./seatPlayer";
 import { reportVersusError } from "./versusHealth";
 import type { Room } from "./versusRules";
-import { type SeatPlayer, type TakenSeat, takeSeat } from "./versusSeats";
+import { type TakenSeat, takeSeat } from "./versusSeats";
 
 import "server-only";
 
@@ -31,11 +32,7 @@ const SEARCH_LIMIT = 20;
  * The open rooms in a pack, oldest first: one query on the open-room index.
  * An account is never paired with itself (two tabs searching at once).
  */
-function openRooms(
-  packId: string,
-  userId: string | null,
-  now: Date,
-): Promise<Room[]> {
+function openRooms(packId: string, userId: string, now: Date): Promise<Room[]> {
   return getDb()
     .select()
     .from(versusRoom)
@@ -46,9 +43,8 @@ function openRooms(
         isNull(versusRoom.p2Token),
         eq(versusRoom.p1Left, false),
         gt(versusRoom.expiresAt, now),
-        userId
-          ? or(isNull(versusRoom.p1UserId), ne(versusRoom.p1UserId, userId))
-          : undefined,
+        // Excludes a room with no account in PLAYER 1's seat too: Versus is for accounts only (#519).
+        ne(versusRoom.p1UserId, userId),
       ),
     )
     .orderBy(asc(versusRoom.openSince))
@@ -102,12 +98,16 @@ export async function seatStranger(
 /**
  * A waiter's catch-up: moves PLAYER 1 of an open room into an older open
  * room in the same pack, taking its PLAYER 2 seat, and closes their own.
- * Null if they stay.
+ * Null if they stay, as a waiter whose account was just deleted does.
  */
 export async function moveWaiter(
   room: Room,
   now: Date,
 ): Promise<TakenSeat | null> {
+  if (!room.p1UserId) {
+    return null;
+  }
+
   const player = { name: room.p1Name, userId: room.p1UserId };
   const rooms = searchOrder(await openRooms(room.packId, room.p1UserId, now), {
     ...room,

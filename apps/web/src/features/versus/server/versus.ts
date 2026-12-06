@@ -53,7 +53,8 @@ const raceWords = z.strictObject({
 
 /**
  * Makes a room with the maker's settings (CREATE ROOM). Returns its code and
- * the maker's seat token; null if the settings are bad or leave nothing to deal.
+ * the maker's seat token; null for a guest, or if the settings are bad or
+ * leave nothing to deal.
  */
 export async function createRoom(input: unknown): Promise<TakenSeat | null> {
   const parsed = roomRequest.safeParse(input);
@@ -62,20 +63,27 @@ export async function createRoom(input: unknown): Promise<TakenSeat | null> {
     return null;
   }
 
+  const player = await seatPlayer();
+
+  if (!player) {
+    return null;
+  }
+
   const { packId, ...choice } = parsed.data;
 
-  return makeRoom(packId, choice, await seatPlayer(), new Date(), false);
+  return makeRoom(packId, choice, player, new Date(), false);
 }
 
-/** Takes the empty seat: PLAYER 2. The first round is dealt straight away. */
+/** Takes the empty seat: PLAYER 2. The first round is dealt straight away. A guest is refused as for a missing room. */
 export async function joinRoom(
   rawCode: unknown,
 ): Promise<
   { ok: true; token: string } | { ok: false; error: "missing" | "full" }
 > {
   const c = roomCode.safeParse(rawCode);
+  const player = await seatPlayer();
 
-  if (!c.success) {
+  if (!c.success || !player) {
     return { ok: false, error: "missing" };
   }
 
@@ -86,7 +94,7 @@ export async function joinRoom(
     return { ok: false, error: "missing" };
   }
 
-  const taken = await takeSeat(room, await seatPlayer(), now, "code");
+  const taken = await takeSeat(room, player, now, "code");
 
   return taken
     ? { ok: true, token: taken.token }
@@ -246,7 +254,7 @@ export async function sawMatchEnd(
   updateTag(WORDBOOK_TAG);
 }
 
-/** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. */
+/** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. The seat token is the gate: only an account gets one (#519). */
 export async function listenToken(
   rawCode: unknown,
   rawToken: unknown,

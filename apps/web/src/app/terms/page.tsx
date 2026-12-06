@@ -19,7 +19,7 @@ export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
   return (
-    <LegalScreen screen="terms" updated="2 December 2026">
+    <LegalScreen screen="terms" updated="6 December 2026">
       <PlayingTerms mail={mail} />
       <ServiceTerms mail={mail} />
     </LegalScreen>
@@ -41,8 +41,8 @@ async function PlayingTerms({ mail }: { mail: ReactNode }) {
       <h2>Using {GAME_NAME}</h2>
       <p>
         {GAME_NAME} is a free game for practising vocabulary. You can play it as
-        a guest, without an account. Use it for your own, personal learning and
-        play.
+        a guest, without an account; Versus and the daily challenge need one.
+        Use it for your own, personal learning and play.
       </p>
 
       <h2>Accounts</h2>

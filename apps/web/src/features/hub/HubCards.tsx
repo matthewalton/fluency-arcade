@@ -3,9 +3,8 @@ import type { ReactNode } from "react";
 
 import { ArrowNav } from "../../components/ArrowNav";
 import { BookIcon } from "../../components/icons/BookIcon";
-import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { HEART_PATH } from "../../components/pixelHeart";
-import { HubCard } from "./HubCard";
+import { HubCard, HubCardFace, LockedHubCard } from "./HubCard";
 import { RememberedStudyCard } from "./RememberedStudyCard";
 
 import n from "../../components/nav.module.css";
@@ -14,20 +13,42 @@ import n from "../../components/nav.module.css";
 const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /**
- * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
- * `daily`, the daily challenge's card, then LEADERBOARD. STUDY opens the
- * Wordbook as this browser left it for `packId`; a page's fallback, with no
- * pack yet, shows the same cards with STUDY to plain `/wordbook`. Keys: the arrow keys move between
- * the cards (`ArrowNav`), V opens the Versus area (`HotkeyLink`).
+ * The hub's cards (board LayoutCalmHub*): the play cards together, SINGLE
+ * PLAYER, VERSUS and `daily` (the daily challenge's card), then STUDY. The
+ * leaderboards have no card while they cover only Gauntlet: Gauntlet's card
+ * and game over link to them. STUDY opens the Wordbook as this browser left
+ * it for `packId`, and VERSUS is for accounts
+ * only (#519): `signedIn`, read on the server with the page, opens the
+ * Versus area, and a guest's card is locked (`LockedHubCard`). A page's
+ * fallback, with no pack or account yet, shows the same cards with STUDY to
+ * plain `/wordbook` and VERSUS's frame with its line kept empty, as the
+ * DAILY card's is: the line depends on the account, so it is never guessed.
+ * Keys: the arrow keys move between the cards (`ArrowNav`), V opens VERSUS.
  */
 export async function HubCards({
   daily,
-  packId,
+  hub,
 }: {
   daily: ReactNode;
-  packId?: string;
+  /** The chosen pack and whether an account is signed in; none in the fallback. */
+  hub?: { packId: string; signedIn: boolean };
 }) {
   const t = await getTranslations();
+  const versus = {
+    className: n.cardVersus,
+    name: t("nav.versus"),
+    line: t("nav.versusLine"),
+    icon: (
+      <svg
+        viewBox="0 0 7 6"
+        className={n.cardIcon}
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path fill="currentColor" d={HEART_PATH} />
+      </svg>
+    ),
+  };
   const study = {
     className: n.cardStudy,
     name: t("nav.study"),
@@ -53,36 +74,24 @@ export async function HubCards({
           </svg>
         }
       />
-      <HubCard
-        href="/versus"
-        hotkey="v"
-        className={n.cardVersus}
-        name={t("nav.versus")}
-        line={t("nav.versusLine")}
-        icon={
-          <svg
-            viewBox="0 0 7 6"
-            className={n.cardIcon}
-            shapeRendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path fill="currentColor" d={HEART_PATH} />
-          </svg>
-        }
-      />
-      {packId ? (
-        <RememberedStudyCard packId={packId} {...study} />
+      {!hub ? (
+        <div
+          className={`${n.card} ${n.cardVersus} ${n.cardIdle}`}
+          aria-hidden="true"
+        >
+          <HubCardFace {...versus} line={"\u00a0"} />
+        </div>
+      ) : hub.signedIn ? (
+        <HubCard href="/versus" hotkey="v" {...versus} />
+      ) : (
+        <LockedHubCard {...versus} line={t("nav.guestLine")} />
+      )}
+      {daily}
+      {hub ? (
+        <RememberedStudyCard packId={hub.packId} {...study} />
       ) : (
         <HubCard href="/wordbook" {...study} />
       )}
-      {daily}
-      <HubCard
-        href="/leaderboard"
-        className={n.cardLeaderboard}
-        name={t("nav.leaderboard")}
-        line={t("nav.leaderboardLine")}
-        icon={<PodiumIcon className={n.cardIcon} />}
-      />
     </ArrowNav>
   );
 }

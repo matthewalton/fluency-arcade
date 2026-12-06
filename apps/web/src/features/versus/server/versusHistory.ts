@@ -33,10 +33,10 @@ import "server-only";
 /**
  * Versus rounds in each account seat's word history (#425, ADR 0008),
  * written by the server as each write on a round lands, never from the
- * browser. A guest seat keeps nothing.
+ * browser. A seat whose account was deleted keeps nothing.
  */
 
-/** The seat's account; null for a guest. */
+/** The seat's account; null once that account is deleted. */
 const accountOf = (room: Room, seat: Seat) =>
   seat === "p1" ? room.p1UserId : room.p2UserId;
 

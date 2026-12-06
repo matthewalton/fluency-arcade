@@ -13,6 +13,7 @@ import { getAuth } from "../../../server/auth";
 import { getDb } from "../../../server/db";
 import { versusRoom } from "../../../server/schema";
 import { seatClaim, type SeatFrom } from "./seatClaim";
+import { type SeatPlayer, seatPlayerOf } from "./seatPlayer";
 import { dealFirstRound } from "./versusDeal";
 import { clearExpiredRooms } from "./versusExpired";
 import { roomSettings } from "./versusRequest";
@@ -25,21 +26,15 @@ import "server-only";
 
 /**
  * Making a room and taking its seats, shared by CREATE ROOM, JOIN and FIND
- * OPPONENT. A seat is held by a secret token the browser keeps for the tab;
- * guests and accounts both play. An account lends the room its name, and its
- * id from the session, so a won match goes into its versus record.
+ * OPPONENT. A seat is held by a secret token the browser keeps for the tab.
+ * Only accounts play (#519): the account lends the room its name, and its id
+ * from the session, so a won match goes into its versus record.
  */
 
 /** A room's settings as the browser sends them: the pack, and the game, difficulty and direction. */
 export const roomRequest = roomSettings.extend({
   packId: z.string().refine((id) => listPacks().some((p) => p.id === id)),
 });
-
-/** Who sits in a seat: an account's id and name, or nulls for a guest. */
-export interface SeatPlayer {
-  userId: string | null;
-  name: string | null;
-}
 
 /** A seat just taken: the room's code and the secret that holds the seat. */
 export interface TakenSeat {
@@ -48,28 +43,22 @@ export interface TakenSeat {
 }
 
 /**
- * Who takes a seat, from the session only: the account's id and its name,
- * cut to fit, or nulls for a guest (and if the session can't be read).
+ * Who takes a seat, from the session only: the account, or null for a guest
+ * (and if the session can't be read), who is refused.
  */
-export async function seatPlayer(): Promise<SeatPlayer> {
-  let session: Awaited<
-    ReturnType<ReturnType<typeof getAuth>["api"]["getSession"]>
-  >;
-
+export async function seatPlayer(): Promise<SeatPlayer | null> {
   try {
-    session = await getAuth().api.getSession({ headers: await headers() });
+    const session = await getAuth().api.getSession({
+      headers: await headers(),
+    });
+
+    return seatPlayerOf(session?.user ?? null);
   } catch (error) {
-    // The session can't be read: seat a guest, and log why.
+    // The session can't be read: refuse the seat, and log why.
     console.error(error);
-    session = null;
+
+    return null;
   }
-
-  const name = session?.user.name.trim();
-
-  return {
-    userId: session?.user.id ?? null,
-    name: name ? name.slice(0, VERSUS.maxNameLength) : null,
-  };
 }
 
 /**

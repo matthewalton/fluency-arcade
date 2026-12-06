@@ -15,6 +15,7 @@ import "server-only";
  * The room as it stands, for the seat this token holds. Also ends a round
  * whose time is up, lets a seat gone from Ably presence leave, and moves
  * the waiter in an open room into an older one (ADR 0012, Matchmaking).
+ * The seat token is the gate: only an account gets one (#519).
  */
 export async function roomState(
   rawCode: unknown,
