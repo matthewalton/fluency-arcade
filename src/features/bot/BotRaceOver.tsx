@@ -62,7 +62,13 @@ export function BotRaceOver({
           <span className={b.overBot}>
             <BotFace
               bot={bot}
-              expression={result === "win" ? "out" : "pleased"}
+              expression={
+                result === "win"
+                  ? "out"
+                  : result === "lose"
+                    ? "pleased"
+                    : "idle"
+              }
               className={b.overFace}
             />
             {result !== "draw" && (
