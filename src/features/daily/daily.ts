@@ -176,6 +176,17 @@ export function dailyStatusOf(row: StreakRow | null, now: Date): DailyStatus {
 }
 
 /**
+ * What the account menu's DAILY row shows: disabled with DONE once today's
+ * daily is done, else a link with the streak's day (none without a streak).
+ */
+export type MenuDaily = { done: true } | { done: false; streak: number | null };
+
+/** The account menu's DAILY row, from the same status the hub's DAILY card reads. */
+export function menuDaily({ doneToday, streak }: DailyStatus): MenuDaily {
+  return doneToday ? { done: true } : { done: false, streak: streak || null };
+}
+
+/**
  * The status the hub's DAILY card shows: the account's own, or, on a day the
  * pack has no daily set, a streak of 0 with nothing done, so the card stays
  * in place. Null for a guest either way.
