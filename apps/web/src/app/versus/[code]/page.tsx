@@ -29,13 +29,7 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 }
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
-  // Accounts only: a guest goes back to the hub before the room paints.
-  const [{ code }, user] = await Promise.all([params, getCurrentUser()]);
-
-  if (!user) {
-    redirect("/");
-  }
-
+  const { code } = await params;
   const room = cleanCode(decodeURIComponent(code));
 
   // Too short to be a room code, as the old bot game's `/versus/bot` is (#525): not a page.
@@ -44,5 +38,26 @@ async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   }
 
   // Keyed by the code: FIND OPPONENT can move a waiter to another room, which starts fresh.
-  return <VersusScreen key={room} code={room} />;
+  return (
+    <>
+      <Suspense>
+        <GuestToHub />
+      </Suspense>
+      <VersusScreen key={room} code={room} />
+    </>
+  );
+}
+
+/**
+ * Accounts only: sends a guest back to the hub. Beside the room rather than
+ * in front of it, so a joiner's room starts loading at once and is on the
+ * channel before the countdown ends; the server refuses a guest's room calls
+ * anyway.
+ */
+async function GuestToHub() {
+  if (!(await getCurrentUser())) {
+    redirect("/");
+  }
+
+  return null;
 }
