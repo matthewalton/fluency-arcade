@@ -134,7 +134,6 @@ export async function answerRound(
 
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
-  clearWordbookAtEnd(snapshot);
 
   return { ok: true, seat: found.seat, snapshot };
 }
@@ -168,13 +167,7 @@ export async function sendRaceWords(
       now,
     ));
 
-  const sentView = await view(found.room, found.seat, now, changed);
-
-  if (sentView.ok) {
-    clearWordbookAtEnd(sentView.snapshot);
-  }
-
-  return sentView;
+  return view(found.room, found.seat, now, changed);
 }
 
 /** Presses REMATCH. When both players have, the next match starts in the same room with the room's settings. */
@@ -227,15 +220,22 @@ export async function leaveRoom(
 }
 
 /**
- * A match this seat's action ended: its rounds are logged into word history
- * after the response, so this browser drops the Wordbook its router keeps
- * and its next visit reads them. Only at the end, since `updateTag` also
- * renders the room again.
+ * This seat's browser saw its match end, however it ended (its own answer,
+ * the rival's, a deadline): the match's rounds are in its word history, so
+ * the browser drops the Wordbook its router keeps and its next visit reads
+ * them.
  */
-function clearWordbookAtEnd(snapshot: Parameters<typeof matchEnded>[0]) {
-  if (matchEnded(snapshot)) {
-    updateTag(WORDBOOK_TAG);
+export async function sawMatchEnd(
+  rawCode: unknown,
+  rawToken: unknown,
+): Promise<void> {
+  const found = await seated(rawCode, rawToken, new Date());
+
+  if ("error" in found) {
+    return;
   }
+
+  updateTag(WORDBOOK_TAG);
 }
 
 /** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. */

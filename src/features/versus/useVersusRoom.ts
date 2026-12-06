@@ -9,6 +9,7 @@ import {
   leaveRoom,
   listenToken,
   requestRematch,
+  sawMatchEnd,
   sendRaceWords,
 } from "@/features/versus/server/versus";
 import { changeRoomSettings } from "@/features/versus/server/versusSettings";
@@ -124,6 +125,20 @@ export function useVersusRoom(code: string) {
   // Whether the newest snapshot's match had ended, so its end is seen once.
   const endedRef = useRef(false);
 
+  const clearWordbook = async () => {
+    const token = tokenRef.current;
+
+    if (!token) {
+      return;
+    }
+
+    try {
+      await sawMatchEnd(code, token);
+    } catch {
+      // Offline: the Wordbook catches up when its cached page goes stale.
+    }
+  };
+
   const apply = (view: RoomView) => {
     if (!view.ok) {
       const open = openRef.current;
@@ -163,8 +178,10 @@ export function useVersusRoom(code: string) {
     const ended = matchEnded(view.snapshot);
 
     if (ended && !endedRef.current) {
-      // The match's rounds are in word history: the Wordbook's rows ask again.
+      // The match's rounds are in word history: the Wordbook's rows ask
+      // again, and the server drops the Wordbook this browser's router keeps.
       void queryClient.invalidateQueries({ queryKey: [WORD_STATS_KEY] });
+      void clearWordbook();
     }
 
     endedRef.current = ended;

@@ -138,11 +138,9 @@ async function writeRounds(
     return;
   }
 
-  // The players' next Wordbook visit reads the new rounds. Only a server
-  // action can clear a browser's private copy: the answer that ends the
-  // match and MENU do (`versus.ts`). A browser whose match ended otherwise
-  // (a rival's answer, the deadline in a poll) and that leaves without MENU
-  // may see its cached page for the few minutes it is kept.
+  // The players' next Wordbook visit reads the new rounds. Each browser's
+  // own copy is cleared by `sawMatchEnd` when it sees the match end, or by
+  // MENU (`versus.ts`).
   revalidateTag(WORDBOOK_TAG, { expire: 0 });
 }
 
