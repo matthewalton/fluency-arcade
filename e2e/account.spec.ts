@@ -1,9 +1,13 @@
+import { randomUUID } from "node:crypto";
+
 import { expect, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { PROVIDERS } from "../src/features/account/providers";
+import { utcDay } from "../src/features/daily/daily";
 import { en } from "../src/i18n/en";
 import * as schema from "../src/server/schema";
+import { PACK } from "./fixtures/guest";
 import { PLAYER_NAME, signIn, test, testDb } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 
@@ -39,6 +43,10 @@ test("signing out returns to the guest view, with the providers to sign in again
   // Still a guest after a reload: the session is gone, not just hidden.
   await page.reload();
   await expect(accountChip(page)).toBeHidden();
+
+  // The account page is for accounts: a guest lands on the hub.
+  await page.goto("/account");
+  await expect(page).toHaveURL("/");
   await signInButton(page).click();
 
   // The providers are listed, never clicked: no test reaches a real provider.
@@ -61,12 +69,8 @@ test("deleting the account removes it", async ({
   baseURL,
   signedIn,
 }) => {
-  await page.goto("/");
-  await (
-    await openAccountMenu(page)
-  )
-    .getByRole("menuitem", { name: en.account.delete.menuItem })
-    .click();
+  await page.goto("/account");
+  await page.getByRole("button", { name: en.account.delete.button }).click();
   await page
     .getByRole("dialog", { name: en.account.delete.title })
     .getByRole("button", { name: en.account.delete.confirm })
@@ -80,4 +84,102 @@ test("deleting the account removes it", async ({
   await signIn(context, baseURL ?? "", signedIn.token);
   await page.reload();
   await expect(signInButton(page)).toBeVisible();
+});
+
+test("the account menu's shortcuts lead to the account page, where the username changes", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const menu = await openAccountMenu(page);
+
+  for (const name of [
+    en.nav.leaderboard,
+    en.wordbook.title,
+    en.daily.tag,
+    t("account.menu.languageAria", { language: "Spanish" }),
+  ]) {
+    await expect(menu.getByRole("menuitem", { name })).toBeVisible();
+  }
+
+  await menu.getByRole("menuitem", { name: en.account.menu.account }).click();
+  await expect(page).toHaveURL("/account");
+  await expect(
+    page.getByRole("heading", { name: en.account.page.title }),
+  ).toBeVisible();
+
+  const username = `E2E${String(Date.now() % 1_000_000)}`;
+
+  await page
+    .getByRole("button", { name: en.account.username.changeAria })
+    .click();
+
+  const dialog = page.getByRole("dialog", { name: en.account.username.title });
+
+  await dialog
+    .getByRole("textbox", { name: en.account.username.label })
+    .fill(username);
+  await dialog.getByRole("button", { name: en.account.username.save }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(username, { exact: true })).toBeVisible();
+});
+
+test("the account menu's DAILY is marked done once today's daily is done", async ({
+  page,
+  signedIn,
+}) => {
+  await testDb.insert(schema.dailyStreak).values({
+    userId: signedIn.id,
+    packId: PACK,
+    lastDay: utcDay(new Date()),
+    current: 1,
+    best: 1,
+  });
+  await page.goto("/");
+
+  const menu = await openAccountMenu(page);
+
+  await expect(
+    menu.getByRole("menuitem", { name: en.account.menu.dailyDoneAria }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await expect(
+    menu.getByRole("menuitem", { name: en.daily.tag, exact: true }),
+  ).toBeHidden();
+});
+
+test("a sign-in method unlinks, and the last one can't be", async ({
+  page,
+  signedIn,
+}) => {
+  await testDb.insert(schema.account).values(
+    (["google", "github"] as const).map((providerId) => ({
+      id: randomUUID(),
+      accountId: randomUUID(),
+      providerId,
+      userId: signedIn.id,
+    })),
+  );
+  await page.goto("/account");
+
+  const unlink = (provider: "google" | "github") =>
+    page.getByRole("button", {
+      name: t("account.unlinkAria", {
+        provider: en.account.providers[provider],
+      }),
+    });
+
+  await expect(unlink("google")).toBeVisible();
+  await unlink("github").click();
+  await expect(
+    page.getByRole("button", {
+      name: t("account.linkAria", { provider: en.account.providers.github }),
+    }),
+  ).toBeVisible();
+  // Google is the last method left: no UNLINK, so the account keeps a way in.
+  await expect(unlink("google")).toBeHidden();
+  await expect
+    .poll(() =>
+      testDb.$count(schema.account, eq(schema.account.userId, signedIn.id)),
+    )
+    .toBe(1);
 });
