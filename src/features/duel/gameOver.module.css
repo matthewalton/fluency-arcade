@@ -79,16 +79,6 @@
   white-space: nowrap;
 }
 
-.back {
-  min-height: calc(50px * var(--s));
-  padding: 0 calc(18px * var(--s));
-  font-size: calc(19px * var(--s));
-  letter-spacing: 2px;
-
-  --btn-ink: var(--ink);
-  --btn-hover-edge: var(--ink);
-}
-
 /* Nothing to review: the header stands alone in the middle of the board. */
 .alone {
   flex-direction: column;
@@ -193,13 +183,6 @@
   font-size: calc(17px * var(--s));
   color: var(--muted);
   letter-spacing: 1px;
-}
-
-/* The daily challenge's note under its streak. */
-.note {
-  font-family: var(--font-words);
-  font-size: calc(15px * var(--s));
-  color: var(--muted);
 }
 
 @media (width < 600px) {
