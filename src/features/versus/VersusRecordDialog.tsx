@@ -3,13 +3,19 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 
-import type { RecentMatch, VersusRecord } from "@/features/versus/versusRecord";
+import {
+  botRecordOf,
+  type RecentMatch,
+  type VersusRecord,
+} from "@/features/versus/versusRecord";
 import { modeName, type Translator } from "@/i18n/translator";
 import { dateText } from "@/lib/dates";
 import { loadVersusRecord } from "@/server/reads";
 
 import { HEART_PATH } from "../../components/pixelHeart";
 import { Dialog } from "../../components/ui/Dialog";
+import { RecordTotals } from "./RecordTotals";
+import { VsBotsSection } from "./VsBotsSection";
 
 import styles from "../duel/game.module.css";
 import r from "./versusRecord.module.css";
@@ -24,8 +30,9 @@ const nameText = (name: string | null, t: Translator) =>
 
 /**
  * The account's versus record, opened from the account menu: totals,
- * head-to-head against rival accounts and recent matches, read from the
- * server each time it opens.
+ * head-to-head against rival accounts and recent matches, then VS BOTS
+ * (shown even with no matches against people), read from the server each
+ * time it opens.
  */
 export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations();
@@ -75,12 +82,16 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
           {t("versusRecord.failed")}
         </p>
       )}
-      {load.status === "ready" &&
-        (load.record.played === 0 ? (
-          <p className={r.sentence}>{t("versusRecord.empty")}</p>
-        ) : (
-          <Record record={load.record} />
-        ))}
+      {load.status === "ready" && (
+        <>
+          {load.record.played === 0 ? (
+            <p className={r.sentence}>{t("versusRecord.empty")}</p>
+          ) : (
+            <Record record={load.record} />
+          )}
+          <VsBotsSection bots={load.record.bots} />
+        </>
+      )}
     </Dialog>
   );
 }
@@ -93,6 +104,7 @@ const emptyRecord: VersusRecord = {
   winRate: null,
   headToHead: [],
   recent: [],
+  bots: botRecordOf([]),
 };
 
 function Record({ record }: { record: VersusRecord }) {
@@ -100,33 +112,10 @@ function Record({ record }: { record: VersusRecord }) {
 
   const headToHeadId = useId();
   const recentId = useId();
-  const totals = [
-    { label: t("versusRecord.played"), value: String(record.played) },
-    { label: t("versusRecord.won"), value: String(record.won) },
-    { label: t("versusRecord.lost"), value: String(record.lost) },
-    ...(record.drawn > 0
-      ? [{ label: t("versusRecord.drawn"), value: String(record.drawn) }]
-      : []),
-    ...(record.winRate == null
-      ? []
-      : [
-          {
-            label: t("versusRecord.winRate"),
-            value: t("versusRecord.percent", { n: record.winRate }),
-          },
-        ]),
-  ];
 
   return (
     <>
-      <dl className={r.totals}>
-        {totals.map((t) => (
-          <div key={t.label} className={r.total}>
-            <dt className={r.totalLabel}>{t.label}</dt>
-            <dd className={r.totalValue}>{t.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <RecordTotals record={record} />
 
       <section className={r.section} aria-labelledby={headToHeadId}>
         <h3 id={headToHeadId} className={r.heading}>

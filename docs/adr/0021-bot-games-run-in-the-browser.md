@@ -8,6 +8,10 @@ A **bot game** (#419) is a versus-style match against a **bot**. It is a single-
 
 **Accounts and guests** play bot games the same way, and neither keeps anything from one. Counting bot games in the versus record and word history from versus and bot games are separate decisions (#425).
 
+## Update: bot games count in the versus record (#451)
+
+An account's bot game is still played and refereed only in the browser, and still saved by the one word-history write it already makes at game over or on leaving (#452). That save now also carries which bot it was and how it ended for the player: won, lost (a match left mid-way is lost, as a room's leaver loses) or drawn (a Typing race tie), in two nullable `duel` columns, `bot` and `bot_result`. The browser sends the result, as it sends the rounds: there is no referee to ask, and the record is only the player's own, so nobody else is cheated by a false one. The server checks only that both fields are there for mode `bot` and on no other mode. The versus record reads them into its VS BOTS section, apart from the record against people.
+
 ## Considered options
 
 - **A room with a server-side bot** (the bot as PLAYER 2, answering through `versusAnswer`). Rejected: it needs the database, Ably and the referee for a game only one person plays, and the bot's timing would suffer from polling.

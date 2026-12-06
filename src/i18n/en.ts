@@ -502,6 +502,9 @@ export const en = {
     heartsAria: "Hearts left: you {mine}, rival {theirs}",
     rivalLeft: "RIVAL LEFT",
     youLeft: "YOU LEFT",
+    /** The record against the bots (#451), under the record against people. */
+    vsBots: "VS BOTS",
+    vsBotsNone: "No bot games yet.",
   },
   /** Bot games (ADR 0021): the Versus area's BOT mode and a game against a bot. Bot names stay the same in every language (`BOTS`). */
   bots: {

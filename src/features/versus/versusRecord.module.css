@@ -1,5 +1,5 @@
 /*
- * The versus record dialog: totals, head-to-head and recent matches. Same
+ * The versus record dialog: totals, head-to-head, recent matches and VS BOTS. Same
  * pixel rules as the rest: 4px borders, square corners, unblurred offset
  * shadows. Names and labels in the pixel font, sentences in the smooth one.
  */
@@ -101,6 +101,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.botFace {
+  flex: none;
+  width: calc(28px * var(--s));
+  height: calc(28px * var(--s));
 }
 
 .row > .name,

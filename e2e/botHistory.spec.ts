@@ -1,18 +1,18 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { en } from "../src/i18n/en";
 import { answersTo } from "./fixtures/answers";
 import { fastForwardTo, prompt } from "./fixtures/duel";
 import { expectHydrated } from "./fixtures/hydration";
-import { test } from "./fixtures/signedIn";
+import { PLAYER_NAME, test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 import { wordRow, wrongAnswer } from "./fixtures/wordbook";
 
 /**
- * A signed-in player's bot game adds to their word history (#452): a miss
- * against the bot is in the Wordbook once they leave the game.
+ * Plays one round of a Word Strike game against PIP, answered "zzzz", then
+ * leaves by MENU once the game is recorded. Gives the meaning the round asked.
  */
-test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
+async function missOneRoundAndLeave(page: Page): Promise<string> {
   const input = page.getByRole("textbox", { name: en.inputLabel });
   const go = page.getByRole("button", { name: en.go });
 
@@ -30,13 +30,38 @@ test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
   // Out of the round after a wrong answer.
   await expect(go).toBeDisabled();
 
-  // Leaving the game sends it to word history (the record's server action); the Wordbook reads it once it is in.
+  // Leaving the game sends it to word history (the record's server action).
   const recorded = page.waitForResponse(
     (r) => "next-action" in r.request().headers(),
   );
 
   await page.getByRole("link", { name: en.menuAria }).click();
   await recorded;
+
+  return meaning;
+}
+
+/** The account menu's VERSUS RECORD dialog, opened from the title screen. */
+async function openVersusRecord(page: Page) {
+  await page.goto("/");
+  await page
+    .getByRole("button", {
+      name: t("account.accountAria", { name: PLAYER_NAME }),
+    })
+    .click();
+  await page.getByRole("menuitem", { name: en.versusRecord.title }).click();
+
+  return page.getByRole("dialog", { name: en.versusRecord.title });
+}
+
+/**
+ * A signed-in player's bot game adds to their word history (#452): a miss
+ * against the bot is in the Wordbook once they leave the game.
+ */
+test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
+  const meaning = await missOneRoundAndLeave(page);
+
+  // The Wordbook reads the game once it is in.
   await page.goto("/wordbook");
 
   // Any word with that meaning: the prompt doesn't say which one it asked.
@@ -48,4 +73,32 @@ test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
   await expect(word).toContainText(t("wordbook.oneMiss"));
   await word.click();
   await expect(wrongAnswer(page, "zzzz")).toBeVisible();
+});
+
+/**
+ * Bot games count in the versus record's VS BOTS section (#451): a bot game
+ * left mid-match is a loss against that bot, while the record against
+ * people stays empty.
+ */
+test("a bot game left mid-match is a loss in VS BOTS", async ({ page }) => {
+  const before = await openVersusRecord(page);
+  const vsBots = before.getByRole("region", { name: en.versusRecord.vsBots });
+
+  await expect(vsBots).toContainText(en.versusRecord.vsBotsNone);
+
+  await missOneRoundAndLeave(page);
+
+  const after = await openVersusRecord(page);
+  const record = after.getByRole("region", { name: en.versusRecord.vsBots });
+
+  await expect(after).toContainText(en.versusRecord.empty);
+  // PLAYED, WON, LOST: no draw and too few games for a win rate.
+  await expect(record.getByRole("definition")).toHaveText(["1", "0", "1"]);
+
+  const pip = record.getByRole("listitem");
+
+  await expect(pip).toContainText("PIP");
+  await expect(pip).toContainText(
+    t("versusRecord.wonLost", { won: 0, lost: 1 }),
+  );
 });

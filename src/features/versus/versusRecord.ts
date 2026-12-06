@@ -1,11 +1,12 @@
 /**
  * The versus record: the row a finished versus match leaves, and an
  * account's totals, head-to-head and recent matches read back from those
- * rows. Pure, so the server and the tests share it.
+ * rows, with its record against the bots from its bot games (#451). Pure,
+ * so the server and the tests share it.
  */
-import { VERSUS } from "../../config/game.ts";
+import { BOT_IDS, type BotId, VERSUS } from "../../config/game.ts";
 import type { VersusMinigameId } from "../../game/minigames/shared/ids";
-import type { versusMatch, versusRoom } from "../../server/schema";
+import type { duel, versusMatch, versusRoom } from "../../server/schema";
 import type { RoomSnapshot, Seat } from "./versus";
 
 export type MatchRow = typeof versusMatch.$inferInsert;
@@ -77,18 +78,75 @@ export type RecentMatch = {
   endedAt: Date;
 };
 
-export type VersusRecord = {
+type Totals = {
   played: number;
   won: number;
   lost: number;
   drawn: number;
   /** Whole percent; null until VERSUS.recordWinRateFrom matches are played. */
   winRate: number | null;
+};
+
+/** The totals from matches played, won and drawn (neither won nor lost). */
+const totalsOf = (played: number, won: number, drawn: number): Totals => ({
+  played,
+  won,
+  lost: played - won - drawn,
+  drawn,
+  winRate:
+    played >= VERSUS.recordWinRateFrom
+      ? Math.round((won / played) * 100)
+      : null,
+});
+
+/** The record against people: versus rooms' matches. */
+type PeopleRecord = Totals & {
   /** One row per rival account, most played first. */
   headToHead: HeadToHead[];
   /** Newest first. */
   recent: RecentMatch[];
 };
+
+/** A bot game as the record reads it; both null on one saved before #451. */
+export type BotGameRow = Pick<typeof duel.$inferSelect, "bot" | "botResult">;
+
+type BotRecord = Totals & {
+  /** Won and lost against each bot played, in `BOTS` order; a draw counts in neither. */
+  perBot: { bot: BotId; won: number; lost: number }[];
+};
+
+export type VersusRecord = PeopleRecord & {
+  /** The VS BOTS section. */
+  bots: BotRecord;
+};
+
+/** An account's record against the bots from its bot games; games with no result don't count. */
+export function botRecordOf(games: BotGameRow[]): BotRecord {
+  const counted = games.filter(
+    (g): g is { bot: BotId; botResult: NonNullable<BotGameRow["botResult"]> } =>
+      g.bot != null && g.botResult != null,
+  );
+  const tally = (list: typeof counted, result: BotGameRow["botResult"]) =>
+    list.filter((g) => g.botResult === result).length;
+  const perBot = BOT_IDS.flatMap((bot) => {
+    const mine = counted.filter((g) => g.bot === bot);
+
+    return mine.length === 0
+      ? []
+      : [
+          {
+            bot,
+            won: tally(mine, "won"),
+            lost: tally(mine, "lost"),
+          },
+        ];
+  });
+
+  return {
+    ...totalsOf(counted.length, tally(counted, "won"), tally(counted, "drawn")),
+    perBot,
+  };
+}
 
 /**
  * One account's versus record from its matches, newest first. Matches
@@ -98,7 +156,7 @@ export type VersusRecord = {
 export function versusRecordOf(
   matches: StoredMatch[],
   userId: string,
-): VersusRecord {
+): PeopleRecord {
   let won = 0;
   let drawn = 0;
   let played = 0;
@@ -166,16 +224,5 @@ export function versusRecordOf(
     .sort((a, b) => b.won + b.lost - (a.won + a.lost))
     .slice(0, VERSUS.recordHeadToHead);
 
-  return {
-    played,
-    won,
-    lost: played - won - drawn,
-    drawn,
-    winRate:
-      played >= VERSUS.recordWinRateFrom
-        ? Math.round((won / played) * 100)
-        : null,
-    headToHead,
-    recent,
-  };
+  return { ...totalsOf(played, won, drawn), headToHead, recent };
 }

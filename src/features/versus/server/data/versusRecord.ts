@@ -1,28 +1,31 @@
-import { desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cacheLife } from "next/cache";
 
 import {
+  botRecordOf,
   type VersusRecord,
   versusRecordOf,
 } from "@/features/versus/versusRecord";
 
 import { getCurrentUser } from "../../../../server/data/user";
 import { getDb } from "../../../../server/db";
-import { user, versusMatch } from "../../../../server/schema";
+import { duel, user, versusMatch } from "../../../../server/schema";
 
 import "server-only";
 
 /**
  * An account's versus record. Rivals are named by their account's current
  * name. Reads every match the account played: a few hundred short rows at
- * most for one player.
+ * most for one player. VS BOTS reads its bot games with a result (#451), on
+ * the duel table's (user_id, ended_at) index.
  */
 export async function readVersusRecord(userId: string): Promise<VersusRecord> {
   const p1 = alias(user, "p1_user");
   const p2 = alias(user, "p2_user");
   const m = versusMatch;
-  const rows = await getDb()
+  const db = getDb();
+  const matches = db
     .select({
       minigame: m.minigame,
       p1UserId: m.p1UserId,
@@ -40,8 +43,19 @@ export async function readVersusRecord(userId: string): Promise<VersusRecord> {
     .leftJoin(p2, eq(p2.id, m.p2UserId))
     .where(or(eq(m.p1UserId, userId), eq(m.p2UserId, userId)))
     .orderBy(desc(m.endedAt));
+  const botGames = db
+    .select({ bot: duel.bot, botResult: duel.botResult })
+    .from(duel)
+    .where(
+      and(
+        eq(duel.userId, userId),
+        eq(duel.mode, "bot"),
+        isNotNull(duel.botResult),
+      ),
+    );
+  const [rows, bots] = await Promise.all([matches, botGames]);
 
-  return versusRecordOf(rows, userId);
+  return { ...versusRecordOf(rows, userId), bots: botRecordOf(bots) };
 }
 
 /**

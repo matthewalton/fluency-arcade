@@ -1,6 +1,7 @@
 /**
  * Unit tests for the versus record: the row a finished match leaves, and an
- * account's totals, head-to-head and recent matches.
+ * account's totals, head-to-head and recent matches, and its record
+ * against the bots (#451).
  *
  *   pnpm test
  */
@@ -8,6 +9,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  type BotGameRow,
+  botRecordOf,
   matchRowOf,
   type RoomSeats,
   type StoredMatch,
@@ -302,5 +305,75 @@ describe("versusRecordOf", () => {
     assert.equal(record.recent[0].rival, "R0");
     assert.equal(record.headToHead.length, 10);
     assert.equal(record.played, 12);
+  });
+});
+
+const game = (
+  bot: BotGameRow["bot"],
+  botResult: BotGameRow["botResult"],
+): BotGameRow => ({ bot, botResult });
+
+describe("botRecordOf", () => {
+  it("is empty before any bot game", () => {
+    assert.deepEqual(botRecordOf([]), {
+      played: 0,
+      won: 0,
+      lost: 0,
+      drawn: 0,
+      winRate: null,
+      perBot: [],
+    });
+  });
+
+  it("totals the games, a draw neither won nor lost", () => {
+    const record = botRecordOf([
+      game("pip", "won"),
+      game("pip", "lost"),
+      game("dash", "drawn"),
+    ]);
+
+    assert.deepEqual(
+      [record.played, record.won, record.lost, record.drawn],
+      [3, 1, 1, 1],
+    );
+  });
+
+  it("gives a win rate only from five games played", () => {
+    const four = ["won", "won", "lost", "won"] as const;
+
+    assert.equal(botRecordOf(four.map((r) => game("sage", r))).winRate, null);
+    assert.equal(
+      botRecordOf([...four, "lost" as const].map((r) => game("sage", r)))
+        .winRate,
+      60,
+    );
+  });
+
+  it("has one won-lost row per bot played, in the bots' order", () => {
+    const record = botRecordOf([
+      game("blitz", "lost"),
+      game("pip", "won"),
+      game("blitz", "won"),
+      game("pip", "won"),
+      game("blitz", "lost"),
+    ]);
+
+    assert.deepEqual(record.perBot, [
+      { bot: "pip", won: 2, lost: 0 },
+      { bot: "blitz", won: 1, lost: 2 },
+    ]);
+  });
+
+  it("keeps a row for a bot whose games were all drawn", () => {
+    assert.deepEqual(botRecordOf([game("dash", "drawn")]).perBot, [
+      { bot: "dash", won: 0, lost: 0 },
+    ]);
+  });
+
+  it("leaves out bot games saved before results were kept", () => {
+    const record = botRecordOf([game("pip", null), game(null, null)]);
+
+    assert.equal(record.played, 0);
+    assert.deepEqual(record.perBot, []);
   });
 });
