@@ -1,9 +1,8 @@
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import {
-  buildRound,
   practiceWords,
-  startDraw,
   startPracticeDraw,
+  wordStrikeRules,
 } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import {
   type LangText,
@@ -109,13 +108,11 @@ function WordStrikeHowTo({ pack, opts }: ShowcaseProps) {
 }
 
 export const wordStrike: StripMinigame = {
-  id: "word-strike",
+  ...wordStrikeRules,
   usesDirection: true,
   usesDifficulty: true,
   typesAnswers: true,
   hasContent: HAS_CONTENT["word-strike"],
-  sampleRound: (pack, opts) => buildRound(pack, opts, askableWords(pack)[0]),
-  startDraw,
   practiceItems: (pack, missedItemIds) =>
     practiceWords(pack, missedItemIds).map((w) => w.id),
   startPracticeDraw,

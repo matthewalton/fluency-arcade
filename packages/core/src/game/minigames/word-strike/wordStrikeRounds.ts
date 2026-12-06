@@ -15,6 +15,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  type RoundRules,
   targetText,
 } from "../../types.ts";
 
@@ -200,3 +201,10 @@ export function startPracticeDraw(
     workIn: () => {},
   };
 }
+
+/** Word Strike's rules, the same in every app: its sample round and its draw. */
+export const wordStrikeRules: RoundRules = {
+  id: "word-strike",
+  sampleRound: (pack, opts) => buildRound(pack, opts, askableWords(pack)[0]),
+  startDraw,
+};
