@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { WORDBOOK } from "@/config/game";
 import type { WeekTip } from "@/features/coach/weekSummary";
+import type { MissedLists } from "@/features/study/missedLists";
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
 import type { Wordbook } from "@/features/wordbook/server/wordbook";
 import {
@@ -89,7 +90,9 @@ function practiceOnly(
 function NoWords({ summary }: { summary: WeekTip | null }) {
   return (
     <>
-      {summary && <WordbookCoach tip={{ kind: "welcome" }} only={null} />}
+      {summary && (
+        <WordbookCoach tip={{ kind: "welcome" }} missed={null} only={null} />
+      )}
       <div className={w.panel}>
         <Empty play={!summary} />
       </div>
@@ -108,6 +111,7 @@ export function Book({
   loaded,
   book,
   summary,
+  missed,
 }: {
   /** The URL the server loaded `book` for. */
   loaded: WordbookPlace;
@@ -115,6 +119,8 @@ export function Book({
   book: Wordbook | null;
   /** Stik's weekly summary; null for a failed read. */
   summary: WeekTip | null;
+  /** The account's missed items, for practice; null for a failed read. */
+  missed: MissedLists | null;
 }) {
   const t = useTranslations();
 
@@ -142,6 +148,7 @@ export function Book({
       {summary && (
         <WordbookCoach
           tip={summary}
+          missed={missed}
           only={practiceOnly(loaded, nav, matches)}
         />
       )}

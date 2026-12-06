@@ -1,23 +1,28 @@
+import type { MissedLists } from "@/features/study/missedLists";
 import { type PracticeWay, practiceWays } from "@/features/study/practiceWays";
 import { useLastMissed } from "@/features/study/useLastMissed";
 import { narrowMissed } from "@/features/wordbook/wordbookFilter";
 import type { LanguagePack } from "@/packs/types";
 
-/** Ways with their counts, or null until every count has loaded. */
+type CountedWay = PracticeWay & { count: number };
+
+/** Ways with their counts from these missed lists (cut to `only`), or null while any count is missing. */
+export function countedWays(
+  pack: LanguagePack,
+  missed: MissedLists | null,
+  only: readonly string[] | null,
+): CountedWay[] | null {
+  const ways = practiceWays(pack, missed && narrowMissed(missed, only));
+
+  return ways.every((w): w is CountedWay => typeof w.count === "number")
+    ? ways
+    : null;
+}
+
+/** Ways with their counts, from the missed lists read in the browser, or null until every count has loaded. */
 export function usePracticeWays(
   pack: LanguagePack,
   userId: string,
-  only: readonly string[] | "loading" | null,
-): (PracticeWay & { count: number })[] | null {
-  const missed = useLastMissed(pack.meta.id, userId);
-  const ways = practiceWays(
-    pack,
-    missed && narrowMissed(missed, only === "loading" ? null : only),
-  );
-
-  return ways.every(
-    (w): w is PracticeWay & { count: number } => typeof w.count === "number",
-  )
-    ? ways
-    : null;
+): CountedWay[] | null {
+  return countedWays(pack, useLastMissed(pack.meta.id, userId), null);
 }

@@ -33,7 +33,7 @@ export function PracticeChooser({
   userId: string;
   onClose: () => void;
 }) {
-  const ways = usePracticeWays(pack, userId, null);
+  const ways = usePracticeWays(pack, userId);
 
   return (
     ways && <PracticeChooserDialog ways={ways} only={null} onClose={onClose} />
