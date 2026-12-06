@@ -1,14 +1,9 @@
-import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import { useState } from "react";
 
-import { BOTS, COUNTDOWN_MS, FUSE_SEGMENTS, RACE, RULES } from "@/config/game";
+import { BOTS, COUNTDOWN_MS, RACE } from "@/config/game";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
-import {
-  initialRace,
-  raceReducer,
-  raceScore,
-  timeBarLit,
-} from "@/game/minigames/typing-race/race";
-import { splitTyped } from "@/game/minigames/typing-race/raceWord";
+import { raceScore } from "@/game/minigames/typing-race/race";
+import { useRaceClock } from "@/game/minigames/typing-race/useRaceClock";
 import { seededRandom } from "@/lib/random";
 import type { LanguagePack } from "@/packs/types";
 
@@ -18,13 +13,10 @@ import type { BotExpression } from "./botExpression";
 import type { BotMatch, BotSetup } from "./botGame";
 import { botRaceAt, planBotRace } from "./botRace";
 
-/** How often the race's clock is read: the HUD's seconds, the countdown's beats and the bot's words. */
-const FRAME_MS = 100;
-
 /**
  * A bot match in Typing race, by versus rules: one 60-second race on one
- * text, more words right wins and a tie is a draw. Solo's pure reducer runs
- * the player's typing; the bot's words go through the same text at its
+ * text, more words right wins and a tie is a draw. The race clock
+ * (`useRaceClock`) runs the player's typing on this browser's clock; the bot's words go through the same text at its
  * profile's pace, mistyped ones not counting. Nothing leaves the browser.
  */
 export function useBotRace(
@@ -32,9 +24,6 @@ export function useBotRace(
   setup: BotSetup,
   match: BotMatch,
 ) {
-  const [state, dispatch] = useReducer(raceReducer, undefined, initialRace);
-  // Whole seconds left: the HUD changes once a second, not every frame.
-  const [secondsLeft, setSecondsLeft] = useState(RACE.runMs / 1000);
   const [pieces] = useState(() => racePiecesOf(pack, match.draw[0]));
   const [plan] = useState(() =>
     planBotRace({
@@ -44,72 +33,27 @@ export function useBotRace(
     }),
   );
   const [botAt, setBotAt] = useState(() => botRaceAt(plan, 0));
-  /** When the race starts (performance.now), set as the countdown starts. */
-  const startsAt = useRef(0);
-  const over = state.phase === "gameOver";
+  // The race starts once the countdown from now is over, by this browser's clock.
+  const [startsAt] = useState(() => performance.now() + COUNTDOWN_MS);
+  const { state, secondsLeft, lit, type, enter } = useRaceClock({
+    now: () => performance.now(),
+    startsAt,
+    deadline: startsAt + RACE.runMs,
+    pieces,
+    over: false,
+    // The bot's words as far as the race's clock has got.
+    onFrame: (t) => {
+      const next = botRaceAt(plan, Math.min(RACE.runMs, t - startsAt));
 
-  const frame = useEffectEvent(() => {
-    const now = performance.now();
-
-    if (state.phase === "idle") {
-      startsAt.current = now + COUNTDOWN_MS;
-      dispatch({ type: "countdown" });
-
-      return;
-    }
-
-    if (state.phase === "countdown") {
-      const left = startsAt.current - now;
-
-      if (left <= 0) {
-        dispatch({ type: "start", pieces, at: startsAt.current });
-      } else if (
-        state.count > 0 &&
-        left <= RULES.countdownGoMs + (state.count - 1) * RULES.countdownBeatMs
+      if (
+        next.progress.finished !== botAt.progress.finished ||
+        next.wrong !== botAt.wrong
       ) {
-        dispatch({ type: "tick" });
+        setBotAt(next);
       }
-
-      return;
-    }
-
-    if (over) {
-      return;
-    }
-
-    const elapsed = Math.min(RACE.runMs, now - startsAt.current);
-    const next = botRaceAt(plan, elapsed);
-
-    if (
-      next.progress.finished !== botAt.progress.finished ||
-      next.wrong !== botAt.wrong
-    ) {
-      setBotAt(next);
-    }
-
-    setSecondsLeft(Math.ceil((RACE.runMs - elapsed) / 1000));
-
-    if (elapsed >= RACE.runMs) {
-      dispatch({ type: "timeUp" });
-    }
+    },
   });
-
-  useEffect(() => {
-    const id = window.setInterval(frame, FRAME_MS);
-
-    return () => window.clearInterval(id);
-  }, []);
-
-  /** What the input holds now; returns the word still being typed. */
-  const type = (value: string, composing: string): string => {
-    dispatch({ type: "input", value, composing, at: performance.now() });
-
-    return splitTyped(value, composing).rest;
-  };
-
-  /** Enter finishes the word typed so far, as Space does. */
-  const enter = () => dispatch({ type: "enter", at: performance.now() });
-
+  const over = state.phase === "gameOver";
   const you = raceScore(state);
   // The player runs as PLAYER 1, the bot as PLAYER 2, so versus's rule picks the winner.
   const winner = over
@@ -123,11 +67,6 @@ export function useBotRace(
       : winner === BOT_SEAT
         ? "lose"
         : "win";
-  const lit = over
-    ? 0
-    : state.phase === "playing"
-      ? timeBarLit(secondsLeft * 1000)
-      : FUSE_SEGMENTS;
   const face: BotExpression =
     result === "win"
       ? "out"
