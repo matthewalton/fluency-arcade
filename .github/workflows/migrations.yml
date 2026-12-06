@@ -1,6 +1,6 @@
 # Migration test (ADR 0014): every PR's migrations are applied to a throwaway Neon branch made from
 # prod, checked there, and the branch is deleted again, even when a step fails. A PR that changes
-# nothing under drizzle/ or src/server/schema.ts passes in seconds without making a branch.
+# nothing under apps/web/drizzle/ or apps/web/src/server/schema.ts passes in seconds without making a branch.
 name: Migration test
 
 on:
@@ -37,7 +37,7 @@ jobs:
         id: changes
         run: |
           # HEAD is the merge commit, and its first parent is main, so this is exactly the PR's diff.
-          changes=$(git diff --name-status HEAD^1 HEAD -- drizzle src/server/schema.ts)
+          changes=$(git diff --name-status HEAD^1 HEAD -- apps/web/drizzle apps/web/src/server/schema.ts)
           if [ -z "$changes" ]; then
             echo "No migration changes: skipped"
             echo "test=false" >> "$GITHUB_OUTPUT"
@@ -46,14 +46,14 @@ jobs:
           echo "$changes"
           # A migration file already on main that this PR edits, deletes or renames. The journal
           # always changes when one is added, so it is left out.
-          edited=$(echo "$changes" | awk '$1 !~ /^A/ && $2 ~ /^drizzle\// && $2 != "drizzle/meta/_journal.json" { print $2 }')
+          edited=$(echo "$changes" | awk '$1 !~ /^A/ && $2 ~ /^apps\/web\/drizzle\// && $2 != "apps/web/drizzle/meta/_journal.json" { print $2 }')
           if [ -n "$edited" ]; then
             echo "$edited"
             echo "::error::Migrations already on main are never edited: add a new one with \`pnpm db:generate\`"
             exit 1
           fi
           # Breaking changes in a new migration: a warning, not a failure.
-          for file in $(echo "$changes" | awk '$1 ~ /^A/ && $2 ~ /^drizzle\/.*\.sql$/ { print $2 }'); do
+          for file in $(echo "$changes" | awk '$1 ~ /^A/ && $2 ~ /^apps\/web\/drizzle\/.*\.sql$/ { print $2 }'); do
             if grep -inE '\bDROP\b|\bRENAME\b|ALTER COLUMN .* (SET DATA )?TYPE\b' "$file"; then
               echo "::warning file=$file::This migration drops, renames or changes the type of something. Migrations must work with the code that is live now (docs/standards.md section 7): make a destructive change in two PRs."
             fi
@@ -129,11 +129,11 @@ jobs:
       - name: Check drizzle/ against the schema
         if: steps.changes.outputs.test == 'true'
         run: |
-          pnpm exec drizzle-kit check
+          pnpm --filter @fluency-arcade/web exec drizzle-kit check
           pnpm db:generate
-          if [ -n "$(git status --porcelain drizzle)" ]; then
-            git status --porcelain drizzle
-            echo "::error::src/server/schema.ts and drizzle/ disagree: run \`pnpm db:generate\` and commit the new migration"
+          if [ -n "$(git status --porcelain apps/web/drizzle)" ]; then
+            git status --porcelain apps/web/drizzle
+            echo "::error::apps/web/src/server/schema.ts and apps/web/drizzle/ disagree: run \`pnpm db:generate\` and commit the new migration"
             exit 1
           fi
 

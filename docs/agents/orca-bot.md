@@ -104,7 +104,7 @@ Each run:
 ### What counts as done for a worker
 
 - The branch is cut from `origin/main`, and each commit does one thing.
-- The code follows `docs/standards.md`, and `pnpm format:check && pnpm check:packs && pnpm lint && pnpm lint:css && pnpm knip && pnpm exec tsc --noEmit && pnpm test` passes.
+- The code follows `docs/standards.md`, and `pnpm format:check && pnpm check:packs && pnpm lint && pnpm lint:css && pnpm knip && pnpm typecheck && pnpm test` passes.
 - Once the PR is open and Checks pass, the worker tells you (one message, not `worker_done`) and keeps watching the PR. After the review lands it fixes or answers each finding (see Review), and only then reports done.
 - The issue's **Demo flow** is recorded at desktop and embedded in the PR (see Demo recording). Phone width too, only if the change is phone-specific UI. If the issue has no Demo flow, the worker records the shortest path from the title screen to the change.
 - Glossary terms are used in code, the PR and commits.
@@ -132,7 +132,7 @@ Every PR gets one review from a separate **reviewer worker** before it is ready.
    **Spec:** matches #<issue> / differs: <how>
 
    **High**
-   - H1 `src/game/duel.ts:142`: <what is wrong>. Breaks: <standards section and rule>. Fix: <suggested fix>.
+   - H1 `packages/core/src/game/duel.ts:142`: <what is wrong>. Breaks: <standards section and rule>. Fix: <suggested fix>.
 
    **Medium**
    - M1 …

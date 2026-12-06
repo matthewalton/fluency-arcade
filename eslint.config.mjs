@@ -1,13 +1,15 @@
+/**
+ * The lint rules every workspace shares (docs/standards.md). Each workspace's own
+ * `eslint.config.mjs` builds on `base`, `typed` and `last`, with globs relative to
+ * its own folder; this file's default export lints the few files at the repo root.
+ */
 import path from "node:path";
 
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import checkFile from "eslint-plugin-check-file";
-import jsxA11y from "eslint-plugin-jsx-a11y";
 import promise from "eslint-plugin-promise";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tseslint from "typescript-eslint";
@@ -65,7 +67,6 @@ const noClientDirective = {
 // A `server/data/` folder anywhere under `src/` (`src/server/data/`, `src/features/<area>/server/data/`)
 // reads the database on the server; a client file gets its data as props.
 // A type-only import is erased at build time, so it is allowed.
-const SRC = path.join(import.meta.dirname, "src") + path.sep;
 const SERVER_DATA = `${path.sep}server${path.sep}data${path.sep}`;
 const noServerDataInClient = {
   meta: { type: "problem", schema: [] },
@@ -74,11 +75,14 @@ const noServerDataInClient = {
       return {};
     }
 
+    // ESLint runs in the workspace's folder, so this is the workspace's `src/`.
+    const src = path.join(context.cwd, "src");
+
     return {
       ImportDeclaration(node) {
         const source = node.source.value;
         const target = source.startsWith("@/")
-          ? path.join(import.meta.dirname, "src", source.slice(2))
+          ? path.join(src, source.slice(2))
           : source.startsWith(".")
             ? path.resolve(path.dirname(context.filename), source)
             : null;
@@ -88,7 +92,7 @@ const noServerDataInClient = {
             node.specifiers.every((spec) => spec.importKind === "type"));
 
         if (
-          target?.startsWith(SRC) &&
+          target?.startsWith(src + path.sep) &&
           target.includes(SERVER_DATA) &&
           !typeOnly
         ) {
@@ -114,32 +118,31 @@ const BLOCKS = [
   "multiline-block-like",
 ];
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
+// The TypeScript files the typed rules read.
+const TYPED = [
+  "src/**/*.{ts,tsx,mts}",
+  "scripts/**/*.{ts,mts}",
+  "e2e/**/*.ts",
+  "playwright.config.ts",
+];
+
+/** The typed rules' parser settings for the workspace in `dirname`, which holds its tsconfig.json. */
+export const typed = (dirname) => ({
+  files: TYPED,
+  languageOptions: {
+    parserOptions: { projectService: true, tsconfigRootDir: dirname },
+  },
+});
+
+/** The shared rules; a workspace puts its own after them. */
+export const base = [
   // Strict, type-aware TypeScript rules (docs/standards.md section 2, ADR 0017).
   ...tseslint.configs.strictTypeChecked.map((config) => ({
     ...config,
-    files: [
-      "src/**/*.{ts,tsx,mts}",
-      "scripts/**/*.{ts,mts}",
-      "e2e/**/*.ts",
-      "playwright.config.ts",
-    ],
+    files: TYPED,
   })),
   {
-    files: [
-      "src/**/*.{ts,tsx,mts}",
-      "scripts/**/*.{ts,mts}",
-      "e2e/**/*.ts",
-      "playwright.config.ts",
-    ],
-    languageOptions: {
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
+    files: TYPED,
     rules: {
       "@typescript-eslint/ban-ts-comment": [
         "error",
@@ -172,12 +175,7 @@ const eslintConfig = defineConfig([
   },
   // async/await with try / catch / finally, never .then(), .catch() or .finally() (docs/standards.md section 1).
   {
-    files: [
-      "src/**/*.{ts,tsx,mts}",
-      "scripts/**/*.{ts,mts}",
-      "e2e/**/*.ts",
-      "playwright.config.ts",
-    ],
+    files: TYPED,
     plugins: { promise },
     rules: { "promise/prefer-await-to-then": ["error", { strict: true }] },
   },
@@ -197,34 +195,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: [
-      "src/components/**/*.tsx",
-      "src/features/**/*.tsx",
-      "src/app/**/*.tsx",
-    ],
-    rules: {
-      "max-lines": [
-        "error",
-        { max: 200, skipBlankLines: true, skipComments: true },
-      ],
-    },
-  },
-  {
-    files: ["src/**/*.tsx"],
-    rules: {
-      "max-lines-per-function": [
-        "error",
-        { max: 80, skipBlankLines: true, skipComments: true, IIFEs: true },
-      ],
-    },
-  },
-  {
-    files: [
-      "src/**/*.{ts,tsx,mts}",
-      "scripts/**/*.{ts,mts}",
-      "e2e/**/*.ts",
-      "playwright.config.ts",
-    ],
+    files: TYPED,
     plugins: {
       standards: {
         rules: {
@@ -241,27 +212,6 @@ const eslintConfig = defineConfig([
         { selector: "ExportNamedDeclaration[source]", message: reExportRule },
       ],
       "standards/no-re-export": "error",
-      "standards/no-server-data-in-client": "error",
-      // next/router is the Pages Router; the App Router navigates with next/navigation.
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "next/router",
-              message:
-                "next/router is the Pages Router (docs/standards.md section 10): use next/navigation or Link.",
-            },
-          ],
-        },
-      ],
-      // React Compiler rules (eslint-plugin-react-hooks 7), kept as errors whatever eslint-config-next defaults to.
-      "react-hooks/set-state-in-effect": "error",
-      "react-hooks/set-state-in-render": "error",
-      "react-hooks/refs": "error",
-      "react-hooks/purity": "error",
-      "react-hooks/immutability": "error",
-      "react-hooks/static-components": "error",
     },
   },
   {
@@ -274,16 +224,6 @@ const eslintConfig = defineConfig([
     ],
     rules: { "max-lines": "off" },
   },
-  // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
-  {
-    files: [
-      "src/lib/**/*.{ts,tsx}",
-      "src/features/**/*.ts",
-      "src/game/**/*.ts",
-      "src/**/use[A-Z]*.ts",
-    ],
-    rules: { "standards/no-client-directive": "error" },
-  },
   // Consistency (docs/standards.md section 8): one way to write each thing.
   {
     plugins: { "simple-import-sort": simpleImportSort },
@@ -293,11 +233,6 @@ const eslintConfig = defineConfig([
       "no-console": ["error", { allow: ["warn", "error"] }],
       "prefer-const": "error",
       "object-shorthand": "error",
-      "react/self-closing-comp": "error",
-      "react/jsx-curly-brace-presence": [
-        "error",
-        { props: "never", children: "never" },
-      ],
       // Node built-ins, packages, `@/` paths, relative imports, then styles: shared ones before the
       // file's own, so the file's own rules still come later in the cascade.
       "simple-import-sort/imports": [
@@ -317,12 +252,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: [
-      "src/**/*.{ts,tsx,mts}",
-      "scripts/**/*.{ts,mts}",
-      "e2e/**/*.ts",
-      "playwright.config.ts",
-    ],
+    files: TYPED,
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
       // Components and types PascalCase, everything else camelCase, constants may be UPPER_CASE.
@@ -364,12 +294,7 @@ const eslintConfig = defineConfig([
   // File names (docs/standards.md section 8): components PascalCase.tsx, other modules camelCase.ts,
   // Next.js route files as Next.js names them.
   {
-    files: [
-      "src/**/*.{ts,tsx,mts}",
-      "scripts/**/*.{ts,mts}",
-      "e2e/**/*.ts",
-      "playwright.config.ts",
-    ],
+    files: TYPED,
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/filename-naming-convention": [
@@ -385,9 +310,11 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // Accessibility (docs/standards.md section 6): jsx-a11y's strict preset on top of eslint-config-next.
-  { files: ["src/**/*.tsx"], rules: jsxA11y.flatConfigs.strict.rules },
-  // Turns off every ESLint style rule Prettier owns; after every other block so none turns one back on.
+];
+
+/** After a workspace's own rules, so none of them turns a style rule back on. */
+export const last = [
+  // Turns off every ESLint style rule Prettier owns.
   prettier,
   // eslint-config-prettier turns curly off, but "all" never conflicts with Prettier (its docs say so).
   { rules: { curly: ["error", "all"] } },
@@ -412,14 +339,11 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
-]);
+];
 
-export default eslintConfig;
+export default defineConfig([
+  ...base,
+  ...last,
+  // Each workspace lints itself (`pnpm -r lint`).
+  globalIgnores(["apps/**", "packages/**"]),
+]);
