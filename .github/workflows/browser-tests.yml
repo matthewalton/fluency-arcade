@@ -17,13 +17,15 @@ permissions:
 
 jobs:
   browser-tests:
-    name: Browser tests (${{ matrix.label }}, ${{ matrix.shard }} of 2)
+    name: Browser tests (${{ matrix.label }}, ${{ matrix.shard }} of ${{ matrix.total }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
+        # The shard count: raise it with the list above.
+        total: [2]
         project: [desktop, phone]
         include:
           - project: desktop
@@ -58,7 +60,7 @@ jobs:
         run: pnpm exec playwright install-deps ${{ matrix.browser }}
 
       - name: Browser tests
-        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.total }}
         # A placeholder, not a secret: Better Auth wants a non-default secret, and the signed-in tests sign
         # their test players' session cookies with it (ADR 0021).
         env:
@@ -68,6 +70,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-traces-${{ matrix.project }}-${{ matrix.shard }}-of-2
+          name: playwright-traces-${{ matrix.project }}-${{ matrix.shard }}-of-${{ matrix.total }}
           path: test-results/
           retention-days: 7
