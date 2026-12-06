@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ComponentProps, useEffect } from "react";
+import type { ComponentProps } from "react";
 
-import { keyOwnedElsewhere } from "@/lib/keys";
+import { useHotkey } from "@/lib/useHotkey";
 
 /**
  * A link that `hotkey` (one letter, in lower case) opens too, unless the
@@ -17,20 +17,7 @@ export function HotkeyLink({
 }: ComponentProps<typeof Link> & { hotkey: string; href: string }) {
   const router = useRouter();
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== hotkey || e.repeat || keyOwnedElsewhere(e)) {
-        return;
-      }
-
-      e.preventDefault();
-      router.push(href);
-    };
-
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router, hotkey, href]);
+  useHotkey(hotkey, () => router.push(href));
 
   return <Link href={href} {...props} />;
 }

@@ -7,6 +7,7 @@ import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { HEART_PATH } from "../../components/pixelHeart";
 import { HubCard } from "./HubCard";
 import { RememberedStudyCard } from "./RememberedStudyCard";
+import { VersusCard } from "./VersusCard";
 
 import n from "../../components/nav.module.css";
 
@@ -16,9 +17,11 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 /**
  * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
  * `daily`, the daily challenge's card, then LEADERBOARD. STUDY opens the
- * Wordbook as this browser left it for `packId`; a page's fallback, with no
- * pack yet, shows the same cards with STUDY to plain `/wordbook`. Keys: the arrow keys move between
- * the cards (`ArrowNav`), V opens the Versus area (`HotkeyLink`).
+ * Wordbook as this browser left it for `packId`, and VERSUS asks a guest to
+ * sign in (`VersusCard`); a page's fallback, with no pack or account yet,
+ * shows the same cards with STUDY to plain `/wordbook` and VERSUS to
+ * `/versus`. Keys: the arrow keys move between the cards (`ArrowNav`), V
+ * opens VERSUS.
  */
 export async function HubCards({
   daily,
@@ -28,6 +31,20 @@ export async function HubCards({
   packId?: string;
 }) {
   const t = await getTranslations();
+  const versus = {
+    name: t("nav.versus"),
+    line: t("nav.versusLine"),
+    icon: (
+      <svg
+        viewBox="0 0 7 6"
+        className={n.cardIcon}
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path fill="currentColor" d={HEART_PATH} />
+      </svg>
+    ),
+  };
   const study = {
     className: n.cardStudy,
     name: t("nav.study"),
@@ -53,23 +70,16 @@ export async function HubCards({
           </svg>
         }
       />
-      <HubCard
-        href="/versus"
-        hotkey="v"
-        className={n.cardVersus}
-        name={t("nav.versus")}
-        line={t("nav.versusLine")}
-        icon={
-          <svg
-            viewBox="0 0 7 6"
-            className={n.cardIcon}
-            shapeRendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path fill="currentColor" d={HEART_PATH} />
-          </svg>
-        }
-      />
+      {packId ? (
+        <VersusCard {...versus} />
+      ) : (
+        <HubCard
+          href="/versus"
+          hotkey="v"
+          className={n.cardVersus}
+          {...versus}
+        />
+      )}
       {packId ? (
         <RememberedStudyCard packId={packId} {...study} />
       ) : (
