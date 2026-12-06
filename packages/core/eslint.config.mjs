@@ -30,6 +30,27 @@ const APP_CODE = [
   },
 ];
 
+const DOM_GLOBALS = [
+  "window",
+  "document",
+  "navigator",
+  "location",
+  "history",
+  "localStorage",
+  "sessionStorage",
+].map((name) => ({ name, message: rule + "no DOM." }));
+
+const NODE_GLOBALS = [
+  "process",
+  "Buffer",
+  "require",
+  "__dirname",
+  "__filename",
+].map((name) => ({
+  name,
+  message: rule + "no Node globals outside tests and scripts.",
+}));
+
 /** Core's lint rules: the shared ones, plus the rule that keeps web, React, Next.js, the DOM and server code out. */
 export default defineConfig([
   ...base,
@@ -38,18 +59,7 @@ export default defineConfig([
     files: ["src/**/*.{ts,mts}", "scripts/**/*.mts"],
     rules: {
       "no-restricted-imports": ["error", { patterns: APP_CODE }],
-      "no-restricted-globals": [
-        "error",
-        ...[
-          "window",
-          "document",
-          "navigator",
-          "location",
-          "history",
-          "localStorage",
-          "sessionStorage",
-        ].map((name) => ({ name, message: rule + "no DOM." })),
-      ],
+      "no-restricted-globals": ["error", ...DOM_GLOBALS],
     },
   },
   {
@@ -68,6 +78,7 @@ export default defineConfig([
           ],
         },
       ],
+      "no-restricted-globals": ["error", ...DOM_GLOBALS, ...NODE_GLOBALS],
     },
   },
   ...last,
