@@ -9,11 +9,12 @@ import { getPackShell } from "@/packs";
 
 import { Button, buttonClass } from "../../components/ui/Button";
 import { SoundButton } from "../sound/SoundButton";
+import { botOfferHref } from "./matchmaking";
 
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
 
-/** An open room nobody joined has expired: "Nobody turned up", SEARCH AGAIN with the same settings, and BACK to the Versus area. */
+/** An open room nobody joined has expired: "Nobody turned up", SEARCH AGAIN with the same settings, PLAY A BOT with them instead, and BACK to the Versus area. */
 export function SearchExpired({
   search: { packId, ...choice },
 }: {
@@ -52,6 +53,15 @@ export function SearchExpired({
         >
           {busy === "find" ? t("versus.working") : t("versus.searchAgain")}
         </Button>
+        <Link
+          href={botOfferHref(choice)}
+          className={buttonClass(
+            `${styles.goldButton} ${v.menuLink}`,
+            "outlined",
+          )}
+        >
+          {t("versus.playBot")}
+        </Link>
         {error && (
           <p className={v.messageBody} role="alert">
             {error}
