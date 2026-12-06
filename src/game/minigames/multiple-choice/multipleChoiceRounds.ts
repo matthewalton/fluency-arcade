@@ -39,20 +39,21 @@ export function distractors(
   shown: (w: WordItem) => string,
   isRight: (text: string) => boolean,
 ): WordItem[] {
-  const pool = askableWords(pack).filter(
-    (w) => w.id !== word.id && !isRight(shown(w)),
-  );
+  const pool = askableWords(pack).filter((w) => w.id !== word.id);
   const near = (random ? shuffle(pool, random) : pool).sort(
     (a, b) => Math.abs(a.tier - word.tier) - Math.abs(b.tier - word.tier),
   );
   const picked: WordItem[] = [];
 
+  // Matching is slow, so only the candidates reached are checked, not the
+  // whole pack: checking every word made each round scan the pack.
   for (const candidate of near) {
     if (picked.length === count) {
       break;
     }
 
     if (
+      !isRight(shown(candidate)) &&
       ![word, ...picked].some((other) => sameAnswer(pack, candidate, other))
     ) {
       picked.push(candidate);
