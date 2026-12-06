@@ -120,21 +120,23 @@ async function writeRounds(
   row: RoundRow,
   rounds: readonly SeatRound[],
 ): Promise<void> {
-  const pack = await loadPack(room.packId);
-  const writes = (["p1", "p2"] as const).flatMap((seat) => {
+  const seats = (["p1", "p2"] as const).flatMap((seat) => {
     const userId = accountOf(room, seat);
     const mine = rounds.filter((r) => r.seat === seat);
 
-    return userId && mine.length > 0
-      ? accountWrite(pack, room, row, userId, mine)
-      : [];
+    return userId && mine.length > 0 ? [{ userId, mine }] : [];
   });
 
-  if (writes.length === 0) {
+  if (seats.length === 0) {
     return;
   }
 
   try {
+    const pack = await loadPack(room.packId);
+    const writes = seats.flatMap(({ userId, mine }) =>
+      accountWrite(pack, room, row, userId, mine),
+    );
+
     // neon-http runs a batch as one transaction.
     await getDb().batch([writes[0], ...writes.slice(1)]);
   } catch (error) {
