@@ -32,7 +32,7 @@ Paths starting `src/`, `e2e/`, `scripts/` or `drizzle/` are the web app's, under
 | --- | --- |
 | `packages/core/src/config/game.ts` | Game name, default pack id, duel rules (hearts, fuse, scoring) |
 | `packages/core/src/i18n/en.ts` | All interface text: the English messages file (the only interface language for now), loaded by `src/i18n/request.ts`, which sits with the rest of the next-intl setup in `src/i18n/`, and read through `useTranslations()` or `getTranslations()` |
-| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json` |
+| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json`, and `content.ts`, which the registry imports for the pack's words and gaps |
 | `packages/core/src/packs/schema.ts` | Pack schemas (zod); `packages/core/src/packs/types.ts` infers the types from them |
 | `packages/core/src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
 | `packages/core/scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
@@ -88,7 +88,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 
 ## Adding a language pack
 
-1. Copy `packages/core/src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
+1. Copy `packages/core/src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content). `content.ts` is copied as it is.
 2. Every pack's words font is Jua, declared once with `next/font` (`src/fonts/words.ts`, ADR 0003); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). If the pack's script has characters neither font draws (kana, kanji, Chinese characters), list system fonts for them in `meta.json` → `fonts.system`, by name, tried in turn (copy them from `ja-en` or `zh-en`).
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.

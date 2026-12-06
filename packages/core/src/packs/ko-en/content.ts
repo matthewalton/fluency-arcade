@@ -1,0 +1,12 @@
+import type { GapPrompt, PackContent, WordItem } from "../types.ts";
+import gaps from "./gaps.json" with { type: "json" };
+import words from "./words.json" with { type: "json" };
+
+/**
+ * The pack's words and gaps, the bulk of it: a module of its own, so the
+ * registry loads it only for a pack in use (`loadPack`).
+ */
+export const content: PackContent = {
+  words: words as WordItem[],
+  gaps: gaps as GapPrompt[],
+};
