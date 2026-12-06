@@ -67,6 +67,9 @@ export function useDuel(
   const drawRef = useRef<RoundDraw | null>(null);
   // The missed list as loaded, until the reducer's copy is in state.
   const loadedMissedRef = useRef<string[] | null>(null);
+  // That load (it never rejects): a practice duel deals only the missed
+  // items, so its GO waits for it to settle.
+  const missedLoadRef = useRef<Promise<void> | null>(null);
 
   // Items last missed in this prompt kind, for comebacks and the draw order
   // (accounts only). Play again carries the list on from the duel's rounds
@@ -99,7 +102,7 @@ export function useDuel(
       dispatch({ type: "loadLastMissed", itemIds });
     };
 
-    void load();
+    missedLoadRef.current = load();
 
     return () => {
       live = false;
@@ -220,7 +223,30 @@ export function useDuel(
     });
   };
 
-  const fuseLit = useRoundClock({ state, dispatch, begin, advance });
+  /** GO; a practice duel deals once its missed items have loaded (at once when they already have). */
+  const beginWhenReady = () => {
+    const loading = missedLoadRef.current;
+
+    if (practice && !daily && loading) {
+      const beginAfter = async () => {
+        await loading;
+        begin();
+      };
+
+      void beginAfter();
+
+      return;
+    }
+
+    begin();
+  };
+
+  const fuseLit = useRoundClock({
+    state,
+    dispatch,
+    begin: beginWhenReady,
+    advance,
+  });
 
   /** START on the ready screen, or play again after game over. */
   const start = () => dispatch({ type: "countdown" });
