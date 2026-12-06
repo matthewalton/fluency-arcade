@@ -6,7 +6,10 @@ import type { AccountUser } from "@/server/data/user";
 import { forgetAccount } from "@/server/session";
 
 import { authClient } from "./authClient";
-import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
+import {
+  type FreshSessionFailure,
+  freshSessionFailureOf,
+} from "./deleteAccount";
 import { type ProviderId, PROVIDERS } from "./providers";
 
 /** How a provider link went, read from the URL the link redirect returns to. */
@@ -84,7 +87,7 @@ export type Account = {
   /** Sign out: false if it didn't work, and the player is still signed in. */
   signOut: () => Promise<boolean>;
   /** Delete the signed-in account and all it keeps, which signs it out: null once gone, else why not. */
-  deleteAccount: () => Promise<DeleteFailure | null>;
+  deleteAccount: () => Promise<FreshSessionFailure | null>;
 };
 
 /**
@@ -178,7 +181,7 @@ export function useAccount(): Account {
     const { error } = await authClient.deleteUser();
 
     if (error) {
-      return deleteFailureOf(error.code);
+      return freshSessionFailureOf(error.code);
     }
 
     await forget();

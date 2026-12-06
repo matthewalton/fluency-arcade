@@ -1,11 +1,14 @@
 import { useState } from "react";
 
-import type { DeleteFailure } from "./deleteAccount";
+import type { FreshSessionFailure } from "./deleteAccount";
 import type { ProviderId } from "./providers";
 import { unlinkProvider } from "./server/unlink";
 
 /** Why the last unlink didn't happen, and of which provider. */
-export type UnlinkFailed = { provider: ProviderId; failure: DeleteFailure };
+export type UnlinkFailed = {
+  provider: ProviderId;
+  failure: FreshSessionFailure;
+};
 
 /**
  * LINK and UNLINK on the account page's sign-in methods, one provider at a
@@ -39,7 +42,7 @@ export function useMethodActions(
   const unlink = async (provider: ProviderId) => {
     setBusy(provider);
     setUnlinkFailed(null);
-    let failure: DeleteFailure | null;
+    let failure: FreshSessionFailure | null;
 
     try {
       // Unlinked, the page's account is read again without it.

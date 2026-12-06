@@ -10,7 +10,10 @@ import { currentUserId, getAuth } from "../../../server/auth";
 import { USER_TAG } from "../../../server/data/user";
 import { getDb } from "../../../server/db";
 import { account } from "../../../server/schema";
-import { type DeleteFailure, deleteFailureOf } from "../deleteAccount";
+import {
+  type FreshSessionFailure,
+  freshSessionFailureOf,
+} from "../deleteAccount";
 import { PROVIDERS } from "../providers";
 
 const providerSchema = z.enum(PROVIDERS);
@@ -23,7 +26,7 @@ const providerSchema = z.enum(PROVIDERS);
  */
 export async function unlinkProvider(
   input: unknown,
-): Promise<DeleteFailure | null> {
+): Promise<FreshSessionFailure | null> {
   const parsed = providerSchema.safeParse(input);
   const userId = await currentUserId();
 
@@ -58,7 +61,7 @@ export async function unlinkProvider(
     // Refused (the last method, or a stale session): the page says so.
     console.warn(error.message);
 
-    return deleteFailureOf(error.body?.code);
+    return freshSessionFailureOf(error.body?.code);
   }
 
   updateTag(USER_TAG);

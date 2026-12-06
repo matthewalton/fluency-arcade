@@ -4,8 +4,10 @@
  * fresh-session check), so the player signs in again first; anything else is
  * a plain failure.
  */
-export type DeleteFailure = "signInAgain" | "failed";
+export type FreshSessionFailure = "signInAgain" | "failed";
 
 /** The failure for Better Auth's error code; undefined when it gave none. */
-export const deleteFailureOf = (code: string | undefined): DeleteFailure =>
+export const freshSessionFailureOf = (
+  code: string | undefined,
+): FreshSessionFailure =>
   code === "SESSION_EXPIRED" ? "signInAgain" : "failed";

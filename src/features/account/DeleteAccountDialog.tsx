@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { DeleteFailure } from "@/features/account/deleteAccount";
+import type { FreshSessionFailure } from "@/features/account/deleteAccount";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -23,17 +23,17 @@ export function DeleteAccountDialog({
 }: {
   onClose: () => void;
   /** Null once the account is deleted, else why it wasn't. */
-  onDelete: () => Promise<DeleteFailure | null>;
+  onDelete: () => Promise<FreshSessionFailure | null>;
 }) {
   const t = useTranslations();
 
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<DeleteFailure | null>(null);
+  const [failure, setFailure] = useState<FreshSessionFailure | null>(null);
 
   const confirm = async () => {
     setBusy(true);
     setFailure(null);
-    let result: DeleteFailure | null;
+    let result: FreshSessionFailure | null;
 
     try {
       result = await onDelete();

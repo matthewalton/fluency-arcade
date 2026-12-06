@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import type { DeleteFailure } from "@/features/account/deleteAccount";
+import type { FreshSessionFailure } from "@/features/account/deleteAccount";
 
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { UsernameDialog } from "./UsernameDialog";
@@ -21,7 +21,7 @@ export function AccountDialogs({
   username: string;
   onClose: () => void;
   /** Null once the account is deleted, else why it wasn't (`Account.deleteAccount`). */
-  deleteAccount: () => Promise<DeleteFailure | null>;
+  deleteAccount: () => Promise<FreshSessionFailure | null>;
 }) {
   const router = useRouter();
 
