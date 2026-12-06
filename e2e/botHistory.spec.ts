@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { en } from "../src/i18n/en";
 import { answersTo } from "./fixtures/answers";
-import { prompt } from "./fixtures/duel";
+import { fastForwardTo, prompt } from "./fixtures/duel";
 import { expectHydrated } from "./fixtures/hydration";
 import { PLAYER_NAME, test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
@@ -16,11 +16,11 @@ async function missOneRoundAndLeave(page: Page): Promise<string> {
   const input = page.getByRole("textbox", { name: en.inputLabel });
   const go = page.getByRole("button", { name: en.go });
 
-  // PIP answers late in the fuse, so the player's answer lands first. No
-  // installed clock: phone WebKit's hub never finishes loading under one
-  // after the game, and the countdown is short enough to wait out.
+  // PIP answers late in the fuse, so the player's answer lands first.
+  await page.clock.install();
   await page.goto("/versus/bot?bot=pip&game=word-strike&direction=toTarget");
-  await expect(go).toBeEnabled({ timeout: 15_000 });
+  await fastForwardTo(page, input);
+  await expect(go).toBeEnabled();
   await expectHydrated(go);
 
   const meaning = await prompt(page).innerText();
@@ -80,6 +80,9 @@ test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
  * people stays empty.
  */
 test("a bot game left mid-match is a loss in VS BOTS", async ({ page }) => {
+  // A game and two reads of the record: longer than one step on phone WebKit.
+  test.slow();
+
   await page.goto("/");
 
   const before = await openVersusRecord(page);
