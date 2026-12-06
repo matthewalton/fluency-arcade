@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { and, asc, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
 
 import {
   makerPresence,
@@ -43,7 +43,8 @@ function openRooms(packId: string, userId: string, now: Date): Promise<Room[]> {
         isNull(versusRoom.p2Token),
         eq(versusRoom.p1Left, false),
         gt(versusRoom.expiresAt, now),
-        or(isNull(versusRoom.p1UserId), ne(versusRoom.p1UserId, userId)),
+        // Excludes a room with no account in PLAYER 1's seat too: Versus is for accounts only (#519).
+        ne(versusRoom.p1UserId, userId),
       ),
     )
     .orderBy(asc(versusRoom.openSince))
