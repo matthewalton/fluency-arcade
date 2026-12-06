@@ -94,7 +94,7 @@ export function DailyCard({
     return (
       <Button className={`${n.card} ${n.cardDaily}`} onClick={openSignIn}>
         <FlameIcon className={n.cardIcon} />
-        {cardText(t("daily.guestLine"), t)}
+        {cardText(t("nav.guestLine"), t)}
         <Chevron />
       </Button>
     );

@@ -184,8 +184,8 @@ export const en = {
     singleLine: "Play solo",
     versus: "VERSUS",
     versusLine: "Race a friend",
-    /** The VERSUS card's line for a guest, whose card opens the sign-in dialog. */
-    versusGuestLine: "Sign in to play",
+    /** The VERSUS and DAILY cards' line for a guest, whose card opens the sign-in dialog. */
+    guestLine: "Sign in to play",
     study: "STUDY",
     studyLine: "Your Wordbook",
     leaderboard: "LEADERBOARD",
@@ -222,7 +222,6 @@ export const en = {
     tag: "DAILY",
     /** The page title of `/daily`. */
     title: "Daily challenge",
-    guestLine: "Sign in to play",
     streakOne: "1 day",
     streak: "{n} days",
     /** Today's daily is done: the streak, then the wait for the next one. `{time}` is whole hours, like "5h", or minutes under an hour. */

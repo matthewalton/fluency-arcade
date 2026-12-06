@@ -38,7 +38,7 @@ function GuestVersusCard({
 
   return (
     <Button className={`${n.card} ${n.cardVersus}`} onClick={openSignIn}>
-      <HubCardFace {...face} line={t("nav.versusGuestLine")} />
+      <HubCardFace {...face} line={t("nav.guestLine")} />
     </Button>
   );
 }

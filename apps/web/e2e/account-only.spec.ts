@@ -29,7 +29,7 @@ test("the hub's VERSUS card, and its V key, ask a guest to sign in", async ({
   page,
 }) => {
   const versus = page.getByRole("button", {
-    name: `${en.nav.versus} ${en.nav.versusGuestLine}`,
+    name: `${en.nav.versus} ${en.nav.guestLine}`,
   });
 
   await page.goto("/");
@@ -43,7 +43,7 @@ test("Versus and a room link send a guest back to the hub", async ({
   page,
 }) => {
   const versus = page.getByRole("button", {
-    name: `${en.nav.versus} ${en.nav.versusGuestLine}`,
+    name: `${en.nav.versus} ${en.nav.guestLine}`,
   });
 
   await page.goto("/versus");
@@ -63,7 +63,7 @@ test("the hub's DAILY card asks a guest to sign in", async ({ page }) => {
   await expectSignInOffer(
     page,
     page.getByRole("button", {
-      name: `${en.daily.tag} ${en.daily.guestLine}`,
+      name: `${en.daily.tag} ${en.nav.guestLine}`,
     }),
   );
 });
@@ -73,7 +73,7 @@ test("the daily challenge sends a guest back to the hub", async ({ page }) => {
   await expect(page).toHaveURL("/");
   await expect(
     page.getByRole("button", {
-      name: `${en.daily.tag} ${en.daily.guestLine}`,
+      name: `${en.daily.tag} ${en.nav.guestLine}`,
     }),
   ).toBeVisible();
 });
