@@ -36,6 +36,15 @@ describe("soloView", () => {
     );
   });
 
+  it("stays on the menu when a practice has nothing left to ask", () => {
+    const practice = { direction: "toBase" as const, itemIds: [] };
+
+    assert.equal(
+      soloView(menu, { type: "play", minigameId: "gap", practice }),
+      menu,
+    );
+  });
+
   it("goes back to the menu with the last minigame kept", () => {
     const duel = { minigameId: "gap", duel: { run: 2 } };
 
@@ -46,7 +55,7 @@ describe("soloView", () => {
   });
 
   it("drops a practice duel from an earlier visit back to the menu", () => {
-    const practice = { direction: "toTarget" as const, itemIds: null };
+    const practice = { direction: "toTarget" as const, itemIds: ["a"] };
     const earlier = { minigameId: "gap", duel: { run: 1, practice } };
 
     assert.deepEqual(soloView(earlier, { type: "newVisit" }), {

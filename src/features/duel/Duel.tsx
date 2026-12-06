@@ -35,9 +35,8 @@ interface DuelProps {
   minigame: Minigame;
   direction: Direction;
   difficulty: Difficulty;
-  practice: boolean;
-  /** A practice duel's filtered items: only these are drawn; null draws every missed item. */
-  practiceOnly?: readonly string[] | null;
+  /** A practice duel's missed items, the only ones it draws; null for any other duel. */
+  practice: readonly string[] | null;
   /** Set for the daily challenge: the day whose set is asked. Keep it stable between renders. */
   daily?: DailyRun | null;
   onMenu: () => void;
@@ -53,7 +52,6 @@ export function Duel({
   direction,
   difficulty,
   practice,
-  practiceOnly = null,
   daily = null,
   onMenu,
   account,
@@ -68,7 +66,6 @@ export function Duel({
     opts,
     practice,
     daily,
-    practiceOnly,
   );
 
   const tip = useKeyboardTip(minigame, state.round.answerLang, start);

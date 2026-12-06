@@ -61,15 +61,15 @@ export function promptKindsOf(
 }
 
 /**
- * How many missed items a practice duel of this minigame would ask, from the
- * account's missed lists; null for a guest or while the list loads.
+ * The missed items a practice duel of this minigame asks, from the account's
+ * missed lists; null for a guest or while the list loads.
  */
-export function practiceCount(
+export function practicePool(
   minigame: AnyMinigame,
   pack: LanguagePack,
   missed: Partial<Record<PromptKind, readonly string[]>> | null,
   direction: Direction,
-): number | null {
+): string[] | null {
   const lists = promptKindsOf(minigame, direction).map(
     (kind) => missed?.[kind],
   );
@@ -80,5 +80,10 @@ export function practiceCount(
 
   const ids = new Set(lists.flatMap((list) => list ?? []));
 
-  return minigame.practiceItems?.(pack, [...ids]).length ?? 0;
+  return minigame.practiceItems?.(pack, [...ids]) ?? [];
 }
+
+/** How many missed items a practice duel of this minigame would ask; null for a guest or while the list loads. */
+export const practiceCount = (
+  ...args: Parameters<typeof practicePool>
+): number | null => practicePool(...args)?.length ?? null;
