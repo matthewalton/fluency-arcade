@@ -1,8 +1,8 @@
+import { RACE, RULES } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
-import { RACE, RULES } from "../src/config/game";
-import { en } from "../src/i18n/en";
 import {
   answersTo,
   gapAnswers,

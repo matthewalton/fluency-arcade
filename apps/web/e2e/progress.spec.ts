@@ -1,8 +1,8 @@
+import { PRACTICE_MIN_MISSED, RULES } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
+import { getPackShell } from "@fluency-arcade/core/packs/index";
 import { expect } from "@playwright/test";
 
-import { PRACTICE_MIN_MISSED, RULES } from "../src/config/game";
-import { en } from "../src/i18n/en";
-import { getPackShell } from "../src/packs/index";
 import { answersTo } from "./fixtures/answers";
 import {
   band,

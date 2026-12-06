@@ -1,9 +1,9 @@
 "use server";
 
+import { HISTORY_LIMITS, RACE, VERSUS } from "@fluency-arcade/core/config/game";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 
-import { HISTORY_LIMITS, RACE, VERSUS } from "@/config/game";
 import {
   matchEnded,
   roomChannel,

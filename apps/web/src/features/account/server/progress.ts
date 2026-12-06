@@ -1,9 +1,8 @@
 "use server";
 
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
-
-import { listPacks } from "@/packs";
 
 import { currentUserId } from "../../../server/auth";
 import { BESTS_TAG } from "../../../server/data/bests";

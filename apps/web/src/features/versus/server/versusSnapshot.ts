@@ -1,3 +1,5 @@
+import { loadPack } from "@fluency-arcade/core/packs/index";
+
 import {
   roomChannel,
   type RoomSnapshot,
@@ -10,7 +12,6 @@ import {
   seatRound,
 } from "@/features/versus/versusPairs";
 import { matchRowOf } from "@/features/versus/versusRecord";
-import { loadPack } from "@/packs";
 
 import { getDb } from "../../../server/db";
 import { publish } from "../../../server/realtime";

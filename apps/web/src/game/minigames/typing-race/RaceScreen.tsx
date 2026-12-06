@@ -1,19 +1,20 @@
 "use client";
 
+import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
+import { timeBarLit } from "@fluency-arcade/core/game/minigames/typing-race/race";
+import { answerLang } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 
-import { FUSE_SEGMENTS } from "@/config/game";
 import { DuelModeBar } from "@/features/duel/DuelModeBar";
 import { FuseBar } from "@/features/duel/FuseBar";
 import { KeyboardTip } from "@/features/duel/KeyboardTip.tsx";
 import { NamePlate } from "@/features/duel/NamePlate";
 import { useKeyboardTip } from "@/features/duel/useKeyboardTip";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
-import { answerLang, type MinigameScreenProps } from "@/game/types";
+import { type MinigameScreenProps } from "@/game/types";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 
-import { timeBarLit } from "./race";
 import { RaceBoard } from "./RaceBoard";
 import { RaceGameOver } from "./RaceGameOver";
 import { RaceHud } from "./RaceHud";

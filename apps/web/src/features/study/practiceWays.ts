@@ -1,10 +1,15 @@
+import { promptKindFor } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { Direction } from "@fluency-arcade/core/game/types";
+import type {
+  LanguageInfo,
+  LanguagePack,
+} from "@fluency-arcade/core/packs/types";
+
 import type { MissedLists } from "@/features/study/missedLists";
 import type { PracticeKind } from "@/features/study/practiceLink";
 import { minigamesFor, practiceCount } from "@/game/minigames";
-import { promptKindFor } from "@/game/minigames/shared/ids";
-import type { AnyMinigame, Direction } from "@/game/types";
+import type { AnyMinigame } from "@/game/types";
 import { modeName, type Translator } from "@/i18n/translator";
-import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
 /** One way to practise: a directional minigame's prompt kind or another minigame, with how many missed items it would ask. */
 export type PracticeWay = {

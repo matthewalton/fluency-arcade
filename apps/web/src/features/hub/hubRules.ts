@@ -3,8 +3,8 @@
  * the account's stats in one pack. Pure, so the tests check the thresholds.
  */
 
-import { COACH } from "../../config/game.ts";
-import type { Direction } from "../../game/types.ts";
+import { COACH } from "@fluency-arcade/core/config/game";
+import type { Direction } from "@fluency-arcade/core/game/types";
 
 const DAY_MS = 86_400_000;
 

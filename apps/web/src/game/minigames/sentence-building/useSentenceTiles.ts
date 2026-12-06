@@ -1,10 +1,9 @@
+import { builtSentence } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
+import type { Round } from "@fluency-arcade/core/game/types";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { numberKey } from "@/lib/keys";
-
-import type { Round } from "../../types";
-import { builtSentence } from "./sentenceBuildingRounds";
 
 /**
  * One round's tiles: which are placed, in what order, and where focus goes.

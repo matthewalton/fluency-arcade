@@ -1,12 +1,15 @@
+import {
+  sampleListeningRound,
+  startListeningDraw,
+} from "@fluency-arcade/core/game/minigames/listening/listeningRounds";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import { useTranslations } from "next-intl";
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
 import type { Minigame, ShowcaseProps } from "../../types";
-import { HAS_CONTENT } from "../shared/content";
 import { ListeningPlayArea } from "./ListeningPlayArea";
-import { sampleListeningRound, startListeningDraw } from "./listeningRounds";
 
 import tm from "@/components/title.module.css";
 

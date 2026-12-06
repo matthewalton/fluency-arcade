@@ -1,6 +1,6 @@
-import type { Translator } from "@/i18n/translator";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
 
-import type { DuelState } from "../../game/duel.ts";
+import type { Translator } from "@/i18n/translator";
 
 /**
  * The band over the prompt after an outcome: its colour, its pixel label, and

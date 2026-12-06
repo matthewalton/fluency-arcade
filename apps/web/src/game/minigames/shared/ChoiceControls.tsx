@@ -1,5 +1,6 @@
 "use client";
 
+import type { Outcome, Round } from "@fluency-arcade/core/game/types";
 import { type RefObject, useEffect, useEffectEvent, useRef } from "react";
 
 import { WordWithReading } from "@/components/LangSpan";
@@ -8,7 +9,7 @@ import { numberKey } from "@/lib/keys";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { FIT_STEPS_CHOICE, useFitText } from "@/lib/useFitText";
 
-import type { ControlsProps, Outcome, Round } from "../../types";
+import type { ControlsProps } from "../../types";
 
 import styles from "@/features/duel/game.module.css";
 

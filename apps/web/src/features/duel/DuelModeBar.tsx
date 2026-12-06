@@ -1,7 +1,7 @@
+import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
 import { stikPose } from "@/features/coach/stik";
-import type { DuelState } from "@/game/duel";
 
 import { Button } from "../../components/ui/Button";
 import { Stik } from "../coach/Stik.tsx";

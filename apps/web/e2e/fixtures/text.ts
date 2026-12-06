@@ -1,6 +1,5 @@
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { createTranslator } from "next-intl";
-
-import { en, type InterfaceText } from "../../src/i18n/en";
 
 const messages: InterfaceText = en;
 

@@ -1,5 +1,7 @@
 "use client";
 
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { Outcome } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
@@ -12,8 +14,6 @@ import type { Translator } from "@/i18n/translator";
 import { useFitHeight } from "@/lib/useFitText";
 
 import type { VersusBandView } from "../../../features/versus/versusBand";
-import type { DuelState } from "../../duel";
-import type { Outcome } from "../../types";
 
 import styles from "./listening.module.css";
 

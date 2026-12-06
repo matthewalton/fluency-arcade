@@ -1,3 +1,6 @@
+import { practiceWayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { Direction } from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useReducer, useState } from "react";
 
@@ -7,9 +10,6 @@ import type { MissedLists } from "@/features/study/missedLists";
 import { takePractice } from "@/features/study/practiceLink";
 import { narrowMissed } from "@/features/wordbook/wordbookFilter";
 import { getMinigame, MINIGAMES, practicePool } from "@/game/minigames";
-import { practiceWayOf } from "@/game/minigames/shared/ids";
-import type { Direction } from "@/game/types";
-import type { LanguagePack } from "@/packs/types";
 
 import { GAUNTLET_ID } from "./soloCards";
 

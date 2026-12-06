@@ -1,7 +1,7 @@
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { WORDBOOK } from "@/config/game";
 import {
   filtersOn,
   type WordbookTab,

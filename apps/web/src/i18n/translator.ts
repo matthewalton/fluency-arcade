@@ -1,9 +1,8 @@
-import type { useTranslations } from "next-intl";
-
 import {
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
-} from "../game/minigames/shared/ids.ts";
+} from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { useTranslations } from "next-intl";
 
 /**
  * next-intl's translator for every message (`useTranslations()` or

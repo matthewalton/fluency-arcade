@@ -1,7 +1,7 @@
+import { GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
 import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
-import { GAUNTLET_MODES } from "../../src/config/game";
 import {
   localProxyEndpoint,
   TEST_DATABASE_URL,

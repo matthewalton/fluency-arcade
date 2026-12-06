@@ -1,9 +1,8 @@
+import { FUSE_SEGMENTS, RULES } from "@fluency-arcade/core/config/game";
+import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
+import type { Round } from "@fluency-arcade/core/game/types";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
-import { FUSE_SEGMENTS, RULES } from "@/config/game";
-
-import { duelReducer, initialDuel } from "../../game/duel";
-import type { Round } from "../../game/types";
 import {
   loserSide,
   otherSeat,

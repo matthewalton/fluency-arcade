@@ -1,8 +1,7 @@
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import { queryOptions } from "@tanstack/react-query";
 
 import type { WordbookDetail } from "@/features/wordbook/server/data/wordbookDetail";
-
-import { WORDBOOK } from "../../config/game.ts";
 
 /** The first part of every word stats query key; a recorded duel invalidates them all. */
 export const WORD_STATS_KEY = "word-stats";

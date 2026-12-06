@@ -2,9 +2,10 @@
  * FIND OPPONENT's pairing (ADR 0012, Matchmaking): which open room a
  * searcher tries first. Pure, so the order can be tested.
  */
-import { VERSUS } from "../../config/game.ts";
-import type { VersusMinigameId } from "../../game/minigames/shared/ids.ts";
-import type { Difficulty } from "../../game/types.ts";
+import { VERSUS } from "@fluency-arcade/core/config/game";
+import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { Difficulty } from "@fluency-arcade/core/game/types";
+
 import { type RoomChoice, sameGames } from "./versusRounds.ts";
 
 interface OpenRoom {

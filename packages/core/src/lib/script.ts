@@ -1,4 +1,4 @@
-import type { Script } from "@/packs/types";
+import type { Script } from "../packs/types.ts";
 
 /** The letters of each script that needs a keyboard of its own; null for Latin. */
 const OWN_LETTERS: Record<Script, RegExp | null> = {

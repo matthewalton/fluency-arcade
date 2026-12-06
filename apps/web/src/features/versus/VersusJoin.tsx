@@ -1,9 +1,9 @@
 "use client";
 
+import { VERSUS } from "@fluency-arcade/core/config/game";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { VERSUS } from "@/config/game";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
 import { cleanCode } from "@/features/versus/versus";
 

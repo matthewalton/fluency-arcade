@@ -8,6 +8,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { before, describe, it } from "node:test";
 
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
+import { getPackShell } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import JSZip from "jszip";
 import { createTranslator } from "next-intl";
 import initSqlJs, {
@@ -17,9 +20,6 @@ import initSqlJs, {
 } from "sql.js";
 import { z } from "zod";
 
-import { en, type InterfaceText } from "../../i18n/en.ts";
-import { getPackShell } from "../../packs/index.ts";
-import type { LanguagePack } from "../../packs/types.ts";
 import type { ExportEntry } from "./ankiExport.ts";
 import {
   ankiDeckId,

@@ -8,10 +8,16 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
 
-import { MATCH, MAX_TIER, VERSUS, versusFuse } from "../../config/game.ts";
-import { sameAnswer } from "../../game/minigames/shared/sameAnswer.ts";
-import type { Round } from "../../game/types.ts";
-import { askableWords, loadPack } from "../../packs/index.ts";
+import {
+  MATCH,
+  MAX_TIER,
+  VERSUS,
+  versusFuse,
+} from "@fluency-arcade/core/config/game";
+import { sameAnswer } from "@fluency-arcade/core/game/minigames/shared/sameAnswer";
+import type { Round } from "@fluency-arcade/core/game/types";
+import { askableWords, loadPack } from "@fluency-arcade/core/packs/index";
+
 import {
   boardWinner,
   claimedKeys,

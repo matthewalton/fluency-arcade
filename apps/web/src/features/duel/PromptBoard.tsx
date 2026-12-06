@@ -1,9 +1,8 @@
+import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-import { FUSE_SEGMENTS } from "@/config/game";
-import type { DuelState } from "@/game/duel";
-import type { PackShell } from "@/packs/types";
 
 import { FeedbackBand } from "./FeedbackBand";
 import { FuseBar } from "./FuseBar";

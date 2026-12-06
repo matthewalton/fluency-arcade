@@ -1,9 +1,13 @@
-import { HISTORY_LIMITS } from "@/config/game";
+import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
+import { roundsByGame } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type {
+  MinigameId,
+  RoundMinigameId,
+} from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { Direction, PromptKind } from "@fluency-arcade/core/game/types";
+
 import type { DailyStatus } from "@/features/daily/daily";
-import { roundsByGame } from "@/features/gauntlet/gauntlet";
-import type { DuelState } from "@/game/duel";
-import type { MinigameId, RoundMinigameId } from "@/game/minigames/shared/ids";
-import type { Direction, PromptKind } from "@/game/types";
 import { type DuelRecord, recordDuel } from "@/server/history";
 import { loadDaily, loadMissedLists } from "@/server/reads";
 

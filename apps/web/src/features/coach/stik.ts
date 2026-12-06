@@ -2,7 +2,7 @@
  * Which pose Stik, the joystick character on the board's top edge, takes for a duel's outcome.
  * Pure, so Stik follows the reducer's outcomes and adds no game state.
  */
-import type { Outcome } from "../../game/types.ts";
+import type { Outcome } from "@fluency-arcade/core/game/types";
 
 /**
  * A pose: a row of Stik's sprite sheet (`public/brand/stik/stik.png`), or one

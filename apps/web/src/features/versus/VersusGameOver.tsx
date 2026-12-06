@@ -1,5 +1,6 @@
 "use client";
 
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import {
@@ -11,7 +12,6 @@ import {
   type Seat,
 } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
-import type { LanguagePack } from "@/packs/types";
 
 import { RoomSettingsLine } from "./RoomSettings";
 import { seatName } from "./seatName";

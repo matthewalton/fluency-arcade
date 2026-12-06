@@ -1,5 +1,6 @@
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+
 import { saveAccountBest } from "@/features/account/server/progress";
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { saveGauntletRun } from "@/features/gauntlet/server/gauntlet";
 
 import {

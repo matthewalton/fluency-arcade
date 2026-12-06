@@ -1,4 +1,4 @@
-import { DEFAULT_PACK_ID } from "../../config/game.ts";
+import { DEFAULT_PACK_ID } from "@fluency-arcade/core/config/game";
 
 /**
  * The cookie that holds the language pack the player picked (ADR 0011). The

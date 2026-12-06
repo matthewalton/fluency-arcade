@@ -1,6 +1,5 @@
+import type { LangText } from "@fluency-arcade/core/game/types";
 import type { CSSProperties } from "react";
-
-import type { LangText } from "@/game/types";
 
 import styles from "./reading.module.css";
 

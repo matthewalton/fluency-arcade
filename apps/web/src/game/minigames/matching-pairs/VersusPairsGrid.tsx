@@ -1,5 +1,10 @@
 "use client";
 
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import {
+  type PickedTile,
+  pickTile,
+} from "@fluency-arcade/core/game/minigames/shared/pickTile";
 import { useTranslations } from "next-intl";
 import { type Dispatch, type SetStateAction, useState } from "react";
 
@@ -10,8 +15,6 @@ import {
   type PairTileState,
   pairTileState,
 } from "../../../features/versus/versusPairsView";
-import type { DuelState } from "../../duel";
-import { type PickedTile, pickTile } from "../shared/pickTile";
 import { useTileFocus } from "../shared/useTileFocus";
 import { MatchTile } from "./MatchingPairsControls";
 

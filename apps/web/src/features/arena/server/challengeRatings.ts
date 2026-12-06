@@ -1,10 +1,14 @@
+import { CHALLENGE_RATING } from "@fluency-arcade/core/config/game";
+import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
+import {
+  askableGaps,
+  askableWords,
+  itemTier,
+  loadPack,
+} from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { eq, type SQL, sql } from "drizzle-orm";
 
-import { CHALLENGE_RATING } from "@/config/game";
-import { askableGaps, askableWords, itemTier, loadPack } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
-
-import type { PromptKind, Reason } from "../../../game/types";
 import { getDb } from "../../../server/db";
 import { challengeRating } from "../../../server/schema";
 import {

@@ -1,6 +1,7 @@
-import type { DuelState } from "@/game/duel";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import type { Minigame } from "@/game/types";
-import type { LanguagePack } from "@/packs/types";
 
 import { PromptBoard } from "./PromptBoard";
 

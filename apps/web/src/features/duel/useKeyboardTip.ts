@@ -1,8 +1,9 @@
+import type { AnswerLang } from "@fluency-arcade/core/game/types";
+import { needsOwnKeyboard } from "@fluency-arcade/core/lib/script";
 import { useState } from "react";
 
 import { keyboardTip } from "@/features/duel/keyboardTip";
-import type { AnswerLang, AnyMinigame } from "@/game/types";
-import { needsOwnKeyboard } from "@/lib/script";
+import type { AnyMinigame } from "@/game/types";
 
 /**
  * START for a solo duel, with the one-time keyboard tip in front of the

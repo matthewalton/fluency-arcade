@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 
+import { COACH } from "@fluency-arcade/core/config/game";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import {
   and,
   count,
@@ -15,7 +19,6 @@ import {
 } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { COACH } from "@/config/game";
 import {
   type CoachTip,
   type HubStats,
@@ -28,9 +31,6 @@ import {
   untried,
   weakerDirection,
 } from "@/features/hub/hubRules";
-import { HAS_CONTENT } from "@/game/minigames/shared/content";
-import type { MinigameId } from "@/game/minigames/shared/ids";
-import { loadPack } from "@/packs";
 
 import { BESTS_TAG } from "../../../../server/data/bests";
 import { readWordNotes } from "../../../../server/data/notes";

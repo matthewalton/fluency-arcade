@@ -1,15 +1,21 @@
 import {
+  boardFuseMs,
+  FUSE_SEGMENTS,
+  RULES,
+} from "@fluency-arcade/core/config/game";
+import {
+  type BoardClock,
+  boardClockId,
+  clockFor,
+} from "@fluency-arcade/core/game/boardClock";
+import type { DuelAction, DuelState } from "@fluency-arcade/core/game/duel";
+import {
   type Dispatch,
   useEffect,
   useEffectEvent,
   useRef,
   useState,
 } from "react";
-
-import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
-
-import { type BoardClock, boardClockId, clockFor } from "./boardClock";
-import type { DuelAction, DuelState } from "./duel";
 
 /**
  * A solo duel's clock, shared by every solo controller (`useDuel`,

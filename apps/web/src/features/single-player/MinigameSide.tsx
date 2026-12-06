@@ -1,8 +1,8 @@
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 
 import type { SoloSettings } from "@/features/single-player/soloSettings";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { GauntletSettings } from "../gauntlet/GauntletSettings";

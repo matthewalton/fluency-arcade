@@ -1,7 +1,17 @@
+import { GAUNTLET } from "@fluency-arcade/core/config/game";
+import {
+  type GauntletDraw,
+  type GauntletMode,
+  newRun,
+  startGauntletDraw,
+} from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import { answered } from "@fluency-arcade/core/game/answer";
+import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
+import type { RoundMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
-import { GAUNTLET } from "@/config/game";
 import { recordRun } from "@/features/account/progress";
 import {
   loadMissedOrOffline,
@@ -11,19 +21,9 @@ import {
 import type { MissedLists } from "@/features/study/missedLists";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
-import type { LanguagePack } from "@/packs/types";
 
-import { answered } from "../../game/answer";
-import { duelReducer, initialDuel } from "../../game/duel";
-import type { RoundMinigameId } from "../../game/minigames/shared/ids";
 import type { Minigame } from "../../game/types";
 import { useRoundClock } from "../../game/useRoundClock";
-import {
-  type GauntletDraw,
-  type GauntletMode,
-  newRun,
-  startGauntletDraw,
-} from "./gauntlet";
 
 /** Every round of a run asks in one direction, at the first rung's difficulty for samples. */
 const OPTS = { direction: GAUNTLET.direction, difficulty: "easy" } as const;

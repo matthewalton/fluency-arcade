@@ -1,5 +1,6 @@
 "use client";
 
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -8,7 +9,6 @@ import type { SoloSettings } from "@/features/single-player/soloSettings";
 import type { Translator } from "@/i18n/translator";
 import { stepIndex } from "@/lib/swipe";
 import { useSwipe } from "@/lib/useSwipe";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { CreditsLink } from "../legal/CreditsLink";
 import { SettingsButton } from "../settings/SettingsButton";

@@ -1,5 +1,6 @@
 "use client";
 
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { ReactNode } from "react";
 
 import type { Account } from "@/features/account/useAccount";
@@ -14,7 +15,6 @@ import type { MissedLists } from "@/features/study/missedLists";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
-import type { LanguagePack } from "@/packs/types";
 
 import {
   MenuScreenProvider,

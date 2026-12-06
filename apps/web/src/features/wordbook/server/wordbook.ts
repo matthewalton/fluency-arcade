@@ -1,8 +1,9 @@
 "use server";
 
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import { isPackId } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
 
-import { WORDBOOK } from "@/config/game";
 import {
   ORDERS,
   WORDBOOK_TABS,
@@ -10,7 +11,6 @@ import {
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
 import { pageWindow } from "@/lib/paging";
-import { isPackId } from "@/packs";
 
 import { currentUserId } from "../../../server/auth";
 import { loadItemIds } from "./data/wordbookItems";

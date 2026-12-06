@@ -3,9 +3,9 @@
  * solo's feedback. Plain data, so the prompt board and a play area draw the
  * same thing. Relative imports keep it loadable by `node --test`.
  */
-import type { Translator } from "@/i18n/translator";
+import type { Outcome, Phase } from "@fluency-arcade/core/game/types";
 
-import type { Outcome, Phase } from "../../game/types.ts";
+import type { Translator } from "@/i18n/translator";
 
 export interface VersusBandView {
   /** right: you struck first; wrong: the rival did; none: nobody was right; out: you answered wrong and wait. */

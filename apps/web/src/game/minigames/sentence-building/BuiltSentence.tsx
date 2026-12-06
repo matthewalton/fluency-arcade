@@ -1,3 +1,8 @@
+import {
+  boardWords,
+  NO_EDGES,
+} from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
+import type { Outcome, Round } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
@@ -5,9 +10,6 @@ import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { ComebackSparks } from "@/features/duel/ComebackSparks";
 import { useFitHeight } from "@/lib/useFitText";
-
-import type { Outcome, Round } from "../../types";
-import { boardWords, NO_EDGES } from "./sentenceBuildingRounds";
 
 import game from "@/features/duel/game.module.css";
 

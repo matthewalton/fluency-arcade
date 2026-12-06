@@ -1,3 +1,4 @@
+import { en } from "@fluency-arcade/core/i18n/en";
 import {
   type Browser,
   expect,
@@ -5,7 +6,6 @@ import {
   type Page,
 } from "@playwright/test";
 
-import { en } from "../src/i18n/en";
 import { test as guest } from "./fixtures/guest";
 import { test as signedIn } from "./fixtures/signedIn";
 

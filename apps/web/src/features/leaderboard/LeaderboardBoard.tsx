@@ -1,3 +1,4 @@
+import type { LangText } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 
 import {
@@ -6,7 +7,6 @@ import {
   type Period,
   type YourRow,
 } from "@/features/leaderboard/leaderboard";
-import type { LangText } from "@/game/types";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";

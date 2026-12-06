@@ -1,9 +1,9 @@
+import { COUNTDOWN_MS, VERSUS } from "@fluency-arcade/core/config/game";
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import { and, eq } from "drizzle-orm";
 
-import { COUNTDOWN_MS, VERSUS } from "@/config/game";
 import type { Seat } from "@/features/versus/versus";
 import { dealDraw } from "@/features/versus/versusRounds";
-import { loadPack } from "@/packs";
 
 import { getDb } from "../../../server/db";
 import { versusRoom, versusRound } from "../../../server/schema";

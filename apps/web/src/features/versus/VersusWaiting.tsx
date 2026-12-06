@@ -1,10 +1,11 @@
 "use client";
 
+import { RULES } from "@fluency-arcade/core/config/game";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
-import { RULES } from "@/config/game";
 import { playSound } from "@/features/sound/sound";
 import {
   mayChangeSettings,
@@ -14,7 +15,6 @@ import {
 } from "@/features/versus/versus";
 import type { RoomChoice } from "@/features/versus/versusRounds";
 import type { Translator } from "@/i18n/translator";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 import { SoundButton } from "../sound/SoundButton";

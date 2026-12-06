@@ -1,11 +1,11 @@
 "use client";
 
+import { isWrongScript } from "@fluency-arcade/core/lib/script";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
-import { isWrongScript } from "@/lib/script";
 
 import type { ControlsProps } from "../../types";
 

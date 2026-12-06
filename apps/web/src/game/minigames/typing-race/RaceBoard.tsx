@@ -1,13 +1,13 @@
 "use client";
 
+import type { RaceState } from "@fluency-arcade/core/game/minigames/typing-race/race";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { type RefObject, useId, useLayoutEffect, useRef } from "react";
 
 import { TextInput } from "@/components/ui/TextInput";
-import type { LanguagePack } from "@/packs/types";
 
-import type { RaceState } from "./race";
-import type { RaceText } from "./raceText";
 import { RaceWords } from "./RaceWords";
 import { useRaceInput } from "./useRaceInput";
 

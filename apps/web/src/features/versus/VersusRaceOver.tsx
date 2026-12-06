@@ -1,9 +1,8 @@
 "use client";
 
+import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
-
-import type { RacePiece } from "@/game/minigames/typing-race/raceText";
-import type { LanguagePack } from "@/packs/types";
 
 import {
   type RacePlayer,

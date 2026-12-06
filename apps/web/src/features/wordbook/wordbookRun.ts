@@ -1,4 +1,4 @@
-import type { Reason } from "../../game/types.ts";
+import type { Reason } from "@fluency-arcade/core/game/types";
 
 /** How many outcomes from the newest match, up to the first that doesn't. */
 const leading = (

@@ -1,6 +1,5 @@
+import { COACH } from "@fluency-arcade/core/config/game";
 import { useEffect, useRef, useState } from "react";
-
-import { COACH } from "@/config/game";
 
 /**
  * Where the coach bubble is in its chat-style arrival: `dots` while the tip

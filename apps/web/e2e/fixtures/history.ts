@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
+import gaps from "@fluency-arcade/core/packs/es-en/gaps.json";
+import words from "@fluency-arcade/core/packs/es-en/words.json";
+
 import { totalsByItem } from "../../src/features/wordbook/itemTotals";
-import type { MinigameId } from "../../src/game/minigames/shared/ids";
-import type { PromptKind, Reason } from "../../src/game/types";
-import gaps from "../../src/packs/es-en/gaps.json";
-import words from "../../src/packs/es-en/words.json";
 import * as schema from "../../src/server/schema";
 import { PACK } from "./guest";
 import { testDb } from "./signedIn";

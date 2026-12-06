@@ -7,10 +7,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { Outcome } from "@fluency-arcade/core/game/types";
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { createTranslator } from "next-intl";
 
-import type { Outcome } from "../../game/types.ts";
-import { en, type InterfaceText } from "../../i18n/en.ts";
 import { versusBand } from "./versusBand.ts";
 
 const messages: InterfaceText = en;

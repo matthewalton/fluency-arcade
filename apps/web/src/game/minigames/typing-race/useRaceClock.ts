@@ -1,10 +1,12 @@
+import { FUSE_SEGMENTS, RACE, RULES } from "@fluency-arcade/core/config/game";
+import {
+  initialRace,
+  raceReducer,
+  timeBarLit,
+} from "@fluency-arcade/core/game/minigames/typing-race/race";
+import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import { splitTyped } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
 import { useEffect, useEffectEvent, useReducer, useState } from "react";
-
-import { FUSE_SEGMENTS, RACE, RULES } from "@/config/game";
-
-import { initialRace, raceReducer, timeBarLit } from "./race";
-import type { RacePiece } from "./raceText";
-import { splitTyped } from "./raceWord";
 
 /** How often the race's clock is read: the HUD's seconds and the countdown's beats. */
 const FRAME_MS = 100;

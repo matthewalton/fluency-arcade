@@ -10,14 +10,14 @@
  * only the caller's own data.
  */
 
+import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
+import { isPackId } from "@fluency-arcade/core/packs/index";
 import { and, eq, inArray, sql, sum } from "drizzle-orm";
 import { z } from "zod";
 
-import { HISTORY_LIMITS } from "@/config/game";
 import type { DailyStatus } from "@/features/daily/daily";
 import { type MissedLists, missedListsOf } from "@/features/study/missedLists";
 import type { VersusRecord } from "@/features/versus/versusRecord";
-import { isPackId } from "@/packs";
 
 import { readDailyStatus } from "../features/daily/server/data/daily";
 import { readMissedLists } from "../features/study/server/data/missed";

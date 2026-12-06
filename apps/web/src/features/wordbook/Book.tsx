@@ -1,9 +1,9 @@
 "use client";
 
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { WORDBOOK } from "@/config/game";
 import type { WeekTip } from "@/features/coach/weekSummary";
 import type { MissedLists } from "@/features/study/missedLists";
 import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";

@@ -1,10 +1,11 @@
+import { sampleSentenceRound } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
+import type { Round } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 
 import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
 
-import type { Round, ShowcaseProps } from "../../types";
-import { sampleSentenceRound } from "./sentenceBuildingRounds";
+import type { ShowcaseProps } from "../../types";
 
 import tm from "@/components/title.module.css";
 

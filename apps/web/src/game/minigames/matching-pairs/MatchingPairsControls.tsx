@@ -1,5 +1,17 @@
 "use client";
 
+import {
+  type AnimatingPair,
+  type TileSide,
+  type TileState,
+  tileState,
+} from "@fluency-arcade/core/game/matchBoard";
+import {
+  type PickedTile,
+  pickTile,
+  tileId,
+} from "@fluency-arcade/core/game/minigames/shared/pickTile";
+import type { LangText, MatchBoard } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -7,14 +19,7 @@ import { wordBreakStyle, WordWithReading } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { useEscape } from "@/lib/useEscape";
 
-import {
-  type AnimatingPair,
-  type TileSide,
-  type TileState,
-  tileState,
-} from "../../matchBoard";
-import type { ControlsProps, LangText, MatchBoard } from "../../types";
-import { type PickedTile, pickTile, tileId } from "../shared/pickTile";
+import type { ControlsProps } from "../../types";
 import { useTileFocus } from "../shared/useTileFocus";
 
 import styles from "@/features/duel/game.module.css";

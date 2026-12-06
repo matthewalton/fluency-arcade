@@ -1,5 +1,7 @@
 "use client";
 
+import { FLAG_GRID, flagPath } from "@fluency-arcade/core/packs/flag";
+import { getPackShell, listPacks } from "@fluency-arcade/core/packs/index";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -15,8 +17,6 @@ import {
 
 import { enterHub } from "@/features/language/server/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
-import { getPackShell, listPacks } from "@/packs";
-import { FLAG_GRID, flagPath } from "@/packs/flag";
 
 import { packVars } from "../../components/packVars";
 import { Button } from "../../components/ui/Button";

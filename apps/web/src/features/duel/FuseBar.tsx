@@ -1,6 +1,5 @@
+import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
 import { useTranslations } from "next-intl";
-
-import { FUSE_SEGMENTS } from "@/config/game";
 
 import styles from "./game.module.css";
 

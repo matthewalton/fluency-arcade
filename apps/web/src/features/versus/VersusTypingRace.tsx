@@ -1,13 +1,13 @@
 "use client";
 
+import { raceScore } from "@fluency-arcade/core/game/minigames/typing-race/race";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { FuseBar } from "@/features/duel/FuseBar";
 import { NamePlate } from "@/features/duel/NamePlate";
-import { raceScore } from "@/game/minigames/typing-race/race";
 import { RaceBoard } from "@/game/minigames/typing-race/RaceBoard";
-import type { LanguagePack } from "@/packs/types";
 
 import { seatName } from "./seatName";
 import { useStrangerSeat } from "./useStrangerSeat";

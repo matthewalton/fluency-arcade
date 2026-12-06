@@ -1,6 +1,6 @@
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect } from "@playwright/test";
 
-import { en } from "../src/i18n/en";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 import { type Leader, LEADERS } from "./fixtures/leaderboard";

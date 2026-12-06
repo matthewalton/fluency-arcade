@@ -1,5 +1,6 @@
 "use server";
 
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import { updateTag } from "next/cache";
 
 import {
@@ -8,7 +9,6 @@ import {
   type RoomView,
 } from "@/features/versus/versus";
 import { settingsChange, settleChoice } from "@/features/versus/versusRounds";
-import { loadPack } from "@/packs";
 
 import { VERSUS_TAG } from "./data/versusRecord";
 import { refused, roomSettings, seated, view } from "./versusRequest";

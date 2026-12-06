@@ -1,0 +1,98 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+
+import { base, last, typed } from "../../eslint.config.mjs";
+
+/** The web app's lint rules: the shared ones, plus the Next.js, React and component rules. */
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  ...base,
+  typed(import.meta.dirname),
+  {
+    files: [
+      "src/components/**/*.tsx",
+      "src/features/**/*.tsx",
+      "src/app/**/*.tsx",
+    ],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 200, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    rules: {
+      "max-lines-per-function": [
+        "error",
+        { max: 80, skipBlankLines: true, skipComments: true, IIFEs: true },
+      ],
+    },
+  },
+  // The Next.js and React rules (docs/standards.md section 10).
+  {
+    files: [
+      "src/**/*.{ts,tsx,mts}",
+      "scripts/**/*.{ts,mts}",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
+    ],
+    rules: {
+      "standards/no-server-data-in-client": "error",
+      // next/router is the Pages Router; the App Router navigates with next/navigation.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/router",
+              message:
+                "next/router is the Pages Router (docs/standards.md section 10): use next/navigation or Link.",
+            },
+          ],
+        },
+      ],
+      // React Compiler rules (eslint-plugin-react-hooks 7), kept as errors whatever eslint-config-next defaults to.
+      "react-hooks/set-state-in-effect": "error",
+      "react-hooks/set-state-in-render": "error",
+      "react-hooks/refs": "error",
+      "react-hooks/purity": "error",
+      "react-hooks/immutability": "error",
+      "react-hooks/static-components": "error",
+    },
+  },
+  // Server components by default (docs/standards.md section 10): no "use client" in hooks, stores or helpers.
+  {
+    files: [
+      "src/lib/**/*.{ts,tsx}",
+      "src/features/**/*.ts",
+      "src/game/**/*.ts",
+      "src/**/use[A-Z]*.ts",
+    ],
+    rules: { "standards/no-client-directive": "error" },
+  },
+  {
+    rules: {
+      "react/self-closing-comp": "error",
+      "react/jsx-curly-brace-presence": [
+        "error",
+        { props: "never", children: "never" },
+      ],
+    },
+  },
+  // Accessibility (docs/standards.md section 6): jsx-a11y's strict preset on top of eslint-config-next.
+  { files: ["src/**/*.tsx"], rules: jsxA11y.flatConfigs.strict.rules },
+  ...last,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);

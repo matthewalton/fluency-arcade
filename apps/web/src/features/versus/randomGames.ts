@@ -1,8 +1,8 @@
-import { SETTING_KEYS } from "@/config/game";
+import { SETTING_KEYS } from "@fluency-arcade/core/config/game";
 import {
   VERSUS_MINIGAME_IDS,
   type VersusMinigameId,
-} from "@/game/minigames/shared/ids";
+} from "@fluency-arcade/core/game/minigames/shared/ids";
 
 import { storedSetting } from "../../lib/storedSetting";
 

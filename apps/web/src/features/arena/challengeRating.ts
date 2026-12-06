@@ -4,8 +4,9 @@
  * tested with `node --test`; the stored rating's step is the same sum in SQL
  * (`rateChallenges` in `server/challengeRatings.ts`).
  */
-import { CHALLENGE_RATING } from "../../config/game.ts";
-import type { PromptKind, Reason } from "../../game/types.ts";
+import { CHALLENGE_RATING } from "@fluency-arcade/core/config/game";
+import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
+
 import { kindAsks } from "../../server/roundPrompt.ts";
 import { PROMPT_KINDS } from "../../server/schema.ts";
 

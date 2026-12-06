@@ -1,6 +1,7 @@
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
+
 import type { WordbookQuery } from "@/features/wordbook/server/wordbook";
 
-import { WORDBOOK } from "../../config/game.ts";
 import {
   GAMES,
   NO_FILTERS,

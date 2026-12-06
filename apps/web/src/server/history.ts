@@ -1,19 +1,19 @@
 "use server";
 
-import { sql } from "drizzle-orm";
-import { updateTag } from "next/cache";
-import { z } from "zod";
-
-import { HISTORY_LIMITS } from "@/config/game";
-import { completedDay, isDailyRun, utcDay } from "@/features/daily/daily";
+import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
 import {
   isKindOf,
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
   recordedDirection,
-} from "@/game/minigames/shared/ids";
-import { listPacks, loadPack } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
+} from "@fluency-arcade/core/game/minigames/shared/ids";
+import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { sql } from "drizzle-orm";
+import { updateTag } from "next/cache";
+import { z } from "zod";
+
+import { completedDay, isDailyRun, utcDay } from "@/features/daily/daily";
 
 import { rateChallenges } from "../features/arena/server/challengeRatings";
 import { DAILY_TAG } from "../features/daily/server/data/daily";

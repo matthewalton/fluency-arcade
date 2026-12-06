@@ -1,8 +1,7 @@
+import { GAUNTLET } from "@fluency-arcade/core/config/game";
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { RoundMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { useTranslations } from "next-intl";
-
-import { GAUNTLET } from "@/config/game";
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
-import type { RoundMinigameId } from "@/game/minigames/shared/ids";
 
 import { GameIcon } from "../../components/icons/GameIcon";
 import { HeartRow } from "../../components/ui/PixelHeart";

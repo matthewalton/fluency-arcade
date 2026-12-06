@@ -1,3 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
 allowBuilds:
   # next-intl's message extractor needs these; it is not used, so their install scripts are not needed.
   "@parcel/watcher": false

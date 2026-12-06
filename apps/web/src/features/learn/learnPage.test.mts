@@ -7,8 +7,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadPack } from "../../packs/index.ts";
-import type { LanguagePack } from "../../packs/types.ts";
+import { loadPack } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import {
   learnContent,
   learnPaths,

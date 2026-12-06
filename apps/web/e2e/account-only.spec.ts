@@ -1,6 +1,6 @@
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { en } from "../src/i18n/en";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 

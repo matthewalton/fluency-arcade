@@ -1,8 +1,8 @@
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { SqlJsStatic } from "sql.js";
 
 import type { Translator } from "@/i18n/translator";
 
-import type { LanguagePack } from "../../packs/types.ts";
 import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import { ankiFileName, type ExportEntry } from "./ankiExport.ts";
 

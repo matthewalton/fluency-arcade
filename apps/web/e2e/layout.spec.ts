@@ -1,10 +1,10 @@
+import { RULES } from "@fluency-arcade/core/config/game";
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createTranslator } from "next-intl";
 
-import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import type { RoomView } from "../src/features/versus/versus";
-import { en, type InterfaceText } from "../src/i18n/en";
 
 const messages: InterfaceText = en;
 const t = createTranslator({ locale: "en", messages });

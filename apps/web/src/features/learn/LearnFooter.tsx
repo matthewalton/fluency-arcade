@@ -1,9 +1,9 @@
+import { listPacks } from "@fluency-arcade/core/packs/index";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { learnPath } from "@/features/learn/learnPage";
-import { listPacks } from "@/packs";
-import type { PackShell } from "@/packs/types";
 
 import l from "./learn.module.css";
 

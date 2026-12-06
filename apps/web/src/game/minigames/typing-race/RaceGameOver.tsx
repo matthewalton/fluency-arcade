@@ -1,12 +1,18 @@
+import {
+  raceScore,
+  type RaceState,
+} from "@fluency-arcade/core/game/minigames/typing-race/race";
+import {
+  raceMisses,
+  raceRounds,
+} from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/Button";
 import { GameOverCoach } from "@/features/coach/GameOverCoach";
-import type { LanguagePack } from "@/packs/types";
 
-import { raceScore, type RaceState } from "./race";
 import { RaceReview } from "./RaceReview";
-import { raceMisses, raceRounds } from "./raceRounds";
 
 import game from "@/features/duel/game.module.css";
 import go from "@/features/duel/gameOver.module.css";

@@ -1,10 +1,10 @@
+import { VERSUS_MINIGAME_IDS } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { getTranslations } from "next-intl/server";
 
 import type { Translator } from "@/i18n/translator";
 
 import { GameIcon } from "../../components/icons/GameIcon";
 import { Bar, Skeleton } from "../../components/Skeleton";
-import { VERSUS_MINIGAME_IDS } from "../../game/minigames/shared/ids";
 import {
   DifficultySkeleton,
   DirectionSkeleton,

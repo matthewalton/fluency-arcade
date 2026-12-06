@@ -1,15 +1,18 @@
 "use client";
 
+import {
+  COUNTDOWN_MS,
+  DEFAULT_PACK_ID,
+} from "@fluency-arcade/core/config/game";
+import { getPackShell, listPacks } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { COUNTDOWN_MS, DEFAULT_PACK_ID } from "@/config/game";
 import { usePackContent } from "@/features/language/usePackContent";
 import { useVersusRoom } from "@/features/versus/useVersusRoom";
 import { hasForfeitedMatch } from "@/features/versus/versus";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
-import { getPackShell, listPacks } from "@/packs";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { packVars } from "../../components/packVars";
 import { RoomMessage } from "./RoomMessage";

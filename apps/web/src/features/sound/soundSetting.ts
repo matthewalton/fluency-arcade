@@ -1,4 +1,5 @@
-import { SETTING_KEYS } from "../../config/game.ts";
+import { SETTING_KEYS } from "@fluency-arcade/core/config/game";
+
 import { storedSetting } from "../../lib/storedSetting.ts";
 
 /**

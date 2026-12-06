@@ -1,8 +1,8 @@
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import { useRaceClock } from "@/game/minigames/typing-race/useRaceClock";
-import type { LanguagePack } from "@/packs/types";
 
 import type { useVersusRoom } from "./useVersusRoom";
 import { matchEnded, type RoomSnapshot, type Seat } from "./versus";

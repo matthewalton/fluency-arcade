@@ -4,9 +4,10 @@
  * Stik speaks from it. Pure, so the server and the tests share it.
  */
 
+import type { LangText } from "@fluency-arcade/core/game/types";
+
 import type { Translator } from "@/i18n/translator";
 
-import type { LangText } from "../../game/types.ts";
 import { dayBefore } from "../daily/daily.ts";
 import type { CoachPart } from "./coachTip.ts";
 

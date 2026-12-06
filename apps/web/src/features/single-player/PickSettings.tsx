@@ -1,11 +1,10 @@
 "use client";
 
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-import type { RaceText } from "@/game/minigames/typing-race/raceText";
-import type { Difficulty, Direction } from "@/game/types";
-import type { PackShell } from "@/packs/types";
 
 import {
   DifficultySwitch,

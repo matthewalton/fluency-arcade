@@ -1,3 +1,8 @@
+import { langText, type PromptKind } from "@fluency-arcade/core/game/types";
+import type {
+  LanguageInfo,
+  LanguagePack,
+} from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { WordbookDetail } from "@/features/wordbook/server/data/wordbookDetail";
@@ -6,9 +11,7 @@ import {
   type GameFilter,
   longestRun,
 } from "@/features/wordbook/wordbookFilter";
-import { langText, type PromptKind } from "@/game/types";
 import { dateText } from "@/lib/dates";
-import type { LanguageInfo, LanguagePack } from "@/packs/types";
 
 import { LangSpan } from "../../components/LangSpan";
 import { percent, secondsText } from "./rowText";

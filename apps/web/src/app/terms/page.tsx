@@ -1,9 +1,9 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
 import { LegalScreen } from "@/features/legal/LegalScreen";
 import { indexedMetadata } from "@/lib/seo";

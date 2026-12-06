@@ -1,4 +1,4 @@
-import type { MatchingSettings } from "@/packs/types";
+import type { MatchingSettings } from "../packs/types.ts";
 
 const PUNCTUATION = /[\p{P}\p{S}]/gu;
 const COMBINING = /\p{M}/gu;

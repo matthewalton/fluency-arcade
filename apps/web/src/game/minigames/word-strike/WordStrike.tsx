@@ -1,3 +1,17 @@
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import {
+  buildRound,
+  practiceWords,
+  startDraw,
+  startPracticeDraw,
+} from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
+import {
+  type LangText,
+  langText,
+  type MinigameOptions,
+} from "@fluency-arcade/core/game/types";
+import { askableWords } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import {
@@ -6,24 +20,9 @@ import {
   StageProgressVisual,
 } from "@/components/HowToParts";
 import { wordBreakStyle } from "@/components/LangSpan";
-import { askableWords } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
 
-import {
-  type LangText,
-  langText,
-  type MinigameOptions,
-  type ShowcaseProps,
-  type StripMinigame,
-} from "../../types";
-import { HAS_CONTENT } from "../shared/content";
+import { type ShowcaseProps, type StripMinigame } from "../../types";
 import { WordStrikeControls } from "./WordStrikeControls";
-import {
-  buildRound,
-  practiceWords,
-  startDraw,
-  startPracticeDraw,
-} from "./wordStrikeRounds";
 
 import tm from "@/components/title.module.css";
 

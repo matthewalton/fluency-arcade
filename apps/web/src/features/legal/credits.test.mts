@@ -6,8 +6,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { listPacks } from "../../packs/index.ts";
-import type { PackMeta } from "../../packs/types.ts";
+import { listPacks } from "@fluency-arcade/core/packs/index";
+import type { PackMeta } from "@fluency-arcade/core/packs/types";
+
 import { libraryCredit, missingCredits } from "./credits.ts";
 
 const credit = {

@@ -1,11 +1,11 @@
 "use client";
 
+import { PRACTICE_MIN_MISSED } from "@fluency-arcade/core/config/game";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 
-import { PRACTICE_MIN_MISSED } from "@/config/game";
 import type { MissedLists } from "@/features/study/missedLists";
-import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { PracticeChooserDialog } from "./PracticeChooser";

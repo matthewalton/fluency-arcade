@@ -3,12 +3,12 @@
  * rest of `data/`: the word stats route (`/api/packs/[packId]/words/[itemId]/stats`)
  * serves it, and TanStack Query keeps it in the browser.
  */
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import { isPackId } from "@fluency-arcade/core/packs/index";
 import { and, desc, eq } from "drizzle-orm";
 
-import { WORDBOOK } from "@/config/game";
 import { type WrongAnswer, wrongAnswers } from "@/features/study/wrongAnswers";
 import { rightRun } from "@/features/wordbook/wordbookRun";
-import { isPackId } from "@/packs";
 
 import { getDb } from "../../../../server/db";
 import { itemStat, roundResult } from "../../../../server/schema";

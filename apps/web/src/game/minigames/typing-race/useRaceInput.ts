@@ -1,10 +1,9 @@
+import { splitTyped } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
+import { isWrongScript } from "@fluency-arcade/core/lib/script";
+import type { Script } from "@fluency-arcade/core/packs/types";
 import { useRef, useState } from "react";
 
-import { isWrongScript } from "@/lib/script";
-import type { Script } from "@/packs/types";
-
 import { keepCaretAtEnd } from "./raceCaret";
-import { splitTyped } from "./raceWord";
 
 /**
  * The hidden input's handlers: each change goes to the run with the syllable

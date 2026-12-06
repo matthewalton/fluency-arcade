@@ -7,10 +7,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
+import { getPackShell, loadPack } from "@fluency-arcade/core/packs/index";
 import { createTranslator } from "next-intl";
 
-import { en, type InterfaceText } from "../../i18n/en.ts";
-import { getPackShell, loadPack } from "../../packs/index.ts";
 import { fitsBeside } from "../coach/coachTip.ts";
 import { lineFor, reserveFor } from "./hubCoachLine.ts";
 

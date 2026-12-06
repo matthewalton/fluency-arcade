@@ -1,4 +1,5 @@
-import { DIFFICULTIES, MAX_TIER } from "@/config/game";
+import { DIFFICULTIES, MAX_TIER } from "@fluency-arcade/core/config/game";
+
 import {
   GAME_MINIGAME,
   type GameFilter,

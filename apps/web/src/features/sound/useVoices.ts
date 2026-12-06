@@ -1,6 +1,5 @@
+import { LISTENING } from "@fluency-arcade/core/config/game";
 import { useSyncExternalStore } from "react";
-
-import { LISTENING } from "@/config/game";
 
 import { voiceFor } from "./voices";
 

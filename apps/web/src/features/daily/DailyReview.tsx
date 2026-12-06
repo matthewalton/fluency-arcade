@@ -1,6 +1,5 @@
+import type { Miss } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
-
-import type { Miss } from "@/game/types";
 
 import {
   LangSpan,

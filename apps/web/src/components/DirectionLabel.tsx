@@ -1,4 +1,4 @@
-import type { LanguageInfo } from "@/packs/types";
+import type { LanguageInfo } from "@fluency-arcade/core/packs/types";
 
 /** Pixel arrow pointing in reading direction (flipped for right-to-left). */
 function Arrow() {

@@ -6,6 +6,17 @@
  * last the versus rooms, which belong to no account (ADR 0012), and the
  * versus record finished matches leave for the accounts that played them.
  */
+import {
+  DIFFICULTIES,
+  GAUNTLET_MODES,
+  RACE_TEXTS,
+} from "@fluency-arcade/core/config/game";
+import { VERSUS_MINIGAME_IDS } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type {
+  Direction,
+  PromptKind,
+  Reason,
+} from "@fluency-arcade/core/game/types";
 import { sql } from "drizzle-orm";
 import {
   bigserial,
@@ -20,10 +31,6 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-
-import { DIFFICULTIES, GAUNTLET_MODES, RACE_TEXTS } from "../config/game.ts";
-import { VERSUS_MINIGAME_IDS } from "../game/minigames/shared/ids.ts";
-import type { Direction, PromptKind, Reason } from "../game/types";
 
 export const DIRECTIONS = [
   "toTarget",

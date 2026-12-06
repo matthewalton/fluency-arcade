@@ -1,10 +1,10 @@
 "use client";
 
+import { missedMost } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
-import { missedMost } from "@/features/gauntlet/gauntlet";
-import type { DuelState } from "@/game/duel";
 import { INTERFACE_DIR } from "@/i18n/interfaceLang";
 import { modeName } from "@/i18n/translator";
 

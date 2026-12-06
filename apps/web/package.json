@@ -1,5 +1,5 @@
 {
-  "name": "word-duel",
+  "name": "@fluency-arcade/web",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -9,13 +9,10 @@
     "dev": "next dev",
     "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbMigrateDeploy.mts && next build",
     "start": "next start",
+    "typegen": "next typegen",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:css": "stylelint \"src/**/*.css\"",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "knip": "knip",
-    "check:packs": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/checkPacks.mts",
-    "packs:ids": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/addPackIds.mts",
     "credits:libraries": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/libraryCredits.mts",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.mts\" \"scripts/**/*.test.mts\"",
     "test:e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/testE2e.mts",
@@ -23,10 +20,10 @@
     "db:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbMigrate.mts",
     "db:migrate:prod": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbMigrateProd.mts",
     "db:demo-account": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/devDemoAccount.mts",
-    "db:reset:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbResetDev.mts",
-    "prepare": "husky"
+    "db:reset:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbResetDev.mts"
   },
   "dependencies": {
+    "@fluency-arcade/core": "workspace:*",
     "@neondatabase/serverless": "^1.2.1",
     "@sentry/nextjs": "^11.23.0",
     "@tanstack/react-query": "^5.108.4",
@@ -45,44 +42,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@next/env": "16.4.6",
     "@playwright/test": "^1.65.2",
-    "@stylistic/eslint-plugin": "^6.0.1",
-    "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sql.js": "1.4.11",
     "babel-plugin-react-compiler": "^1.0.0",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-check-file": "^3.3.2",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-promise": "^7.3.0",
-    "eslint-plugin-simple-import-sort": "^14.0.0",
-    "husky": "^9.1.7",
-    "knip": "^6.50.0",
-    "lint-staged": "^17.6.3",
-    "prettier": "^3.10.1",
-    "stylelint": "^18.1.0",
-    "stylelint-config-recess-order": "^7.10.2",
-    "stylelint-config-standard": "^41.1.0",
-    "stylelint-order": "^9.0.0",
-    "typescript": "^5",
-    "typescript-eslint": "8.73.0"
-  },
-  "packageManager": "pnpm@11.0.5",
-  "lint-staged": {
-    "*.{ts,tsx,mts,js,mjs}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.css": [
-      "stylelint --fix",
-      "prettier --write"
-    ],
-    "*.{json,yml,yaml}": "prettier --write"
+    "eslint-plugin-jsx-a11y": "^6.10.2"
   }
 }

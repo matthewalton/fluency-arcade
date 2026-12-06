@@ -1,7 +1,23 @@
+import { RACE, RULES } from "@fluency-arcade/core/config/game";
+import {
+  initialRace,
+  raceReducer,
+  raceScore,
+} from "@fluency-arcade/core/game/minigames/typing-race/race";
+import { raceRounds } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
+import {
+  dealAhead,
+  type RaceDraw,
+  racePool,
+  type RaceText,
+  startRaceDraw,
+} from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import { splitTyped } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
+import type { Difficulty } from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
-import { RACE, RULES } from "@/config/game";
 import { getBest, recordBest } from "@/features/account/progress";
 import { missedIds } from "@/features/coach/gameOverReads";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
@@ -11,19 +27,8 @@ import {
   sendRecord,
 } from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
-import type { Difficulty } from "@/game/types";
-import type { LanguagePack } from "@/packs/types";
 
-import { initialRace, raceReducer, raceScore } from "./race";
-import { raceRecord, raceRounds } from "./raceRounds";
-import {
-  dealAhead,
-  type RaceDraw,
-  racePool,
-  type RaceText,
-  startRaceDraw,
-} from "./raceText";
-import { splitTyped } from "./raceWord";
+import { raceRecord } from "./raceRecord";
 
 /**
  * A Typing race run's controller: wires the pure reducer to the countdown,

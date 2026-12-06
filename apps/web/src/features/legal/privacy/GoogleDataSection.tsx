@@ -1,4 +1,4 @@
-import { GAME_NAME } from "@/config/game";
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 
 const GOOGLE_USER_DATA_POLICY =
   "https://developers.google.com/terms/api-services-user-data-policy";

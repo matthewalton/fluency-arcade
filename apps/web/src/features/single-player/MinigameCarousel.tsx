@@ -1,10 +1,10 @@
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { MinigameOptions } from "@fluency-arcade/core/game/types";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { CSSProperties, Ref } from "react";
 
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
-import type { MinigameOptions } from "@/game/types";
 import type { useSwipe } from "@/lib/useSwipe";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { GauntletCard } from "../gauntlet/GauntletCard";

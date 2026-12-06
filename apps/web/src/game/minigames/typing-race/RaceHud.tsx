@@ -1,6 +1,9 @@
+import {
+  clockText,
+  raceScore,
+  type RaceState,
+} from "@fluency-arcade/core/game/minigames/typing-race/race";
 import { useTranslations } from "next-intl";
-
-import { clockText, raceScore, type RaceState } from "./race";
 
 import r from "./race.module.css";
 

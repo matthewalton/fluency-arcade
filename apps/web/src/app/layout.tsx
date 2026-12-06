@@ -1,10 +1,10 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 
 import { QueryProvider } from "@/components/QueryProvider";
-import { GAME_NAME } from "@/config/game";
 import { siteCopy, siteUrl } from "@/config/site";
 import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";

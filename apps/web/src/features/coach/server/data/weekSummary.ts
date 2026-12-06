@@ -1,7 +1,7 @@
+import { COACH } from "@fluency-arcade/core/config/game";
 import { and, eq, gt, ne, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { COACH } from "@/config/game";
 import {
   type WeekStats,
   type WeekTip,

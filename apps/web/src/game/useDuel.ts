@@ -1,3 +1,10 @@
+import { answered } from "@fluency-arcade/core/game/answer";
+import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
+import type {
+  MinigameOptions,
+  RoundDraw,
+} from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
@@ -10,12 +17,9 @@ import {
 import { keepOnly } from "@/features/wordbook/wordbookFilter";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
-import type { LanguagePack } from "@/packs/types";
 
 import { dailyDraw, dailyWords } from "../features/daily/daily";
-import { answered } from "./answer";
-import { duelReducer, initialDuel } from "./duel";
-import type { Minigame, MinigameOptions, RoundDraw } from "./types";
+import type { Minigame } from "./types";
 import { useRoundClock } from "./useRoundClock";
 
 /** The day's set a daily challenge asks (`dailyWords`). */

@@ -7,9 +7,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { loadPack } from "../packs/index.ts";
+import { VERSUS_MINIGAME_IDS } from "@fluency-arcade/core/game/minigames/shared/ids";
+import { loadPack } from "@fluency-arcade/core/packs/index";
+
 import { dealableHere, gameCards, pressPick, toggleTick } from "./gameCards.ts";
-import { VERSUS_MINIGAME_IDS } from "./minigames/shared/ids.ts";
 
 const all = () => true;
 

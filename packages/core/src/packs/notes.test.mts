@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { hasNoteLoader, noteProblems } from "./notes.ts";
+import { noteProblems } from "./notes.ts";
 import type { Item } from "./types.ts";
 
 const ITEMS: Item[] = [
@@ -85,20 +85,5 @@ describe("noteProblems", () => {
       noteProblems([{ itemId: "눈.snow", note: "Not {word}." }], ITEMS),
       ["notes.json 눈.snow: has a { placeholder"],
     );
-  });
-});
-
-describe("hasNoteLoader", () => {
-  const source = `// The "es-en": pack has none yet.
-const NOTES = {
-  "ko-en": async () => (await import("x.json")).default,
-};`;
-
-  it("finds a pack's loader entry", () => {
-    assert.equal(hasNoteLoader(source, "ko-en"), true);
-  });
-
-  it("doesn't count the pack's id elsewhere, as in a comment", () => {
-    assert.equal(hasNoteLoader(source, "es-en"), false);
   });
 });

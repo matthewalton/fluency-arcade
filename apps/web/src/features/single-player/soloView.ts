@@ -1,4 +1,4 @@
-import type { Direction } from "@/game/types";
+import type { Direction } from "@fluency-arcade/core/game/types";
 
 /**
  * A practice duel (from the Wordbook) asks only the account's missed items

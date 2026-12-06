@@ -1,5 +1,6 @@
+import { type DuelState, isDailyDone } from "@fluency-arcade/core/game/duel";
+
 import type { CoachGame } from "@/features/coach/GameOverCoach";
-import { type DuelState, isDailyDone } from "@/game/duel";
 
 /** A solo duel as Stik's game over tip reads it. */
 export const duelCoachGame = (state: DuelState): CoachGame => ({

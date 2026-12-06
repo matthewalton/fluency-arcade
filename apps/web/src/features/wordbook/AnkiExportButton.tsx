@@ -1,3 +1,4 @@
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -7,7 +8,6 @@ import type {
   WordbookOrder,
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { Tooltip } from "../../components/ui/Tooltip";

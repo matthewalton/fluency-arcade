@@ -1,6 +1,6 @@
+import { VERSUS } from "@fluency-arcade/core/config/game";
 import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 
-import { VERSUS } from "@/config/game";
 import { roomChannel, type Seat, seatClientId } from "@/features/versus/versus";
 import type { settingsChange } from "@/features/versus/versusRounds";
 

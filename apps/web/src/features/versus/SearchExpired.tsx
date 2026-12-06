@@ -1,11 +1,11 @@
 "use client";
 
+import { getPackShell } from "@fluency-arcade/core/packs/index";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { useRoomActions } from "@/features/versus/useRoomActions";
 import type { SearchSettings } from "@/features/versus/useVersusRoom";
-import { getPackShell } from "@/packs";
 
 import { Button, buttonClass } from "../../components/ui/Button";
 import { SoundButton } from "../sound/SoundButton";

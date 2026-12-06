@@ -1,4 +1,4 @@
-import { GAME_NAME } from "@/config/game";
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 
 /** Why there is no cookie banner: only strictly necessary cookies, the language and sign-in ones. */
 export function CookiesSection() {

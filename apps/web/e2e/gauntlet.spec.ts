@@ -1,7 +1,7 @@
+import { RULES } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 
-import { RULES } from "../src/config/game";
-import { en } from "../src/i18n/en";
 import {
   gameOver,
   hearts,

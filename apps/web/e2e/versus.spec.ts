@@ -1,9 +1,9 @@
+import { RULES } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
-import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
-import { en } from "../src/i18n/en";
-import { listPacks } from "../src/packs";
 import { answersTo, targetFor } from "./fixtures/answers";
 import { prompt } from "./fixtures/duel";
 import { PACK } from "./fixtures/guest";

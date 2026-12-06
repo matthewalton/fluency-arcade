@@ -1,18 +1,18 @@
-import { useTranslations } from "next-intl";
-
-import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import { wordBreakStyle } from "@/components/LangSpan";
-import { askableWords } from "@/packs";
-
-import type { ShowcaseProps, StripMinigame } from "../../types";
-import { ChoiceControls } from "../shared/ChoiceControls";
-import { HAS_CONTENT } from "../shared/content";
-import { practiceWords } from "../word-strike/wordStrikeRounds";
 import {
   buildChoiceRound,
   startChoiceDraw,
   startChoicePracticeDraw,
-} from "./multipleChoiceRounds";
+} from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import { practiceWords } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
+import { askableWords } from "@fluency-arcade/core/packs/index";
+import { useTranslations } from "next-intl";
+
+import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
+import { wordBreakStyle } from "@/components/LangSpan";
+
+import type { ShowcaseProps, StripMinigame } from "../../types";
+import { ChoiceControls } from "../shared/ChoiceControls";
 
 import tm from "@/components/title.module.css";
 

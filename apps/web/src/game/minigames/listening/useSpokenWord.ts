@@ -1,13 +1,12 @@
+import { LISTENING } from "@fluency-arcade/core/config/game";
+import { startFirstSaying } from "@fluency-arcade/core/game/minigames/listening/firstSaying";
+import type { LangText } from "@fluency-arcade/core/game/types";
+import { withoutClarifier } from "@fluency-arcade/core/lib/matching";
+import type { LanguageInfo } from "@fluency-arcade/core/packs/types";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { LISTENING } from "@/config/game";
 import { useVoices } from "@/features/sound/useVoices";
 import { voiceForWord } from "@/features/sound/voices";
-import { withoutClarifier } from "@/lib/matching";
-import type { LanguageInfo } from "@/packs/types";
-
-import type { LangText } from "../../types";
-import { startFirstSaying } from "./firstSaying";
 
 /**
  * Says Listening's word with the browser's own speech, once as the round

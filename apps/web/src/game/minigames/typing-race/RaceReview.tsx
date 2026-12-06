@@ -1,10 +1,9 @@
+import type { RaceMiss } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
+import { findItem } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import { CrossIcon } from "@/features/duel/ReviewIcons";
-import { findItem } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
-
-import type { RaceMiss } from "./raceRounds";
 
 import game from "@/features/duel/game.module.css";
 import go from "@/features/duel/gameOver.module.css";

@@ -7,11 +7,11 @@ import { FUSE, GAUNTLET, type GAUNTLET_MODES } from "../../config/game.ts";
 import type { RoundMinigameId } from "../../game/minigames/shared/ids.ts";
 import type {
   Difficulty,
-  Minigame,
   PlayedRound,
   Reason,
   Round,
   RoundDraw,
+  RoundRules,
 } from "../../game/types.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 
@@ -96,7 +96,7 @@ export function pickGame<G extends string>(
 }
 
 /** What the run's draw needs of a minigame. */
-type GameSource = Pick<Minigame, "id" | "startDraw">;
+type GameSource = Pick<RoundRules, "id" | "startDraw">;
 
 export interface GauntletDraw {
   /** Deals a run's round (1 is the first): its minigame, and that game's next round at the ladder's difficulty. */

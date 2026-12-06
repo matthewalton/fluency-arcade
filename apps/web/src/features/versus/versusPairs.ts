@@ -5,15 +5,16 @@
  * never its item id; which tiles pair is known only to the server until a
  * pair is claimed. Relative imports keep it loadable by `node --test`.
  */
-import { MATCH, VERSUS } from "../../config/game.ts";
+import { MATCH, VERSUS } from "@fluency-arcade/core/config/game";
 import {
   boardRound,
   pairOf,
   tilesOf,
-} from "../../game/minigames/matching-pairs/matchingPairsRounds.ts";
-import type { BoardTile, Round } from "../../game/types.ts";
-import { rankOrder } from "../../lib/random.ts";
-import type { LanguagePack } from "../../packs/types.ts";
+} from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
+import type { BoardTile, Round } from "@fluency-arcade/core/game/types";
+import { rankOrder } from "@fluency-arcade/core/lib/random";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import type { Seat } from "./versus.ts";
 
 /** Joins a board's word ids into the one prompt id its round is dealt as. */

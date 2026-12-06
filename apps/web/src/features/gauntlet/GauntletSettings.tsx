@@ -1,9 +1,9 @@
 "use client";
 
+import { GAUNTLET, GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { GAUNTLET, GAUNTLET_MODES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 
 import { HowToStep } from "../../components/HowToParts";

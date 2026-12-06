@@ -1,9 +1,9 @@
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { getTranslations } from "next-intl/server";
 
 import type { LearnContent } from "@/features/learn/learnPage";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { languageList } from "@/lib/seo";
-import type { PackShell } from "@/packs/types";
 
 import { LearnPlay } from "./LearnPlay";
 

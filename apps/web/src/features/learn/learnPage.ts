@@ -1,23 +1,27 @@
-import { DIFFICULTIES, MAX_TIER } from "../../config/game.ts";
-import { buildChoiceRound } from "../../game/minigames/multiple-choice/multipleChoiceRounds.ts";
+import { DIFFICULTIES, MAX_TIER } from "@fluency-arcade/core/config/game";
+import { buildChoiceRound } from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
 import {
   sampleSentence,
   sentenceWords,
-} from "../../game/minigames/sentence-building/sentenceBuildingRounds.ts";
-import { HAS_CONTENT } from "../../game/minigames/shared/content.ts";
-import type { MinigameId } from "../../game/minigames/shared/ids.ts";
-import { type Difficulty, type LangText, langText } from "../../game/types.ts";
+} from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import {
+  type Difficulty,
+  type LangText,
+  langText,
+} from "@fluency-arcade/core/game/types";
 import {
   askableGaps,
   askableWords,
   listPacks,
   wordsUpToTier,
-} from "../../packs/index.ts";
+} from "@fluency-arcade/core/packs/index";
 import {
   GAP_MARKER,
   type LanguagePack,
   type WordItem,
-} from "../../packs/types.ts";
+} from "@fluency-arcade/core/packs/types";
 
 /**
  * The public language page (`/learn/korean`): its address and everything it

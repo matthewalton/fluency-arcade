@@ -1,9 +1,8 @@
 "use client";
 
+import { USERNAME } from "@fluency-arcade/core/config/game";
 import { useTranslations } from "next-intl";
 import { useId, useRef } from "react";
-
-import { USERNAME } from "@/config/game";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";

@@ -1,6 +1,6 @@
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 
-import { en } from "../../src/i18n/en";
 import { expectHydrated } from "./hydration";
 import { escapeRegExp } from "./text";
 

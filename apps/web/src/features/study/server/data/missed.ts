@@ -1,9 +1,9 @@
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { shownPackId } from "@/features/language/packCookie";
 import { type MissedLists, missedListsOf } from "@/features/study/missedLists";
-import type { PromptKind } from "@/game/types";
 
 import { getCurrentUser } from "../../../../server/data/user";
 import { getDb } from "../../../../server/db";

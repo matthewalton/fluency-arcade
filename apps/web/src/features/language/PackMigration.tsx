@@ -1,10 +1,10 @@
 "use client";
 
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { useEffect } from "react";
 
 import { knownPackId } from "@/features/language/packCookie";
 import { choosePack } from "@/features/language/server/packChoice";
-import { listPacks } from "@/packs";
 
 /** Where the pack was kept before it moved to the `wd-pack` cookie (ADR 0011). */
 const OLD_STORAGE_KEY = "word-duel:pack";

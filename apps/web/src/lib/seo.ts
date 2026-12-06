@@ -1,6 +1,6 @@
+import { DIFFICULTIES, VERSUS } from "@fluency-arcade/core/config/game";
 import type { Metadata } from "next";
 
-import { DIFFICULTIES, VERSUS } from "../config/game.ts";
 import type { Translator } from "../i18n/translator.ts";
 
 /** The fixed pages search engines index, as canonical paths; with the language pages (`learnPaths`), everything else is noindex or blocked. */

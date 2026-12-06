@@ -1,11 +1,10 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { getTranslations } from "next-intl/server";
 
 import { operatorFrom } from "@/features/legal/operator";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { seoCopy } from "@/lib/seo";
-import { listPacks } from "@/packs";
-
-import { GAME_NAME } from "./game";
 
 import "server-only";
 

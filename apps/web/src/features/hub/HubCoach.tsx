@@ -1,5 +1,6 @@
 "use client";
 
+import type { Direction } from "@fluency-arcade/core/game/types";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useLayoutEffect, useState } from "react";
@@ -7,7 +8,6 @@ import { type ReactNode, useLayoutEffect, useState } from "react";
 import type { CoachTip } from "@/features/coach/coachTip";
 import { showMinigame } from "@/features/single-player/minigameLink";
 import { useSoloSettings } from "@/features/single-player/soloSettings";
-import type { Direction } from "@/game/types";
 import type { Translator } from "@/i18n/translator";
 
 import { useMenuScreen } from "../../components/MenuScreen";

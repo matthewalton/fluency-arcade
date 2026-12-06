@@ -1,12 +1,12 @@
 "use client";
 
+import { RULES } from "@fluency-arcade/core/config/game";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { RULES } from "@/config/game";
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import {
   DifficultySwitch,

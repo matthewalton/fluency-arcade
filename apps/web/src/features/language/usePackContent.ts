@@ -1,7 +1,10 @@
+import {
+  loadedPack,
+  loadPack,
+  onPackLoaded,
+} from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useEffect, useSyncExternalStore } from "react";
-
-import { loadedPack, loadPack, onPackLoaded } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
 
 /**
  * The whole pack once its words and gaps have arrived, null until then (and on

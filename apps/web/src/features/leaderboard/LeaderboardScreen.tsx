@@ -1,14 +1,14 @@
 "use client";
 
+import { GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import { langText } from "@fluency-arcade/core/game/types";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { GAUNTLET_MODES } from "@/config/game";
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { type Period, PERIODS } from "@/features/leaderboard/leaderboard";
 import type { Leaderboards } from "@/features/leaderboard/server/data/leaderboard";
-import { langText } from "@/game/types";
 import { weekLeftText } from "@/lib/dates";
 import { useClock } from "@/lib/useClock";
 import { msUntilNextWeek } from "@/lib/week";

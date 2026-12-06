@@ -1,7 +1,9 @@
+import type { RaceState } from "@fluency-arcade/core/game/minigames/typing-race/race";
+import {
+  type CharMark,
+  wordMarks,
+} from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
 import type { RefObject } from "react";
-
-import type { RaceState } from "./race";
-import { type CharMark, wordMarks } from "./raceWord";
 
 import r from "./race.module.css";
 

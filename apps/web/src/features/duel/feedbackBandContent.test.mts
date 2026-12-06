@@ -6,11 +6,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { Outcome, Round } from "@fluency-arcade/core/game/types";
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { createTranslator } from "next-intl";
 
-import type { DuelState } from "../../game/duel.ts";
-import type { Outcome, Round } from "../../game/types.ts";
-import { en, type InterfaceText } from "../../i18n/en.ts";
 import { feedbackBandContent } from "./feedbackBandContent.ts";
 
 const messages: InterfaceText = en;

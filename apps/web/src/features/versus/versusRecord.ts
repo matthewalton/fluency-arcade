@@ -3,8 +3,9 @@
  * account's totals, head-to-head and recent matches read back from those
  * rows. Pure, so the server and the tests share it.
  */
-import { VERSUS } from "../../config/game.ts";
-import type { VersusMinigameId } from "../../game/minigames/shared/ids";
+import { VERSUS } from "@fluency-arcade/core/config/game";
+import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+
 import type { versusMatch, versusRoom } from "../../server/schema";
 import type { RoomSnapshot, Seat } from "./versus";
 

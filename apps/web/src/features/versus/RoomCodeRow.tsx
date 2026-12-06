@@ -1,9 +1,9 @@
 "use client";
 
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
-import { GAME_NAME } from "@/config/game";
 import { PHONE_QUERY } from "@/config/layout";
 
 import { Button } from "../../components/ui/Button";

@@ -1,7 +1,6 @@
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
-
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";

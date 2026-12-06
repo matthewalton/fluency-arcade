@@ -18,7 +18,7 @@ import {
   type RaceState,
   timeBarLit,
 } from "./race.ts";
-import { raceMisses, raceRecord, raceRounds } from "./raceRounds.ts";
+import { raceMisses, raceRounds } from "./raceRounds.ts";
 import type { RacePiece } from "./raceText.ts";
 
 const word = (id: string, text: string): RacePiece => ({
@@ -274,56 +274,6 @@ describe("the round log", () => {
     });
 
     assert.deepEqual(raceRounds(state), []);
-  });
-});
-
-describe("the run in word history", () => {
-  it("is one duel: score the WPM, stage 1, a round per finished piece", () => {
-    const state = run(
-      started(WORDS),
-      { type: "loadBest", best: null },
-      type("사과 핚교 ", 1500),
-      { type: "timeUp" },
-    );
-
-    assert.deepEqual(raceRecord("id-1", "ko-en", state, 61_000), {
-      id: "id-1",
-      packId: "ko-en",
-      minigameId: "typing-race",
-      direction: null,
-      mode: "solo",
-      score: raceScore(state).wpm,
-      stageReached: 1,
-      durationMs: 60_000,
-      rounds: [
-        {
-          itemId: "w1",
-          promptId: "w1",
-          promptKind: "typing",
-          outcome: "correct",
-          given: "사과",
-          answerMs: 0,
-          stage: 1,
-          atMs: 500,
-        },
-        {
-          itemId: "w2",
-          promptId: "w2",
-          promptKind: "typing",
-          outcome: "wrong",
-          given: "핚교",
-          answerMs: 0,
-          stage: 1,
-          atMs: 500,
-        },
-      ],
-    });
-  });
-
-  it("keeps no more than the clock's time, however late it is sent", () => {
-    const state = run(started(WORDS), type("사과 ", 1500));
-
-    assert.equal(raceRecord("id", "ko-en", state, 999_999).durationMs, 60_000);
   });
 });
 

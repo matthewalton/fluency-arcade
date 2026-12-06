@@ -1,4 +1,4 @@
-import type { PromptKind } from "@/game/types";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 
 /** The account's missed items (ids) per prompt kind; a kind is missing until it loads. */
 export type MissedLists = Partial<Record<PromptKind, string[]>>;

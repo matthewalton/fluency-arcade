@@ -32,7 +32,7 @@ import type {
   PackMeta,
   PackShell,
   WordItem,
-} from "./types";
+} from "./types.ts";
 import zhEnFeedback from "./zh-en/feedback.json" with { type: "json" };
 import zhEnGrammar from "./zh-en/grammar.json" with { type: "json" };
 import zhEnMatching from "./zh-en/matching.json" with { type: "json" };

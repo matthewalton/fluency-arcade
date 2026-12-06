@@ -1,7 +1,7 @@
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { getTranslations } from "next-intl/server";
 
 import type { LearnContent } from "@/features/learn/learnPage";
-import type { PackShell } from "@/packs/types";
 
 import { Brand } from "../../components/Brand";
 import { packVars } from "../../components/packVars";

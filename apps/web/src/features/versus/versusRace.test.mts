@@ -8,8 +8,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { RACE } from "../../config/game.ts";
-import { askableGaps, listPacks, loadPack } from "../../packs/index.ts";
+import { RACE } from "@fluency-arcade/core/config/game";
+import {
+  askableGaps,
+  listPacks,
+  loadPack,
+} from "@fluency-arcade/core/packs/index";
+
 import {
   appendTyped,
   dealRace,

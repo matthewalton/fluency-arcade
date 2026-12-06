@@ -1,5 +1,5 @@
-import { wayOf } from "../../game/minigames/shared/ids.ts";
-import type { PromptKind } from "../../game/types.ts";
+import { wayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 
 /** A Wordbook tab's game filter: every game, or one minigame (Word Strike covers both directions). */
 export const GAMES = ["all", "word-strike", "gap", "match", "typing"] as const;

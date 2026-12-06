@@ -1,6 +1,5 @@
+import { fontStack } from "@fluency-arcade/core/packs/index";
 import type { CSSProperties, ReactNode } from "react";
-
-import { fontStack } from "@/packs";
 
 import s from "./skeleton.module.css";
 

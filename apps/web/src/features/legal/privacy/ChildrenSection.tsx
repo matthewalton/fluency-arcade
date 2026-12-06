@@ -1,4 +1,4 @@
-import { GAME_NAME } from "@/config/game";
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 
 import { OperatorMail } from "./OperatorMail";
 

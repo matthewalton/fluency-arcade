@@ -1,6 +1,6 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import type { MetadataRoute } from "next";
 
-import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
 
 /** The page's `--screen` colour (globals.css); the manifest can't read CSS variables. */

@@ -4,13 +4,16 @@
  * imports) and an empty `media` list. The collection's fixed parts, ported
  * from genanki, are in `ankiCollection.ts`; field text is in `ankiFields.ts`.
  */
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import {
+  GAP_MARKER,
+  type LanguagePack,
+} from "@fluency-arcade/core/packs/types";
 import JSZip from "jszip";
 import type { SqlJsStatic } from "sql.js";
 
 import type { Translator } from "@/i18n/translator";
 
-import { GAME_NAME } from "../../config/game.ts";
-import { GAP_MARKER, type LanguagePack } from "../../packs/types.ts";
 import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import {
   COLLECTION_CONF,

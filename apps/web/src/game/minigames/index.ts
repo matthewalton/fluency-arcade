@@ -1,16 +1,17 @@
-import type { LanguagePack } from "@/packs/types";
+import {
+  MINIGAME_PROMPT_KINDS,
+  promptKindFor,
+  type RoundVersusMinigameId,
+} from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { Direction, PromptKind } from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
-import type { AnyMinigame, Direction, Minigame, PromptKind } from "../types";
+import type { AnyMinigame, Minigame } from "../types";
 import { gapGuard } from "./gap-guard/GapGuard";
 import { listening } from "./listening/Listening";
 import { matchingPairs } from "./matching-pairs/MatchingPairs";
 import { multipleChoice } from "./multiple-choice/MultipleChoice";
 import { sentenceBuilding } from "./sentence-building/SentenceBuilding";
-import {
-  MINIGAME_PROMPT_KINDS,
-  promptKindFor,
-  type RoundVersusMinigameId,
-} from "./shared/ids";
 import { typingRace } from "./typing-race/TypingRace";
 import { wordStrike } from "./word-strike/WordStrike";
 

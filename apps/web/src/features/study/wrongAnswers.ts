@@ -1,4 +1,4 @@
-import type { PromptKind, Reason } from "../../game/types.ts";
+import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
 
 /** One round from an item's round log, as far as its wrong answers go. */
 type LoggedAnswer = {

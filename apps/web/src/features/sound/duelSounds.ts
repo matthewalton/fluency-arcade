@@ -3,9 +3,10 @@
  * shows becomes the sounds for it. Pure, so the duel's rules and timing stay
  * in the reducer and controllers and this can be tested in Node.
  */
-import { FUSE_TICK_FROM } from "../../config/game.ts";
-import type { DuelState } from "../../game/duel.ts";
-import type { Outcome, Phase } from "../../game/types.ts";
+import { FUSE_TICK_FROM } from "@fluency-arcade/core/config/game";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { Outcome, Phase } from "@fluency-arcade/core/game/types";
+
 import type { SoundName } from "./soundBank.ts";
 
 /** The slice of a solo or versus duel that sounds follow. */

@@ -1,8 +1,7 @@
+import { type DuelState, missesOf } from "@fluency-arcade/core/game/duel";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-import { type DuelState, missesOf } from "@/game/duel";
-import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { ReviewList } from "./ReviewList";

@@ -1,6 +1,7 @@
 import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
-import { VERSUS } from "@/config/game";
+import { VERSUS } from "@fluency-arcade/core/config/game";
+
 import type { Seat } from "@/features/versus/versus";
 
 import { type Room, sha256Hex } from "./versusRules";

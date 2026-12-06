@@ -2,7 +2,7 @@
  * Listening's voice: plain functions with no browser calls, so they can be
  * tested with `node --test`. `SpeechSynthesisVoice` fits `VoiceLike`.
  */
-import type { LanguageInfo } from "../../packs/types.ts";
+import type { LanguageInfo } from "@fluency-arcade/core/packs/types";
 
 /** A voice the pack names for its language: Apple's, Windows' or Google's, female or male. */
 type PreferredVoice = NonNullable<LanguageInfo["voices"]>[number];

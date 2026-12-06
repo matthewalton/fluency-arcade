@@ -3,11 +3,11 @@
  * top 10, and the viewer's place. Built on a database passed in, so
  * `node --test` can check their SQL on Drizzle's mock database.
  */
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import { and, asc, count, desc, eq, gt, gte, isNotNull } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
 import * as schema from "../../../server/schema.ts";
-import type { GauntletMode } from "../../gauntlet/gauntlet.ts";
 
 type Db = NeonHttpDatabase<typeof schema>;
 

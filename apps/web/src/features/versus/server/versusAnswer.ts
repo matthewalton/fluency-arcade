@@ -1,3 +1,5 @@
+import type { Round } from "@fluency-arcade/core/game/types";
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import { and, eq, gt, isNull, lt, lte, or, sql } from "drizzle-orm";
 
 import type { Seat } from "@/features/versus/versus";
@@ -7,8 +9,6 @@ import {
   lockoutUntil,
 } from "@/features/versus/versusPairs";
 import { isRightAnswer } from "@/features/versus/versusRounds";
-import type { Round } from "@/game/types";
-import { loadPack } from "@/packs";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";

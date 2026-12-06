@@ -1,7 +1,7 @@
+import { type DuelState, missesOf } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import { type DuelState, missesOf } from "@/game/duel";
 
 import { Button } from "../../components/ui/Button";
 import { DailyResult } from "./DailyResult";

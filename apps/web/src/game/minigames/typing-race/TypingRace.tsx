@@ -1,13 +1,13 @@
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import { wordPiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import { askableWords } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import { HowToStep } from "@/components/HowToParts";
-import { askableWords } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
 
 import type { ScreenMinigame, ShowcaseProps } from "../../types";
-import { HAS_CONTENT } from "../shared/content";
 import { RaceScreen } from "./RaceScreen";
-import { wordPiece } from "./raceText";
 
 import tm from "@/components/title.module.css";
 

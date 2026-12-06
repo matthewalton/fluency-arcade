@@ -1,9 +1,10 @@
+import { langText } from "@fluency-arcade/core/game/types";
+import { findItem } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import { withNote, withWord, WORD_SLOT } from "@/features/coach/coachTip";
 import type { GameOverTip } from "@/features/coach/gameOverTip";
-import { langText } from "@/game/types";
 import type { Translator } from "@/i18n/translator";
-import { findItem } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
 
 import type { CoachLine } from "./CoachBubble";
 

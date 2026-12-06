@@ -1,3 +1,5 @@
+import type { RoundVersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -10,9 +12,7 @@ import {
 } from "@/features/versus/versus";
 import { versusBand } from "@/features/versus/versusBand";
 import { getVersusMinigame } from "@/game/minigames";
-import type { RoundVersusMinigameId } from "@/game/minigames/shared/ids";
 import { modeName } from "@/i18n/translator";
-import type { LanguagePack } from "@/packs/types";
 
 import { NamePlate } from "../duel/NamePlate";
 import { seatName } from "./seatName";

@@ -1,4 +1,5 @@
-import { DIFFICULTIES, RACE_TEXTS } from "@/config/game";
+import { DIFFICULTIES, RACE_TEXTS } from "@fluency-arcade/core/config/game";
+
 import type { Translator } from "@/i18n/translator";
 
 import { Bar } from "../../components/Skeleton";

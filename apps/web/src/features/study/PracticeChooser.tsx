@@ -1,16 +1,16 @@
 "use client";
 
+import { PRACTICE_MIN_MISSED } from "@fluency-arcade/core/config/game";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { PRACTICE_MIN_MISSED } from "@/config/game";
 import { startPractice } from "@/features/study/practiceLink";
 import {
   minigameName,
   type PracticeWay,
   wayName,
 } from "@/features/study/practiceWays";
-import type { LanguagePack } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
 import { Button } from "../../components/ui/Button";

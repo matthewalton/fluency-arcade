@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 
-import { RULES, VERSUS } from "../../../config/game.ts";
-import type { Round } from "../../../game/types.ts";
-import type { LanguagePack } from "../../../packs/types.ts";
+import { RULES, VERSUS } from "@fluency-arcade/core/config/game";
+import type { Round } from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import type { versusRoom, versusRound } from "../../../server/schema.ts";
 import { otherSeat, type Seat } from "../versus.ts";
 import {

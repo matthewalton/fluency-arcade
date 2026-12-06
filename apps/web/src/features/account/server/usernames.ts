@@ -1,7 +1,6 @@
 /** Usernames: the one an account is first given, and the rules for one a player picks. */
+import { USERNAME } from "@fluency-arcade/core/config/game";
 import { z } from "zod";
-
-import { USERNAME } from "../../../config/game.ts";
 
 /** The rules a username can break, each one's error in the schema below. */
 const RULE_PROBLEMS = [

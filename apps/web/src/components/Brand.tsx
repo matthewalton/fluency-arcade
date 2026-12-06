@@ -1,7 +1,6 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-
-import { GAME_NAME } from "@/config/game";
 
 import n from "./nav.module.css";
 

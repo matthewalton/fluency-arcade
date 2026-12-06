@@ -1,9 +1,10 @@
 "use client";
 
+import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
-import type { VersusMinigameId } from "@/game/minigames/shared/ids";
-import type { RaceText } from "@/game/minigames/typing-race/raceText";
 
 import { useMenuScreen } from "../../components/MenuScreen";
 import { VersusCreatePanel } from "./VersusCreatePanel";

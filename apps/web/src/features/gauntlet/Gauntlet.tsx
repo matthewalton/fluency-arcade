@@ -1,14 +1,14 @@
 "use client";
 
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { useGauntlet } from "@/features/gauntlet/useGauntlet";
 import type { Minigame } from "@/game/types";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
-import type { LanguagePack } from "@/packs/types";
 
 import { DuelBoard } from "../duel/DuelBoard";
 import { DuelModeBar } from "../duel/DuelModeBar";

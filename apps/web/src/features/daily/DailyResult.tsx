@@ -1,8 +1,8 @@
+import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
 import { dailySquares } from "@/features/daily/daily";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import type { DuelState } from "@/game/duel";
 
 import styles from "./daily.module.css";
 

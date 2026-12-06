@@ -1,7 +1,7 @@
+import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useRef } from "react";
 
-import { FUSE_SEGMENTS } from "@/config/game";
-import type { DuelState } from "@/game/duel";
 import { FIT_STEPS_PROMPT, useFitText } from "@/lib/useFitText";
 
 import {

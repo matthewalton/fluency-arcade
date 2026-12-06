@@ -1,6 +1,7 @@
-import { GAME_NAME } from "../../config/game.ts";
-import { findItem } from "../../packs/index.ts";
-import type { LanguagePack } from "../../packs/types.ts";
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import { findItem } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import type { WordbookEntry } from "../wordbook/server/data/wordbookTotals.ts";
 import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 

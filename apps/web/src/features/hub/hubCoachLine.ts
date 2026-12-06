@@ -1,8 +1,9 @@
 // Relative imports, so `node --test` can load it (hubCoachLine.test.mts).
-import { type LangText, langText } from "../../game/types.ts";
+import { type LangText, langText } from "@fluency-arcade/core/game/types";
+import { findItem } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
+
 import { modeName, type Translator } from "../../i18n/translator.ts";
-import { findItem } from "../../packs/index.ts";
-import type { LanguagePack, PackShell } from "../../packs/types.ts";
 import type { CoachLine } from "../coach/CoachBubble.tsx";
 import {
   type CoachTip,

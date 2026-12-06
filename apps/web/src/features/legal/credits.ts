@@ -1,7 +1,7 @@
+import type { PackMeta } from "@fluency-arcade/core/packs/types";
 import { z } from "zod";
 
 import { CHOSEN_LICENCES } from "../../config/credits.ts";
-import type { PackMeta } from "../../packs/types.ts";
 import libraryCredits from "./libraryCredits.json" with { type: "json" };
 
 /**

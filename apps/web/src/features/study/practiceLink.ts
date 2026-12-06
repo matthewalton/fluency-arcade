@@ -1,5 +1,5 @@
-import type { MinigameId } from "@/game/minigames/shared/ids";
-import type { PromptKind } from "@/game/types";
+import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 
 /** A way to practise: the prompt kind of a minigame with a direction, or a minigame without one by id. */
 export type PracticeKind = PromptKind | MinigameId;

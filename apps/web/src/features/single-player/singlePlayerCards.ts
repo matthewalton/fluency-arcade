@@ -3,7 +3,8 @@
  * what the arrow keys do and where focus goes. Plain functions, so they can
  * be tested with `node --test`.
  */
-import type { MinigameId } from "../../game/minigames/shared/ids.ts";
+import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+
 import { voiceFor, type VoiceLike } from "../sound/voices.ts";
 
 const LISTENING_ID: MinigameId = "listening";

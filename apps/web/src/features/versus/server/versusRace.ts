@@ -1,3 +1,5 @@
+import { loadPack } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 
 import type { RacePlay, Seat } from "@/features/versus/versus";
@@ -7,8 +9,6 @@ import {
   raceWinner,
   raceWordsOf,
 } from "@/features/versus/versusRace";
-import { loadPack } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";

@@ -1,12 +1,11 @@
 "use client";
 
+import { RACE_TEXTS } from "@fluency-arcade/core/config/game";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import { useTranslations } from "next-intl";
 
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
-import { RACE_TEXTS } from "@/config/game";
 import { ReadyStart } from "@/features/duel/ReadyStart";
-
-import type { RaceText } from "./raceText";
 
 import r from "./race.module.css";
 

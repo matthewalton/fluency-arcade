@@ -1,8 +1,8 @@
+import { RULES } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
 import { type BrowserContext, expect, type Page } from "@playwright/test";
 
-import { RULES } from "../../src/config/game";
 import { PACK_COOKIE } from "../../src/features/language/packCookie";
-import { en } from "../../src/i18n/en";
 import { PACK, test as guestTest } from "./guest";
 import { expectHydrated } from "./hydration";
 import { t } from "./text";

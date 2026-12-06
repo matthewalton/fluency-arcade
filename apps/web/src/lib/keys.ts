@@ -2,7 +2,7 @@
  * Keys every screen shares, as plain functions so they can be tested with
  * `node --test`.
  */
-import type { Phase } from "../game/types.ts";
+import type { Phase } from "@fluency-arcade/core/game/types";
 
 /** Where keys belong to something else: typing, or an open menu or dialog, which handles its own. */
 const OWNS_KEYS = 'input, textarea, select, [role="menu"], [role="dialog"]';

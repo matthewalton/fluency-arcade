@@ -1,6 +1,6 @@
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import { cacheLife, cacheTag } from "next/cache";
 
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
 import { shownPackId } from "@/features/language/packCookie";
 import {
   type Board,

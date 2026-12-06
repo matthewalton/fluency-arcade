@@ -17,7 +17,7 @@ import type {
   packMetaSchema,
   wordItemSchema,
   wordNotesSchema,
-} from "./schema";
+} from "./schema.ts";
 
 /** Marker used inside gap sentences to show where the blank goes. */
 export const GAP_MARKER = "___";

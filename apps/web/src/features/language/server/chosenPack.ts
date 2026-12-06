@@ -1,9 +1,9 @@
+import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
 import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 
 import { dailyWords, utcDay } from "@/features/daily/daily";
 import { knownPackId, PACK_COOKIE } from "@/features/language/packCookie";
-import { listPacks, loadPack } from "@/packs";
 
 import "server-only";
 

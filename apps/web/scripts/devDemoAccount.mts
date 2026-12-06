@@ -12,26 +12,27 @@
  * language, and one gap sentence's item missed 3 times in a row in Gap Guard.
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import { join } from "node:path";
 
+import { DEFAULT_PACK_ID, WORDBOOK } from "@fluency-arcade/core/config/game";
+import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type {
+  Direction,
+  PromptKind,
+  Reason,
+} from "@fluency-arcade/core/game/types";
+import { isAcceptedAnswer } from "@fluency-arcade/core/lib/matching";
+import {
+  askableGaps,
+  askableWords,
+  loadPack,
+} from "@fluency-arcade/core/packs/index";
 import { neon } from "@neondatabase/serverless";
 import nextEnv from "@next/env";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
-import { z } from "zod";
 
-import { DEFAULT_PACK_ID, WORDBOOK } from "../src/config/game.ts";
 import { totalsByItem } from "../src/features/wordbook/itemTotals.ts";
 import { missRun } from "../src/features/wordbook/wordbookRun.ts";
-import type { MinigameId } from "../src/game/minigames/shared/ids.ts";
-import type { Direction, PromptKind, Reason } from "../src/game/types.ts";
-import { isAcceptedAnswer } from "../src/lib/matching.ts";
-import {
-  gapPromptSchema,
-  matchingSettingsSchema,
-  packMetaSchema,
-  wordItemSchema,
-} from "../src/packs/schema.ts";
 import {
   duel,
   itemStat,
@@ -40,7 +41,6 @@ import {
   user,
 } from "../src/server/schema.ts";
 import { hostOf } from "./migrate.mts";
-import { PACKS_DIR, readJson } from "./packJson.mts";
 
 /** The dev branch's Neon endpoint (README: Accounts); every other host is refused. */
 const DEV_ENDPOINT = "ep-solitary-river-bjkvvvl2";
@@ -95,18 +95,10 @@ type Round = {
   answerMs: number | null;
 };
 
-const packFile = (name: string) =>
-  readJson(join(PACKS_DIR, DEFAULT_PACK_ID, `${name}.json`));
-const meta = packMetaSchema.parse(packFile("meta"));
-const matching = matchingSettingsSchema.parse(packFile("matching"));
-const words = z
-  .array(wordItemSchema)
-  .parse(packFile("words"))
-  .filter((w) => !w.retired);
-const gaps = z
-  .array(gapPromptSchema)
-  .parse(packFile("gaps"))
-  .filter((g) => !g.retired);
+const pack = await loadPack(DEFAULT_PACK_ID);
+const { meta, matching } = pack;
+const words = askableWords(pack);
+const gaps = askableGaps(pack);
 
 if (words.length < BULK_END) {
   fail(`${DEFAULT_PACK_ID} has too few words for the demo history.`);

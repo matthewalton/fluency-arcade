@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { VERSUS } from "../../config/game.ts";
+import { VERSUS } from "@fluency-arcade/core/config/game";
+
 import {
   makerPresence,
   moveToOlder,

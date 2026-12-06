@@ -1,10 +1,10 @@
+import { langText } from "@fluency-arcade/core/game/types";
+import { findItem } from "@fluency-arcade/core/packs/index";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { weekLine, type WeekTip } from "@/features/coach/weekSummary";
 import type { MissedLists } from "@/features/study/missedLists";
-import { langText } from "@/game/types";
-import { findItem } from "@/packs";
 
 import { buttonClass } from "../../components/ui/Button";
 import { CoachBubble } from "../coach/CoachBubble";

@@ -1,8 +1,9 @@
+import type { MinigameOptions } from "@fluency-arcade/core/game/types";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 
-import type { AnyMinigame, MinigameOptions } from "@/game/types";
-import type { LanguagePack, PackShell } from "@/packs/types";
+import type { AnyMinigame } from "@/game/types";
 
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";

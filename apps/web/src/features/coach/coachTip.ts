@@ -3,8 +3,9 @@
  * account already keeps. Pure, so the server and the tests share it.
  */
 
-import { COACH } from "../../config/game.ts";
-import type { Direction, LangText } from "../../game/types.ts";
+import { COACH } from "@fluency-arcade/core/config/game";
+import type { Direction, LangText } from "@fluency-arcade/core/game/types";
+
 import { dayBefore } from "../daily/daily.ts";
 
 const DAY_MS = 86_400_000;

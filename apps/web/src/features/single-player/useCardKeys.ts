@@ -1,6 +1,6 @@
+import { DIFFICULTIES, GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
 import { useEffect, useEffectEvent } from "react";
 
-import { DIFFICULTIES, GAUNTLET_MODES } from "@/config/game";
 import { DESKTOP_QUERY } from "@/config/layout";
 import { cardArrowMove } from "@/features/single-player/singlePlayerCards";
 import type { SoloSettings } from "@/features/single-player/soloSettings";

@@ -1,8 +1,7 @@
 "use client";
 
+import { getPackShell } from "@fluency-arcade/core/packs/index";
 import { useTranslations } from "next-intl";
-
-import { getPackShell } from "@/packs";
 
 import { useChosenPackId } from "../features/language/ChosenPack";
 import { ErrorMessage } from "./ErrorMessage";

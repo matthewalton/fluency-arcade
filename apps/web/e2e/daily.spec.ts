@@ -1,7 +1,7 @@
+import { DAILY_ITEMS } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 
-import { DAILY_ITEMS } from "../src/config/game";
-import { en } from "../src/i18n/en";
 import { meaningsOf } from "./fixtures/answers";
 import { fastForwardTo, prompt } from "./fixtures/duel";
 import { newSession, signIn, test } from "./fixtures/signedIn";

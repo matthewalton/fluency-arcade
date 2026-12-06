@@ -1,3 +1,6 @@
+import { langText, targetText } from "@fluency-arcade/core/game/types";
+import { findItem } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -8,9 +11,6 @@ import type {
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
 import { wordStatsQuery } from "@/features/wordbook/wordStats";
-import { langText, targetText } from "@/game/types";
-import { findItem } from "@/packs";
-import type { LanguagePack } from "@/packs/types";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";

@@ -12,18 +12,18 @@
  *   with different senses, both name their sense; the same for target words
  *   ("bat" next to "bat (animal)");
  * - `meta.json` has a flag, every rectangle on its 24 × 16 grid;
- * - an optional `notes.json` passes `noteProblems` (`src/packs/notes.ts`)
- *   and has its loader in `src/server/data/notes.ts`.
+ * - an optional `notes.json` passes `noteProblems` (`src/packs/notes.ts`); the
+ *   web app's tests check it has a loader there.
  *
  *   pnpm check:packs
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { sentenceProblems } from "../src/game/minigames/sentence-building/sentenceBuildingRounds.ts";
 import { normalizeAnswer, withoutClarifier } from "../src/lib/matching.ts";
 import { askableWords } from "../src/packs/index.ts";
-import { hasNoteLoader, noteProblems } from "../src/packs/notes.ts";
+import { noteProblems } from "../src/packs/notes.ts";
 import { languagePackSchema, wordNotesSchema } from "../src/packs/schema.ts";
 import type { WordItem } from "../src/packs/types.ts";
 import { PACKS_DIR, readJson } from "./packJson.mts";
@@ -36,12 +36,6 @@ const FILES = [
   "feedback",
   "matching",
 ] as const;
-
-// The word note loaders, as text for `hasNoteLoader`.
-const NOTE_LOADERS = readFileSync(
-  join(import.meta.dirname, "..", "src", "server", "data", "notes.ts"),
-  "utf8",
-);
 
 // A count, not a flag: TypeScript would read a flag set inside `fail` as never changing.
 let failures = 0;
@@ -193,10 +187,6 @@ for (const dir of readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) =>
       ...pack.grammar,
     ])) {
       fail(name, problem);
-    }
-
-    if (!hasNoteLoader(NOTE_LOADERS, name)) {
-      fail(name, "notes.json has no loader in src/server/data/notes.ts");
     }
   }
 

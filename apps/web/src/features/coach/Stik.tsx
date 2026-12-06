@@ -1,6 +1,6 @@
+import { RULES } from "@fluency-arcade/core/config/game";
 import type { CSSProperties } from "react";
 
-import { RULES } from "@/config/game";
 import type { StikPose } from "@/features/coach/stik";
 
 import styles from "./stik.module.css";

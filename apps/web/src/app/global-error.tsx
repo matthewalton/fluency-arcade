@@ -1,5 +1,6 @@
 "use client";
 
+import { en } from "@fluency-arcade/core/i18n/en";
 import * as Sentry from "@sentry/nextjs";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { useEffect } from "react";
@@ -8,7 +9,6 @@ import { ErrorMessage } from "@/components/ErrorMessage";
 import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";
 import { words } from "@/fonts/words";
-import { en } from "@/i18n/en";
 import { DEFAULT_INTERFACE_LANG, INTL_TIME_ZONE } from "@/i18n/interfaceLang";
 
 import styles from "@/features/duel/game.module.css";

@@ -1,11 +1,11 @@
 "use server";
 
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { PACK_COOKIE } from "@/features/language/packCookie";
-import { listPacks } from "@/packs";
 
 /** How long the choice is kept: a year, renewed each time the player picks a language. */
 const YEAR_S = 365 * 24 * 60 * 60;

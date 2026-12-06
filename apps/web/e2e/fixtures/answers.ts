@@ -1,10 +1,15 @@
-import { buildSentenceRound } from "../../src/game/minigames/sentence-building/sentenceBuildingRounds";
-import { acceptedTargets } from "../../src/game/minigames/word-strike/wordStrikeRounds";
-import { withoutClarifier } from "../../src/lib/matching";
-import gaps from "../../src/packs/es-en/gaps.json";
-import words from "../../src/packs/es-en/words.json";
-import { askableGaps, askableWords, getPackShell } from "../../src/packs/index";
-import type { LanguagePack } from "../../src/packs/types";
+import { buildSentenceRound } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
+import { acceptedTargets } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
+import { withoutClarifier } from "@fluency-arcade/core/lib/matching";
+import gaps from "@fluency-arcade/core/packs/es-en/gaps.json";
+import words from "@fluency-arcade/core/packs/es-en/words.json";
+import {
+  askableGaps,
+  askableWords,
+  getPackShell,
+} from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import { PACK } from "./guest";
 
 /**

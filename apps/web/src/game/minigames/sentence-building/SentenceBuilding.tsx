@@ -1,11 +1,12 @@
-import type { Minigame } from "../../types";
-import { HAS_CONTENT } from "../shared/content";
 import {
   sampleSentenceRound,
   sentencesByItem,
   startSentenceDraw,
   startSentencePracticeDraw,
-} from "./sentenceBuildingRounds";
+} from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+
+import type { Minigame } from "../../types";
 import { SentencePlayArea } from "./SentencePlayArea";
 import {
   SentenceBuildingHowTo,

@@ -1,4 +1,4 @@
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
 import {
   type GameFilter,

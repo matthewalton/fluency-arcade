@@ -25,3 +25,9 @@ test("the bundled library list matches package.json", () => {
     "The library credits are stale: run pnpm credits:libraries",
   );
 });
+
+test("leaves out our own workspace packages", () => {
+  const names = libraryCredits(process.cwd()).map((c) => c.name);
+
+  assert.ok(!names.some((name) => name.startsWith("@fluency-arcade/")));
+});

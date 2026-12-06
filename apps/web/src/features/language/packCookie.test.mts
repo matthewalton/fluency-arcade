@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DEFAULT_PACK_ID } from "../../config/game.ts";
+import { DEFAULT_PACK_ID } from "@fluency-arcade/core/config/game";
+
 import { knownPackId, shownPackId } from "./packCookie.ts";
 
 describe("knownPackId", () => {

@@ -2,7 +2,7 @@
  * Whether a round sent to word history names a real prompt of the pack:
  * plain functions, so they can be tested with `node --test`.
  */
-import type { PromptKind } from "../game/types.ts";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 
 /** Word ids, and the item each gap prompt tests, retired ones included (ids are never reused). */
 export interface PackPrompts {

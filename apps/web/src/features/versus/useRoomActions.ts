@@ -1,3 +1,7 @@
+import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useReducer, useRef } from "react";
@@ -5,10 +9,6 @@ import { useLayoutEffect, useReducer, useRef } from "react";
 import { createRoom, joinRoom } from "@/features/versus/server/versus";
 import { findOpponent } from "@/features/versus/server/versusSearch";
 import { isRoomCode } from "@/features/versus/versus";
-import type { VersusMinigameId } from "@/game/minigames/shared/ids";
-import type { RaceText } from "@/game/minigames/typing-race/raceText";
-import type { Difficulty, Direction } from "@/game/types";
-import type { PackShell } from "@/packs/types";
 
 import { roomActionsReducer, START } from "./roomActions";
 import { keepSeat } from "./versusSeat";

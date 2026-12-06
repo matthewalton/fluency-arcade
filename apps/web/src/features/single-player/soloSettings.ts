@@ -3,9 +3,9 @@ import {
   DIFFICULTIES,
   GAUNTLET_MODES,
   SETTING_KEYS,
-} from "@/config/game";
-import type { GauntletMode } from "@/features/gauntlet/gauntlet";
-import type { Difficulty, Direction } from "@/game/types";
+} from "@fluency-arcade/core/config/game";
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 
 import { storedSetting } from "../../lib/storedSetting";
 

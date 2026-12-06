@@ -1,5 +1,6 @@
 "use client";
 
+import type { LangText, Round } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef } from "react";
 
@@ -10,7 +11,7 @@ import { FuseBar } from "@/features/duel/FuseBar";
 import { useFitHeight } from "@/lib/useFitText";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
-import type { LangText, PlayAreaProps, Round } from "../../types";
+import type { PlayAreaProps } from "../../types";
 import { choiceMark, useChoiceKeys } from "../shared/ChoiceControls";
 import { ListeningBandPanel, ListeningFeedback } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";

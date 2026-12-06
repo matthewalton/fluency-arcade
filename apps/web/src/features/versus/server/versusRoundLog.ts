@@ -5,11 +5,16 @@
  * lands each write once, so each row is made once. No database here;
  * relative imports keep it loadable by `node --test`.
  */
-import { HISTORY_LIMITS } from "../../../config/game.ts";
-import { promptKindFor } from "../../../game/minigames/shared/ids.ts";
-import type { RacePiece } from "../../../game/minigames/typing-race/raceText.ts";
-import { isRightWord } from "../../../game/minigames/typing-race/raceWord.ts";
-import type { PromptKind, Reason, Round } from "../../../game/types.ts";
+import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
+import { promptKindFor } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import { isRightWord } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
+import type {
+  PromptKind,
+  Reason,
+  Round,
+} from "@fluency-arcade/core/game/types";
+
 import type { Seat } from "../versus.ts";
 import { pairTiles } from "../versusPairs.ts";
 import type { RoundRow } from "./versusRules.ts";

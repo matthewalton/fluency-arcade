@@ -1,6 +1,6 @@
+import { DIFFICULTIES, WORDBOOK } from "@fluency-arcade/core/config/game";
 import { getTranslations } from "next-intl/server";
 
-import { DIFFICULTIES, WORDBOOK } from "@/config/game";
 import {
   GAMES,
   RUNS,

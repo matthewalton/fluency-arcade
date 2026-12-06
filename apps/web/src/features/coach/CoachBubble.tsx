@@ -1,8 +1,8 @@
 "use client";
 
+import { COACH } from "@fluency-arcade/core/config/game";
 import type { CSSProperties, ReactNode } from "react";
 
-import { COACH } from "@/config/game";
 import {
   type CoachPart,
   type CoachTip,

@@ -3,15 +3,15 @@
  * rest of `data/`: only the server actions in `src/server/wordbook.ts` call
  * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
  */
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 import { asc, desc, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
-import { WORDBOOK } from "@/config/game";
 import type {
   WordbookOrder,
   WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import type { PromptKind } from "@/game/types";
 
 import { getDb } from "../../../../server/db";
 import { itemStat, PROMPT_KINDS, roundResult } from "../../../../server/schema";

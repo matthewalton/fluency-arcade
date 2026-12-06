@@ -7,9 +7,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { createTranslator } from "next-intl";
 
-import { en, type InterfaceText } from "../i18n/en.ts";
 import {
   INDEXED_PATHS,
   indexedMetadata,

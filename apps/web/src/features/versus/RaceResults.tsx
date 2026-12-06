@@ -1,11 +1,11 @@
 "use client";
 
+import { RACE } from "@fluency-arcade/core/config/game";
+import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
-import { RACE } from "@/config/game";
 import { RaceReview } from "@/game/minigames/typing-race/RaceReview";
-import type { RacePiece } from "@/game/minigames/typing-race/raceText";
-import type { LanguagePack } from "@/packs/types";
 
 import { raceMissesOf, type RaceProgress } from "./versusRace";
 

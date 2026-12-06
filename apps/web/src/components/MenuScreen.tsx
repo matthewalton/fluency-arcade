@@ -1,10 +1,10 @@
 "use client";
 
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { createContext, type ReactNode, use, useState } from "react";
 
 import { type Account, useAccount } from "@/features/account/useAccount";
 import { usePackContent } from "@/features/language/usePackContent";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 import { SignInDialog } from "../features/account/SignInDialog";
 import { useChosenPack } from "../features/language/ChosenPack";

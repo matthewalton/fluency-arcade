@@ -4,7 +4,7 @@
  * Pure, so the tests share it.
  */
 
-import type { Item, WordNote } from "./types";
+import type { Item, WordNote } from "./types.ts";
 
 /** A note's most characters, so it fits the coach bubble's reserved box. */
 const NOTE_MAX = 90;
@@ -56,10 +56,3 @@ export function noteProblems(
 
   return problems;
 }
-
-/**
- * Whether the loaders' source (`src/server/data/notes.ts`, read as text: it
- * is server-only code, which a script can't import) has this pack's entry.
- */
-export const hasNoteLoader = (source: string, packId: string) =>
-  source.includes(`"${packId}": async`);

@@ -1,9 +1,8 @@
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { LangText } from "@fluency-arcade/core/game/types";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-import type { DuelState } from "@/game/duel";
-import type { LangText } from "@/game/types";
-import type { PackShell } from "@/packs/types";
 
 import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
 import {

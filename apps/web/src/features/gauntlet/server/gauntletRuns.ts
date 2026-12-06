@@ -3,11 +3,10 @@
  * sends, and each mode's best from the saved runs. Plain functions, so
  * `node --test` can test them; only types reach the browser.
  */
+import { GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
-
-import { GAUNTLET_MODES } from "../../../config/game.ts";
-import { listPacks } from "../../../packs/index.ts";
-import type { GauntletMode } from "../gauntlet.ts";
 
 /** Far more rounds than a run can survive. */
 const MAX_ROUNDS = 100_000;

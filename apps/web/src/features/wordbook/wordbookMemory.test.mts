@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { LanguagePack } from "@/packs/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
 import { NO_FILTERS } from "./wordbookFilter.ts";
 import { NO_MEMORY, packTiers, parseMemory } from "./wordbookMemory.ts";

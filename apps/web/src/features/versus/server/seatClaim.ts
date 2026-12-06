@@ -1,7 +1,7 @@
+import { VERSUS } from "@fluency-arcade/core/config/game";
 import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
-import { VERSUS } from "../../../config/game.ts";
 import type * as schema from "../../../server/schema.ts";
 import { versusRoom } from "../../../server/schema.ts";
 

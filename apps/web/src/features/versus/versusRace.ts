@@ -4,8 +4,8 @@
  * the server referee, the race screen and the tests; relative imports keep
  * it loadable by `node --test`.
  */
-import { RACE } from "../../config/game.ts";
-import type { RaceMiss } from "../../game/minigames/typing-race/raceRounds.ts";
+import { RACE } from "@fluency-arcade/core/config/game";
+import type { RaceMiss } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
 import {
   dealAhead,
   gapPiece,
@@ -14,16 +14,17 @@ import {
   type RaceText,
   startRaceDraw,
   wordPiece,
-} from "../../game/minigames/typing-race/raceText.ts";
-import { isRightWord } from "../../game/minigames/typing-race/raceWord.ts";
+} from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import { isRightWord } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
 import {
   answerLang,
   type Difficulty,
   langText,
   type Round,
-} from "../../game/types.ts";
-import { itemTier } from "../../packs/index.ts";
-import type { LanguagePack } from "../../packs/types.ts";
+} from "@fluency-arcade/core/game/types";
+import { itemTier } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import type { Seat } from "./versus.ts";
 
 /** Joins the race's pieces' prompt ids into the one prompt id its round is dealt as. */

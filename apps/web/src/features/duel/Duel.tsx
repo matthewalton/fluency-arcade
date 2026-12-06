@@ -1,23 +1,23 @@
 "use client";
 
+import { missesOf } from "@fluency-arcade/core/game/duel";
+import type {
+  Difficulty,
+  Direction,
+  MinigameOptions,
+} from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
 import { missedIds } from "@/features/coach/gameOverReads";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
-import { missesOf } from "@/game/duel";
-import type {
-  Difficulty,
-  Direction,
-  Minigame,
-  MinigameOptions,
-} from "@/game/types";
+import type { Minigame } from "@/game/types";
 import { type DailyRun, useDuel } from "@/game/useDuel";
 import { modeName } from "@/i18n/translator";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
-import type { LanguagePack } from "@/packs/types";
 
 import { useSoloDuelSounds } from "../sound/useSoloDuelSounds";
 import { DuelBoard } from "./DuelBoard";

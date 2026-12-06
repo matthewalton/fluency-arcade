@@ -1,9 +1,9 @@
+import { en } from "@fluency-arcade/core/i18n/en";
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import { expect, test } from "@playwright/test";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { learnPath } from "../src/features/learn/learnPage";
-import { en } from "../src/i18n/en";
-import { listPacks } from "../src/packs";
 
 /**
  * Each language's public page, on a first visit (no language picked yet):

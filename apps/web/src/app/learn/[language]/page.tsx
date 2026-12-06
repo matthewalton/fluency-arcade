@@ -1,3 +1,8 @@
+import {
+  getPackShell,
+  listPacks,
+  loadPack,
+} from "@fluency-arcade/core/packs/index";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -11,7 +16,6 @@ import {
 } from "@/features/learn/learnPage";
 import { LearnScreen } from "@/features/learn/LearnScreen";
 import { learnMetadata } from "@/lib/seo";
-import { getPackShell, listPacks, loadPack } from "@/packs";
 
 /** One static page per pack, built at build time; any other slug is a 404 (`packFor`). */
 export function generateStaticParams() {

@@ -1,8 +1,7 @@
 "use client";
 
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import { type ReactNode, use } from "react";
-
-import { loadPack } from "@/packs";
 
 import { useMenuScreen } from "../../components/MenuScreen";
 import { GuestPrompt } from "./Messages";

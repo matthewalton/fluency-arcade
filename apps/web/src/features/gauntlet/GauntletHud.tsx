@@ -1,7 +1,9 @@
+import {
+  difficultyAt,
+  ladderFill,
+} from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
-
-import { difficultyAt, ladderFill } from "@/features/gauntlet/gauntlet";
-import type { DuelState } from "@/game/duel";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 

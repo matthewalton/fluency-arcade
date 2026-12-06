@@ -1,14 +1,14 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import { listPacks } from "@fluency-arcade/core/packs/index";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { FONT_CREDITS } from "@/config/credits";
-import { GAME_NAME } from "@/config/game";
 import { siteCopy } from "@/config/site";
 import { LIBRARY_CREDITS } from "@/features/legal/credits";
 import { LegalScreen } from "@/features/legal/LegalScreen";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 import { indexedMetadata } from "@/lib/seo";
-import { listPacks } from "@/packs";
 
 import n from "@/components/nav.module.css";
 

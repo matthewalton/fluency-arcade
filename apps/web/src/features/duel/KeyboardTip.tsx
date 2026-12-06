@@ -1,9 +1,8 @@
 "use client";
 
+import type { AnswerLang } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
-
-import type { AnswerLang } from "@/game/types";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";

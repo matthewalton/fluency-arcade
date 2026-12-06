@@ -1,13 +1,13 @@
 "use client";
 
+import { DIFFICULTIES, RACE_TEXTS } from "@fluency-arcade/core/config/game";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { DIFFICULTIES, RACE_TEXTS } from "@/config/game";
 import { playPressSound } from "@/features/sound/sound";
-import type { RaceText } from "@/game/minigames/typing-race/raceText";
-import type { Difficulty, Direction } from "@/game/types";
-import type { PackShell } from "@/packs/types";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
 import { Button } from "../../components/ui/Button";

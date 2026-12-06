@@ -1,7 +1,6 @@
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
-
-import type { DuelState } from "@/game/duel";
-import type { PackShell } from "@/packs/types";
 
 import { GameOverPanel } from "../duel/GameOverPanel";
 import { GauntletCoach } from "./GauntletCoach";

@@ -1,10 +1,8 @@
 /**
- * What a Typing race run leaves behind: its rounds for word history and the
+ * What a Typing race run leaves behind: its rounds for the round log and the
  * mistyped words to review. Plain functions, loadable by `node --test`.
  */
-import { HISTORY_LIMITS, RACE } from "../../../config/game.ts";
-import type { DuelRecord } from "../../../server/history.ts";
-import { raceScore, type RaceState } from "./race.ts";
+import type { RaceState } from "./race.ts";
 import type { RacePiece } from "./raceText.ts";
 
 /** One round of the run in the round log: a word, or a whole sentence. */
@@ -44,44 +42,6 @@ export function raceRounds(state: RaceState): RaceRound[] {
       },
     ];
   });
-}
-
-/**
- * A finished or abandoned run as word history keeps it (ADR 0008): one duel
- * scored by its WPM, at stage 1, timed by the clock, not by when it is sent.
- */
-export function raceRecord(
-  id: string,
-  packId: string,
-  state: RaceState,
-  endedAt: number,
-): DuelRecord {
-  const durationMs = Math.round(
-    Math.min(RACE.runMs, Math.max(0, endedAt - state.startedAt)),
-  );
-
-  return {
-    id,
-    packId,
-    minigameId: "typing-race",
-    direction: null,
-    mode: "solo",
-    score: raceScore(state).wpm,
-    stageReached: 1,
-    durationMs,
-    rounds: raceRounds(state)
-      .slice(0, HISTORY_LIMITS.maxRounds)
-      .map((r) => ({
-        itemId: r.itemId,
-        promptId: r.promptId,
-        promptKind: "typing",
-        outcome: r.right ? "correct" : "wrong",
-        given: r.given.slice(0, HISTORY_LIMITS.maxGivenLength),
-        answerMs: Math.round(r.answerMs),
-        stage: 1,
-        atMs: Math.min(durationMs, Math.round(r.atMs)),
-      })),
-  };
 }
 
 /** A mistyped word for the review list at game over. */

@@ -1,6 +1,5 @@
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import { and, eq, sql } from "drizzle-orm";
-
-import { loadPack } from "@/packs";
 
 import { getDb } from "../../../../server/db";
 import { itemStat } from "../../../../server/schema";

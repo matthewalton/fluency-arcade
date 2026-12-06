@@ -1,7 +1,7 @@
+import type { Difficulty } from "@fluency-arcade/core/game/types";
 import { getTranslations } from "next-intl/server";
 
 import type { LearnContent } from "@/features/learn/learnPage";
-import type { Difficulty } from "@/game/types";
 
 import { LangSpan } from "../../components/LangSpan";
 

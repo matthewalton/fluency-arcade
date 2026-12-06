@@ -1,3 +1,7 @@
+import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
+import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useState } from "react";
 
 import { useSpeaks } from "@/features/sound/useVoices";
@@ -10,10 +14,6 @@ import {
   type Picked,
   pressPick,
 } from "@/game/gameCards";
-import type { VersusMinigameId } from "@/game/minigames/shared/ids";
-import type { RaceText } from "@/game/minigames/typing-race/raceText";
-import type { Difficulty, Direction } from "@/game/types";
-import type { LanguagePack, PackShell } from "@/packs/types";
 
 /**
  * The Versus area's game grid: the game picked, or RANDOM with its ticked

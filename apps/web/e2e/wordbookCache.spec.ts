@@ -1,8 +1,8 @@
+import { PRACTICE_MIN_MISSED, RULES } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 
-import { PRACTICE_MIN_MISSED, RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
-import { en } from "../src/i18n/en";
 import { answersTo, targetFor } from "./fixtures/answers";
 import {
   band,

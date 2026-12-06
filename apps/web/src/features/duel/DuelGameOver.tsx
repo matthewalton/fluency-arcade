@@ -1,6 +1,7 @@
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
-import type { DuelState } from "@/game/duel";
-import type { LanguagePack } from "@/packs/types";
 
 import { GameOverCoach } from "../coach/GameOverCoach";
 import { DailyDone } from "../daily/DailyDone";

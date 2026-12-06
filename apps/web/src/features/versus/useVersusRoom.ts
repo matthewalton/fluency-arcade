@@ -1,8 +1,8 @@
+import { VERSUS } from "@fluency-arcade/core/config/game";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { VERSUS } from "@/config/game";
 import {
   answerRound,
   joinRoom,

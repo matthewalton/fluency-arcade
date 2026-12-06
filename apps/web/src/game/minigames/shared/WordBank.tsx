@@ -1,3 +1,4 @@
+import type { Round } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { type RefObject, useRef } from "react";
 
@@ -5,8 +6,6 @@ import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { useFitHeight } from "@/lib/useFitText";
-
-import type { Round } from "../../types";
 
 import styles from "../sentence-building/sentence.module.css";
 

@@ -1,9 +1,15 @@
-import { pickRound } from "../../matchBoard";
-import type { Minigame, RoundDraw } from "../../types";
-import { HAS_CONTENT } from "../shared/content";
-import { practiceWords } from "../word-strike/wordStrikeRounds";
+import { pickRound } from "@fluency-arcade/core/game/matchBoard";
+import {
+  boardRound,
+  matchPool,
+  startMatchDraw,
+} from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import { practiceWords } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
+import type { RoundDraw } from "@fluency-arcade/core/game/types";
+
+import type { Minigame } from "../../types";
 import { MatchingPairsControls } from "./MatchingPairsControls";
-import { boardRound, matchPool, startMatchDraw } from "./matchingPairsRounds";
 import {
   MatchingPairsHowTo,
   MatchingPairsPreview,

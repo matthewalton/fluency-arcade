@@ -2,7 +2,7 @@
  * How a shared versus Matching pairs board shows in one browser: plain
  * functions, so `node --test` can check them.
  */
-import { VERSUS } from "../../config/game.ts";
+import { VERSUS } from "@fluency-arcade/core/config/game";
 
 /** Pips on the WRONG band, put out one by one as the lockout runs. */
 export const LOCKOUT_PIPS = 3;

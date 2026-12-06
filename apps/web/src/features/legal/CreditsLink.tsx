@@ -1,10 +1,9 @@
 "use client";
 
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-
-import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";

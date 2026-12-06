@@ -8,7 +8,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { FUSE, FUSE_SEGMENTS, RULES, VERSUS } from "../../config/game.ts";
+import {
+  FUSE,
+  FUSE_SEGMENTS,
+  RULES,
+  VERSUS,
+} from "@fluency-arcade/core/config/game";
+
 import {
   DUEL_SOUND_NAMES,
   SOUND_NAMES,

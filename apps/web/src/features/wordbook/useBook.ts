@@ -1,6 +1,5 @@
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { createContext, useContext } from "react";
-
-import type { LanguagePack } from "@/packs/types";
 
 /** Who and which pack the Wordbook page streamed in from the server is for. */
 export const BookContext = createContext<{

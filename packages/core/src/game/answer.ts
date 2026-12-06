@@ -1,8 +1,7 @@
-import { isAcceptedAnswer } from "@/lib/matching";
-import type { LanguagePack } from "@/packs/types";
-
-import type { DuelAction } from "./duel";
-import type { Minigame, Round } from "./types";
+import { isAcceptedAnswer } from "../lib/matching.ts";
+import type { LanguagePack } from "../packs/types.ts";
+import type { DuelAction } from "./duel.ts";
+import type { Round, RoundRules } from "./types.ts";
 
 /**
  * The resolve a solo answer makes: right breaks the rival's heart, wrong
@@ -11,7 +10,7 @@ import type { Minigame, Round } from "./types";
  */
 export function answered(
   pack: LanguagePack,
-  minigame: Minigame,
+  minigame: RoundRules,
   shown: Round,
   answer: string,
   itemId?: string,

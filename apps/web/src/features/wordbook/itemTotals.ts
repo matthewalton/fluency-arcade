@@ -1,4 +1,4 @@
-import type { PromptKind, Reason } from "@/game/types";
+import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
 
 /** One round as item stats need it: which item, how it was asked, and its outcome. */
 export type TotalsRound = {

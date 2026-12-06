@@ -1,20 +1,21 @@
-import { useTranslations } from "next-intl";
-
-import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
-import { shuffle } from "@/lib/random";
-import { askableGaps } from "@/packs";
-import type { GapPrompt, LanguagePack } from "@/packs/types";
-
-import type { Round, ShowcaseProps, StripMinigame } from "../../types";
-import { ChoiceControls } from "../shared/ChoiceControls";
-import { HAS_CONTENT } from "../shared/content";
 import {
   buildGapRound,
   gapPool,
   gapsByItem,
   startGapDraw,
   startGapPracticeDraw,
-} from "./gapGuardRounds";
+} from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
+import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import type { Round } from "@fluency-arcade/core/game/types";
+import { shuffle } from "@fluency-arcade/core/lib/random";
+import { askableGaps } from "@fluency-arcade/core/packs/index";
+import type { GapPrompt, LanguagePack } from "@fluency-arcade/core/packs/types";
+import { useTranslations } from "next-intl";
+
+import { HowToStep, StageProgressVisual } from "@/components/HowToParts";
+
+import type { ShowcaseProps, StripMinigame } from "../../types";
+import { ChoiceControls } from "../shared/ChoiceControls";
 
 import tm from "@/components/title.module.css";
 

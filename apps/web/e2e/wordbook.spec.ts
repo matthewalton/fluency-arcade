@@ -1,7 +1,7 @@
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { WORDBOOK } from "../src/config/game";
-import { en } from "../src/i18n/en";
 import { right, seedHistory, WORDS, wrong, wrongGap } from "./fixtures/history";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";

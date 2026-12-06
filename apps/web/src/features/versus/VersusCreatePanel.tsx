@@ -1,12 +1,12 @@
 "use client";
 
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import type { SoloSettings } from "@/features/single-player/soloSettings";
 import type { useRoomActions } from "@/features/versus/useRoomActions";
-import type { RaceText } from "@/game/minigames/typing-race/raceText";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
-import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
