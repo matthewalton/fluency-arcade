@@ -9,7 +9,7 @@ import { getPackShell } from "@/packs";
 
 import { Button, buttonClass } from "../../components/ui/Button";
 import { SoundButton } from "../sound/SoundButton";
-import { botOfferHref } from "./matchmaking";
+import { botOfferHref } from "./botOffer";
 
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";

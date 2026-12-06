@@ -2,10 +2,9 @@
  * FIND OPPONENT's pairing (ADR 0012, Matchmaking): which open room a
  * searcher tries first. Pure, so the order can be tested.
  */
-import { type BotId, VERSUS } from "../../config/game.ts";
+import { VERSUS } from "../../config/game.ts";
 import type { VersusMinigameId } from "../../game/minigames/shared/ids.ts";
 import type { Difficulty } from "../../game/types.ts";
-import { botSearch } from "../bot/botGame.ts";
 import { type RoomChoice, sameGames } from "./versusRounds.ts";
 
 interface OpenRoom {
@@ -137,21 +136,3 @@ export async function moveToOlder<R extends { openSince: Date | null }, S>(
 
   return seat;
 }
-
-/** The bot PLAY A BOT offers for each searched difficulty: SAGE, not BLITZ, is the steady Hard bot. */
-const OFFER_BOT = {
-  easy: "pip",
-  normal: "dash",
-  hard: "sage",
-} as const satisfies Record<Difficulty, BotId>;
-
-/** PLAY A BOT's bot game: the searcher's game (or RANDOM's ticks) and direction, against the bot for their difficulty. */
-export const botOfferHref = (
-  choice: Pick<RoomChoice, "minigame" | "random" | "direction" | "difficulty">,
-) =>
-  `/versus/bot?${botSearch({
-    bot: OFFER_BOT[choice.difficulty],
-    game: choice.minigame,
-    random: choice.random ? [...choice.random] : null,
-    direction: choice.direction,
-  })}`;
