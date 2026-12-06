@@ -117,12 +117,9 @@ async function study(page: Page) {
 test("the Wordbook stays cached until a game records words", async ({
   page,
   signedIn,
-  isMobile,
 }) => {
-  test.slow(
-    isMobile,
-    "The Wordbook twice, then a whole game and an opened row: past 30s on a CI phone",
-  );
+  // The Wordbook twice, then a whole game and an opened row: past 30s on CI.
+  test.slow();
   await seedMissed(signedIn.id);
   await openWordbook(page);
   const loads = wordbookLoads(page);
@@ -170,12 +167,9 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
   page,
   signedIn,
   rival,
-  isMobile,
 }) => {
-  test.slow(
-    isMobile,
-    "The Wordbook, two browsers and a whole match: past 30s on a CI phone",
-  );
+  // The Wordbook, two browsers and a whole match: past 30s on CI.
+  test.slow();
   await seedMissed(signedIn.id);
   await openWordbook(page);
   await backToHub(page);
