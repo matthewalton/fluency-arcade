@@ -32,7 +32,7 @@ Without a `.env.local` the game runs as guest-only; SIGN IN shows but can't comp
 | `src/packs/schema.ts` | Pack schemas (zod); `src/packs/types.ts` infers the types from them |
 | `src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
 | `scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
-| `src/features/<area>/` | One folder per area of the game (`hub`, `single-player`, `duel`, `versus`, `gauntlet`, `daily`, `study`, `wordbook`, `anki`, `coach`, `leaderboard`, `learn`, `legal`, `account`, `language`, `settings`, `sound`): its components, CSS modules, hooks, logic and tests together (ADR 0019) |
+| `src/features/<area>/` | One folder per area of the game (`hub`, `single-player`, `duel`, `versus`, `gauntlet`, `daily`, `study`, `wordbook`, `anki`, `coach`, `leaderboard`, `learn`, `legal`, `account`, `language`, `settings`, `sound`, `arena`): its components, CSS modules, hooks, logic and tests together (ADR 0019) |
 | `src/features/<area>/server/` | That area's server actions and queries; `server/data/` holds its reads made with each page in its Suspense hole (ADR 0018) |
 | `src/features/account/progress.ts` | Best scores, for accounts only: a guest has none |
 | `src/features/account/useAccount.ts` | The account the page read on the server; sign in, link, sign out and delete |

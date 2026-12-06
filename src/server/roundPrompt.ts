@@ -26,29 +26,39 @@ const isGap = (p: PackPrompts, promptId: string, itemId: string) =>
   p.gapTests.get(promptId) === itemId;
 
 /**
- * A gap round asks a gap sentence under the item it tests; Typing race types
- * a word as itself or a gap sentence under its item; the rest ask a word as
- * itself (Matching pairs too).
+ * Which items a prompt kind asks: a gap round asks a gap sentence under the
+ * item it tests; Typing race types a word as itself or a gap sentence under
+ * its item; the rest ask a word as itself (Matching pairs too).
  */
-export function namesPrompt(
-  p: PackPrompts,
-  r: { promptKind: PromptKind; promptId: string; itemId: string },
-): boolean {
-  switch (r.promptKind) {
+export function kindAsks(kind: PromptKind): "word" | "gap" | "both" {
+  switch (kind) {
     case "gap":
-      return isGap(p, r.promptId, r.itemId);
+      return "gap";
     case "typing":
-      return isWord(p, r.promptId, r.itemId) || isGap(p, r.promptId, r.itemId);
+      return "both";
     case "toTarget":
     case "toBase":
     case "matchToTarget":
     case "matchToBase":
-      return isWord(p, r.promptId, r.itemId);
+      return "word";
 
     default: {
-      const unhandled: never = r.promptKind;
+      const unhandled: never = kind;
 
       throw new Error(`Unknown prompt kind ${String(unhandled)}`);
     }
   }
+}
+
+/** Whether the round asks a real prompt of the pack in a way its prompt kind can. */
+export function namesPrompt(
+  p: PackPrompts,
+  r: { promptKind: PromptKind; promptId: string; itemId: string },
+): boolean {
+  const asks = kindAsks(r.promptKind);
+
+  return (
+    (asks !== "gap" && isWord(p, r.promptId, r.itemId)) ||
+    (asks !== "word" && isGap(p, r.promptId, r.itemId))
+  );
 }

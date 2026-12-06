@@ -299,6 +299,14 @@ _Avoid_: Answer history, events
 An account's running totals for one item and prompt kind: right, wrong and too slow, right answers in a row, and when it was last seen and last missed.
 _Avoid_: Word score, mastery
 
+**Challenge**:
+One item asked one way: an item and prompt kind, the same key as item stats, in one language pack. Arena (#418) deals challenges by their challenge rating.
+_Avoid_: Question, puzzle; the daily challenge is a different thing (a fixed daily duel)
+
+**Challenge rating**:
+How hard a challenge is in its language pack, as an Elo rating (ADR 0024), shared by every account and kept in the `challenge_rating` table. A challenge nobody has answered reads its seed: its item's tier, the pack's tiers spread evenly from 800 (easiest) to 1600 (hardest). Every round that goes into word history moves it, as one Elo game against the player (1200 until Arena ratings exist): a right answer brings it down, a miss (wrong or too slow) sends it up. K is 32 for its first 20 answers, 16 up to 100, then 8; ratings stay between 400 and 2400. Nothing shows it yet.
+_Avoid_: Difficulty (that is the player's Easy, Normal or Hard), item rating, word rating
+
 **Run**:
 An item's misses in a row in one prompt kind: its most recent outcomes that were a miss (wrong or too slow), ending at its latest answer, counted from the round log. A right answer resets it to 0. Kept per item and prompt kind, as item stats are; the Wordbook's Run filter and opened rows read it.
 _Avoid_: Streak (that is the daily challenge's days in a row), losing streak
