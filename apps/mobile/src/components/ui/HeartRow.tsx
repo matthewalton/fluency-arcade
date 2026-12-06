@@ -1,18 +1,10 @@
+import { HEART_ROWS } from "@fluency-arcade/core/config/pixelArt";
 import { StyleSheet, View } from "react-native";
 
 import { colors, HEART_PX } from "@/theme/theme";
 
 import { PixelArt } from "./PixelArt";
 
-/** The 7 × 6 pixel heart, as the web app draws it (`PixelHeart.tsx`). */
-const HEART = [
-  "0110110",
-  "1111111",
-  "1111111",
-  "0111110",
-  "0011100",
-  "0001000",
-];
 /** A full heart's one white pixel. */
 const SHINE = ["0000000", "0100000"];
 
@@ -37,7 +29,7 @@ export function HeartRow({
       {Array.from({ length: max }, (_, i) => (
         <View key={i}>
           <PixelArt
-            rows={HEART}
+            rows={HEART_ROWS}
             px={HEART_PX}
             color={i < count ? colors.player : colors.line}
           />

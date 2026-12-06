@@ -1,7 +1,8 @@
+import { HEART_ROWS } from "@fluency-arcade/core/config/pixelArt";
+
 import u from "./ui.module.css";
 
-const GRID = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
-const CELLS: Array<[number, number]> = GRID.flatMap((row, y) =>
+const CELLS: Array<[number, number]> = HEART_ROWS.flatMap((row, y) =>
   Array.from(row).flatMap((c, x) =>
     c === "1" ? [[x, y] as [number, number]] : [],
   ),

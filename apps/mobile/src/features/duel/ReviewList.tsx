@@ -1,3 +1,8 @@
+import {
+  CLOCK_ROWS,
+  CROSS_ROWS,
+  TICK_ROWS,
+} from "@fluency-arcade/core/config/pixelArt";
 import type { Miss, Round } from "@fluency-arcade/core/game/types";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -6,26 +11,6 @@ import { LangText } from "@/components/LangText";
 import { PixelArt } from "@/components/ui/PixelArt";
 import { colors, fonts } from "@/theme/theme";
 
-/** The review list's 7 × 7 pixel icons, as the web app draws them (`ReviewIcons.tsx`). */
-const TICK = ["0000000", "0000001", "0000010", "1000100", "0101000", "0010000"];
-const CROSS = [
-  "1100011",
-  "0110110",
-  "0011100",
-  "0001000",
-  "0011100",
-  "0110110",
-  "1100011",
-];
-const CLOCK = [
-  "0011100",
-  "0100010",
-  "1001001",
-  "1001001",
-  "1001101",
-  "0100010",
-  "0011100",
-];
 const ICON_PX = 2;
 
 /** The rounds lost, each as what was asked, the accepted answer and what the player did. */
@@ -56,14 +41,14 @@ function MissRow({ miss }: { miss: Miss }) {
       {asked && <LangText t={asked} style={styles.asked} />}
       <View style={styles.line}>
         <View style={styles.icon}>
-          <PixelArt rows={TICK} px={ICON_PX} color={colors.playerInk} />
+          <PixelArt rows={TICK_ROWS} px={ICON_PX} color={colors.playerInk} />
         </View>
         <Answer round={round} />
       </View>
       {miss.reason === "timeout" ? (
         <View style={styles.line}>
           <View style={styles.icon}>
-            <PixelArt rows={CLOCK} px={ICON_PX} color={colors.muted} />
+            <PixelArt rows={CLOCK_ROWS} px={ICON_PX} color={colors.muted} />
           </View>
           <Text style={styles.slow}>{t("tooSlowShort")}</Text>
         </View>
@@ -71,7 +56,11 @@ function MissRow({ miss }: { miss: Miss }) {
         miss.given != null && (
           <View style={styles.line}>
             <View style={styles.icon}>
-              <PixelArt rows={CROSS} px={ICON_PX} color={colors.wrongInk} />
+              <PixelArt
+                rows={CROSS_ROWS}
+                px={ICON_PX}
+                color={colors.wrongInk}
+              />
             </View>
             <LangText
               t={{
