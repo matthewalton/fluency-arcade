@@ -5,9 +5,11 @@ import {
   type Page,
 } from "@playwright/test";
 
+import { DAILY_ITEMS } from "../src/config/game";
 import { en } from "../src/i18n/en";
 import { test as guest } from "./fixtures/guest";
 import { test as signedIn } from "./fixtures/signedIn";
+import { t } from "./fixtures/text";
 
 /**
  * Loading states (docs/standards.md section 3, #458): each page's skeleton
@@ -162,7 +164,7 @@ guest(
 );
 
 signedIn(
-  "Daily: the board and the answer field don't move",
+  "Daily: the board, the HUD, START and the answer field don't move",
   async ({ page, browser }) => {
     await page.goto("/daily");
     await expect(
@@ -171,6 +173,10 @@ signedIn(
 
     await expectNoShift(page, browser, "/daily", [
       page.getByRole("heading", { name: en.daily.tag, level: 1 }).locator(".."),
+      page.getByRole("img", {
+        name: t("daily.askedAria", { n: 0, total: DAILY_ITEMS }),
+      }),
+      page.getByRole("button", { name: en.start }),
       page.getByRole("textbox", { name: en.inputLabel }),
     ]);
   },
@@ -207,5 +213,24 @@ guest(
 
     await expectPainted(single, en.title.play);
     await single.context().close();
+  },
+);
+
+signedIn(
+  "Daily: the game frame is in the first paint (#502)",
+  async ({ page, browser }) => {
+    await page.goto("/");
+    const shell = await staticShell(page, browser, "/daily");
+    const frame = shell.locator("[inert]");
+
+    await expect(frame.getByText(en.nav.back)).toBeVisible();
+    await expect(frame.locator("h1")).toHaveText(en.daily.tag);
+    await expectPainted(shell, en.start);
+    await expectPainted(shell, en.pressEnter);
+    await expectPainted(shell, en.go);
+    await expect(frame.locator("svg").first()).toBeVisible();
+    await expect(frame.locator("[role=img] > span")).toHaveCount(DAILY_ITEMS);
+    await expect(frame.locator("input")).toBeVisible();
+    await shell.context().close();
   },
 );
