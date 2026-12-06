@@ -10,8 +10,7 @@ import { splitTyped } from "./raceWord";
 const FRAME_MS = 100;
 
 /**
- * A race against a rival on a clock the race is given (versus's server
- * clock, or a bot game's own): solo's pure reducer, its countdown beats and
+ * A race against a rival on versus's server clock: solo's pure reducer, its countdown beats and
  * start at `startsAt`, the whole seconds left until `deadline`, the time
  * bar, and the typing. `startsAt` is undefined until the race is known;
  * `onFrame` runs on each frame of typing, and past the deadline, as long as
@@ -30,7 +29,7 @@ export function useRaceClock({
   deadline: number;
   pieces: RacePiece[];
   over: boolean;
-  onFrame?: (t: number) => void;
+  onFrame: (t: number) => void;
 }) {
   const [state, dispatch] = useReducer(raceReducer, undefined, initialRace);
   // Whole seconds left: the HUD changes once a second, not every frame.
@@ -67,7 +66,7 @@ export function useRaceClock({
     setSecondsLeft(
       Math.max(0, Math.min(RACE.runMs, Math.ceil((deadline - t) / 1000))),
     );
-    onFrame?.(t);
+    onFrame(t);
 
     // Time's up: no more typing.
     if (t >= deadline) {

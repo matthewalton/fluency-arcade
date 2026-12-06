@@ -12,9 +12,9 @@ import { loadPack } from "@/packs";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";
-import { answerLog, pairLog } from "../versusRoundLog";
 import { stillHolds } from "./versusDeal";
 import { logRounds } from "./versusHistory";
+import { answerLog, pairLog } from "./versusRoundLog";
 import {
   leftOf,
   rankOf,

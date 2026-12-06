@@ -14,7 +14,7 @@ import type { SlotRecord } from "./VersusRecordSlot";
 import ar from "../../components/area.module.css";
 
 /**
- * PLAYER mode beside the Versus game grid: the settings panel that makes a
+ * Beside the Versus game grid: the settings panel that makes a
  * room (FIND OPPONENT, CREATE ROOM), JOIN by code, and the versus record (for
  * a guest, a line and SIGN IN).
  */
@@ -30,7 +30,7 @@ export function VersusPlayerSide({
   raceText: RaceText;
   /** Whether the room may play this game. */
   plays: (m: VersusMinigameId) => boolean;
-  /** The room calls, kept by the Versus area so one still pending lands there even if the switch has moved to BOT. */
+  /** The room calls, made by the Versus area from the game picked on its grid. */
   room: ReturnType<typeof useRoomActions>;
 }) {
   const { pack, account, openSignIn } = useMenuScreen();

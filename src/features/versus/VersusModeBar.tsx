@@ -6,13 +6,13 @@ import { SoundButton } from "../sound/SoundButton";
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
 
-/** The versus duel's bar, controls only: BACK (in a room, gives up the seat), the room code (none in a room FIND OPPONENT paired, nor in a bot game) and the sound button. */
+/** The versus duel's bar, controls only: BACK (gives up the seat), the room code (none in a room FIND OPPONENT paired) and the sound button. */
 export function VersusModeBar({
   code,
   leave,
 }: {
   code: string | null;
-  leave?: () => void;
+  leave: () => void;
 }) {
   const t = useTranslations();
 

@@ -30,7 +30,7 @@ import {
   PROMPT_KINDS,
   roundResult,
 } from "./schema";
-import { fitsMode, SENT_MODES } from "./sentMode";
+import { SENT_MODES } from "./sentMode";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;
@@ -136,10 +136,6 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
     ...parsed.data,
     direction: recordedDirection(parsed.data.minigameId, parsed.data.direction),
   };
-
-  if (!fitsMode(d)) {
-    return null;
-  }
 
   if (!listPacks().some((p) => p.id === d.packId)) {
     return null;
