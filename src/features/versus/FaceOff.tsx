@@ -11,7 +11,7 @@ import type { Translator } from "@/i18n/translator";
 
 import { buttonClass } from "../../components/ui/Button";
 import { HeartRow } from "../../components/ui/PixelHeart";
-import { botOfferHref } from "./matchmaking";
+import { botOfferHref } from "./botOffer";
 import { seatName } from "./seatName";
 import { useBotOffer } from "./useBotOffer";
 
@@ -107,7 +107,7 @@ export function FaceOff({
 
 /**
  * The rival's seat before anyone joins. In an open room, PLAY A BOT shows
- * under the note once the search has gone on a while: it leaves the room as
+ * under the note (its slot kept, hidden, until then) once the search has gone on a while: it leaves the room as
  * CANCEL does, for a bot game with the room's settings.
  */
 function EmptyCard({
@@ -135,10 +135,14 @@ function EmptyCard({
       <span className={v.cardNote}>
         {snapshot.open ? t("versus.findingBody") : t("versus.waitingBody")}
       </span>
-      {offered && (
+      {snapshot.open && (
+        // Its slot is kept while hidden, so nothing moves when it shows.
         <Link
           href={botOfferHref(snapshot)}
-          className={buttonClass(v.cancelButton, "primary")}
+          className={buttonClass(
+            `${v.cancelButton} ${offered ? "" : v.offerHidden}`,
+            "primary",
+          )}
           onClick={onLeave}
         >
           {t("versus.playBot")}
