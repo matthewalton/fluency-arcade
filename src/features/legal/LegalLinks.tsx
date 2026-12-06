@@ -1,18 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { getShellTranslations } from "@/i18n/shellTranslations";
-
 import n from "../../components/nav.module.css";
 
 /**
  * The quiet Privacy, Terms and Credits links at the foot of the hub and the
  * language step. A server component, so its text is read on the server: a
- * client screen gets it as a prop. `shell` is for the static shell, which is
- * in the default interface language.
+ * client screen gets it as a prop.
  */
-export async function LegalLinks({ shell = false }: { shell?: boolean }) {
-  const t = shell ? await getShellTranslations() : await getTranslations();
+export async function LegalLinks() {
+  const t = await getTranslations();
 
   return (
     <nav className={n.legalLinks} aria-label={t("legal.linksLabel")}>

@@ -6,6 +6,7 @@ import type { Account } from "@/features/account/useAccount";
 import { missedIds } from "@/features/coach/gameOverReads";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
+import { missesOf } from "@/game/duel";
 import type {
   Difficulty,
   Direction,
@@ -35,9 +36,8 @@ interface DuelProps {
   minigame: Minigame;
   direction: Direction;
   difficulty: Difficulty;
-  practice: boolean;
-  /** A practice duel's filtered items: only these are drawn; null draws every missed item. */
-  practiceOnly?: readonly string[] | null;
+  /** A practice duel's missed items, the only ones it draws; null for any other duel. */
+  practice: readonly string[] | null;
   /** Set for the daily challenge: the day whose set is asked. Keep it stable between renders. */
   daily?: DailyRun | null;
   onMenu: () => void;
@@ -53,7 +53,6 @@ export function Duel({
   direction,
   difficulty,
   practice,
-  practiceOnly = null,
   daily = null,
   onMenu,
   account,
@@ -68,7 +67,6 @@ export function Duel({
     opts,
     practice,
     daily,
-    practiceOnly,
   );
 
   const tip = useKeyboardTip(minigame, state.round.answerLang, start);
@@ -95,10 +93,10 @@ export function Duel({
           aria-hidden="true"
         />
       )}
-      <DuelModeBar state={state} onMenu={onMenu} />
-      {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
+      <DuelModeBar state={state} onMenu={onMenu} stikStays={daily != null} />
+      {/* The two jolts are alike; taking turns on each miss replays it back to back, in every mode (a daily challenge breaks no heart of yours). */}
       <div
-        className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
+        className={`${styles.board} ${lost ? (missesOf(state.rounds).length % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
       >
         <NamePlate
           name={daily ? t("daily.tag") : modeName(t, minigame.id).toUpperCase()}
@@ -108,6 +106,7 @@ export function Duel({
           <DuelGameOver
             state={state}
             pack={pack}
+            minigame={minigame}
             signedIn={account.user != null}
             daily={daily != null}
             dailyLoad={dailyLoad}

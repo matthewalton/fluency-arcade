@@ -8,7 +8,6 @@ import {
   WORDBOOK_TABS,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { Translator } from "@/i18n/translator";
 
 import { CoachBubble } from "../coach/CoachBubble";
@@ -149,9 +148,7 @@ function SkeletonRow({ bars }: { bars: (typeof BARS)[number] }) {
  * nothing in it can be focused or pressed, and screen readers hear only
  * LOADING. `tab` is the tab the URL names, lit as the Book lights it; the
  * static shell can't read the URL, so it shows MISSED's tools with neither
- * lit. `shell` is the page's static shell: it brings its own `<main>`, and
- * its words hold their place unseen until the interface language is known,
- * as the top bar's do. Without it, it fills the Wordbook's `<main>` once the
+ * lit. `shell` is the page's static shell: it brings its own `<main>`. Without it, it fills the Wordbook's `<main>` once the
  * pack is read.
  */
 export async function BookSkeleton({
@@ -161,7 +158,7 @@ export async function BookSkeleton({
   shell?: boolean;
   tab?: WordbookTab;
 }) {
-  const t = shell ? await getShellTranslations() : await getTranslations();
+  const t = await getTranslations();
   const shown = tab ?? "missed";
 
   const skeleton = (
@@ -169,7 +166,7 @@ export async function BookSkeleton({
       <p className={styles.srOnly} role="status">
         {t("wordbook.loading")}
       </p>
-      <div className={`${w.skeleton} ${shell ? w.shellWords : ""}`} inert>
+      <div className={w.skeleton} inert>
         <CoachBubble line={null} className={`${c.week} ${c.strip}`} />
         <div className={w.book}>
           <div className={`${u.tabList} ${w.tabs}`}>

@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { en } from "../../src/i18n/en";
+import { expectHydrated } from "./hydration";
 import { escapeRegExp } from "./text";
 
 /** The open Wordbook tab's rows, one per word. */
@@ -34,11 +35,11 @@ export const practiseButton = (page: Page) =>
     .getByRole("button", { name: en.practice.button });
 
 /**
- * Opens the Wordbook and waits until PRACTISE MISSED WORDS is enabled: the
- * page has hydrated and read its counts, so the order and filters take a
- * change. The player has missed words.
+ * Opens the Wordbook and waits until PRACTISE MISSED WORDS has hydrated, so
+ * the order and filters take a change. The player has missed words.
  */
 export async function openWordbook(page: Page, path = "/wordbook") {
   await page.goto(path);
   await expect(practiseButton(page)).toBeEnabled();
+  await expectHydrated(practiseButton(page));
 }

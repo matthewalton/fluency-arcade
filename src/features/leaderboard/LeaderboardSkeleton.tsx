@@ -1,6 +1,7 @@
+import { getTranslations } from "next-intl/server";
+
 import { GAUNTLET, GAUNTLET_MODES } from "@/config/game";
 import { type Period, PERIODS } from "@/features/leaderboard/leaderboard";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { Translator } from "@/i18n/translator";
 
 import { Bar, Skeleton } from "../../components/Skeleton";
@@ -86,7 +87,7 @@ function BoardSkeleton({ t, period }: { t: Translator; period: Period }) {
  * read, so neither mode is lit; THIS WEEK is the tab a visit opens on.
  */
 export async function LeaderboardSkeleton() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <Skeleton status={t("nav.loading")}>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
@@ -7,12 +8,10 @@ import { AreaScreen } from "@/features/hub/AreaScreen";
 import { LeaderboardScreen } from "@/features/leaderboard/LeaderboardScreen";
 import { LeaderboardSkeleton } from "@/features/leaderboard/LeaderboardSkeleton";
 import { loadLeaderboards } from "@/features/leaderboard/server/data/leaderboard";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("leaderboard.title"),
@@ -45,11 +44,9 @@ async function Area() {
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <AreaScreen screen="leaderboard">
-          <LeaderboardScreen leaderboards={leaderboards} />
-        </AreaScreen>
-      </PackInterfaceText>
+      <AreaScreen screen="leaderboard">
+        <LeaderboardScreen leaderboards={leaderboards} />
+      </AreaScreen>
     </ScreenProvider>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
-import { useTranslations } from "next-intl";
+import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -9,8 +9,7 @@ import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";
 import { words } from "@/fonts/words";
 import { en } from "@/i18n/en";
-import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
-import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
+import { DEFAULT_INTERFACE_LANG, INTL_TIME_ZONE } from "@/i18n/interfaceLang";
 
 import styles from "@/features/duel/game.module.css";
 
@@ -49,9 +48,13 @@ export default function GlobalError({
       className={`${pixel.variable} ${fill.variable} ${words.variable}`}
     >
       <body>
-        <ShellInterfaceText messages={en}>
+        <NextIntlClientProvider
+          locale={DEFAULT_INTERFACE_LANG}
+          messages={en}
+          timeZone={INTL_TIME_ZONE}
+        >
           <Message />
-        </ShellInterfaceText>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

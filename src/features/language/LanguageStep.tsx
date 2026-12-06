@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -90,9 +91,18 @@ export function LanguageStep({
   const [entering, startEntering] = useTransition();
   const packs = listPacks().map((p) => p.id);
   const mainRef = useRef<HTMLElement>(null);
+  const router = useRouter();
 
   const go = () => {
     if (entering || value == null) {
+      return;
+    }
+
+    // The pack already chosen: back to the hub the router keeps, with no
+    // server call, since setting the cookie in an action would clear it (#471).
+    if (value === chosen) {
+      router.push("/");
+
       return;
     }
 
@@ -146,12 +156,11 @@ export function LanguageStep({
 /**
  * One pack's tile (boards LangPickC*): its flag fills the top at 3:2, crisp on
  * the flag's grid, dimmed unless picked; under it a plate with the target
- * language's own name, in its own words and font, and its name in English,
- * or, for a pack taught from another language, who it is for in theirs.
+ * language's own name, in its own words and font, and its name in English.
  */
 function PackTile({ id }: { id: string }) {
   const pack = getPackShell(id);
-  const { target, base, flag, audience } = pack.meta;
+  const { target, flag } = pack.meta;
 
   return (
     <>
@@ -172,17 +181,7 @@ function PackTile({ id }: { id: string }) {
         <span lang={target.code} dir={target.dir} className={n.tileNative}>
           {target.nativeName}
         </span>
-        {audience == null ? (
-          <span className={n.tileName}>{target.name.toUpperCase()}</span>
-        ) : (
-          <span
-            lang={base.code}
-            dir={base.dir}
-            className={`${n.tileName} ${n.tileAudience}`}
-          >
-            {audience}
-          </span>
-        )}
+        <span className={n.tileName}>{target.name.toUpperCase()}</span>
       </span>
     </>
   );

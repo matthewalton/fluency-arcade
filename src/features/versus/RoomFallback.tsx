@@ -1,4 +1,4 @@
-import { getShellTranslations } from "@/i18n/shellTranslations";
+import { getTranslations } from "next-intl/server";
 
 import { RoomMessage } from "./RoomMessage";
 
@@ -6,15 +6,14 @@ import styles from "../duel/game.module.css";
 
 /**
  * A versus room's static shell while its code is read: the room's bar over
- * CONNECTING, the screen the room shows first, its words unseen until the
- * interface language is known.
+ * CONNECTING, the screen the room shows first.
  */
 export async function RoomFallback() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <div className={styles.page}>
-      <RoomMessage title={t("versus.connecting")} quiet shell />
+      <RoomMessage title={t("versus.connecting")} quiet />
     </div>
   );
 }

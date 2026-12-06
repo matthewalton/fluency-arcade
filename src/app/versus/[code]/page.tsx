@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { RoomFallback } from "@/features/versus/RoomFallback";
 import { cleanCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("versusArea.title"),
@@ -32,9 +31,5 @@ async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   const room = cleanCode(decodeURIComponent(code));
 
   // Keyed by the code: FIND OPPONENT can move a waiter to another room, which starts fresh.
-  return (
-    <PackInterfaceText>
-      <VersusScreen key={room} code={room} />
-    </PackInterfaceText>
-  );
+  return <VersusScreen key={room} code={room} />;
 }

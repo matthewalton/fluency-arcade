@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { missedMost } from "@/features/gauntlet/gauntlet";
 import type { DuelState } from "@/game/duel";
-import { interfaceDir } from "@/i18n/interfaceLang";
+import { INTERFACE_DIR } from "@/i18n/interfaceLang";
 import { modeName } from "@/i18n/translator";
 
 import { BookIcon } from "../../components/icons/BookIcon";
@@ -51,7 +51,7 @@ export function GauntletCoach({
             {
               text: modeName(t, game),
               lang,
-              dir: interfaceDir(lang),
+              dir: INTERFACE_DIR,
             },
             " ",
             misses >= state.maxHearts

@@ -3,8 +3,10 @@ import { useLayoutEffect, useReducer, useState } from "react";
 
 import { takeShownMinigame } from "@/features/single-player/minigameLink";
 import { soloView } from "@/features/single-player/soloView";
+import type { MissedLists } from "@/features/study/missedLists";
 import { takePractice } from "@/features/study/practiceLink";
-import { getMinigame, MINIGAMES } from "@/game/minigames";
+import { narrowMissed } from "@/features/wordbook/wordbookFilter";
+import { getMinigame, MINIGAMES, practicePool } from "@/game/minigames";
 import { practiceWayOf } from "@/game/minigames/shared/ids";
 import type { Direction } from "@/game/types";
 import type { LanguagePack } from "@/packs/types";
@@ -15,9 +17,14 @@ import { GAUNTLET_ID } from "./soloCards";
  * The solo screen's view (menu or duel) and the ways to change it: play a
  * minigame, go back to the menu, or land on a Wordbook practice link or
  * a hub tip's minigame.
- * `direction` is the saved way a practice link falls back to.
+ * `direction` is the saved way a practice link falls back to; `missed` is
+ * the account's missed items, read with the page, that a practice deals.
  */
-export function useSoloView(pack: LanguagePack | null, direction: Direction) {
+export function useSoloView(
+  pack: LanguagePack | null,
+  direction: Direction,
+  missed: MissedLists | null,
+) {
   const [view, dispatch] = useReducer(soloView, {
     minigameId: MINIGAMES[0].id,
     duel: null,
@@ -59,15 +66,26 @@ export function useSoloView(pack: LanguagePack | null, direction: Direction) {
       return;
     }
 
+    const way = found.direction ?? direction;
+
     dispatch({
       type: "play",
       minigameId: minigame.id,
       practice: {
-        direction: found.direction ?? direction,
-        itemIds: taken.itemIds,
+        direction: way,
+        // The Wordbook's filtered items, when it was filtered.
+        itemIds:
+          (missed &&
+            practicePool(
+              minigame,
+              pack,
+              narrowMissed(missed, taken.itemIds),
+              way,
+            )) ??
+          [],
       },
     });
-  }, [pack, direction]);
+  }, [pack, direction, missed]);
 
   const play = (id: string) => {
     // Not before the pack's content is there: it says whether this minigame

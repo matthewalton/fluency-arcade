@@ -18,14 +18,12 @@ export function GauntletGameOver({
   pack,
   signedIn,
   onStart,
-  onMenu,
   onOpenSignIn,
 }: {
   state: DuelState;
   pack: PackShell;
   signedIn: boolean;
   onStart: () => void;
-  onMenu: () => void;
   onOpenSignIn?: () => void;
 }) {
   const t = useTranslations();
@@ -37,8 +35,6 @@ export function GauntletGameOver({
       state={state}
       pack={pack}
       onStart={onStart}
-      onBack={onMenu}
-      daily={null}
       startLabel={t("gauntlet.startAgain")}
       result={
         <>

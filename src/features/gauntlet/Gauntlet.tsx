@@ -80,7 +80,6 @@ export function Gauntlet({
             pack={pack}
             signedIn={account.user != null}
             onStart={start}
-            onMenu={onMenu}
             onOpenSignIn={onOpenSignIn}
           />
         ) : run?.intro && state.phase === "playing" ? (

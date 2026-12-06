@@ -1,6 +1,7 @@
+import { getTranslations } from "next-intl/server";
+
 import type { LearnContent } from "@/features/learn/learnPage";
 import type { Difficulty } from "@/game/types";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import { LangSpan } from "../../components/LangSpan";
 
@@ -22,7 +23,7 @@ export async function LearnWords({
 }: {
   difficulties: LearnContent["difficulties"];
 }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <section

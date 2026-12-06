@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Brand } from "@/components/Brand";
 import { InChosenPack } from "@/features/language/InChosenPack";
 import { LanguageStep } from "@/features/language/LanguageStep";
 import { LegalLinks } from "@/features/legal/LegalLinks";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("nav.languagePageTitle"),
@@ -29,15 +29,15 @@ export default function LanguagePage() {
         <LanguageStep
           withBack
           brand={<Brand place="languageStep" />}
-          legalLinks={<LegalLinks shell />}
+          legalLinks={<LegalLinks />}
         />
       }
     >
-      <InChosenPack outsidePack>
+      <InChosenPack>
         <LanguageStep
           withBack
-          brand={<Brand place="languageStep" shell />}
-          legalLinks={<LegalLinks shell />}
+          brand={<Brand place="languageStep" />}
+          legalLinks={<LegalLinks />}
         />
       </InChosenPack>
     </Suspense>

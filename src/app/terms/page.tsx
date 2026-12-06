@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { GAME_NAME } from "@/config/game";
 import { OPERATOR, siteCopy } from "@/config/site";
 import { LegalScreen } from "@/features/legal/LegalScreen";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return indexedMetadata(await siteCopy(), "/terms", t("legal.termsTitle"));
 }
@@ -28,7 +28,7 @@ export default function TermsPage() {
 
 /** Who runs the game, accounts, fair play and what other players see. */
 async function PlayingTerms({ mail }: { mail: ReactNode }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <>

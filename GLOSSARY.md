@@ -135,7 +135,7 @@ The language the player already knows, used for translations and answers in the 
 _Avoid_: Native language, L1
 
 **Interface language**:
-The language the game's own text (buttons, titles, the coach, dates) is shown in: the chosen language pack's base language, so the language step is the only choice. English before a language is chosen and on pages outside a pack (privacy, terms, credits, `/learn`, error pages). A pack is listed on the language step only once its base language has interface text. In code it is next-intl's **locale**, read from the chosen pack (ADR 0001); say interface language everywhere else.
+The language the game's own text (buttons, titles, the coach, dates) is shown in. English only for now, on every page: every listed pack is learned from English, so there is no choice of it (ADR 0023). In code it is next-intl's **locale**; say interface language everywhere else.
 _Avoid_: UI language, app language
 
 **Direction**:
@@ -188,7 +188,7 @@ A duel, for an account, that asks only its missed items for one prompt kind, any
 _Avoid_: Training, review mode, missed mode
 
 **Daily challenge**:
-A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It counts as done once all 10 have been asked, win or lose; losing all hearts early ends it as not done and it can be tried again. Its rounds go into word history, but it never keeps a best score; the HUD and game over show DAILY. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
+A duel, for an account, over a fixed set of 10 Word Strike items per language pack (Normal tiers, target to base), the same for every player on a UTC day and in the same order. It has no hearts of the player's: every run is one go at all 10 items, a miss (wrong or out of time) marks that item's square red and the run carries on, and it always ends on DAILY DONE with the streak, never GAME OVER. It counts as done once all 10 have been asked; leaving before the last item doesn't count, and the day can be started again. Its rounds go into word history, but it never keeps a best score; the HUD shows DAILY and 10 squares, one per item, in place of the stage bar. Started from the DAILY card on the hub; guests see the card with a sign-in prompt.
 _Avoid_: Daily duel, daily quiz
 
 **Streak**:
