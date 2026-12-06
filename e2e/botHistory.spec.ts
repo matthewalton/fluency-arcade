@@ -41,9 +41,8 @@ async function missOneRoundAndLeave(page: Page): Promise<string> {
   return meaning;
 }
 
-/** The account menu's VERSUS RECORD dialog, opened from the title screen. */
+/** The account menu's VERSUS RECORD dialog, opened from the hub the page is on. */
 async function openVersusRecord(page: Page) {
-  await page.goto("/");
   await page
     .getByRole("button", {
       name: t("account.accountAria", { name: PLAYER_NAME }),
@@ -81,12 +80,16 @@ test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
  * people stays empty.
  */
 test("a bot game left mid-match is a loss in VS BOTS", async ({ page }) => {
+  await page.goto("/");
+
   const before = await openVersusRecord(page);
   const vsBots = before.getByRole("region", { name: en.versusRecord.vsBots });
 
   await expect(vsBots).toContainText(en.versusRecord.vsBotsNone);
 
   await missOneRoundAndLeave(page);
+  // MENU leads back to the hub.
+  await expect(page).toHaveURL("/");
 
   const after = await openVersusRecord(page);
   const record = after.getByRole("region", { name: en.versusRecord.vsBots });
