@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { weekLine, type WeekTip } from "@/features/coach/weekSummary";
+import type { MissedLists } from "@/features/study/missedLists";
 import { langText } from "@/game/types";
 import { findItem } from "@/packs";
 
@@ -19,16 +20,19 @@ import c from "../coach/coach.module.css";
  */
 export function WordbookCoach({
   tip,
+  missed,
   only,
 }: {
   /** Read with the page. */
   tip: WeekTip;
+  /** The account's missed items, read with the page; null for a failed read. */
+  missed: MissedLists | null;
   /** The filtered MISSED items practice takes; see `PracticeMissed`. */
   only: readonly string[] | "loading" | null;
 }) {
   const t = useTranslations();
 
-  const { pack, userId } = useBook();
+  const { pack } = useBook();
   const text = weekLine(
     tip,
     (itemId) => {
@@ -54,7 +58,7 @@ export function WordbookCoach({
             {t("coach.play")}
           </Link>
         ) : (
-          <PracticeMissed pack={pack} userId={userId} only={only} />
+          <PracticeMissed pack={pack} missed={missed} only={only} />
         )
       }
     />

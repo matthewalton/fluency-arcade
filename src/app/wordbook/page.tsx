@@ -7,6 +7,7 @@ import { AreaFallback } from "@/components/ScreenFallbacks";
 import { loadWeekSummary } from "@/features/coach/server/data/weekSummary";
 import { shownPackId } from "@/features/language/packCookie";
 import { readChosenPack } from "@/features/language/server/chosenPack";
+import { loadChosenMissedLists } from "@/features/study/server/data/missed";
 import { Book } from "@/features/wordbook/Book";
 import { BookSkeleton } from "@/features/wordbook/BookSkeleton";
 import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
@@ -59,13 +60,16 @@ async function Page({
   // While the search or a filter is on, the browser filters the tab's whole
   // list (by its own clock, for When) and pages the matches itself.
   const whole = isFiltering(loaded.filters);
-  // Null for a failed read (a guest never sees the Book), as is the summary.
-  const [book, summary] = await Promise.all([
+  // Null for a failed read (a guest never sees the Book), as are the summary
+  // and the missed lists, read with the page so PRACTISE MISSED WORDS is
+  // settled in the first render.
+  const [book, summary, missed] = await Promise.all([
     readBook(packId, whole ? { ...query, page: 1 } : query, whole),
     readSummary(packId),
+    readMissed(),
   ]);
 
-  return <Book loaded={loaded} book={book} summary={summary} />;
+  return <Book loaded={loaded} book={book} summary={summary} missed={missed} />;
 }
 
 async function readBook(...args: Parameters<typeof loadWordbookPage>) {
@@ -73,6 +77,17 @@ async function readBook(...args: Parameters<typeof loadWordbookPage>) {
     return await loadWordbookPage(...args);
   } catch (error) {
     // The Book shows the load-failed line and RETRY; the cause goes to the server log.
+    console.error(error);
+
+    return null;
+  }
+}
+
+async function readMissed() {
+  try {
+    return await loadChosenMissedLists();
+  } catch (error) {
+    // The Wordbook shows without PRACTISE MISSED WORDS; the cause goes to the server log.
     console.error(error);
 
     return null;

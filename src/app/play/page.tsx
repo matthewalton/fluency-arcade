@@ -8,6 +8,7 @@ import { siteCopy } from "@/config/site";
 import { loadGauntletBests } from "@/features/gauntlet/server/data/gauntlet";
 import { SinglePlayerScreen } from "@/features/single-player/SingleArea";
 import { SingleSkeleton } from "@/features/single-player/SingleSkeleton";
+import { loadChosenMissedLists } from "@/features/study/server/data/missed";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
@@ -32,16 +33,21 @@ export default function PlayPage() {
   );
 }
 
-/** The Single player area, the account's best Gauntlet runs read alongside the account so they arrive together. */
+/**
+ * The Single player area, the account's best Gauntlet runs and missed items
+ * read alongside the account so they arrive together: a practice duel from
+ * the Wordbook deals the missed items from its first START.
+ */
 async function Area() {
-  const [screen, bestRuns] = await Promise.all([
+  const [screen, bestRuns, missed] = await Promise.all([
     loadScreen(),
     loadGauntletBests(),
+    loadChosenMissedLists(),
   ]);
 
   return (
     <ScreenProvider {...screen}>
-      <SinglePlayerScreen bestRuns={bestRuns} />
+      <SinglePlayerScreen bestRuns={bestRuns} missed={missed} />
     </ScreenProvider>
   );
 }
