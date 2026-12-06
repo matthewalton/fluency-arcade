@@ -129,6 +129,8 @@ export const VERSUS = {
   openGraceMs: 15_000,
   /** While waiting in an open room, the browser asks the server this often to pair it with an older one. */
   searchRetryMs: 10_000,
+  /** After this long on the waiting screen with nobody found, PLAY A BOT shows under the empty rival card while the search goes on. */
+  botOfferMs: 20_000,
   /** A joined room's code stays taken for this long while a match is on. */
   matchMs: 3 * 60 * 60_000,
   /** A room closes this long after its last match ended, unless a rematch starts. */
