@@ -26,7 +26,11 @@ type Asked = Pick<Round, "itemId" | "promptId" | "promptKind">;
 /** The player's seat; the bot plays `BOT_SEAT`. */
 const YOU = "p1";
 
-/** A fuse that started at `start`: versus times an answer from its deadline less its length. */
+/**
+ * A bot round has no deadline from a server, so the fuse's start stands in
+ * for one, with no length: versus's round log times an answer from its
+ * deadline less its length, which is then the fuse's start.
+ */
 const fuseFrom = (start: number) => ({ deadline: new Date(start), fuseMs: 0 });
 
 /** Your answer in a one-answer round: right, or a miss even if the bot takes the round after. */
