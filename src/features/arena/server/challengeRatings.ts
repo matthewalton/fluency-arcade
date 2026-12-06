@@ -8,7 +8,9 @@ import type { PromptKind, Reason } from "../../../game/types";
 import { getDb } from "../../../server/db";
 import { challengeRating } from "../../../server/schema";
 import {
+  type ChallengeRating,
   challengeScore,
+  packChallenges,
   ratingAfter,
   seedRating,
   type TierRange,
@@ -80,35 +82,18 @@ export function rateChallenges(
   });
 }
 
-/** The prompt kinds a word is asked in, and those of an item a gap sentence tests (as `namesPrompt`). */
-const WORD_KINDS = [
-  "toTarget",
-  "toBase",
-  "matchToTarget",
-  "matchToBase",
-  "typing",
-] as const satisfies readonly PromptKind[];
-const GAP_KINDS = ["gap", "typing"] as const satisfies readonly PromptKind[];
-
-interface ChallengeRating {
-  itemId: string;
-  promptKind: PromptKind;
-  rating: number;
-  /** Rounds counted; 0 for a challenge still on its seed. */
-  answers: number;
-}
-
 /**
  * Every askable challenge of a pack with its rating: stored, or its seed
  * when nobody has answered it yet. For Arena's deal (#418).
  *
- * @public
+ * @public Nothing calls it until Arena's deal (#418); the tag keeps knip
+ * from reporting it until then.
  */
 export async function challengeRatings(
   packId: string,
 ): Promise<ChallengeRating[]> {
   const pack = await loadPack(packId);
-  const rows = await getDb()
+  const stored = await getDb()
     .select({
       itemId: challengeRating.itemId,
       promptKind: challengeRating.promptKind,
@@ -117,33 +102,14 @@ export async function challengeRatings(
     })
     .from(challengeRating)
     .where(eq(challengeRating.packId, packId));
-  const stored = new Map(rows.map((r) => [`${r.itemId}:${r.promptKind}`, r]));
-  const challenges = new Map<
-    string,
-    { itemId: string; promptKind: PromptKind }
-  >();
-  const add = (itemId: string, kinds: readonly PromptKind[]) => {
-    for (const promptKind of kinds) {
-      challenges.set(`${itemId}:${promptKind}`, { itemId, promptKind });
-    }
-  };
-
-  for (const w of askableWords(pack)) {
-    add(w.id, WORD_KINDS);
-  }
-
-  for (const g of askableGaps(pack)) {
-    add(g.tests, GAP_KINDS);
-  }
-
   const tiers = tiersOf(pack);
 
-  return [...challenges].map(
-    ([key, c]) =>
-      stored.get(key) ?? {
-        ...c,
-        rating: seedRating(itemTier(pack, c.itemId), tiers),
-        answers: 0,
-      },
+  return packChallenges(
+    {
+      words: askableWords(pack).map((w) => w.id),
+      gapTests: askableGaps(pack).map((g) => g.tests),
+    },
+    (itemId) => seedRating(itemTier(pack, itemId), tiers),
+    stored,
   );
 }

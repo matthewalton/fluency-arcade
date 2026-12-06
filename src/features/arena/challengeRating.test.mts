@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 
 import {
   kFactor,
+  packChallenges,
   ratingAfter,
   seedRating,
   tierRange,
@@ -80,5 +81,69 @@ describe("the Elo step's clamp", () => {
 
   it("never rates a challenge below 400", () => {
     assert.equal(ratingAfter({ rating: 410, answers: 0 }, 400, "correct"), 400);
+  });
+});
+
+describe("a pack's challenges", () => {
+  const seeds: Record<string, number> = { w1: 800, w2: 1600, g1: 1200 };
+  const list = (stored: Parameters<typeof packChallenges>[2] = []) =>
+    packChallenges(
+      { words: ["w1", "w2"], gapTests: ["g1", "w2", "g1"] },
+      (itemId) => seeds[itemId] ?? 0,
+      stored,
+    );
+  const keys = (cs: ReturnType<typeof list>) =>
+    cs.map((c) => `${c.itemId}:${c.promptKind}`).sort();
+
+  it("asks a word in the translate, match and typing kinds, and a gap-tested item in gap and typing, once each", () => {
+    assert.deepEqual(keys(list()), [
+      "g1:gap",
+      "g1:typing",
+      "w1:matchToBase",
+      "w1:matchToTarget",
+      "w1:toBase",
+      "w1:toTarget",
+      "w1:typing",
+      "w2:gap",
+      "w2:matchToBase",
+      "w2:matchToTarget",
+      "w2:toBase",
+      "w2:toTarget",
+      "w2:typing",
+    ]);
+  });
+
+  it("reads an unseen challenge's seed, with no answers", () => {
+    assert.deepEqual(
+      list().find((c) => c.itemId === "w2" && c.promptKind === "gap"),
+      { itemId: "w2", promptKind: "gap", rating: 1600, answers: 0 },
+    );
+  });
+
+  it("reads a stored rating over the seed", () => {
+    const stored = {
+      itemId: "w1",
+      promptKind: "toBase",
+      rating: 950,
+      answers: 7,
+    } as const;
+
+    assert.deepEqual(
+      list([stored]).find(
+        (c) => c.itemId === "w1" && c.promptKind === "toBase",
+      ),
+      stored,
+    );
+  });
+
+  it("leaves out stored rows of items no longer askable", () => {
+    const retired = {
+      itemId: "old",
+      promptKind: "toBase",
+      rating: 999,
+      answers: 3,
+    } as const;
+
+    assert.ok(!list([retired]).some((c) => c.itemId === "old"));
   });
 });

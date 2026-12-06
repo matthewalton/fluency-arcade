@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { namesPrompt, packPrompts } from "./roundPrompt.ts";
+import { kindAsks, namesPrompt, packPrompts } from "./roundPrompt.ts";
 
 const prompts = packPrompts({
   words: [{ id: "w1" }, { id: "w2" }],
@@ -33,5 +33,23 @@ describe("a round's prompt", () => {
     assert.ok(namesPrompt(prompts, round("typing", "g1", "w2")));
     assert.ok(!namesPrompt(prompts, round("typing", "g1", "w1")));
     assert.ok(!namesPrompt(prompts, round("typing", "w1", "w2")));
+  });
+});
+
+describe("which items a prompt kind asks", () => {
+  it("is words for translate and match, gap-tested items for gap, both for typing", () => {
+    assert.deepEqual(
+      (
+        [
+          "toTarget",
+          "toBase",
+          "matchToTarget",
+          "matchToBase",
+          "gap",
+          "typing",
+        ] as const
+      ).map(kindAsks),
+      ["word", "word", "word", "word", "gap", "both"],
+    );
   });
 });

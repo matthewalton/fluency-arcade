@@ -5,7 +5,9 @@
  * (`rateChallenges` in `server/challengeRatings.ts`).
  */
 import { CHALLENGE_RATING } from "../../config/game.ts";
-import type { Reason } from "../../game/types.ts";
+import type { PromptKind, Reason } from "../../game/types.ts";
+import { kindAsks } from "../../server/roundPrompt.ts";
+import { PROMPT_KINDS } from "../../server/schema.ts";
 
 const C = CHALLENGE_RATING;
 
@@ -61,4 +63,56 @@ export function ratingAfter(
   );
 
   return Math.min(C.max, Math.max(C.min, next));
+}
+
+export interface ChallengeRating {
+  itemId: string;
+  promptKind: PromptKind;
+  rating: number;
+  /** Rounds counted; 0 for a challenge still on its seed. */
+  answers: number;
+}
+
+const WORD_KINDS = PROMPT_KINDS.filter((k) => kindAsks(k) !== "gap");
+const GAP_KINDS = PROMPT_KINDS.filter((k) => kindAsks(k) !== "word");
+
+/**
+ * Every challenge of a pack's askable words and gap-tested items, each once,
+ * with its stored rating or, when nobody has answered it yet, its seed.
+ * Stored rows of items no longer askable are left out.
+ */
+export function packChallenges(
+  askable: { words: readonly string[]; gapTests: readonly string[] },
+  seedOf: (itemId: string) => number,
+  stored: readonly ChallengeRating[],
+): ChallengeRating[] {
+  const key = (c: { itemId: string; promptKind: PromptKind }) =>
+    `${c.itemId}:${c.promptKind}`;
+  const byKey = new Map(stored.map((c) => [key(c), c]));
+  const challenges = new Map<string, ChallengeRating>();
+  const add = (itemId: string, kinds: readonly PromptKind[]) => {
+    for (const promptKind of kinds) {
+      const k = key({ itemId, promptKind });
+
+      challenges.set(
+        k,
+        byKey.get(k) ?? {
+          itemId,
+          promptKind,
+          rating: seedOf(itemId),
+          answers: 0,
+        },
+      );
+    }
+  };
+
+  for (const id of askable.words) {
+    add(id, WORD_KINDS);
+  }
+
+  for (const id of askable.gapTests) {
+    add(id, GAP_KINDS);
+  }
+
+  return [...challenges.values()];
 }
