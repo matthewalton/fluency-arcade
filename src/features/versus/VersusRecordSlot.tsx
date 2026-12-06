@@ -19,8 +19,8 @@ export type SlotRecord = VersusRecord | null | "failed";
 
 /**
  * The account's versus record in short: won and lost, and the latest
- * matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens the account menu's
- * record dialog.
+ * matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens the whole
+ * record in a dialog.
  */
 export function RecordSlot({ record: read }: { record: SlotRecord }) {
   const t = useTranslations();

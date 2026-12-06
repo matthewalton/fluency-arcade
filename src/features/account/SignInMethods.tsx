@@ -1,119 +1,127 @@
-import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+"use client";
 
-import { type ProviderId, PROVIDERS } from "@/features/account/providers";
+import { useTranslations } from "next-intl";
+import { useId } from "react";
+
+import {
+  canUnlink,
+  type ProviderId,
+  PROVIDERS,
+} from "@/features/account/providers";
+import type { LinkResult } from "@/features/account/useAccount";
+import type { Translator } from "@/i18n/translator";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
 import { Button } from "../../components/ui/Button";
-import { MenuGroup, MenuItem, MenuLabel } from "../../components/ui/Menu";
+import { LinkedTick } from "./LinkedTick";
+import { type UnlinkFailed, useMethodActions } from "./useMethodActions";
 
 import a from "./account.module.css";
+import p from "./accountPage.module.css";
+
+/** The line under the methods when the last unlink, or the link just returned from, didn't work. */
+function failureLine(
+  t: Translator,
+  unlinkFailed: UnlinkFailed | null,
+  linkResult: LinkResult | null,
+): string | null {
+  if (unlinkFailed) {
+    return t(
+      unlinkFailed.failure === "signInAgain"
+        ? "account.unlinkSignInAgain"
+        : "account.unlinkFailed",
+      { provider: t(`account.providers.${unlinkFailed.provider}`) },
+    );
+  }
+
+  if (!linkResult?.error) {
+    return null;
+  }
+
+  return t(
+    linkResult.error === "taken" ? "account.linkTaken" : "account.linkFailed",
+    { provider: t(`account.providers.${linkResult.provider}`) },
+  );
+}
 
 /**
- * The account menu's sign-in methods: each provider, marked LINKED or with a
- * LINK item that sends the browser to the provider.
+ * The account page's SIGN-IN METHODS: each provider, LINKED with UNLINK
+ * (left out on the last one, so the account keeps a way in), or with LINK,
+ * which sends the browser to the provider. A link or unlink that didn't work
+ * says so on one line.
  */
 export function SignInMethods({
   linked,
+  linkResult,
   onLink,
 }: {
   /** The account's linked sign-in methods, from the session. */
   linked: ProviderId[];
+  linkResult: LinkResult | null;
   onLink: (provider: ProviderId) => Promise<boolean>;
 }) {
   const t = useTranslations();
 
-  const [linking, setLinking] = useState<ProviderId | null>(null);
-  const methodsId = useId();
+  const { busy, unlinkFailed, link, unlink } = useMethodActions(onLink);
+  const headingId = useId();
 
-  const link = async (provider: ProviderId) => {
-    setLinking(provider);
-
-    try {
-      // On success the page redirects to the provider; stay busy until then.
-      if (await onLink(provider)) {
-        return;
-      }
-    } catch (error) {
-      // onLink shows its own failure line; anything else lands here.
-      console.error(error);
-    }
-
-    setLinking(null);
-  };
+  const failure = failureLine(t, unlinkFailed, linkResult);
 
   return (
-    <MenuGroup className={a.methods} aria-labelledby={methodsId}>
-      <MenuLabel id={methodsId} className={a.methodsLabel}>
+    <section className={p.section} aria-labelledby={headingId}>
+      <h2 id={headingId} className={p.label}>
         {t("account.signInMethods")}
-      </MenuLabel>
-      <div className={a.methodList}>
-        {PROVIDERS.map((p) => {
-          const providerName = t(`account.providers.${p}`);
-          const row = (
-            <>
-              <ProviderMark provider={p} className={a.mark} />
-              <span className={a.methodName}>{providerName.toUpperCase()}</span>
-            </>
-          );
+      </h2>
+      <ul className={p.methods}>
+        {PROVIDERS.map((provider) => {
+          const providerName = t(`account.providers.${provider}`);
+          const isLinked = linked.includes(provider);
 
-          // A linked method is a disabled item, so a screen reader still reads it
-          // while the arrow keys pass over it; an unlinked one's LINK is the item.
-          return linked.includes(p) ? (
-            <MenuItem
-              key={p}
-              disabled
-              className={a.method}
-              aria-label={t("account.linkedAria", {
-                provider: providerName,
-              })}
-            >
-              {row}
-              <LinkedMark />
-            </MenuItem>
-          ) : (
-            <div key={p} className={a.method}>
-              {row}
-              <MenuItem
-                asChild
-                disabled={linking != null}
-                // Stay open while the browser leaves for the provider.
-                onSelect={(e) => {
-                  e.preventDefault();
-                  void link(p);
-                }}
-              >
+          return (
+            <li key={provider} className={p.method}>
+              <ProviderMark provider={provider} className={p.mark} />
+              <span className={p.methodName}>{providerName.toUpperCase()}</span>
+              {isLinked && (
+                <span className={a.linked}>
+                  <LinkedTick />
+                  {t("account.linked")}
+                </span>
+              )}
+              {canUnlink(linked, provider) && (
+                <Button
+                  className={p.unlink}
+                  disabled={busy != null}
+                  aria-busy={busy === provider || undefined}
+                  aria-label={t("account.unlinkAria", {
+                    provider: providerName,
+                  })}
+                  onClick={() => void unlink(provider)}
+                >
+                  {t("account.unlink")}
+                </Button>
+              )}
+              {!isLinked && (
                 <Button
                   className={a.linkButton}
+                  disabled={busy != null}
+                  aria-busy={busy === provider || undefined}
                   aria-label={t("account.linkAria", {
                     provider: providerName,
                   })}
-                  aria-busy={linking === p}
+                  onClick={() => void link(provider)}
                 >
                   {t("account.link")}
                 </Button>
-              </MenuItem>
-            </div>
+              )}
+            </li>
           );
         })}
-      </div>
-    </MenuGroup>
-  );
-}
-
-/** A tick and LINKED, at the end of a linked method's row. */
-function LinkedMark() {
-  const t = useTranslations();
-
-  return (
-    <span className={a.linked}>
-      <svg viewBox="0 0 6 5" shapeRendering="crispEdges" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M5 0h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM1 3h2v1h-2zM2 4h1v1h-1z"
-        />
-      </svg>
-      {t("account.linked")}
-    </span>
+      </ul>
+      {failure && (
+        <p className={a.linkError} role="alert">
+          {failure}
+        </p>
+      )}
+    </section>
   );
 }

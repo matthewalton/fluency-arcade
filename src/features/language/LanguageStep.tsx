@@ -16,13 +16,13 @@ import {
 import { enterHub } from "@/features/language/server/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { getPackShell, listPacks } from "@/packs";
-import { FLAG_GRID, flagPath } from "@/packs/flag";
 
 import { packVars } from "../../components/packVars";
 import { Button } from "../../components/ui/Button";
 import { PortalRoot } from "../../components/ui/PortalRoot";
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
 import { useChosenPackId } from "./ChosenPack";
+import { PackFlag } from "./PackFlag";
 
 import n from "../../components/nav.module.css";
 import styles from "../duel/game.module.css";
@@ -165,17 +165,7 @@ function PackTile({ id }: { id: string }) {
   return (
     <>
       <span className={n.tileFlag}>
-        <svg
-          viewBox={`0 0 ${FLAG_GRID.width} ${FLAG_GRID.height}`}
-          preserveAspectRatio="none"
-          shapeRendering="crispEdges"
-          aria-hidden="true"
-        >
-          {flag.map(({ fill, rects }, i) => (
-            // Index key: the list is fixed while shown, drawn in order (a later colour paints over an earlier one).
-            <path key={i} fill={fill} d={flagPath(rects)} />
-          ))}
-        </svg>
+        <PackFlag flag={flag} />
       </span>
       <span className={n.tilePlate} style={packVars(pack)}>
         <span lang={target.code} dir={target.dir} className={n.tileNative}>

@@ -443,13 +443,34 @@ export const en = {
     linkTaken:
       "That {provider} sign-in already has its own account, so it can't be linked to this one.",
     linkFailed: "Linking {provider} didn't work. Try again.",
-    savedNote: "Your best scores and Wordbook are saved to your account.",
+    unlink: "UNLINK",
+    unlinkAria: "Unlink {provider}",
+    unlinkFailed: "Unlinking {provider} didn't work. Try again.",
+    /** Better Auth's fresh-session check refused: the session is over a day old. */
+    unlinkSignInAgain:
+      "For safety, sign out and sign in again, then unlink {provider}.",
+    /** The account menu's shortcuts, under the account's name. */
+    menu: {
+      dailyDone: "DONE",
+      dailyDoneAria: "Daily: done for today",
+      language: "LANGUAGE",
+      languageAria: "Language: {language}. Change it",
+      account: "ACCOUNT",
+    },
+    /** The account page, `/account`. */
+    page: {
+      title: "ACCOUNT",
+      /** The browser tab's title. */
+      pageTitle: "Account",
+      settingsAria: "Account settings",
+    },
     signOut: "SIGN OUT",
     signOutFailed: "Signing out didn't work. Try again.",
-    /** The account menu's USERNAME row, and the dialog that changes it. */
+    /** The account page's USERNAME, and the dialog that changes it. */
     username: {
       title: "USERNAME",
-      rowAria: "Username: {name}. Change it",
+      change: "CHANGE",
+      changeAria: "Change username",
       label: "Username",
       cancel: "CANCEL",
       save: "SAVE",
@@ -464,9 +485,9 @@ export const en = {
         failed: "Your username wasn't saved. Try again.",
       },
     },
-    /** The account menu's last item, and the dialog it opens. */
+    /** The account page's last button, and the dialog it opens. */
     delete: {
-      menuItem: "DELETE ACCOUNT",
+      button: "DELETE ACCOUNT",
       title: "DELETE YOUR ACCOUNT?",
       body: "This removes your scores, streak, Wordbook stats and Versus history for good.",
       cancel: "CANCEL",
@@ -479,7 +500,7 @@ export const en = {
     },
   },
   versusRecord: {
-    /** The account menu item, and the dialog's title. */
+    /** The versus record dialog's title. */
     title: "VERSUS RECORD",
     loading: "LOADING…",
     failed: "Your versus record didn't load. Close this and try again.",

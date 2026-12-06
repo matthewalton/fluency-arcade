@@ -4,21 +4,20 @@ import { useRouter } from "next/navigation";
 
 import type { DeleteFailure } from "@/features/account/deleteAccount";
 
-import { DeleteAccountDialog } from "../features/account/DeleteAccountDialog";
-import { UsernameDialog } from "../features/account/UsernameDialog";
-import { VersusRecordDialog } from "../features/versus/VersusRecordDialog";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { UsernameDialog } from "./UsernameDialog";
 
-/** The dialogs the account menu opens, one at a time. */
-export type MenuDialog = "record" | "username" | "delete";
+/** The dialogs the account page opens, one at a time. */
+export type AccountDialog = "username" | "delete";
 
-/** The account menu's open dialog, if any: the versus record, username or delete account. */
-export function MenuDialogs({
+/** The account page's open dialog, if any: the username or delete account. */
+export function AccountDialogs({
   dialog,
   username,
   onClose,
   deleteAccount,
 }: {
-  dialog: MenuDialog | null;
+  dialog: AccountDialog | null;
   username: string;
   onClose: () => void;
   /** Null once the account is deleted, else why it wasn't (`Account.deleteAccount`). */
@@ -29,8 +28,6 @@ export function MenuDialogs({
   switch (dialog) {
     case null:
       return null;
-    case "record":
-      return <VersusRecordDialog onClose={onClose} />;
     case "username":
       return <UsernameDialog username={username} onClose={onClose} />;
     case "delete":
@@ -41,7 +38,7 @@ export function MenuDialogs({
             const failure = await deleteAccount();
 
             if (!failure) {
-              // Signed out now: the page renders again with SIGN IN here, and the player lands on the hub.
+              // Signed out now: the player lands on the hub, with SIGN IN in the corner.
               onClose();
               router.push("/");
             }

@@ -23,7 +23,7 @@ const nameText = (name: string | null, t: Translator) =>
   (name ?? t("versus.guest")).toUpperCase();
 
 /**
- * The account's versus record, opened from the account menu: totals,
+ * The account's versus record, opened from the Versus area: totals,
  * head-to-head against rival accounts and recent matches, read from the
  * server each time it opens.
  */

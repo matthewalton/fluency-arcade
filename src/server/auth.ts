@@ -55,7 +55,7 @@ function create() {
         allowDifferentEmails: true,
       },
     },
-    // A player deletes their own account from the account menu. Its rows go
+    // A player deletes their own account from the account page. Its rows go
     // with it by cascade (versus seats keep the match with no user), and its
     // name is cleared from those seats first. Better Auth's fresh-session
     // check stays on: a session over a day old signs in again before deleting.

@@ -7,11 +7,13 @@ import type { DeleteFailure } from "@/features/account/deleteAccount";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { Stik } from "../coach/Stik.tsx";
 
 import a from "./account.module.css";
 
 /**
- * Asks before deleting the account, opened from the account menu. On
+ * Asks before deleting the account, opened from the account page, with
+ * Stik wincing beside the warning (round 47). On
  * success the account is gone and whoever opened this moves on as a guest;
  * on failure it stays open and says why, with the account untouched.
  */
@@ -39,7 +41,7 @@ export function DeleteAccountDialog({
       result = "failed";
     }
 
-    // On success the account menu, and this dialog with it, unmounts.
+    // On success the account page, and this dialog with it, unmounts.
     if (result) {
       setBusy(false);
       setFailure(result);
@@ -53,7 +55,10 @@ export function DeleteAccountDialog({
       onClose={onClose}
       className={a.deleteDialog}
     >
-      <p className={a.body}>{t("account.delete.body")}</p>
+      <div className={a.deleteBody}>
+        <Stik pose="miss" className={a.deleteStik} />
+        <p className={a.body}>{t("account.delete.body")}</p>
+      </div>
       {failure && (
         <p className={a.linkError} role="alert">
           {failure === "signInAgain"

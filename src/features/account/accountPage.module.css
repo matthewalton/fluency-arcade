@@ -1,0 +1,209 @@
+/* The account page (round 47, option A, boards AcPageAPage*): one white
+   board with the username and the sign-in methods, DELETE ACCOUNT under it. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(22px * var(--s));
+  align-items: center;
+  padding-top: 10px;
+}
+
+/* The right margin keeps the board's shadow inside the frame. */
+.board {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(20px * var(--s));
+  width: min(calc(640px * var(--s)), calc(100% - 10px));
+  padding: calc(24px * var(--s)) calc(30px * var(--s)) calc(22px * var(--s));
+  margin-right: 10px;
+  color: var(--ink);
+  background: var(--board);
+  border: 4px solid var(--line);
+  box-shadow: 10px 10px 0 var(--line);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section + .section {
+  padding-top: calc(20px * var(--s));
+  border-top: 4px solid var(--track);
+}
+
+.label {
+  margin: 0;
+  font-size: calc(13px * var(--s));
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 3px;
+}
+
+.usernameLine {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+/* A long username stays on one line and is cut short. */
+.username {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(26px * var(--s));
+  font-weight: 700;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+
+/* Styled whole here, so the skeleton's plain copy of it takes the same room. */
+.change,
+.unlink {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--ink);
+  background: transparent;
+  border: 4px solid var(--ink);
+}
+
+.change {
+  height: calc(46px * var(--s));
+  padding: 0 16px;
+  font-size: calc(15px * var(--s));
+  letter-spacing: 2px;
+}
+
+.change:hover,
+.unlink:hover:not(:disabled) {
+  background: var(--track);
+}
+
+.methods {
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.method {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: calc(58px * var(--s));
+}
+
+.method + .method {
+  border-top: 2px solid var(--track);
+}
+
+.mark {
+  flex: none;
+  width: calc(26px * var(--s));
+  height: calc(26px * var(--s));
+}
+
+.methodName {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(18px * var(--s));
+  letter-spacing: 1px;
+}
+
+.unlink {
+  height: calc(38px * var(--s));
+  padding: 0 10px;
+  font-size: calc(14px * var(--s));
+  letter-spacing: 1px;
+}
+
+.unlink:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.unlink[aria-busy="true"] {
+  background: var(--track);
+  opacity: 1;
+}
+
+/* DELETE ACCOUNT's row: the board's width, so the button lines up with its left edge. */
+.deleteRow {
+  width: min(calc(640px * var(--s)), calc(100% - 10px));
+  margin-right: 10px;
+}
+
+/* Quiet on purpose: underlined red text under the board, a lighter red
+   than the board's, to read on the dark grid. */
+.delete {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0;
+  font-size: calc(15px * var(--s));
+  color: #ff7a93;
+  letter-spacing: 1px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A phone (breakpoint from src/config/layout.ts): the board fills the width (board AcPageAPagePhone). */
+@media (width < 600px) {
+  .page {
+    gap: 16px;
+    align-items: stretch;
+    padding-top: 4px;
+  }
+
+  .board {
+    gap: 16px;
+    width: auto;
+    padding: 16px 16px 12px;
+    margin-right: 8px;
+    box-shadow: 8px 8px 0 var(--line);
+  }
+
+  .section + .section {
+    padding-top: 16px;
+  }
+
+  .label {
+    font-size: 12px;
+  }
+
+  .username {
+    font-size: 22px;
+  }
+
+  .change {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .method {
+    height: 52px;
+  }
+
+  .mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .methodName {
+    font-size: 15px;
+  }
+
+  .unlink {
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .deleteRow {
+    width: auto;
+  }
+}

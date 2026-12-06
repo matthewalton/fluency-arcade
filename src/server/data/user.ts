@@ -17,7 +17,7 @@ import "server-only";
 export type AccountUser = {
   id: string;
   name: string;
-  /** The account's username, shown in the account menu (#364). */
+  /** The account's username, shown on the account page (#364). */
   username: string;
   /** The sign-in methods linked to the account, in the sign-in panel's order. */
   providers: ProviderId[];
@@ -29,7 +29,7 @@ export const USER_TAG = "user";
 /**
  * The signed-in player, or null for a guest. Better Auth's cookie cache
  * spares the database the session read (#238); the linked sign-in methods
- * are one more read, so the account menu opens fully drawn. Private, so a
+ * are one more read, so the account page opens fully drawn. Private, so a
  * page's prefetch can include it (a prerender may not wait on the database
  * outside a cache scope), kept by this browser's router for minutes like
  * the cookie cache; signing out renders the page again. An account made

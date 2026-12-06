@@ -70,9 +70,9 @@
 }
 
 .menu {
-  gap: calc(14px * var(--s));
-  width: calc(320px * var(--s));
-  padding: calc(18px * var(--s));
+  gap: calc(12px * var(--s));
+  width: calc(360px * var(--s));
+  padding: calc(20px * var(--s));
 }
 
 .menuHead {
@@ -89,46 +89,6 @@
   font-weight: 700;
   letter-spacing: 1px;
   white-space: nowrap;
-}
-
-.menuNote {
-  margin: 0;
-  font-family: var(--font-words);
-  font-size: calc(16px * var(--s));
-  line-height: 1.4;
-  color: #4a4060;
-}
-
-.methods {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: calc(14px * var(--s));
-  border-top: 4px solid var(--track);
-}
-
-.methodsLabel {
-  font-size: calc(13px * var(--s));
-  color: var(--muted);
-  letter-spacing: 2px;
-}
-
-.methodList {
-  display: flex;
-  flex-direction: column;
-}
-
-.method {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-}
-
-.methodName {
-  flex: 1;
-  font-size: calc(16px * var(--s));
-  letter-spacing: 1px;
 }
 
 .linked {
@@ -158,13 +118,13 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-.linkButton:active:not([data-disabled]) {
+.linkButton:active:not(:disabled) {
   box-shadow: none;
   transform: translate(3px, 3px);
 }
 
-/* Another method is being linked (the menu item is disabled). */
-.linkButton[data-disabled] {
+/* Another method is being linked or unlinked. */
+.linkButton:disabled {
   cursor: default;
   opacity: 0.6;
 }
@@ -187,17 +147,6 @@
 
 .signOut {
   align-self: flex-start;
-}
-
-/* Quiet on purpose: small red text under SIGN OUT, not a big red button. */
-.deleteItem {
-  align-self: flex-start;
-  min-height: 36px;
-  font-size: calc(14px * var(--s));
-  color: var(--danger);
-  letter-spacing: 1px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* ---------- Username dialog (round 39, option A) ---------- */
@@ -244,6 +193,20 @@
 .deleteDialog {
   gap: calc(18px * var(--s));
   width: min(calc(480px * var(--s)), calc(100% - 32px));
+}
+
+.deleteBody {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+/* One held frame of Stik's miss row (column 3, row 2 of the sheet), two screen pixels an art pixel. */
+.deleteBody .deleteStik {
+  --stik-px: max(1px, round(down, calc(2px * var(--s)), 1px));
+
+  background-position: calc(-120 * var(--stik-px)) calc(-88 * var(--stik-px));
+  animation: none;
 }
 
 .dialogActions {
@@ -400,16 +363,16 @@
   color: var(--muted);
 }
 
-/* The account menu's rows: WORDBOOK and VERSUS RECORD. */
+/* The account menu's shortcuts: LEADERBOARD, WORDBOOK, DAILY, LANGUAGE and ACCOUNT. */
 .menuRow {
   --focus-shadow: 4px;
 
   display: flex;
   gap: 12px;
   align-items: center;
-  min-height: 48px;
+  min-height: calc(52px * var(--s));
   padding: 0 12px;
-  font-size: calc(18px * var(--s));
+  font-size: calc(17px * var(--s));
   font-weight: 700;
   color: var(--ink);
   letter-spacing: 2px;
@@ -423,12 +386,51 @@
   color: var(--ink);
 }
 
-.trophyIcon {
+/* DAILY once today's is done: greyed, no shadow, not a link (board AcFinalMenuDailyDone). */
+.menuRowDone {
+  color: var(--muted);
+  background: var(--track);
+  border-color: #b9aec6;
+  box-shadow: none;
+}
+
+.flameIcon {
+  display: block;
+  flex: none;
+  width: calc(21px * var(--s));
+  height: calc(24px * var(--s));
+  color: var(--rival-ink);
+}
+
+.menuRowDone .flameIcon {
+  --board: var(--line);
+
+  color: #8a7fa6;
+}
+
+.languageIcon {
   display: block;
   flex: none;
   width: calc(21px * var(--s));
   height: calc(21px * var(--s));
   color: var(--ink);
+}
+
+.accountIcon {
+  display: block;
+  flex: none;
+  width: calc(18px * var(--s));
+  height: calc(21px * var(--s));
+  color: var(--ink);
+}
+
+/* The chosen pack's flag at 3:2, framed in ink like the language step's tiles. */
+.menuFlag {
+  display: block;
+  flex: none;
+  width: calc(36px * var(--s));
+  height: calc(24px * var(--s));
+  outline: 2px solid var(--ink);
 }
 
 .menuRowName {
@@ -467,6 +469,15 @@
    square, the person icon for a guest or the account's initial (board
    LayoutSetSinglePhone); the label is the button's aria-label. */
 @media (width < 600px) {
+  .menu {
+    width: calc(100vw - 32px);
+    padding: 18px;
+  }
+
+  .menuRow {
+    min-height: 50px;
+  }
+
   .signIn,
   .chip {
     display: flex;
@@ -507,7 +518,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .provider:active:not(:disabled),
-  .linkButton:active:not([data-disabled]) {
+  .linkButton:active:not(:disabled) {
     transform: none;
   }
 }
