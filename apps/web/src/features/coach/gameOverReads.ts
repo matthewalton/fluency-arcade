@@ -1,8 +1,9 @@
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
-import { type GameOverReads, loadGameOverReads } from "@/server/reads";
+import { loadGameOverReads } from "@/server/reads";
 
 import type { GameOverGame } from "./gameOverTip";
+import type { GameOverReads } from "./server/gameOverReads";
 
 /** The items missed in a game, in order: what game over's read asks about. */
 export const missedIds = (rounds: GameOverGame["rounds"]) =>

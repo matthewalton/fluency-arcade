@@ -8,7 +8,8 @@ import type {
 import type { Direction, PromptKind } from "@fluency-arcade/core/game/types";
 
 import type { DailyStatus } from "@/features/daily/daily";
-import { type DuelRecord, recordDuel } from "@/server/history";
+import type { DuelRecord } from "@/server/duelWrite";
+import { recordDuel } from "@/server/history";
 import { loadDaily, loadMissedLists } from "@/server/reads";
 
 import { recordsDuel } from "../account/progress";

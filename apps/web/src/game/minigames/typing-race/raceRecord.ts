@@ -9,7 +9,7 @@ import {
 } from "@fluency-arcade/core/game/minigames/typing-race/race";
 import { raceRounds } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
 
-import type { DuelRecord } from "../../../server/history.ts";
+import type { DuelRecord } from "../../../server/duelWrite.ts";
 
 /**
  * A finished or abandoned run as word history keeps it (ADR 0008): one duel
