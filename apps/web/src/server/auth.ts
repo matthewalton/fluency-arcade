@@ -1,10 +1,12 @@
 import { expo } from "@better-auth/expo";
+import {
+  type ProviderId,
+  PROVIDERS,
+} from "@fluency-arcade/core/features/account/providers";
 import * as Sentry from "@sentry/nextjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { headers } from "next/headers";
-
-import { type ProviderId, PROVIDERS } from "@/features/account/providers";
 
 import { giveUsername } from "../features/account/server/usernameStore";
 import { clearSeatNames } from "../features/versus/server/versusRoom";

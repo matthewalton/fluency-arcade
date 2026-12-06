@@ -1,10 +1,12 @@
+import {
+  linkedProviders,
+  type ProviderId,
+} from "@fluency-arcade/core/features/account/providers";
 import * as Sentry from "@sentry/nextjs";
 import { eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { cache } from "react";
-
-import { linkedProviders, type ProviderId } from "@/features/account/providers";
 
 import { giveUsername } from "../../features/account/server/usernameStore";
 import { getAuth } from "../auth";

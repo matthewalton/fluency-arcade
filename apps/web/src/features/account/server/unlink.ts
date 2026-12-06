@@ -1,5 +1,6 @@
 "use server";
 
+import { PROVIDERS } from "@fluency-arcade/core/features/account/providers";
 import { isAPIError } from "better-auth/api";
 import { and, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
@@ -14,7 +15,6 @@ import {
   type FreshSessionFailure,
   freshSessionFailureOf,
 } from "../deleteAccount";
-import { PROVIDERS } from "../providers";
 
 const providerSchema = z.enum(PROVIDERS);
 

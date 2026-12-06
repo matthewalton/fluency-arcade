@@ -1,13 +1,13 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useId } from "react";
-
 import {
   canUnlink,
   type ProviderId,
   PROVIDERS,
-} from "@/features/account/providers";
+} from "@fluency-arcade/core/features/account/providers";
+import { useTranslations } from "next-intl";
+import { useId } from "react";
+
 import type { LinkResult } from "@/features/account/useAccount";
 import type { Translator } from "@/i18n/translator";
 
