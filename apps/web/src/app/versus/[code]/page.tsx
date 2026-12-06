@@ -29,13 +29,14 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 }
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
+  const { code } = await params;
+
   // Accounts only: a guest goes back to the hub from any room link, real or not.
   // The session alone, from its cookie cache: a joiner must reach the room before the countdown ends.
   if (!(await currentUserId())) {
     redirect("/");
   }
 
-  const { code } = await params;
   const room = cleanCode(decodeURIComponent(code));
 
   // Too short to be a room code, as the old bot game's `/versus/bot` is (#525): not a page.
