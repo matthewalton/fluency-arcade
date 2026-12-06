@@ -15,6 +15,7 @@ import plWords from "../packs/pl-en/words.json" with { type: "json" };
 import { matchingSettingsSchema } from "../packs/schema.ts";
 import type { MatchingSettings } from "../packs/types.ts";
 import zhEn from "../packs/zh-en/matching.json" with { type: "json" };
+import zhWords from "../packs/zh-en/words.json" with { type: "json" };
 import { isAcceptedAnswer, normalizeAnswer } from "./matching.ts";
 
 const fr = matchingSettingsSchema.parse(frEn);
@@ -228,6 +229,17 @@ describe("clarifiers", () => {
 
     for (const given of ["number", "number (phone, room)"]) {
       assert.ok(accepts(pl, "en", numer.base, given), given);
+    }
+  });
+
+  it("accepts a Chinese word's plain meaning, clarifier and all", () => {
+    const xinku = zhWords.find((w) => w.id === "辛苦.hard");
+
+    assert.ok(xinku);
+    assert.equal(xinku.base[0], "hard (tiring)");
+
+    for (const given of ["hard", "hard (tiring)"]) {
+      assert.ok(accepts(zh, "en", xinku.base, given), given);
     }
   });
 
