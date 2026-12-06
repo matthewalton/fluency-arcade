@@ -1,5 +1,4 @@
 import type { RoundMinigameId } from "../game/minigames/shared/ids.ts";
-import type { Difficulty } from "../game/types.ts";
 
 /** Display name of the game. Rename here. */
 export const GAME_NAME = "Fluency Arcade";
@@ -23,10 +22,6 @@ export const SETTING_KEYS = {
   gauntletMode: "word-duel:gauntlet-mode",
   /** Typing race's text: WORDS or SENTENCES. */
   raceText: "word-duel:race-text",
-  /** Whom the Versus area plays: PLAYER (a room) or BOT. */
-  versusOpponent: "word-duel:versus-opponent",
-  /** The bot last picked in the Versus area. */
-  bot: "word-duel:bot",
 } as const;
 
 /** Solo duel rules. */
@@ -162,110 +157,6 @@ export function versusFuse(heartsBroken: number): number {
     VERSUS.fuseStartMs - heartsBroken * RULES.fuseStepMs,
   );
 }
-
-/** The bots, easiest first (the Versus area's bot row in this order). */
-export const BOT_IDS = ["pip", "dash", "sage", "blitz"] as const;
-export type BotId = (typeof BOT_IDS)[number];
-
-/** How a bot plays a round; each round draws its numbers from these ranges. */
-export interface BotProfile {
-  /** Shown the same in every interface language. */
-  name: string;
-  /** Its level's name in the interface text (`bots.levels`). */
-  level: "easy" | "normal" | "hard" | "expert";
-  /** The tiers its games deal from (ADR 0009): a bot picks the words too. */
-  difficulty: Difficulty;
-  /** Its face's colour. */
-  color: string;
-  /** When it gives its final answer: the lowest and highest share of the round's fuse. */
-  answerAt: readonly [number, number];
-  /** Chance its final answer is right. */
-  right: number;
-  /** Word Strike: the fewest and most pretend guesses it types before its final answer. */
-  guesses: readonly [number, number];
-  /** Matching pairs: the fewest and most seconds between its pairs on a shared board. */
-  pairSeconds: readonly [number, number];
-  /** Matching pairs: chance a pair it makes is wrong. */
-  pairWrong: number;
-  /** Typing race: words it finishes per minute. */
-  raceWpm: number;
-  /** Typing race: chance a word it finishes is mistyped. */
-  raceWrong: number;
-}
-
-/**
- * Bot games (ADR 0021): the starting tuning, kept here so it changes without
- * touching the bot controller. Rules are versus's (`VERSUS`, `versusFuse`).
- */
-export const BOTS = {
-  pip: {
-    name: "PIP",
-    level: "easy",
-    difficulty: "easy",
-    color: "#3dd6c0",
-    answerAt: [0.7, 1],
-    right: 0.65,
-    guesses: [0, 1],
-    pairSeconds: [4.5, 6.5],
-    pairWrong: 0.25,
-    raceWpm: 14,
-    raceWrong: 0.1,
-  },
-  dash: {
-    name: "DASH",
-    level: "normal",
-    difficulty: "normal",
-    color: "#ff4d6d",
-    answerAt: [0.25, 0.55],
-    right: 0.55,
-    guesses: [1, 2],
-    pairSeconds: [1.8, 3.2],
-    pairWrong: 0.4,
-    raceWpm: 34,
-    raceWrong: 0.22,
-  },
-  sage: {
-    name: "SAGE",
-    level: "hard",
-    difficulty: "hard",
-    color: "#b48cff",
-    answerAt: [0.55, 0.85],
-    right: 0.92,
-    guesses: [0, 0],
-    pairSeconds: [3, 4.5],
-    pairWrong: 0.05,
-    raceWpm: 24,
-    raceWrong: 0.03,
-  },
-  blitz: {
-    name: "BLITZ",
-    level: "expert",
-    difficulty: "hard",
-    color: "#ffd23f",
-    answerAt: [0.2, 0.45],
-    right: 0.9,
-    guesses: [0, 1],
-    pairSeconds: [1.6, 2.6],
-    pairWrong: 0.08,
-    raceWpm: 42,
-    raceWrong: 0.05,
-  },
-} as const satisfies Record<BotId, BotProfile>;
-
-/** The bot first picked in BOT mode. */
-export const DEFAULT_BOT: BotId = "dash";
-
-/** Bot timing that is the same for every bot. */
-export const BOT_TIMING = {
-  /** How long a pretend guess stays in the bubble before it is erased. */
-  guessHoldMs: 500,
-  /** The shortest gap of dots before, between and after pretend guesses. */
-  guessGapMs: 250,
-  /** A final answer due at the very end of the fuse comes this much before it, so it always lands in time. */
-  lastAnswerMs: 150,
-  /** Typing race: how long a mistyped word stays in the bubble with its X. */
-  wrongWordHoldMs: 1_000,
-} as const;
 
 /** The countdown's length, 3, 2, 1 and GO. */
 export const COUNTDOWN_MS =

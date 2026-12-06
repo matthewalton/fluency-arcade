@@ -148,6 +148,19 @@ test("a guest takes another guest's open room with FIND OPPONENT", async ({
   ).toBeVisible();
 });
 
+test("Versus is people only: no PLAYER | BOT switch, and no bot game page (#525)", async ({
+  page,
+}) => {
+  await openVersus(page);
+  await expect(
+    page.getByRole("button", { name: en.versus.findButton }),
+  ).toBeVisible();
+  await expect(page.getByRole("radio", { name: "BOT" })).toHaveCount(0);
+
+  await page.goto("/versus/bot");
+  await expect(page.getByText(en.notFound.body)).toBeVisible();
+});
+
 /** The waiting room's code, read from its letters. */
 async function roomCode(page: Page) {
   const label = t("versus.codeAria", { letters: "" });
