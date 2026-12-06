@@ -35,6 +35,17 @@ export function hostOf(url: string) {
 export const BAD_URL = "the database URL isn't a valid postgresql:// URL";
 
 /**
+ * The line a run opens with. Dev and throwaway-branch runs name the host, so a worker can check it
+ * reached the dev branch; production runs don't, since on Vercel the host is part of a sensitive env
+ * value and the build log would show it redacted.
+ */
+export function migratingLine(label: string, host: string) {
+  return label.toLowerCase() === "production"
+    ? `Migrating the ${label} database`
+    : `Migrating the ${label} database at ${host}`;
+}
+
+/**
  * Why `pnpm db:migrate` must not run against `host` from CI, or null when it may. In CI it only
  * reaches this run's throwaway branch (`CI_DB_HOST`), and never prod (`NEON_PROD_HOST`), so a
  * mistake in the workflow can't migrate prod from GitHub. Outside CI it always may.
@@ -133,7 +144,7 @@ export async function migrate(url: string, label: string) {
     return 1;
   }
 
-  console.log(`Migrating the ${label} database at ${host}`);
+  console.log(migratingLine(label, host));
   const client = new Client(url);
 
   await client.connect();
