@@ -13,6 +13,8 @@ interface OpenRoom {
   minigame: VersusMinigameId;
   randomGames: readonly VersusMinigameId[] | null;
   difficulty: Difficulty;
+  /** The maker's Versus rating in the room's pack. */
+  makerRating: number;
 }
 
 /** The room plays what the searcher picked: the same game (or RANDOM's same ticked games) and difficulty. */
@@ -26,17 +28,22 @@ const sameGameAndDifficulty = (
 
 /**
  * The open rooms to try: those with the same game and difficulty as the
- * searcher's choice first, then any, each oldest first.
+ * searcher's choice first, then any. Within each, the maker whose rating is
+ * closest to the searcher's `rating` first, then the oldest room. No rating
+ * window: with few players online, anyone waiting is still a match.
  */
 export function searchOrder<R extends OpenRoom>(
   rooms: readonly R[],
   choice: Pick<RoomChoice, "minigame" | "random" | "difficulty">,
+  rating: number,
 ): R[] {
   const rank = (r: R) => (sameGameAndDifficulty(r, choice) ? 0 : 1);
+  const gap = (r: R) => Math.abs(r.makerRating - rating);
 
   return rooms.toSorted(
     (a, b) =>
       rank(a) - rank(b) ||
+      gap(a) - gap(b) ||
       (a.openSince?.getTime() ?? 0) - (b.openSince?.getTime() ?? 0),
   );
 }

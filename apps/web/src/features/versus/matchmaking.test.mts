@@ -24,6 +24,7 @@ const open = (
     minigame: "word-strike" | "gap-guard";
     randomGames: ("word-strike" | "gap-guard")[] | null;
     difficulty: "easy" | "normal" | "hard";
+    makerRating: number;
   }> = {},
 ) => ({
   id,
@@ -31,6 +32,7 @@ const open = (
   minigame: "word-strike" as const,
   randomGames: null,
   difficulty: "normal" as const,
+  makerRating: 1200,
   ...more,
 });
 const wordStrike = {
@@ -44,7 +46,7 @@ describe("searchOrder", () => {
     const rooms = [open("b", 5), open("a", 1), open("c", 9)];
 
     assert.deepEqual(
-      searchOrder(rooms, wordStrike).map((r) => r.id),
+      searchOrder(rooms, wordStrike, 1200).map((r) => r.id),
       ["a", "b", "c"],
     );
   });
@@ -58,7 +60,7 @@ describe("searchOrder", () => {
     ];
 
     assert.deepEqual(
-      searchOrder(rooms, wordStrike).map((r) => r.id),
+      searchOrder(rooms, wordStrike, 1200).map((r) => r.id),
       ["same-old", "same-new", "hard", "gap"],
     );
   });
@@ -71,11 +73,30 @@ describe("searchOrder", () => {
     ];
 
     assert.deepEqual(
-      searchOrder(rooms, {
-        ...wordStrike,
-        random: ["word-strike", "gap-guard"],
-      }).map((r) => r.id),
+      searchOrder(
+        rooms,
+        {
+          ...wordStrike,
+          random: ["word-strike", "gap-guard"],
+        },
+        1200,
+      ).map((r) => r.id),
       ["same-ticks", "one-game", "other-ticks"],
+    );
+  });
+
+  it("tries the maker closest to the searcher's rating first in each group, then the oldest", () => {
+    const rooms = [
+      open("far", 1, { makerRating: 1500 }),
+      open("near-new", 6, { makerRating: 1260 }),
+      open("near-old", 5, { makerRating: 1140 }),
+      open("hard-near", 2, { difficulty: "hard", makerRating: 1200 }),
+      open("hard-far", 3, { difficulty: "hard", makerRating: 900 }),
+    ];
+
+    assert.deepEqual(
+      searchOrder(rooms, wordStrike, 1200).map((r) => r.id),
+      ["near-old", "near-new", "far", "hard-near", "hard-far"],
     );
   });
 });
