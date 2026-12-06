@@ -81,7 +81,8 @@ async function bringToFront(page: Page, name: string, choose: Locator) {
 
 /**
  * Opens a minigame's or Gauntlet's card on Single player and presses its
- * button, up to the duel's START, from the hub as a player gets there.
+ * button (or link: Gauntlet's LEADERBOARD), up to the duel's START, from the
+ * hub as a player gets there.
  */
 export async function openCard(page: Page, name: string, button: string) {
   await page.goto("/");
@@ -99,7 +100,9 @@ export async function openCardFromHub(
   const choose = page
     .getByRole("button", { name: t("title.choose", { name }) })
     .or(page.getByRole("button", { name: name.toUpperCase(), exact: true }));
-  const press = card.getByRole("button", { name: button });
+  const press = card
+    .getByRole("button", { name: button })
+    .or(card.getByRole("link", { name: button }));
 
   await expectHydrated(single);
   await single.click();

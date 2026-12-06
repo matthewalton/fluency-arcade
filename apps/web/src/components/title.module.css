@@ -968,6 +968,38 @@
   margin-block-end: calc(10px * var(--s));
 }
 
+/* LEADERBOARD, a plain link like Credits, beside PLAY, so Gauntlet's card
+   is the height of the rest. */
+.gauntletActions {
+  display: flex;
+  flex: none;
+  gap: calc(16px * var(--s));
+}
+
+.gauntletActions .play {
+  flex: 1;
+}
+
+.leaderboardLink {
+  align-self: center;
+  padding: 4px;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  color: #4a4060;
+  white-space: nowrap;
+}
+
+/* On a desktop PLAY keeps its own width, at the card's end. */
+@media (width >= 1200px) {
+  .gauntletActions {
+    align-self: flex-end;
+  }
+
+  .gauntletActions .play {
+    flex: none;
+  }
+}
+
 .gauntletCard {
   border-color: var(--player);
   box-shadow:

@@ -18,13 +18,18 @@ const firstBand = (page: Page) =>
     .getByRole("status")
     .filter({ hasText: t("gauntlet.roundStart", { n: 1 }) });
 
-test("Gauntlet from START to game over, then START AGAIN", async ({ page }) => {
+test("Gauntlet from START to game over, with LEADERBOARD, then START AGAIN", async ({
+  page,
+}) => {
   await startDuel(page, en.gauntlet.name);
   await expect(firstBand(page)).toBeVisible();
 
   // Every round's fuse runs out: no round survived.
   await playToGameOver(page, RULES.startHearts);
   await expect(gameOver(page)).toContainText(t("gauntlet.survived", { n: 0 }));
+  await expect(
+    gameOver(page).getByRole("link", { name: en.nav.leaderboard }),
+  ).toHaveAttribute("href", "/leaderboard");
 
   await gameOver(page)
     .getByRole("button", { name: en.gauntlet.startAgain })

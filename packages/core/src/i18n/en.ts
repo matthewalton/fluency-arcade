@@ -184,12 +184,11 @@ export const en = {
     singleLine: "Play solo",
     versus: "VERSUS",
     versusLine: "Race a friend",
-    /** The VERSUS and DAILY cards' line for a guest, whose card opens the sign-in dialog. */
+    /** The VERSUS and DAILY cards' line for a guest, whose card is locked. */
     guestLine: "Sign in to play",
     study: "STUDY",
-    studyLine: "Your Wordbook",
+    studyLine: "Wordbook",
     leaderboard: "LEADERBOARD",
-    leaderboardLine: "Top runs",
     /** A page's skeleton, for screen readers while the page loads. */
     loading: "LOADING…",
   },

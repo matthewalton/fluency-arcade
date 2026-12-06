@@ -60,3 +60,23 @@ export function HubCard({
     </Link>
   );
 }
+
+/**
+ * A card a guest can't play (Versus and the daily challenge are for
+ * accounts): muted, its chevron hidden but kept so the card keeps its size,
+ * and no link, press or hover; announced as a link that is unavailable.
+ */
+export function LockedHubCard({
+  className,
+  ...face
+}: CardFace & { className: string }) {
+  return (
+    <div
+      role="link"
+      aria-disabled="true"
+      className={`${n.card} ${className} ${n.cardIdle} ${n.cardLocked}`}
+    >
+      <HubCardFace {...face} />
+    </div>
+  );
+}

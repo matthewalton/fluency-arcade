@@ -70,7 +70,20 @@
 }
 
 .action {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
   margin-inline-start: auto;
+}
+
+/* A plain secondary link under the start button. */
+.link {
+  padding: 4px;
+  font-family: var(--font-words);
+  font-size: calc(17px * var(--s));
+  color: inherit;
+  white-space: nowrap;
 }
 
 .start {

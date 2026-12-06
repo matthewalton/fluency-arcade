@@ -11,8 +11,7 @@ import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
 
 import { FlameIcon } from "../../components/icons/FlameIcon";
-import { useMenuScreen } from "../../components/MenuScreen";
-import { Button } from "../../components/ui/Button";
+import { LockedHubCard } from "../hub/HubCard";
 
 import n from "../../components/nav.module.css";
 
@@ -76,8 +75,6 @@ export function DailyCard({
 }) {
   const t = useTranslations();
 
-  const { openSignIn } = useMenuScreen();
-
   const { day, msLeft } = useUtcDay(serverNow);
   const router = useRouter();
   const stale = status != null && status.day !== day;
@@ -89,14 +86,15 @@ export function DailyCard({
     }
   }, [stale, router]);
 
-  // A guest sees the card with a sign-in prompt (ADR 0008).
+  // The daily challenge is for accounts (ADR 0008): a guest's card is locked.
   if (!status) {
     return (
-      <Button className={`${n.card} ${n.cardDaily}`} onClick={openSignIn}>
-        <FlameIcon className={n.cardIcon} />
-        {cardText(t("nav.guestLine"), t)}
-        <Chevron />
-      </Button>
+      <LockedHubCard
+        className={n.cardDaily}
+        icon={<FlameIcon className={n.cardIcon} />}
+        name={t("daily.tag")}
+        line={t("nav.guestLine")}
+      />
     );
   }
 

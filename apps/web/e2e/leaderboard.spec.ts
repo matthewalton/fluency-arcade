@@ -1,12 +1,12 @@
 import { en } from "@fluency-arcade/core/i18n/en";
 import { expect } from "@playwright/test";
 
+import { openCard } from "./fixtures/duel";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 import { type Leader, LEADERS } from "./fixtures/leaderboard";
 
-test("the leaderboard lists each mode's best runs", async ({ page }) => {
-  const link = page.getByRole("link", { name: new RegExp(en.nav.leaderboard) });
+test("Gauntlet's LEADERBOARD lists each mode's best runs", async ({ page }) => {
   const row = (period: "week" | "all", mode: Leader["mode"]) => {
     const leader = LEADERS.find((l) => l.mode === mode);
 
@@ -21,9 +21,7 @@ test("the leaderboard lists each mode's best runs", async ({ page }) => {
       .filter({ hasText: String(leader.rounds) });
   };
 
-  await page.goto("/");
-  await expectHydrated(link);
-  await link.click();
+  await openCard(page, en.gauntlet.name, en.nav.leaderboard);
   await expect(page).toHaveURL("/leaderboard");
   await expect(row("week", "normal")).toBeVisible();
 

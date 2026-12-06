@@ -533,8 +533,7 @@
   display: contents;
 }
 
-/* Tablet landscape and desktop: the cards side by side (five, or four in a
-   pack with no daily set), icon on top,
+/* Tablet landscape and desktop: the four cards side by side, icon on top,
    name and line at the bottom, chevron bottom right. */
 .hub {
   display: grid;
@@ -607,13 +606,7 @@
   --icon: var(--player);
 }
 
-/* LEADERBOARD is dark, edged and drawn in the line colour (its podium's crown stays the accent). */
-.cardLeaderboard {
-  --edge: var(--line);
-  --icon: var(--line);
-}
-
-/* DAILY is a dark card edged in the accent; a button for a guest, a plain
+/* DAILY is a dark card edged in the accent; locked for a guest, a plain
    box with an empty line while it loads. */
 .cardDaily {
   --edge: var(--accent);
@@ -636,13 +629,20 @@
   background: #332c4e;
 }
 
-/* Today's daily is done: edge and icon dim to the muted grey, the name to
-   the line colour, and there is nothing to open until tomorrow. */
-.cardDone {
+/* Today's daily is done, or a guest's card for accounts only: edge and icon
+   dim to the muted grey, the name to the line colour, and there is nothing
+   to open (until tomorrow, or until signed in). */
+.cardDone,
+.cardLocked {
   --edge: var(--muted);
   --icon: var(--muted);
 
   color: var(--line);
+}
+
+/* A locked card keeps its chevron's room, so it is the size of the rest. */
+.cardLocked .cardChevron {
+  visibility: hidden;
 }
 
 /* A done line longer than the card (a longer translation, say) ends in an
@@ -669,11 +669,11 @@
 .cardName {
   grid-row: 3;
 
-  /* 9% of a card's content width: a fifth of the hub less the gaps, less
+  /* 9% of a card's content width: a quarter of the hub less the gaps, less
      the card's padding and border. */
   font-size: min(
     calc(26px * var(--s)),
-    calc(((100cqw - 120px * var(--s)) / 5 - 44px * var(--s) - 8px) * 0.09)
+    calc(((100cqw - 90px * var(--s)) / 4 - 44px * var(--s) - 8px) * 0.09)
   );
   font-weight: 700;
   letter-spacing: calc(4px * var(--s));
@@ -710,7 +710,7 @@
   .cardDone .cardLine {
     font-size: min(
       calc(18px * var(--s)),
-      calc(((100cqw - 120px * var(--s)) / 5 - 44px * var(--s) - 8px) / 10.6)
+      calc(((100cqw - 90px * var(--s)) / 4 - 44px * var(--s) - 8px) / 10.6)
     );
     white-space: nowrap;
   }

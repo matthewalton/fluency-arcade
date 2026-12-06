@@ -50,6 +50,7 @@ export function GameOverPanel({
   coach,
   result,
   startLabel,
+  link,
 }: {
   state: DuelState;
   pack: PackShell;
@@ -59,6 +60,8 @@ export function GameOverPanel({
   /** A Gauntlet run's result (rounds survived, its mode and NEW BEST), in place of the score. */
   result?: ReactNode;
   startLabel?: string;
+  /** A secondary link under the start button (Gauntlet's LEADERBOARD). */
+  link?: ReactNode;
 }) {
   const t = useTranslations();
 
@@ -87,6 +90,7 @@ export function GameOverPanel({
             >
               {startLabel ?? t("start")}
             </Button>
+            {link}
           </span>
         </div>
         {coach}
