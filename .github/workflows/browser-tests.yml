@@ -1,4 +1,5 @@
-# The E2E tests (ADR 0021), one check per browser project. Each job starts its own throwaway
+# The E2E tests (ADR 0021), each browser project split into 2 shards with Playwright's own
+# `--shard`, one check per shard. Each job starts its own throwaway
 # Postgres behind Neon's local HTTP proxy, migrates it and throws it away with the job: nothing
 # here talks to Neon's cloud, and nothing talks to Ably: Versus uses the app's local stand-in
 # (ADR 0022). No retries: a flaky test is fixed or removed (docs/standards.md §9).
@@ -16,12 +17,14 @@ permissions:
 
 jobs:
   browser-tests:
-    name: Browser tests (${{ matrix.label }})
+    name: Browser tests (${{ matrix.label }}, ${{ matrix.shard }} of 2)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        shard: [1, 2]
+        project: [desktop, phone]
         include:
           - project: desktop
             browser: chromium
@@ -55,7 +58,7 @@ jobs:
         run: pnpm exec playwright install-deps ${{ matrix.browser }}
 
       - name: Browser tests
-        run: pnpm test:e2e --project=${{ matrix.project }}
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
         # A placeholder, not a secret: Better Auth wants a non-default secret, and the signed-in tests sign
         # their test players' session cookies with it (ADR 0021).
         env:
@@ -65,6 +68,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-traces-${{ matrix.project }}
+          name: playwright-traces-${{ matrix.project }}-${{ matrix.shard }}-of-2
           path: test-results/
           retention-days: 7
