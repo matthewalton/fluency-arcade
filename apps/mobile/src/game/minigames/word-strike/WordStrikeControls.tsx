@@ -1,0 +1,116 @@
+import { isWrongScript } from "@fluency-arcade/core/lib/script";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { useTranslations } from "use-intl";
+
+import { PixelButton } from "@/components/ui/PixelButton";
+import type { ControlsProps } from "@/game/controlsProps";
+import { BORDER, colors, fonts } from "@/theme/theme";
+
+/** Word Strike's answer input and GO, with the wrong-keyboard hint under them. */
+export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
+  const t = useTranslations();
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  // What is typed for this prompt, and how many answers were caught on the
+  // wrong keyboard; a new prompt starts empty at 0.
+  const [typed, setTyped] = useState({ promptId: "", text: "", tries: 0 });
+  // The countdown's typing is its own, cleared when the first prompt shows.
+  const promptId = phase === "countdown" ? "countdown" : round.promptId;
+  const current = typed.promptId === promptId;
+  const text = current ? typed.text : "";
+  const tries = current ? typed.tries : 0;
+  const { script, name: language, code, dir } = round.answerLang;
+  const inGame = phase !== "idle";
+
+  // The keyboard opens on START (the countdown), so the board has settled
+  // above it before the first prompt shows, and stays open between rounds.
+  useEffect(() => {
+    if (inGame) {
+      inputRef.current?.focus();
+    }
+  }, [inGame]);
+
+  const submit = (answer: string) => {
+    if (phase !== "playing" || !answer.trim()) {
+      return;
+    }
+
+    // Not sent or counted: the fuse keeps burning, so it can't pause a round.
+    if (isWrongScript(answer, script)) {
+      setTyped({ promptId, text: answer, tries: tries + 1 });
+
+      return;
+    }
+
+    onSubmit(answer);
+  };
+
+  const type = (next: string) =>
+    setTyped({
+      promptId,
+      text: next,
+      tries: isWrongScript(next, script) ? tries : 0,
+    });
+
+  return (
+    <View>
+      <View style={styles.row}>
+        <TextInput
+          ref={inputRef}
+          accessibilityLabel={t("inputLabel")}
+          accessibilityLanguage={code}
+          value={text}
+          onChangeText={type}
+          // The keyboard's own text: a fast typist's Enter can land before the last letter is in state.
+          onSubmitEditing={(e) => submit(e.nativeEvent.text)}
+          // Enter sends the answer and the keyboard stays up for the next prompt.
+          submitBehavior="submit"
+          // Typing is allowed during the countdown so the input can hold focus;
+          // nothing submits until the round is live.
+          editable={inGame}
+          placeholder={t("hintTypeIn", { language })}
+          placeholderTextColor={colors.muted}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          autoComplete="off"
+          returnKeyType="go"
+          style={[styles.input, { writingDirection: dir }]}
+        />
+        {/* The answer's own keyboard key also sends it; GO is for a thumb already on the board. */}
+        <PixelButton
+          label={t("go")}
+          disabled={phase !== "playing"}
+          onPress={() => submit(text)}
+        />
+      </View>
+      {tries > 0 && phase === "playing" && (
+        <Text accessibilityLiveRegion="polite" style={styles.hint}>
+          {t("switchKeyboard", { language })}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 10 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    fontFamily: fonts.words,
+    fontSize: 22,
+    color: colors.ink,
+    backgroundColor: colors.board,
+    borderWidth: BORDER,
+    borderColor: colors.ink,
+  },
+  hint: {
+    marginTop: 6,
+    fontFamily: fonts.words,
+    fontSize: 14,
+    color: colors.wrongInk,
+  },
+});

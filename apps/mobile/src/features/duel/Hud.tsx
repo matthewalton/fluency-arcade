@@ -1,0 +1,110 @@
+import { RULES } from "@fluency-arcade/core/config/game";
+import type { DuelState } from "@fluency-arcade/core/game/duel";
+import { StyleSheet, Text, View } from "react-native";
+import { useTranslations } from "use-intl";
+
+import { HeartRow } from "@/components/ui/HeartRow";
+import { colors, fonts } from "@/theme/theme";
+
+/** A score as the four digits the game shows (0110). */
+const padScore = (score: number) => String(score).padStart(4, "0");
+
+/** Top of the board: your hearts, the score, and stage progress underneath. */
+export function Hud({ state }: { state: DuelState }) {
+  const t = useTranslations();
+  const { hearts, maxHearts, outcome, phase, stage, score } = state;
+  // The points just scored, shown beside the score while the outcome holds.
+  const scored =
+    phase === "resolving" && outcome?.reason === "correct"
+      ? outcome.points + (outcome.stageCleared ? RULES.stageBonus : 0)
+      : null;
+  // Right answers so far this stage: each is one of the CPU rival's hearts (ADR 0005).
+  const done = maxHearts - hearts.rival;
+
+  return (
+    <>
+      <View style={styles.hud}>
+        <Text style={styles.you}>{t("you")}</Text>
+        <HeartRow
+          count={hearts.you}
+          max={maxHearts}
+          label={t("heartsAria", {
+            who: t("you"),
+            n: hearts.you,
+            max: maxHearts,
+          })}
+        />
+        <View style={styles.scoreRow}>
+          {scored != null && (
+            <Text style={styles.points}>
+              {t("pointsLabel", { points: scored })}
+            </Text>
+          )}
+          <Text
+            accessibilityLabel={`${t("score")} ${score}`}
+            style={styles.score}
+          >
+            {padScore(score)}
+          </Text>
+        </View>
+      </View>
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={t("stageProgressAria", {
+          stage,
+          n: done,
+          max: maxHearts,
+        })}
+        accessibilityValue={{ min: 0, max: maxHearts, now: done }}
+        style={styles.stage}
+      >
+        {/* Index keys: the chunks are fixed while shown. */}
+        {Array.from({ length: maxHearts }, (_, i) => (
+          <View key={i} style={[styles.chunk, i < done && styles.chunkOn]} />
+        ))}
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  hud: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 22,
+    paddingBottom: 10,
+  },
+  you: {
+    fontFamily: fonts.pixelBold,
+    fontSize: 18,
+    letterSpacing: 1,
+    color: colors.playerInk,
+  },
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginLeft: "auto",
+  },
+  points: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    fontFamily: fonts.pixelBold,
+    fontSize: 20,
+    color: colors.ink,
+    backgroundColor: colors.player,
+  },
+  score: {
+    fontFamily: fonts.pixelBold,
+    fontSize: 32,
+    lineHeight: 34,
+    fontVariant: ["tabular-nums"],
+    color: colors.ink,
+  },
+  stage: { flexDirection: "row", gap: 4, height: 6 },
+  chunk: { flex: 1, backgroundColor: colors.track },
+  chunkOn: { backgroundColor: colors.accent },
+});

@@ -54,6 +54,10 @@
       "pnpm --filter @fluency-arcade/web exec eslint --fix",
       "prettier --write"
     ],
+    "apps/mobile/**/*.{ts,tsx,mts,js,mjs}": [
+      "pnpm --filter @fluency-arcade/mobile exec eslint --fix",
+      "prettier --write"
+    ],
     "packages/core/**/*.{ts,mts,js,mjs}": [
       "pnpm --filter @fluency-arcade/core exec eslint --fix",
       "prettier --write"

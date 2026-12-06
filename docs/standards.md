@@ -4,6 +4,8 @@ Every agent follows these when building, and the reviewer checks every PR agains
 
 Paths: `src/…`, `e2e/`, `scripts/` and `drizzle/` are the web app's, under `apps/web/`. The shared package's are written in full, `packages/core/src/…` (ADR 0025).
 
+The **mobile app** (`apps/mobile`) follows the same rules wherever they aren't about the browser or Next.js: sections 1, 2, 4, 5, 7 (rules, packs and text only from core, guest first, two fonts, pixel style), 8 and 9's unit tests, with the React rules of sections 3 and 10 that aren't Next.js's (no effect for derived state, as little state as possible, no manual memo). Its interface text is read with `use-intl`'s `useTranslations()`, its colours, fonts and sizes come from `apps/mobile/src/theme/theme.ts` (copied from `globals.css`, which it names), its only storage is the remembered language and difficulty (AsyncStorage, inside try/catch), and target- or base-language text is drawn by its `LangText`, which sets the language and direction. It has no CSS, no E2E tests yet, and is checked in the iOS Simulator and the Android emulator.
+
 ## 1. Correctness
 
 - **Handle the empty and odd cases the game really has**: an empty pool after a difficulty or retired-item filter, a pack with no gap sentences (`Minigame.hasContent`), a guest (`null`) next to an account, a list that hasn't loaded yet. Why: a draw must never deal from an empty pool, and a guest must never see or send account data. See the practice duel's fallback in `startDraw` (`src/game/useDuel.ts`).

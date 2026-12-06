@@ -1,0 +1,87 @@
+import {
+  Pressable,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native";
+
+import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
+
+/**
+ * The app's button: a hard-edged pixel block with an offset shadow.
+ * `primary` is the gold action; `quiet` is an outlined control on the dark
+ * grid, such as BACK.
+ */
+export function PixelButton({
+  label,
+  onPress,
+  variant = "primary",
+  disabled = false,
+  accessibilityLabel,
+  style,
+  labelStyle,
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: "primary" | "quiet";
+  disabled?: boolean;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        styles[variant],
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+        style,
+      ]}
+    >
+      <Text
+        style={[
+          styles.label,
+          variant === "quiet" && styles.quietLabel,
+          labelStyle,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderWidth: BORDER,
+  },
+  primary: {
+    backgroundColor: colors.accent,
+    borderColor: colors.ink,
+    boxShadow: pixelShadow(4),
+  },
+  quiet: { borderColor: colors.line },
+  // Pressed in: the block moves onto its shadow.
+  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }] },
+  disabled: { opacity: 0.55 },
+  label: {
+    fontFamily: fonts.pixelBold,
+    fontSize: 22,
+    letterSpacing: 2,
+    color: colors.ink,
+  },
+  quietLabel: { fontFamily: fonts.pixel, fontSize: 16, color: colors.board },
+});

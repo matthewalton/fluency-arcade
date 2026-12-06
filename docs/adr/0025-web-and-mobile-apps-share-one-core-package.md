@@ -24,7 +24,7 @@ The root keeps what the whole workspace shares: `pnpm-workspace.yaml`, the lockf
 
 **Split, never shimmed.** A file that mixes rules with React or web-only code is split: the rules go to core, the rest stays in the app. A rule file that can't be split cleanly stays in the app; nobody writes an adapter for it. The web app's `src/game/types.ts` keeps the minigame module types (they name components), and core's `game/types.ts` has the round, outcome and `RoundRules` types the rules use.
 
-**Source only.** Core has no build step and is not published. Its `package.json` `exports` map `@fluency-arcade/core/<path>` to `src/<path>.ts` (and pack JSON to itself), so apps import the file that defines a thing, with no barrel or re-export (ADR 0017). The web app reads it through Next.js's `transpilePackages`; Expo's Metro reads workspace TypeScript by default. Inside core, imports are relative with their `.ts` extension, which `node --test` needs.
+**Source only.** Core has no build step and is not published. Its `package.json` `exports` map `@fluency-arcade/core/<path>` to `src/<path>.ts` (and pack JSON to itself), so apps import the file that defines a thing, with no barrel or re-export (ADR 0017). The web app reads it through Next.js's `transpilePackages`; Expo's Metro reads workspace TypeScript by default. Core loads a pack's words and gaps with one plain `import()` of the pack's `content.ts`, the one form Node, Next.js and Metro all take (Metro refuses `import()` with import attributes). Inside core, imports are relative with their `.ts` extension, which `node --test` needs.
 
 **Vercel** builds the web app with its Root Directory set to `apps/web`.
 
