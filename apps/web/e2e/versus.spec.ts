@@ -70,7 +70,8 @@ test("two players play a room joined by its code, then a rematch", async ({
   ).toBeVisible();
 
   // The friend types the code in.
-  await openVersus(rival);
+  // Opened straight, as in the record test: a signed-in CI phone that came through the hub joins too late for presence (see wordbookCache.spec.ts).
+  await rival.goto("/versus");
   const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
 
   await expectHydrated(codeBox);
@@ -133,7 +134,8 @@ test("a player takes another player's open room with FIND OPPONENT", async ({
   await expect(finding).toBeVisible();
   await expect(page).toHaveURL(/\/versus\/[A-Z]{4}$/);
 
-  await openVersus(stranger);
+  // Opened straight: see the joiner in the test above.
+  await stranger.goto("/versus");
   await press(stranger, en.versus.findButton);
   await expect(stranger).toHaveURL(page.url());
   await expect(finding).toBeHidden();
