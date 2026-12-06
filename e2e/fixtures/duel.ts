@@ -127,13 +127,18 @@ export const band = (page: Page, label: string) =>
 
 /**
  * Moves the clock on a second at a time until `state` shows, so no test waits
- * for a fuse or a timer in real time.
+ * for a fuse or a timer in real time. `timeout` is real time, for a match
+ * that runs many fuses.
  */
-export async function fastForwardTo(page: Page, state: Locator) {
+export async function fastForwardTo(
+  page: Page,
+  state: Locator,
+  timeout = 20_000,
+) {
   await expect(async () => {
     await page.clock.fastForward(1000);
     await expect(state).toBeVisible({ timeout: 100 });
-  }).toPass({ intervals: [0], timeout: 20_000 });
+  }).toPass({ intervals: [0], timeout });
 }
 
 /** Lets the fuse run out until only `left` hearts remain. */
