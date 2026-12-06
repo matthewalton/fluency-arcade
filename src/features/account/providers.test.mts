@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { linkedProviders } from "./providers.ts";
+import { canUnlink, linkedProviders } from "./providers.ts";
 
 describe("linkedProviders", () => {
   it("keeps the offered providers, in the sign-in panel's order", () => {
@@ -28,5 +28,19 @@ describe("linkedProviders", () => {
 
   it("reads no accounts as no methods", () => {
     assert.deepEqual(linkedProviders([]), []);
+  });
+});
+
+describe("canUnlink", () => {
+  it("offers UNLINK on a linked method while another is linked", () => {
+    assert.equal(canUnlink(["google", "github"], "github"), true);
+  });
+
+  it("never offers UNLINK on the only linked method", () => {
+    assert.equal(canUnlink(["discord"], "discord"), false);
+  });
+
+  it("offers no UNLINK on a method that isn't linked", () => {
+    assert.equal(canUnlink(["google", "github"], "discord"), false);
   });
 });

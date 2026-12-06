@@ -1,7 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import type { DailyStatus } from "@/features/daily/daily";
 import { shownPackId } from "@/features/language/packCookie";
 
+import { loadDailyStatus } from "../../features/daily/server/data/daily";
 import { readChosenPack } from "../../features/language/server/chosenPack";
 import { readMissedCount } from "../../features/wordbook/server/data/wordbookItems";
 import { WORDBOOK_TAG } from "../../features/wordbook/server/wordbookPage";
@@ -18,6 +20,8 @@ export type ScreenAccount = {
   bests: Record<string, number> | null;
   /** How many items are missed in the chosen pack, for the account menu; null for a guest. */
   missedCount: number | null;
+  /** Today's daily challenge in the chosen pack, for the account menu's DAILY row; null for a guest. */
+  daily: DailyStatus | null;
 };
 
 /** What a page's Suspense hole reads for its screen: the chosen pack and the account. */
@@ -27,7 +31,12 @@ export type Screen = {
   account: ScreenAccount;
 };
 
-const GUEST: ScreenAccount = { user: null, bests: null, missedCount: null };
+const GUEST: ScreenAccount = {
+  user: null,
+  bests: null,
+  missedCount: null,
+  daily: null,
+};
 
 /** `readMissedCount`, private and updated with the Wordbook when a duel is recorded. */
 async function loadMissedCount(userId: string, packId: string) {
@@ -50,10 +59,11 @@ export async function loadScreen(): Promise<Screen> {
   }
 
   const shown = shownPackId(packId);
-  const [bests, missedCount] = await Promise.all([
+  const [bests, missedCount, daily] = await Promise.all([
     loadBests(user.id, shown),
     loadMissedCount(user.id, shown),
+    loadDailyStatus(user.id, shown),
   ]);
 
-  return { packId, account: { user, bests, missedCount } };
+  return { packId, account: { user, bests, missedCount, daily } };
 }

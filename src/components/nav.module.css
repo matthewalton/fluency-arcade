@@ -304,6 +304,21 @@
   }
 }
 
+/* The account page's short title stays in the bar on a phone too, beside
+   `<` (board AcPageAPagePhone). */
+@container bar (width < 720px) {
+  .areaTitleInline {
+    grid-row: 1;
+    grid-column: 2;
+    height: 44px;
+    padding: 0 14px;
+    margin-inline-end: 0;
+    font-size: 16px;
+    letter-spacing: 3px;
+    box-shadow: 5px 5px 0 #000;
+  }
+}
+
 .areaSingle {
   background: var(--accent);
 }
@@ -316,7 +331,7 @@
   background: var(--player);
 }
 
-/* The leaderboards share the lilac of the legal pages and of their hub card's edge. */
+/* The leaderboards and the account page share the lilac of the legal pages and of the leaderboards' hub card edge. */
 .areaLegal,
 .areaLeaderboard {
   background: var(--line);

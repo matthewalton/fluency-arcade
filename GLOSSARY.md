@@ -93,7 +93,7 @@ A player leaves a room by pressing BACK, or by being gone (tab closed, connectio
 _Avoid_: Quitting, forfeiting, disconnecting
 
 **Versus record**:
-An account's versus duels, read from the account menu's VERSUS RECORD: played, won, lost (and win rate from 5 played), head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
+An account's versus duels, read from the Versus area's FULL RECORD: played, won, lost (and win rate from 5 played), head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
 _Avoid_: Stats, versus history, ladder
 
 **Open room**:
@@ -276,12 +276,18 @@ A player who has not signed in. Guests can play everything, but nothing they do 
 _Avoid_: Anonymous user, logged-out user
 
 **Account**:
-A signed-in player's record, reached through one or more OAuth providers; more providers are linked from the account menu. Progress kept in an account follows the player across devices.
+A signed-in player's record, reached through one or more OAuth providers; more providers are linked, and unlinked, on the account page. Progress kept in an account follows the player across devices.
 _Avoid_: Profile, user (in interface text)
 
 **Username**:
-The name an account goes by on the leaderboards: 3 to 16 Latin letters, digits, spaces, `-` and `_`, unique ignoring case. Every account gets one at first, made from its sign-in name's first word and 4 digits (`Matt4821`), and changes it from the account menu's USERNAME row. Guests have none.
+The name an account goes by on the leaderboards: 3 to 16 Latin letters, digits, spaces, `-` and `_`, unique ignoring case. Every account gets one at first, made from its sign-in name's first word and 4 digits (`Matt4821`), and changes it on the account page. Guests have none.
 _Avoid_: Display name, nickname, leaderboard name
+
+**Account menu**:
+The menu under the account chip in the top bar: the account's name, then shortcuts to LEADERBOARD, WORDBOOK (with the missed count), DAILY (disabled and marked DONE once today's daily challenge is done), LANGUAGE (opening the language step) and ACCOUNT, then SIGN OUT. Guests see SIGN IN instead.
+
+**Account page**:
+The page at `/account` that holds an account's settings: its username with CHANGE, its sign-in methods (each LINKED with UNLINK, or LINK; the last one linked can't be unlinked) and DELETE ACCOUNT. Guests who open it land on the hub.
 
 **Leaderboard**:
 The Gauntlet best runs in one language pack and mode (NORMAL or ULTRA), opened from the hub's LEADERBOARD card: two boards, THIS WEEK (runs since Monday 00:00 UTC) and ALL TIME, each the top 10 by rounds survived (one best run per account, ties sharing a rank and ordered by who reached it first) and the viewer's own row pinned under it. Guests see the boards but have no row.

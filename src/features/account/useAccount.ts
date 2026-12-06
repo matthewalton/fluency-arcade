@@ -6,7 +6,10 @@ import type { AccountUser } from "@/server/data/user";
 import { forgetAccount } from "@/server/session";
 
 import { authClient } from "./authClient";
-import { type DeleteFailure, deleteFailureOf } from "./deleteAccount";
+import {
+  type FreshSessionFailure,
+  freshSessionFailureOf,
+} from "./deleteAccount";
 import { type ProviderId, PROVIDERS } from "./providers";
 
 /** How a provider link went, read from the URL the link redirect returns to. */
@@ -76,16 +79,15 @@ function stripLinkParams() {
 export type Account = {
   /** Null for a guest. */
   user: AccountUser | null;
-  /** Set after returning from linking a provider, until the menu is closed. */
+  /** Set after returning to the account page from linking a provider, until the next link. */
   linkResult: LinkResult | null;
-  clearLinkResult: () => void;
   signIn: (provider: ProviderId) => Promise<boolean>;
   /** Link another provider to the signed-in account (redirects away on success). */
   linkProvider: (provider: ProviderId) => Promise<boolean>;
   /** Sign out: false if it didn't work, and the player is still signed in. */
   signOut: () => Promise<boolean>;
   /** Delete the signed-in account and all it keeps, which signs it out: null once gone, else why not. */
-  deleteAccount: () => Promise<DeleteFailure | null>;
+  deleteAccount: () => Promise<FreshSessionFailure | null>;
 };
 
 /**
@@ -96,10 +98,10 @@ export type Account = {
 export function useAccount(): Account {
   const { user } = useScreenAccount();
   const router = useRouter();
-  // Coming back from a provider link: the account menu opens and says how it
-  // went. The server has no address bar, so the menu opens once hydrated.
+  // Coming back to the account page from a provider link: it says how it
+  // went. The server has no address bar, so the line shows once hydrated.
   const returned = useSyncExternalStore(noSubscribe, readLinkResult, noLink);
-  // Undefined until the menu changes it: until then the link result is the URL's.
+  // Undefined until a link starts here: until then the link result is the URL's.
   const [changed, setLinkResult] = useState<LinkResult | null | undefined>(
     undefined,
   );
@@ -130,7 +132,7 @@ export function useAccount(): Account {
 
   const linkProvider = async (provider: ProviderId) => {
     setLinkResult(null);
-    const back = `/?${LINK_PARAM}=${provider}`;
+    const back = `/account?${LINK_PARAM}=${provider}`;
 
     try {
       const { error } = await authClient.linkSocial({
@@ -151,8 +153,6 @@ export function useAccount(): Account {
       return false;
     }
   };
-
-  const clearLinkResult = () => setLinkResult(null);
 
   const signOut = async () => {
     try {
@@ -181,7 +181,7 @@ export function useAccount(): Account {
     const { error } = await authClient.deleteUser();
 
     if (error) {
-      return deleteFailureOf(error.code);
+      return freshSessionFailureOf(error.code);
     }
 
     await forget();
@@ -192,7 +192,6 @@ export function useAccount(): Account {
   return {
     user,
     linkResult,
-    clearLinkResult,
     signIn,
     linkProvider,
     signOut,

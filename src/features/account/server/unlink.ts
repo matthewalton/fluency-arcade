@@ -1,0 +1,70 @@
+"use server";
+
+import { isAPIError } from "better-auth/api";
+import { and, eq } from "drizzle-orm";
+import { updateTag } from "next/cache";
+import { headers } from "next/headers";
+import { z } from "zod";
+
+import { currentUserId, getAuth } from "../../../server/auth";
+import { USER_TAG } from "../../../server/data/user";
+import { getDb } from "../../../server/db";
+import { account } from "../../../server/schema";
+import {
+  type FreshSessionFailure,
+  freshSessionFailureOf,
+} from "../deleteAccount";
+import { PROVIDERS } from "../providers";
+
+const providerSchema = z.enum(PROVIDERS);
+
+/**
+ * Unlink one sign-in method from the signed-in account, through Better
+ * Auth's own unlink, which refuses the account's last method and, like a
+ * delete, a session signed in over a day ago. Null once unlinked, which
+ * updates the account read with each page at once; else why not.
+ */
+export async function unlinkProvider(
+  input: unknown,
+): Promise<FreshSessionFailure | null> {
+  const parsed = providerSchema.safeParse(input);
+  const userId = await currentUserId();
+
+  if (!parsed.success || !userId) {
+    return "failed";
+  }
+
+  // Better Auth unlinks by its own account id, so find the method's row.
+  const row = (
+    await getDb()
+      .select({ id: account.id })
+      .from(account)
+      .where(
+        and(eq(account.userId, userId), eq(account.providerId, parsed.data)),
+      )
+  ).at(0);
+
+  if (!row) {
+    return "failed";
+  }
+
+  try {
+    await getAuth().api.unlinkAccount({
+      body: { accountId: row.id },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (!isAPIError(error)) {
+      throw error;
+    }
+
+    // Refused (the last method, or a stale session): the page says so.
+    console.warn(error.message);
+
+    return freshSessionFailureOf(error.body?.code);
+  }
+
+  updateTag(USER_TAG);
+
+  return null;
+}

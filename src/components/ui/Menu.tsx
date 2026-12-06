@@ -93,13 +93,3 @@ export function MenuItem({
     />
   );
 }
-
-/** Items that belong together, named by a MenuLabel's id (aria-labelledby). */
-export function MenuGroup(props: ComponentProps<typeof Radix.Group>) {
-  return <Radix.Group {...props} />;
-}
-
-/** A heading inside the menu; not an item, so arrow keys pass over it. */
-export function MenuLabel(props: ComponentProps<typeof Radix.Label>) {
-  return <Radix.Label {...props} />;
-}

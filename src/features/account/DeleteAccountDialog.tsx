@@ -3,15 +3,17 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { DeleteFailure } from "@/features/account/deleteAccount";
+import type { FreshSessionFailure } from "@/features/account/deleteAccount";
 
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { Stik } from "../coach/Stik.tsx";
 
 import a from "./account.module.css";
 
 /**
- * Asks before deleting the account, opened from the account menu. On
+ * Asks before deleting the account, opened from the account page, with
+ * Stik wincing beside the warning (round 47). On
  * success the account is gone and whoever opened this moves on as a guest;
  * on failure it stays open and says why, with the account untouched.
  */
@@ -21,17 +23,17 @@ export function DeleteAccountDialog({
 }: {
   onClose: () => void;
   /** Null once the account is deleted, else why it wasn't. */
-  onDelete: () => Promise<DeleteFailure | null>;
+  onDelete: () => Promise<FreshSessionFailure | null>;
 }) {
   const t = useTranslations();
 
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<DeleteFailure | null>(null);
+  const [failure, setFailure] = useState<FreshSessionFailure | null>(null);
 
   const confirm = async () => {
     setBusy(true);
     setFailure(null);
-    let result: DeleteFailure | null;
+    let result: FreshSessionFailure | null;
 
     try {
       result = await onDelete();
@@ -39,7 +41,7 @@ export function DeleteAccountDialog({
       result = "failed";
     }
 
-    // On success the account menu, and this dialog with it, unmounts.
+    // On success the account page, and this dialog with it, unmounts.
     if (result) {
       setBusy(false);
       setFailure(result);
@@ -53,7 +55,10 @@ export function DeleteAccountDialog({
       onClose={onClose}
       className={a.deleteDialog}
     >
-      <p className={a.body}>{t("account.delete.body")}</p>
+      <div className={a.deleteBody}>
+        <Stik pose="miss" className={a.deleteStik} />
+        <p className={a.body}>{t("account.delete.body")}</p>
+      </div>
       {failure && (
         <p className={a.linkError} role="alert">
           {failure === "signInAgain"

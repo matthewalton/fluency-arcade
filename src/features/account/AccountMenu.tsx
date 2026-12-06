@@ -1,55 +1,39 @@
 import { useTranslations } from "next-intl";
 
-import type { ProviderId } from "@/features/account/providers";
-import type { LinkResult } from "@/features/account/useAccount";
+import type { DailyStatus } from "@/features/daily/daily";
 
 import { Button } from "../../components/ui/Button";
 import { MenuItem } from "../../components/ui/Menu";
-import { VersusRecordRow } from "../versus/VersusRecordRow";
 import { WordbookRow } from "../wordbook/WordbookRow";
 import { AccountInitial } from "./AccountInitial";
-import { SignInMethods } from "./SignInMethods";
-import { UsernameRow } from "./UsernameRow";
+import { AccountRow, DailyRow, LanguageRow, LeaderboardRow } from "./MenuRows";
 
 import a from "./account.module.css";
 
 /**
- * The account menu's contents: the account's name, the Wordbook, versus
- * record and username rows, the saved note, the sign-in methods, SIGN OUT and DELETE.
+ * The account menu's contents (round 47, AcFinalMenu): the account's name,
+ * then shortcuts to the leaderboards, the Wordbook, the daily challenge, the
+ * language step and the account page, then SIGN OUT. Everything in it is
+ * read with the page, so it is complete the moment it opens.
  */
 export function AccountMenu({
   name,
-  username,
-  noteId,
-  linked,
   missed,
   wordbookHref,
-  linkResult,
-  onLink,
-  onOpenRecord,
-  onOpenUsername,
+  daily,
   signOutFailed,
   onSignOut,
-  onOpenDelete,
 }: {
   name: string;
-  username: string;
-  /** The saved note's id: it describes the menu, since a menu reads only its items. */
-  noteId: string;
-  /** The account's linked sign-in methods, from the session. */
-  linked: ProviderId[];
   /** The Wordbook row's missed count, read with the page. */
   missed: number | null;
   /** Where the Wordbook row leads (`useWordbookHref`). */
   wordbookHref: string;
-  linkResult: LinkResult | null;
-  onLink: (provider: ProviderId) => Promise<boolean>;
-  onOpenRecord: () => void;
-  onOpenUsername: () => void;
+  /** Today's daily challenge, read with the page. */
+  daily: DailyStatus | null;
   /** The last sign-out didn't work: the player is still signed in. */
   signOutFailed: boolean;
   onSignOut: () => Promise<void>;
-  onOpenDelete: () => void;
 }) {
   const t = useTranslations();
 
@@ -59,25 +43,11 @@ export function AccountMenu({
         <AccountInitial name={name} large />
         <span className={a.menuName}>{name.toUpperCase()}</span>
       </div>
+      <LeaderboardRow />
       <WordbookRow missed={missed} href={wordbookHref} />
-      <VersusRecordRow onOpen={onOpenRecord} />
-      <UsernameRow username={username} onOpen={onOpenUsername} />
-      <p id={noteId} className={a.menuNote}>
-        {t("account.savedNote")}
-      </p>
-      <SignInMethods linked={linked} onLink={onLink} />
-      {linkResult?.error && (
-        <p className={a.linkError} role="alert">
-          {t(
-            linkResult.error === "taken"
-              ? "account.linkTaken"
-              : "account.linkFailed",
-            {
-              provider: t(`account.providers.${linkResult.provider}`),
-            },
-          )}
-        </p>
-      )}
+      {daily && <DailyRow status={daily} />}
+      <LanguageRow />
+      <AccountRow />
       {signOutFailed && (
         <p className={a.linkError} role="alert">
           {t("account.signOutFailed")}
@@ -94,9 +64,6 @@ export function AccountMenu({
         <Button variant="outlined" className={a.signOut}>
           {t("account.signOut")}
         </Button>
-      </MenuItem>
-      <MenuItem asChild onSelect={onOpenDelete}>
-        <Button className={a.deleteItem}>{t("account.delete.menuItem")}</Button>
       </MenuItem>
     </>
   );

@@ -10,9 +10,15 @@ import { TopBar } from "../../components/TopBar";
 import n from "../../components/nav.module.css";
 
 type Area = "single" | "versus";
-/** A screen under the shared top bar: an area, the Wordbook (the hub's Study card), the leaderboards, or a legal page (Credits among them). */
+/** A screen under the shared top bar: an area, the Wordbook (the hub's Study card), the leaderboards, the account page, or a legal page (Credits among them). */
 export type BarScreen =
-  Area | "wordbook" | "leaderboard" | "privacy" | "terms" | "credits";
+  | Area
+  | "wordbook"
+  | "leaderboard"
+  | "account"
+  | "privacy"
+  | "terms"
+  | "credits";
 
 /** Each screen's title and title strip colour. */
 function screens(t: Translator) {
@@ -23,6 +29,10 @@ function screens(t: Translator) {
     leaderboard: {
       name: t("nav.leaderboard"),
       strip: n.areaLeaderboard,
+    },
+    account: {
+      name: t("account.page.title"),
+      strip: `${n.areaLegal} ${n.areaTitleInline}`,
     },
     privacy: {
       name: t("legal.privacyTitle").toUpperCase(),

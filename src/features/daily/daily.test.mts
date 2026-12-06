@@ -19,6 +19,7 @@ import {
   dayBefore,
   hubDailyStatus,
   isDailyRun,
+  menuDaily,
   msUntilNextDay,
   secondsUntilNextDay,
   shownStreak,
@@ -295,5 +296,28 @@ describe("hubDailyStatus", () => {
   it("keeps a guest's null either way", () => {
     assert.equal(hubDailyStatus(null, true), null);
     assert.equal(hubDailyStatus(null, false), null);
+  });
+});
+
+describe("menuDaily", () => {
+  it("disables the account menu's DAILY row with DONE once today's daily is done", () => {
+    assert.deepEqual(
+      menuDaily({ day: "2026-12-03", streak: 3, doneToday: true }),
+      { done: true },
+    );
+  });
+
+  it("shows the streak's day while today's daily is still to play", () => {
+    assert.deepEqual(
+      menuDaily({ day: "2026-12-03", streak: 3, doneToday: false }),
+      { done: false, streak: 3 },
+    );
+  });
+
+  it("shows no day without a streak", () => {
+    assert.deepEqual(
+      menuDaily({ day: "2026-12-03", streak: 0, doneToday: false }),
+      { done: false, streak: null },
+    );
   });
 });

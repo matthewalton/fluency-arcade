@@ -111,7 +111,7 @@ function ServiceTerms({ mail }: { mail: ReactNode }) {
       <h2>Stopping</h2>
       <p>
         You can stop using {GAME_NAME} at any time, and delete your account and
-        its data from the account menu, or by emailing {mail}.
+        its data from the account page, or by emailing {mail}.
       </p>
 
       <h2>Changes to these terms</h2>

@@ -12,10 +12,10 @@ import { useUsernameSave } from "./useUsernameSave";
 import a from "./account.module.css";
 
 /**
- * Changes the account's username, opened from the account menu's USERNAME
- * row. The server checks every rule; a name it refuses stays in the field
- * with the reason under it until the next SAVE, and a saved one closes the dialog, the menu row
- * showing it at once.
+ * Changes the account's username, opened from the account page's CHANGE.
+ * The server checks every rule; a name it refuses stays in the field with
+ * the reason under it until the next SAVE, and a saved one closes the
+ * dialog, the page showing it at once.
  */
 export function UsernameDialog({
   username,
