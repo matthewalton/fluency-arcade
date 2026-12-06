@@ -60,7 +60,7 @@ export async function roomState(
     await broadcast(snapshot);
   }
 
-  // Also catches a rival who just left, and retries a write that failed before.
+  // Also catches a rival who just left, and retries a write that failed before. A route handler can't update VERSUS_TAG: leaving the room does, and the record's 30-second cacheLife covers the rest.
   await recordMatch(settled.room, snapshot, now);
 
   return { ok: true, seat: found.seat, snapshot };

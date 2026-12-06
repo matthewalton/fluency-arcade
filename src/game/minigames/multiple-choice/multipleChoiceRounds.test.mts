@@ -118,6 +118,26 @@ describe("distractors", () => {
     }
   });
 
+  it("check only the candidates they reach, not the whole pack", () => {
+    const pack = packs[0];
+    let checked = 0;
+
+    distractors(
+      pack,
+      askableWords(pack)[0],
+      3,
+      Math.random,
+      (w) => w.target,
+      () => {
+        checked += 1;
+
+        return false;
+      },
+    );
+
+    assert.ok(checked < 20, `checked ${checked} candidates`);
+  });
+
   it("go to nearby tiers when the tier is too small", () => {
     const pack = packs[0];
     const only = askableWords(pack)

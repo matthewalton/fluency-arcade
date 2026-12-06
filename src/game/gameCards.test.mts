@@ -19,7 +19,6 @@ describe("gameCards", () => {
       pick: "word-strike",
       ticked: [],
       dealable: all,
-      speaks: true,
     });
 
     assert.deepEqual(
@@ -33,7 +32,6 @@ describe("gameCards", () => {
       pick: "gap-guard",
       ticked: ["word-strike", "gap-guard"],
       dealable: all,
-      speaks: true,
     });
 
     assert.deepEqual(
@@ -56,7 +54,6 @@ describe("gameCards", () => {
       pick: "random",
       ticked: ["word-strike", "multiple-choice"],
       dealable: all,
-      speaks: true,
     });
 
     assert.deepEqual(
@@ -79,13 +76,11 @@ describe("gameCards", () => {
       pick: "random",
       ticked: ["word-strike", "multiple-choice"],
       dealable: (m) => m !== "gap-guard",
-      speaks: true,
     });
     const onlyWords = gameCards({
       pick: "word-strike",
       ticked: [],
       dealable: (m) => m === "word-strike",
-      speaks: true,
     });
 
     assert.deepEqual(
@@ -118,24 +113,24 @@ describe("gameCards", () => {
 });
 
 describe("gameCards in a browser with no voice for the pack's language", () => {
-  it("leaves LISTENING's card out, so no other card moves when the voices arrive", () => {
+  it("still shows LISTENING's card, greyed, so every game shows on first paint", () => {
     const cards = gameCards({
-      pick: "random",
-      ticked: ["word-strike", "gap-guard"],
-      dealable: all,
-      speaks: false,
+      pick: "word-strike",
+      ticked: [],
+      dealable: (m) => m !== "listening",
     });
 
     assert.deepEqual(
-      cards.map((c) => c.pick),
+      cards.map((c) => [c.pick, c.disabled]),
       [
-        "word-strike",
-        "gap-guard",
-        "multiple-choice",
-        "sentence-building",
-        "matching-pairs",
-        "typing-race",
-        "random",
+        ["word-strike", false],
+        ["gap-guard", false],
+        ["multiple-choice", false],
+        ["sentence-building", false],
+        ["matching-pairs", false],
+        ["typing-race", false],
+        ["listening", true],
+        ["random", false],
       ],
     );
   });

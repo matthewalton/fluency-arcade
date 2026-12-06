@@ -2,11 +2,13 @@ import { eq, sql } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 
+import { rateChallenges } from "@/features/arena/server/challengeRatings";
 import type { Seat } from "@/features/versus/versus";
 import { racePiecesOf } from "@/features/versus/versusRace";
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 import { duelDirection } from "@/game/minigames/shared/ids";
 import { loadPack } from "@/packs";
+import type { LanguagePack } from "@/packs/types";
 
 import { getDb } from "../../../server/db";
 import { addItemStats } from "../../../server/itemStats";
@@ -45,8 +47,9 @@ function matchDuelId(room: Room, userId: string): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }
 
-/** One account's rounds as one write: its match's recorded game, the round log rows and item stats. */
+/** One account's rounds as one write: its match's recorded game, the round log rows, item stats and challenge ratings. */
 function accountWrite(
+  pack: LanguagePack,
   room: Room,
   row: RoundRow,
   userId: string,
@@ -103,6 +106,7 @@ function accountWrite(
       room.packId,
       rounds.map((r) => ({ r, at: r.at })),
     ),
+    ...rateChallenges(pack, rounds),
   ] as const;
 }
 
@@ -116,20 +120,23 @@ async function writeRounds(
   row: RoundRow,
   rounds: readonly SeatRound[],
 ): Promise<void> {
-  const writes = (["p1", "p2"] as const).flatMap((seat) => {
+  const seats = (["p1", "p2"] as const).flatMap((seat) => {
     const userId = accountOf(room, seat);
     const mine = rounds.filter((r) => r.seat === seat);
 
-    return userId && mine.length > 0
-      ? accountWrite(room, row, userId, mine)
-      : [];
+    return userId && mine.length > 0 ? [{ userId, mine }] : [];
   });
 
-  if (writes.length === 0) {
+  if (seats.length === 0) {
     return;
   }
 
   try {
+    const pack = await loadPack(room.packId);
+    const writes = seats.flatMap(({ userId, mine }) =>
+      accountWrite(pack, room, row, userId, mine),
+    );
+
     // neon-http runs a batch as one transaction.
     await getDb().batch([writes[0], ...writes.slice(1)]);
   } catch (error) {
