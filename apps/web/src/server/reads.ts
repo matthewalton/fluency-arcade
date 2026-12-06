@@ -42,11 +42,16 @@ export async function loadDaily(packId: unknown): Promise<DailyStatus | null> {
   return readDailyStatus(userId, packId);
 }
 
-/** The signed-in account's versus record, for the record dialog; null for a guest. */
-export async function loadVersusRecord(): Promise<VersusRecord | null> {
+/**
+ * The signed-in account's versus record, with its rating in `packId`, for
+ * the record dialog; null for a guest, and for a pack that isn't one.
+ */
+export async function loadVersusRecord(
+  packId: unknown,
+): Promise<VersusRecord | null> {
   const userId = await currentUserId();
 
-  return userId ? readVersusRecord(userId) : null;
+  return userId && isPackId(packId) ? readVersusRecord(userId, packId) : null;
 }
 
 /**
