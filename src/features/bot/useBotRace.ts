@@ -3,6 +3,7 @@ import { useState } from "react";
 import { BOTS, COUNTDOWN_MS, RACE } from "@/config/game";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import { raceScore } from "@/game/minigames/typing-race/race";
+import { raceRecord } from "@/game/minigames/typing-race/raceRounds";
 import { useRaceClock } from "@/game/minigames/typing-race/useRaceClock";
 import { seededRandom } from "@/lib/random";
 import type { LanguagePack } from "@/packs/types";
@@ -12,12 +13,14 @@ import { BOT_SEAT } from "./botBoard";
 import type { BotExpression } from "./botExpression";
 import type { BotMatch, BotSetup } from "./botGame";
 import { botRaceAt, planBotRace } from "./botRace";
+import { useBotHistory } from "./useBotHistory";
 
 /**
  * A bot match in Typing race, by versus rules: one 60-second race on one
  * text, more words right wins and a tie is a draw. The race clock
  * (`useRaceClock`) runs the player's typing on this browser's clock; the bot's words go through the same text at its
- * profile's pace, mistyped ones not counting. Nothing leaves the browser.
+ * profile's pace, mistyped ones not counting. Only the player's word
+ * history leaves the browser: each word they finished, as solo counts it.
  */
 export function useBotRace(
   pack: LanguagePack,
@@ -54,6 +57,13 @@ export function useBotRace(
     },
   });
   const over = state.phase === "gameOver";
+
+  // A bot game keeps no best score: its record carries none.
+  useBotHistory(over, (id, endedAt) => ({
+    ...raceRecord(id, pack.meta.id, state, endedAt),
+    mode: "bot",
+    score: 0,
+  }));
   const you = raceScore(state);
   // The player runs as PLAYER 1, the bot as PLAYER 2, so versus's rule picks the winner.
   const winner = over

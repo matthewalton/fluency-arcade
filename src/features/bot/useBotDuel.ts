@@ -7,6 +7,7 @@ import type { LanguagePack } from "@/packs/types";
 import { isRightAnswer } from "../versus/versusRounds";
 import { botExpression } from "./botExpression";
 import { type BotMatch, botRound, botSettings, type BotSetup } from "./botGame";
+import { roundTimedOut, youAnswered } from "./botHistory";
 import {
   type BotMoment,
   botMoment,
@@ -48,8 +49,10 @@ export function useBotDuel(
   const settings = botSettings(setup.bot, setup.direction, game);
   const [bot, setBot] = useState<BotRound | null>(null);
 
-  const { state, fuseLit, resolve, onSpoken } = useBotVersus({
+  const { state, fuseLit, resolve, onSpoken, logRounds } = useBotVersus({
+    packId: pack.meta.id,
     game,
+    direction: setup.direction,
     roundAt: (n) =>
       botRound(
         pack,
@@ -108,6 +111,9 @@ export function useBotDuel(
         setBot({ ...bot, startedAt, moment });
       }
     },
+    // Nobody was right: too slow, unless the player's miss is already kept.
+    onTimeout: () =>
+      logRounds((at) => roundTimedOut(state.round, bot?.youGiven ?? null, at)),
   });
 
   /** The player's answer: right takes the round; wrong puts them out of it, and ends it if the bot is out too. */
@@ -116,7 +122,13 @@ export function useBotDuel(
       return;
     }
 
-    if (isRightAnswer(pack, state.round, answer)) {
+    const right = isRightAnswer(pack, state.round, answer);
+
+    logRounds((at) =>
+      youAnswered(state.round, answer, right, state.roundShownAt, at),
+    );
+
+    if (right) {
       resolve({ loser: "rival", reason: "correct", given: answer });
     } else if (bot.out) {
       resolve({ loser: null, reason: "wrong", given: answer });

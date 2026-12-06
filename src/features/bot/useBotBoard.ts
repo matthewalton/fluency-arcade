@@ -30,6 +30,7 @@ import {
   botSettings,
   type BotSetup,
 } from "./botGame";
+import { boardTimedOut, youPaired } from "./botHistory";
 import { useBotSounds, useBotVersus } from "./useBotVersus";
 
 /** No pairs claimed; one array for every render, so the board's focus effect keyed on it doesn't re-run. */
@@ -90,8 +91,10 @@ export function useBotBoard(
     },
   });
 
-  const { state, fuseLit, resolve } = useBotVersus({
+  const { state, fuseLit, resolve, logRounds } = useBotVersus({
+    packId: pack.meta.id,
     game: "matching-pairs",
+    direction: setup.direction,
     // The board as a room's browsers get it: tiles by key, nothing saying which pair.
     roundAt: (n) => {
       const { round, rank } = boardAt(n);
@@ -147,6 +150,11 @@ export function useBotBoard(
         resolve({ loser: boardLoser(play.winner), reason: "correct" });
       }
     },
+    onTimeout: () => {
+      if (board) {
+        logRounds((at) => boardTimedOut(board.round, board.claims, at));
+      }
+    },
     timeoutLoser: () => boardLoser(boardWinner(board?.claims ?? NO_CLAIMS)),
   });
 
@@ -157,8 +165,13 @@ export function useBotBoard(
     }
 
     const itemId = judgePair(board.round, board.rank, given);
+    const logPair = (claimed: string | null) =>
+      logRounds((at) =>
+        youPaired(board.round, board.rank, given, claimed, board.startedAt, at),
+      );
 
     if (itemId == null) {
+      logPair(null);
       setBoard({
         ...board,
         youUntil: performance.now() + VERSUS.pairLockoutMs,
@@ -174,6 +187,7 @@ export function useBotBoard(
       return;
     }
 
+    logPair(itemId);
     setBoard(withClaims(board, claim.claims));
 
     if (claim.ended) {
