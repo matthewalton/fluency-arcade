@@ -1,6 +1,6 @@
 import { desc, eq, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 import {
   type VersusRecord,
@@ -12,6 +12,9 @@ import { getDb } from "../../../../server/db";
 import { user, versusMatch } from "../../../../server/schema";
 
 import "server-only";
+
+/** The tag on an account's cached versus record; the room actions that record a match, and leaving a room, update it. */
+export const VERSUS_TAG = "versus";
 
 /**
  * An account's versus record. Rivals are named by their account's current
@@ -45,14 +48,17 @@ export async function readVersusRecord(userId: string): Promise<VersusRecord> {
 }
 
 /**
- * `readVersusRecord`, private and kept only briefly: a match is recorded by
- * the room's poll, outside any server action, so no tag can refresh it.
- * "failed" when it couldn't be read.
+ * `readVersusRecord`, private: kept by this browser's router until a room
+ * action that records a match, or leaving the room, updates `VERSUS_TAG`, so
+ * the record is current back on the Versus area. A match can also be recorded
+ * by the room's poll, outside any server action, so it is kept only briefly
+ * too. "failed" when it couldn't be read.
  */
 async function loadRecord(userId: string): Promise<VersusRecord | "failed"> {
   "use cache: private";
   // The shortest life a prefetch keeps (30 seconds in the browser).
   cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
+  cacheTag(VERSUS_TAG);
 
   try {
     return await readVersusRecord(userId);

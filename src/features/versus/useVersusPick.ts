@@ -52,7 +52,6 @@ export function useVersusPick({
     random,
     ticked,
     dealable,
-    speaks,
     /** Whether the match may play this game: it is picked, or ticked under RANDOM. */
     plays: (m: VersusMinigameId) => (random ? ticked.includes(m) : game === m),
     pick: (p: GamePick) => {

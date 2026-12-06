@@ -18,15 +18,15 @@ import g from "./versusPick.module.css";
  * RANDOM last. Pressing a game picks it; pressing RANDOM picks RANDOM, and
  * pressing it again goes back to one game. While RANDOM is picked, pressing a
  * game ticks or unticks it, at least two staying ticked. A game with nothing
- * to deal is greyed. The arrow keys move between cards by where they sit on
- * screen (`useArrowFocus`, skipping greyed cards), Enter or Space
- * presses one; the grid is one Tab stop, on the picked card.
+ * to deal, or LISTENING without a voice, is greyed. The arrow keys move
+ * between cards by where they sit on screen (`useArrowFocus`, skipping greyed
+ * cards), Enter or Space presses one; the grid is one Tab stop, on the picked
+ * card.
  */
 export function GameCards({
   value,
   ticked,
   dealable,
-  speaks,
   onPick,
   onTick,
   light,
@@ -34,8 +34,6 @@ export function GameCards({
   value: GamePick;
   ticked: readonly VersusMinigameId[];
   dealable: (m: VersusMinigameId) => boolean;
-  /** The browser has a voice for the pack's language: LISTENING's card shows. */
-  speaks: boolean;
   onPick: (pick: GamePick) => void;
   onTick: (ticked: VersusMinigameId[]) => void;
   /** Ink on white, for the room settings dialog. */
@@ -71,7 +69,7 @@ export function GameCards({
       aria-label={random ? t("versus.gamesAria") : t("modesLabel")}
       className={`${g.grid} ${light ? g.light : ""}`}
     >
-      {gameCards({ pick: value, ticked, dealable, speaks }).map((c) => {
+      {gameCards({ pick: value, ticked, dealable }).map((c) => {
         const asTick = c.tick !== "hidden";
 
         return (

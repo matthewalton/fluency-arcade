@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Translator } from "@/i18n/translator";
 
 import { GameIcon } from "../../components/icons/GameIcon";
-import { Skeleton } from "../../components/Skeleton";
+import { Bar, Skeleton } from "../../components/Skeleton";
 import { VERSUS_MINIGAME_IDS } from "../../game/minigames/shared/ids";
 import {
   DifficultySkeleton,
@@ -16,7 +16,7 @@ import tm from "../../components/title.module.css";
 import u from "../../components/ui/ui.module.css";
 import g from "./versusPick.module.css";
 
-/** The side beside the grid: the settings panel with FIND OPPONENT and CREATE ROOM, JOIN, and the versus record as a guest sees it. */
+/** The side beside the grid: the settings panel with FIND OPPONENT and CREATE ROOM, JOIN, and the versus record's title over a flat block, the same for a guest and an account. */
 function PlayerSideSkeleton({ t }: { t: Translator }) {
   return (
     <>
@@ -66,17 +66,14 @@ function PlayerSideSkeleton({ t }: { t: Translator }) {
         </button>
       </div>
 
+      {/* Whose record it is isn't known yet, so neither a guest's SIGN IN nor an account's tally shows. */}
       <section className={`${ar.dark} ${ar.record} ${g.record}`}>
-        <div className={ar.guestRow}>
+        <div className={ar.darkHead}>
           <h2 className={ar.darkTitle}>{t("versusRecord.title")}</h2>
-          <p className={ar.darkBody}>{t("versusArea.recordGuest")}</p>
-          <button
-            type="button"
-            className={`${u.button} ${u.outlined} ${ar.signIn}`}
-          >
-            {t("account.signIn")}
-          </button>
         </div>
+        <p className={ar.darkBody}>
+          <Bar width={24} dim />
+        </p>
       </section>
     </>
   );
@@ -84,18 +81,15 @@ function PlayerSideSkeleton({ t }: { t: Translator }) {
 
 /**
  * The Versus area while its page loads (round 37, VsPickD), in
- * `VersusArea`'s classes: the game grid (every game but Listening, which
- * waits for the browser's voices, and RANDOM), and beside it the settings
- * panel (DIFFICULTY, DIRECTION, FIND OPPONENT and CREATE
- * ROOM), JOIN and the versus record as a guest sees it. The game and the
- * settings the player chose aren't known yet, so nothing is lit.
+ * `VersusArea`'s classes: the game grid (every game, Listening greyed as it
+ * is until the browser's voices arrive, and RANDOM), and beside it the
+ * settings panel (DIFFICULTY, DIRECTION, FIND OPPONENT and CREATE ROOM),
+ * JOIN and the versus record's place. The game and the settings the player
+ * chose aren't known yet, so nothing is lit.
  */
 export async function VersusSkeleton() {
   const t = await getTranslations();
-  const picks = [
-    ...VERSUS_MINIGAME_IDS.filter((m) => m !== "listening"),
-    "random" as const,
-  ];
+  const picks = [...VERSUS_MINIGAME_IDS, "random" as const];
 
   return (
     <Skeleton status={t("nav.loading")}>
@@ -108,6 +102,7 @@ export async function VersusSkeleton() {
                 <button
                   key={p}
                   type="button"
+                  disabled={p === "listening"}
                   className={`${u.button} ${g.card}`}
                 >
                   <GameIcon pick={p} className={g.icon} />
