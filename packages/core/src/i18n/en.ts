@@ -184,6 +184,8 @@ export const en = {
     singleLine: "Play solo",
     versus: "VERSUS",
     versusLine: "Race a friend",
+    /** The VERSUS card's line for a guest, whose card opens the sign-in dialog. */
+    versusGuestLine: "Sign in to play",
     study: "STUDY",
     studyLine: "Your Wordbook",
     leaderboard: "LEADERBOARD",
