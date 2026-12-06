@@ -1,17 +1,19 @@
 /**
  * What a bot game adds to the player's word history (#452, ADR 0008):
  * versus's round rule (#425) with the player as PLAYER 1 and the bot as
- * PLAYER 2, kept as one recorded game with mode `bot` and no score. Times
+ * PLAYER 2, kept as one recorded game with mode `bot` and no score, which
+ * names the bot and how the match ended for the player (#451). Times
  * are the browser's (performance.now). Relative imports keep it loadable by
  * `node --test`.
  */
-import { HISTORY_LIMITS } from "../../config/game.ts";
+import { type BotId, HISTORY_LIMITS } from "../../config/game.ts";
 import {
   duelDirection,
   type VersusMinigameId,
 } from "../../game/minigames/shared/ids.ts";
 import type { Direction, Round } from "../../game/types.ts";
 import type { DuelRecord } from "../../server/history.ts";
+import type { BOT_RESULTS } from "../../server/schema.ts";
 import type { Claims } from "../versus/versusPairs.ts";
 import {
   answerLog,
@@ -133,3 +135,26 @@ export function botRecord(
       .map((r) => ({ ...r, atMs: Math.min(durationMs, r.atMs) })),
   };
 }
+
+/** How a bot game ended for the player, as its versus record keeps it. */
+export type BotResult = (typeof BOT_RESULTS)[number];
+
+/** A match dealt in rounds by the hearts left: whoever has none lost; null while both have some. */
+export const heartsResult = (hearts: {
+  you: number;
+  rival: number;
+}): BotResult | null =>
+  hearts.rival === 0 ? "won" : hearts.you === 0 ? "lost" : null;
+
+/**
+ * The bot and result a bot game's save carries; `result` is null while the
+ * match is still on, so a match left mid-way counts as lost, as a room's
+ * leaver loses.
+ */
+export const botEnding = (
+  bot: BotId,
+  result: BotResult | null,
+): Pick<DuelRecord, "bot" | "botResult"> => ({
+  bot,
+  botResult: result ?? "lost",
+});

@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 
-import { HISTORY_LIMITS } from "@/config/game";
+import { BOT_IDS, HISTORY_LIMITS } from "@/config/game";
 import { completedDay, isDailyRun, utcDay } from "@/features/daily/daily";
 import {
   isKindOf,
@@ -23,6 +23,7 @@ import { isDuplicate } from "./dbErrors";
 import { addItemStats } from "./itemStats";
 import { namesPrompt, type PackPrompts, packPrompts } from "./roundPrompt";
 import {
+  BOT_RESULTS,
   dailyStreak,
   DIRECTIONS,
   duel,
@@ -70,6 +71,9 @@ const duelSchema = z.strictObject({
   rounds: z.array(roundSchema).min(1).max(HISTORY_LIMITS.maxRounds),
   /** Set when the duel is a daily challenge: the UTC day of the set it was dealt. */
   daily: z.strictObject({ day: z.iso.date() }).nullish(),
+  /** A bot game's bot and how it ended for the player (#451); `fitsMode` requires both for mode bot and neither otherwise. */
+  bot: z.enum(BOT_IDS).nullish(),
+  botResult: z.enum(BOT_RESULTS).nullish(),
 });
 
 /** A duel as the browser sends it to word history (ADR 0008). */
@@ -228,6 +232,8 @@ export async function recordDuel(input: unknown): Promise<void> {
         score: d.score,
         stageReached: d.stageReached,
         rounds: d.rounds.length,
+        bot: d.bot ?? null,
+        botResult: d.botResult ?? null,
         startedAt,
         endedAt,
       }),

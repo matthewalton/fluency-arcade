@@ -12,8 +12,16 @@ import { racePiecesOf, raceWinner } from "../versus/versusRace";
 import { BOT_SEAT } from "./botBoard";
 import type { BotExpression } from "./botExpression";
 import type { BotMatch, BotSetup } from "./botGame";
+import type { BotResult } from "./botHistory";
 import { botRaceAt, planBotRace } from "./botRace";
 import { useBotHistory } from "./useBotHistory";
+
+/** A finished race's result as the versus record keeps it (#451). */
+const RESULTS = {
+  win: "won",
+  lose: "lost",
+  draw: "drawn",
+} as const satisfies Record<string, BotResult>;
 
 /**
  * A bot match in Typing race, by versus rules: one 60-second race on one
@@ -58,12 +66,6 @@ export function useBotRace(
   });
   const over = state.phase === "gameOver";
 
-  // A bot game keeps no best score: its record carries none.
-  useBotHistory(over, (id, endedAt) => ({
-    ...raceRecord(id, pack.meta.id, state, endedAt),
-    mode: "bot",
-    score: 0,
-  }));
   const you = raceScore(state);
   // The player runs as PLAYER 1, the bot as PLAYER 2, so versus's rule picks the winner.
   const winner = over
@@ -77,6 +79,18 @@ export function useBotRace(
       : winner === BOT_SEAT
         ? "lose"
         : "win";
+
+  // A bot game keeps no best score: its record carries none.
+  useBotHistory(
+    over,
+    setup.bot,
+    result == null ? null : RESULTS[result],
+    (id, endedAt) => ({
+      ...raceRecord(id, pack.meta.id, state, endedAt),
+      mode: "bot",
+      score: 0,
+    }),
+  );
   const face: BotExpression =
     result === "win"
       ? "out"

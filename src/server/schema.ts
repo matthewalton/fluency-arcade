@@ -20,7 +20,12 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { DIFFICULTIES, GAUNTLET_MODES, RACE_TEXTS } from "../config/game.ts";
+import {
+  BOT_IDS,
+  DIFFICULTIES,
+  GAUNTLET_MODES,
+  RACE_TEXTS,
+} from "../config/game.ts";
 import { VERSUS_MINIGAME_IDS } from "../game/minigames/shared/ids.ts";
 import type { Direction, PromptKind, Reason } from "../game/types";
 
@@ -45,6 +50,8 @@ export const OUTCOMES = [
 export const SEATS = ["p1", "p2"] as const;
 /** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, or against a bot. */
 export const DUEL_MODES = ["solo", "versus", "bot"] as const;
+/** How a bot game ended for the player; leaving it mid-match is lost (#451). */
+export const BOT_RESULTS = ["won", "lost", "drawn"] as const;
 /** How a versus match ended: the loser ran out of hearts (or lost a Typing race), left before it was won, or a Typing race was a tie. */
 export const MATCH_ENDS = ["hearts", "left", "draw"] as const;
 
@@ -180,6 +187,10 @@ export const duel = pgTable(
     score: integer("score").notNull(),
     stageReached: integer("stage_reached").notNull(),
     rounds: integer("rounds").notNull(),
+    /** The bot played, for a bot game; null for every other mode and for bot games from before #451. */
+    bot: text("bot", { enum: BOT_IDS }),
+    /** How a bot game ended for the player; null whenever `bot` is. */
+    botResult: text("bot_result", { enum: BOT_RESULTS }),
     startedAt: timestamp("started_at").notNull(),
     endedAt: timestamp("ended_at").notNull(),
   },

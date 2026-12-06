@@ -113,6 +113,13 @@
       "when": 1796472441464,
       "tag": "0015_duel_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796566497711,
+      "tag": "0016_duel_bot_result",
+      "breakpoints": true
     }
   ]
 }

@@ -50,6 +50,7 @@ export function useBotDuel(
   const [bot, setBot] = useState<BotRound | null>(null);
 
   const { state, fuseLit, resolve, onSpoken, logRounds } = useBotVersus({
+    bot: setup.bot,
     packId: pack.meta.id,
     game,
     direction: setup.direction,

@@ -1,7 +1,8 @@
 /**
  * Unit tests for what a bot game adds to the player's word history (#452,
  * ADR 0008): versus's round rule (#425) with the bot as the rival, kept as
- * one recorded game with mode `bot`.
+ * one recorded game with mode `bot`, which says which bot it was and how it
+ * ended (#451).
  *
  *   pnpm test
  */
@@ -11,8 +12,10 @@ import { describe, it } from "node:test";
 import { HISTORY_LIMITS } from "../../config/game.ts";
 import {
   boardTimedOut,
+  botEnding,
   botRecord,
   botRounds,
+  heartsResult,
   roundTimedOut,
   youAnswered,
   youPaired,
@@ -200,5 +203,29 @@ describe("botRecord", () => {
         .length,
       HISTORY_LIMITS.maxRounds,
     );
+  });
+});
+
+describe("heartsResult", () => {
+  it("is won once the bot's hearts are gone, lost once yours are", () => {
+    assert.equal(heartsResult({ you: 2, rival: 0 }), "won");
+    assert.equal(heartsResult({ you: 0, rival: 1 }), "lost");
+  });
+
+  it("is null while both sides have hearts left", () => {
+    assert.equal(heartsResult({ you: 1, rival: 3 }), null);
+  });
+});
+
+describe("botEnding", () => {
+  it("keeps the bot and how the match ended", () => {
+    assert.deepEqual(botEnding("sage", "drawn"), {
+      bot: "sage",
+      botResult: "drawn",
+    });
+  });
+
+  it("counts a match left before it ended as lost", () => {
+    assert.deepEqual(botEnding("pip", null), { bot: "pip", botResult: "lost" });
   });
 });

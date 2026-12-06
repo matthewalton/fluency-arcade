@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 
-import { RULES } from "@/config/game";
+import { type BotId, RULES } from "@/config/game";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import type { DuelAction, DuelState } from "@/game/duel";
 import { duelReducer, initialDuel } from "@/game/duel";
@@ -11,7 +11,7 @@ import type { DuelRecord } from "@/server/history";
 
 import type { SeatRound } from "../versus/versusRoundLog";
 import { roundFuseMs } from "../versus/versusRounds";
-import { botRecord, botRounds } from "./botHistory";
+import { botRecord, botRounds, heartsResult } from "./botHistory";
 import { useBotHistory } from "./useBotHistory";
 
 /** How often the bot's play catches up with its plan. */
@@ -29,6 +29,7 @@ type Resolve = Omit<Extract<DuelAction, { type: "resolve" }>, "type" | "at">;
  * the browser: the rows `logRounds` is given, sent at game over or leaving.
  */
 export function useBotVersus({
+  bot,
   packId,
   game,
   direction,
@@ -38,6 +39,7 @@ export function useBotVersus({
   onTimeout,
   timeoutLoser,
 }: {
+  bot: BotId;
   packId: string;
   game: RoundVersusMinigameId;
   direction: Direction;
@@ -95,15 +97,19 @@ export function useBotVersus({
     ];
   };
 
-  useBotHistory(state.phase === "gameOver", (id, endedAt) =>
-    botRecord(
-      id,
-      { packId, minigameId: game, direction },
-      logged.current,
-      dealtCount.current,
-      state.startedAt,
-      endedAt,
-    ),
+  useBotHistory(
+    state.phase === "gameOver",
+    bot,
+    heartsResult(state.hearts),
+    (id, endedAt) =>
+      botRecord(
+        id,
+        { packId, minigameId: game, direction },
+        logged.current,
+        dealtCount.current,
+        state.startedAt,
+        endedAt,
+      ),
   );
 
   // A bot game has no ready screen: it opens on the countdown.

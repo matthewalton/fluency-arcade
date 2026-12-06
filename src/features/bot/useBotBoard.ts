@@ -92,6 +92,7 @@ export function useBotBoard(
   });
 
   const { state, fuseLit, resolve, logRounds } = useBotVersus({
+    bot: setup.bot,
     packId: pack.meta.id,
     game: "matching-pairs",
     direction: setup.direction,
