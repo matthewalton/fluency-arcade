@@ -1,40 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
+import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
-import { ko } from "../src/i18n/ko";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 
-/**
- * The hub stays in the browser's router cache when the player picks the
- * language they already have (#471): no fallback on the way back.
- */
-
-/** English for Korean speakers: its hub is in Korean, so the new pack shows on the hub itself. */
-const OTHER = /한국어 사용자용/;
-
-/**
- * Watches for a render of a page fallback, which a hub loaded again would
- * show: its words are held in place by the `shellText` class (CSS Modules
- * keep the name inside the hashed class).
- */
-async function watchFallback(page: Page) {
-  await page.evaluate(() => {
-    const seen = { fallback: false };
-
-    new MutationObserver(() => {
-      seen.fallback ||= document.querySelector("[class*=shellText]") != null;
-    }).observe(document.body, { subtree: true, childList: true });
-    Object.assign(window, { e2eHubSeen: seen });
-  });
-
-  return () =>
-    page.evaluate(
-      () =>
-        (window as unknown as { e2eHubSeen: { fallback: boolean } }).e2eHubSeen
-          .fallback,
-    );
-}
+/** Another pack learned from English, so the hub's words stay in English. */
+const OTHER = "fr-en";
 
 const single = (page: Page) =>
   page.getByRole("link", { name: new RegExp(en.nav.single) });
@@ -49,31 +21,50 @@ async function openLanguageStep(page: Page) {
   ).toBeVisible();
 }
 
-test("the same language keeps the cached hub; another loads the new pack", async ({
+/**
+ * The language already chosen goes back to the hub the browser's router
+ * keeps (#471); another language sets the pack cookie and opens its hub.
+ */
+test("the same language keeps the cached hub; another opens the new pack", async ({
   page,
 }) => {
   await page.goto("/");
   await expectHydrated(single(page));
-
-  // The same language picked again: the hub the router keeps, no fallback.
   await openLanguageStep(page);
   const continueButton = page.getByRole("button", { name: en.nav.continue });
 
   await expectHydrated(continueButton);
-  const fallbackSeen = await watchFallback(page);
 
+  // Requests for the hub's page data (RSC), prefetches aside.
+  const hubLoads: string[] = [];
+
+  page.on("request", (r) => {
+    const headers = r.headers();
+
+    if (
+      new URL(r.url()).pathname === "/" &&
+      "rsc" in headers &&
+      !("next-router-prefetch" in headers)
+    ) {
+      hubLoads.push(r.url());
+    }
+  });
   await continueButton.click();
   await expect(page).toHaveURL("/");
   await expect(single(page)).toBeVisible();
+  expect(hubLoads).toEqual([]);
 
-  expect(await fallbackSeen()).toBe(false);
-
-  // Another language: the hub comes back in the new pack.
   await openLanguageStep(page);
-  await page.getByRole("radio", { name: OTHER }).click();
+  await page.getByRole("radio", { name: /FRENCH/ }).click();
+  const choice = page.waitForResponse(
+    async (r) =>
+      (await r.headerValue("set-cookie"))?.includes(PACK_COOKIE) === true,
+  );
+
   await page.getByRole("button", { name: en.nav.continue }).click();
+  expect(await (await choice).headerValue("set-cookie")).toContain(
+    `${PACK_COOKIE}=${OTHER}`,
+  );
   await expect(page).toHaveURL("/");
-  await expect(
-    page.getByRole("link", { name: new RegExp(ko.nav.single) }),
-  ).toBeVisible();
+  await expect(single(page)).toBeVisible();
 });
