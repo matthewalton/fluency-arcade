@@ -131,7 +131,6 @@ function RoomSettingsDialog({
               value={picked}
               ticked={ticks(shown)}
               dealable={dealable}
-              speaks={speaks}
               onPick={pick}
               onTick={tick}
             />

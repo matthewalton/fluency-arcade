@@ -40,24 +40,20 @@ export const dealableHere =
     (!content || canDeal(content, { ...settings, minigame }));
 
 /**
- * The Versus game grid's cards: one per versus minigame, then RANDOM.
- * LISTENING, last of the games, shows only in a browser with a voice for the
- * pack's language (`speaks`), as on the Single player cards.
+ * The Versus game grid's cards: one per versus minigame, then RANDOM. Every
+ * card shows on first paint; LISTENING, last of the games, is greyed until
+ * the browser has a voice for the pack's language (`dealableHere`).
  */
 export function gameCards({
   pick,
   ticked,
   dealable,
-  speaks,
 }: {
   pick: GamePick;
   ticked: readonly VersusMinigameId[];
   dealable: (m: VersusMinigameId) => boolean;
-  speaks: boolean;
 }): GameCard[] {
-  const games = VERSUS_MINIGAME_IDS.filter((m) => m !== "listening" || speaks);
-
-  return [...games, "random" as const].map((p) => ({
+  return [...VERSUS_MINIGAME_IDS, "random" as const].map((p) => ({
     pick: p,
     on: p === pick,
     tick:
