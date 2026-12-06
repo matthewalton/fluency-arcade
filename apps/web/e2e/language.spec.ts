@@ -50,6 +50,13 @@ test("a first visit picks a language, lands on the hub and remembers it", async 
   await expect(single).toBeVisible();
   await page.goto("/language");
   await expect(spanish).toBeChecked();
+
+  // Screen readers can jump to the main content: one main landmark each on
+  // the hub, the Single player menu and a legal page.
+  for (const path of ["/", "/play", "/privacy"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main")).toBeVisible();
+  }
 });
 
 test("a cookie naming the hidden English for Korean speakers course falls back to the language step", async ({

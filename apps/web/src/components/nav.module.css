@@ -527,6 +527,12 @@
 
 /* ---------- Hub ---------- */
 
+/* The hub's main landmark adds no box: the coach strip and the cards stay
+   flex items of .screen, so the .hub rules below lay them out unchanged. */
+.hubMain {
+  display: contents;
+}
+
 /* Tablet landscape and desktop: the cards side by side (five, or four in a
    pack with no daily set), icon on top,
    name and line at the bottom, chevron bottom right. */
