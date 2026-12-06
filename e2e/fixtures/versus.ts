@@ -1,34 +1,56 @@
-import { type BrowserContext, expect, type Page } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContext,
+  expect,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 
 import { RULES } from "../../src/config/game";
 import { PACK_COOKIE } from "../../src/features/language/packCookie";
 import { en } from "../../src/i18n/en";
-import { PACK, test as guestTest } from "./guest";
+import { PACK } from "./guest";
 import { expectHydrated } from "./hydration";
+import { PLAYER_NAME, signInNewPlayer, test as signedIn } from "./signedIn";
 import { t } from "./text";
 
-/** Every guest is GUEST to the other player. */
-const RIVAL = en.versus.guest;
+/** Versus is for accounts only (#519): every test player shows the other their name. */
+const RIVAL = PLAYER_NAME.toUpperCase();
 
 /**
- * A guest who opens Versus, and `secondGuest(pack)`: another guest in their
- * own browser, on the same device as the test's project, who has picked
- * `pack`. Their browsers close when the test ends, passed or failed.
+ * Another test player, signed in, in a browser of their own on the same
+ * device as the test's project, who has picked `pack`. The caller closes
+ * the context.
  */
-export const test = guestTest.extend<{
-  secondGuest: (pack?: string) => Promise<Page>;
+export async function secondPlayerBrowser(
+  browser: Browser,
+  testInfo: TestInfo,
+  pack = PACK,
+): Promise<BrowserContext> {
+  const { baseURL = "", ...device } = testInfo.project.use;
+  const context = await browser.newContext({ ...device, baseURL });
+
+  await context.addCookies([{ name: PACK_COOKIE, value: pack, url: baseURL }]);
+  await signInNewPlayer(context, baseURL);
+
+  return context;
+}
+
+/**
+ * A test player who opens Versus, and `secondPlayer(pack)`: another test
+ * player in their own browser (`secondPlayerBrowser`). Their browsers close
+ * when the test ends, passed or failed.
+ */
+export const test = signedIn.extend<{
+  secondPlayer: (pack?: string) => Promise<Page>;
 }>({
-  secondGuest: async ({ browser }, provide, testInfo) => {
-    const { baseURL, ...device } = testInfo.project.use;
+  secondPlayer: async ({ browser }, provide, testInfo) => {
     const contexts: BrowserContext[] = [];
 
     await provide(async (pack = PACK) => {
-      const context = await browser.newContext({ ...device, baseURL });
+      const context = await secondPlayerBrowser(browser, testInfo, pack);
 
       contexts.push(context);
-      await context.addCookies([
-        { name: PACK_COOKIE, value: pack, url: baseURL },
-      ]);
 
       return context.newPage();
     });

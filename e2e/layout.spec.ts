@@ -5,6 +5,7 @@ import { RULES } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import type { RoomView } from "../src/features/versus/versus";
 import { en, type InterfaceText } from "../src/i18n/en";
+import { test as signedIn } from "./fixtures/signedIn";
 
 const messages: InterfaceText = en;
 const t = createTranslator({ locale: "en", messages });
@@ -225,7 +226,7 @@ test("the game header stays on one line at 360px", async ({ page }) => {
   expect(await scrollsSideways(page)).toBe(false);
 });
 
-/** A versus room mid-match in Sentence building, the longest name. The tests run without a database, so the room's poll is answered here. */
+/** A versus room mid-match in Sentence building, the longest name. The room isn't in the database, so its poll is answered here. */
 const versusRoom = (code: string): RoomView => {
   const now = Date.now();
 
@@ -282,7 +283,8 @@ const versusRoom = (code: string): RoomView => {
   };
 };
 
-test("the versus header stays on one line at 360px", async ({ page }) => {
+// Versus is for accounts only (#519), so the room's page needs a signed-in player.
+signedIn("the versus header stays on one line at 360px", async ({ page }) => {
   const code = "TKQX";
 
   await page.setViewportSize({ width: 360, height: 740 });

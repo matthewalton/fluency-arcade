@@ -73,6 +73,27 @@ export async function signIn(
   ]);
 }
 
+/** A fresh test player, made straight in the test database, and `context` signed in as them. */
+export async function signInNewPlayer(
+  context: BrowserContext,
+  baseURL: string,
+): Promise<TestPlayer> {
+  const id = randomUUID();
+
+  await testDb.insert(schema.user).values({
+    id,
+    name: PLAYER_NAME,
+    email: `${id}@e2e.invalid`,
+    emailVerified: true,
+  });
+
+  const token = await newSession(id);
+
+  await signIn(context, baseURL, token);
+
+  return { id, name: PLAYER_NAME, token };
+}
+
 /**
  * A guest's setup (the pack picked, speech faked, the clock installed), then
  * a fresh test player, one per test so no test sees another's progress, and
@@ -81,19 +102,7 @@ export async function signIn(
 export const test = guest.extend<{ signedIn: TestPlayer }>({
   signedIn: [
     async ({ context, baseURL }, use) => {
-      const id = randomUUID();
-
-      await testDb.insert(schema.user).values({
-        id,
-        name: PLAYER_NAME,
-        email: `${id}@e2e.invalid`,
-        emailVerified: true,
-      });
-
-      const token = await newSession(id);
-
-      await signIn(context, baseURL ?? "", token);
-      await use({ id, name: PLAYER_NAME, token });
+      await use(await signInNewPlayer(context, baseURL ?? ""));
     },
     { auto: true },
   ],

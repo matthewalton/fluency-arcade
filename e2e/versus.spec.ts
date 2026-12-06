@@ -6,9 +6,7 @@ import { en } from "../src/i18n/en";
 import { listPacks } from "../src/packs";
 import { answersTo, targetFor } from "./fixtures/answers";
 import { prompt } from "./fixtures/duel";
-import { PACK } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
-import { test as signedIn } from "./fixtures/signedIn";
 import { escapeRegExp, t } from "./fixtures/text";
 import {
   duelHeading,
@@ -22,8 +20,8 @@ import {
 
 /**
  * Two players, each in their own browser, play Word Strike against each
- * other: two guests, then a test player against a guest. Each test waits on
- * what each player sees of the room.
+ * other, both signed in: Versus is for accounts only (#519). Each test waits
+ * on what each player sees of the room.
  */
 const WORD_STRIKE = en.modes["word-strike"];
 
@@ -48,16 +46,16 @@ async function playToWin(winner: Page, loser: Page) {
   }
 }
 
-test("two guests play a room joined by its code, then a rematch", async ({
+test("two players play a room joined by its code, then a rematch", async ({
   page,
-  secondGuest,
+  secondPlayer,
   isMobile,
 }) => {
   test.slow(
     isMobile,
     "Two browsers, a whole match, then a rematch: past 30s on a CI phone",
   );
-  const rival = await secondGuest();
+  const rival = await secondPlayer();
 
   await openVersus(page);
   const wordStrike = page.getByRole("radio", { name: WORD_STRIKE });
@@ -117,12 +115,12 @@ function openRoomPack(testInfo: TestInfo) {
   return pack.id;
 }
 
-test("a guest takes another guest's open room with FIND OPPONENT", async ({
+test("a player takes another player's open room with FIND OPPONENT", async ({
   page,
-  secondGuest,
+  secondPlayer,
 }, testInfo) => {
   const pack = openRoomPack(testInfo);
-  const stranger = await secondGuest(pack);
+  const stranger = await secondPlayer(pack);
 
   await page
     .context()
@@ -172,70 +170,51 @@ async function roomCode(page: Page) {
   return name.replace(label, "").replaceAll(" ", "");
 }
 
-/** The rival: a guest in a browser of their own, closed when the test ends, pass or fail. */
-const versus = signedIn.extend<{ rival: Page }>({
-  rival: [
-    async ({ browser, baseURL }, use) => {
-      const context = await browser.newContext({ baseURL });
+test("a Versus win goes on the record", async ({ page, secondPlayer }) => {
+  // Two browsers and a whole match.
+  test.slow();
+  const rival = await secondPlayer();
 
-      await context.addCookies([
-        { name: PACK_COOKIE, value: PACK, url: baseURL },
-      ]);
-      await use(await context.newPage());
-      await context.close();
-    },
-    { scope: "test" },
-  ],
+  await page.goto("/versus");
+  await page.getByRole("button", { name: en.versus.createButton }).click();
+
+  const code = await roomCode(page);
+
+  await rival.goto("/versus");
+  const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
+
+  // Typed before React owns the field, the code is lost and JOIN stays off.
+  await expectHydrated(codeBox);
+  await codeBox.fill(code);
+  await rival.getByRole("button", { name: en.versus.joinButton }).click();
+
+  // The player answers first every round; the rival never does.
+  const input = page.getByRole("textbox", { name: en.inputLabel });
+  const go = page.getByRole("button", { name: en.go });
+  let asked = "";
+
+  for (let round = 0; round < RULES.startHearts; round++) {
+    await expect(go).toBeEnabled();
+    await expect(prompt(page)).not.toHaveText(asked);
+    asked = await prompt(page).innerText();
+    await input.fill(answersTo(asked)[0]);
+    await go.click();
+  }
+
+  await expect(page.getByText(en.versus.youWin)).toBeVisible();
+
+  const record = page.getByRole("region", { name: en.versusRecord.title });
+
+  // Back with the browser's back button: the router still holds the Versus area read before the match (#499).
+  await page.goBack();
+  await expect(page).toHaveURL("/versus");
+  await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
+
+  // And again by BACK and the hub's VERSUS card.
+  await page.getByRole("link", { name: en.nav.backAria, exact: true }).click();
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { name: new RegExp(en.nav.versus) }).click();
+  await expect(page).toHaveURL("/versus");
+  await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
+  await expect(record).toContainText(t("versusArea.losses", { n: 0 }));
 });
-
-versus(
-  "a Versus win against a guest goes on the record",
-  async ({ page, rival }) => {
-    // Two browsers and a whole match.
-    versus.slow();
-    await page.goto("/versus");
-    await page.getByRole("button", { name: en.versus.createButton }).click();
-
-    const code = await roomCode(page);
-
-    await rival.goto("/versus");
-    const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
-
-    // Typed before React owns the field, the code is lost and JOIN stays off.
-    await expectHydrated(codeBox);
-    await codeBox.fill(code);
-    await rival.getByRole("button", { name: en.versus.joinButton }).click();
-
-    // The signed-in player answers first every round; the guest never does.
-    const input = page.getByRole("textbox", { name: en.inputLabel });
-    const go = page.getByRole("button", { name: en.go });
-    let asked = "";
-
-    for (let round = 0; round < RULES.startHearts; round++) {
-      await expect(go).toBeEnabled();
-      await expect(prompt(page)).not.toHaveText(asked);
-      asked = await prompt(page).innerText();
-      await input.fill(answersTo(asked)[0]);
-      await go.click();
-    }
-
-    await expect(page.getByText(en.versus.youWin)).toBeVisible();
-
-    const record = page.getByRole("region", { name: en.versusRecord.title });
-
-    // Back with the browser's back button: the router still holds the Versus area read before the match (#499).
-    await page.goBack();
-    await expect(page).toHaveURL("/versus");
-    await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
-
-    // And again by BACK and the hub's VERSUS card.
-    await page
-      .getByRole("link", { name: en.nav.backAria, exact: true })
-      .click();
-    await expect(page).toHaveURL("/");
-    await page.getByRole("link", { name: new RegExp(en.nav.versus) }).click();
-    await expect(page).toHaveURL("/versus");
-    await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
-    await expect(record).toContainText(t("versusArea.losses", { n: 0 }));
-  },
-);

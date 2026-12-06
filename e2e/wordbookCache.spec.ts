@@ -1,7 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
 import { PRACTICE_MIN_MISSED, RULES } from "../src/config/game";
-import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
 import { answersTo, targetFor } from "./fixtures/answers";
 import {
@@ -11,11 +10,15 @@ import {
   playToGameOver,
   prompt,
 } from "./fixtures/duel";
-import { PACK } from "./fixtures/guest";
 import { seedHistory, WORDS, wrong } from "./fixtures/history";
 import { expectHydrated } from "./fixtures/hydration";
 import { test as signedIn } from "./fixtures/signedIn";
-import { press, versusHearts, versusOver } from "./fixtures/versus";
+import {
+  press,
+  secondPlayerBrowser,
+  versusHearts,
+  versusOver,
+} from "./fixtures/versus";
 import {
   openWordbook,
   practiseButton,
@@ -27,17 +30,13 @@ import {
 const GIVEN = "qqqq";
 
 /**
- * A signed-in player, and `rival`: a guest in a browser of their own on the
- * same device, closed when the test ends, pass or fail.
+ * A signed-in player, and `rival`: another test player in a browser of their
+ * own on the same device, closed when the test ends, pass or fail.
  */
 const test = signedIn.extend<{ rival: Page }>({
   rival: async ({ browser }, provide, testInfo) => {
-    const { baseURL, ...device } = testInfo.project.use;
-    const context = await browser.newContext({ ...device, baseURL });
+    const context = await secondPlayerBrowser(browser, testInfo);
 
-    await context.addCookies([
-      { name: PACK_COOKIE, value: PACK, url: baseURL },
-    ]);
     await provide(await context.newPage());
     await context.close();
   },
@@ -160,7 +159,7 @@ test("the Wordbook stays cached until a game records words", async ({
 
 /**
  * A Versus match the rival ends clears the Wordbook this browser keeps too:
- * the player misses, the guest rival wins every round, and the player goes
+ * the player misses, the rival wins every round, and the player goes
  * back to the Wordbook without MENU (#501).
  */
 test("a Versus match the rival ends clears the cached Wordbook", async ({

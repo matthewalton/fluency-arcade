@@ -6,8 +6,9 @@ import { expectHydrated } from "./fixtures/hydration";
 
 /**
  * The daily challenge, the Wordbook and Study keep an account's history
- * (ADR 0008), so a guest is asked to sign in there. Playing them signed in
- * is covered by the account journeys.
+ * (ADR 0008), and Versus is for accounts only (#519), so a guest is asked to
+ * sign in there. Playing them signed in is covered by the account journeys
+ * and the Versus tests.
  */
 
 const signInDialog = (page: Page) =>
@@ -23,6 +24,32 @@ async function expectSignInOffer(page: Page, button: Locator) {
     .click();
   await expect(signInDialog(page)).toBeHidden();
 }
+
+test("the hub's VERSUS card, and its V key, ask a guest to sign in", async ({
+  page,
+}) => {
+  const versus = page.getByRole("button", { name: new RegExp(en.nav.versus) });
+
+  await page.goto("/");
+  await expectSignInOffer(page, versus);
+  await page.keyboard.press("v");
+  await expect(signInDialog(page)).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
+
+test("Versus and a room link send a guest back to the hub", async ({
+  page,
+}) => {
+  const versus = page.getByRole("button", { name: new RegExp(en.nav.versus) });
+
+  await page.goto("/versus");
+  await expect(page).toHaveURL("/");
+  await expect(versus).toBeVisible();
+
+  await page.goto("/versus/ABCD");
+  await expect(page).toHaveURL("/");
+  await expect(versus).toBeVisible();
+});
 
 const wordbookPrompt = (page: Page) =>
   page.getByRole("main").getByText(en.wordbook.guestTitle);
