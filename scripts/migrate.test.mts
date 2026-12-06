@@ -4,7 +4,9 @@ import { test } from "node:test";
 import {
   ciRefusal,
   deploySkip,
+  migratingLine,
   pendingMigrations,
+  pooledHostError,
   readJournal,
 } from "./migrate.mts";
 
@@ -82,5 +84,43 @@ test("previews, development, Checks and local builds skip the deploy-time migrat
   assert.equal(
     deploySkip({ VERCEL_ENV: "" }),
     "Skipping migrations: VERCEL_ENV is unset; only production builds migrate",
+  );
+});
+
+test("a production run names no host, so the deploy log shows no secret", () => {
+  assert.equal(
+    migratingLine("production", PROD),
+    "Migrating the production database",
+  );
+  assert.equal(
+    migratingLine("PRODUCTION", PROD),
+    "Migrating the PRODUCTION database",
+  );
+});
+
+test("dev and throwaway-branch runs name the host they reach", () => {
+  assert.equal(
+    migratingLine("dev", BRANCH),
+    `Migrating the dev database at ${BRANCH}`,
+  );
+  assert.equal(
+    migratingLine("throwaway branch", BRANCH),
+    `Migrating the throwaway branch database at ${BRANCH}`,
+  );
+});
+
+test("a production run refused for the pooled host names no host either", () => {
+  assert.equal(
+    pooledHostError("production", "ep-prod-pooler.eu-west-2.aws.neon.tech"),
+    "✗ The production database URL is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.",
+  );
+});
+
+test("a dev run refused for the pooled host names the host", () => {
+  const pooled = "ep-dev-pooler.eu-west-2.aws.neon.tech";
+
+  assert.equal(
+    pooledHostError("dev", pooled),
+    `✗ ${pooled} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`,
   );
 });
