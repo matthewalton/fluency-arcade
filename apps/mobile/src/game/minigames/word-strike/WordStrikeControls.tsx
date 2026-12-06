@@ -81,6 +81,8 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
           submitBehavior="submit"
           placeholder={t("hintTypeIn", { language })}
           placeholderTextColor={colors.muted}
+          // START AGAIN mounts the input mid-game: the native prop opens the keyboard with it.
+          autoFocus={inGame}
           autoCapitalize="none"
           autoCorrect={false}
           spellCheck={false}
