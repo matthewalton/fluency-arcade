@@ -299,3 +299,23 @@ export const COACH = {
 
 /** How long a username may be, in characters (#364). */
 export const USERNAME = { min: 3, max: 16 } as const;
+
+/** Challenge ratings (#513, ADR 0024): Elo per item and prompt kind, per language pack. */
+export const CHALLENGE_RATING = {
+  /** The seed of a pack's easiest tier... */
+  seedEasiest: 800,
+  /** ...and its hardest; the tiers between are spread evenly. */
+  seedHardest: 1600,
+  /** The player's side of every Elo step until Arena ratings exist (#418). */
+  player: 1200,
+  /** K for a challenge with fewer than this many answers... */
+  newAnswers: 20,
+  newK: 32,
+  /** ...then this K below this many answers... */
+  settlingAnswers: 100,
+  settlingK: 16,
+  /** ...then this K. */
+  settledK: 8,
+  min: 400,
+  max: 2400,
+} as const;

@@ -1,9 +1,10 @@
 /**
  * Database schema. The first four tables are Better Auth's (user, session,
  * account, verification) and must keep these field names; then game data
- * owned by an account (ADR 0006, ADR 0008 for word history, and Gauntlet runs), and last
- * the versus rooms, which belong to no account (ADR 0012), and the versus
- * record finished matches leave for the accounts that played them.
+ * owned by an account (ADR 0006, ADR 0008 for word history, and Gauntlet
+ * runs); the challenge ratings every account's answers move (ADR 0024); and
+ * last the versus rooms, which belong to no account (ADR 0012), and the
+ * versus record finished matches leave for the accounts that played them.
  */
 import { sql } from "drizzle-orm";
 import {
@@ -256,6 +257,25 @@ export const gauntletRun = pgTable(
     index("gauntlet_run_best_idx").on(t.userId, t.packId, t.mode, t.rounds),
     index("gauntlet_run_week_idx").on(t.packId, t.mode, t.finishedAt),
   ],
+);
+
+/**
+ * Challenge ratings: how hard each challenge (an item asked in one prompt
+ * kind) is in its pack, an Elo rating moved by every account's answers
+ * (ADR 0024). Belongs to no account; a challenge with no row reads its seed.
+ */
+export const challengeRating = pgTable(
+  "challenge_rating",
+  {
+    packId: text("pack_id").notNull(),
+    itemId: text("item_id").notNull(),
+    promptKind: text("prompt_kind", { enum: PROMPT_KINDS }).notNull(),
+    rating: integer("rating").notNull(),
+    /** Rounds counted into the rating; K falls as it grows. */
+    answers: integer("answers").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.packId, t.itemId, t.promptKind] })],
 );
 
 /** A seat's account. Deleting the account clears it, so the other player's record keeps the match. */
