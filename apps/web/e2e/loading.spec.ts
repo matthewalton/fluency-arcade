@@ -207,6 +207,24 @@ guest(
   },
 );
 
+guest(
+  "the hub's first paint never guesses the VERSUS card's line (#519)",
+  async ({ page, browser }) => {
+    await page.goto("/");
+    const hub = await staticShell(page, browser, "/", { status: false });
+
+    await expectPainted(hub, en.nav.versus);
+
+    for (const line of [en.nav.versusLine, en.nav.guestLine]) {
+      await expect(
+        hub.getByText(line, { exact: true }).locator("visible=true"),
+      ).toHaveCount(0);
+    }
+
+    await hub.context().close();
+  },
+);
+
 signedIn(
   "Daily: the game frame and LOADING are in the first paint (#502)",
   async ({ page, browser }) => {

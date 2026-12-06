@@ -5,7 +5,7 @@ import { ArrowNav } from "../../components/ArrowNav";
 import { BookIcon } from "../../components/icons/BookIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { HEART_PATH } from "../../components/pixelHeart";
-import { HubCard } from "./HubCard";
+import { HubCard, HubCardFace } from "./HubCard";
 import { RememberedStudyCard } from "./RememberedStudyCard";
 import { VersusCard } from "./VersusCard";
 
@@ -19,8 +19,9 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
  * `daily`, the daily challenge's card, then LEADERBOARD. STUDY opens the
  * Wordbook as this browser left it for `packId`, and VERSUS asks a guest to
  * sign in (`VersusCard`); a page's fallback, with no pack or account yet,
- * shows the same cards with STUDY to plain `/wordbook` and VERSUS to
- * `/versus`. Keys: the arrow keys move between the cards (`ArrowNav`), V
+ * shows the same cards with STUDY to plain `/wordbook` and VERSUS's frame
+ * with its line kept empty, as the DAILY card's is: the line depends on the
+ * account, so it is never guessed. Keys: the arrow keys move between the cards (`ArrowNav`), V
  * opens VERSUS.
  */
 export async function HubCards({
@@ -73,12 +74,12 @@ export async function HubCards({
       {packId ? (
         <VersusCard {...versus} />
       ) : (
-        <HubCard
-          href="/versus"
-          hotkey="v"
-          className={n.cardVersus}
-          {...versus}
-        />
+        <div
+          className={`${n.card} ${n.cardVersus} ${n.cardIdle}`}
+          aria-hidden="true"
+        >
+          <HubCardFace {...versus} line={"\u00a0"} />
+        </div>
       )}
       {packId ? (
         <RememberedStudyCard packId={packId} {...study} />
