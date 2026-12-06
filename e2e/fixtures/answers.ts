@@ -47,23 +47,34 @@ export const answersTo = (prompt: string) => [
   ...meaningsOf(prompt),
 ];
 
-/** The gap sentence shown with this translation. */
-function gapFor(translation: string) {
-  const gap = askableGaps(pack).find((g) => g.translation === translation);
-
-  if (!gap) {
-    throw new Error(`No gap sentence translates as "${translation}"`);
-  }
-
-  return gap;
-}
-
 /** Gap Guard: the pieces that fill the gap of a sentence with this translation (two sentences may share one, e.g. "The house is big."). */
 export const gapAnswers = (translation: string) =>
   askableGaps(pack)
     .filter((g) => g.translation === translation)
     .map((g) => g.answer);
 
-/** Sentence building: the round's tiles in the sentence's order, as the board shows them unshuffled. */
-export const sentenceWords = (translation: string) =>
-  buildSentenceRound(pack, gapFor(translation), false).options ?? [];
+/** The same multiset of words, in any order. */
+const sameWords = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length &&
+  [...a].sort().join("\n") === [...b].sort().join("\n");
+
+/**
+ * Sentence building: the round's tiles in the sentence's order, as the board
+ * shows them unshuffled. Two sentences may share a translation ("I read a
+ * book." is "Yo leo un libro." and "Leo un libro."), so `shown` (the tiles on
+ * the board) picks the one dealt.
+ */
+export function sentenceWords(translation: string, shown: readonly string[]) {
+  const words = askableGaps(pack)
+    .filter((g) => g.translation === translation)
+    .map((g) => buildSentenceRound(pack, g, false).options ?? [])
+    .find((options) => sameWords(options, shown));
+
+  if (!words) {
+    throw new Error(
+      `No gap sentence translates as "${translation}" with these tiles`,
+    );
+  }
+
+  return words;
+}

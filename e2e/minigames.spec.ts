@@ -151,7 +151,10 @@ test("Sentence building", async ({ page }) => {
   const build = async (order: "right" | "reversed") => {
     await expect(tiles.getByRole("button").first()).toBeEnabled();
     const translation = await prompt(page).innerText();
-    const words = sentenceWords(translation);
+    const words = sentenceWords(
+      translation,
+      await tiles.getByRole("button").allTextContents(),
+    );
 
     for (const word of order === "right" ? words : words.reverse()) {
       await tiles
