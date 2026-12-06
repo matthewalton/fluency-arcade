@@ -438,7 +438,6 @@ export const en = {
     accountAria: "Account: {name}",
     signInMethods: "SIGN-IN METHODS",
     linked: "LINKED",
-    linkedAria: "{provider}: linked",
     link: "LINK",
     linkAria: "Link {provider}",
     linkTaken:
@@ -525,7 +524,6 @@ export const en = {
     youLeft: "YOU LEFT",
   },
   versus: {
-    panelTitle: "VERSUS",
     createTitle: "CREATE A ROOM",
     /** Over the game grid, and over the direction switch beside it. */
     game: "GAME",
@@ -633,8 +631,6 @@ export const en = {
   wordbook: {
     title: "WORDBOOK",
     pageTitle: "Wordbook",
-    /** Accessible name of the icon-only link on a phone. */
-    linkAria: "Wordbook",
     /** The account menu's Wordbook row, which shows the missed count as a bare number. */
     missedRowAria: "Wordbook: {n} missed words",
     missedRowAriaOne: "Wordbook: 1 missed word",
