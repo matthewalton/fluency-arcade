@@ -1,5 +1,10 @@
 [
   {
+    "name": "@better-auth/expo",
+    "licence": "MIT",
+    "url": "https://www.better-auth.com/docs/integrations/expo"
+  },
+  {
     "name": "@neondatabase/serverless",
     "licence": "MIT",
     "url": "https://neon.com"
