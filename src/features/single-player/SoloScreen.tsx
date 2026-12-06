@@ -11,13 +11,7 @@ import {
 } from "@/features/single-player/soloSettings";
 import { useVoices } from "@/features/sound/useVoices";
 import type { MissedLists } from "@/features/study/missedLists";
-import { narrowMissed } from "@/features/wordbook/wordbookFilter";
-import {
-  getMinigame,
-  MINIGAMES,
-  minigamesFor,
-  practicePool,
-} from "@/game/minigames";
+import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 import type { LanguagePack } from "@/packs/types";
@@ -80,7 +74,7 @@ function SoloView({
   const settings = useSoloSettings();
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const visible = useViewportHeight();
-  const { view, play, toMenu } = useSoloView(pack, settings.direction);
+  const { view, play, toMenu } = useSoloView(pack, settings.direction, missed);
   const { duel } = view;
   const inDuel = duel != null && pack != null;
 
@@ -116,7 +110,6 @@ function SoloView({
           pack={pack}
           settings={settings}
           practice={duel.practice}
-          missed={missed}
           account={account}
           onMenu={toMenu}
           onOpenSignIn={openSignIn}
@@ -133,7 +126,6 @@ function SoloGame({
   pack,
   settings,
   practice,
-  missed,
   account,
   onMenu,
   onOpenSignIn,
@@ -142,7 +134,6 @@ function SoloGame({
   pack: LanguagePack;
   settings: SoloSettings;
   practice: SoloPractice | undefined;
-  missed: MissedLists | null;
   account: Account;
   onMenu: () => void;
   onOpenSignIn: () => void;
@@ -159,24 +150,13 @@ function SoloGame({
     );
   }
 
-  // The missed items a practice duel deals: the Wordbook's filtered ones, when it was filtered.
-  const practiceItems =
-    practice &&
-    missed &&
-    practicePool(
-      minigame,
-      pack,
-      narrowMissed(missed, practice.itemIds),
-      practice.direction,
-    );
-
   return (
     <Duel
       pack={pack}
       minigame={minigame}
       direction={practice?.direction ?? settings.direction}
       difficulty={settings.difficulty}
-      practice={practiceItems?.length ? practiceItems : null}
+      practice={practice?.itemIds ?? null}
       onMenu={onMenu}
       account={account}
       onOpenSignIn={onOpenSignIn}
