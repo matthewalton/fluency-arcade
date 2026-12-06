@@ -30,7 +30,10 @@ function screens(t: Translator) {
       name: t("nav.leaderboard"),
       strip: n.areaLeaderboard,
     },
-    account: { name: t("account.page.title"), strip: n.areaLegal },
+    account: {
+      name: t("account.page.title"),
+      strip: `${n.areaLegal} ${n.areaTitleInline}`,
+    },
     privacy: {
       name: t("legal.privacyTitle").toUpperCase(),
       strip: n.areaLegal,
