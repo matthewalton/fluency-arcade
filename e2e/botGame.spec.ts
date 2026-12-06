@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { BOTS } from "../src/config/game";
 import { PACK_COOKIE } from "../src/features/language/packCookie";
 import { en } from "../src/i18n/en";
+import { fastForwardTo } from "./fixtures/duel";
 import { expectHydrated } from "./fixtures/hydration";
 import { t } from "./fixtures/text";
 
@@ -44,7 +45,7 @@ test("a bot game plays to game over, and the Versus area remembers BOT and the b
     }
   });
 
-  const again = page.getByRole("button", { name: en.bots.playAgain });
+  const again = playAgain(page);
 
   await expect(again).toBeVisible({ timeout: 120_000 });
   await expect(page.getByText(en.versus.roundsWon)).toBeVisible();
@@ -75,6 +76,10 @@ function sentFrom(page: Page): string[] {
   return sent;
 }
 
+/** Game over's PLAY AGAIN. */
+const playAgain = (page: Page) =>
+  page.getByRole("button", { name: en.bots.playAgain });
+
 /** Opens a bot game of this game against BLITZ from the Versus area's BOT mode. */
 async function playBlitz(page: Page, game: string) {
   await page.goto("/versus");
@@ -85,18 +90,6 @@ async function playBlitz(page: Page, game: string) {
   await page.getByRole("radio", { name: new RegExp(BOTS.blitz.name) }).click();
   await page.getByRole("radio", { name: game }).click();
   await page.getByRole("link", { name: en.bots.play }).click();
-}
-
-/** Moves the clock on a second at a time until PLAY AGAIN shows, so no fuse or race runs in real time. */
-async function fastForwardToGameOver(page: Page) {
-  const again = page.getByRole("button", { name: en.bots.playAgain });
-
-  await expect(async () => {
-    await page.clock.fastForward(1000);
-    await expect(again).toBeVisible({ timeout: 100 });
-  }).toPass({ intervals: [0], timeout: 90_000 });
-
-  return again;
 }
 
 test("Matching pairs against a bot: it claims pairs on the shared board, to game over (#445)", async ({
@@ -112,16 +105,16 @@ test("Matching pairs against a bot: it claims pairs on the shared board, to game
 
   await expect(board).toBeVisible();
   // BLITZ's pairs are blocked for the player and say whose they are.
-  await expect(async () => {
-    await page.clock.fastForward(1000);
-    await expect(
-      board.getByRole("button", {
+  await fastForwardTo(
+    page,
+    board
+      .getByRole("button", {
         name: t("versus.rivalPair", { rival: BOTS.blitz.name }),
-      }),
-    ).not.toHaveCount(0, { timeout: 100 });
-  }).toPass({ intervals: [0], timeout: 30_000 });
+      })
+      .first(),
+  );
 
-  await fastForwardToGameOver(page);
+  await fastForwardTo(page, playAgain(page), 90_000);
   await expect(page.getByText(en.versus.roundsWon)).toBeVisible();
   expect(sent).toEqual([]);
 });
@@ -151,7 +144,7 @@ test("Typing race against a bot: its words count beside yours, to game over (#44
     }),
   ).toBeVisible();
 
-  await fastForwardToGameOver(page);
+  await fastForwardTo(page, playAgain(page), 90_000);
   await expect(
     page.getByRole("rowheader", { name: BOTS.blitz.name }),
   ).toBeVisible();
