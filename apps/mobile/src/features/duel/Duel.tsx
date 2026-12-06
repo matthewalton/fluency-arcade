@@ -1,5 +1,7 @@
+import { duelDirection } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { useQuery } from "@tanstack/react-query";
 import { type ComponentType, useEffect, useState } from "react";
 import {
   Animated,
@@ -12,6 +14,7 @@ import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { useSignedIn } from "@/features/account/authClient";
 import type { ControlsProps } from "@/game/controlsProps";
 import { ChoiceControls } from "@/game/minigames/gap-guard/ChoiceControls";
 import {
@@ -23,9 +26,11 @@ import { useSoloDuel } from "@/game/useSoloDuel";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
+import { bestQuery } from "./accountSaves";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { PromptBoard } from "./PromptBoard";
+import { useSaveDuel } from "./useSaveDuel";
 
 /** How each minigame takes answers, in the strip under the prompt. */
 const CONTROLS: Record<MobileMinigameId, ComponentType<ControlsProps>> = {
@@ -64,25 +69,42 @@ function HurtFlash() {
 
 /**
  * One duel: the ready screen, the rounds and game over, with BACK to the hub
- * above the board. The board shrinks to stay above the keyboard.
+ * above the board. The board shrinks to stay above the keyboard. A signed-in
+ * account's duel counts in its word history and best scores; a guest's keeps
+ * nothing.
  */
 export function Duel({
   pack,
   minigameId,
   difficulty,
   onBack,
+  onOpenSignIn,
 }: {
   pack: LanguagePack;
   minigameId: MobileMinigameId;
   difficulty: Difficulty;
   onBack: () => void;
+  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
+  const rules = MINIGAME_RULES[minigameId];
+  const packId = pack.meta.id;
+  const signedIn = useSignedIn();
+  const { data: best = null } = useQuery(
+    bestQuery(packId, minigameId, signedIn),
+  );
   const { state, fuseLit, start, submit } = useSoloDuel(
     pack,
-    MINIGAME_RULES[minigameId],
+    rules,
     { direction: DIRECTION, difficulty },
+    best,
+  );
+
+  useSaveDuel(
+    signedIn,
+    { packId, minigameId, direction: duelDirection(minigameId, DIRECTION) },
+    state,
   );
   const Controls = CONTROLS[minigameId];
 
@@ -102,7 +124,13 @@ export function Duel({
           </Text>
           <Hud state={state} />
           {state.phase === "gameOver" ? (
-            <GameOverPanel state={state} pack={pack} onStart={start} />
+            <GameOverPanel
+              state={state}
+              pack={pack}
+              signedIn={signedIn}
+              onStart={start}
+              onOpenSignIn={onOpenSignIn}
+            />
           ) : (
             <>
               <PromptBoard

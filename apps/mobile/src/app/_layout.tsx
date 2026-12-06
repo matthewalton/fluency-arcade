@@ -2,6 +2,7 @@ import { Jua_400Regular } from "@expo-google-fonts/jua/400Regular";
 import { PixelifySans_400Regular } from "@expo-google-fonts/pixelify-sans/400Regular";
 import { PixelifySans_700Bold } from "@expo-google-fonts/pixelify-sans/700Bold";
 import { en } from "@fluency-arcade/core/i18n/en";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -15,6 +16,9 @@ import { colors } from "@/theme/theme";
 // The splash screen stays up until the fonts and the remembered settings are in.
 void SplashScreen.preventAutoHideAsync();
 
+/** Keeps what the app reads of a signed-in account (its best score, game over's reads). */
+const queryClient = new QueryClient();
+
 /** Hides the splash screen once the first screen is drawn. */
 function Ready() {
   useEffect(() => {
@@ -26,7 +30,7 @@ function Ready() {
 
 /**
  * The app's frame: the two fonts, the English interface text (ADR 0023), the
- * guest's remembered settings, and the screens, which change with no slide
+ * remembered settings, what is read of a signed-in account, and the screens, which change with no slide
  * (pixel style: no smooth motion).
  */
 export default function RootLayout() {
@@ -44,16 +48,18 @@ export default function RootLayout() {
     <IntlProvider locale="en" messages={en} timeZone="UTC">
       <StatusBar style="light" />
       <Suspense fallback={null}>
-        <SettingsProvider>
-          <Ready />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: "none",
-              contentStyle: { backgroundColor: colors.screen },
-            }}
-          />
-        </SettingsProvider>
+        <QueryClientProvider client={queryClient}>
+          <SettingsProvider>
+            <Ready />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: "none",
+                contentStyle: { backgroundColor: colors.screen },
+              }}
+            />
+          </SettingsProvider>
+        </QueryClientProvider>
       </Suspense>
     </IntlProvider>
   );

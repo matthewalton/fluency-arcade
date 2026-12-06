@@ -51,6 +51,7 @@ function PlayDuel({
       minigameId={minigameId}
       difficulty={difficulty}
       onBack={() => router.dismissTo("/")}
+      onOpenSignIn={() => router.push("/sign-in")}
     />
   );
 }
