@@ -1,18 +1,19 @@
 /**
- * What a versus room adds to each seat's word history (#425, ADR 0008):
+ * What a versus round adds to each seat's word history (#425, ADR 0008),
+ * in a room (written by the server) or a bot game (sent by the browser, #452):
  * each write that lands on a round (an answer, a pair, finished words, the
  * deadline) as the round log rows it means for each seat. The database
  * lands each write once, so each row is made once. No database here;
  * relative imports keep it loadable by `node --test`.
  */
-import { HISTORY_LIMITS } from "../../../config/game.ts";
-import { promptKindFor } from "../../../game/minigames/shared/ids.ts";
-import type { RacePiece } from "../../../game/minigames/typing-race/raceText.ts";
-import { isRightWord } from "../../../game/minigames/typing-race/raceWord.ts";
-import type { PromptKind, Reason, Round } from "../../../game/types.ts";
-import type { Seat } from "../versus.ts";
-import { pairTiles } from "../versusPairs.ts";
-import type { RoundRow } from "./versusRules.ts";
+import { HISTORY_LIMITS } from "../../config/game.ts";
+import { promptKindFor } from "../../game/minigames/shared/ids.ts";
+import type { RacePiece } from "../../game/minigames/typing-race/raceText.ts";
+import { isRightWord } from "../../game/minigames/typing-race/raceWord.ts";
+import type { PromptKind, Reason, Round } from "../../game/types.ts";
+import type { RoundRow } from "./server/versusRules.ts";
+import type { Seat } from "./versus.ts";
+import { pairTiles } from "./versusPairs.ts";
 
 /** One round log row for one seat, before it is tied to that seat's account. */
 export interface SeatRound {
@@ -23,7 +24,7 @@ export interface SeatRound {
   outcome: Reason;
   /** What the seat gave; null when too slow. */
   given: string | null;
-  /** From the fuse's start to when the server received it; null when too slow. */
+  /** From the fuse's start to when the answer landed (on the server for a room); null when too slow. */
   answerMs: number | null;
   at: Date;
 }

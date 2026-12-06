@@ -12,13 +12,13 @@ import {
 } from "../../game/minigames/shared/ids.ts";
 import type { Direction, Round } from "../../game/types.ts";
 import type { DuelRecord } from "../../server/history.ts";
+import type { Claims } from "../versus/versusPairs.ts";
 import {
   answerLog,
   boardTimeoutLog,
   pairLog,
   type SeatRound,
-} from "../versus/server/versusRoundLog.ts";
-import type { Claims } from "../versus/versusPairs.ts";
+} from "../versus/versusRoundLog.ts";
 
 type RoundRecord = DuelRecord["rounds"][number];
 type Asked = Pick<Round, "itemId" | "promptId" | "promptKind">;

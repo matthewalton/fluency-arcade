@@ -9,7 +9,7 @@ import type { Direction, Round, Side } from "@/game/types";
 import { useRoundClock } from "@/game/useRoundClock";
 import type { DuelRecord } from "@/server/history";
 
-import type { SeatRound } from "../versus/server/versusRoundLog";
+import type { SeatRound } from "../versus/versusRoundLog";
 import { roundFuseMs } from "../versus/versusRounds";
 import { botRecord, botRounds } from "./botHistory";
 import { useBotHistory } from "./useBotHistory";

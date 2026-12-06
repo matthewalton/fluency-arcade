@@ -11,13 +11,13 @@ import { loadPack } from "@/packs";
 import { getDb } from "../../../server/db";
 import { addItemStats } from "../../../server/itemStats";
 import { duel, roundResult } from "../../../server/schema";
-import { reportVersusError } from "./versusHealth";
 import {
   answerLog,
   boardTimeoutLog,
   raceLog,
   type SeatRound,
-} from "./versusRoundLog";
+} from "../versusRoundLog";
+import { reportVersusError } from "./versusHealth";
 import {
   playedOf,
   type Room,
