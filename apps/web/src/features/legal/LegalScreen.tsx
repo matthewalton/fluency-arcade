@@ -38,14 +38,14 @@ export async function LegalScreen({
     <div className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <div className={n.screen}>
         <AreaBar screen={screen} account={null} />
-        <article className={n.legalText}>
+        <main className={n.legalText}>
           {updated && (
             <p className={n.legalUpdated}>
               {t("legal.lastUpdated", { date: updated })}
             </p>
           )}
           {children}
-        </article>
+        </main>
       </div>
     </div>
   );
