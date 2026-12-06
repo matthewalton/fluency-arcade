@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# The mobile app's development server address: no secret, and every checkout needs it.
+!apps/mobile/.env.development
 !.env.example
 
 # vercel
