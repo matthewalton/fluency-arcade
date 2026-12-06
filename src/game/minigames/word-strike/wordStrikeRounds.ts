@@ -35,18 +35,47 @@ const promptKey = (text: string, pack: LanguagePack, lang: string) =>
  * ("cat" takes 猫 or ねこ); pinyin isn't, so "cat" takes only 猫.
  */
 export function acceptedTargets(pack: LanguagePack, prompt: string): string[] {
-  const lang = pack.meta.base.code;
-  const key = promptKey(prompt, pack, lang);
+  const key = promptKey(prompt, pack, pack.meta.base.code);
   const typed = (reading: string | undefined) =>
     reading && !isWrongScript(reading, pack.meta.target.script)
       ? [reading]
       : [];
 
   return unique(
-    askableWords(pack)
-      .filter((w) => w.base.some((b) => promptKey(b, pack, lang) === key))
-      .flatMap((w) => [w.target, ...(w.targetAlt ?? []), ...typed(w.reading)]),
+    (wordsByPrompt(pack).get(key) ?? []).flatMap((w) => [
+      w.target,
+      ...(w.targetAlt ?? []),
+      ...typed(w.reading),
+    ]),
   );
+}
+
+const promptGroups = new WeakMap<LanguagePack, Map<string, WordItem[]>>();
+
+/**
+ * The pack's askable words grouped by the prompts their meanings show, in pack
+ * order. Built once per pack: normalising every meaning for each round made
+ * dealing a round scan the whole pack.
+ */
+function wordsByPrompt(pack: LanguagePack): Map<string, WordItem[]> {
+  let groups = promptGroups.get(pack);
+
+  if (!groups) {
+    groups = new Map();
+    const lang = pack.meta.base.code;
+
+    for (const word of askableWords(pack)) {
+      for (const key of new Set(
+        word.base.map((b) => promptKey(b, pack, lang)),
+      )) {
+        groups.set(key, [...(groups.get(key) ?? []), word]);
+      }
+    }
+
+    promptGroups.set(pack, groups);
+  }
+
+  return groups;
 }
 
 /** Words that only share a reading (橋 and 箸, both はし) stay apart: the reading isn't one of the forms. */
