@@ -29,16 +29,15 @@ export function VersusArea({ record }: { record: SlotRecord }) {
   const settings = useSoloSettings();
   const { direction } = settings;
   const raceText = raceTextSetting.useValue();
-  const { game, random, ticked, dealable, speaks, plays, pick, tick } =
-    useVersusPick({
-      pack,
-      content,
-      settings: {
-        direction,
-        difficulty: settings.difficulty,
-        raceText,
-      },
-    });
+  const { game, random, ticked, dealable, plays, pick, tick } = useVersusPick({
+    pack,
+    content,
+    settings: {
+      direction,
+      difficulty: settings.difficulty,
+      raceText,
+    },
+  });
   const room = useRoomActions({
     pack,
     // RANDOM's game is drawn by the server; Word Strike stands in for it here.
@@ -60,7 +59,6 @@ export function VersusArea({ record }: { record: SlotRecord }) {
             value={random ? "random" : game}
             ticked={ticked}
             dealable={dealable}
-            speaks={speaks}
             onPick={pick}
             onTick={tick}
           />

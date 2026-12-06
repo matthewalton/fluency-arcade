@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import {
   matchEnded,
   mayChangeSettings,
@@ -8,6 +10,7 @@ import {
 import { settingsChange, settleChoice } from "@/features/versus/versusRounds";
 import { loadPack } from "@/packs";
 
+import { VERSUS_TAG } from "./data/versusRecord";
 import { refused, roomSettings, seated, view } from "./versusRequest";
 import { changeSettings, reload } from "./versusRoom";
 import { settingsOf } from "./versusRules";
@@ -61,6 +64,10 @@ export async function changeRoomSettings(
 
   // The finished match goes into the versus record under the game it was played in.
   await recordMatch(room, before, now);
+
+  if (matchEnded(before)) {
+    updateTag(VERSUS_TAG);
+  }
 
   if (!(await changeSettings(room, settingsChange(pack, settled)))) {
     return unchanged;

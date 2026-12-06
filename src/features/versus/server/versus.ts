@@ -1,5 +1,6 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { z } from "zod";
 
 import { HISTORY_LIMITS, RACE, VERSUS } from "@/config/game";
@@ -12,6 +13,7 @@ import {
 import type { RealtimeGrant } from "@/lib/realtime";
 
 import { listenGrant } from "../../../server/realtime";
+import { VERSUS_TAG } from "./data/versusRecord";
 import { answer } from "./versusAnswer";
 import { advance } from "./versusDeal";
 import { settledSnapshot } from "./versusNextGame";
@@ -133,6 +135,11 @@ export async function answerRound(
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
 
+  if (matchEnded(snapshot)) {
+    // The winning answer recorded the match: the Versus area's record shows it however the player goes back.
+    updateTag(VERSUS_TAG);
+  }
+
   return { ok: true, seat: found.seat, snapshot };
 }
 
@@ -211,6 +218,8 @@ export async function leaveRoom(
 
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
+  // Also the rival's way back, and a match only the room's poll recorded (every Typing race).
+  updateTag(VERSUS_TAG);
 }
 
 /** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. */
