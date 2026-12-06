@@ -1,13 +1,18 @@
 "use client";
 
+import { lineFor } from "@fluency-arcade/core/features/coach/gameOverLine";
+import {
+  type GameOverTip,
+  gameOverTip,
+  missedIds,
+} from "@fluency-arcade/core/features/coach/gameOverTip";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { gameOverReadsQuery, missedIds } from "@/features/coach/gameOverReads";
-import { type GameOverTip, gameOverTip } from "@/features/coach/gameOverTip";
+import { gameOverReadsQuery } from "@/features/coach/gameOverReads";
 import type { DailyLoad } from "@/features/daily/useDailyStatus";
 import type { Translator } from "@/i18n/translator";
 
@@ -15,7 +20,6 @@ import { BookIcon } from "../../components/icons/BookIcon";
 import { Button } from "../../components/ui/Button";
 import { useWordbookHref } from "../wordbook/useWordbookHref";
 import { CoachBubble } from "./CoachBubble";
-import { lineFor } from "./gameOverLine";
 
 import a from "../account/account.module.css";
 import c from "./coach.module.css";

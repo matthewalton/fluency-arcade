@@ -1,4 +1,4 @@
-import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
+import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
 import { roundsByGame } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type {
@@ -91,29 +91,7 @@ export function sendDuel(
   state: DuelState,
   endedAt: number,
 ): Promise<void> {
-  const { daily, ...rest } = meta;
-  const record: DuelRecord = {
-    id,
-    ...rest,
-    daily,
-    mode: "solo",
-    score: state.score,
-    stageReached: state.stage,
-    durationMs: Math.round(Math.max(0, endedAt - state.startedAt)),
-    rounds: state.rounds.slice(0, HISTORY_LIMITS.maxRounds).map((p) => ({
-      itemId: p.round.itemId,
-      promptId: p.round.promptId,
-      promptKind: p.round.promptKind,
-      outcome: p.reason,
-      given:
-        p.reason === "timeout"
-          ? null
-          : (p.given ?? "").slice(0, HISTORY_LIMITS.maxGivenLength),
-      answerMs: p.answerMs == null ? null : Math.round(p.answerMs),
-      stage: p.stage,
-      atMs: Math.round(p.atMs),
-    })),
-  };
+  const record: DuelRecord = duelRecordOf(id, meta, state, endedAt);
 
   return sendRecord(record);
 }
