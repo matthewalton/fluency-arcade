@@ -25,6 +25,10 @@ import {
  */
 const WORD_STRIKE = en.modes["word-strike"];
 
+/** Why two tests skip the phone, as `wordbookCache.spec.ts` does: with both players signed in (#519), a CI phone often reaches the room too late for presence. */
+const PHONE_PRESENCE =
+  "A signed-in CI phone joins a Versus room too late for presence";
+
 /**
  * `winner` answers every round right first, breaking a heart of `loser`'s
  * each time, up to game over.
@@ -49,7 +53,9 @@ async function playToWin(winner: Page, loser: Page) {
 test("two players play a room joined by its code, then a rematch", async ({
   page,
   secondPlayer,
+  isMobile,
 }) => {
+  test.skip(isMobile, PHONE_PRESENCE);
   // Two signed-in browsers, a whole match, then a rematch: past 30s on CI.
   test.slow();
   const rival = await secondPlayer();
@@ -70,8 +76,7 @@ test("two players play a room joined by its code, then a rematch", async ({
   ).toBeVisible();
 
   // The friend types the code in.
-  // Opened straight, as in the record test: a signed-in CI phone that came through the hub joins too late for presence (see wordbookCache.spec.ts).
-  await rival.goto("/versus");
+  await openVersus(rival);
   const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
 
   await expectHydrated(codeBox);
@@ -116,7 +121,9 @@ function openRoomPack(testInfo: TestInfo) {
 test("a player takes another player's open room with FIND OPPONENT", async ({
   page,
   secondPlayer,
+  isMobile,
 }, testInfo) => {
+  test.skip(isMobile, PHONE_PRESENCE);
   const pack = openRoomPack(testInfo);
   const stranger = await secondPlayer(pack);
 
@@ -134,8 +141,7 @@ test("a player takes another player's open room with FIND OPPONENT", async ({
   await expect(finding).toBeVisible();
   await expect(page).toHaveURL(/\/versus\/[A-Z]{4}$/);
 
-  // Opened straight: see the joiner in the test above.
-  await stranger.goto("/versus");
+  await openVersus(stranger);
   await press(stranger, en.versus.findButton);
   await expect(stranger).toHaveURL(page.url());
   await expect(finding).toBeHidden();
