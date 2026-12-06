@@ -61,6 +61,8 @@ const duelSchema = z.strictObject({
     Object.keys(MINIGAME_PROMPT_KINDS) as [MinigameId, ...MinigameId[]],
   ),
   direction: z.enum(DIRECTIONS).nullable(),
+  /** A solo duel, or a bot game (#452); versus rounds are written by the server alone. */
+  mode: z.enum(["solo", "bot"]),
   score: z.int().min(0).max(MAX_SCORE),
   stageReached: z.int().min(1).max(MAX_STAGE),
   /** From the first prompt to game over or leaving. */
@@ -134,6 +136,11 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
     ...parsed.data,
     direction: recordedDirection(parsed.data.minigameId, parsed.data.direction),
   };
+
+  // A bot game keeps no best score and is never a daily challenge.
+  if (d.mode === "bot" && (d.score > 0 || d.daily)) {
+    return null;
+  }
 
   if (!listPacks().some((p) => p.id === d.packId)) {
     return null;
@@ -218,7 +225,7 @@ export async function recordDuel(input: unknown): Promise<void> {
         packId: d.packId,
         minigameId: d.minigameId,
         direction: d.direction,
-        mode: "solo",
+        mode: d.mode,
         score: d.score,
         stageReached: d.stageReached,
         rounds: d.rounds.length,

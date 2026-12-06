@@ -91,6 +91,7 @@ export function sendDuel(
     id,
     ...rest,
     daily,
+    mode: "solo",
     score: state.score,
     stageReached: state.stage,
     durationMs: Math.round(Math.max(0, endedAt - state.startedAt)),
