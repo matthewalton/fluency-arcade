@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { getShellTranslations } from "@/i18n/shellTranslations";
-
 import { ArrowNav } from "../../components/ArrowNav";
 import { BookIcon } from "../../components/icons/BookIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
@@ -19,21 +17,17 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
  * The hub's cards (boards LayoutCalmHub*, LbHub*): one link to each area,
  * `daily`, the daily challenge's card, then LEADERBOARD. STUDY opens the
  * Wordbook as this browser left it for `packId`; a page's fallback, with no
- * pack yet, shows the same cards with STUDY to plain `/wordbook`, their words
- * unseen until the interface language is known. Keys: the arrow keys move between
- * the cards (`ArrowNav`), V opens the Versus area (`HotkeyLink`). `shell` is for
- * the static shell, in the default interface language.
+ * pack yet, shows the same cards with STUDY to plain `/wordbook`. Keys: the arrow keys move between
+ * the cards (`ArrowNav`), V opens the Versus area (`HotkeyLink`).
  */
 export async function HubCards({
   daily,
   packId,
-  shell = false,
 }: {
   daily: ReactNode;
   packId?: string;
-  shell?: boolean;
 }) {
-  const t = shell ? await getShellTranslations() : await getTranslations();
+  const t = await getTranslations();
   const study = {
     className: n.cardStudy,
     name: t("nav.study"),

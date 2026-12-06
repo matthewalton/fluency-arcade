@@ -1,7 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { getMessages } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
 
 import { QueryProvider } from "@/components/QueryProvider";
 import { GAME_NAME } from "@/config/game";
@@ -10,7 +10,6 @@ import { fill } from "@/fonts/fill";
 import { pixel } from "@/fonts/pixel";
 import { words } from "@/fonts/words";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
-import { ShellInterfaceText } from "@/i18n/ShellInterfaceText";
 import { SHARE_CARD } from "@/lib/seo";
 
 import "./globals.css";
@@ -49,19 +48,17 @@ export const viewport: Viewport = {
   themeColor: "#2A2440",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Named, so no cookie is read: the shell is static (ADR 0011).
-  const messages = await getMessages({ locale: DEFAULT_INTERFACE_LANG });
-
+/** next-intl's provider takes the locale, messages and time zone from the request config (`src/i18n/request.ts`). */
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={DEFAULT_INTERFACE_LANG}
       className={`${pixel.variable} ${fill.variable} ${words.variable}`}
     >
       <body>
-        <ShellInterfaceText messages={messages}>
+        <NextIntlClientProvider>
           <QueryProvider>{children}</QueryProvider>
-        </ShellInterfaceText>
+        </NextIntlClientProvider>
         {/* Real players' web vitals and page views, cookieless (ADR 0020). */}
         <SpeedInsights />
         <Analytics />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
@@ -8,13 +9,11 @@ import { AreaScreen } from "@/features/hub/AreaScreen";
 import { loadVersusSlot } from "@/features/versus/server/data/versusRecord";
 import { VersusArea } from "@/features/versus/VersusArea";
 import { VersusSkeleton } from "@/features/versus/VersusSkeleton";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return indexedMetadata(await siteCopy(), "/versus", t("versusArea.title"));
 }
@@ -40,11 +39,9 @@ async function Area() {
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <AreaScreen screen="versus">
-          <VersusArea record={record} />
-        </AreaScreen>
-      </PackInterfaceText>
+      <AreaScreen screen="versus">
+        <VersusArea record={record} />
+      </AreaScreen>
     </ScreenProvider>
   );
 }

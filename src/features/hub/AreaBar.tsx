@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { Translator } from "@/i18n/translator";
 
 import { EscapeBack } from "../../components/EscapeBack";
@@ -48,20 +47,17 @@ function screens(t: Translator) {
  * the screen's title strip in its colour beside it, the sound button and
  * the account. BACK goes to the hub. Escape goes back too, unless a
  * menu or dialog is open (it closes that instead) or the player is typing
- * (a room code, say). `shell` is for the static shell and the pages outside
- * a pack, which are in the default interface language.
+ * (a room code, say).
  */
 export async function AreaBar({
   screen,
-  shell = false,
   account,
 }: {
   screen: BarScreen;
-  shell?: boolean;
   /** The `AccountCorner`; undefined in a page's fallback, before the account is read; null on a page that reads no account. */
   account?: ReactNode;
 }) {
-  const t = shell ? await getShellTranslations() : await getTranslations();
+  const t = await getTranslations();
   const { name, strip } = screens(t)[screen];
 
   return (

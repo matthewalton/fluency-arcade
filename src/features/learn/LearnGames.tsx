@@ -1,5 +1,6 @@
+import { getTranslations } from "next-intl/server";
+
 import type { GameSample } from "@/features/learn/learnPage";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 
 import { LearnGameSample } from "./LearnGameSample";
 
@@ -10,7 +11,7 @@ const CARD_TONES = [l.toneAccent, l.tonePlayer, l.toneRival];
 
 /** The learn page's minigame cards, each with a real item from the pack. */
 export async function LearnGames({ games }: { games: GameSample[] }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <section

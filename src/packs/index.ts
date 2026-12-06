@@ -1,4 +1,3 @@
-import { withInterfaceText } from "../i18n/interfaceLang.ts";
 import enKoFeedback from "./en-ko/feedback.json" with { type: "json" };
 import enKoGrammar from "./en-ko/grammar.json" with { type: "json" };
 import enKoMatching from "./en-ko/matching.json" with { type: "json" };
@@ -48,8 +47,13 @@ import zhEnMeta from "./zh-en/meta.json" with { type: "json" };
  *
  * Each entry has the pack's shell (small, always bundled) and a loader for its
  * words and gaps (the bulk, a separate chunk fetched only for a pack in use).
+ * A `hidden` pack keeps its content but can't be chosen (ADR 0023).
  */
-type PackEntry = { shell: PackShell; loadContent: () => Promise<PackContent> };
+type PackEntry = {
+  shell: PackShell;
+  loadContent: () => Promise<PackContent>;
+  hidden?: true;
+};
 
 const PACKS: Record<string, PackEntry> = {
   "ko-en": {
@@ -137,6 +141,8 @@ const PACKS: Record<string, PackEntry> = {
     }),
   },
   "en-ko": {
+    // English is the only base language for now (ADR 0023).
+    hidden: true,
     shell: {
       meta: enKoMeta as PackMeta,
       grammar: enKoGrammar,
@@ -152,9 +158,14 @@ const PACKS: Record<string, PackEntry> = {
   },
 };
 
-/** The packs players can choose: a pack whose base language has no interface text yet stays hidden. */
+/**
+ * The packs players can choose: a `hidden` pack is left out, so a cookie, URL
+ * or server action naming one is treated as an unknown pack.
+ */
 export function listPacks(): PackMeta[] {
-  return withInterfaceText(Object.values(PACKS).map((p) => p.shell.meta));
+  return Object.values(PACKS)
+    .filter((p) => !p.hidden)
+    .map((p) => p.shell.meta);
 }
 
 /** Whether a value sent to the server names a language pack. */

@@ -5,7 +5,7 @@ import { en } from "../src/i18n/en";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 
-/** Another pack learned from English, so the hub's words stay in English. */
+/** Another pack than the guest fixture's. */
 const OTHER = "fr-en";
 
 const single = (page: Page) =>

@@ -15,7 +15,6 @@ import {
   readChosenPack,
 } from "@/features/language/server/chosenPack";
 import { LegalLinks } from "@/features/legal/LegalLinks";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
@@ -60,15 +59,13 @@ async function Entry() {
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <HubScreen
-          packId={packId}
-          hasDaily={hasDaily}
-          hub={hub}
-          brand={<Brand place="topBar" />}
-          legalLinks={<LegalLinks />}
-        />
-      </PackInterfaceText>
+      <HubScreen
+        packId={packId}
+        hasDaily={hasDaily}
+        hub={hub}
+        brand={<Brand place="topBar" />}
+        legalLinks={<LegalLinks />}
+      />
     </ScreenProvider>
   );
 }

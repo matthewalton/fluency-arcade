@@ -10,20 +10,16 @@ import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
 
 /**
- * A room that can't be opened, or is still loading. `shell` is the page's
- * static shell: its words hold their place unseen until the interface
- * language is known.
+ * A room that can't be opened, or is still loading.
  */
 export function RoomMessage({
   title,
   body,
   quiet,
-  shell = false,
 }: {
   title: string;
   body?: string;
   quiet?: boolean;
-  shell?: boolean;
 }) {
   const t = useTranslations();
 
@@ -38,7 +34,7 @@ export function RoomMessage({
   }
 
   return (
-    <main className={`${v.wait} ${shell ? v.shellWords : ""}`}>
+    <main className={v.wait}>
       <div className={styles.modeBar}>
         <MenuLink />
         <span className={`${styles.duelName} ${v.roomName}`}>

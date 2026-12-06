@@ -186,13 +186,6 @@ export const packMetaSchema = z.strictObject({
   /** The language the learner already knows. */
   base: languageInfoSchema,
   /**
-   * On the language step, in place of the target language's name: who the
-   * pack is for, in the base language, e.g. "한국어 사용자용". Set when the
-   * base isn't the default interface language, so the tile isn't taken for
-   * the pack that teaches the base language.
-   */
-  audience: text.optional(),
-  /**
    * The language step's flag (`./flag.ts`): one entry per colour, its
    * rectangles as `[x, y, width, height]` on the 24 × 16 grid, drawn in order.
    * A language shows the flag of its best-known country.

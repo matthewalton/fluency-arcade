@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
@@ -9,15 +10,13 @@ import { DailySkeleton } from "@/features/daily/DailySkeleton";
 import { loadDailyStatus } from "@/features/daily/server/data/daily";
 import { shownPackId } from "@/features/language/packCookie";
 import { hasDailySet } from "@/features/language/server/chosenPack";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
 
 import styles from "@/features/duel/game.module.css";
 
 /** Accounts only, so it is not indexed. */
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("daily.title"),
@@ -34,9 +33,9 @@ export default function DailyPage() {
   );
 }
 
-/** The static shell's skeleton of the daily duel, its words unseen until the interface language is known. */
+/** The static shell's skeleton of the daily duel. */
 async function Fallback() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <div className={styles.page}>
@@ -74,9 +73,7 @@ async function Daily() {
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <DailyScreen day={status.day} />
-      </PackInterfaceText>
+      <DailyScreen day={status.day} />
     </ScreenProvider>
   );
 }

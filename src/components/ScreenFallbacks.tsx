@@ -20,15 +20,15 @@ import n from "./nav.module.css";
  * the screen prefetched with the pack.
  */
 
-/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card waiting for its line, and the legal links; no account yet. Their words hold their place unseen until the interface language is known. */
+/** `/`'s fallback: the hub with its top bar, Stik waiting, the area cards and the daily card waiting for its line, and the legal links; no account yet. */
 export function HubFallback() {
   return (
-    <div className={`${styles.page} ${n.menuScale} ${n.shellText}`}>
+    <div className={`${styles.page} ${n.menuScale}`}>
       <div className={n.screen}>
-        <TopBar lead={<Brand place="topBar" shell />} />
+        <TopBar lead={<Brand place="topBar" />} />
         <CoachBubble line={null} className={c.strip} />
-        <HubCards daily={<DailyCardFrame />} shell />
-        <LegalLinks shell />
+        <HubCards daily={<DailyCardFrame />} />
+        <LegalLinks />
       </div>
     </div>
   );
@@ -37,7 +37,7 @@ export function HubFallback() {
 /**
  * An area screen's fallback: its top bar (BACK, the title strip, the sound
  * button) over its frame, empty or holding `children` (the screen's own
- * skeleton). Its words hold their place unseen.
+ * skeleton).
  */
 export function AreaFallback({
   screen,
@@ -48,12 +48,12 @@ export function AreaFallback({
 }) {
   return (
     <div
-      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale} ${n.shellText}`}
+      className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale}`}
     >
       <div
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
       >
-        <AreaBar screen={screen} shell />
+        <AreaBar screen={screen} />
         {children}
       </div>
     </div>

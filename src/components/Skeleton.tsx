@@ -8,8 +8,8 @@ import s from "./skeleton.module.css";
  * A screen's skeleton while its page loads (docs/standards.md section 3):
  * `children` are the screen's parts in its real classes, flat blocks where
  * its data goes, so the screen replaces it without anything moving. Inert:
- * nothing in it can be focused or pressed, its words hold their place
- * unseen, and screen readers hear only `status`. Its words are set in the
+ * nothing in it can be focused or pressed, its fixed words show as the
+ * screen's will, and screen readers hear only `status`. Its words are set in the
  * word font every pack's stack starts with, so they take the room the
  * screen's will, before the pack is known.
  */

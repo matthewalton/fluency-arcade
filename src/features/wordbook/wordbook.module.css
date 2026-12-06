@@ -39,20 +39,6 @@
   display: contents;
 }
 
-/* In the static shell the words hold their place unseen, as the top bar's
-   do, until the interface language is known. */
-.shellWords
-  :is(
-    .tab,
-    .fieldLabel,
-    .orderLabel,
-    .toggleGrid > *,
-    .orderSelect,
-    .filterOpen
-  ) {
-  color: transparent;
-}
-
 /* Where a word or a number will be: a flat block, no shimmer (pixel rules). */
 .bar {
   display: inline-block;

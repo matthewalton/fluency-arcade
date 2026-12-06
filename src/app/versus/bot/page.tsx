@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
 import { parseBotSetup } from "@/features/bot/botGame";
 import { BotScreen } from "@/features/bot/BotScreen";
 import { BotSkeleton } from "@/features/bot/BotSkeleton";
-import { PackInterfaceText } from "@/i18n/PackInterfaceText";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { loadScreen } from "@/server/data/screen";
 
 import styles from "@/features/duel/game.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("versusArea.title"),
@@ -38,7 +37,7 @@ export default function BotGamePage({
 
 /** The static shell's skeleton of the bot game; the bot and the game are in the URL, which the shell can't read. */
 async function Fallback() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <div className={styles.page}>
@@ -54,9 +53,7 @@ async function Game({
 
   return (
     <ScreenProvider {...screen}>
-      <PackInterfaceText>
-        <BotScreen setup={parseBotSetup(params)} />
-      </PackInterfaceText>
+      <BotScreen setup={parseBotSetup(params)} />
     </ScreenProvider>
   );
 }
