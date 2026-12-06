@@ -33,6 +33,7 @@ export function SearchExpired({
         <Link
           href="/versus"
           className={buttonClass(`${styles.modeButton} ${v.menuLink}`)}
+          aria-label={t("nav.backAria")}
         >
           &lt; {t("nav.back")}
         </Link>
