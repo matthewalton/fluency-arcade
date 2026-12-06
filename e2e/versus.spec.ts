@@ -221,7 +221,11 @@ versus(
 
     await expect(page.getByText(en.versus.youWin)).toBeVisible();
 
-    await page.goto("/versus");
+    // Back the way a player goes, by MENU and the hub's VERSUS card: the router still holds the Versus area read before the match (#499).
+    await page.getByRole("link", { name: en.menuAria }).click();
+    await expect(page).toHaveURL("/");
+    await page.getByRole("link", { name: new RegExp(en.nav.versus) }).click();
+    await expect(page).toHaveURL("/versus");
 
     const record = page.getByRole("region", { name: en.versusRecord.title });
 
