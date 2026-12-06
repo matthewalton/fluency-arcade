@@ -9,6 +9,7 @@ import {
   clockFor,
 } from "@fluency-arcade/core/game/boardClock";
 import type { DuelAction, DuelState } from "@fluency-arcade/core/game/duel";
+import { fuseLitAt, holdMs } from "@fluency-arcade/core/game/roundClock";
 import {
   type Dispatch,
   useEffect,
@@ -68,9 +69,9 @@ export function useRoundClock({
     }
 
     const id = window.setInterval(() => {
-      const left = (deadline - performance.now()) / total;
+      const lit = fuseLitAt(deadline - performance.now(), total);
 
-      if (left <= 0) {
+      if (lit === 0) {
         window.clearInterval(id);
         setFuseLit(0);
         dispatch({
@@ -80,7 +81,7 @@ export function useRoundClock({
           at: performance.now(),
         });
       } else {
-        setFuseLit(Math.ceil(left * FUSE_SEGMENTS));
+        setFuseLit(lit);
       }
     }, 50);
 
@@ -121,23 +122,17 @@ export function useRoundClock({
       return;
     }
 
-    // A wrong Matching pairs pair has no answer to reveal: its tiles just shake.
-    const reveal =
-      outcome.reason === "timeout" ||
-      (outcome.reason === "wrong" && !state.round.board);
-    const delay = reveal
-      ? RULES.revealMs
-      : outcome.stageCleared
-        ? RULES.stageClearMs
-        : RULES.hitPauseMs;
-    const t = window.setTimeout(() => {
-      if (outcome.gameOver) {
-        dispatch({ type: "gameOver" });
-      } else {
-        setFuseLit(FUSE_SEGMENTS);
-        advanceFromEffect();
-      }
-    }, delay);
+    const t = window.setTimeout(
+      () => {
+        if (outcome.gameOver) {
+          dispatch({ type: "gameOver" });
+        } else {
+          setFuseLit(FUSE_SEGMENTS);
+          advanceFromEffect();
+        }
+      },
+      holdMs(outcome, state.round.board != null),
+    );
 
     return () => window.clearTimeout(t);
   }, [phase, outcome, fxKey, state.round.board, dispatch]);

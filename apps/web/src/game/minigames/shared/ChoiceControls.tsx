@@ -1,10 +1,10 @@
 "use client";
 
-import type { Outcome, Round } from "@fluency-arcade/core/game/types";
+import { choiceMark } from "@fluency-arcade/core/game/minigames/shared/choiceMark";
 import { type RefObject, useEffect, useEffectEvent, useRef } from "react";
 
 import { WordWithReading } from "@/components/LangSpan";
-import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
+import { ChoiceButton } from "@/components/ui/ChoiceButton";
 import { numberKey } from "@/lib/keys";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 import { FIT_STEPS_CHOICE, useFitText } from "@/lib/useFitText";
@@ -53,31 +53,6 @@ export function useChoiceKeys(
 
     return () => window.removeEventListener("keydown", onKey);
   }, [rowRef, live, options]);
-}
-
-/**
- * How an option is marked once the round resolved. The pick is judged by the
- * answer, not the reason: in versus a round can be won by the other player
- * after this one picked wrong.
- */
-export function choiceMark(
-  option: string,
-  round: Round,
-  outcome: Outcome | null,
-): ChoiceMark | undefined {
-  if (!outcome) {
-    return undefined;
-  }
-
-  if (option === outcome.given) {
-    return option === round.reveal.text ? "right" : "wrong";
-  }
-
-  if (option === round.reveal.text) {
-    return "reveal";
-  }
-
-  return undefined;
 }
 
 /**

@@ -154,10 +154,7 @@ export function promptCards(
  * Deals rounds from a shuffled draw order of prompt cards; each round records
  * against one of its card's words. A card counts as missed if any of its words is.
  */
-export function startDraw(
-  pack: LanguagePack,
-  opts: MinigameOptions,
-): RoundDraw {
+function startDraw(pack: LanguagePack, opts: MinigameOptions): RoundDraw {
   const draw = drawOrder(promptCards(pack, opts));
 
   return {

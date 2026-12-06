@@ -1,18 +1,22 @@
 "use client";
 
+import {
+  type ChoiceMark,
+  choiceMark,
+} from "@fluency-arcade/core/game/minigames/shared/choiceMark";
 import type { LangText, Round } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { wordBreakStyle } from "@/components/LangSpan";
 import { Button } from "@/components/ui/Button";
-import { ChoiceButton, type ChoiceMark } from "@/components/ui/ChoiceButton";
+import { ChoiceButton } from "@/components/ui/ChoiceButton";
 import { FuseBar } from "@/features/duel/FuseBar";
 import { useFitHeight } from "@/lib/useFitText";
 
 import { ListenIcon } from "../../../components/icons/ListenIcon";
 import type { PlayAreaProps } from "../../types";
-import { choiceMark, useChoiceKeys } from "../shared/ChoiceControls";
+import { useChoiceKeys } from "../shared/ChoiceControls";
 import { ListeningBandPanel, ListeningFeedback } from "./ListeningFeedback";
 import { useSpokenWord } from "./useSpokenWord";
 

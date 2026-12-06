@@ -6,15 +6,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { DuelState } from "@fluency-arcade/core/game/duel";
-import type { Outcome, Round } from "@fluency-arcade/core/game/types";
-import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
-import { createTranslator } from "next-intl";
-
+import { en } from "../i18n/en.ts";
+import type { DuelState } from "./duel.ts";
 import { feedbackBandContent } from "./feedbackBandContent.ts";
+import type { Outcome, Round } from "./types.ts";
 
-const messages: InterfaceText = en;
-const t = createTranslator({ locale: "en", messages });
+/** The English text, as an app's translator would give it. */
+const t = (
+  key: "correct" | "comeback" | "wrong" | "tooSlow" | "timeUp" | "stageUp",
+  values?: { stage: number },
+) => en[key].replace("{stage}", String(values?.stage));
 
 const outcome = (over: Partial<Outcome> = {}): Outcome => ({
   loser: "rival",
