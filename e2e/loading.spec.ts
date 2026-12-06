@@ -221,7 +221,8 @@ signedIn(
   async ({ page, browser }) => {
     await page.goto("/");
     const shell = await staticShell(page, browser, "/daily");
-    const frame = shell.locator("[inert]");
+    // With JavaScript off the streamed screen's own skeleton stays in Next's hidden div.
+    const frame = shell.locator("[inert]").filter({ visible: true });
 
     await expect(frame.getByText(en.nav.back)).toBeVisible();
     await expect(frame.locator("h1")).toHaveText(en.daily.tag);
