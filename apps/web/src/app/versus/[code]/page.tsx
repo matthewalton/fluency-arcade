@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { RoomFallback } from "@/features/versus/RoomFallback";
 import { cleanCode, isRoomCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
-import { getCurrentUser } from "@/server/data/user";
+import { currentUserId } from "@/server/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -30,7 +30,8 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
   // Accounts only: a guest goes back to the hub from any room link, real or not.
-  if (!(await getCurrentUser())) {
+  // The session alone, from its cookie cache: a joiner must reach the room before the countdown ends.
+  if (!(await currentUserId())) {
     redirect("/");
   }
 

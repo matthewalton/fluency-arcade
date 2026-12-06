@@ -62,7 +62,9 @@ test("the hub's DAILY card asks a guest to sign in", async ({ page }) => {
   await page.goto("/");
   await expectSignInOffer(
     page,
-    page.getByRole("button", { name: new RegExp(en.daily.guestLine) }),
+    page.getByRole("button", {
+      name: `${en.daily.tag} ${en.daily.guestLine}`,
+    }),
   );
 });
 
@@ -70,7 +72,9 @@ test("the daily challenge sends a guest back to the hub", async ({ page }) => {
   await page.goto("/daily");
   await expect(page).toHaveURL("/");
   await expect(
-    page.getByRole("button", { name: new RegExp(en.daily.guestLine) }),
+    page.getByRole("button", {
+      name: `${en.daily.tag} ${en.daily.guestLine}`,
+    }),
   ).toBeVisible();
 });
 
