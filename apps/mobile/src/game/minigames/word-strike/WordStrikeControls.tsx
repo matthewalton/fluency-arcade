@@ -45,12 +45,18 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
     onSubmit(answer);
   };
 
-  const type = (next: string) =>
-    setTyped({
-      promptId,
-      text: next,
-      tries: isWrongScript(next, script) ? tries : 0,
-    });
+  // The input is never disabled: Android won't open the keyboard for an input
+  // that turns editable as it takes focus. Before START it just stays empty,
+  // and the countdown's typing is cleared by the first prompt.
+  const type = (next: string) => {
+    if (inGame) {
+      setTyped({
+        promptId,
+        text: next,
+        tries: isWrongScript(next, script) ? tries : 0,
+      });
+    }
+  };
 
   return (
     <View>
@@ -65,9 +71,6 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
           onSubmitEditing={(e) => submit(e.nativeEvent.text)}
           // Enter sends the answer and the keyboard stays up for the next prompt.
           submitBehavior="submit"
-          // Typing is allowed during the countdown so the input can hold focus;
-          // nothing submits until the round is live.
-          editable={inGame}
           placeholder={t("hintTypeIn", { language })}
           placeholderTextColor={colors.muted}
           autoCapitalize="none"
