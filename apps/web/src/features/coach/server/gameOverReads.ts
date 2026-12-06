@@ -1,4 +1,5 @@
 import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
+import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { and, eq, inArray, sql, sum } from "drizzle-orm";
 import { z } from "zod";
@@ -14,18 +15,6 @@ const missedSchema = z
   .array(z.string().min(1).max(100))
   .min(1)
   .max(HISTORY_LIMITS.maxRounds);
-
-/** What game over's tip needs about the items one game missed. */
-export interface GameOverReads {
-  /**
-   * How often the account has missed each item in this pack (wrong answers
-   * and timeouts, every prompt kind); an item never played is left out.
-   * Null for a guest (ADR 0008).
-   */
-  totals: Partial<Record<string, number>> | null;
-  /** Each item's word note, for guests and accounts alike: notes are pack content. */
-  notes: Partial<Record<string, string>>;
-}
 
 /**
  * What the game over coach needs about the items missed in one game, in one

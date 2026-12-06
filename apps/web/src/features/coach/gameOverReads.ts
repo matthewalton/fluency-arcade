@@ -1,8 +1,7 @@
+import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import { loadGameOverReads } from "@/server/reads";
-
-import type { GameOverReads } from "./server/gameOverReads";
 
 /**
  * The account's misses before one game (`game`, its `startedAt`) and the

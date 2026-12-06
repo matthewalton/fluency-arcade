@@ -1,4 +1,4 @@
-import type { GameOverReads } from "./gameOverReads";
+import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 
 /** The app keeps the reads with TanStack Query; no other cache may keep an account's misses. */
 const PRIVATE = { "Cache-Control": "private, no-store" };

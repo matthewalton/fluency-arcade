@@ -10,6 +10,7 @@
  * only the caller's own data.
  */
 
+import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
 
@@ -17,10 +18,7 @@ import type { DailyStatus } from "@/features/daily/daily";
 import { type MissedLists, missedListsOf } from "@/features/study/missedLists";
 import type { VersusRecord } from "@/features/versus/versusRecord";
 
-import {
-  type GameOverReads,
-  readGameOverReads,
-} from "../features/coach/server/gameOverReads";
+import { readGameOverReads } from "../features/coach/server/gameOverReads";
 import { readDailyStatus } from "../features/daily/server/data/daily";
 import { readMissedLists } from "../features/study/server/data/missed";
 import { readVersusRecord } from "../features/versus/server/data/versusRecord";
