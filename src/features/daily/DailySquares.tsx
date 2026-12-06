@@ -13,7 +13,7 @@ const SQUARE_CLASS: Record<DailySquare, string | undefined> = {
 };
 
 /** A daily challenge's squares, one per item (round 45, option A) under the HUD. */
-export function DailySquares({
+function DailySquares({
   squares,
   label,
 }: {

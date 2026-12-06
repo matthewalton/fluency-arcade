@@ -472,6 +472,36 @@
   }
 }
 
+/* A duel's board while its words load: LOADING where the HUD, prompt and strip will be, pulsing in steps (#502). */
+.boardLoading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(20px * var(--s));
+  color: var(--muted);
+  letter-spacing: calc(2px * var(--s));
+  animation: loadingPulse 1200ms steps(1, end) infinite;
+}
+
+@keyframes loadingPulse {
+  0%,
+  60% {
+    opacity: 1;
+  }
+
+  61%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boardLoading {
+    animation: none;
+  }
+}
+
 .countdownLive {
   display: contents;
 }
