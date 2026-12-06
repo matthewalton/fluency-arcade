@@ -1,9 +1,8 @@
+import type { ChoiceMark } from "@fluency-arcade/core/game/minigames/shared/choiceMark";
+
 import { Button, type ButtonProps } from "./Button";
 
 import u from "./ui.module.css";
-
-/** How a choice was judged once the round resolved; none while it is open. */
-export type ChoiceMark = "right" | "wrong" | "reveal";
 
 const MARK_CLASS: Record<ChoiceMark, string> = {
   right: u.choiceRight,

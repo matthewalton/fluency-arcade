@@ -4,8 +4,8 @@
  * keep it loadable by `node --test`.
  */
 import { MAX_TIER } from "../../../config/game.ts";
-import { drawOrder } from "../../../lib/random.ts";
-import { gapsUpToTier, itemTier } from "../../../packs/index.ts";
+import { drawOrder, shuffle } from "../../../lib/random.ts";
+import { askableGaps, gapsUpToTier, itemTier } from "../../../packs/index.ts";
 import {
   GAP_MARKER,
   type GapPrompt,
@@ -17,6 +17,7 @@ import {
   langText,
   type Round,
   type RoundDraw,
+  type RoundRules,
 } from "../../types.ts";
 
 /** A gap sentence as a round, with its options shown in the order given. */
@@ -102,3 +103,19 @@ export function startGapPracticeDraw(
     workIn: () => {},
   };
 }
+
+/** Gap Guard's rules, the same in every app: its sample round and its draw. */
+export const gapGuardRules: RoundRules = {
+  id: "gap-guard",
+  // The sample keeps the pack's order of options; a dealt round shuffles them.
+  sampleRound: (pack) => {
+    const gap = askableGaps(pack)[0];
+
+    return buildGapRound(pack, gap, gap.options);
+  },
+  /** Deals the gaps whose tested item is within the difficulty. */
+  startDraw: (pack, opts) =>
+    startGapDraw(gapPool(pack, opts.difficulty), (gap) =>
+      buildGapRound(pack, gap, shuffle(gap.options)),
+    ),
+};

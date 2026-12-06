@@ -1,8 +1,7 @@
 import {
   buildGapRound,
-  gapPool,
+  gapGuardRules,
   gapsByItem,
-  startGapDraw,
   startGapPracticeDraw,
 } from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
@@ -106,16 +105,10 @@ function GapGuardHowTo({ pack }: ShowcaseProps) {
 }
 
 export const gapGuard: StripMinigame = {
-  id: "gap-guard",
+  ...gapGuardRules,
   usesDirection: false,
   usesDifficulty: true,
   hasContent: HAS_CONTENT["gap-guard"],
-  sampleRound: (pack) => buildRound(pack, askableGaps(pack)[0], false),
-  /** Deals the gaps whose tested item is within the difficulty. */
-  startDraw: (pack, opts) =>
-    startGapDraw(gapPool(pack, opts.difficulty), (gap) =>
-      buildRound(pack, gap, true),
-    ),
   practiceItems: (pack, missedItemIds) => {
     const byItem = gapsByItem(askableGaps(pack));
 

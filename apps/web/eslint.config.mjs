@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
-import { base, last, typed } from "../../eslint.config.mjs";
+import { base, componentSizes, last, typed } from "../../eslint.config.mjs";
 
 /** The web app's lint rules: the shared ones, plus the Next.js, React and component rules. */
 export default defineConfig([
@@ -11,28 +11,7 @@ export default defineConfig([
   ...nextTs,
   ...base,
   typed(import.meta.dirname),
-  {
-    files: [
-      "src/components/**/*.tsx",
-      "src/features/**/*.tsx",
-      "src/app/**/*.tsx",
-    ],
-    rules: {
-      "max-lines": [
-        "error",
-        { max: 200, skipBlankLines: true, skipComments: true },
-      ],
-    },
-  },
-  {
-    files: ["src/**/*.tsx"],
-    rules: {
-      "max-lines-per-function": [
-        "error",
-        { max: 80, skipBlankLines: true, skipComments: true, IIFEs: true },
-      ],
-    },
-  },
+  ...componentSizes,
   // The Next.js and React rules (docs/standards.md section 10).
   {
     files: [

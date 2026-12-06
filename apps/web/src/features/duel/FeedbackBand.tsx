@@ -1,14 +1,14 @@
 import type { DuelState } from "@fluency-arcade/core/game/duel";
+import {
+  type FeedbackBandContent,
+  feedbackBandContent,
+} from "@fluency-arcade/core/game/feedbackBandContent";
 import type { LangText } from "@fluency-arcade/core/game/types";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
-import {
-  type FeedbackBandContent,
-  feedbackBandContent,
-} from "./feedbackBandContent";
 import { useFitBandWord } from "./useFitBandWord";
 
 import styles from "./game.module.css";

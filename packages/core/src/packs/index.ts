@@ -40,13 +40,14 @@ import zhEnMeta from "./zh-en/meta.json" with { type: "json" };
 
 /**
  * Pack registry: game code reads pack content only through here. To add a
- * language: create a folder with the same six JSON files and add one entry
- * here. Nothing else in the game needs to change. The JSON is cast, not
+ * language: create a folder with the same six JSON files and `content.ts`,
+ * and add one entry here. Nothing else in the game needs to change. The JSON is cast, not
  * parsed: `pnpm check:packs` validates it against `./schema.ts` instead, so
  * zod stays out of the browser.
  *
  * Each entry has the pack's shell (small, always bundled) and a loader for its
- * words and gaps (the bulk, a separate chunk fetched only for a pack in use).
+ * words and gaps (the bulk: `<id>/content.ts`, a separate chunk fetched only
+ * for a pack in use; one plain `import()`, which every bundler takes).
  * A `hidden` pack keeps its content but can't be chosen (ADR 0023).
  */
 type PackEntry = {
@@ -63,12 +64,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: koEnFeedback,
       matching: koEnMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./ko-en/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./ko-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./ko-en/content.ts")).content,
   },
   "es-en": {
     shell: {
@@ -77,12 +73,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: esEnFeedback,
       matching: esEnMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./es-en/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./es-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./es-en/content.ts")).content,
   },
   "fr-en": {
     shell: {
@@ -91,12 +82,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: frEnFeedback,
       matching: frEnMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./fr-en/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./fr-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./fr-en/content.ts")).content,
   },
   "pl-en": {
     shell: {
@@ -105,12 +91,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: plEnFeedback,
       matching: plEnMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./pl-en/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./pl-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./pl-en/content.ts")).content,
   },
   "ja-en": {
     shell: {
@@ -119,12 +100,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: jaEnFeedback,
       matching: jaEnMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./ja-en/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./ja-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./ja-en/content.ts")).content,
   },
   "zh-en": {
     shell: {
@@ -133,12 +109,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: zhEnFeedback,
       matching: zhEnMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./zh-en/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./zh-en/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./zh-en/content.ts")).content,
   },
   "en-ko": {
     // English is the only base language for now (ADR 0023).
@@ -149,12 +120,7 @@ const PACKS: Record<string, PackEntry> = {
       feedback: enKoFeedback,
       matching: enKoMatching as MatchingSettings,
     },
-    loadContent: async () => ({
-      words: (await import("./en-ko/words.json", { with: { type: "json" } }))
-        .default as WordItem[],
-      gaps: (await import("./en-ko/gaps.json", { with: { type: "json" } }))
-        .default as GapPrompt[],
-    }),
+    loadContent: async () => (await import("./en-ko/content.ts")).content,
   },
 };
 

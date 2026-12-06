@@ -312,6 +312,32 @@ export const base = [
   },
 ];
 
+/** The size limits of an app's components (docs/standards.md section 5), for the web and the mobile app. */
+export const componentSizes = [
+  {
+    files: [
+      "src/components/**/*.tsx",
+      "src/features/**/*.tsx",
+      "src/app/**/*.tsx",
+    ],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 200, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    rules: {
+      "max-lines-per-function": [
+        "error",
+        { max: 80, skipBlankLines: true, skipComments: true, IIFEs: true },
+      ],
+    },
+  },
+];
+
 /** After a workspace's own rules, so none of them turns a style rule back on. */
 export const last = [
   // Turns off every ESLint style rule Prettier owns.

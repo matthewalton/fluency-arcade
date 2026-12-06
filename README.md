@@ -26,17 +26,18 @@ Without an `apps/web/.env.local` the game runs as guest-only; SIGN IN shows but 
 
 ## Layout
 
-Paths starting `src/`, `e2e/`, `scripts/` or `drizzle/` are the web app's, under `apps/web/`; the shared package's are written in full.
+Paths starting `src/`, `e2e/`, `scripts/` or `drizzle/` are the web app's, under `apps/web/`; the shared package's are written in full, and so are the mobile app's (`apps/mobile/…`).
 
 | Path | What lives there |
 | --- | --- |
 | `packages/core/src/config/game.ts` | Game name, default pack id, duel rules (hearts, fuse, scoring) |
 | `packages/core/src/i18n/en.ts` | All interface text: the English messages file (the only interface language for now), loaded by `src/i18n/request.ts`, which sits with the rest of the next-intl setup in `src/i18n/`, and read through `useTranslations()` or `getTranslations()` |
-| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json` |
+| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json`, and `content.ts`, which the registry imports for the pack's words and gaps |
 | `packages/core/src/packs/schema.ts` | Pack schemas (zod); `packages/core/src/packs/types.ts` infers the types from them |
 | `packages/core/src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
 | `packages/core/scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
 | `packages/core/src/game/` | The rules every mode and both apps share: the duel reducer, the round types (`types.ts`) and each minigame's rounds (`minigames/<minigame>/*Rounds.ts`), with their tests |
+| `apps/mobile/` | The mobile app (Expo, Expo Router): its screens in `src/app/`, an area's parts in `src/features/<area>/` (`language`, `hub`, `duel`, `settings`), each minigame's controls in `src/game/minigames/<minigame>/`, the solo duel's controller `src/game/useSoloDuel.ts`, and `src/theme/theme.ts`, the colours, fonts and sizes copied from the web app's `globals.css`. See [Mobile app](#mobile-app) |
 | `src/features/<area>/` | One folder per area of the game (`hub`, `single-player`, `duel`, `versus`, `gauntlet`, `daily`, `study`, `wordbook`, `anki`, `coach`, `leaderboard`, `learn`, `legal`, `account`, `language`, `settings`, `sound`, `arena`): its components, CSS modules, hooks, logic and tests together (ADR 0019) |
 | `src/features/<area>/server/` | That area's server actions and queries; `server/data/` holds its reads made with each page in its Suspense hole (ADR 0018) |
 | `src/features/account/progress.ts` | Best scores, for accounts only: a guest has none |
@@ -88,7 +89,7 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 
 ## Adding a language pack
 
-1. Copy `packages/core/src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
+1. Copy `packages/core/src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content). `content.ts` is copied as it is.
 2. Every pack's words font is Jua, declared once with `next/font` (`src/fonts/words.ts`, ADR 0003); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). If the pack's script has characters neither font draws (kana, kanji, Chinese characters), list system fonts for them in `meta.json` → `fonts.system`, by name, tried in turn (copy them from `ja-en` or `zh-en`).
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.
@@ -125,6 +126,20 @@ In Vercel, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and the GitHub id and secret 
 Better Auth's four tables (user, session, account, verification) must keep its field names.
 
 Server actions (in `src/server/` and each feature's `server/` folder) check the session themselves; never trust a user id sent from the browser.
+
+## Mobile app
+
+`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): guest solo play of Word Strike and Gap Guard, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
+
+```sh
+pnpm install
+cd apps/mobile
+pnpm ios       # expo run:ios: builds the app, installs it in the iOS Simulator and starts Metro
+pnpm android   # expo run:android: the same for a running Android emulator or device
+pnpm start     # Metro only, once the app is installed
+```
+
+The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/android` (not committed; configure them in `app.json`, never by hand). Add a package with `pnpm exec expo install <package>`, which picks the version the Expo SDK needs. The app's checks (`lint`, `typecheck`, `test`, knip, formatting) run with the root ones; native builds don't run on CI yet (#507).
 
 ## Versus
 

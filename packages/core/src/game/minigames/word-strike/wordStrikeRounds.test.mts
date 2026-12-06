@@ -14,6 +14,7 @@ import {
   acceptedBases,
   acceptedTargets,
   buildRound,
+  wordStrikeRules,
 } from "./wordStrikeRounds.ts";
 
 const ja = await loadPack("ja-en");
@@ -75,5 +76,24 @@ describe("readings on shown words", () => {
 
   it("has no reading for a word written only in kana", () => {
     assert.equal(buildRound(pack, opts, kanaOnly).prompt.reading, undefined);
+  });
+});
+
+describe("Word Strike's rules", () => {
+  const opts = { direction: "toTarget", difficulty: "easy" } as const;
+
+  it("shows the pack's first askable word as the sample round", () => {
+    assert.equal(wordStrikeRules.id, "word-strike");
+    assert.deepEqual(
+      wordStrikeRules.sampleRound(pack, opts),
+      buildRound(pack, opts, cat),
+    );
+  });
+
+  it("deals every prompt of the difficulty once before any comes back", () => {
+    const draw = wordStrikeRules.startDraw(pack, opts);
+    const dealt = pack.words.map(() => draw.next().promptId);
+
+    assert.deepEqual(dealt.toSorted(), pack.words.map((w) => w.id).toSorted());
   });
 });

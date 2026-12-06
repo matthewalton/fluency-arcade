@@ -1,6 +1,13 @@
-import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { DuelState } from "./duel.ts";
 
-import type { Translator } from "@/i18n/translator";
+/**
+ * The band's labels, read from the app's interface text: its translator
+ * (next-intl's on the web, use-intl's in the mobile app) fits as it is.
+ */
+interface BandText {
+  (key: "correct" | "comeback" | "wrong" | "tooSlow" | "timeUp"): string;
+  (key: "stageUp", values: { stage: number }): string;
+}
 
 /**
  * The band over the prompt after an outcome: its colour, its pixel label, and
@@ -25,7 +32,7 @@ export function feedbackBandContent(
     round,
     stage,
   }: Pick<DuelState, "phase" | "outcome" | "round" | "stage">,
-  t: Translator,
+  t: BandText,
 ): FeedbackBandContent | null {
   if (phase !== "resolving" || !outcome) {
     return null;

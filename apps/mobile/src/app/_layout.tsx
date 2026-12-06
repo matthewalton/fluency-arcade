@@ -1,0 +1,60 @@
+import { Jua_400Regular } from "@expo-google-fonts/jua/400Regular";
+import { PixelifySans_400Regular } from "@expo-google-fonts/pixelify-sans/400Regular";
+import { PixelifySans_700Bold } from "@expo-google-fonts/pixelify-sans/700Bold";
+import { en } from "@fluency-arcade/core/i18n/en";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { Suspense, useEffect } from "react";
+import { IntlProvider } from "use-intl";
+
+import { SettingsProvider } from "@/features/settings/SettingsProvider";
+import { colors } from "@/theme/theme";
+
+// The splash screen stays up until the fonts and the remembered settings are in.
+void SplashScreen.preventAutoHideAsync();
+
+/** Hides the splash screen once the first screen is drawn. */
+function Ready() {
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
+
+  return null;
+}
+
+/**
+ * The app's frame: the two fonts, the English interface text (ADR 0023), the
+ * guest's remembered settings, and the screens, which change with no slide
+ * (pixel style: no smooth motion).
+ */
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    PixelifySans_400Regular,
+    PixelifySans_700Bold,
+    Jua_400Regular,
+  });
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
+  return (
+    <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <StatusBar style="light" />
+      <Suspense fallback={null}>
+        <SettingsProvider>
+          <Ready />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: "none",
+              contentStyle: { backgroundColor: colors.screen },
+            }}
+          />
+        </SettingsProvider>
+      </Suspense>
+    </IntlProvider>
+  );
+}

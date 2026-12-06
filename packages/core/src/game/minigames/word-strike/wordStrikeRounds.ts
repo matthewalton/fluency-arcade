@@ -15,6 +15,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  type RoundRules,
   targetText,
 } from "../../types.ts";
 
@@ -153,10 +154,7 @@ export function promptCards(
  * Deals rounds from a shuffled draw order of prompt cards; each round records
  * against one of its card's words. A card counts as missed if any of its words is.
  */
-export function startDraw(
-  pack: LanguagePack,
-  opts: MinigameOptions,
-): RoundDraw {
+function startDraw(pack: LanguagePack, opts: MinigameOptions): RoundDraw {
   const draw = drawOrder(promptCards(pack, opts));
 
   return {
@@ -200,3 +198,10 @@ export function startPracticeDraw(
     workIn: () => {},
   };
 }
+
+/** Word Strike's rules, the same in every app: its sample round and its draw. */
+export const wordStrikeRules: RoundRules = {
+  id: "word-strike",
+  sampleRound: (pack, opts) => buildRound(pack, opts, askableWords(pack)[0]),
+  startDraw,
+};
