@@ -116,6 +116,8 @@ test("a player takes another player's open room with FIND OPPONENT", async ({
   page,
   secondPlayer,
 }, testInfo) => {
+  // Two signed-in browsers, each loading the hub: past 30s on a CI phone.
+  test.slow();
   const pack = openRoomPack(testInfo);
   const stranger = await secondPlayer(pack);
 
