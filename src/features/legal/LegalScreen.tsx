@@ -1,7 +1,7 @@
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { DEFAULT_PACK_ID } from "@/config/game";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { getPackShell } from "@/packs";
 
 import { packVars } from "../../components/packVars";
@@ -32,13 +32,13 @@ export async function LegalScreen({
       /** None: the Credits are generated. */ updated?: never;
     }
 ) & { children: ReactNode }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
   const pack = getPackShell(DEFAULT_PACK_ID);
 
   return (
     <div className={`${styles.page} ${n.menuScale}`} style={packVars(pack)}>
       <div className={n.screen}>
-        <AreaBar screen={screen} shell account={null} />
+        <AreaBar screen={screen} account={null} />
         <article className={n.legalText}>
           {updated && (
             <p className={n.legalUpdated}>

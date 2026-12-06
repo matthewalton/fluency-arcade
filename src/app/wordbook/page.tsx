@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { InScreen } from "@/components/InScreen";
@@ -12,10 +13,9 @@ import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
 import { isFiltering } from "@/features/wordbook/wordbookFilter";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("wordbook.pageTitle"),

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { RoomFallback } from "@/features/versus/RoomFallback";
 import { cleanCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return {
     title: t("versusArea.title"),

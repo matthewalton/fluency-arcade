@@ -1,6 +1,7 @@
+import { getTranslations } from "next-intl/server";
+
 import { operatorFrom } from "@/features/legal/operator";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { seoCopy } from "@/lib/seo";
 import { listPacks } from "@/packs";
 
@@ -28,7 +29,7 @@ export const siteCopy = async () =>
   seoCopy(
     GAME_NAME,
     listPacks().map((p) => p.target.name),
-    { t: await getShellTranslations(), locale: DEFAULT_INTERFACE_LANG },
+    { t: await getTranslations(), locale: DEFAULT_INTERFACE_LANG },
   );
 
 /** Who runs the site and how to reach them, as the Privacy Policy and Terms of Service name them. */

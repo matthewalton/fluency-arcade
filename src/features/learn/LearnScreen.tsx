@@ -1,5 +1,6 @@
+import { getTranslations } from "next-intl/server";
+
 import type { LearnContent } from "@/features/learn/learnPage";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { PackShell } from "@/packs/types";
 
 import { Brand } from "../../components/Brand";
@@ -28,12 +29,12 @@ export async function LearnScreen({
   pack: PackShell;
   content: LearnContent;
 }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <div className={l.page} style={packVars(pack)}>
       <header className={l.bar}>
-        <Brand place="publicPage" shell />
+        <Brand place="publicPage" />
         <span className={l.free}>{t("learn.free")}</span>
       </header>
 

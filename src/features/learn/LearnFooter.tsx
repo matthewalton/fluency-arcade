@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { learnPath } from "@/features/learn/learnPage";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { listPacks } from "@/packs";
 import type { PackShell } from "@/packs/types";
 
@@ -15,7 +15,7 @@ export async function LearnFooter({
   packId: string;
   pack: PackShell;
 }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   const others = listPacks().filter((p) => p.id !== packId);
   const credits = pack.meta.credits ?? [];

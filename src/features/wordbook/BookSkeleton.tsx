@@ -8,7 +8,6 @@ import {
   WORDBOOK_TABS,
   type WordbookTab,
 } from "@/features/wordbook/wordbookFilter";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import type { Translator } from "@/i18n/translator";
 
 import { CoachBubble } from "../coach/CoachBubble";
@@ -159,7 +158,7 @@ export async function BookSkeleton({
   shell?: boolean;
   tab?: WordbookTab;
 }) {
-  const t = shell ? await getShellTranslations() : await getTranslations();
+  const t = await getTranslations();
   const shown = tab ?? "missed";
 
   const skeleton = (

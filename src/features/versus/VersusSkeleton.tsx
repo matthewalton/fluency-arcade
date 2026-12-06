@@ -1,4 +1,5 @@
-import { getShellTranslations } from "@/i18n/shellTranslations";
+import { getTranslations } from "next-intl/server";
+
 import type { Translator } from "@/i18n/translator";
 
 import { GameIcon } from "../../components/icons/GameIcon";
@@ -93,7 +94,7 @@ function PlayerSideSkeleton({ t }: { t: Translator }) {
  * lit.
  */
 export async function VersusSkeleton() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
   const picks = [
     ...VERSUS_MINIGAME_IDS.filter((m) => m !== "listening"),
     "random" as const,

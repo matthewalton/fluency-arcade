@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ScreenProvider } from "@/components/ScreenAccount";
@@ -7,12 +8,11 @@ import { siteCopy } from "@/config/site";
 import { loadGauntletBests } from "@/features/gauntlet/server/data/gauntlet";
 import { SinglePlayerScreen } from "@/features/single-player/SingleArea";
 import { SingleSkeleton } from "@/features/single-player/SingleSkeleton";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { indexedMetadata } from "@/lib/seo";
 import { loadScreen } from "@/server/data/screen";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return indexedMetadata(await siteCopy(), "/play", t("nav.singleTitle"));
 }

@@ -1,6 +1,6 @@
+import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { modeName, type Translator } from "@/i18n/translator";
 
 import { Skeleton } from "../../components/Skeleton";
@@ -82,7 +82,7 @@ function CarouselBarSkeleton({ count }: { count: number }) {
  * the player chose isn't known yet, so no difficulty is lit.
  */
 export async function SingleSkeleton() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
   const ids = singlePlayerCards(
     // In the minigame list's order (`MINIGAMES`), as `HAS_CONTENT` keeps it.
     Object.keys(HAS_CONTENT).map((id) => ({ id })),

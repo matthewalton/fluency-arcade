@@ -25,10 +25,10 @@ export function HubFallback() {
   return (
     <div className={`${styles.page} ${n.menuScale}`}>
       <div className={n.screen}>
-        <TopBar lead={<Brand place="topBar" shell />} />
+        <TopBar lead={<Brand place="topBar" />} />
         <CoachBubble line={null} className={c.strip} />
-        <HubCards daily={<DailyCardFrame />} shell />
-        <LegalLinks shell />
+        <HubCards daily={<DailyCardFrame />} />
+        <LegalLinks />
       </div>
     </div>
   );
@@ -53,7 +53,7 @@ export function AreaFallback({
       <div
         className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
       >
-        <AreaBar screen={screen} shell />
+        <AreaBar screen={screen} />
         {children}
       </div>
     </div>

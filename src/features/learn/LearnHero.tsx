@@ -1,6 +1,7 @@
+import { getTranslations } from "next-intl/server";
+
 import type { LearnContent } from "@/features/learn/learnPage";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
-import { getShellTranslations } from "@/i18n/shellTranslations";
 import { languageList } from "@/lib/seo";
 import type { PackShell } from "@/packs/types";
 
@@ -18,7 +19,7 @@ export async function LearnHero({
   pack: PackShell;
   counts: LearnContent["counts"];
 }) {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   const { target, base } = pack.meta;
   const parts = [

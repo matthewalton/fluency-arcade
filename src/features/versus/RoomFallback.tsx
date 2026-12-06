@@ -1,4 +1,4 @@
-import { getShellTranslations } from "@/i18n/shellTranslations";
+import { getTranslations } from "next-intl/server";
 
 import { RoomMessage } from "./RoomMessage";
 
@@ -9,7 +9,7 @@ import styles from "../duel/game.module.css";
  * CONNECTING, the screen the room shows first.
  */
 export async function RoomFallback() {
-  const t = await getShellTranslations();
+  const t = await getTranslations();
 
   return (
     <div className={styles.page}>
