@@ -1,5 +1,7 @@
 # Bot games run in the browser, not in a room
 
+Superseded (2026-12-06, #525): bot games were removed. Versus games are so short that a bot game played as single player, only worse, so Versus is people only and solo is the place to play alone. Rows already saved with mode `bot` stay and still read.
+
 A **bot game** (#419) is a versus-style match against a **bot**. It is a single-player game in the browser, not a versus room: no server referee, no Ably channel, no database row, nothing recorded. The browser deals the rounds with versus's own dealing (`dealDraw` and `roomRound` in `versusRounds.ts`, at the bot's level), runs the duel through the duel reducer's versus flag (ADR 0002, 0012) and the shared round clock, and a bot controller (`useBotDuel`) plays the bot's part where the server's snapshots would come in. The versus duel screen, band and game over are reused; the room's server code is not.
 
 **Why no server is needed.** Versus goes through the server because two browsers must agree on who answered first, and neither may be trusted to say so (ADR 0012). A bot game has one player: nothing is shared with anyone, and nothing it does is kept (no versus record, no best score, no word history), so there is no one to cheat against and nothing to protect. A server would only add latency, cost and failure modes.
