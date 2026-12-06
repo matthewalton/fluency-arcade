@@ -248,6 +248,11 @@
   text-decoration: none;
 }
 
+/* PLAY A BOT before it is offered: out of sight, but its slot kept. */
+.offerHidden {
+  visibility: hidden;
+}
+
 .getReady {
   align-self: center;
   font-size: calc(32px * var(--s));
