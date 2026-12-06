@@ -28,9 +28,9 @@ export interface DailyRun {
  * scores and word history (accounts only). A versus controller would replace the fuse/CPU part
  * with server messages while reusing `duelReducer` and the same screen.
  *
- * A practice duel (accounts only) deals only the missed items, any tier, and
- * keeps no best score; its rounds still go into word history. A filtered
- * Wordbook hands it `practiceOnly`, and it deals only missed items in that list.
+ * A practice duel (accounts only) deals only the missed items in `practice`
+ * (read with the page, so they are there before START), any tier, and keeps
+ * no best score; its rounds still go into word history.
  *
  * A daily challenge (accounts only) asks the day's fixed set in order and ends
  * after the last item; it keeps no best score either, and its rounds go into
@@ -40,14 +40,14 @@ export function useDuel(
   pack: LanguagePack,
   minigame: Minigame,
   opts: MinigameOptions,
-  practice = false,
+  practice: readonly string[] | null = null,
   daily: DailyRun | null = null,
-  practiceOnly: readonly string[] | null = null,
 ) {
+  const practising = practice != null;
   // Opens on the ready screen; START runs the countdown, then the first round.
   const [state, dispatch] = useReducer(duelReducer, undefined, () =>
     initialDuel(minigame.sampleRound(pack, opts), {
-      practice,
+      practice: practising,
       dailyTotal: daily && dailyWords(pack, daily.day).length,
       minigame: minigame.id,
     }),
@@ -59,9 +59,9 @@ export function useDuel(
   useEffect(() => {
     dispatch({
       type: "loadBest",
-      best: practice || daily ? null : getBest(pack.meta.id, minigame.id),
+      best: practising || daily ? null : getBest(pack.meta.id, minigame.id),
     });
-  }, [pack.meta.id, minigame.id, practice, daily]);
+  }, [pack.meta.id, minigame.id, practising, daily]);
 
   // The duel's draw order; each duel, play again included, starts a fresh one.
   const drawRef = useRef<RoundDraw | null>(null);
@@ -108,10 +108,10 @@ export function useDuel(
 
   useEffect(() => {
     // Every solo score is offered; progress sends it if it may be a new best.
-    if (state.phase === "gameOver" && !practice && !daily) {
+    if (state.phase === "gameOver" && !practising && !daily) {
       recordBest(pack.meta.id, minigame.id, state.score);
     }
-  }, [state.phase, state.score, pack.meta.id, minigame.id, practice, daily]);
+  }, [state.phase, state.score, pack.meta.id, minigame.id, practising, daily]);
 
   // Word history: each duel is sent once, at game over or when the player
   // leaves it (ADR 0008). The id is set when the first prompt shows and
@@ -161,8 +161,8 @@ export function useDuel(
 
   /**
    * A fresh draw order for a new duel, with the missed items fixed as the duel
-   * starts. A practice duel deals only those; should none have loaded, it
-   * falls back to the usual draw rather than having nothing to ask.
+   * starts. A practice duel deals only its items; play again leaves out those
+   * answered right since, until every one has been, then deals them all again.
    */
   const startDraw = () => {
     if (daily) {
@@ -170,16 +170,15 @@ export function useDuel(
     }
 
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
-    const practiceItems =
-      practice && missed
-        ? (minigame.practiceItems?.(
-            pack,
-            practiceOnly ? keepOnly(missed, practiceOnly) : missed,
-          ) ?? [])
-        : [];
 
-    if (practiceItems.length && minigame.startPracticeDraw) {
-      return minigame.startPracticeDraw(pack, opts, practiceItems);
+    if (practice && minigame.startPracticeDraw) {
+      const left = missed ? keepOnly(practice, missed) : [];
+
+      return minigame.startPracticeDraw(
+        pack,
+        opts,
+        left.length ? left : practice,
+      );
     }
 
     const draw = minigame.startDraw(pack, opts);

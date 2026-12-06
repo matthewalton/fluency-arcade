@@ -4,11 +4,12 @@ import { useTranslations } from "next-intl";
 import { useLayoutEffect, useState } from "react";
 
 import { PRACTICE_MIN_MISSED } from "@/config/game";
+import type { MissedLists } from "@/features/study/missedLists";
 import type { LanguagePack } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { PracticeChooserDialog } from "./PracticeChooser";
-import { usePracticeWays } from "./usePracticeWays";
+import { countedWays } from "./usePracticeWays";
 
 /**
  * PRACTISE MISSED WORDS in Stik's weekly summary on the Wordbook: opens a
@@ -18,33 +19,37 @@ import { usePracticeWays } from "./usePracticeWays";
  * tab is filtered, `only` is its matches: counts and the duel's draw use just
  * those, and the button stays, disabled, when no way has enough. Null `only`
  * means no filter; "loading" is a filter whose matches haven't arrived, which
- * keeps the button disabled without fetching the missed lists again. It is
- * disabled, too, while the missed lists load.
+ * keeps the button disabled. The missed lists are read with the page, so
+ * whether the button shows is known in the first render and nothing under it
+ * moves; null `missed` (a failed read) shows none.
  */
 export function PracticeMissed({
   pack,
-  userId,
+  missed,
   only,
 }: {
   pack: LanguagePack;
-  userId: string;
+  missed: MissedLists | null;
   only: readonly string[] | "loading" | null;
 }) {
   const t = useTranslations();
 
-  const ways = usePracticeWays(pack, userId, only);
+  const ways =
+    missed && countedWays(pack, missed, only === "loading" ? null : only);
   const [open, setOpen] = useState(false);
 
   // The Wordbook is kept (hidden) while its practice duel plays: come back to
   // it with the chooser closed.
   useLayoutEffect(() => () => setOpen(false), []);
 
-  // Disabled until the counts arrive, so the phone's strip (sized by its
-  // content) already holds the button and the list under it stays put. Not
-  // busy: offline the counts never come, and practice just stays off.
-  if (!ways || only === "loading") {
+  if (!ways) {
+    return null;
+  }
+
+  // Disabled until the filter's matches arrive.
+  if (only === "loading") {
     return (
-      <Button variant="primary" disabled aria-busy={only === "loading"}>
+      <Button variant="primary" disabled aria-busy>
         {t("practice.button")}
       </Button>
     );

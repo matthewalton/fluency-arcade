@@ -10,6 +10,7 @@ import {
   useSoloSettings,
 } from "@/features/single-player/soloSettings";
 import { useVoices } from "@/features/sound/useVoices";
+import type { MissedLists } from "@/features/study/missedLists";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
@@ -41,6 +42,8 @@ import styles from "../duel/game.module.css";
 export function SoloScreen(props: {
   /** The account's best Gauntlet run per mode; null for a guest. */
   bestRuns: BestRuns | null;
+  /** The account's missed items, read with the page so a practice duel has them before START; null for a guest. */
+  missed: MissedLists | null;
   menu: ReactNode;
 }) {
   return (
@@ -52,9 +55,11 @@ export function SoloScreen(props: {
 
 function SoloView({
   bestRuns,
+  missed,
   menu,
 }: {
   bestRuns: BestRuns | null;
+  missed: MissedLists | null;
   menu: ReactNode;
 }) {
   const { pack: shell, content: pack, account, openSignIn } = useMenuScreen();
@@ -69,7 +74,7 @@ function SoloView({
   const settings = useSoloSettings();
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const visible = useViewportHeight();
-  const { view, play, toMenu } = useSoloView(pack, settings.direction);
+  const { view, play, toMenu } = useSoloView(pack, settings.direction, missed);
   const { duel } = view;
   const inDuel = duel != null && pack != null;
 
@@ -151,8 +156,7 @@ function SoloGame({
       minigame={minigame}
       direction={practice?.direction ?? settings.direction}
       difficulty={settings.difficulty}
-      practice={practice != null}
-      practiceOnly={practice?.itemIds ?? null}
+      practice={practice?.itemIds ?? null}
       onMenu={onMenu}
       account={account}
       onOpenSignIn={onOpenSignIn}
