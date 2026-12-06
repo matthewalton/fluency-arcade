@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 
 import type { DailyStatus } from "@/features/daily/daily";
-import type { PackShell } from "@/packs/types";
 
 import { Button } from "../../components/ui/Button";
 import { MenuItem } from "../../components/ui/Menu";
@@ -22,7 +21,6 @@ export function AccountMenu({
   missed,
   wordbookHref,
   daily,
-  pack,
   signOutFailed,
   onSignOut,
 }: {
@@ -33,8 +31,6 @@ export function AccountMenu({
   wordbookHref: string;
   /** Today's daily challenge, read with the page. */
   daily: DailyStatus | null;
-  /** The chosen pack, whose flag the LANGUAGE row shows. */
-  pack: PackShell;
   /** The last sign-out didn't work: the player is still signed in. */
   signOutFailed: boolean;
   onSignOut: () => Promise<void>;
@@ -50,7 +46,7 @@ export function AccountMenu({
       <LeaderboardRow />
       <WordbookRow missed={missed} href={wordbookHref} />
       {daily && <DailyRow status={daily} />}
-      <LanguageRow pack={pack} />
+      <LanguageRow />
       <AccountRow />
       {signOutFailed && (
         <p className={a.linkError} role="alert">

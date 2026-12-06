@@ -427,15 +427,6 @@
   color: var(--ink);
 }
 
-/* The chosen pack's flag at 3:2, framed in ink like the language step's tiles. */
-.menuFlag {
-  display: block;
-  flex: none;
-  width: calc(28.8px * var(--s));
-  height: calc(19.2px * var(--s));
-  outline: 2px solid var(--ink);
-}
-
 .menuRowName {
   flex: 1;
   text-align: start;
@@ -514,11 +505,6 @@
   .podiumIcon {
     width: 23px;
     height: 20px;
-  }
-
-  .menuFlag {
-    width: 36px;
-    height: 24px;
   }
 
   .signIn,

@@ -3,14 +3,12 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { type DailyStatus, menuDaily } from "@/features/daily/daily";
-import type { PackShell } from "@/packs/types";
 
 import { AccountIcon } from "../../components/icons/AccountIcon";
 import { FlameIcon } from "../../components/icons/FlameIcon";
 import { LanguageIcon } from "../../components/icons/LanguageIcon";
 import { PodiumIcon } from "../../components/icons/PodiumIcon";
 import { MenuItem } from "../../components/ui/Menu";
-import { PackFlag } from "../language/PackFlag";
 import { LinkedTick } from "./LinkedTick";
 
 import a from "./account.module.css";
@@ -96,8 +94,8 @@ export function DailyRow({ status }: { status: DailyStatus }) {
   );
 }
 
-/** LANGUAGE: the chosen pack's flag, leading to the language step. */
-export function LanguageRow({ pack }: { pack: PackShell }) {
+/** LANGUAGE: the language step, to change the pack. */
+export function LanguageRow() {
   const t = useTranslations();
 
   return (
@@ -105,10 +103,6 @@ export function LanguageRow({ pack }: { pack: PackShell }) {
       href="/language"
       icon={<LanguageIcon className={a.languageIcon} />}
       name={t("account.menu.language")}
-      value={<PackFlag flag={pack.meta.flag} className={a.menuFlag} />}
-      label={t("account.menu.languageAria", {
-        language: pack.meta.target.name,
-      })}
     />
   );
 }

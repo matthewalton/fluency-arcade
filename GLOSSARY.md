@@ -284,7 +284,7 @@ The name an account goes by on the leaderboards: 3 to 16 Latin letters, digits, 
 _Avoid_: Display name, nickname, leaderboard name
 
 **Account menu**:
-The menu under the account chip in the top bar: the account's name, then shortcuts to LEADERBOARD, WORDBOOK (with the missed count), DAILY (disabled and marked DONE once today's daily challenge is done), LANGUAGE (the chosen pack's flag, opening the language step) and ACCOUNT, then SIGN OUT. Guests see SIGN IN instead.
+The menu under the account chip in the top bar: the account's name, then shortcuts to LEADERBOARD, WORDBOOK (with the missed count), DAILY (disabled and marked DONE once today's daily challenge is done), LANGUAGE (opening the language step) and ACCOUNT, then SIGN OUT. Guests see SIGN IN instead.
 
 **Account page**:
 The page at `/account` that holds an account's settings: its username with CHANGE, its sign-in methods (each LINKED with UNLINK, or LINK; the last one linked can't be unlinked) and DELETE ACCOUNT. Guests who open it land on the hub.

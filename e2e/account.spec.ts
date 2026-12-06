@@ -97,7 +97,7 @@ test("the account menu's shortcuts lead to the account page, where the username 
     en.nav.leaderboard,
     en.wordbook.title,
     en.daily.tag,
-    t("account.menu.languageAria", { language: "Spanish" }),
+    en.account.menu.language,
   ]) {
     await expect(menu.getByRole("menuitem", { name })).toBeVisible();
   }

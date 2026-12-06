@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { Account } from "@/features/account/useAccount";
-import type { PackShell } from "@/packs/types";
 
 import { useMenuScreen } from "../../components/MenuScreen";
 import { useScreenAccount } from "../../components/ScreenAccount";
@@ -23,11 +22,11 @@ import a from "./account.module.css";
  */
 function AccountCorner({
   account,
-  pack,
+  packId,
   onOpenSignIn,
 }: {
   account: Account;
-  pack: PackShell;
+  packId: string;
   onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
@@ -35,7 +34,7 @@ function AccountCorner({
   const [signOutFailed, setSignOutFailed] = useState(false);
   const { user } = account;
   const { missedCount: missed, daily } = useScreenAccount();
-  const wordbookHref = useWordbookHref(pack.meta.id);
+  const wordbookHref = useWordbookHref(packId);
 
   if (!user) {
     return <SignInButton onClick={onOpenSignIn} />;
@@ -60,7 +59,6 @@ function AccountCorner({
         missed={missed}
         wordbookHref={wordbookHref}
         daily={daily}
-        pack={pack}
         signOutFailed={signOutFailed}
         onSignOut={async () => {
           // Signed out, the page renders again as a guest's; otherwise the menu says so.
@@ -76,6 +74,10 @@ export function MenuAccountCorner() {
   const { pack, account, openSignIn } = useMenuScreen();
 
   return (
-    <AccountCorner account={account} pack={pack} onOpenSignIn={openSignIn} />
+    <AccountCorner
+      account={account}
+      packId={pack.meta.id}
+      onOpenSignIn={openSignIn}
+    />
   );
 }

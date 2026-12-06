@@ -454,7 +454,6 @@ export const en = {
       dailyDone: "DONE",
       dailyDoneAria: "Daily: done for today",
       language: "LANGUAGE",
-      languageAria: "Language: {language}. Change it",
       account: "ACCOUNT",
     },
     /** The account page, `/account`. */
