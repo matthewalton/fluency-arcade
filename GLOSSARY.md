@@ -1,6 +1,6 @@
 # Fluency Arcade
 
-Fluency Arcade (`GAME_NAME` in `src/config/game.ts`; the repo and code keep the old name, Word Duel) is a pixel-art vocabulary game in which the player fights a rival by answering prompts in a language they are learning.
+Fluency Arcade (`GAME_NAME` in `packages/core/src/config/game.ts`; the repo and code keep the old name, Word Duel) is a pixel-art vocabulary game in which the player fights a rival by answering prompts in a language they are learning.
 
 ## The duel
 
@@ -43,7 +43,7 @@ _Avoid_: Question, turn
 The result of a round, expressed as whose heart broke and why (correct, wrong or timeout).
 
 **Fuse**:
-The time limit on a round, shown as a shrinking bar. Each minigame has its own, fitted to how long its rounds take to answer (Sentence building's is the longest, Multiple choice's the shortest): a solo duel starts at its game's fuse and loses a second each stage down to the game's floor; a Gauntlet round takes its game's fuse for the ladder's step (Easy, Normal, Difficult), still shortening slowly through Difficult down to the same floor; versus keeps one fuse for every game (ADR 0012). The values are one table, `FUSE` in `src/config/game.ts`. A code term only: interface text never says "fuse", it says time.
+The time limit on a round, shown as a shrinking bar. Each minigame has its own, fitted to how long its rounds take to answer (Sentence building's is the longest, Multiple choice's the shortest): a solo duel starts at its game's fuse and loses a second each stage down to the game's floor; a Gauntlet round takes its game's fuse for the ladder's step (Easy, Normal, Difficult), still shortening slowly through Difficult down to the same floor; versus keeps one fuse for every game (ADR 0012). The values are one table, `FUSE` in `packages/core/src/config/game.ts`. A code term only: interface text never says "fuse", it says time.
 _Avoid_: Timer, countdown (the countdown is the 3, 2, 1 before the first round)
 
 **Stage**:
