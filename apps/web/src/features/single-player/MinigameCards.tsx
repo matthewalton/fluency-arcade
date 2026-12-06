@@ -100,7 +100,7 @@ export function MinigameCards({
   });
 
   return (
-    <div className={tm.single}>
+    <main className={tm.single}>
       <MinigameSide
         pack={pack}
         content={content}
@@ -149,6 +149,6 @@ export function MinigameCards({
           onClose={() => setSettingsOpen(false)}
         />
       )}
-    </div>
+    </main>
   );
 }
