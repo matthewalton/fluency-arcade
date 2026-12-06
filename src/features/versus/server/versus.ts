@@ -135,6 +135,11 @@ export async function answerRound(
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
 
+  if (matchEnded(snapshot)) {
+    // The winning answer recorded the match: the Versus area's record shows it however the player goes back.
+    updateTag(VERSUS_TAG);
+  }
+
   return { ok: true, seat: found.seat, snapshot };
 }
 
@@ -213,7 +218,7 @@ export async function leaveRoom(
 
   await broadcast(snapshot);
   await recordMatch(room, snapshot, now);
-  // The way back to the Versus area: its record shows this room's matches, however they were recorded.
+  // Also the rival's way back, and a match only the room's poll recorded (every Typing race).
   updateTag(VERSUS_TAG);
 }
 

@@ -221,14 +221,20 @@ versus(
 
     await expect(page.getByText(en.versus.youWin)).toBeVisible();
 
-    // Back the way a player goes, by MENU and the hub's VERSUS card: the router still holds the Versus area read before the match (#499).
-    await page.getByRole("link", { name: en.menuAria }).click();
+    const record = page.getByRole("region", { name: en.versusRecord.title });
+
+    // Back with the browser's back button: the router still holds the Versus area read before the match (#499).
+    await page.goBack();
+    await expect(page).toHaveURL("/versus");
+    await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
+
+    // And again by BACK and the hub's VERSUS card.
+    await page
+      .getByRole("link", { name: en.nav.backAria, exact: true })
+      .click();
     await expect(page).toHaveURL("/");
     await page.getByRole("link", { name: new RegExp(en.nav.versus) }).click();
     await expect(page).toHaveURL("/versus");
-
-    const record = page.getByRole("region", { name: en.versusRecord.title });
-
     await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
     await expect(record).toContainText(t("versusArea.losses", { n: 0 }));
   },

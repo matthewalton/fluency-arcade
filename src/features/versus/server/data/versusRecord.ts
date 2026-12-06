@@ -13,7 +13,7 @@ import { user, versusMatch } from "../../../../server/schema";
 
 import "server-only";
 
-/** The tag on an account's cached versus record; leaving a room updates it. */
+/** The tag on an account's cached versus record; the room actions that record a match, and leaving a room, update it. */
 export const VERSUS_TAG = "versus";
 
 /**
@@ -48,10 +48,11 @@ export async function readVersusRecord(userId: string): Promise<VersusRecord> {
 }
 
 /**
- * `readVersusRecord`, private: kept by this browser's router until leaving a
- * room updates `VERSUS_TAG`, so the record is current back on the Versus
- * area. A match can also be recorded by the room's poll, outside any server
- * action, so it is kept only briefly too. "failed" when it couldn't be read.
+ * `readVersusRecord`, private: kept by this browser's router until a room
+ * action that records a match, or leaving the room, updates `VERSUS_TAG`, so
+ * the record is current back on the Versus area. A match can also be recorded
+ * by the room's poll, outside any server action, so it is kept only briefly
+ * too. "failed" when it couldn't be read.
  */
 async function loadRecord(userId: string): Promise<VersusRecord | "failed"> {
   "use cache: private";
