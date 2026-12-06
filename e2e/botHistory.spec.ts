@@ -33,7 +33,7 @@ test("a miss in a bot game goes into the Wordbook", async ({ page }) => {
   // Leaving the game sends it to word history; the Wordbook reads it once it is in.
   const recorded = page.waitForResponse((r) => r.request().method() === "POST");
 
-  await page.getByRole("link", { name: en.bots.back, exact: true }).click();
+  await page.getByRole("link", { name: en.menuAria }).click();
   await recorded;
   await page.goto("/wordbook");
 
