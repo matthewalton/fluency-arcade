@@ -1,0 +1,22 @@
+[
+  {"itemId": "不.not-general", "note": "不 denies habits, wishes and the future; for the past or 有 use 没. 我不去 / 我没去."},
+  {"itemId": "没.not-have-not", "note": "没 denies the past (我没去) and is the negative of 有 (没有). Never 不有."},
+  {"itemId": "两.two-of-something", "note": "Before a measure word say 两, not 二: 两个人, 两杯茶."},
+  {"itemId": "二.two-number", "note": "二 is for counting, phone numbers and 十二. Before a measure word use 两."},
+  {"itemId": "会.can-know-how-to", "note": "会 is a learned skill (我会游泳). For ability right now or a circumstance, use 能."},
+  {"itemId": "能.can-be-able-to", "note": "能 is ability in the moment or circumstance: 你能来吗? A learned skill is 会."},
+  {"itemId": "可以.can-be-allowed-to", "note": "可以 gives or asks permission: 我可以坐这儿吗? 'May not' is 不可以 or 不能."},
+  {"itemId": "知道.to-know-a-fact", "note": "知道 is knowing a fact (我知道他是谁). For people and places use 认识."},
+  {"itemId": "认识.to-know-a-person", "note": "认识 is knowing a person, place or character. For facts use 知道."},
+  {"itemId": "买.to-buy", "note": "买 (mǎi, 3rd tone) is buy; 卖 (mài, 4th tone) is sell. Look-alike, opposite meaning."},
+  {"itemId": "借.to-borrow", "note": "借 is both borrow and lend. 借给 makes it lend out: 他借给我一本书."},
+  {"itemId": "听.to-listen", "note": "听 is listening on purpose. Hearing is 听见; 听说 means 'I heard that'."},
+  {"itemId": "看见.to-see", "note": "看 is to look; 看见 adds the result: you actually saw it. 我看了,没看见."},
+  {"itemId": "还.still", "note": "还 is hái (still, also) or huán (to give back). 还书 is 'return a book'."},
+  {"itemId": "要.to-want", "note": "要 also means 'will' or 'need to'. 不要 is 'don't', not 'don't want': use 不想."},
+  {"itemId": "白.white", "note": "白 also means 'for nothing': 白来了 is 'came in vain', 白吃 is 'eat for free'."},
+  {"itemId": "东西.thing", "note": "东西 means 'thing', literally 'east-west'. On their own 东 and 西 are directions."},
+  {"itemId": "点.o-clock", "note": "点 gives the hour: 三点. Add 半 for half past (三点半) or 刻 for a quarter."},
+  {"itemId": "再.again", "note": "再 is a repeat still to come (再来一次). A repeat that already happened is 又."},
+  {"itemId": "号.number-in-a-series", "note": "号 is the day of the month in speech: 五月五号. In writing it is 日."}
+]

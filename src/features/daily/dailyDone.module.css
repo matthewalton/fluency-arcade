@@ -1,0 +1,183 @@
+/*
+ * A daily challenge's end, DAILY DONE (design canvas round 45, option A;
+ * boards DdADoneDesk and DdADonePhone, sizes from the source board DdKit).
+ * The board is drawn at 1440×900, where the size step --s is 1.4, so each
+ * desktop size here is the board's divided by 1.4; the phone's are the
+ * board's own, at --s 1.
+ */
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: calc(40px * var(--s));
+  place-content: safe center;
+  align-items: center;
+  min-height: 0;
+  padding: calc(23px * var(--s)) calc(40px * var(--s));
+  overflow-y: auto;
+  color: var(--board);
+  background: var(--screen);
+}
+
+/* The result: title, squares and count, streak and BACK, left-aligned. */
+.side {
+  display: flex;
+  flex: 0 0 calc(314px * var(--s));
+  flex-direction: column;
+  gap: calc(10px * var(--s));
+  align-items: flex-start;
+}
+
+.title {
+  font-size: calc(43px * var(--s));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 3px;
+}
+
+.back {
+  height: calc(40px * var(--s));
+  padding: 0 calc(17px * var(--s));
+  margin-block-start: calc(10px * var(--s));
+  font-size: calc(16px * var(--s));
+
+  --btn-ink: var(--board);
+  --btn-hover-edge: var(--accent);
+}
+
+.review {
+  display: flex;
+  flex: 1 1 calc(300px * var(--s));
+  flex-direction: column;
+  gap: calc(8.5px * var(--s));
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: calc(11.5px * var(--s));
+  font-weight: 700;
+  color: var(--line);
+  letter-spacing: 2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8.5px * var(--s));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* One item missed: what was asked → the answer, and what the player did at the far end. */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px calc(11.5px * var(--s));
+  align-items: center;
+  min-height: calc(46px * var(--s));
+  padding: 8px 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  background: var(--board);
+  box-shadow: 4px 4px 0 #000;
+}
+
+.asked {
+  font-family: var(--font-words);
+  font-size: calc(20px * var(--s));
+  line-height: 1;
+}
+
+.arrow {
+  font-size: calc(11.5px * var(--s));
+  color: var(--muted);
+}
+
+.answer {
+  padding: 3px 10px;
+  font-family: var(--font-words);
+  font-size: calc(18.5px * var(--s));
+  line-height: 1.1;
+  background: var(--player);
+}
+
+.what {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.slow {
+  font-size: calc(11.5px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.given {
+  font-family: var(--font-words);
+  font-size: calc(11.5px * var(--s));
+  color: var(--wrong-ink);
+  text-decoration-thickness: 2px;
+}
+
+@media (width < 600px) {
+  .panel {
+    gap: 20px;
+    padding: 16px 12px;
+  }
+
+  .side {
+    flex-basis: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+
+  .back {
+    height: 48px;
+    padding: 0 18px;
+    margin-block-start: 4px;
+    font-size: 16px;
+  }
+
+  .review {
+    flex-basis: 100%;
+    gap: 8px;
+  }
+
+  .heading {
+    font-size: 13px;
+  }
+
+  .list {
+    gap: 8px;
+  }
+
+  .card {
+    gap: 4px 8px;
+    min-height: 48px;
+  }
+
+  .asked {
+    font-size: 22px;
+  }
+
+  .answer {
+    font-size: 20px;
+  }
+
+  .arrow,
+  .slow,
+  .given {
+    font-size: 13px;
+  }
+}

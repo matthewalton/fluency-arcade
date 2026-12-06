@@ -13,12 +13,17 @@ import styles from "./game.module.css";
 export function DuelModeBar({
   state,
   onMenu,
+  stikStays = false,
 }: {
   /** What Stik's pose follows; a Typing race run has no outcomes. */
   state: Pick<DuelState, "phase" | "fxKey" | "outcome">;
   onMenu: () => void;
+  /** Stik stays on the ledge at game over, idle: DAILY DONE has no coach row (round 45, DdADoneDesk). */
+  stikStays?: boolean;
 }) {
   const t = useTranslations();
+
+  const over = state.phase === "gameOver";
 
   return (
     <div className={styles.modeBar}>
@@ -32,10 +37,10 @@ export function DuelModeBar({
       {/* Stik stands on the board's top edge, in a slot that keeps its room
           in the bar; at game over Stik leaves it for the coach row. */}
       <span className={styles.stikSlot}>
-        {state.phase !== "gameOver" && (
+        {(!over || stikStays) && (
           <Stik
             key={state.fxKey}
-            pose={stikPose(state.outcome)}
+            pose={stikPose(over ? null : state.outcome)}
             className={styles.ledgeStik}
           />
         )}
