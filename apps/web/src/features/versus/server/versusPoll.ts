@@ -1,6 +1,5 @@
 import { matchEnded, type RoomView } from "@/features/versus/versus";
 
-import { currentUserId } from "../../../server/auth";
 import { advance } from "./versusDeal";
 import { reportVersusWarning } from "./versusHealth";
 import { settledSnapshot } from "./versusNextGame";
@@ -16,16 +15,12 @@ import "server-only";
  * The room as it stands, for the seat this token holds. Also ends a round
  * whose time is up, lets a seat gone from Ably presence leave, and moves
  * the waiter in an open room into an older one (ADR 0012, Matchmaking).
- * A guest is refused as for a missing room.
+ * The seat token is the gate: only an account gets one (#519).
  */
 export async function roomState(
   rawCode: unknown,
   rawToken: unknown,
 ): Promise<RoomView> {
-  if (!(await currentUserId())) {
-    return refused({ error: "missing" });
-  }
-
   const now = new Date();
   const found = await seated(rawCode, rawToken, now);
 

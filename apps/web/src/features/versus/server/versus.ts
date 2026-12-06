@@ -13,7 +13,6 @@ import {
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 import type { RealtimeGrant } from "@/lib/realtime";
 
-import { currentUserId } from "../../../server/auth";
 import { listenGrant } from "../../../server/realtime";
 import { VERSUS_TAG } from "./data/versusRecord";
 import { answer } from "./versusAnswer";
@@ -255,15 +254,11 @@ export async function sawMatchEnd(
   updateTag(WORDBOOK_TAG);
 }
 
-/** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. Null for a guest. */
+/** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. The seat token is the gate: only an account gets one (#519). */
 export async function listenToken(
   rawCode: unknown,
   rawToken: unknown,
 ): Promise<RealtimeGrant | null> {
-  if (!(await currentUserId())) {
-    return null;
-  }
-
   const found = await seated(rawCode, rawToken, new Date());
 
   if ("error" in found) {
