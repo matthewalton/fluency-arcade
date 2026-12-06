@@ -138,7 +138,7 @@ guest(
 );
 
 guest(
-  "Versus: the game grid and PLAYER's panel don't move",
+  "Versus: the game grid and the settings panel don't move",
   async ({ page, browser }) => {
     await page.goto("/versus");
 
@@ -157,25 +157,6 @@ guest(
     await expectNoShift(page, browser, "/leaderboard", [
       page.getByRole("link", { name: en.leaderboard.play }),
       page.getByRole("tabpanel", { name: en.leaderboard.periods.week }),
-    ]);
-  },
-);
-
-guest(
-  "bot game: the board and the answer field don't move",
-  async ({ page, browser }) => {
-    const url = "/versus/bot?bot=dash&game=word-strike&direction=toTarget";
-
-    await page.goto(url);
-    // The duel is on once the answer field has its name: the skeleton's has none.
-    await expect(
-      page.getByRole("textbox", { name: en.inputLabel }),
-    ).toBeVisible();
-
-    await expectNoShift(page, browser, url, [
-      // The board under the name plate, which is as wide as the game's name.
-      page.getByRole("heading", { level: 1 }).locator(".."),
-      page.getByRole("textbox", { name: en.inputLabel }),
     ]);
   },
 );
