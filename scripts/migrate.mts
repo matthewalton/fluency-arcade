@@ -35,14 +35,32 @@ export function hostOf(url: string) {
 export const BAD_URL = "the database URL isn't a valid postgresql:// URL";
 
 /**
- * The line a run opens with. Dev and throwaway-branch runs name the host, so a worker can check it
- * reached the dev branch; production runs don't, since on Vercel the host is part of a sensitive env
- * value and the build log would show it redacted.
+ * Which database a run reaches, as its log names it: `pnpm db:migrate` reaches dev or (in CI) the
+ * throwaway branch, the production build and `pnpm db:migrate:prod` reach prod.
  */
-export function migratingLine(label: string, host: string) {
-  return label.toLowerCase() === "production"
-    ? `Migrating the ${label} database`
-    : `Migrating the ${label} database at ${host}`;
+export type MigrationLabel =
+  "dev" | "throwaway branch" | "production" | "PRODUCTION";
+
+/**
+ * Dev and throwaway-branch runs name the host, so a worker can check it reached the dev branch;
+ * production runs don't, since on Vercel the host is part of a sensitive env value and the build
+ * log would show it redacted.
+ */
+const namesHost = (label: MigrationLabel) =>
+  label === "dev" || label === "throwaway branch";
+
+/** The line a run opens with. */
+export function migratingLine(label: MigrationLabel, host: string) {
+  return namesHost(label)
+    ? `Migrating the ${label} database at ${host}`
+    : `Migrating the ${label} database`;
+}
+
+/** Why a run refuses a pooled URL: Neon's transaction pooler can't hold the migration lock. */
+export function pooledHostError(label: MigrationLabel, host: string) {
+  const what = namesHost(label) ? host : `The ${label} database URL`;
+
+  return `✗ ${what} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`;
 }
 
 /**
@@ -126,7 +144,7 @@ async function lastAppliedAt(client: Client) {
  * schema as it was. Both URL variables are set to `url` so `drizzle.config.ts` can't pick up a
  * different one from an env file.
  */
-export async function migrate(url: string, label: string) {
+export async function migrate(url: string, label: MigrationLabel) {
   const host = hostOf(url);
 
   if (!host) {
@@ -137,9 +155,7 @@ export async function migrate(url: string, label: string) {
 
   // A session lock taken through Neon's transaction pooler neither serializes runs nor reliably lets go.
   if (host.includes("-pooler.")) {
-    console.error(
-      `✗ ${host} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`,
-    );
+    console.error(pooledHostError(label, host));
 
     return 1;
   }

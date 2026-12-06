@@ -6,6 +6,7 @@ import {
   deploySkip,
   migratingLine,
   pendingMigrations,
+  pooledHostError,
   readJournal,
 } from "./migrate.mts";
 
@@ -105,5 +106,21 @@ test("dev and throwaway-branch runs name the host they reach", () => {
   assert.equal(
     migratingLine("throwaway branch", BRANCH),
     `Migrating the throwaway branch database at ${BRANCH}`,
+  );
+});
+
+test("a production run refused for the pooled host names no host either", () => {
+  assert.equal(
+    pooledHostError("production", "ep-prod-pooler.eu-west-2.aws.neon.tech"),
+    "✗ The production database URL is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.",
+  );
+});
+
+test("a dev run refused for the pooled host names the host", () => {
+  const pooled = "ep-dev-pooler.eu-west-2.aws.neon.tech";
+
+  assert.equal(
+    pooledHostError("dev", pooled),
+    `✗ ${pooled} is the pooled host: migrations need the direct (unpooled) connection; nothing was migrated.`,
   );
 });
