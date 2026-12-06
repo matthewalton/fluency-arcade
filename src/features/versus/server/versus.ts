@@ -10,6 +10,7 @@ import {
   type RoomView,
   seatClientId,
 } from "@/features/versus/versus";
+import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 import type { RealtimeGrant } from "@/lib/realtime";
 
 import { listenGrant } from "../../../server/realtime";
@@ -209,6 +210,10 @@ export async function leaveRoom(
     return;
   }
 
+  // MENU, at game over or mid-match: the match's rounds are in this seat's
+  // word history, so its browser drops the Wordbook it keeps.
+  updateTag(WORDBOOK_TAG);
+
   if (!(await leave(found.room, found.seat, now))) {
     return;
   }
@@ -220,6 +225,25 @@ export async function leaveRoom(
   await recordMatch(room, snapshot, now);
   // Also the rival's way back, and a match only the room's poll recorded (every Typing race).
   updateTag(VERSUS_TAG);
+}
+
+/**
+ * This seat's browser saw its match end, however it ended (its own answer,
+ * the rival's, a deadline): the match's rounds are in its word history, so
+ * the browser drops the Wordbook its router keeps and its next visit reads
+ * them.
+ */
+export async function sawMatchEnd(
+  rawCode: unknown,
+  rawToken: unknown,
+): Promise<void> {
+  const found = await seated(rawCode, rawToken, new Date());
+
+  if ("error" in found) {
+    return;
+  }
+
+  updateTag(WORDBOOK_TAG);
 }
 
 /** What lets this seat's browser listen to its room's channel and be present on it, and nothing else. */

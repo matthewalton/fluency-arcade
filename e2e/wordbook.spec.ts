@@ -103,7 +103,11 @@ test("tabs and pages", async ({ page }) => {
   await expect(wordRow(page, KNOWN.target)).toBeVisible();
 });
 
-test("order, filters and search", async ({ page }) => {
+test("order, filters and search", async ({ page, isMobile }) => {
+  test.slow(
+    isMobile,
+    "An order, three filters and a search, each a list load: past 30s on a CI phone",
+  );
   await openWordbook(page);
   await expect(wordRows(page).first()).not.toContainText(MISSED_TWICE.target);
 

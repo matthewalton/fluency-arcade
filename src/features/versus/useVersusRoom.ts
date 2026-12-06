@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -8,14 +9,17 @@ import {
   leaveRoom,
   listenToken,
   requestRematch,
+  sawMatchEnd,
   sendRaceWords,
 } from "@/features/versus/server/versus";
 import { changeRoomSettings } from "@/features/versus/server/versusSettings";
 import { listenToRoom } from "@/features/versus/versusChannel";
 import { keepSeat, readSeat } from "@/features/versus/versusSeat";
+import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 
 import {
   isRoomView,
+  matchEnded,
   type RoomError,
   type RoomSnapshot,
   type RoomView,
@@ -117,6 +121,23 @@ export function useVersusRoom(code: string) {
   const offsetRef = useRef(0);
   const seatRef = useRef<Seat | null>(null);
   const [live, setLive] = useState(false);
+  const queryClient = useQueryClient();
+  // Whether the newest snapshot's match had ended, so its end is seen once.
+  const endedRef = useRef(false);
+
+  const clearWordbook = async () => {
+    const token = tokenRef.current;
+
+    if (!token) {
+      return;
+    }
+
+    try {
+      await sawMatchEnd(code, token);
+    } catch {
+      // Offline: the Wordbook catches up when its cached page goes stale.
+    }
+  };
 
   const apply = (view: RoomView) => {
     if (!view.ok) {
@@ -154,6 +175,16 @@ export function useVersusRoom(code: string) {
 
     openRef.current = view.snapshot.open ? view.snapshot : null;
 
+    const ended = matchEnded(view.snapshot);
+
+    if (ended && !endedRef.current) {
+      // The match's rounds are in word history: the Wordbook's rows ask
+      // again, and the server drops the Wordbook this browser's router keeps.
+      void queryClient.invalidateQueries({ queryKey: [WORD_STATS_KEY] });
+      void clearWordbook();
+    }
+
+    endedRef.current = ended;
     seqRef.current = view.snapshot.seq;
     seatRef.current = view.seat;
     offsetRef.current = view.snapshot.serverNow - Date.now();

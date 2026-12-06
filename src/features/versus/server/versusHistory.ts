@@ -145,10 +145,9 @@ async function writeRounds(
     return;
   }
 
-  // The players' next Wordbook visit reads the new rounds. Only a server
-  // action can clear a browser's private copy, so an account whose own
-  // request didn't land the write (a rival's answer, the deadline in a
-  // poll) may see its cached page for the few minutes it is kept.
+  // The players' next Wordbook visit reads the new rounds. Each browser's
+  // own copy is cleared by `sawMatchEnd` when it sees the match end, or by
+  // MENU (`versus.ts`).
   revalidateTag(WORDBOOK_TAG, { expire: 0 });
 }
 

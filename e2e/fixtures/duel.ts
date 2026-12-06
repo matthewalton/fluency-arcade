@@ -84,6 +84,16 @@ async function bringToFront(page: Page, name: string, choose: Locator) {
  * button, up to the duel's START, from the hub as a player gets there.
  */
 export async function openCard(page: Page, name: string, button: string) {
+  await page.goto("/");
+  await openCardFromHub(page, name, button);
+}
+
+/** `openCard` from the hub already on screen, so the browser's router keeps the pages it holds. */
+export async function openCardFromHub(
+  page: Page,
+  name: string,
+  button: string,
+) {
   const card = page.getByRole("region", { name });
   const single = page.getByRole("link", { name: new RegExp(en.nav.single) });
   const choose = page
@@ -91,7 +101,6 @@ export async function openCard(page: Page, name: string, button: string) {
     .or(page.getByRole("button", { name: name.toUpperCase(), exact: true }));
   const press = card.getByRole("button", { name: button });
 
-  await page.goto("/");
   await expectHydrated(single);
   await single.click();
   await expect(page).toHaveURL("/play");
