@@ -15,8 +15,7 @@ import ar from "../../components/area.module.css";
 
 /**
  * Beside the Versus game grid: the settings panel that makes a
- * room (FIND OPPONENT, CREATE ROOM), JOIN by code, and the versus record (for
- * a guest, a line and SIGN IN).
+ * room (FIND OPPONENT, CREATE ROOM), JOIN by code, and the versus record.
  */
 export function VersusPlayerSide({
   record,
@@ -33,7 +32,7 @@ export function VersusPlayerSide({
   /** The room calls, made by the Versus area from the game picked on its grid. */
   room: ReturnType<typeof useRoomActions>;
 }) {
-  const { pack, account, openSignIn } = useMenuScreen();
+  const { pack } = useMenuScreen();
   const { busy, error, clearError, find, create, join } = room;
 
   return (
@@ -57,11 +56,7 @@ export function VersusPlayerSide({
         </p>
       )}
 
-      <VersusRecordPanel
-        account={account}
-        openSignIn={openSignIn}
-        record={record}
-      />
+      <VersusRecordPanel record={record} />
     </>
   );
 }

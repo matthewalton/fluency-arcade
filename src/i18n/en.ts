@@ -308,7 +308,6 @@ export const en = {
   versusArea: {
     /** The page title. */
     title: "Versus",
-    recordGuest: "Sign in to keep your wins and losses.",
     recordFailed:
       "Your versus record didn't load. Come back to this screen to try again.",
     wins: "W {n}",
@@ -809,8 +808,6 @@ export const en = {
       "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
     playDescription:
       "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
-    versusDescription:
-      "Race a friend in a private room: share a {n}-letter room code and duel live. Free, no sign-up needed.",
     privacyDescription:
       "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
     learnTitle: "Learn {language} vocabulary with arcade word games",

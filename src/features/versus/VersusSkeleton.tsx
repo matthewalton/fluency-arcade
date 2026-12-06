@@ -16,7 +16,7 @@ import tm from "../../components/title.module.css";
 import u from "../../components/ui/ui.module.css";
 import g from "./versusPick.module.css";
 
-/** The side beside the grid: the settings panel with FIND OPPONENT and CREATE ROOM, JOIN, and the versus record's title over a flat block, the same for a guest and an account. */
+/** The side beside the grid: the settings panel with FIND OPPONENT and CREATE ROOM, JOIN, and the versus record's title over a flat block (accounts only). */
 function PlayerSideSkeleton({ t }: { t: Translator }) {
   return (
     <>
@@ -66,7 +66,7 @@ function PlayerSideSkeleton({ t }: { t: Translator }) {
         </button>
       </div>
 
-      {/* Whose record it is isn't known yet, so neither a guest's SIGN IN nor an account's tally shows. */}
+      {/* The record isn't read yet, so its tally shows as a flat block. */}
       <section className={`${ar.dark} ${ar.record} ${g.record}`}>
         <div className={ar.darkHead}>
           <h2 className={ar.darkTitle}>{t("versusRecord.title")}</h2>

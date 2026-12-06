@@ -127,24 +127,8 @@
   font-size: calc(15px * var(--s));
 }
 
-/* A guest's strip: the title, one line and SIGN IN, wrapping on a phone. */
-.guestRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(14px * var(--s));
-  align-items: center;
-}
-
-.guestRow .darkBody {
-  flex: 1 1 auto;
-}
-
-.signIn,
 .fullRecord {
   flex: none;
-}
-
-.fullRecord {
   align-self: flex-start;
 }
 
