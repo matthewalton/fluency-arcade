@@ -158,6 +158,7 @@ test("a guest takes another guest's open room with FIND OPPONENT", async ({
 
 test("FIND OPPONENT offers PLAY A BOT after a while, a bot game with the same settings (#397)", async ({
   page,
+  secondGuest,
 }, testInfo) => {
   const pack = openRoomPack(testInfo);
 
@@ -177,6 +178,9 @@ test("FIND OPPONENT offers PLAY A BOT after a while, a bot game with the same se
   ).toBeVisible();
   await expect(playBot).toHaveCount(0);
 
+  await expect(page).toHaveURL(/\/versus\/[A-Z]{4}$/);
+  const left = page.url();
+
   await page.clock.fastForward(VERSUS.botOfferMs);
   await playBot.click();
   await expect(page).toHaveURL(
@@ -185,6 +189,20 @@ test("FIND OPPONENT offers PLAY A BOT after a while, a bot game with the same se
   await expect(
     page.getByRole("heading", { level: 1, name: new RegExp(BOTS.sage.name) }),
   ).toBeVisible();
+
+  // The room it left is closed: the next searcher opens a room of their own.
+  const stranger = await secondGuest(pack);
+
+  await openVersus(stranger);
+  await press(stranger, en.versus.findButton);
+  await expect(stranger).toHaveURL(/\/versus\/[A-Z]{4}$/);
+  await expect(
+    stranger.getByRole("status").filter({ hasText: en.versus.finding }),
+  ).toBeVisible();
+  expect(stranger.url()).not.toBe(left);
+  // CANCEL, so no later search finds this room.
+  await stranger.getByRole("link", { name: en.versus.cancel }).click();
+  await expect(stranger).toHaveURL("/versus");
 });
 
 /** The waiting room's code, read from its letters. */
