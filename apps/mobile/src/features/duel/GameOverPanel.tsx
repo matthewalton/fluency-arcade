@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { useAnnounce } from "@/lib/useAnnounce";
 import { colors, fonts } from "@/theme/theme";
 
 import { ReviewList } from "./ReviewList";
@@ -27,6 +28,8 @@ export function GameOverPanel({
   const t = useTranslations();
   const misses = missesOf(state.rounds);
   const phrase = pack.feedback.gameOver;
+
+  useAnnounce(`${t("gameOver")}. ${t("finalScore", { score: state.score })}`);
 
   return (
     <ScrollView

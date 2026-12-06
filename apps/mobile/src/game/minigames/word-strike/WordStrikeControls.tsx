@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl";
 
 import { PixelButton } from "@/components/ui/PixelButton";
 import type { ControlsProps } from "@/game/controlsProps";
+import { useAnnounce } from "@/lib/useAnnounce";
 import { BORDER, colors, fonts } from "@/theme/theme";
 
 /** Word Strike's answer input and GO, with the wrong-keyboard hint under them. */
@@ -29,6 +30,13 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
       inputRef.current?.focus();
     }
   }, [inGame]);
+
+  const hint =
+    tries > 0 && phase === "playing"
+      ? t("switchKeyboard", { language })
+      : undefined;
+
+  useAnnounce(hint);
 
   const submit = (answer: string) => {
     if (phase !== "playing" || !answer.trim()) {
@@ -87,9 +95,9 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
           onPress={() => submit(text)}
         />
       </View>
-      {tries > 0 && phase === "playing" && (
+      {hint && (
         <Text accessibilityLiveRegion="polite" style={styles.hint}>
-          {t("switchKeyboard", { language })}
+          {hint}
         </Text>
       )}
     </View>

@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { useAnnounce } from "@/lib/useAnnounce";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import { FeedbackBand } from "./FeedbackBand";
@@ -28,6 +29,14 @@ export function PromptBoard({
   const t = useTranslations();
   const { phase, count } = state;
   const fuseActive = phase === "playing" || phase === "resolving";
+  const counting =
+    phase === "countdown"
+      ? count > 0
+        ? String(count)
+        : t("countdownGo")
+      : undefined;
+
+  useAnnounce(counting);
 
   return (
     <View style={styles.area}>
@@ -44,7 +53,7 @@ export function PromptBoard({
           accessibilityLiveRegion="assertive"
           style={count > 0 ? styles.count : styles.go}
         >
-          {count > 0 ? count : t("countdownGo")}
+          {counting}
         </Text>
       )}
       {fuseActive && (

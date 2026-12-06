@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
+import { useAnnounce } from "@/lib/useAnnounce";
 import { BORDER, colors, fonts } from "@/theme/theme";
 
 const TONE = {
@@ -29,19 +30,22 @@ export function FeedbackBand({
 }) {
   const t = useTranslations();
   const band = feedbackBandContent(state, t);
-
-  if (!band) {
-    return null;
-  }
-
   const word =
-    band.word === "reveal"
+    band?.word === "reveal"
       ? state.round.reveal
-      : band.word &&
+      : band?.word &&
         langText(
           pack.meta.target,
           pack.feedback[band.word] ?? pack.feedback.correct,
         );
+
+  useAnnounce(
+    band ? [band.label, word?.text].filter(Boolean).join(" ") : undefined,
+  );
+
+  if (!band) {
+    return null;
+  }
 
   return (
     <View
