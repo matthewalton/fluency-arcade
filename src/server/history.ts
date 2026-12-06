@@ -30,6 +30,7 @@ import {
   PROMPT_KINDS,
   roundResult,
 } from "./schema";
+import { fitsMode, SENT_MODES } from "./sentMode";
 
 const MAX_SCORE = 10_000_000;
 const MAX_STAGE = 1_000;
@@ -61,8 +62,7 @@ const duelSchema = z.strictObject({
     Object.keys(MINIGAME_PROMPT_KINDS) as [MinigameId, ...MinigameId[]],
   ),
   direction: z.enum(DIRECTIONS).nullable(),
-  /** A solo duel, or a bot game (#452); versus rounds are written by the server alone. */
-  mode: z.enum(["solo", "bot"]),
+  mode: z.enum(SENT_MODES),
   score: z.int().min(0).max(MAX_SCORE),
   stageReached: z.int().min(1).max(MAX_STAGE),
   /** From the first prompt to game over or leaving. */
@@ -137,8 +137,7 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
     direction: recordedDirection(parsed.data.minigameId, parsed.data.direction),
   };
 
-  // A bot game keeps no best score and is never a daily challenge.
-  if (d.mode === "bot" && (d.score > 0 || d.daily)) {
+  if (!fitsMode(d)) {
     return null;
   }
 
