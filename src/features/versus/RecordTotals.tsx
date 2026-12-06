@@ -35,10 +35,10 @@ export function RecordTotals({
 
   return (
     <dl className={r.totals}>
-      {totals.map((t) => (
-        <div key={t.label} className={r.total}>
-          <dt className={r.totalLabel}>{t.label}</dt>
-          <dd className={r.totalValue}>{t.value}</dd>
+      {totals.map((total) => (
+        <div key={total.label} className={r.total}>
+          <dt className={r.totalLabel}>{total.label}</dt>
+          <dd className={r.totalValue}>{total.value}</dd>
         </div>
       ))}
     </dl>
