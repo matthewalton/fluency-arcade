@@ -15,7 +15,7 @@ import vr from "./versusRace.module.css";
 
 /** One player's line at a race's game over: YOU or the rival's name, in the seat's colour, with where they finished. */
 export interface RacePlayer {
-  /** Tells the players apart: a seat, or the bot. */
+  /** Tells the players apart: their seat. */
   id: string;
   name: string;
   className: string;

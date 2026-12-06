@@ -29,6 +29,9 @@ export function DuelBoard({
 }) {
   // No strip until a play area's first round: the board holds START and the countdown alone.
   const waiting = state.phase === "idle" || state.phase === "countdown";
+  // A Gauntlet run deals its first round's game after START, so its ready
+  // screen and countdown have no controls to show yet.
+  const noControls = waiting && state.gauntlet != null;
 
   if (minigame.PlayArea && !waiting) {
     return (
@@ -42,7 +45,7 @@ export function DuelBoard({
     );
   }
 
-  const controls = minigame.Controls && (
+  const controls = !noControls && minigame.Controls && (
     <minigame.Controls
       pack={pack}
       round={state.round}

@@ -12,22 +12,16 @@ const SQUARE_CLASS: Record<DailySquare, string | undefined> = {
   toCome: undefined,
 };
 
-/** A daily challenge's squares, one per item (round 45, option A): the strip under the HUD, or small at the end. */
-export function DailySquares({
+/** A daily challenge's squares, one per item (round 45, option A) under the HUD. */
+function DailySquares({
   squares,
   label,
-  small = false,
 }: {
   squares: DailySquare[];
   label: string;
-  small?: boolean;
 }) {
   return (
-    <span
-      role="img"
-      aria-label={label}
-      className={small ? styles.smallSquares : styles.squares}
-    >
+    <span role="img" aria-label={label} className={styles.squares}>
       {squares.map((square, i) => (
         // The list is fixed while shown: one square per item of the day's set.
         <span key={i} className={SQUARE_CLASS[square]} />
