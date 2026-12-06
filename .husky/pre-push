@@ -1,10 +1,10 @@
 # The quick checks CI runs, stopping at the first failure (husky runs hooks with `sh -e`).
 # Browser tests are left to CI. Typegen comes first: lint and tsc need the route types.
-pnpm exec next typegen
+pnpm typegen
 pnpm format:check
 pnpm check:packs
 pnpm lint
 pnpm lint:css
 pnpm knip
-pnpm exec tsc --noEmit
+pnpm typecheck
 pnpm test

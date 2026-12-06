@@ -7,9 +7,11 @@ pnpm install  # also installs the git hooks (.husky/): format and lint-fix on co
 pnpm dev      # http://localhost:3000
 ```
 
-CI (`.github/workflows/checks.yml`) runs on every pull request and push to `main`, on the Node version in `.nvmrc`, as parallel checks named for what they check: **Formatting and lint** (Prettier, ESLint, Stylelint), **Types** (tsc), **Unused code** (knip), **Unit tests** (`pnpm test`), **Pack content** (pack check) and **Production build** (`pnpm build`).
+The repo is a pnpm workspace (ADR 0025): the web app is `apps/web` (Next.js), and `packages/core` (`@fluency-arcade/core`) holds the game rules, packs and interface text the mobile app will share. Run commands from the repo root: its scripts run in every workspace (`pnpm lint`, `pnpm typecheck`, `pnpm test`) or pass on to the one that owns them (`pnpm dev`, `pnpm build`, `pnpm db:migrate`, `pnpm check:packs`). On Vercel the project's Root Directory is `apps/web`.
 
-**Browser tests** (`.github/workflows/browser-tests.yml`) run the E2E tests in `e2e/` on every pull request as four checks, each browser split into two shards with Playwright's `--shard`: **Browser tests (desktop Chromium, 1 of 2)**, **Browser tests (desktop Chromium, 2 of 2)**, **Browser tests (phone WebKit, 1 of 2)** and **Browser tests (phone WebKit, 2 of 2)**: Playwright plays a production build as a guest or a signed-in player would, against a throwaway Postgres behind Neon's local HTTP proxy, empty and migrated for each run (ADR 0021). They never use real Ably: Versus runs on the app's local realtime stand-in, since every client id that reaches Ably counts against the monthly active users real players need (ADR 0022). Run them locally with Docker running:
+CI (`.github/workflows/checks.yml`) runs on every pull request and push to `main`, on the Node version in `.nvmrc`, as parallel checks named for what they check: **Formatting and lint** (Prettier, ESLint, Stylelint), **Types** (`pnpm typecheck`), **Unused code** (knip), **Unit tests** (`pnpm test`), **Pack content** (pack check) and **Production build** (`pnpm build`).
+
+**Browser tests** (`.github/workflows/browser-tests.yml`) run the E2E tests in `apps/web/e2e/` on every pull request as four checks, each browser split into two shards with Playwright's `--shard`: **Browser tests (desktop Chromium, 1 of 2)**, **Browser tests (desktop Chromium, 2 of 2)**, **Browser tests (phone WebKit, 1 of 2)** and **Browser tests (phone WebKit, 2 of 2)**: Playwright plays a production build as a guest or a signed-in player would, against a throwaway Postgres behind Neon's local HTTP proxy, empty and migrated for each run (ADR 0021). They never use real Ably: Versus runs on the app's local realtime stand-in, since every client id that reaches Ably counts against the monthly active users real players need (ADR 0022). Run them locally with Docker running:
 
 ```bash
 pnpm test:e2e                                       # both projects
@@ -18,31 +20,35 @@ pnpm test:e2e --project=desktop e2e/gauntlet.spec.ts # Playwright's arguments pa
 
 It starts the database (`e2e/compose.yml`), migrates it, builds and serves the app on port 3387 (or reuses a server already there), runs the tests and removes the database again. Shared helpers live in `e2e/fixtures/`; a test signed in uses the `signedIn` fixture (`e2e/fixtures/signedIn.ts`); traces of failed tests are in `test-results/`.
 
-Rename the game in `src/config/game.ts` (`GAME_NAME`).
+Rename the game in `packages/core/src/config/game.ts` (`GAME_NAME`).
 
-Without a `.env.local` the game runs as guest-only; SIGN IN shows but can't complete. To work on accounts, see [Accounts](#accounts).
+Without an `apps/web/.env.local` the game runs as guest-only; SIGN IN shows but can't complete. To work on accounts, see [Accounts](#accounts).
 
 ## Layout
 
+Paths starting `src/`, `e2e/`, `scripts/` or `drizzle/` are the web app's, under `apps/web/`; the shared package's are written in full.
+
 | Path | What lives there |
 | --- | --- |
-| `src/config/game.ts` | Game name, default pack id, duel rules (hearts, fuse, scoring) |
-| `src/i18n/` | All interface text: the English next-intl messages file (`en.ts`, the only interface language for now), loaded by `request.ts` and read through `useTranslations()` or `getTranslations()` |
-| `src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json` |
-| `src/packs/schema.ts` | Pack schemas (zod); `src/packs/types.ts` infers the types from them |
-| `src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
-| `scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
+| `packages/core/src/config/game.ts` | Game name, default pack id, duel rules (hearts, fuse, scoring) |
+| `packages/core/src/i18n/en.ts` | All interface text: the English messages file (the only interface language for now), loaded by `src/i18n/request.ts`, which sits with the rest of the next-intl setup in `src/i18n/`, and read through `useTranslations()` or `getTranslations()` |
+| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json` |
+| `packages/core/src/packs/schema.ts` | Pack schemas (zod); `packages/core/src/packs/types.ts` infers the types from them |
+| `packages/core/src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
+| `packages/core/scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
+| `packages/core/src/game/` | The rules every mode and both apps share: the duel reducer, the round types (`types.ts`) and each minigame's rounds (`minigames/<minigame>/*Rounds.ts`), with their tests |
 | `src/features/<area>/` | One folder per area of the game (`hub`, `single-player`, `duel`, `versus`, `gauntlet`, `daily`, `study`, `wordbook`, `anki`, `coach`, `leaderboard`, `learn`, `legal`, `account`, `language`, `settings`, `sound`, `arena`): its components, CSS modules, hooks, logic and tests together (ADR 0019) |
 | `src/features/<area>/server/` | That area's server actions and queries; `server/data/` holds its reads made with each page in its Suspense hole (ADR 0018) |
 | `src/features/account/progress.ts` | Best scores, for accounts only: a guest has none |
 | `src/features/account/useAccount.ts` | The account the page read on the server; sign in, link, sign out and delete |
-| `src/game/duel.ts` | Pure duel reducer shared by every minigame |
+| `packages/core/src/game/duel.ts` | Pure duel reducer shared by every minigame |
 | `src/game/useDuel.ts` | Solo controller: fuse timer, CPU rival, best scores |
-| `src/game/` | The duel engine every mode shares; mode-specific logic lives in its feature |
-| `src/game/minigames/` | The registry (`index.ts`), one folder per minigame (module, rounds, controls, hooks, CSS, tests), and `shared/` for parts several minigames use |
+| `src/game/` | The web side of the duel engine: the controllers and clocks (`useDuel.ts`), and the minigame module types (`types.ts`); mode-specific logic lives in its feature |
+| `src/game/minigames/` | The registry (`index.ts`), one folder per minigame (module, controls, hooks, CSS; its rounds are in core), and `shared/` for parts several minigames use |
 | `src/components/` | Site-wide parts only: menu screen, top bar, page skeletons, fallbacks, how-to panel, `LangSpan`; `icons/` holds the icons |
 | `src/components/ui/` | Shared controls: Button, Choice button, Text input, Dialog, Menu, Toggle group, Tabs, Panel, and the pixel heart (Radix behaviour, our pixel styles; ADR 0013) |
-| `src/lib/` | Generic helpers and hooks only: answer matching (`matching.ts`), dates, random, keys, swipe, paging, stored settings |
+| `src/lib/` | Generic helpers and hooks only: dates, keys, swipe, paging, stored settings |
+| `packages/core/src/lib/` | The generic helpers the rules use: answer matching (`matching.ts`), random, script |
 | `src/server/` | Server infrastructure only: Drizzle schema, database, Better Auth, session, realtime (Ably and its local stand-in), word history (`reads.ts`: the few reads made after the player acts) |
 | `src/server/data/` | Reads several areas share, made with each page in its Suspense hole: the current user, best scores, the screen's account data (ADR 0018) |
 | `drizzle/` | Generated SQL migrations |
@@ -59,16 +65,16 @@ A pack's content is **items** (what the player learns) and **prompts** (one way 
 
 A Word Strike round asks a word item directly; a gap tests the one item named by `tests`.
 
-- **Adjectives** show the masculine singular (`target`). In packs whose adjectives agree, the feminine singular goes in `targetAlt` when it is spelt differently, so it counts as right too, and on the list in `src/packs/feminineAdjectives.test.mts`; plurals stay out. Gap sentences test agreement on purpose.
+- **Adjectives** show the masculine singular (`target`). In packs whose adjectives agree, the feminine singular goes in `targetAlt` when it is spelt differently, so it counts as right too, and on the list in `packages/core/src/packs/feminineAdjectives.test.mts`; plurals stay out. Gap sentences test agreement on purpose.
 - **Ids are forever.** Word history points at item ids, so never change or reuse one, even to fix a typo in the word. Homographs get one entry and id per meaning (`눈.eye`, `눈.snow`).
 - **Retire, don't delete.** Set `"retired": true` on an entry to stop asking it; prompts that test a retired item stop too.
 - **Adding entries:** write them without `id`/`kind`, run `pnpm packs:ids` (it only fills in missing ids), add `tests` to new gaps, then run `pnpm check:packs`.
 
-`pnpm check:packs` validates every pack against `src/packs/schema.ts`: no unknown fields, ids unique across the pack, every `tests` pointing to an item, the answer among the options, exactly one `___` per sentence, and a flag whose rectangles lie on its grid.
+`pnpm check:packs` validates every pack against `packages/core/src/packs/schema.ts`: no unknown fields, ids unique across the pack, every `tests` pointing to an item, the answer among the options, exactly one `___` per sentence, and a flag whose rectangles lie on its grid.
 
 ### Word notes
 
-A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "<text>" }`, one entry per line. When Stik names a word the player keeps missing (the hub's missed-words tip, and the game over and daily result tips that name a word), its note follows as a second sentence in the same bubble. Notes are optional, on word items only; a pack that adds the file also adds its loader in `src/server/data/notes.ts` (notes load on the server with the tip, never in the pack shell). `pnpm check:packs` checks every `itemId` is a word item in the pack, no item has two notes, each note is 1 to 90 characters, no note has a `{` placeholder, and the loader is there.
+A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "<text>" }`, one entry per line. When Stik names a word the player keeps missing (the hub's missed-words tip, and the game over and daily result tips that name a word), its note follows as a second sentence in the same bubble. Notes are optional, on word items only; a pack that adds the file also adds its loader in `src/server/data/notes.ts` (notes load on the server with the tip, never in the pack shell). `pnpm check:packs` checks every `itemId` is a word item in the pack, no item has two notes, each note is 1 to 90 characters and no note has a `{` placeholder; `pnpm test` checks the loader is there.
 
 - A note must help the player **recall the meaning** or **tell the word apart** from one it is confused with. No note is better than a filler note ("This is a common word").
 - Kinds of note, in order of usefulness:
@@ -82,16 +88,16 @@ A pack may have `notes.json`: a list of `{ "itemId": "<word item id>", "note": "
 
 ## Adding a language pack
 
-1. Copy `src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
+1. Copy `packages/core/src/packs/ko-en/` to a new folder named after the pack id and replace the data (see Pack content).
 2. Every pack's words font is Jua, declared once with `next/font` (`src/fonts/words.ts`, ADR 0003); interface text stays in the pixel font. Letters Jua lacks (accents, ¿ ¡, typographic quotes) are drawn by the self-hosted fill font, Nunito ExtraBold (`src/fonts/fill.ts`). If the pack's script has characters neither font draws (kana, kanji, Chinese characters), list system fonts for them in `meta.json` → `fonts.system`, by name, tried in turn (copy them from `ja-en` or `zh-en`).
 3. Set `dir`, `wordBreak` and `nativeName` per language in `meta.json`, and for the target language `voices`: the device voices that speak it well, best first, each with its gender: Apple's, Windows' (Edge Natural and older) and Google's. A device voice matches when its name contains the listed name. Listening says each word with the best female or the best male one, at random, skips Apple's novelty voices such as Eddy, and takes another voice of the language when none of these is installed.
 4. Draw its flag in `meta.json` → `flag`: the flag of the language's best-known country as pixel art on a 24 × 16 grid, one entry per colour (`fill`, `#RRGGBB`) with its rectangles as `[x, y, width, height]`, drawn in order (copy a pack's and change it). The language step shows it on the language's tile.
-5. Register it in `src/packs/index.ts`. The language step and the language pages (`/learn/<language>`) list it by itself unless it is `hidden`, and a minigame's card shows only if the pack has content for it. English is the only base language for now: a pack learned from another language stays `hidden` (ADR 0023).
+5. Register it in `packages/core/src/packs/index.ts`. The language step and the language pages (`/learn/<language>`) list it by itself unless it is `hidden`, and a minigame's card shows only if the pack has content for it. English is the only base language for now: a pack learned from another language stays `hidden` (ADR 0023).
 6. Run `pnpm check:packs`.
 
 ## Adding a minigame
 
-Write a module that implements `Minigame` (`src/game/types.ts`): it builds `Round`s from the pack (reading entries through the registry, skipping retired ones via `askableWords`/`askableGaps`, and setting each round's `itemId`, `promptId`, `promptKind` and `tier`; set `usesDifficulty` if it draws by `opts.difficulty`) and renders its own controls, its card `Preview` (shown in the Single player area) and its three `HowTo` steps. Hearts, scoring, fuse, banners and effects come from the shared duel. Put its files in their own folder, `src/game/minigames/<minigame>/` (kebab-case), and parts several minigames use in `src/game/minigames/shared/`. Then add it to `src/game/minigames/index.ts`, and give it a label in `modes` and a description and steps in `minigameInfo` in each interface text set (`src/i18n/en.ts`, ...).
+Write a module that implements `Minigame` (`src/game/types.ts`): its rounds file, in `packages/core/src/game/minigames/<minigame>/`, builds `Round`s from the pack (reading entries through the registry, skipping retired ones via `askableWords`/`askableGaps`, and setting each round's `itemId`, `promptId`, `promptKind` and `tier`; set `usesDifficulty` if it draws by `opts.difficulty`) and the module, in the web app, renders its own controls, its card `Preview` (shown in the Single player area) and its three `HowTo` steps. Hearts, scoring, fuse, banners and effects come from the shared duel. Put its files in their own folder, `src/game/minigames/<minigame>/` (kebab-case), and parts several minigames use in `src/game/minigames/shared/`. Then add it to `src/game/minigames/index.ts`, and give it a label in `modes` and a description and steps in `minigameInfo` in each interface text set (`packages/core/src/i18n/en.ts`, ...).
 
 ## Accounts
 
@@ -129,45 +135,45 @@ Two players race on Word Strike or Gap Guard in a private room (ADR 0012). The s
 - Word selection: 국립국어원 (National Institute of Korean Language), *한국어 학습용 어휘 목록* (2003), nouns from grades A, B and C, which set their tiers 1, 2 and 3. KOGL Type 1 (attribution). <https://www.korean.go.kr/front_eng/down/down_02V.do?etc_seq=70>
 - English answers: hand-edited, using glosses from [kengdic](https://github.com/garfieldnate/kengdic) (Joe Speigle and contributors) as reference. LGPL 2.0 or later; the repo README also offers MPL 2.0, and its `datapackage.json` lists CC BY-SA 3.0.
 
-Credits are also in `src/packs/ko-en/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/ko-en/meta.json` and shown under the game screen.
 
 ## Credits (English pack for Korean speakers)
 
 - Word selection and tiers: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave), English, OpenSubtitles 2018. CC BY-SA 4.0. Korean meanings, notes and sentences were written by hand.
 
-Credits are also in `src/packs/en-ko/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/en-ko/meta.json` and shown under the game screen.
 
 ## Credits (Spanish pack)
 
 - Word selection and tiers: Hermit Dave, [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Spanish, OpenSubtitles 2018): each word's most frequent form ranked in the top 1,000, 3,000 or 6,000 sets tiers 1, 2 and 3 (ADR 0009). CC BY-SA 4.0.
 - English answers: written by hand, with [English Wiktionary](https://en.wiktionary.org/) as reference. CC BY-SA 4.0.
 
-Credits are also in `src/packs/es-en/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/es-en/meta.json` and shown under the game screen.
 
 ## Credits (French pack)
 
 - Word selection and tiers: Hermit Dave, [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (French, OpenSubtitles 2018): each word's most frequent form ranked in the top 1,000, 3,000 or 6,000 sets tiers 1, 2 and 3 (ADR 0009). CC BY-SA 4.0.
 - English answers: written by hand, with [English Wiktionary](https://en.wiktionary.org/) as reference. CC BY-SA 4.0.
 
-Credits are also in `src/packs/fr-en/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/fr-en/meta.json` and shown under the game screen.
 
 ## Credits (Polish pack)
 
 - Word selection and tiers: Hermit Dave, [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Polish, OpenSubtitles 2018): each word's most frequent form ranked in the top 1,000, 3,000 or 6,000 sets tiers 1, 2 and 3 (ADR 0009). CC BY-SA 4.0.
 - English answers and gap sentences: written by hand, with [English Wiktionary](https://en.wiktionary.org/) as reference for meanings and inflection tables. CC BY-SA 4.0.
 
-Credits are also in `src/packs/pl-en/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/pl-en/meta.json` and shown under the game screen.
 
 ## Credits (Japanese pack)
 
 - Word selection and tiers: Jonathan Waller's [JLPT vocabulary lists](https://www.tanos.co.uk/jlpt/) (tanos.co.uk): N5, N4 and N3 words are tiers 1, 2 and 3 (ADR 0009). CC BY.
 - English answers and readings: written by hand, with [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (Electronic Dictionary Research and Development Group) as reference. CC BY-SA 4.0.
 
-Credits are also in `src/packs/ja-en/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/ja-en/meta.json` and shown under the game screen.
 
 ## Credits (Chinese pack)
 
 - Word selection, tiers and pinyin readings: drkameleon's [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (HSK 2.0 lists): HSK 1 and 2 words are tier 1, HSK 3 tier 2 and HSK 4 tier 3 (ADR 0009). MIT.
 - English answers and gap sentences: written by hand, with [CC-CEDICT](https://cc-cedict.org/wiki/) (MDBG) as reference for meanings and readings. CC BY-SA 4.0.
 
-Credits are also in `src/packs/zh-en/meta.json` and shown under the game screen.
+Credits are also in `packages/core/src/packs/zh-en/meta.json` and shown under the game screen.
