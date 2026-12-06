@@ -4,7 +4,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: calc(22px * var(--s));
+  gap: calc(17.6px * var(--s));
   align-items: center;
   padding-top: 10px;
 }
@@ -14,9 +14,9 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: calc(20px * var(--s));
-  width: min(calc(640px * var(--s)), calc(100% - 10px));
-  padding: calc(24px * var(--s)) calc(30px * var(--s)) calc(22px * var(--s));
+  gap: calc(16px * var(--s));
+  width: min(calc(512px * var(--s)), calc(100% - 10px));
+  padding: calc(19.2px * var(--s)) calc(24px * var(--s)) calc(17.6px * var(--s));
   margin-right: 10px;
   color: var(--ink);
   background: var(--board);
@@ -31,13 +31,13 @@
 }
 
 .section + .section {
-  padding-top: calc(20px * var(--s));
+  padding-top: calc(16px * var(--s));
   border-top: 4px solid var(--track);
 }
 
 .label {
   margin: 0;
-  font-size: calc(13px * var(--s));
+  font-size: calc(10.4px * var(--s));
   font-weight: 400;
   color: var(--muted);
   letter-spacing: 3px;
@@ -55,7 +55,7 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: calc(26px * var(--s));
+  font-size: calc(20.8px * var(--s));
   font-weight: 700;
   letter-spacing: 3px;
   white-space: nowrap;
@@ -74,9 +74,9 @@
 }
 
 .change {
-  height: calc(46px * var(--s));
+  height: calc(36.8px * var(--s));
   padding: 0 16px;
-  font-size: calc(15px * var(--s));
+  font-size: calc(12px * var(--s));
   letter-spacing: 2px;
 }
 
@@ -95,7 +95,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  height: calc(58px * var(--s));
+  height: calc(46.4px * var(--s));
 }
 
 .method + .method {
@@ -104,21 +104,21 @@
 
 .mark {
   flex: none;
-  width: calc(26px * var(--s));
-  height: calc(26px * var(--s));
+  width: calc(20.8px * var(--s));
+  height: calc(20.8px * var(--s));
 }
 
 .methodName {
   flex: 1;
   min-width: 0;
-  font-size: calc(18px * var(--s));
+  font-size: calc(14.4px * var(--s));
   letter-spacing: 1px;
 }
 
 .unlink {
-  height: calc(38px * var(--s));
+  height: calc(30.4px * var(--s));
   padding: 0 10px;
-  font-size: calc(14px * var(--s));
+  font-size: calc(11.2px * var(--s));
   letter-spacing: 1px;
 }
 
@@ -134,7 +134,7 @@
 
 /* DELETE ACCOUNT's row: the board's width, so the button lines up with its left edge. */
 .deleteRow {
-  width: min(calc(640px * var(--s)), calc(100% - 10px));
+  width: min(calc(512px * var(--s)), calc(100% - 10px));
   margin-right: 10px;
 }
 
@@ -145,7 +145,7 @@
   align-items: center;
   min-height: 40px;
   padding: 0;
-  font-size: calc(15px * var(--s));
+  font-size: calc(12px * var(--s));
   color: #ff7a93;
   letter-spacing: 1px;
   text-decoration: underline;
