@@ -15,6 +15,7 @@ import {
 import { listPacks, loadPack } from "@/packs";
 import type { LanguagePack } from "@/packs/types";
 
+import { rateChallenges } from "../features/arena/server/challengeRatings";
 import { DAILY_TAG } from "../features/daily/server/data/daily";
 import { WORDBOOK_TAG } from "../features/wordbook/server/wordbookPage";
 import { currentUserId } from "./auth";
@@ -175,7 +176,7 @@ function keepStreak(userId: string, packId: string, day: string) {
 
 /**
  * Record a finished or abandoned duel in the signed-in account's word history:
- * the duel, its round log and item stats, in one transaction. Does nothing for
+ * the duel, its round log, item stats and challenge ratings, in one transaction. Does nothing for
  * a guest or for a duel that doesn't match the pack.
  */
 export async function recordDuel(input: unknown): Promise<void> {
@@ -199,15 +200,12 @@ export async function recordDuel(input: unknown): Promise<void> {
     at: new Date(startedAt.getTime() + r.atMs),
   }));
   const db = getDb();
+  const pack = await loadPack(d.packId);
   // A daily challenge counts once all of its items were asked, win or lose,
   // and only on the day it was dealt (a run that crossed midnight is kept as plain history).
   const today = utcDay(endedAt);
   const countedDay = d.daily
-    ? completedDay(
-        { ...runOf(d), day: d.daily.day },
-        await loadPack(d.packId),
-        today,
-      )
+    ? completedDay({ ...runOf(d), day: d.daily.day }, pack, today)
     : null;
 
   try {
@@ -243,6 +241,7 @@ export async function recordDuel(input: unknown): Promise<void> {
         })),
       ),
       addItemStats(userId, d.packId, rounds),
+      ...rateChallenges(pack, d.rounds),
       ...(countedDay ? [keepStreak(userId, d.packId, countedDay)] : []),
     ]);
   } catch (error) {
