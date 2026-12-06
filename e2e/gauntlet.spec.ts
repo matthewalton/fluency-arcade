@@ -1,18 +1,26 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { RULES } from "../src/config/game";
 import { en } from "../src/i18n/en";
-import { gameOver, hearts, playToGameOver, startDuel } from "./fixtures/duel";
+import {
+  gameOver,
+  hearts,
+  openCard,
+  playToGameOver,
+  startDuel,
+} from "./fixtures/duel";
 import { test } from "./fixtures/guest";
 import { t } from "./fixtures/text";
 
+/** Round 1's start band, naming the game the run dealt first. */
+const firstBand = (page: Page) =>
+  page
+    .getByRole("status")
+    .filter({ hasText: t("gauntlet.roundStart", { n: 1 }) });
+
 test("Gauntlet from START to game over, then START AGAIN", async ({ page }) => {
   await startDuel(page, en.gauntlet.name);
-  await expect(
-    page
-      .getByRole("status")
-      .filter({ hasText: t("gauntlet.roundStart", { n: 1 }) }),
-  ).toBeVisible();
+  await expect(firstBand(page)).toBeVisible();
 
   // Every round's fuse runs out: no round survived.
   await playToGameOver(page, RULES.startHearts);
@@ -23,4 +31,19 @@ test("Gauntlet from START to game over, then START AGAIN", async ({ page }) => {
     .click();
   await expect(gameOver(page)).toBeHidden();
   await expect(hearts(page, RULES.startHearts)).toBeVisible();
+});
+
+test("No answer input before a Gauntlet's first round", async ({ page }) => {
+  const input = page.getByRole("textbox", { name: en.inputLabel });
+  const start = page.getByRole("button", { name: en.start });
+
+  await openCard(page, en.gauntlet.name, en.title.play);
+  await expect(start).toBeVisible();
+  await expect(input).toHaveCount(0);
+
+  // The countdown, then the band announcing the first game.
+  await start.click();
+  await expect(input).toHaveCount(0);
+  await expect(firstBand(page)).toBeVisible();
+  await expect(input).toHaveCount(0);
 });
