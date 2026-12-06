@@ -57,6 +57,9 @@ test("the daily, played to the end through misses, is kept for the account", asy
 
   await expect(done).toBeVisible();
   await expect(page.getByText(en.gameOver)).toHaveCount(0);
+  // DAILY DONE drops the answer strip (round 46, option B).
+  await expect(input).toHaveCount(0);
+  await expect(go).toHaveCount(0);
   await expect(
     done.getByRole("img", {
       name: t("daily.rightAria", { n: DAILY_ITEMS - 3, total: DAILY_ITEMS }),
