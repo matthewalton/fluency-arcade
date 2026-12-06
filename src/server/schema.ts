@@ -43,7 +43,7 @@ export const OUTCOMES = [
 ] as const satisfies readonly Reason[];
 /** A versus room's two seats: PLAYER 1 made the room, PLAYER 2 joined it. */
 export const SEATS = ["p1", "p2"] as const;
-/** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, or against a bot. */
+/** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, or against a bot (bot games were removed in #525; their old rows still read). */
 export const DUEL_MODES = ["solo", "versus", "bot"] as const;
 /** How a versus match ended: the loser ran out of hearts (or lost a Typing race), left before it was won, or a Typing race was a tie. */
 export const MATCH_ENDS = ["hearts", "left", "draw"] as const;

@@ -5,7 +5,6 @@ import type { Translator } from "@/i18n/translator";
 import { GameIcon } from "../../components/icons/GameIcon";
 import { Skeleton } from "../../components/Skeleton";
 import { VERSUS_MINIGAME_IDS } from "../../game/minigames/shared/ids";
-import { OPPONENTS } from "../bot/opponents";
 import {
   DifficultySkeleton,
   DirectionSkeleton,
@@ -15,10 +14,9 @@ import {
 import ar from "../../components/area.module.css";
 import tm from "../../components/title.module.css";
 import u from "../../components/ui/ui.module.css";
-import b from "../bot/bot.module.css";
 import g from "./versusPick.module.css";
 
-/** PLAYER's side under the switch: the settings panel with FIND OPPONENT and CREATE ROOM, JOIN, and the versus record as a guest sees it. */
+/** The side beside the grid: the settings panel with FIND OPPONENT and CREATE ROOM, JOIN, and the versus record as a guest sees it. */
 function PlayerSideSkeleton({ t }: { t: Translator }) {
   return (
     <>
@@ -87,11 +85,10 @@ function PlayerSideSkeleton({ t }: { t: Translator }) {
 /**
  * The Versus area while its page loads (round 37, VsPickD), in
  * `VersusArea`'s classes: the game grid (every game but Listening, which
- * waits for the browser's voices, and RANDOM), and beside it PLAYER | BOT
- * over PLAYER's panel (DIFFICULTY, DIRECTION, FIND OPPONENT and CREATE
- * ROOM), JOIN and the versus record as a guest sees it. The game, the
- * opponent and the settings the player chose aren't known yet, so nothing is
- * lit.
+ * waits for the browser's voices, and RANDOM), and beside it the settings
+ * panel (DIFFICULTY, DIRECTION, FIND OPPONENT and CREATE
+ * ROOM), JOIN and the versus record as a guest sees it. The game and the
+ * settings the player chose aren't known yet, so nothing is lit.
  */
 export async function VersusSkeleton() {
   const t = await getTranslations();
@@ -127,18 +124,6 @@ export async function VersusSkeleton() {
         </section>
 
         <div className={g.side}>
-          <div className={`${u.toggleGroup} ${b.opponents}`}>
-            {OPPONENTS.map((o) => (
-              <button
-                key={o}
-                type="button"
-                className={`${u.toggleItem} ${b.opponent}`}
-              >
-                {t(`bots.${o}`)}
-              </button>
-            ))}
-          </div>
-
           <PlayerSideSkeleton t={t} />
         </div>
       </div>

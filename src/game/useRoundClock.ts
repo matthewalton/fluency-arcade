@@ -6,33 +6,28 @@ import {
   useState,
 } from "react";
 
-import { boardFuseMs, FUSE_SEGMENTS, RULES, VERSUS } from "@/config/game";
+import { boardFuseMs, FUSE_SEGMENTS, RULES } from "@/config/game";
 
 import { type BoardClock, boardClockId, clockFor } from "./boardClock";
 import type { DuelAction, DuelState } from "./duel";
-import type { Side } from "./types";
 
 /**
  * A solo duel's clock, shared by every solo controller (`useDuel`,
  * `useGauntlet`): the countdown, the fuse while a round is live, Matching
  * pairs' animations, and holding each outcome on screen before the next
- * round or game over. A bot game (`state.versus`) plays by versus rules: time
- * running out breaks no heart, and every outcome holds as long as a room's. `begin` runs on GO and deals the first round;
- * `advance` deals the next one. `timeoutLoser`: a bot game's shared Matching
- * pairs board, whose fuse running out breaks the heart of the side with fewer pairs.
+ * round or game over. `begin` runs on GO and deals the first round;
+ * `advance` deals the next one.
  */
 export function useRoundClock({
   state,
   dispatch,
   begin,
   advance,
-  timeoutLoser,
 }: {
   state: DuelState;
   dispatch: Dispatch<DuelAction>;
   begin: () => void;
   advance: () => void;
-  timeoutLoser?: () => Side | null;
 }) {
   const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
 
@@ -45,10 +40,6 @@ export function useRoundClock({
   const { board } = state.round;
   const waiting = !state.promptSpoken || state.gauntlet?.intro === true;
   const gauntletRound = state.gauntlet?.round ?? null;
-  const { versus } = state;
-  const loserOnTimeout = useEffectEvent((): Side | null =>
-    timeoutLoser ? timeoutLoser() : versus ? null : "you",
-  );
 
   useEffect(() => {
     if (state.phase !== "playing" || waiting) {
@@ -78,7 +69,7 @@ export function useRoundClock({
         setFuseLit(0);
         dispatch({
           type: "resolve",
-          loser: loserOnTimeout(),
+          loser: "you",
           reason: "timeout",
           at: performance.now(),
         });
@@ -95,7 +86,6 @@ export function useRoundClock({
     board,
     waiting,
     gauntletRound,
-    versus,
     dispatch,
   ]);
 
@@ -129,13 +119,11 @@ export function useRoundClock({
     const reveal =
       outcome.reason === "timeout" ||
       (outcome.reason === "wrong" && !state.round.board);
-    const delay = versus
-      ? VERSUS.roundPauseMs
-      : reveal
-        ? RULES.revealMs
-        : outcome.stageCleared
-          ? RULES.stageClearMs
-          : RULES.hitPauseMs;
+    const delay = reveal
+      ? RULES.revealMs
+      : outcome.stageCleared
+        ? RULES.stageClearMs
+        : RULES.hitPauseMs;
     const t = window.setTimeout(() => {
       if (outcome.gameOver) {
         dispatch({ type: "gameOver" });
@@ -146,7 +134,7 @@ export function useRoundClock({
     }, delay);
 
     return () => window.clearTimeout(t);
-  }, [phase, outcome, fxKey, state.round.board, versus, dispatch]);
+  }, [phase, outcome, fxKey, state.round.board, dispatch]);
 
   // Countdown: one beat per number, a shorter one on GO, then the first round.
   const { count } = state;
