@@ -13,13 +13,14 @@ import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 /**
  * The app's button: a hard-edged pixel block with an offset shadow.
  * `primary` is the gold action; `quiet` is an outlined control on the dark
- * grid, such as BACK. A press clicks (ADR 0016).
+ * grid, such as BACK. A press clicks (ADR 0016), unless it is `silent`.
  */
 export function PixelButton({
   label,
   onPress,
   variant = "primary",
   disabled = false,
+  silent = false,
   accessibilityLabel,
   style,
   labelStyle,
@@ -28,6 +29,8 @@ export function PixelButton({
   onPress: () => void;
   variant?: "primary" | "quiet";
   disabled?: boolean;
+  /** An answer control (GO): the answer's own duel sound plays, not a click. */
+  silent?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
@@ -41,7 +44,10 @@ export function PixelButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => {
-        playSound("click");
+        if (!silent) {
+          playSound("click");
+        }
+
         onPress();
       }}
       style={({ pressed }) => [
