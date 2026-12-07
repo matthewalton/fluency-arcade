@@ -81,6 +81,9 @@ function roundView(
     deadline: row.deadline.getTime(),
     claimed: claimedKeys(rank, row.pairs ?? []),
     attacks: row.attacks ?? [],
+    sent:
+      attacks.attacks.find((a) => a.from === row.seat && a.n === row.n)?.kind ??
+      null,
     blocked:
       attacks.attacks.find(
         (a) => a.from !== row.seat && a.cancelledBy === row.n,

@@ -2,17 +2,21 @@ import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
+import { ArenaCharge } from "./ArenaCharge";
 
 import styles from "../duel/game.module.css";
 import a from "./arena.module.css";
 
-/** The board's HUD in Arena: your hearts and YOU on the left, your Arena rating on the right (the rival's hearts are on their strip). */
+/** The board's HUD in Arena: your hearts and YOU on the left, your charge on the right (board ArASentDesk; the rival's hearts and charge are on their strip). */
 export function ArenaHud({
   state,
-  rating,
+  charge,
+  sending,
 }: {
   state: DuelState;
-  rating: number;
+  charge: number;
+  /** Your answer on screen is sending an attack. */
+  sending: boolean;
 }) {
   const t = useTranslations();
   const { hearts, maxHearts, outcome, fxKey, phase } = state;
@@ -36,9 +40,12 @@ export function ArenaHud({
         />
         <span className={styles.hudLabel}>{t("you")}</span>
       </div>
-      <span className={a.hudRating}>
-        {t("arena.ratingLabel")} {rating}
-      </span>
+      <ArenaCharge
+        charge={charge}
+        label={t("arena.yourCharge")}
+        onStrip={false}
+        sending={sending}
+      />
     </div>
   );
 }

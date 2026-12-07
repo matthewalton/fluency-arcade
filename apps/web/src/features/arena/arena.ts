@@ -50,6 +50,8 @@ export interface ArenaRoundView {
   claimed: string[];
   /** The attacks that landed on this challenge (#515). */
   attacks: AttackKind[];
+  /** The attack its right answer sent, if one. */
+  sent: AttackKind | null;
   /** The incoming attack its right answer cancelled, if one. */
   blocked: AttackKind | null;
   result: null | {
