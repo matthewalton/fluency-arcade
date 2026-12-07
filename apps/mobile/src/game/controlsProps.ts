@@ -17,4 +17,6 @@ export interface PlayAreaProps {
   fuseLit: number;
   /** `itemId` is the item the answer is for, when the player chose it (Matching pairs). */
   onSubmit: (answer: string, itemId?: string) => void;
+  /** Listening: the round's word has been said once, so its fuse starts. */
+  onSpoken: () => void;
 }

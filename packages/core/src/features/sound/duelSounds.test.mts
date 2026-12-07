@@ -6,8 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { Outcome } from "@fluency-arcade/core/game/types";
-
+import type { Outcome } from "../../game/types.ts";
 import { duelSounds, soloResult, type SoundView } from "./duelSounds.ts";
 
 const view = (over: Partial<SoundView> = {}): SoundView => ({

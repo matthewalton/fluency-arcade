@@ -5,6 +5,7 @@ import { Suspense, use } from "react";
 import { Screen } from "@/components/Screen";
 import { Duel } from "@/features/duel/Duel";
 import { useSettings } from "@/features/settings/SettingsProvider";
+import { useSpeaks } from "@/game/minigames/listening/useDeviceVoices";
 import {
   isMinigameId,
   minigamesFor,
@@ -42,9 +43,11 @@ function PlayDuel({
   const onBack = () => router.dismissTo("/play");
   const onOpenSignIn = () => router.push("/sign-in");
   const pack = use(loadPack(packId));
+  const speaks = useSpeaks(pack.meta.target.code);
 
-  // A pack with nothing for this minigame to ask never deals a round.
-  if (!minigamesFor(pack).includes(minigameId)) {
+  // A pack with nothing for this minigame to ask never deals a round, and
+  // Listening needs a voice.
+  if (!minigamesFor(pack, speaks).includes(minigameId)) {
     return <Redirect href="/play" />;
   }
 

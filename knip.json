@@ -12,8 +12,8 @@
       "includeEntryExports": true
     },
     "apps/mobile": {
-      "entry": ["src/**/*.test.mts"],
-      "project": ["src/**/*.{ts,tsx,mts}"]
+      "entry": ["src/**/*.test.mts", "scripts/*.mts"],
+      "project": ["src/**/*.{ts,tsx,mts}", "scripts/**/*.mts"]
     }
   }
 }

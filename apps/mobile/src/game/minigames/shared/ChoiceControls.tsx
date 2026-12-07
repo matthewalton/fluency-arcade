@@ -9,7 +9,7 @@ import type { ControlsProps } from "@/game/controlsProps";
 import { BORDER, colors, pixelShadow } from "@/theme/theme";
 
 /** Marks after the round: the pick right or wrong, and the answer shown. */
-const MARK_COLOR: Record<ChoiceMark, string> = {
+export const MARK_COLOR: Record<ChoiceMark, string> = {
   right: colors.player,
   wrong: colors.rival,
   reveal: colors.accent,

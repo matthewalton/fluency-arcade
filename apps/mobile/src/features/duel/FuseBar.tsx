@@ -1,11 +1,24 @@
 import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
-import { StyleSheet, View } from "react-native";
+import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { colors } from "@/theme/theme";
 
-/** The fuse under the prompt. It burns in from both ends toward the middle. */
-export function FuseBar({ lit }: { lit: number }) {
+/**
+ * The fuse under the prompt. It burns in from both ends toward the middle.
+ * `waiting`: Listening's fuse before the word has been said once, drawn
+ * outlined.
+ */
+export function FuseBar({
+  lit,
+  waiting = false,
+  style,
+}: {
+  lit: number;
+  waiting?: boolean;
+  /** Listening's spans the width under REPLAY. */
+  style?: StyleProp<ViewStyle>;
+}) {
   const t = useTranslations();
   const mid = (FUSE_SEGMENTS - 1) / 2;
 
@@ -15,13 +28,17 @@ export function FuseBar({ lit }: { lit: number }) {
       accessibilityRole="progressbar"
       accessibilityLabel={t("timeLeftAria")}
       accessibilityValue={{ min: 0, max: FUSE_SEGMENTS, now: lit }}
-      style={styles.fuse}
+      style={[styles.fuse, style]}
     >
       {/* Index keys: the segments are fixed while shown. */}
       {Array.from({ length: FUSE_SEGMENTS }, (_, i) => (
         <View
           key={i}
-          style={[styles.segment, Math.abs(i - mid) < lit / 2 && styles.on]}
+          style={[
+            styles.segment,
+            Math.abs(i - mid) < lit / 2 && styles.on,
+            waiting && styles.waiting,
+          ]}
         />
       ))}
     </View>
@@ -38,4 +55,9 @@ const styles = StyleSheet.create({
   },
   segment: { flex: 1, backgroundColor: colors.track },
   on: { backgroundColor: colors.accent },
+  waiting: {
+    backgroundColor: "transparent",
+    borderWidth: 2,
+    borderColor: colors.muted,
+  },
 });

@@ -38,7 +38,7 @@ Paths starting `src/`, `e2e/`, `scripts/` or `drizzle/` are the web app's, under
 | `packages/core/scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
 | `packages/core/src/game/` | The rules every mode and both apps share: the duel reducer, the round types (`types.ts`) and each minigame's rounds (`minigames/<minigame>/*Rounds.ts`), with their tests |
 | `packages/core/src/features/<area>/` | An area's plain rules that both apps and the server read: the daily challenge's set, UTC day and streak (`daily/daily.ts`), what a duel sends to word history (`duel/`), game over's tip (`coach/`) and the Gauntlet's rounds (`gauntlet/`), with their tests |
-| `apps/mobile/` | The mobile app (Expo, Expo Router): its screens in `src/app/`, an area's parts in `src/features/<area>/` (`language`, `hub`, `single-player`, `duel`, `daily`, `account`, `coach`, `settings`), each minigame's controls or play area in `src/game/minigames/<minigame>/` (listed in `mobileMinigames.ts`), the solo duel's controller `src/game/useSoloDuel.ts`, and `src/theme/theme.ts`, the colours, fonts and sizes copied from the web app's `globals.css`. See [Mobile app](#mobile-app) |
+| `apps/mobile/` | The mobile app (Expo, Expo Router): its screens in `src/app/`, an area's parts in `src/features/<area>/` (`language`, `hub`, `single-player`, `duel`, `daily`, `account`, `coach`, `settings`, `sound`), each minigame's controls or play area in `src/game/minigames/<minigame>/` (listed in `mobileMinigames.ts`), the solo duel's controller `src/game/useSoloDuel.ts`, and `src/theme/theme.ts`, the colours, fonts and sizes copied from the web app's `globals.css`. See [Mobile app](#mobile-app) |
 | `src/features/<area>/` | One folder per area of the game (`hub`, `single-player`, `duel`, `versus`, `gauntlet`, `daily`, `study`, `wordbook`, `anki`, `coach`, `leaderboard`, `learn`, `legal`, `account`, `language`, `settings`, `sound`, `arena`): its components, CSS modules, hooks, logic and tests together (ADR 0019) |
 | `src/features/<area>/server/` | That area's server actions and queries; `server/data/` holds its reads made with each page in its Suspense hole (ADR 0018) |
 | `src/features/account/progress.ts` | Best scores, for accounts only: a guest has none |
@@ -130,7 +130,7 @@ Server actions (in `src/server/` and each feature's `server/` folder) check the 
 
 ## Mobile app
 
-`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): solo play of Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs and Typing race from a Single player area, as a guest or signed in, and the daily challenge from the hub's DAILY card for a signed-in account, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
+`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): solo play of Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs, Typing race and Listening from a Single player area, with the web's sound effects and sound button, as a guest or signed in, and the daily challenge from the hub's DAILY card for a signed-in account, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
 
 ```sh
 pnpm install
@@ -139,6 +139,8 @@ pnpm ios       # expo run:ios: builds the app, installs it in the iOS Simulator 
 pnpm android   # expo run:android: the same for a running Android emulator or device
 pnpm start     # Metro only, once the app is installed
 ```
+
+**Sound and speech.** The sound effects are WAV files in `apps/mobile/assets/sounds/`, rendered from core's note table (ADR 0016). After changing the table, run `pnpm --filter @fluency-arcade/mobile sounds` and commit the files; `pnpm test` fails while a sound has no file or a stale one. Listening says its word with `expo-speech`, the device's own Apple or Google voices, picked by core's voice rules (`packages/core/src/features/sound/voices.ts`); its card shows only when a voice speaks the language.
 
 The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/android` (not committed; configure them in `app.json`, never by hand). Add a package with `pnpm exec expo install <package>`, which picks the version the Expo SDK needs. The app's checks (`lint`, `typecheck`, `test`, knip, formatting) run with the root ones; native builds don't run on CI yet (#507).
 

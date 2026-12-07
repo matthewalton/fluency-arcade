@@ -9,19 +9,21 @@ const KEYS = {
   difficulty: SETTING_KEYS.difficulty,
   direction: SETTING_KEYS.direction,
   raceText: SETTING_KEYS.raceText,
+  sound: SETTING_KEYS.sound,
 } as const satisfies Record<keyof StoredSettings, string>;
 
 /** The remembered settings, read once as the app opens. */
 export async function readSettings(): Promise<StoredSettings> {
   try {
-    const [packId, difficulty, direction, raceText] = await Promise.all([
+    const [packId, difficulty, direction, raceText, sound] = await Promise.all([
       AsyncStorage.getItem(KEYS.packId),
       AsyncStorage.getItem(KEYS.difficulty),
       AsyncStorage.getItem(KEYS.direction),
       AsyncStorage.getItem(KEYS.raceText),
+      AsyncStorage.getItem(KEYS.sound),
     ]);
 
-    return parseSettings({ packId, difficulty, direction, raceText });
+    return parseSettings({ packId, difficulty, direction, raceText, sound });
   } catch {
     // Storage can't be read: the app opens as on a first launch.
     return parseSettings({
@@ -29,6 +31,7 @@ export async function readSettings(): Promise<StoredSettings> {
       difficulty: null,
       direction: null,
       raceText: null,
+      sound: null,
     });
   }
 }

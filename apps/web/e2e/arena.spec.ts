@@ -86,24 +86,33 @@ function controls(page: Page) {
   const main = page.getByRole("main");
   const tiles = main.getByRole("group", { name: en.sentence.tileRow });
   const input = main.getByRole("textbox", { name: en.inputLabel });
+  // Never a sentence's tile or a board's: a challenge that replaces another
+  // under the answer must not take a tile for a choice.
   const choices = main
     .getByRole("button")
-    .and(page.locator(":not([aria-label])"))
+    .and(
+      page.locator(
+        `:not([aria-label]):not([aria-label="${en.sentence.tileRow}"] *, [aria-label="${en.matchBoardLabel}"] *)`,
+      ),
+    )
     .filter({ hasNotText: en.sentence.check })
     .filter({ hasNotText: en.arena.rematch })
     .filter({ hasNotText: en.arena.findAnother });
+
+  const board = main.getByRole("group", { name: en.matchBoardLabel });
 
   return {
     main,
     input,
     tiles,
-    board: main.getByRole("group", { name: en.matchBoardLabel }),
+    board,
     listening: main.getByRole("group", { name: en.listening.meaningsLabel }),
     check: main.getByRole("button", { name: en.sentence.check }),
     choices,
     /** A control the player can use now: a challenge is live. */
     live: input
       .or(tiles.getByRole("button"))
+      .or(board.getByRole("button"))
       .or(choices)
       .and(page.locator(":enabled:not([aria-disabled='true'])"))
       .first(),
@@ -116,8 +125,20 @@ const acceptedFor = async (page: Page, a: Answers) =>
     (p) => [...a.gapAnswers(p), ...a.answersTo(p)],
   );
 
-/** The sentence's tiles in order, from the pack's data. */
+/**
+ * The sentence's tiles in order, from the pack's data. Any tile already on
+ * the sentence goes back first: a click that raced the last challenge's end
+ * can land on this one's tile of the same word.
+ */
 async function sentenceFor(page: Page, a: Answers) {
+  const placed = controls(page)
+    .main.getByRole("group", { name: en.sentence.answerRow })
+    .getByRole("button");
+
+  while ((await placed.count()) > 0) {
+    await placed.first().click();
+  }
+
   return a.sentenceWords(
     await prompt(page).innerText(),
     await optionNames(controls(page).tiles.getByRole("button")),

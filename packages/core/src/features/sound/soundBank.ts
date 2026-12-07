@@ -1,8 +1,8 @@
 /**
  * The duel's sound effects and the shared controls' UI sounds as data
- * (ADR 0016): each sound is a few chiptune voices, synthesised in code when it
- * plays (`src/lib/sound.ts`), so nothing is downloaded or licensed. Pure, so
- * `node --test` can check every sound without listening.
+ * (ADR 0016): each sound is a few chiptune voices. The web app synthesises
+ * them when they play; the mobile app plays WAV files rendered from this
+ * table. Pure, so `node --test` can check every sound without listening.
  */
 
 export const DUEL_SOUND_NAMES = [
@@ -228,6 +228,33 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
   /** A dialog closing: the same two notes, down. */
   close: [triangle(C6, 0, 13, 0.18), triangle(G5, 13, 15, 0.18)],
 };
+
+/**
+ * How every voice is played, by the web's synth and the app's rendered files
+ * alike: a linear rise to the voice's level, then an exponential fall to near
+ * silence, all through one master level (the loudest voice, 0.6, peaks at
+ * about 0.12 of full scale). Every noise voice reads the same burst.
+ */
+export const ENVELOPE = {
+  masterLevel: 0.2,
+  attackS: 0.005,
+  releaseS: 0.03,
+  silent: 0.0001,
+  noiseS: 0.25,
+} as const;
+
+/** Fixed-seed noise (mulberry32), so every page load and test run cracks the same. */
+export function fillNoise(data: Float32Array) {
+  let seed = 0x5eed;
+
+  for (let i = 0; i < data.length; i++) {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    data[i] = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
+  }
+}
 
 /** How long a sound lasts, in ms: the end of its last voice. */
 export function soundLength(name: SoundName): number {

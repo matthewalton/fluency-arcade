@@ -59,7 +59,7 @@ _Avoid_: Level (a stage is a level of the duel), mode
 _Avoid_: Streak
 
 **Sound effects**:
-The duel's short chiptune sounds (the countdown beeps, a right answer, a heart breaking, the last ticks of the fuse, a stage clear, a comeback, winning or losing, and in versus the rival joining and the rival striking first), synthesised in code when they play. On by default, switched by the sound button and remembered in this browser. No music. The shared controls' quieter UI sounds are a separate term.
+The duel's short chiptune sounds (the countdown beeps, a right answer, a heart breaking, the last ticks of the fuse, a stage clear, a comeback, winning or losing, and in versus the rival joining and the rival striking first), synthesised in code when they play (the mobile app plays files rendered from the same notes). On by default, switched by the sound button and remembered in this browser or on the device. No music. The shared controls' quieter UI sounds are a separate term.
 _Avoid_: SFX, audio, music
 
 **UI sounds**:
