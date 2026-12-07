@@ -131,8 +131,4 @@ describe("arenaFuseMs", () => {
     // Half of 10 s per pair.
     assert.equal(arenaFuseMs("matching-pairs", 0), 15_000);
   });
-
-  it("gives Listening time for the first saying", () => {
-    assert.equal(arenaFuseMs("listening", 0), 13_000);
-  });
 });

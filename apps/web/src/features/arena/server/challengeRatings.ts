@@ -47,7 +47,8 @@ function ratingAfterSql(player: number, outcome: Reason): SQL {
  * The challenge ratings write for rounds going into word history: one Elo
  * step per round, in order, each one statement for a batch so it lands in
  * the same transaction as the round log. A challenge with no row starts
- * from its seed. The player's side is 1200 until Arena ratings exist (#418).
+ * from its seed. The player's side is their Arena rating for Arena rounds
+ * (#418), and 1200 for every other round.
  */
 export function rateChallenges(
   pack: LanguagePack,
@@ -56,6 +57,7 @@ export function rateChallenges(
     promptKind: PromptKind;
     outcome: Reason;
   }[],
+  player: number = C.player,
 ) {
   const tiers = tiersOf(pack);
 
@@ -68,7 +70,7 @@ export function rateChallenges(
         packId: pack.meta.id,
         itemId: r.itemId,
         promptKind: r.promptKind,
-        rating: ratingAfter({ rating: seed, answers: 0 }, C.player, r.outcome),
+        rating: ratingAfter({ rating: seed, answers: 0 }, player, r.outcome),
         answers: 1,
       })
       .onConflictDoUpdate({
@@ -78,7 +80,7 @@ export function rateChallenges(
           challengeRating.promptKind,
         ],
         set: {
-          rating: ratingAfterSql(C.player, r.outcome),
+          rating: ratingAfterSql(player, r.outcome),
           answers: sql`${challengeRating.answers} + 1`,
           updatedAt: sql`now()`,
         },
@@ -89,9 +91,6 @@ export function rateChallenges(
 /**
  * Every askable challenge of a pack with its rating: stored, or its seed
  * when nobody has answered it yet. For Arena's deal (#418).
- *
- * @public Nothing calls it until Arena's deal (#418); the tag keeps knip
- * from reporting it until then.
  */
 export async function challengeRatings(
   packId: string,

@@ -306,7 +306,7 @@ export const CHALLENGE_RATING = {
   seedEasiest: 800,
   /** ...and its hardest; the tiers between are spread evenly. */
   seedHardest: 1600,
-  /** The player's side of every Elo step until Arena ratings exist (#418). */
+  /** The player's side of every Elo step outside Arena, which uses the player's Arena rating (#418). */
   player: 1200,
   /** K for a challenge with fewer than this many answers... */
   newAnswers: 20,

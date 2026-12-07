@@ -6,7 +6,6 @@ import {
   ARENA,
   boardFuseMs,
   fuseForStage,
-  LISTENING,
   RULES,
 } from "@fluency-arcade/core/config/game";
 import type { ArenaMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
@@ -84,7 +83,8 @@ export const arenaLoser = (hearts: Record<Seat, number>): Seat | null =>
 /**
  * A challenge's fuse: its format's solo fuse, one solo step shorter for every
  * heart either player has lost, so matches end. A matching board has one fuse
- * for its pairs, as solo's; Listening's waits for its first saying.
+ * for its pairs, as solo's. (Listening's deadline also gives its first
+ * saying time: `roundDeadline`.)
  */
 export function arenaFuseMs(
   format: ArenaMinigameId,
@@ -96,7 +96,6 @@ export function arenaFuseMs(
     case "matching-pairs":
       return boardFuseMs(fuse, ARENA.boardPairs);
     case "listening":
-      return fuse + LISTENING.firstSayingMaxMs;
     case "word-strike":
     case "gap-guard":
     case "multiple-choice":
