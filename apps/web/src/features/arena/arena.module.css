@@ -151,7 +151,7 @@
 }
 
 .queueOn .queueSlot + .queueSlot {
-  border-block-start-color: #e0284a;
+  border-block-start-color: var(--rival-ink);
 }
 
 .queueTile {
@@ -163,7 +163,7 @@
   justify-content: center;
   width: calc(42px * var(--s));
   height: calc(42px * var(--s));
-  color: #e0284a;
+  color: var(--rival-ink);
   background: var(--board);
   border: var(--border);
 }
@@ -214,7 +214,7 @@
   z-index: 3;
   width: calc(56px * var(--s));
   height: calc(56px * var(--s));
-  color: #e0284a;
+  color: var(--rival-ink);
   pointer-events: none;
 }
 
