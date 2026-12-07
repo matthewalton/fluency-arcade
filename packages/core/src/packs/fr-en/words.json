@@ -1024,7 +1024,7 @@
   { "id": "la-montagne.mountain", "kind": "word", "target": "la montagne", "base": ["mountain", "mountains"], "tier": 2 },
   { "id": "la-monnaie.change", "kind": "word", "target": "la monnaie", "base": ["change (coins)", "small change", "loose change", "currency"], "tier": 2 },
   { "id": "l-hiver.winter", "kind": "word", "target": "l'hiver", "base": ["winter", "wintertime"], "tier": 2 },
-  { "id": "le-métier.trade", "kind": "word", "target": "le métier", "base": ["trade (a line of work)", "profession", "occupation"], "tier": 2 },
+  { "id": "le-métier.trade", "kind": "word", "target": "le métier", "base": ["trade (a line of work)", "job (line of work)", "profession", "occupation"], "tier": 2 },
   { "id": "les-lunettes.glasses", "kind": "word", "target": "les lunettes", "base": ["glasses (spectacles)", "spectacles", "eyeglasses"], "tier": 2 },
   { "id": "la-bibliothèque.library", "kind": "word", "target": "la bibliothèque", "base": ["library", "bookcase"], "tier": 2 },
   { "id": "actuellement.currently", "kind": "word", "target": "actuellement", "base": ["currently", "at present", "at the moment", "at the present time"], "tier": 3 },
