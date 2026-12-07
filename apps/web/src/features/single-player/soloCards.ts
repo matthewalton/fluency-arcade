@@ -1,4 +1,6 @@
-import { type AnyMinigame, isRoundMinigame } from "@/game/types";
+import { offersGauntlet } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+
+import type { AnyMinigame } from "@/game/types";
 import { modeName, type Translator } from "@/i18n/translator";
 
 /** Gauntlet's card id on the Single player list: it is not a minigame of its own. */
@@ -13,12 +15,11 @@ const GAUNTLET_CARD: GauntletCard = { id: GAUNTLET_ID };
 export type SoloCard = GauntletCard | AnyMinigame;
 
 /**
- * The Single player cards: Gauntlet first, while at least two minigames it
- * deals in rounds can deal (a run never deals the same game twice in a row;
- * it never deals Typing race), then each minigame.
+ * The Single player cards: Gauntlet first while it can run (`offersGauntlet`),
+ * then each minigame.
  */
 export const soloCards = (minigames: readonly AnyMinigame[]): SoloCard[] =>
-  minigames.filter(isRoundMinigame).length >= 2
+  offersGauntlet(minigames.map((m) => m.id))
     ? [GAUNTLET_CARD, ...minigames]
     : [...minigames];
 

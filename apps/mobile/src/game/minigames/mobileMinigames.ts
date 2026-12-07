@@ -48,3 +48,10 @@ export const minigamesFor = (
   MINIGAME_IDS.filter(
     (id) => HAS_CONTENT[id](pack) && (id !== "listening" || speaks),
   );
+
+/** The minigames a Gauntlet run deals for the pack: every one it can play but Typing race. */
+export const roundMinigamesFor = (
+  pack: LanguagePack,
+  speaks: boolean,
+): MobileRoundMinigameId[] =>
+  minigamesFor(pack, speaks).filter((id) => id !== "typing-race");

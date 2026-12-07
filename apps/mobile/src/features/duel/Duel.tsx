@@ -2,50 +2,24 @@ import { duelDirection } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
-import type { ComponentType } from "react";
-import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { useSignedIn } from "@/features/account/authClient";
-import type { ControlsProps, PlayAreaProps } from "@/game/controlsProps";
-import { ListeningPlayArea } from "@/game/minigames/listening/ListeningPlayArea";
-import { MatchPlayArea } from "@/game/minigames/matching-pairs/MatchPlayArea";
 import {
   MINIGAME_RULES,
   type MobileRoundMinigameId,
 } from "@/game/minigames/mobileMinigames";
-import { SentencePlayArea } from "@/game/minigames/sentence-building/SentencePlayArea";
-import { ChoiceControls } from "@/game/minigames/shared/ChoiceControls";
-import { WordStrikeControls } from "@/game/minigames/word-strike/WordStrikeControls";
 import { useSoloDuel } from "@/game/useSoloDuel";
 import { useReduceMotion } from "@/lib/useReduceMotion";
-import { BORDER, colors } from "@/theme/theme";
 
 import { bestQuery } from "./accountSaves";
+import { DuelBoard } from "./DuelBoard";
 import { DuelFrame } from "./DuelFrame";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { HurtFlash } from "./HurtFlash";
-import { PromptBoard } from "./PromptBoard";
 import { useSaveDuel } from "./useSaveGame";
-
-/**
- * How each minigame takes answers: controls in the strip under the shared
- * prompt, or its own play area in place of both once the first round is on.
- */
-const VIEWS: Record<
-  MobileRoundMinigameId,
-  | { Controls: ComponentType<ControlsProps>; PlayArea?: never }
-  | { PlayArea: ComponentType<PlayAreaProps>; Controls?: never }
-> = {
-  "word-strike": { Controls: WordStrikeControls },
-  "gap-guard": { Controls: ChoiceControls },
-  "multiple-choice": { Controls: ChoiceControls },
-  "sentence-building": { PlayArea: SentencePlayArea },
-  "matching-pairs": { PlayArea: MatchPlayArea },
-  listening: { PlayArea: ListeningPlayArea },
-};
 
 /**
  * One duel: the ready screen, the rounds and game over, in the duel frame. A
@@ -87,9 +61,6 @@ export function Duel({
     { packId, minigameId, direction: duelDirection(minigameId, direction) },
     state,
   );
-  const { Controls, PlayArea } = VIEWS[minigameId];
-  // A play area shows from its first round: the board holds START and the countdown alone.
-  const waiting = state.phase === "idle" || state.phase === "countdown";
 
   return (
     <Screen>
@@ -103,47 +74,19 @@ export function Duel({
             onStart={start}
             onOpenSignIn={onOpenSignIn}
           />
-        ) : PlayArea && !waiting ? (
-          <PlayArea
+        ) : (
+          <DuelBoard
             state={state}
             pack={pack}
+            minigameId={minigameId}
             fuseLit={fuseLit}
+            onStart={start}
             onSubmit={submit}
             onSpoken={spoken}
           />
-        ) : (
-          <>
-            <PromptBoard
-              state={state}
-              pack={pack}
-              fuseLit={fuseLit}
-              onStart={start}
-            />
-            {Controls && (
-              <View style={styles.strip}>
-                <Controls
-                  round={state.round}
-                  phase={state.phase}
-                  outcome={state.outcome}
-                  onSubmit={submit}
-                />
-              </View>
-            )}
-          </>
         )}
       </DuelFrame>
       {state.hurtKey > 0 && !reduceMotion && <HurtFlash key={state.hurtKey} />}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  strip: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 16,
-    backgroundColor: colors.strip,
-    borderTopWidth: BORDER,
-    borderColor: colors.ink,
-  },
-});
