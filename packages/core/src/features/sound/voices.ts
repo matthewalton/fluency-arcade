@@ -94,9 +94,11 @@ function rankedVoices<V extends VoiceLike>(
     return i < 0 ? 0 : (ra[i] ?? 0) - (rb[i] ?? 0);
   };
 
+  // `filter` makes a new array, so `sort` leaves the device's list alone
+  // (React Native's Hermes has no `toSorted`).
   return voices
     .filter((v) => primaryOf(tagOf(v.lang)) === primaryOf(wanted))
-    .toSorted(before);
+    .sort(before);
 }
 
 /** The best voice for the language, whatever it is; null when none speaks it. */
