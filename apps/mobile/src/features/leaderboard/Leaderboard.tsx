@@ -37,8 +37,8 @@ export function Leaderboard({ packId }: { packId: string }) {
   const [period, setPeriod] = useState<Period>("week");
   const { data, dataUpdatedAt } = useQuery(leaderboardsQuery(packId, signedIn));
   const deviceNow = useClock();
-  // The server's clock, moved on by the time since it was read: the week resets when the server says so.
-  const now = (data?.now ?? deviceNow) + (deviceNow - dataUpdatedAt);
+  // The server's clock, moved on by the time since it was read: the week resets when the server says so. The device's clock until it is read (and offline).
+  const now = data ? data.now + (deviceNow - dataUpdatedAt) : deviceNow;
   const target = getPackShell(packId).meta.target;
   const playGauntlet = () => router.dismissTo("/play");
 

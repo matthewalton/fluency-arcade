@@ -32,7 +32,11 @@ export function PeriodTabs({
         : t("leaderboard.minutes", { m: left.minutes });
 
   return (
-    <View accessibilityRole="tablist" style={styles.tabs}>
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={t("leaderboard.periodLabel")}
+      style={styles.tabs}
+    >
       {PERIODS.map((p, i) => (
         <Pressable
           key={p}

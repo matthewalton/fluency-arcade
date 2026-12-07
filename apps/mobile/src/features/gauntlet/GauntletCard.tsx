@@ -1,9 +1,10 @@
 import { GAUNTLET, GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { HeartRow } from "@/components/ui/HeartRow";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { TextLink } from "@/components/ui/TextLink";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
@@ -56,13 +57,11 @@ export function GauntletCard({
         onBoard
       />
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="link"
+        <TextLink
+          label={t("nav.leaderboard")}
           onPress={onOpenLeaderboard}
-          style={styles.leaderboard}
-        >
-          <Text style={styles.leaderboardText}>{t("nav.leaderboard")}</Text>
-        </Pressable>
+          labelStyle={styles.leaderboard}
+        />
         <PixelButton
           label={t("title.play")}
           accessibilityLabel={`${t("title.play")} ${name}`}
@@ -97,13 +96,8 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   actions: { flexDirection: "row", gap: 16 },
-  leaderboard: { justifyContent: "center", minHeight: 44, padding: 4 },
-  leaderboardText: {
-    fontFamily: fonts.words,
-    fontSize: 16,
-    color: colors.softInk,
-    textDecorationLine: "underline",
-  },
+  // Quieter and smaller than game over's link, as on the web's card.
+  leaderboard: { fontSize: 16, color: colors.softInk },
   play: { flex: 1 },
   description: {
     fontFamily: fonts.words,

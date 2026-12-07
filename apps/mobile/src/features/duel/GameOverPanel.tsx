@@ -1,11 +1,12 @@
 import { type DuelState, missesOf } from "@fluency-arcade/core/game/duel";
 import { langText } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { TextLink } from "@/components/ui/TextLink";
 import { GameOverCoach } from "@/features/coach/GameOverCoach";
 import { coachRounds } from "@/features/duel/accountSaves";
 import { useAnnounce } from "@/lib/useAnnounce";
@@ -73,15 +74,7 @@ export function GameOverPanel({
           onPress={onStart}
           style={styles.start}
         />
-        {link && (
-          <Pressable
-            accessibilityRole="link"
-            onPress={link.onPress}
-            style={styles.link}
-          >
-            <Text style={styles.linkText}>{link.label}</Text>
-          </Pressable>
-        )}
+        {link && <TextLink label={link.label} onPress={link.onPress} />}
       </View>
       <GameOverCoach
         game={{
@@ -113,12 +106,4 @@ const styles = StyleSheet.create({
   phrase: { fontSize: 18, color: colors.muted, textAlign: "center" },
   // Not full-width: the button is as wide as its words need.
   start: { alignSelf: "center", minHeight: 52, marginTop: 10 },
-  // A plain secondary link under START AGAIN, tall enough to tap.
-  link: { justifyContent: "center", minHeight: 44, paddingHorizontal: 8 },
-  linkText: {
-    fontFamily: fonts.words,
-    fontSize: 17,
-    color: colors.ink,
-    textDecorationLine: "underline",
-  },
 });
