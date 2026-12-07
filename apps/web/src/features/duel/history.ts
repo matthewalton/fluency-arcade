@@ -1,3 +1,4 @@
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
 import { roundsByGame } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
@@ -7,7 +8,6 @@ import type {
 } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction, PromptKind } from "@fluency-arcade/core/game/types";
 
-import type { DailyStatus } from "@/features/daily/daily";
 import type { DuelRecord } from "@/server/duelWrite";
 import { recordDuel } from "@/server/history";
 import { loadDaily, loadMissedLists } from "@/server/reads";

@@ -241,3 +241,66 @@ describe("a spoken round's fuse", () => {
     assert.equal(duelReducer(resolved, { type: "spoken" }), resolved);
   });
 });
+
+describe("resolve in Arena", () => {
+  function arenaPlaying(): DuelState {
+    const countdown = duelReducer(
+      initialDuel(dealt, { versus: true, arena: true }),
+      { type: "countdown" },
+    );
+
+    return duelReducer(countdown, {
+      type: "start",
+      round: dealt,
+      at: 0,
+      fuseMs: 10_000,
+    });
+  }
+
+  const right = (state: DuelState, at: number) => {
+    const hit = duelReducer(state, {
+      type: "resolve",
+      loser: "rival",
+      reason: "correct",
+      round: decided,
+      at,
+    });
+
+    return duelReducer(hit, { type: "next", round: dealt, at, fuseMs: 9_000 });
+  };
+
+  it("breaks none of the rival's hearts on a right answer, so play goes on", () => {
+    let state = arenaPlaying();
+
+    for (let i = 1; i <= 4; i++) {
+      state = right(state, i);
+    }
+
+    assert.equal(state.phase, "playing");
+    assert.equal(state.hearts.rival, 3);
+    assert.equal(state.rounds.length, 4);
+  });
+
+  it("ends when your own hearts run out", () => {
+    let state = arenaPlaying();
+
+    for (let i = 1; i <= 3; i++) {
+      state = duelReducer(state, {
+        type: "resolve",
+        loser: "you",
+        reason: "timeout",
+        round: decided,
+        at: i,
+      });
+      state = duelReducer(state, {
+        type: "next",
+        round: dealt,
+        at: i,
+        fuseMs: 9_000,
+      });
+    }
+
+    assert.equal(state.hearts.you, 0);
+    assert.equal(state.outcome?.gameOver, true);
+  });
+});

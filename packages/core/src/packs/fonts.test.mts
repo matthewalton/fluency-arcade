@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fontStack } from "./index.ts";
+import { fontStack, nativeNameFontStack } from "./index.ts";
 
 describe("fontStack", () => {
   it("puts the fill font first, then the words font, then the pack's system fonts, then the generic fallback", () => {
@@ -21,5 +21,18 @@ describe("fontStack", () => {
       fontStack(undefined),
       "var(--font-fill), var(--font-words-face), sans-serif",
     );
+  });
+});
+
+describe("nativeNameFontStack", () => {
+  it("uses only the pack's system fonts, then the generic fallback, so the words font's slices for that script are never fetched", () => {
+    assert.equal(
+      nativeNameFontStack(["Apple SD Gothic Neo", "Malgun Gothic"]),
+      '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+    );
+  });
+
+  it("keeps the words font when the pack names no system fonts", () => {
+    assert.equal(nativeNameFontStack(undefined), fontStack(undefined));
   });
 });

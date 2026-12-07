@@ -1,6 +1,5 @@
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { useTranslations } from "next-intl";
-
-import type { DailyStatus } from "@/features/daily/daily";
 
 import { Button } from "../../components/ui/Button";
 import { MenuItem } from "../../components/ui/Menu";

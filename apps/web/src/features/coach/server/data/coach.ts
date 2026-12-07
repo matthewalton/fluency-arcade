@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { COACH } from "@fluency-arcade/core/config/game";
+import { utcDay } from "@fluency-arcade/core/features/daily/daily";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { loadPack } from "@fluency-arcade/core/packs/index";
@@ -24,7 +25,6 @@ import {
   type HubStats,
   hubTip,
 } from "@/features/coach/coachTip";
-import { utcDay } from "@/features/daily/daily";
 import {
   gotDown,
   slowWord,

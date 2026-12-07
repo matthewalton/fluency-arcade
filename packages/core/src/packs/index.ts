@@ -289,3 +289,20 @@ export function fontStack(systemFonts: readonly string[] | undefined): string {
 
   return `var(--font-fill), var(--font-words-face), ${named}sans-serif`;
 }
+
+/**
+ * The CSS stack for a language's native name on the language step. A pack
+ * with system fonts (its script isn't in the words font's latin subset) draws
+ * it in those alone, so the language step never fetches the words font's
+ * slices for that script just for a name (Matt, #559: the phone's own font).
+ * Other packs keep the words font.
+ */
+export function nativeNameFontStack(
+  systemFonts: readonly string[] | undefined,
+): string {
+  if (!systemFonts?.length) {
+    return fontStack(systemFonts);
+  }
+
+  return `${systemFonts.map((name) => `"${name}"`).join(", ")}, sans-serif`;
+}

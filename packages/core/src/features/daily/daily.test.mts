@@ -6,17 +6,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DAILY_ITEMS } from "@fluency-arcade/core/config/game";
+import { DAILY_ITEMS } from "../../config/game.ts";
+import { duelReducer, initialDuel, isDailyDone } from "../../game/duel.ts";
+import type { Round } from "../../game/types.ts";
+import { seededShuffle } from "../../lib/random.ts";
+import type { LanguagePack } from "../../packs/types.ts";
 import {
-  duelReducer,
-  initialDuel,
-  isDailyDone,
-} from "@fluency-arcade/core/game/duel";
-import type { Round } from "@fluency-arcade/core/game/types";
-import { seededShuffle } from "@fluency-arcade/core/lib/random";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
-import {
+  clockAhead,
   completedDay,
   dailySquares,
   dailyStatusOf,
@@ -24,11 +20,13 @@ import {
   dayBefore,
   hubDailyStatus,
   isDailyRun,
+  isDailyStatus,
   menuDaily,
   msUntilNextDay,
   secondsUntilNextDay,
   shownStreak,
   streakAfter,
+  timeLeft,
   utcDay,
 } from "./daily.ts";
 
@@ -324,5 +322,59 @@ describe("menuDaily", () => {
       menuDaily({ day: "2026-12-03", streak: 0, doneToday: false }),
       { done: false, streak: null },
     );
+  });
+});
+
+describe("isDailyStatus", () => {
+  it("takes a daily status as the route sends it", () => {
+    assert.equal(
+      isDailyStatus({ day: "2026-12-07", streak: 3, doneToday: true }),
+      true,
+    );
+  });
+  it("refuses anything else", () => {
+    assert.equal(isDailyStatus(null), false);
+    assert.equal(isDailyStatus("2026-12-07"), false);
+    assert.equal(isDailyStatus({ day: "2026-12-07", streak: 3 }), false);
+    assert.equal(
+      isDailyStatus({ day: 20261207, streak: 3, doneToday: true }),
+      false,
+    );
+    assert.equal(
+      isDailyStatus({ day: "2026-12-07", streak: "3", doneToday: true }),
+      false,
+    );
+    assert.equal(
+      isDailyStatus({ day: "2026-12-07", streak: 3, doneToday: "yes" }),
+      false,
+    );
+  });
+});
+
+describe("timeLeft", () => {
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+
+  it("is whole hours, rounded down, from an hour up", () => {
+    assert.deepEqual(timeLeft(8 * HOUR + 37 * MIN), { hours: 8 });
+    assert.deepEqual(timeLeft(HOUR), { hours: 1 });
+  });
+  it("is whole minutes under an hour, never below 0", () => {
+    assert.deepEqual(timeLeft(59 * MIN + 59_000), { minutes: 59 });
+    assert.deepEqual(timeLeft(30_000), { minutes: 0 });
+    assert.deepEqual(timeLeft(-MIN), { minutes: 0 });
+  });
+});
+
+describe("clockAhead", () => {
+  const device = Date.parse("2026-12-07T23:59:58Z");
+
+  it("is how far the server's clock is ahead of the device's, from the response's Date header", () => {
+    assert.equal(clockAhead("Tue, 08 Dec 2026 00:00:03 GMT", device), 5000);
+    assert.equal(clockAhead("Mon, 07 Dec 2026 23:59:48 GMT", device), -10_000);
+  });
+  it("is 0 without a date it can read: the device's clock stands", () => {
+    assert.equal(clockAhead(null, device), 0);
+    assert.equal(clockAhead("soon", device), 0);
   });
 });

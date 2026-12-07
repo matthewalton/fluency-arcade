@@ -1,6 +1,5 @@
 "use client";
 
-import { FLAG_GRID, flagPath } from "@fluency-arcade/core/packs/flag";
 import { getPackShell, listPacks } from "@fluency-arcade/core/packs/index";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +17,7 @@ import {
 import { enterHub } from "@/features/language/server/packChoice";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
+import { PackFlag } from "../../components/PackFlag";
 import { packVars } from "../../components/packVars";
 import { Button } from "../../components/ui/Button";
 import { PortalRoot } from "../../components/ui/PortalRoot";
@@ -160,22 +160,12 @@ export function LanguageStep({
  */
 function PackTile({ id }: { id: string }) {
   const pack = getPackShell(id);
-  const { target, flag } = pack.meta;
+  const { target } = pack.meta;
 
   return (
     <>
       <span className={n.tileFlag}>
-        <svg
-          viewBox={`0 0 ${FLAG_GRID.width} ${FLAG_GRID.height}`}
-          preserveAspectRatio="none"
-          shapeRendering="crispEdges"
-          aria-hidden="true"
-        >
-          {flag.map(({ fill, rects }, i) => (
-            // Index key: the list is fixed while shown, drawn in order (a later colour paints over an earlier one).
-            <path key={i} fill={fill} d={flagPath(rects)} />
-          ))}
-        </svg>
+        <PackFlag pack={pack} />
       </span>
       <span className={n.tilePlate} style={packVars(pack)}>
         <span lang={target.code} dir={target.dir} className={n.tileNative}>

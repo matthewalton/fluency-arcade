@@ -44,6 +44,18 @@ export const VERSUS_MINIGAME_IDS = [
 
 export type VersusMinigameId = (typeof VERSUS_MINIGAME_IDS)[number];
 
+/** The formats an Arena match mixes (#418), each a minigame's round: every round minigame. */
+export const ARENA_MINIGAME_IDS = [
+  "word-strike",
+  "gap-guard",
+  "multiple-choice",
+  "listening",
+  "sentence-building",
+  "matching-pairs",
+] as const satisfies readonly RoundMinigameId[];
+
+export type ArenaMinigameId = (typeof ARENA_MINIGAME_IDS)[number];
+
 /** The versus minigames dealt in rounds, each judged as it is answered: every one but Typing race, one race per match. */
 export type RoundVersusMinigameId = Extract<VersusMinigameId, RoundMinigameId>;
 

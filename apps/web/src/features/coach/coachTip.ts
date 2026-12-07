@@ -5,9 +5,8 @@
 
 import { COACH } from "@fluency-arcade/core/config/game";
 import type { CoachPart } from "@fluency-arcade/core/features/coach/coachParts";
+import { dayBefore } from "@fluency-arcade/core/features/daily/daily";
 import type { Direction } from "@fluency-arcade/core/game/types";
-
-import { dayBefore } from "../daily/daily.ts";
 
 const DAY_MS = 86_400_000;
 

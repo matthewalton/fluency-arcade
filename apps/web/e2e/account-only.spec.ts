@@ -6,8 +6,8 @@ import { expectHydrated } from "./fixtures/hydration";
 
 /**
  * The daily challenge, the Wordbook and Study keep an account's history
- * (ADR 0008), and Versus is for accounts only (#519): a guest's VERSUS and
- * DAILY cards are locked, and the Wordbook asks a guest to sign in. Playing
+ * (ADR 0008), and Versus and Arena are for accounts only (#519, #418): a
+ * guest's MULTIPLAYER and DAILY cards are locked, and the Wordbook asks a guest to sign in. Playing
  * them signed in is covered by the account journeys and the Versus tests.
  */
 
@@ -29,12 +29,12 @@ async function expectSignInOffer(page: Page, button: Locator) {
   await expect(signInDialog(page)).toBeHidden();
 }
 
-test("a guest's VERSUS and DAILY cards are locked, and V opens nothing", async ({
+test("a guest's MULTIPLAYER and DAILY cards are locked, and M opens nothing", async ({
   page,
 }) => {
   await page.goto("/");
 
-  for (const name of [en.nav.versus, en.daily.tag]) {
+  for (const name of [en.nav.multiplayer, en.daily.tag]) {
     const card = lockedCard(page, name);
 
     await expectHydrated(card);
@@ -43,23 +43,27 @@ test("a guest's VERSUS and DAILY cards are locked, and V opens nothing", async (
     await card.click({ force: true });
   }
 
-  await page.keyboard.press("v");
+  await page.keyboard.press("m");
   await expect(signInDialog(page)).toBeHidden();
   await expect(page).toHaveURL("/");
 });
 
-test("Versus and a room link send a guest back to the hub", async ({
+test("Multiplayer, Versus, Arena and their links send a guest back to the hub", async ({
   page,
 }) => {
-  const versus = lockedCard(page, en.nav.versus);
+  const multiplayer = lockedCard(page, en.nav.multiplayer);
 
-  await page.goto("/versus");
-  await expect(page).toHaveURL("/");
-  await expect(versus).toBeVisible();
-
-  await page.goto("/versus/BKTR");
-  await expect(page).toHaveURL("/");
-  await expect(versus).toBeVisible();
+  for (const path of [
+    "/multiplayer",
+    "/versus",
+    "/versus/BKTR",
+    "/arena",
+    "/arena/00000000-0000-4000-8000-000000000000",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/");
+    await expect(multiplayer).toBeVisible();
+  }
 });
 
 const wordbookPrompt = (page: Page) =>

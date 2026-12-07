@@ -1,6 +1,6 @@
+import { hubDailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import type { ReactNode } from "react";
 
-import { hubDailyStatus } from "@/features/daily/daily";
 import type { HubData } from "@/features/hub/server/data/hub";
 
 import { MenuScreen } from "../../components/MenuScreen";

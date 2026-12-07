@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ArrowNav } from "../../components/ArrowNav";
 import { BookIcon } from "../../components/icons/BookIcon";
-import { HEART_PATH } from "../../components/pixelHeart";
+import { SWORD_PATHS } from "../../components/pixelSwords";
 import { HubCard, HubCardFace, LockedHubCard } from "./HubCard";
 import { RememberedStudyCard } from "./RememberedStudyCard";
 
@@ -14,16 +14,18 @@ const PLAY_PATH = "M0 0h1v8h-1zM1 1h1v6h-1zM2 2h1v4h-1zM3 3h1v2h-1z";
 
 /**
  * The hub's cards (board LayoutCalmHub*): the play cards together, SINGLE
- * PLAYER, VERSUS and `daily` (the daily challenge's card), then STUDY. The
+ * PLAYER, MULTIPLAYER (board ArMpHubDesk: Versus and Arena behind one card,
+ * #418) and `daily` (the daily challenge's card), then STUDY. The
  * leaderboards have no card while they cover only Gauntlet: Gauntlet's card
  * and game over link to them. STUDY opens the Wordbook as this browser left
- * it for `packId`, and VERSUS is for accounts
- * only (#519): `signedIn`, read on the server with the page, opens the
- * Versus area, and a guest's card is locked (`LockedHubCard`). A page's
- * fallback, with no pack or account yet, shows the same cards with STUDY to
- * plain `/wordbook` and VERSUS's frame with its line kept empty, as the
- * DAILY card's is: the line depends on the account, so it is never guessed.
- * Keys: the arrow keys move between the cards (`ArrowNav`), V opens VERSUS.
+ * it for `packId`, and MULTIPLAYER is for accounts only (#519, #418):
+ * `signedIn`, read on the server with the page, opens the Multiplayer page,
+ * and a guest's card is locked (`LockedHubCard`, board ArMpHubGuestDesk). A
+ * page's fallback, with no pack or account yet, shows the same cards with
+ * STUDY to plain `/wordbook` and MULTIPLAYER's frame with its line kept
+ * empty, as the DAILY card's is: the line depends on the account, so it is
+ * never guessed. Keys: the arrow keys move between the cards (`ArrowNav`),
+ * M opens MULTIPLAYER.
  */
 export async function HubCards({
   daily,
@@ -34,18 +36,19 @@ export async function HubCards({
   hub?: { packId: string; signedIn: boolean };
 }) {
   const t = await getTranslations();
-  const versus = {
-    className: n.cardVersus,
-    name: t("nav.versus"),
-    line: t("nav.versusLine"),
+  const multiplayer = {
+    className: n.cardMultiplayer,
+    name: t("nav.multiplayer"),
+    line: t("nav.multiplayerLine"),
     icon: (
       <svg
-        viewBox="0 0 7 6"
+        viewBox="0 0 8 8"
         className={n.cardIcon}
         shapeRendering="crispEdges"
         aria-hidden="true"
       >
-        <path fill="currentColor" d={HEART_PATH} />
+        <path fill="currentColor" d={SWORD_PATHS[0]} />
+        <path className={n.cardIconSecond} d={SWORD_PATHS[1]} />
       </svg>
     ),
   };
@@ -76,15 +79,15 @@ export async function HubCards({
       />
       {!hub ? (
         <div
-          className={`${n.card} ${n.cardVersus} ${n.cardIdle}`}
+          className={`${n.card} ${n.cardMultiplayer} ${n.cardIdle}`}
           aria-hidden="true"
         >
-          <HubCardFace {...versus} line={"\u00a0"} />
+          <HubCardFace {...multiplayer} line={"\u00a0"} />
         </div>
       ) : hub.signedIn ? (
-        <HubCard href="/versus" hotkey="v" {...versus} />
+        <HubCard href="/multiplayer" hotkey="m" {...multiplayer} />
       ) : (
-        <LockedHubCard {...versus} line={t("nav.guestLine")} />
+        <LockedHubCard {...multiplayer} line={t("nav.guestLine")} />
       )}
       {daily}
       {hub ? (

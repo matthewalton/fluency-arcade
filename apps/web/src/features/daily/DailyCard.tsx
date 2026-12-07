@@ -1,11 +1,11 @@
 "use client";
 
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
-import type { DailyStatus } from "@/features/daily/daily";
 import type { Translator } from "@/i18n/translator";
 import { timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";

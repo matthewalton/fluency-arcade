@@ -58,14 +58,26 @@ export const test = signedIn.extend<{
   },
 });
 
-/** Opens the Versus area from the hub. */
-export async function openVersus(page: Page) {
+/** From the hub, through the MULTIPLAYER card and the Multiplayer page's VERSUS door, to the Versus area. */
+export async function versusFromHub(page: Page) {
+  const multiplayer = page.getByRole("link", {
+    name: new RegExp(en.nav.multiplayer),
+  });
+
+  await expectHydrated(multiplayer);
+  await multiplayer.click();
+  await expect(page).toHaveURL("/multiplayer");
   const versus = page.getByRole("link", { name: new RegExp(en.nav.versus) });
 
-  await page.goto("/");
   await expectHydrated(versus);
   await versus.click();
   await expect(page).toHaveURL("/versus");
+}
+
+/** Opens the Versus area from the hub. */
+export async function openVersus(page: Page) {
+  await page.goto("/");
+  await versusFromHub(page);
 }
 
 /** Presses one of the Versus area's buttons once it works. */

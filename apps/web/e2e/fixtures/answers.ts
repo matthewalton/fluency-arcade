@@ -25,63 +25,78 @@ const pack = {
   grammar,
 } as LanguagePack;
 
-/** The pack's two languages' codes, as tiles carry them in `lang`. */
-export const LANGS = {
-  target: pack.meta.target.code,
-  base: pack.meta.base.code,
-};
-
-/** A target-language answer the prompt (a meaning) accepts. */
-export function targetFor(prompt: string) {
-  const answer = acceptedTargets(pack, prompt)[0];
-
-  if (!answer) {
-    throw new Error(`No word means "${prompt}" in ${PACK}`);
-  }
-
-  return withoutClarifier(answer);
-}
-
-/** The meanings of a target-language word, as the pack writes them. */
-export const meaningsOf = (target: string) =>
-  askableWords(pack)
-    .filter((w) => withoutClarifier(w.target) === withoutClarifier(target))
-    .flatMap((w) => w.base);
-
-/** Every answer a prompt takes: Spanish words for a meaning, meanings for a Spanish word. */
-export const answersTo = (prompt: string) => [
-  ...acceptedTargets(pack, prompt).map(withoutClarifier),
-  ...meaningsOf(prompt),
-];
-
-/** Gap Guard: the pieces that fill the gap of a sentence with this translation (two sentences may share one, e.g. "The house is big."). */
-export const gapAnswers = (translation: string) =>
-  askableGaps(pack)
-    .filter((g) => g.translation === translation)
-    .map((g) => g.answer);
-
 /** The same multiset of words, in any order. */
 const sameWords = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length &&
   [...a].sort().join("\n") === [...b].sort().join("\n");
 
-/**
- * Sentence building: the round's tiles in the sentence's order, as the board
- * shows them unshuffled. Two sentences may share a translation ("I read a
- * book." is "Yo leo un libro." and "Leo un libro."), so `shown` (the tiles on
- * the board) picks the one dealt.
- */
-export function sentenceWords(translation: string, shown: readonly string[]) {
-  const words = askableGaps(pack)
-    .filter((g) => g.translation === translation)
-    .map((g) => buildSentenceRound(pack, g, false).options ?? [])
-    .find((options) => sameWords(options, shown));
+/** The answer lookups for any pack's data (`loadPack`); PACK's are exported below. */
+export function answersFor(pack: LanguagePack) {
+  /** The meanings of a target-language word, as the pack writes them. */
+  const meaningsOf = (target: string) =>
+    askableWords(pack)
+      .filter((w) => withoutClarifier(w.target) === withoutClarifier(target))
+      .flatMap((w) => w.base);
 
-  if (!words) {
-    throw new Error(
-      `No gap sentence translates as "${translation}" with these tiles`,
-    );
-  }
+  return {
+    /** The pack's two languages' codes, as tiles carry them in `lang`. */
+    LANGS: { target: pack.meta.target.code, base: pack.meta.base.code },
 
-  return words;
+    /** A target-language answer the prompt (a meaning) accepts. */
+    targetFor: (prompt: string) => {
+      const answer = acceptedTargets(pack, prompt)[0];
+
+      if (!answer) {
+        throw new Error(
+          `No word means "${prompt}" in ${pack.meta.target.name}`,
+        );
+      }
+
+      return withoutClarifier(answer);
+    },
+
+    meaningsOf,
+
+    /** Every answer a prompt takes: target words for a meaning, meanings for a target word. */
+    answersTo: (prompt: string) => [
+      ...acceptedTargets(pack, prompt).map(withoutClarifier),
+      ...meaningsOf(prompt),
+    ],
+
+    /** Gap Guard: the pieces that fill the gap of a sentence with this translation (two sentences may share one, e.g. "The house is big."). */
+    gapAnswers: (translation: string) =>
+      askableGaps(pack)
+        .filter((g) => g.translation === translation)
+        .map((g) => g.answer),
+
+    /**
+     * Sentence building: the round's tiles in the sentence's order, as the
+     * board shows them unshuffled. Two sentences may share a translation ("I
+     * read a book." is "Yo leo un libro." and "Leo un libro."), so `shown`
+     * (the tiles on the board) picks the one dealt.
+     */
+    sentenceWords: (translation: string, shown: readonly string[]) => {
+      const words = askableGaps(pack)
+        .filter((g) => g.translation === translation)
+        .map((g) => buildSentenceRound(pack, g, false).options ?? [])
+        .find((options) => sameWords(options, shown));
+
+      if (!words) {
+        throw new Error(
+          `No gap sentence translates as "${translation}" with these tiles`,
+        );
+      }
+
+      return words;
+    },
+  };
 }
+
+export const {
+  LANGS,
+  targetFor,
+  meaningsOf,
+  answersTo,
+  gapAnswers,
+  sentenceWords,
+} = answersFor(pack);

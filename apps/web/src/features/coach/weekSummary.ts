@@ -5,11 +5,10 @@
  */
 
 import type { CoachPart } from "@fluency-arcade/core/features/coach/coachParts";
+import { dayBefore } from "@fluency-arcade/core/features/daily/daily";
 import type { LangText } from "@fluency-arcade/core/game/types";
 
 import type { Translator } from "@/i18n/translator";
-
-import { dayBefore } from "../daily/daily.ts";
 
 /** One item's rounds over the last two weeks, from the round log. */
 export type WeekItem = {

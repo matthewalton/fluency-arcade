@@ -183,14 +183,71 @@ export const en = {
     singleTitle: "Single player",
     singleLine: "Play solo",
     versus: "VERSUS",
-    versusLine: "Race a friend",
-    /** The VERSUS and DAILY cards' line for a guest, whose card is locked. */
+    /** The hub's card for the Multiplayer page: Versus and Arena. */
+    multiplayer: "MULTIPLAYER",
+    multiplayerLine: "Versus · Arena",
+    arena: "ARENA",
+    /** The MULTIPLAYER and DAILY cards' line for a guest, whose card is locked. */
     guestLine: "Sign in to play",
     study: "STUDY",
     studyLine: "Wordbook",
     leaderboard: "LEADERBOARD",
     /** A page's skeleton, for screen readers while the page loads. */
     loading: "LOADING…",
+  },
+  /** The Multiplayer page (`/multiplayer`): a door to Versus and one to Arena. */
+  multiplayer: {
+    /** The page title. */
+    title: "Multiplayer",
+    modesLabel: "Multiplayer modes",
+    versusLine: "Race a friend in the same language.",
+    versusAction: "ROOMS",
+    arenaLine: "Rated 1v1 against a player of any language.",
+    arenaAction: "FIND OPPONENT",
+    /** Under the account's Arena rating for the current pack. */
+    rating: "RATING",
+  },
+  /** Arena (#418): the rated 1v1 mode where players of any language meet. */
+  arena: {
+    /** The page title. */
+    title: "Arena",
+    finding: "FINDING A RIVAL",
+    you: "YOU",
+    rival: "RIVAL",
+    anyLanguage: "Any language",
+    /** The rating range FIND OPPONENT searches now. */
+    range: "{low}-{high}",
+    findingBody:
+      "You each play your own language. The rating range widens as you wait.",
+    cancel: "CANCEL",
+    findFailed: "Couldn't look for a rival. Try again.",
+    tryAgain: "TRY AGAIN",
+    /** The rival strip's label for screen readers. */
+    rivalLabel: "Rival: {name}, {pack}",
+    youWin: "YOU WIN!",
+    youLose: "YOU LOSE",
+    vs: "VS",
+    heartsLeft: "{n, plural, one {# HEART LEFT} other {# HEARTS LEFT}}",
+    rivalWins: "{rival} WINS",
+    rivalLeft: "RIVAL LEFT",
+    youLeft: "YOU LEFT",
+    ratingLabel: "ARENA RATING",
+    hitHardest: "HIT HARDEST",
+    noneMissed: "Not one heart lost to a word.",
+    tooSlow: "TOO SLOW",
+    wrong: "WRONG",
+    rematch: "REMATCH",
+    rematchNote: "A rematch starts when you both press it.",
+    rematchWaiting: "Waiting for {rival}…",
+    rivalWantsRematch: "{rival} WANTS A REMATCH",
+    findAnother: "FIND ANOTHER",
+    /** BACK mid-match, for screen readers: leaving loses the match. */
+    leaveAria: "Leave the match (you lose it)",
+    /** A player whose account has no name. */
+    nameless: "PLAYER",
+    missing: "MATCH NOT FOUND",
+    lostLine:
+      "This match isn't yours, or it never started. Find a rival from the Multiplayer page.",
   },
   /** The Gauntlet leaderboards (`/leaderboard`): best runs per language and mode, this week and all time. */
   leaderboard: {
@@ -571,7 +628,6 @@ export const en = {
       "Nobody else was looking for a match. Try again in a while.",
     searchAgain: "SEARCH AGAIN",
     emptySlot: "Empty slot",
-    vs: "VS",
     codeHeading: "ROOM CODE",
     codeAria: "Room code {letters}",
     copyLink: "COPY LINK",
@@ -602,6 +658,7 @@ export const en = {
     bothWrong: "WRONG, BOTH OF YOU · IT WAS",
     youWin: "YOU WIN!",
     youLose: "YOU LOSE",
+    vs: "VS",
     heartsLeft: "{n} HEARTS LEFT",
     oneHeartLeft: "1 HEART LEFT",
     rivalWins: "{rival} WINS",

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Direction } from "@fluency-arcade/core/game/types";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useLayoutEffect, useState } from "react";
@@ -13,10 +14,22 @@ import type { Translator } from "@/i18n/translator";
 import { useMenuScreen } from "../../components/MenuScreen";
 import { Button, buttonClass } from "../../components/ui/Button";
 import { CoachBubble } from "../coach/CoachBubble";
-import { PracticeChooser } from "../study/PracticeChooser";
 import { lineFor, reserveFor } from "./hubCoachLine";
 
 import c from "../coach/coach.module.css";
+
+/**
+ * Loaded only once the player taps Practise, so the minigame registry it
+ * reaches stays out of the hub's first load. `loading` gives it its own
+ * Suspense boundary: without one, loading it would suspend the hub's, whose
+ * hiding runs the layout effect below and closes the chooser at once. Its
+ * fallback is empty, since the chooser itself shows nothing until its counts
+ * load, and it opens as a dialog.
+ */
+const PracticeChooser = dynamic(
+  async () => (await import("../study/PracticeChooser")).PracticeChooser,
+  { loading: () => null },
+);
 
 /** A tip's button that goes to another screen. */
 const link = (href: string, label: string, onClick?: () => void) => (

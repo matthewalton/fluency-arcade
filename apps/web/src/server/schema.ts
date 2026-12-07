@@ -3,15 +3,20 @@
  * account, verification) and must keep these field names; then game data
  * owned by an account (ADR 0006, ADR 0008 for word history, and Gauntlet
  * runs); the challenge ratings every account's answers move (ADR 0024); and
- * last the versus rooms, which belong to no account (ADR 0012), and the
- * versus record finished matches leave for the accounts that played them.
+ * the versus rooms, which belong to no account (ADR 0012), and the
+ * versus record finished matches leave for the accounts that played them;
+ * last Arena (#418): each account's Arena rating per pack, and its matches
+ * with each player's private challenges.
  */
 import {
   DIFFICULTIES,
   GAUNTLET_MODES,
   RACE_TEXTS,
 } from "@fluency-arcade/core/config/game";
-import { VERSUS_MINIGAME_IDS } from "@fluency-arcade/core/game/minigames/shared/ids";
+import {
+  ARENA_MINIGAME_IDS,
+  VERSUS_MINIGAME_IDS,
+} from "@fluency-arcade/core/game/minigames/shared/ids";
 import type {
   Direction,
   PromptKind,
@@ -51,10 +56,13 @@ export const OUTCOMES = [
 ] as const satisfies readonly Reason[];
 /** A versus room's two seats: PLAYER 1 made the room, PLAYER 2 joined it. */
 export const SEATS = ["p1", "p2"] as const;
-/** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, or against a bot (bot games were removed in #525; their old rows still read). */
-export const DUEL_MODES = ["solo", "versus", "bot"] as const;
+/** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, in an Arena match, or against a bot (bot games were removed in #525; their old rows still read). */
+export const DUEL_MODES = ["solo", "versus", "bot", "arena"] as const;
 /** How a versus match ended: the loser ran out of hearts (or lost a Typing race), left before it was won, or a Typing race was a tie. */
 export const MATCH_ENDS = ["hearts", "left", "draw"] as const;
+
+/** How an Arena match ended: the loser ran out of hearts, or left (or dropped) before it was won. */
+export const ARENA_ENDS = ["hearts", "left"] as const;
 
 const createdAt = () => timestamp("created_at").notNull().defaultNow();
 const updatedAt = () =>
@@ -458,4 +466,99 @@ export const versusRating = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.packId] })],
+);
+
+/**
+ * Arena ratings (#418): an account's player rating in one pack's Arena, an
+ * Elo rating moved by each finished Arena match. An account with no row
+ * there is on `ARENA.startRating`.
+ */
+export const arenaRating = pgTable(
+  "arena_rating",
+  {
+    userId: userId(),
+    packId: text("pack_id").notNull(),
+    rating: integer("rating").notNull(),
+    /** Arena matches finished in the pack; K falls once it reaches `ARENA.newMatches`. */
+    matches: integer("matches").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.packId] })],
+);
+
+/**
+ * One Arena match (#418): two accounts, each playing their own pack. FIND
+ * OPPONENT makes the row with PLAYER 1 only, waiting in matchmaking
+ * (`searchSince` set); a searcher near in rating takes PLAYER 2's seat. The
+ * result (ratings after, hearts, winner, how it ended) is written once,
+ * when it ends.
+ */
+export const arenaMatch = pgTable(
+  "arena_match",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    p1UserId: seatUserId("p1_user_id"),
+    p1PackId: text("p1_pack_id").notNull(),
+    p1RatingBefore: integer("p1_rating_before").notNull(),
+    p1RatingAfter: integer("p1_rating_after"),
+    /** Null while PLAYER 1 waits in matchmaking. */
+    p2UserId: seatUserId("p2_user_id"),
+    p2PackId: text("p2_pack_id"),
+    p2RatingBefore: integer("p2_rating_before"),
+    p2RatingAfter: integer("p2_rating_after"),
+    /** Hearts left when it ended; null while it is on (the challenges' outcomes count them). */
+    p1Hearts: integer("p1_hearts"),
+    p2Hearts: integer("p2_hearts"),
+    winner: text("winner", { enum: SEATS }),
+    reason: text("reason", { enum: ARENA_ENDS }),
+    createdAt: createdAt(),
+    /** When PLAYER 1 pressed FIND OPPONENT, while the match waits for a rival; null once PLAYER 2 sits or PLAYER 1 cancels. */
+    searchSince: timestamp("search_since"),
+    /** Who has pressed REMATCH since it ended. */
+    p1Rematch: boolean("p1_rematch").notNull().default(false),
+    p2Rematch: boolean("p2_rematch").notNull().default(false),
+    /** The match a REMATCH started, once both pressed it. */
+    rematchId: uuid("rematch_id"),
+    endedAt: timestamp("ended_at"),
+  },
+  (t) => [
+    index("arena_match_search_idx")
+      .on(t.searchSince)
+      .where(sql`${t.searchSince} is not null`),
+    index("arena_match_p1_user_idx").on(t.p1UserId, t.endedAt),
+    index("arena_match_p2_user_idx").on(t.p2UserId, t.endedAt),
+  ],
+);
+
+/**
+ * One challenge dealt to one player in an Arena match, from their own pack:
+ * private to them. The server judges it once, in one statement, while its
+ * outcome is null.
+ */
+export const arenaRound = pgTable(
+  "arena_round",
+  {
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => arenaMatch.id, { onDelete: "cascade" }),
+    seat: text("seat", { enum: SEATS }).notNull(),
+    /** 1 for the player's first challenge. */
+    n: integer("n").notNull(),
+    minigame: text("minigame", { enum: ARENA_MINIGAME_IDS }).notNull(),
+    /** The word or gap sentence asked; a matching board's word ids, joined with commas. */
+    promptId: text("prompt_id").notNull(),
+    promptKind: text("prompt_kind", { enum: PROMPT_KINDS }).notNull(),
+    fuseMs: integer("fuse_ms").notNull(),
+    startsAt: timestamp("starts_at").notNull(),
+    /** Answers count until here (plus `ARENA.graceMs`): startsAt plus the fuse. */
+    deadline: timestamp("deadline").notNull(),
+    /** Null while open. */
+    outcome: text("outcome", { enum: OUTCOMES }),
+    /** What the player answered; null on a timeout. On a matching board, the wrong pair. */
+    given: text("given"),
+    /** A matching board's pairs claimed so far, by word id; null before the first. */
+    pairs: text("pairs").array(),
+    resolvedAt: timestamp("resolved_at"),
+  },
+  (t) => [primaryKey({ columns: [t.matchId, t.seat, t.n] })],
 );

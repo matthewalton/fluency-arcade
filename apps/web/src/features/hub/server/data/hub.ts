@@ -1,7 +1,7 @@
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { cacheLife } from "next/cache";
 
 import type { CoachTip } from "@/features/coach/coachTip";
-import type { DailyStatus } from "@/features/daily/daily";
 import { shownPackId } from "@/features/language/packCookie";
 
 import { getCurrentUser } from "../../../../server/data/user";
