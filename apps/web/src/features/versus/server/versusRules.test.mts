@@ -189,10 +189,10 @@ describe("presenceDue", () => {
 
   it("is false while a browser may still be connecting after the first prompt (#546)", () => {
     assert.equal(presenceDue(first, after(0)), false);
-    assert.equal(presenceDue(first, after(VERSUS.seatGraceMs - 1)), false);
+    assert.equal(presenceDue(first, after(VERSUS.connectGraceMs - 1)), false);
   });
 
   it("is true once the first prompt has shown for the grace", () => {
-    assert.equal(presenceDue(first, after(VERSUS.seatGraceMs)), true);
+    assert.equal(presenceDue(first, after(VERSUS.connectGraceMs)), true);
   });
 });

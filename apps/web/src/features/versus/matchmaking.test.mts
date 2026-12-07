@@ -168,7 +168,12 @@ describe("makerPresence", () => {
 
   it("is unknown for a room just made, whose maker may still be connecting", () => {
     assert.equal(
-      makerPresence(since, new Set(), "p1-seat", later(VERSUS.openGraceMs - 1)),
+      makerPresence(
+        since,
+        new Set(),
+        "p1-seat",
+        later(VERSUS.connectGraceMs - 1),
+      ),
       "unknown",
     );
   });

@@ -173,7 +173,7 @@ export function lateRoundMs(
 
 /**
  * Whether the room's presence is checked yet: only once the match's first
- * prompt has shown for `VERSUS.seatGraceMs`, so a browser still connecting
+ * prompt has shown for `VERSUS.connectGraceMs`, so a browser still connecting
  * (a slow phone can take seconds past the countdown) isn't taken for gone,
  * and a seat that never connects is gone that long after, as one that
  * dropped (#546).
@@ -183,4 +183,4 @@ export const presenceDue = (
   now: Date,
 ): boolean =>
   first != null &&
-  now.getTime() - first.startsAt.getTime() >= VERSUS.seatGraceMs;
+  now.getTime() - first.startsAt.getTime() >= VERSUS.connectGraceMs;
