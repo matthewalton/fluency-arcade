@@ -464,7 +464,9 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
         continue;
       }
 
-      await expect(landed).toBeVisible();
+      // The band is up for two seconds only: the poll saw it, and a second
+      // look on a slow runner can come after it has gone (#616).
+      expect(now.state, "an attack lands before the match ends").toBe("landed");
 
       return;
     }
