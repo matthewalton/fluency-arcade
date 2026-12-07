@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl";
 
 import { PixelButton } from "@/components/ui/PixelButton";
 import { GameOverCoach } from "@/features/coach/GameOverCoach";
+import { ScoreRow } from "@/features/duel/ScoreRow";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { colors, fonts } from "@/theme/theme";
 
@@ -54,10 +55,7 @@ export function RaceGameOver({
         <Text accessibilityRole="header" style={styles.title}>
           {t("race.timesUp")}
         </Text>
-        <View style={styles.scoreRow}>
-          <Text style={styles.score}>{result}</Text>
-          {state.newBest && <Text style={styles.newBest}>{t("newBest")}</Text>}
-        </View>
+        <ScoreRow score={result} newBest={state.newBest} />
         <Text style={styles.words}>
           {finished === 1
             ? t("race.oneWord")
@@ -97,17 +95,6 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
     color: colors.ink,
     textAlign: "center",
-  },
-  scoreRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  score: { fontFamily: fonts.pixel, fontSize: 20, color: colors.ink },
-  newBest: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    fontFamily: fonts.pixelBold,
-    fontSize: 16,
-    letterSpacing: 1,
-    color: colors.ink,
-    backgroundColor: colors.accent,
   },
   words: {
     fontFamily: fonts.pixel,

@@ -12,6 +12,7 @@ import { useAnnounce } from "@/lib/useAnnounce";
 import { colors, fonts } from "@/theme/theme";
 
 import { ReviewList } from "./ReviewList";
+import { ScoreRow } from "./ScoreRow";
 
 /**
  * Game over, in the board's place: the score (with NEW BEST for an account
@@ -51,10 +52,7 @@ export function GameOverPanel({
         <Text accessibilityRole="header" style={styles.title}>
           {t("gameOver")}
         </Text>
-        <View style={styles.scoreRow}>
-          <Text style={styles.score}>{score}</Text>
-          {state.newBest && <Text style={styles.newBest}>{t("newBest")}</Text>}
-        </View>
+        <ScoreRow score={score} newBest={state.newBest} />
         {phrase != null && (
           <LangText
             t={langText(pack.meta.target, phrase)}
@@ -92,17 +90,6 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
     color: colors.ink,
     textAlign: "center",
-  },
-  scoreRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  score: { fontFamily: fonts.pixel, fontSize: 20, color: colors.ink },
-  newBest: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    fontFamily: fonts.pixelBold,
-    fontSize: 16,
-    letterSpacing: 1,
-    color: colors.ink,
-    backgroundColor: colors.accent,
   },
   phrase: { fontSize: 18, color: colors.muted, textAlign: "center" },
   // Not full-width: the button is as wide as its words need.
