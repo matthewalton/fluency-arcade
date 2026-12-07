@@ -1,4 +1,5 @@
-import type { Difficulty } from "@fluency-arcade/core/game/types";
+import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import { createContext, type ReactNode, use, useState } from "react";
 
 import { readSettings, saveSetting } from "./deviceSettings";
@@ -7,6 +8,8 @@ import type { StoredSettings } from "./storedSettings";
 interface Settings extends StoredSettings {
   choosePack: (packId: string) => void;
   setDifficulty: (difficulty: Difficulty) => void;
+  setDirection: (direction: Direction) => void;
+  setRaceText: (raceText: RaceText) => void;
 }
 
 const SettingsContext = createContext<Settings | null>(null);
@@ -18,18 +21,25 @@ const stored = readSettings();
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(use(stored));
 
-  const choosePack = (packId: string) => {
-    setSettings((s) => ({ ...s, packId }));
-    void saveSetting("packId", packId);
-  };
-
-  const setDifficulty = (difficulty: Difficulty) => {
-    setSettings((s) => ({ ...s, difficulty }));
-    void saveSetting("difficulty", difficulty);
+  /** Changes one setting on every screen, and remembers it. */
+  const set = <K extends keyof StoredSettings>(
+    setting: K,
+    value: NonNullable<StoredSettings[K]>,
+  ) => {
+    setSettings((s) => ({ ...s, [setting]: value }));
+    void saveSetting(setting, value);
   };
 
   return (
-    <SettingsContext value={{ ...settings, choosePack, setDifficulty }}>
+    <SettingsContext
+      value={{
+        ...settings,
+        choosePack: (packId) => set("packId", packId),
+        setDifficulty: (difficulty) => set("difficulty", difficulty),
+        setDirection: (direction) => set("direction", direction),
+        setRaceText: (raceText) => set("raceText", raceText),
+      }}
+    >
       {children}
     </SettingsContext>
   );

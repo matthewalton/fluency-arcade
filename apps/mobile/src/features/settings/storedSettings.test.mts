@@ -1,6 +1,7 @@
 /**
  * Unit tests for reading the settings the device remembers: the chosen
- * language pack and the difficulty.
+ * language pack, the difficulty, Word Strike's direction and Typing race's
+ * text.
  *
  *   pnpm test
  */
@@ -9,28 +10,56 @@ import { describe, it } from "node:test";
 
 import { parseSettings } from "./storedSettings.ts";
 
+/** Nothing stored: a first launch. */
+const NONE = {
+  packId: null,
+  difficulty: null,
+  direction: null,
+  raceText: null,
+};
+
 describe("parseSettings", () => {
-  it("has no language and Normal on a first launch", () => {
-    assert.deepEqual(parseSettings(null, null), {
+  it("has no language, Normal, base to target and WORDS on a first launch", () => {
+    assert.deepEqual(parseSettings(NONE), {
       packId: null,
       difficulty: "normal",
+      direction: "toTarget",
+      raceText: "words",
     });
   });
 
-  it("keeps a remembered language and difficulty", () => {
-    assert.deepEqual(parseSettings("es-en", "hard"), {
+  it("keeps every remembered setting", () => {
+    const stored = {
       packId: "es-en",
       difficulty: "hard",
+      direction: "toBase",
+      raceText: "sentences",
+    };
+
+    assert.deepEqual(parseSettings(stored), stored);
+  });
+
+  it("falls back to base to target and WORDS for values it doesn't know", () => {
+    const { direction, raceText } = parseSettings({
+      ...NONE,
+      direction: "sideways",
+      raceText: "poems",
     });
+
+    assert.equal(direction, "toTarget");
+    assert.equal(raceText, "words");
   });
 
   it("asks for the language again when the remembered one is unknown or can't be chosen", () => {
-    assert.equal(parseSettings("xx-en", "easy").packId, null);
+    assert.equal(parseSettings({ ...NONE, packId: "xx-en" }).packId, null);
     // A hidden pack (ADR 0023).
-    assert.equal(parseSettings("en-ko", "easy").packId, null);
+    assert.equal(parseSettings({ ...NONE, packId: "en-ko" }).packId, null);
   });
 
   it("falls back to Normal for a difficulty it doesn't know", () => {
-    assert.equal(parseSettings("es-en", "brutal").difficulty, "normal");
+    assert.equal(
+      parseSettings({ ...NONE, difficulty: "brutal" }).difficulty,
+      "normal",
+    );
   });
 });
