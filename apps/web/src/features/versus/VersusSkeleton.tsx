@@ -70,6 +70,9 @@ function PlayerSideSkeleton({ t }: { t: Translator }) {
       <section className={`${ar.dark} ${ar.record} ${g.record}`}>
         <div className={ar.darkHead}>
           <h2 className={ar.darkTitle}>{t("versusRecord.title")}</h2>
+          <span className={ar.tally}>
+            <Bar width={11} dim />
+          </span>
         </div>
         <p className={ar.darkBody}>
           <Bar width={24} dim />
