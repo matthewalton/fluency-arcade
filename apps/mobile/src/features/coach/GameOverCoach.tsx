@@ -26,24 +26,28 @@ export function GameOverCoach({
   game,
   pack,
   signedIn,
+  kept = true,
   onOpenSignIn,
 }: {
   /** The game just played (a duel or a Typing race run): when it started, each round's item and whether it was right, and whether it beat the best. */
   game: Omit<GameOverGame, "daily"> & { startedAt: number };
   pack: LanguagePack;
   signedIn: boolean;
+  /** Whether an account keeps the game. A Gauntlet run isn't kept yet (#510), so every player gets a guest's tip, which says nothing was saved. */
+  kept?: boolean;
   onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const { startedAt, rounds, newBest } = game;
+  const keeps = signedIn && kept;
   // A guest's tip comes from this game alone (ADR 0008): nothing is read.
-  const missed = signedIn ? missedIds(rounds) : [];
+  const missed = keeps ? missedIds(rounds) : [];
   const { data } = useQuery(
     gameOverReadsQuery(pack.meta.id, missed, startedAt),
   );
   const known = missed.length === 0 || data !== undefined;
   // Until the misses are in, the tip they will most likely give (a word missed for the first time) holds the row's size.
-  const totals = signedIn ? (data?.totals ?? {}) : null;
+  const totals = keeps ? (data?.totals ?? {}) : null;
   const tip = gameOverTip({ rounds, newBest, daily: null }, totals);
   const note = "itemId" in tip ? (data?.notes[tip.itemId] ?? null) : null;
   const line = lineFor(tip, pack, startedAt, note, t);
@@ -77,7 +81,7 @@ export function GameOverCoach({
             ),
           )}
         </Text>
-        {guest && (
+        {guest && !signedIn && (
           <PixelButton
             label={t("coach.signIn")}
             onPress={onOpenSignIn}

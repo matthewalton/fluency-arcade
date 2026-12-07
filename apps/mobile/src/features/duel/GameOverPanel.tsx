@@ -27,6 +27,7 @@ export function GameOverPanel({
   onStart,
   onOpenSignIn,
   result,
+  kept = true,
 }: {
   state: DuelState;
   pack: LanguagePack;
@@ -35,6 +36,8 @@ export function GameOverPanel({
   onOpenSignIn: () => void;
   /** A Gauntlet run's result in place of the score: the rounds survived, and its mode as a tag beside them. */
   result?: { score: string; tag: string };
+  /** Whether an account keeps the game (a Gauntlet run doesn't yet): Stik's tip then never says it was saved. */
+  kept?: boolean;
 }) {
   const t = useTranslations();
   const misses = missesOf(state.rounds);
@@ -76,6 +79,7 @@ export function GameOverPanel({
         }}
         pack={pack}
         signedIn={signedIn}
+        kept={kept}
         onOpenSignIn={onOpenSignIn}
       />
       {misses.length > 0 && <ReviewList misses={misses} />}

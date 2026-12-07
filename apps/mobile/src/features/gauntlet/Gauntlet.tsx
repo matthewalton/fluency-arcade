@@ -55,6 +55,7 @@ export function Gauntlet({
             signedIn={signedIn}
             onStart={start}
             onOpenSignIn={onOpenSignIn}
+            kept={false}
             result={{
               score:
                 state.score === 1
