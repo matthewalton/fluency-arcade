@@ -1,16 +1,16 @@
 /**
  * The duels route's POST, for the mobile app, which can't call the web's
- * server action: the session, the word history write and the cache expiry
- * are passed in so it can be tested without a database (`route.ts` passes the
- * real ones). 204 once the write ran (a duel sent twice or one it refuses is
+ * server action: the session and the word history write are passed in so it
+ * can be tested without a database (`route.ts` passes the real ones). The
+ * session cookie is SameSite=Lax, so another site's page can't send it with
+ * a POST; the app sends it by hand. 204 once the write ran (a duel sent twice or one it refuses is
  * dropped quietly, as the server action does), 401 for a guest, 400 for a
  * body that isn't JSON.
  */
 export function duelsPost(deps: {
   currentUserId: () => Promise<string | null>;
-  /** Checks the duel itself; answers the cache tags its rows changed, none when it kept nothing. */
-  writeDuel: (userId: string, input: unknown) => Promise<readonly string[]>;
-  expireTag: (tag: string) => void;
+  /** Checks the duel itself, and keeps nothing it refuses. */
+  writeDuel: (userId: string, input: unknown) => Promise<unknown>;
 }) {
   return async function POST(request: Request) {
     const userId = await deps.currentUserId();
@@ -27,9 +27,7 @@ export function duelsPost(deps: {
       return new Response(null, { status: 400 });
     }
 
-    for (const tag of await deps.writeDuel(userId, input)) {
-      deps.expireTag(tag);
-    }
+    await deps.writeDuel(userId, input);
 
     return new Response(null, { status: 204 });
   };

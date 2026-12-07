@@ -44,13 +44,13 @@ export function bestGet(deps: {
  * server action: saves `{ score }` as the account's best in the path's pack
  * and minigame (the write checks all three and keeps the higher). 204 once
  * saved, 401 for a guest, 400 for a body that isn't JSON or a best the write
- * refuses.
+ * refuses. The session cookie is SameSite=Lax, so another site's page can't
+ * send it with a PUT; the app sends it by hand.
  */
 export function bestPut(deps: {
   currentUserId: () => Promise<string | null>;
   /** False for an entry it refuses. */
   writeBest: (userId: string, entry: unknown) => Promise<boolean>;
-  expireBests: () => void;
 }) {
   return async function PUT(request: Request, ctx: Ctx) {
     const userId = await deps.currentUserId();
@@ -73,12 +73,8 @@ export function bestPut(deps: {
         ? body.score
         : undefined;
 
-    if (!(await deps.writeBest(userId, { packId, minigameId, score }))) {
-      return new Response(null, { status: 400 });
-    }
+    const saved = await deps.writeBest(userId, { packId, minigameId, score });
 
-    deps.expireBests();
-
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: saved ? 204 : 400 });
   };
 }

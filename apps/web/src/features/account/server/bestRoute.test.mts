@@ -62,9 +62,8 @@ describe("bestGet", () => {
 });
 
 describe("bestPut", () => {
-  it("hands the score to the write with the path's pack and minigame, and expires the bests it kept", async () => {
+  it("hands the score to the write with the path's pack and minigame", async () => {
     const written: unknown[] = [];
-    const expired: string[] = [];
     const PUT = bestPut({
       currentUserId: () => Promise.resolve("u1"),
       writeBest: (userId, entry) => {
@@ -72,7 +71,6 @@ describe("bestPut", () => {
 
         return Promise.resolve(true);
       },
-      expireBests: () => expired.push("bests"),
     });
     const res = await PUT(put('{"score":430}'), ctx("es-en", "word-strike"));
 
@@ -80,14 +78,12 @@ describe("bestPut", () => {
     assert.deepEqual(written, [
       ["u1", { packId: "es-en", minigameId: "word-strike", score: 430 }],
     ]);
-    assert.deepEqual(expired, ["bests"]);
   });
 
   it("answers 401 for a guest and writes nothing", async () => {
     const PUT = bestPut({
       currentUserId: () => Promise.resolve(null),
       writeBest: () => assert.fail("a guest keeps no best"),
-      expireBests: () => assert.fail("nothing changed"),
     });
     const res = await PUT(put('{"score":430}'), ctx("es-en", "word-strike"));
 
@@ -98,7 +94,6 @@ describe("bestPut", () => {
     const PUT = bestPut({
       currentUserId: () => Promise.resolve("u1"),
       writeBest: () => Promise.resolve(false),
-      expireBests: () => assert.fail("nothing changed"),
     });
 
     for (const body of ['{"score":-1}', "not json", "null"]) {

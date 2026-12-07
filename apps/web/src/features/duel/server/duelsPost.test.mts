@@ -13,9 +13,8 @@ const post = (body: string) =>
   new Request("http://localhost/api/duels", { method: "POST", body });
 
 describe("duelsPost", () => {
-  it("writes the signed-in account's duel as sent and expires what it changed", async () => {
+  it("writes the signed-in account's duel as sent", async () => {
     const written: unknown[] = [];
-    const expired: string[] = [];
     const POST = duelsPost({
       currentUserId: () => Promise.resolve("u1"),
       writeDuel: (userId, input) => {
@@ -23,13 +22,11 @@ describe("duelsPost", () => {
 
         return Promise.resolve(["wordbook", "daily"]);
       },
-      expireTag: (tag) => expired.push(tag),
     });
     const res = await POST(post('{"id":"d1","rounds":[]}'));
 
     assert.equal(res.status, 204);
     assert.deepEqual(written, [["u1", { id: "d1", rounds: [] }]]);
-    assert.deepEqual(expired, ["wordbook", "daily"]);
   });
 
   it("answers 401 for a guest and writes nothing", async () => {
@@ -41,7 +38,6 @@ describe("duelsPost", () => {
 
         return Promise.resolve([]);
       },
-      expireTag: () => undefined,
     });
     const res = await POST(post("{}"));
 
@@ -58,7 +54,6 @@ describe("duelsPost", () => {
 
         return Promise.resolve([]);
       },
-      expireTag: () => undefined,
     });
     const res = await POST(post("not json"));
 
@@ -70,7 +65,6 @@ describe("duelsPost", () => {
     const POST = duelsPost({
       currentUserId: () => Promise.resolve("u1"),
       writeDuel: () => Promise.resolve([]),
-      expireTag: () => assert.fail("nothing changed"),
     });
     const res = await POST(post("{}"));
 
