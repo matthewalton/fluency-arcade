@@ -103,12 +103,15 @@ export function RaceBoard({
   text,
   onType,
   onEnter,
+  rivalAt,
 }: {
   state: RaceState;
   pack: PackShell;
   text: RaceText;
   onType: (value: string) => void;
   onEnter: () => void;
+  /** Versus: the word the rival is on; absent solo. */
+  rivalAt?: number;
 }) {
   const t = useTranslations();
   const linesRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -143,7 +146,12 @@ export function RaceBoard({
           style={[styles.lines, { maxHeight: LINES * size.lineHeight }]}
           contentContainerStyle={[styles.words, { direction: target.dir }]}
         >
-          <RaceWords state={state} size={size} onCurrentTop={keepInView} />
+          <RaceWords
+            state={state}
+            size={size}
+            onCurrentTop={keepInView}
+            rivalAt={rivalAt}
+          />
         </ScrollView>
       )}
       <TextInput
