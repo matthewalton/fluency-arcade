@@ -339,15 +339,15 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
-  // The rival answers right (so its hearts last) until the player has
-  // charge, so their next right answer or two send an attack (#515); then
-  // it answers nothing, so nothing cancels the attack while it waits in the
-  // queue, until it has landed,
-  // then answers wrong to the end. (A slow answer can skip its band, so the
+  // The rival answers right (so its hearts last), but answers nothing while
+  // the player's charge is 2 (their next right answer sends an attack,
+  // #515) or an attack waits in its queue, so nothing cancels it. If the
+  // player misses instead, the rival plays on. Once an attack has landed it
+  // answers wrong to the end. (A slow answer can skip its band, so the
   // player's own SENT band is not waited for.)
   const charged = rival.getByRole("meter", {
     name: new RegExp(
-      `${escapeRegExp(en.arena.rivalCharge.replace("{rival}", ""))}: charge [12] of ${ARENA.chargePerAttack}$`,
+      `${escapeRegExp(en.arena.rivalCharge.replace("{rival}", ""))}: charge 2 of ${ARENA.chargePerAttack}$`,
     ),
   });
   const queued = rival.getByRole("img", {
@@ -364,14 +364,39 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     })
     .first();
 
+  /** The rival plays right and waits as above until an attack lands on it. */
+  async function untilLanded() {
+    for (;;) {
+      await playToEnd(
+        rival,
+        (p) => answerRight(p, korean),
+        charged.or(queued).or(landed),
+      );
+      // Waiting: the attack lands, or the player missed and nothing is coming.
+      await expect
+        .poll(
+          async () =>
+            (await landed.isVisible()) ||
+            (await over(rival).isVisible()) ||
+            !(await charged.or(queued).first().isVisible()),
+          { timeout: 60_000 },
+        )
+        .toBe(true);
+
+      if (!(await over(rival).isVisible()) && !(await landed.isVisible())) {
+        continue;
+      }
+
+      await expect(landed).toBeVisible();
+
+      return;
+    }
+  }
+
   await Promise.all([
     playToEnd(page, (p) => answerRight(p, spanish)),
     (async () => {
-      await playToEnd(rival, (p) => answerRight(p, korean), charged);
-      // The queue can come and go between two of the rival's (slow) looks
-      // at the match; the landed band follows either way.
-      await expect(queued.or(landed).first()).toBeVisible({ timeout: 60_000 });
-      await expect(landed).toBeVisible({ timeout: 60_000 });
+      await untilLanded();
       await playToEnd(rival, (p) => answerWrong(p, korean));
     })(),
   ]);
