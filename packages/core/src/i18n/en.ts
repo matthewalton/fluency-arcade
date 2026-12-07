@@ -58,6 +58,13 @@ export const en = {
   },
   /** The direction switch's name; on means target → base. */
   directionSwitch: "Reverse direction",
+  /** Days as the Wordbook and the versus record name them (`dayText` in `packages/core/src/lib/dayText.ts`). */
+  days: {
+    today: "TODAY",
+    yesterday: "YESTERDAY",
+    /** Two days or more ago. */
+    ago: "{n} DAYS AGO",
+  },
   difficulty: {
     label: "Difficulty",
     names: { easy: "EASY", normal: "NORMAL", hard: "HARD" },

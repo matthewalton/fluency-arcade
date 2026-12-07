@@ -69,7 +69,7 @@ export function Details({
     },
     {
       label: t("wordbook.firstSeen"),
-      value: dateText(entry.firstSeenAt, lang),
+      value: dateText(entry.firstSeenAt, lang, t),
     },
   ];
 

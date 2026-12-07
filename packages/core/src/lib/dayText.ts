@@ -12,16 +12,31 @@ function daysSince(d: Date): number {
   return Math.max(0, Math.round((day(new Date()) - day(d)) / DAY_MS));
 }
 
-/** A day as TODAY, YESTERDAY or "3 DAYS AGO", in the interface language `lang`. */
-export const dayText = (d: Date, lang: string): string =>
-  new Intl.RelativeTimeFormat(lang, { numeric: "auto" })
-    .format(-daysSince(d), "day")
-    .toUpperCase();
+/** The day words' interface text: an app's translator (next-intl's on the web, use-intl's in the mobile app), which reads these keys. */
+type DayCopy = (
+  key: "days.today" | "days.yesterday" | "days.ago",
+  values?: Record<string, string | number>,
+) => string;
 
-/** TODAY, or the short month and day ("NOV 26"), in the interface language `lang`. */
-export function dateText(d: Date, lang: string): string {
+/**
+ * A day as TODAY, YESTERDAY or "3 DAYS AGO", from the interface text: not
+ * `Intl.RelativeTimeFormat`, which the mobile app's JavaScript engine
+ * (Hermes) doesn't have.
+ */
+export function dayText(d: Date, t: DayCopy): string {
+  const n = daysSince(d);
+
+  if (n === 0) {
+    return t("days.today");
+  }
+
+  return n === 1 ? t("days.yesterday") : t("days.ago", { n });
+}
+
+/** TODAY, or the short month and day ("NOV 26") in the interface language `lang`. */
+export function dateText(d: Date, lang: string, t: DayCopy): string {
   if (daysSince(d) === 0) {
-    return dayText(d, lang);
+    return t("days.today");
   }
 
   return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" })

@@ -86,7 +86,7 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
                   name: (m.rival ?? t("versus.guest")).toUpperCase(),
                 })}
               </span>
-              <span className={ar.when}>{dateText(m.endedAt, lang)}</span>
+              <span className={ar.when}>{dateText(m.endedAt, lang, t)}</span>
             </li>
           ))}
         </ol>

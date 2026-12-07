@@ -9,7 +9,7 @@ import { langText, targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { wordStatsQuery } from "@/features/wordbook/wordStats";
 
@@ -109,8 +109,7 @@ function RowMeta({
   order: WordbookOrder;
 }) {
   const t = useTranslations();
-  const lang = useLocale();
-  const { main, sub, tone } = rowMeta(entry, tab, order, t, lang);
+  const { main, sub, tone } = rowMeta(entry, tab, order, t);
 
   return (
     <span className={w.meta}>

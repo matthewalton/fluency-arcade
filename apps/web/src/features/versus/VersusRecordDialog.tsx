@@ -213,7 +213,7 @@ function RecentMatchRow({ match }: { match: RecentMatch }) {
           })}
         </span>
       </span>
-      <span className={r.date}>{dateText(match.endedAt, lang)}</span>
+      <span className={r.date}>{dateText(match.endedAt, lang, t)}</span>
     </li>
   );
 }
