@@ -148,6 +148,11 @@
   height: calc(6px * var(--s));
 }
 
+/* A board's fuse runs flush under the ladder, so leave the HUD's own gap. */
+.ladderOverBoard {
+  margin-bottom: calc(12px * var(--s));
+}
+
 .ladder > span {
   background: linear-gradient(var(--accent), var(--accent)) no-repeat
     var(--track);
@@ -204,6 +209,13 @@
   .bandGame {
     font-size: calc(30px * var(--s));
     letter-spacing: calc(3px * var(--s));
+  }
+}
+
+/* The HUD's padding drops to 6px on a short board; the gap follows it. */
+@container duel (max-height: 472px) {
+  .ladderOverBoard {
+    margin-bottom: calc(6px * var(--s));
   }
 }
 
