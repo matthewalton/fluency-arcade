@@ -282,5 +282,17 @@
   { "itemId": "autrefois.formerly", "note": "Autre (other) + fois (time): in other times." },
   { "itemId": "léger.light-not-heavy", "note": "Light to carry; the light from a lamp is la lumière." },
   { "itemId": "sain.healthy", "note": "Sain et sauf means safe and sound." },
-  { "itemId": "le-poste.post", "note": "Le poste is a job or station; la poste is the post office." }
+  { "itemId": "le-poste.post", "note": "Le poste is a job or station; la poste is the post office." },
+  { "itemId": "aussi.also", "note": "Aussi means also, but at the start of a sentence it often means \"so\"." },
+  { "itemId": "depuis.since", "note": "French uses the present: j'habite ici depuis un an (I've lived here a year)." },
+  { "itemId": "avant.before", "note": "Avant is before in time; devant is in front of." },
+  { "itemId": "sous.under", "note": "Sous is under; sur is on. One letter flips the meaning." },
+  { "itemId": "sauf.except", "note": "Sain et sauf means safe and sound; on its own, sauf means except." },
+  { "itemId": "chaque.each", "note": "Chaque takes a singular noun; tous les jours is the plural way to say it." },
+  { "itemId": "la-gare.train-station", "note": "La gare is for trains; the métro has a station." },
+  { "itemId": "la-monnaie.change", "note": "A false friend: la monnaie is change or currency; money is l'argent." },
+  { "itemId": "la-bibliothèque.library", "note": "A library or bookcase; a bookshop is une librairie." },
+  { "itemId": "actuellement.currently", "note": "A false friend: it means currently, not actually (en fait)." },
+  { "itemId": "les-lunettes.glasses", "note": "Always plural; a drinking glass is un verre." },
+  { "itemId": "l-automne.autumn", "note": "The m is silent: it sounds like \"o-tonn\"." }
 ]
