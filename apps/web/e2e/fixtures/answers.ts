@@ -1,7 +1,9 @@
 import { buildSentenceRound } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
 import { acceptedTargets } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import { withoutClarifier } from "@fluency-arcade/core/lib/matching";
-import { content } from "@fluency-arcade/core/packs/es-en/content";
+import gaps from "@fluency-arcade/core/packs/es-en/gaps.json";
+import grammar from "@fluency-arcade/core/packs/es-en/grammar.json";
+import words from "@fluency-arcade/core/packs/es-en/words.json";
 import {
   askableGaps,
   askableWords,
@@ -14,9 +16,14 @@ import { PACK } from "./guest";
 /**
  * Right answers, looked up in the pack's data the way a player who knows the
  * words would answer, so a test can answer right without guessing. The
- * content is PACK's.
+ * files are PACK's.
  */
-const pack: LanguagePack = { ...getPackShell(PACK), ...content };
+const pack = {
+  ...getPackShell(PACK),
+  words,
+  gaps,
+  grammar,
+} as LanguagePack;
 
 /** The pack's two languages' codes, as tiles carry them in `lang`. */
 export const LANGS = {
