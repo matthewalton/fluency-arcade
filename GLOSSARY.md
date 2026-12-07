@@ -96,6 +96,24 @@ _Avoid_: Room (that is Versus), duel, game
 An account's Elo rating in one language pack, for Arena: 1200 to start, moved by each Arena match it finishes, K 32 for its first 20 matches, then 16. Matchmaking looks within ±100 of it at first, widening by 50 every 5 seconds and never giving up; each challenge is dealt within ±150 of it (about 1 in 4 from the account's missed items, within ±300), and its rounds move the challenge ratings against it. Kept in the `arena_rating` table.
 _Avoid_: Elo, MMR, rank, versus rating
 
+**Charge**:
+In an Arena match, what right answers build toward an attack: 1 for each right answer, and 1 more when the challenge was rated at least 100 above the player's Arena rating or answered within half its fuse (at most 2 an answer). Every 3 charge sends one attack and spends 3; a miss (wrong or too slow) empties it. Shown as three cells: CHARGE in your HUD, a column on the rival strip.
+_Avoid_: energy, meter, power
+
+**Attack**:
+What a full charge sends the rival in an Arena match (#515): a Rush or a Spike, picked at random. It waits in the rival's incoming queue, then lands on the next challenge dealt to them. The server decides every attack from the match's rounds (ADR 0026); the match record counts each player's attacks sent, cancelled and landed.
+_Avoid_: garbage, power-up, weapon
+
+**Rush**:
+An attack that gives the rival's next challenge a fuse 40% shorter.
+
+**Spike**:
+An attack that deals the rival's next challenge 200 to 300 above their Arena rating (or the nearest the pack has).
+
+**Incoming queue**:
+The bar beside your challenge in an Arena match that holds the attacks the rival sent you, each in the slot of its seconds left: an attack waits 5 seconds there, and each right answer of yours meanwhile knocks off the oldest. One still there after 5 seconds lands: a Rush and a Spike landed together stack, two of one kind apply one challenge after the other. A landed attack reddens and cracks your frame for that challenge.
+_Avoid_: garbage queue, pending attacks
+
 **Room**:
 Where one versus duel is played: two seats, PLAYER 1 who made it and PLAYER 2 who joined, with the maker's language pack, minigame, difficulty and (for Word Strike) direction, or (for Typing race) text, WORDS or SENTENCES. A Multiple choice room picks each round's way round itself, the same for both players. A Sentence building room gives both players the same tiles in the same place. A Matching pairs room deals one **board** a round, the same tiles in the same places for both, and both race on that one shared board under its one fuse: a right pair is **claimed** by whoever's pair the server receives first, and its two tiles take a muted shade of that player's colour (the rival's with a dashed border) and are blocked for both; a wrong pair shakes and locks that player off the board for 2 seconds, with no heart broken. The board ends as soon as a player has 4 of its 6 pairs, when all 6 are claimed, or when its fuse runs out; the player with more pairs takes it and the other loses a heart, and equal pairs is a draw that breaks no heart. A Typing race room plays one race per match, with no hearts: the server deals one text, the same for both, starts both clocks together after the countdown and ends the race at 0:00. Each player's finished words go to the server, which judges every one against the dealt text with solo's exact rule and tells both players; each sees the rival's words right, a progress lane and a mark in the text where the rival has reached, moving word by word. A Listening room gives each round a fixed lead for the word to be said before its fuse runs. A RANDOM room has ticked games (at least two) instead of one minigame, and draws a new game from those that can deal for each match: the first when the room is made, the next as soon as a match ends, never the one just played. PLAYER 1 may CHANGE the minigame, difficulty, direction and text in the room settings dialog until PLAYER 2 joins, and again at game over while both players are in; each change deals the room's draw again. The language pack never changes. A room nobody joins expires after 30 minutes. Each account seat's rounds count in its word history, written by the server as each round's answers land: right or wrong for its own answer, too slow when nobody took the round and it never answered, nothing when the rival took it first; on a board each pair it made, on a race each piece of text it finished. A guest seat keeps nothing.
 _Avoid_: Lobby, match, game
