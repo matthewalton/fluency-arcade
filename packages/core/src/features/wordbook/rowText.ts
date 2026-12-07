@@ -1,21 +1,34 @@
-import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
-import type {
-  WordbookOrder,
-  WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
-import type { Translator } from "@/i18n/translator";
-import { dayText } from "@/lib/dates";
+import { dayText } from "../../lib/dayText.ts";
+import type { WordbookEntry } from "./wordbook.ts";
+import type { WordbookOrder, WordbookTab } from "./wordbookFilter.ts";
 
-/** A day as `dayText` gives it in the interface language; a dash when there is none. */
-const whenText = (d: Date | null, t: Translator, lang: string): string =>
-  d ? dayText(d, lang) : t("wordbook.none");
+/** A row's interface text: an app's translator (next-intl's on the web, use-intl's in the mobile app), which reads these keys. */
+type RowCopy = (
+  key:
+    | `wordbook.${
+        | "none"
+        | "seconds"
+        | "oneMiss"
+        | "misses"
+        | "lastWhen"
+        | "percent"
+        | "rightOf"
+        | "averageShort"
+        | "tooSlowCount"}`
+    | `days.${"today" | "yesterday" | "ago"}`,
+  values?: Record<string, string | number>,
+) => string;
 
-export const secondsText = (ms: number | null, t: Translator) =>
+/** A day as `dayText` gives it; a dash when there is none. */
+const whenText = (d: Date | null, t: RowCopy): string =>
+  d ? dayText(d, t) : t("wordbook.none");
+
+export const secondsText = (ms: number | null, t: RowCopy) =>
   ms == null
     ? t("wordbook.none")
     : t("wordbook.seconds", { n: (ms / 1000).toFixed(1) });
 
-const missesText = (n: number, t: Translator) =>
+const missesText = (n: number, t: RowCopy) =>
   n === 1 ? t("wordbook.oneMiss") : t("wordbook.misses", { n });
 
 export const percent = (right: number, total: number) =>
@@ -29,13 +42,11 @@ export function rowMeta(
   entry: WordbookEntry,
   tab: WordbookTab,
   order: WordbookOrder,
-  t: Translator,
-  /** The interface language, for the dates. */
-  lang: string,
+  t: RowCopy,
 ): { main: string; sub: string; tone: "good" | "bad" | null } {
   const total = entry.right + entry.misses;
   const last = t("wordbook.lastWhen", {
-    when: whenText(entry.lastMissedAt, t, lang),
+    when: whenText(entry.lastMissedAt, t),
   });
 
   if (tab === "best") {
@@ -64,7 +75,7 @@ export function rowMeta(
     case "newest":
     case "oldest":
       return {
-        main: whenText(entry.lastMissedAt, t, lang),
+        main: whenText(entry.lastMissedAt, t),
         sub: missesText(entry.misses, t),
         tone: null,
       };

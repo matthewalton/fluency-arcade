@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.pixel,
     fontSize: 12,
     letterSpacing: 1,
-    color: colors.quietInk,
+    color: colors.softInk,
   },
 });

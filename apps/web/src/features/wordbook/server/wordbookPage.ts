@@ -1,6 +1,7 @@
+import type { WordbookQuery } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { loadWordbook, type WordbookQuery } from "./wordbook";
+import { loadWordbook } from "./wordbook";
 
 import "server-only";
 

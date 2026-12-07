@@ -1,9 +1,8 @@
-import { z } from "zod";
-
 import { seatPlayer } from "@/features/versus/server/versusSeats";
 
+import { getDb } from "../../../server/db";
 import type { ArenaView } from "../arena";
-import { loadMatch, seatOfUser } from "./arenaReferee";
+import { seatMatch } from "./arenaRows";
 import { advancedView } from "./arenaTurn";
 
 import "server-only";
@@ -18,15 +17,8 @@ export async function arenaState(
   id: string,
   listens: boolean,
 ): Promise<ArenaView | null> {
-  const parsed = z.uuid().safeParse(id);
   const player = await seatPlayer();
+  const read = player && (await seatMatch(getDb(), id, player.userId));
 
-  if (!parsed.success || !player) {
-    return null;
-  }
-
-  const match = await loadMatch(parsed.data);
-  const seat = match && seatOfUser(match, player.userId);
-
-  return match && seat ? advancedView(match, seat, listens, new Date()) : null;
+  return read ? advancedView(read.match, read.seat, listens, new Date()) : null;
 }

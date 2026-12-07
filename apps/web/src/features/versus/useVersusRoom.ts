@@ -209,7 +209,8 @@ export function useVersusRoom(code: string) {
   const applyFromEffect = useEffectEvent(apply);
   const refreshFromEffect = useEffectEvent(refresh);
 
-  // Take or retake the seat, then load the room.
+  // Take or retake the seat, then load the room. In the browser, not the page's
+  // render: the seat token lives in this tab's sessionStorage, and taking a seat writes.
   useEffect(() => {
     let current = true;
     // Two steps, so each checks `current` after its own wait.

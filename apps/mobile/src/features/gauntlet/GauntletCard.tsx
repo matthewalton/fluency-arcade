@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   leaderboardText: {
     fontFamily: fonts.words,
     fontSize: 16,
-    color: colors.quietInk,
+    color: colors.softInk,
     textDecorationLine: "underline",
   },
   play: { flex: 1 },

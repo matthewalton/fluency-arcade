@@ -1,5 +1,6 @@
-import { wayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
-import type { PromptKind } from "@fluency-arcade/core/game/types";
+import { wayOf } from "../../game/minigames/shared/ids.ts";
+import type { PromptKind } from "../../game/types.ts";
+import type { LanguagePack } from "../../packs/types.ts";
 
 /** A Wordbook tab's game filter: every game, or one minigame (Word Strike covers both directions). */
 export const GAMES = ["all", "word-strike", "gap", "match", "typing"] as const;
@@ -61,6 +62,12 @@ export const NO_FILTERS: WordbookFilters = {
 /** Local midnight at the start of the day `days` ago, so "7 days" is today and the six days before it. */
 const whenSince = (days: number, now: Date): Date =>
   new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+
+/** The tiers a pack has, easiest first: the Difficulty filter's choices. */
+export const packTiers = (pack: LanguagePack): number[] =>
+  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort(
+    (a, b) => a - b,
+  );
 
 /** What a row is searched and filtered by, read from the pack. */
 export type ItemFacts = {

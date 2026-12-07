@@ -8,15 +8,27 @@ import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 
 import { packVars } from "../../components/packVars";
 import { RoomMessage } from "../versus/RoomMessage";
+import type { ArenaView } from "./arena";
 import { ArenaDuel } from "./ArenaDuel";
 import { useArenaMatch } from "./useArenaMatch";
 
 import styles from "../duel/game.module.css";
 
-/** An Arena match at /arena/<id> (#418): connecting, then the match and game over, and a rematch's new match. */
-export function ArenaMatchScreen({ id }: { id: string }) {
+/**
+ * An Arena match at /arena/<id> (#418), from the player's view as the page's
+ * render read it (`initial`, null when the match isn't theirs): connecting
+ * while the pack's words load, then the match and game over, and a rematch's
+ * new match.
+ */
+export function ArenaMatchScreen({
+  id,
+  initial,
+}: {
+  id: string;
+  initial: ArenaView | null;
+}) {
   const t = useTranslations();
-  const { state, ...calls } = useArenaMatch(id);
+  const { state, ...calls } = useArenaMatch(id, initial);
   // The duel fits the visible height, so a phone keyboard doesn't push it off screen.
   const visible = useViewportHeight();
   const packId = state.status === "ready" ? state.view.you.packId : null;

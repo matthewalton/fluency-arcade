@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ArenaMatchScreen } from "@/features/arena/ArenaMatchScreen";
+import { arenaMatchView } from "@/features/arena/server/data/arenaMatchView";
 import { RoomFallback } from "@/features/versus/RoomFallback";
 import { getCurrentUser } from "@/server/data/user";
 
@@ -16,11 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** An Arena match (#418). The match loads in the browser. Accounts only: a guest goes back to the hub. */
+/**
+ * An Arena match (#418). The server reads the player's view of it in the
+ * Suspense hole (#563); the browser then polls and listens for its moves.
+ * Accounts only: a guest goes back to the hub.
+ */
 export default function ArenaMatchPage({ params }: PageProps<"/arena/[id]">) {
   // The id is only known per request, so it streams in behind the static shell.
   return (
-    <Suspense fallback={<RoomFallback />}>
+    <Suspense fallback={<RoomFallback arena />}>
       <Match params={params} />
     </Suspense>
   );
@@ -28,6 +33,12 @@ export default function ArenaMatchPage({ params }: PageProps<"/arena/[id]">) {
 
 async function Match({ params }: Pick<PageProps<"/arena/[id]">, "params">) {
   const { id } = await params;
+  const view = await arenaMatchView(id);
+
+  // Both pressed REMATCH: the new match is the one to play.
+  if (view?.rematchId) {
+    redirect(`/arena/${view.rematchId}`);
+  }
 
   // Keyed by the id: a rematch is a new match, which starts fresh.
   return (
@@ -35,7 +46,7 @@ async function Match({ params }: Pick<PageProps<"/arena/[id]">, "params">) {
       <Suspense>
         <GuestToHub />
       </Suspense>
-      <ArenaMatchScreen key={id} id={id} />
+      <ArenaMatchScreen key={id} id={id} initial={view} />
     </>
   );
 }

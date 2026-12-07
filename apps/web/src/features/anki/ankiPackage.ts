@@ -5,6 +5,7 @@
  * from genanki, are in `ankiCollection.ts`; field text is in `ankiFields.ts`.
  */
 import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import {
   GAP_MARKER,
   type LanguagePack,
@@ -14,7 +15,6 @@ import type { SqlJsStatic } from "sql.js";
 
 import type { Translator } from "@/i18n/translator";
 
-import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import {
   COLLECTION_CONF,
   DECK_OPTIONS,

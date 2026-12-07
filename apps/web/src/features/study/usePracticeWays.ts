@@ -1,9 +1,9 @@
+import { narrowMissed } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
 import type { MissedLists } from "@/features/study/missedLists";
 import { type PracticeWay, practiceWays } from "@/features/study/practiceWays";
 import { useLastMissed } from "@/features/study/useLastMissed";
-import { narrowMissed } from "@/features/wordbook/wordbookFilter";
 
 type CountedWay = PracticeWay & { count: number };
 

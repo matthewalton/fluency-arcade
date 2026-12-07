@@ -26,11 +26,9 @@ const POLL_MS = 2_000;
 /** A nudge inside this of the last is dropped: the duel's frame asks again. */
 const NUDGE_MS = 400;
 
-/** The match as this player's browser holds it: loading, gone (not theirs, or never paired), or their view. */
-export type ArenaMatchState =
-  | { status: "loading" }
-  | { status: "missing" }
-  | { status: "ready"; view: ArenaView };
+/** The match as this player's browser holds it: gone (not theirs, or never paired), or their view. */
+type ArenaMatchState =
+  { status: "missing" } | { status: "ready"; view: ArenaView };
 
 /** This player's view of the match from its route: null when it is not theirs, undefined when offline. */
 async function readView(
@@ -52,18 +50,21 @@ async function readView(
 }
 
 /**
- * The browser's side of an Arena match (#418): reads this player's view from
- * the match's route, listens on its channel (present there, so the server
+ * The browser's side of an Arena match (#418): starts from this player's view
+ * as the page's render read it (`initial`, null when it isn't theirs), then
+ * reads it again from the match's route as it moves on, listens on its channel (present there, so the server
  * knows they are still here) for the server's pings, polls as a fallback,
  * and sends answers, REMATCH and leaving. Once both press REMATCH it moves to
  * the new match.
  */
-export function useArenaMatch(id: string) {
+export function useArenaMatch(id: string, initial: ArenaView | null) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [state, setState] = useState<ArenaMatchState>({ status: "loading" });
+  const [state, setState] = useState<ArenaMatchState>(
+    initial ? { status: "ready", view: initial } : { status: "missing" },
+  );
   const offset = useRef(0);
-  const ended = useRef(false);
+  const ended = useRef(initial?.over != null);
   const packId = state.status === "ready" ? state.view.you.packId : null;
   // Listening is dealt only when this browser has a voice for the player's pack.
   const listens = useSpeaks(
@@ -123,19 +124,23 @@ export function useArenaMatch(id: string) {
     }
   };
   const refreshFromEffect = useEffectEvent(refresh);
-  const applyFromEffect = useEffectEvent(apply);
+  /**
+   * Starts from the server's render: its clock (the first poll takes off the
+   * time the page took to arrive), and a read at once when no challenge has
+   * been dealt yet (a match just paired), since only a read deals one.
+   */
+  const startFromEffect = useEffectEvent(() => {
+    if (initial) {
+      offset.current = initial.serverNow - Date.now();
+    }
+
+    if (initial && initial.rounds.length === 0) {
+      void refresh();
+    }
+  });
 
   useEffect(() => {
-    // The first read here, not through `refresh`: state is set only after the wait.
-    const first = async () => {
-      const view = await readView(id, false);
-
-      if (view !== undefined) {
-        applyFromEffect(view);
-      }
-    };
-
-    void first();
+    startFromEffect();
     const poll = window.setInterval(() => void refreshFromEffect(), POLL_MS);
     const stop = listenToChannel(arenaChannel(id), () => arenaListen(id), {
       onMessage: (name) => {

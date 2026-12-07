@@ -1,6 +1,6 @@
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useSyncExternalStore } from "react";
 
-import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
 import { parseMemory, storedMemory } from "@/features/wordbook/wordbookMemory";
 import type { WordbookPlace } from "@/features/wordbook/wordbookUrl";
 

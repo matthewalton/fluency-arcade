@@ -1,5 +1,6 @@
+import { packTiers } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+
 import { usePackContent } from "@/features/language/usePackContent";
-import { packTiers } from "@/features/wordbook/wordbookMemory";
 import { wordbookHref } from "@/features/wordbook/wordbookUrl";
 
 import { useTabMemory } from "./useTabMemory";

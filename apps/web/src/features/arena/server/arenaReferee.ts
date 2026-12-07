@@ -11,7 +11,7 @@ import {
   loadPack,
 } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { and, asc, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt } from "drizzle-orm";
 
 import { sha256Hex } from "@/features/versus/server/versusRules";
 import { otherSeat, type Seat } from "@/features/versus/versus";
@@ -19,11 +19,12 @@ import { BOARD_SEPARATOR } from "@/features/versus/versusPairs";
 import { roundDeadline } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
-import { arenaMatch, arenaRound, itemStat } from "../../../server/schema";
+import { type arenaMatch, arenaRound, itemStat } from "../../../server/schema";
 import { nextAttacks } from "../arenaAttacks";
 import { type ArenaPools, dealChallenge } from "../arenaDeal";
 import { arenaFuseMs, arenaHearts, arenaLoser } from "../arenaRules";
 import { attackStateOf } from "./arenaCharge";
+import { matchRow, roundRows } from "./arenaRows";
 import { challengeRatings } from "./challengeRatings";
 
 import "server-only";
@@ -37,15 +38,6 @@ import "server-only";
 
 export type Match = typeof arenaMatch.$inferSelect;
 export type ArenaRow = typeof arenaRound.$inferSelect;
-
-/** The seat an account holds in the match, if either. */
-export function seatOfUser(match: Match, userId: string): Seat | null {
-  if (match.p1UserId === userId) {
-    return "p1";
-  }
-
-  return match.p2UserId === userId ? "p2" : null;
-}
 
 /** A seat's account, pack and rating when the match started; null for an empty PLAYER 2 seat. */
 export function seatPlayerOf(match: Match, seat: Seat) {
@@ -77,22 +69,11 @@ export const arenaRank =
   (option: string): string =>
     sha256Hex(`arena:${matchId}:${seat}:${n}:${option}`);
 
-export async function loadMatch(id: string): Promise<Match | null> {
-  const rows = await getDb()
-    .select()
-    .from(arenaMatch)
-    .where(eq(arenaMatch.id, id));
+export const loadMatch = (id: string): Promise<Match | null> =>
+  matchRow(getDb(), id);
 
-  return rows.at(0) ?? null;
-}
-
-export async function loadRounds(matchId: string): Promise<ArenaRow[]> {
-  return getDb()
-    .select()
-    .from(arenaRound)
-    .where(eq(arenaRound.matchId, matchId))
-    .orderBy(asc(arenaRound.seat), asc(arenaRound.n));
-}
+export const loadRounds = (matchId: string): Promise<ArenaRow[]> =>
+  roundRows(getDb(), matchId);
 
 /** The items a dealt challenge asks: its word, the item its gap sentence tests, or a board's words. */
 export function itemsOf(pack: LanguagePack, row: ArenaRow): string[] {

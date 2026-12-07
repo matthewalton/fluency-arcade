@@ -1,13 +1,13 @@
 "use client";
 
 import { VERSUS_RATING } from "@fluency-arcade/core/config/game";
+import { dateText } from "@fluency-arcade/core/lib/dayText";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 
 import { useChosenPackId } from "@/features/language/ChosenPack";
 import type { RecentMatch, VersusRecord } from "@/features/versus/versusRecord";
 import { modeName, type Translator } from "@/i18n/translator";
-import { dateText } from "@/lib/dates";
 import { loadVersusRecord } from "@/server/reads";
 
 import { HEART_PATH } from "../../components/pixelHeart";
@@ -213,7 +213,7 @@ function RecentMatchRow({ match }: { match: RecentMatch }) {
           })}
         </span>
       </span>
-      <span className={r.date}>{dateText(match.endedAt, lang)}</span>
+      <span className={r.date}>{dateText(match.endedAt, lang, t)}</span>
     </li>
   );
 }

@@ -109,12 +109,16 @@ function controls(page: Page) {
     listening: main.getByRole("group", { name: en.listening.meaningsLabel }),
     check: main.getByRole("button", { name: en.sentence.check }),
     choices,
-    /** A control the player can use now: a challenge is live. */
+    /**
+     * A control the player can use now: a challenge is live. Word Strike's
+     * input stays enabled but read-only between challenges (so a phone
+     * keyboard stays open), which is not live.
+     */
     live: input
       .or(tiles.getByRole("button"))
       .or(board.getByRole("button"))
       .or(choices)
-      .and(page.locator(":enabled:not([aria-disabled='true'])"))
+      .and(page.locator(":enabled:not([aria-disabled='true'], [readonly])"))
       .first(),
   };
 }
@@ -328,6 +332,14 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
+  // A reload draws the board from the page's own render (#563): with the
+  // match's route refused, no browser read can have brought it.
+  await expect(controls(page).live).toBeVisible({ timeout: 30_000 });
+  await page.route(/\/api\/arena\/[0-9a-f-]{36}/, (route) => route.abort());
+  await page.reload();
+  await expect(controls(page).live).toBeVisible();
+  await page.unroute(/\/api\/arena\/[0-9a-f-]{36}/);
+
   // A right answer breaks none of the rival's hearts (ADR 0026); each wrong
   // one breaks one of your own. Neither player waits on the other.
   await Promise.all([
@@ -390,19 +402,23 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     })
     .first();
 
-  /** The rival's fuse is nearly out (a third of it or less left). */
+  /**
+   * Half the rival's fuse or less is left. Not later: on a slow runner,
+   * seeing it and answering take seconds, and a rival that waits too long
+   * times out of all its hearts while the player sits on charge 2.
+   */
   const fuseLow = async () =>
     Number(
       (await rival
         .getByRole("meter", { name: en.timeLeftAria, exact: true })
         .getAttribute("aria-valuenow")) ?? FUSE_SEGMENTS,
     ) <=
-    FUSE_SEGMENTS / 3;
+    FUSE_SEGMENTS / 2;
   const { live } = controls(rival);
 
   /**
    * The rival plays right and waits as above until an attack lands on it.
-   * While nothing is queued yet, a fuse about to run out is answered (right)
+   * While nothing is queued yet, a fuse half gone is answered (right)
    * rather than given up, so a slow player costs the rival no hearts: it
    * gives one up only for an attack already on its way.
    */
@@ -437,7 +453,8 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
 
             return now.state;
           },
-          { timeout: 60_000 },
+          // Checked often, so a fuse at half is seen with time left to answer.
+          { timeout: 60_000, intervals: [250] },
         )
         .not.toBe("wait");
 

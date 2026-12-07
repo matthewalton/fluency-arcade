@@ -1,4 +1,4 @@
-import type { Reason } from "@fluency-arcade/core/game/types";
+import type { Reason } from "../../game/types.ts";
 
 /** How many outcomes from the newest match, up to the first that doesn't. */
 const leading = (
@@ -14,7 +14,7 @@ const leading = (
  * An item's run in one prompt kind: its misses (wrong or too slow) in a row
  * ending at its latest answer, from outcomes newest first. A right answer
  * resets it to 0. The Wordbook's query counts the same rule in SQL
- * (`run` in `src/server/data/wordbookTotals.ts`).
+ * (`run` in the web's `wordbookTotals.ts`).
  */
 export const missRun = (outcomesNewestFirst: readonly Reason[]): number =>
   leading(outcomesNewestFirst, (o) => o !== "correct");

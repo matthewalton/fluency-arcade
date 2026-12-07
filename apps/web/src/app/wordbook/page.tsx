@@ -1,3 +1,4 @@
+import { isFiltering } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -11,7 +12,6 @@ import { loadChosenMissedLists } from "@/features/study/server/data/missed";
 import { Book } from "@/features/wordbook/Book";
 import { BookSkeleton } from "@/features/wordbook/BookSkeleton";
 import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
-import { isFiltering } from "@/features/wordbook/wordbookFilter";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
 

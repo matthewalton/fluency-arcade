@@ -1,10 +1,11 @@
-import { pageWindow } from "../../lib/paging.ts";
 import {
   filterEntries,
   isFiltering,
   type ItemFacts,
   type WordbookFilters,
-} from "./wordbookFilter.ts";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+
+import { pageWindow } from "../../lib/paging.ts";
 
 /**
  * Which rows a Wordbook tab shows. Without the whole list, the page the

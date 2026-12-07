@@ -6,42 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  isWordStats,
-  retryWordStats,
-  WordStatsError,
-  wordStatsUrl,
-} from "./wordStats.ts";
-
-describe("isWordStats", () => {
-  it("takes the route's stats, with or without an average", () => {
-    assert.equal(
-      isWordStats({
-        rightInARow: 2,
-        averageMs: 1800,
-        wrongAnswers: [{ given: "gata", kind: "toBase", count: 1 }],
-      }),
-      true,
-    );
-    assert.equal(
-      isWordStats({ rightInARow: 0, averageMs: null, wrongAnswers: [] }),
-      true,
-    );
-  });
-
-  it("refuses anything else", () => {
-    for (const v of [
-      null,
-      "stats",
-      {},
-      { rightInARow: "2", averageMs: null, wrongAnswers: [] },
-      { rightInARow: 2, averageMs: "fast", wrongAnswers: [] },
-      { rightInARow: 2, averageMs: null, wrongAnswers: [{ given: 1 }] },
-    ]) {
-      assert.equal(isWordStats(v), false);
-    }
-  });
-});
+import { retryWordStats, WordStatsError, wordStatsUrl } from "./wordStats.ts";
 
 describe("wordStatsUrl", () => {
   it("names the pack and the word in the path, escaped", () => {

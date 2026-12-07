@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.pixel,
     fontSize: 11,
     letterSpacing: 3,
-    color: colors.quietInk,
+    color: colors.softInk,
   },
   list: { height: ROWS * ROW_HEIGHT },
   rowNext: { borderTopWidth: 2, borderColor: colors.track },

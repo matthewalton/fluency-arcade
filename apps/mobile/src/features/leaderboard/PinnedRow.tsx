@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   },
   youRanked: { backgroundColor: colors.player },
   youName: { fontFamily: fonts.pixelBold },
-  youGuest: { color: colors.quietInk },
+  youGuest: { color: colors.softInk },
   // SIGN IN is a white box on the grey row.
   signIn: { backgroundColor: colors.board, boxShadow: "none" },
 });
