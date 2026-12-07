@@ -14,6 +14,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
 import { DEFAULT_PACK_ID, WORDBOOK } from "@fluency-arcade/core/config/game";
+import { missRun } from "@fluency-arcade/core/features/wordbook/wordbookRun";
 import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type {
   Direction,
@@ -32,7 +33,6 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 
 import { totalsByItem } from "../src/features/wordbook/itemTotals.ts";
-import { missRun } from "../src/features/wordbook/wordbookRun.ts";
 import {
   duel,
   itemStat,

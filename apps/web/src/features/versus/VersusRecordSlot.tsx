@@ -1,10 +1,10 @@
 "use client";
 
+import { dateText } from "@fluency-arcade/core/lib/dayText";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { VersusRecord } from "@/features/versus/versusRecord";
-import { dateText } from "@/lib/dates";
 
 import { Button } from "../../components/ui/Button";
 import { VersusRecordDialog } from "./VersusRecordDialog";
@@ -86,7 +86,7 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
                   name: (m.rival ?? t("versus.guest")).toUpperCase(),
                 })}
               </span>
-              <span className={ar.when}>{dateText(m.endedAt, lang)}</span>
+              <span className={ar.when}>{dateText(m.endedAt, lang, t)}</span>
             </li>
           ))}
         </ol>

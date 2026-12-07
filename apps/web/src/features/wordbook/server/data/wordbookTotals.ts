@@ -4,45 +4,22 @@
  * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
  */
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
-import type { PromptKind } from "@fluency-arcade/core/game/types";
-import { asc, desc, type SQL, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
-
+import type {
+  WordbookEntry,
+  WordbookKind,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
 import type {
   WordbookOrder,
   WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { asc, desc, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { getDb } from "../../../../server/db";
 import { itemStat, PROMPT_KINDS, roundResult } from "../../../../server/schema";
 import { mine } from "./wordbookItems";
 
 import "server-only";
-
-/** One item's totals for one prompt kind, and its run there. */
-type WordbookKind = {
-  kind: PromptKind;
-  right: number;
-  wrong: number;
-  timeouts: number;
-  /** Misses in a row ending at the latest answer; a right answer resets it to 0. */
-  run: number;
-};
-
-/** One item in the wordbook, from its item stats across prompt kinds. */
-export type WordbookEntry = {
-  itemId: string;
-  /** In `PROMPT_KINDS` order; only kinds the item was asked in. */
-  kinds: WordbookKind[];
-  right: number;
-  /** Wrong answers plus timeouts. */
-  misses: number;
-  timeouts: number;
-  firstSeenAt: Date;
-  lastMissedAt: Date | null;
-  /** Mean time to answer across the item's rounds, timeouts left out; null if never answered. */
-  averageMs: number | null;
-};
 
 // One item's totals across its prompt kinds, for a query grouped by item id.
 const right = sql<number>`sum(${itemStat.right})::int`;

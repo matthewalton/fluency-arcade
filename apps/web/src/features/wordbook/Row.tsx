@@ -1,21 +1,21 @@
-import { langText, targetText } from "@fluency-arcade/core/game/types";
-import { findItem } from "@fluency-arcade/core/packs/index";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { useQueryClient } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
-
-import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
+import { rowMeta } from "@fluency-arcade/core/features/wordbook/rowText";
+import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
 import type {
   GameFilter,
   WordbookOrder,
   WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { langText, targetText } from "@fluency-arcade/core/game/types";
+import { findItem } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+
 import { wordStatsQuery } from "@/features/wordbook/wordStats";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
 import { OpenDetails } from "./OpenDetails";
-import { rowMeta } from "./rowText";
 import { chevron } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
@@ -109,8 +109,7 @@ function RowMeta({
   order: WordbookOrder;
 }) {
   const t = useTranslations();
-  const lang = useLocale();
-  const { main, sub, tone } = rowMeta(entry, tab, order, t, lang);
+  const { main, sub, tone } = rowMeta(entry, tab, order, t);
 
   return (
     <span className={w.meta}>

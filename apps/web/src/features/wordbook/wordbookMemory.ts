@@ -1,5 +1,3 @@
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
 import {
   type GameFilter,
   isFiltering,
@@ -9,19 +7,13 @@ import {
   WHENS,
   type WordbookFilters,
   type WordbookOrder,
-} from "./wordbookFilter.ts";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 
 const GAME_VALUES = [
   "all",
   "word-strike",
   "gap",
 ] as const satisfies readonly GameFilter[];
-
-/** The tiers a pack has, easiest first: the Difficulty filter's choices. */
-export const packTiers = (pack: LanguagePack): number[] =>
-  [...new Set([...pack.words, ...pack.grammar].map((i) => i.tier))].sort(
-    (a, b) => a - b,
-  );
 
 /** What one tab remembers: its search and filters, and (MISSED only) its ORDER. */
 export type WordbookMemory = { filters: WordbookFilters; order: WordbookOrder };

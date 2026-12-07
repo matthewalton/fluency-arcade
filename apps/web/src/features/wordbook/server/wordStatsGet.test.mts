@@ -8,7 +8,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { WordbookDetail } from "./data/wordbookDetail.ts";
+import type { WordbookDetail } from "@fluency-arcade/core/features/wordbook/wordbook";
+
 import { wordStatsGet } from "./wordStatsGet.ts";
 
 const DETAIL: WordbookDetail = {

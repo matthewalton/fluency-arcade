@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { NO_FILTERS } from "./wordbookFilter.ts";
+import { NO_FILTERS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+
 import { readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
 
 const paramsOf = (href: string) =>

@@ -1,11 +1,10 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-
 import {
   filtersOn,
   type WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { Button } from "../../components/ui/Button";
 import { FilterDialog } from "./FilterDialog";

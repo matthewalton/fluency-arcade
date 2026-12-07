@@ -4,11 +4,12 @@
  * serves it, and TanStack Query keeps it in the browser.
  */
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import type { WordbookDetail } from "@fluency-arcade/core/features/wordbook/wordbook";
+import { rightRun } from "@fluency-arcade/core/features/wordbook/wordbookRun";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { and, desc, eq } from "drizzle-orm";
 
-import { type WrongAnswer, wrongAnswers } from "@/features/study/wrongAnswers";
-import { rightRun } from "@/features/wordbook/wordbookRun";
+import { wrongAnswers } from "@/features/study/wrongAnswers";
 
 import { getDb } from "../../../../server/db";
 import { itemStat, roundResult } from "../../../../server/schema";
@@ -16,16 +17,6 @@ import { loadItemIds } from "./wordbookItems";
 import { averageOf } from "./wordbookTotals";
 
 import "server-only";
-
-/** What the round log adds when a wordbook row opens. */
-export type WordbookDetail = {
-  /** Right answers in a row, newest first, across prompt kinds. */
-  rightInARow: number;
-  /** Mean time to answer over every round, timeouts left out; null if never answered. */
-  averageMs: number | null;
-  /** Distinct wrong answers, most often given first. */
-  wrongAnswers: WrongAnswer[];
-};
 
 /**
  * One item's details from the account's round log: its right answers in a

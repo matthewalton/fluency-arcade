@@ -1,3 +1,4 @@
+import type { WrongAnswer } from "@fluency-arcade/core/features/wordbook/wordbook";
 import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
 
 /** One round from an item's round log, as far as its wrong answers go. */
@@ -8,8 +9,6 @@ type LoggedAnswer = {
 };
 
 /** One distinct wrong answer to an item in one prompt kind, and how often it was given. */
-export type WrongAnswer = { given: string; kind: PromptKind; count: number };
-
 /**
  * The distinct wrong answers in an item's round log (newest first), most often
  * given first and at most `limit`. Blank answers are left out. On equal counts

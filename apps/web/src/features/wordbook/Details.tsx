@@ -1,20 +1,24 @@
+import {
+  percent,
+  secondsText,
+} from "@fluency-arcade/core/features/wordbook/rowText";
+import type {
+  WordbookDetail,
+  WordbookEntry,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
+import {
+  type GameFilter,
+  longestRun,
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { langText, type PromptKind } from "@fluency-arcade/core/game/types";
+import { dateText } from "@fluency-arcade/core/lib/dayText";
 import type {
   LanguageInfo,
   LanguagePack,
 } from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 
-import type { WordbookDetail } from "@/features/wordbook/server/data/wordbookDetail";
-import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
-import {
-  type GameFilter,
-  longestRun,
-} from "@/features/wordbook/wordbookFilter";
-import { dateText } from "@/lib/dates";
-
 import { LangSpan } from "../../components/LangSpan";
-import { percent, secondsText } from "./rowText";
 import { useRevealOpen } from "./useRevealOpen";
 
 import w from "./wordbook.module.css";
@@ -67,7 +71,7 @@ export function Details({
     },
     {
       label: t("wordbook.firstSeen"),
-      value: dateText(entry.firstSeenAt, lang),
+      value: dateText(entry.firstSeenAt, lang, t),
     },
   ];
 

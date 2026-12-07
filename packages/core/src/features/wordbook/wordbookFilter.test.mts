@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { LanguagePack } from "../../packs/types.ts";
 import {
   filterEntries,
   filtersOn,
@@ -14,6 +15,7 @@ import {
   longestRun,
   narrowMissed,
   NO_FILTERS,
+  packTiers,
 } from "./wordbookFilter.ts";
 
 const NOW = new Date(2026, 11, 10, 15, 30);
@@ -196,5 +198,16 @@ describe("filtersOn", () => {
       filtersOn({ text: "", game: "match", tier: 1, when: "7", run: "3" }),
       4,
     );
+  });
+});
+
+describe("packTiers", () => {
+  it("lists each tier of the words and grammar once, easiest first", () => {
+    const pack = {
+      words: [{ tier: 3 }, { tier: 1 }, { tier: 3 }],
+      grammar: [{ tier: 2 }],
+    } as unknown as LanguagePack;
+
+    assert.deepEqual(packTiers(pack), [1, 2, 3]);
   });
 });

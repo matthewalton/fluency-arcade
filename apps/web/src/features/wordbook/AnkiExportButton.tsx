@@ -1,13 +1,13 @@
+import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type {
+  WordbookOrder,
+  WordbookTab,
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
 import { loadWordbookList } from "@/features/wordbook/server/wordbook";
-import type {
-  WordbookOrder,
-  WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
 
 import { Button } from "../../components/ui/Button";
 import { Tooltip } from "../../components/ui/Tooltip";

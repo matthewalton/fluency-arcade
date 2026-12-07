@@ -58,6 +58,13 @@ export const en = {
   },
   /** The direction switch's name; on means target → base. */
   directionSwitch: "Reverse direction",
+  /** Days as the Wordbook and the versus record name them (`dayText` in `packages/core/src/lib/dayText.ts`). */
+  days: {
+    today: "TODAY",
+    yesterday: "YESTERDAY",
+    /** Two days or more ago. */
+    ago: "{n} DAYS AGO",
+  },
   difficulty: {
     label: "Difficulty",
     names: { easy: "EASY", normal: "NORMAL", hard: "HARD" },
@@ -191,6 +198,9 @@ export const en = {
     guestLine: "Sign in to play",
     study: "STUDY",
     studyLine: "Wordbook",
+    /** The mobile app hub's WORDBOOK card's line, and a guest's, whose card is muted. */
+    wordbookLine: "Missed and best words",
+    wordbookGuestLine: "Sign in to keep one",
     leaderboard: "LEADERBOARD",
     /** A page's skeleton, for screen readers while the page loads. */
     loading: "LOADING…",

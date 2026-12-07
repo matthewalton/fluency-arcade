@@ -1,3 +1,4 @@
+import { narrowMissed } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { practiceWayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -8,7 +9,6 @@ import { takeShownMinigame } from "@/features/single-player/minigameLink";
 import { soloView } from "@/features/single-player/soloView";
 import type { MissedLists } from "@/features/study/missedLists";
 import { takePractice } from "@/features/study/practiceLink";
-import { narrowMissed } from "@/features/wordbook/wordbookFilter";
 import { getMinigame, MINIGAMES, practicePool } from "@/game/minigames";
 
 import { GAUNTLET_ID } from "./soloCards";

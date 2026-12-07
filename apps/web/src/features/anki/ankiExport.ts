@@ -1,9 +1,8 @@
 import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
-import type { WordbookEntry } from "../wordbook/server/data/wordbookTotals.ts";
-import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 
 /** What the export needs from a Wordbook entry: the item, and its totals per prompt kind. */
 export type ExportEntry = Pick<WordbookEntry, "itemId" | "kinds">;

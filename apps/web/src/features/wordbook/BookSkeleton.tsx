@@ -1,17 +1,21 @@
 import { DIFFICULTIES, WORDBOOK } from "@fluency-arcade/core/config/game";
-import { getTranslations } from "next-intl/server";
-
+import {
+  gameName,
+  runName,
+  whenName,
+} from "@fluency-arcade/core/features/wordbook/filterNames";
 import {
   GAMES,
   RUNS,
   WHENS,
   WORDBOOK_TABS,
   type WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { getTranslations } from "next-intl/server";
+
 import type { Translator } from "@/i18n/translator";
 
 import { CoachBubble } from "../coach/CoachBubble";
-import { gameName, runName, whenName } from "./filterNames";
 import { chevron, deckIcon, funnel } from "./WordbookIcons";
 
 import u from "../../components/ui/ui.module.css";
