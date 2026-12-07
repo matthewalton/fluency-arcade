@@ -39,11 +39,11 @@ export type GapPrompt = z.infer<typeof gapPromptSchema>;
 export type LanguagePack = z.infer<typeof languagePackSchema>;
 
 /**
- * What every screen has at once: the pack's meta, feedback phrases, matching
- * settings and grammar points. Words and gaps are the big files, so they load
- * apart (`PackContent`) for the chosen language only.
+ * What every screen has at once: the pack's meta, feedback phrases and matching
+ * settings. Words, gaps and grammar points load apart (`PackContent`) for the
+ * chosen language only, so no screen bundles every pack's.
  */
 export type WordNote = z.infer<typeof wordNotesSchema>[number];
 
-export type PackShell = Omit<LanguagePack, "words" | "gaps">;
-export type PackContent = Pick<LanguagePack, "words" | "gaps">;
+export type PackShell = Omit<LanguagePack, "words" | "gaps" | "grammar">;
+export type PackContent = Pick<LanguagePack, "words" | "gaps" | "grammar">;

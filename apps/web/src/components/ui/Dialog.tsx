@@ -1,102 +1,16 @@
 "use client";
 
-import { Dialog as Radix } from "radix-ui";
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
-
-import { playSound } from "@/features/sound/sound";
-
-import { Button } from "./Button";
-import { usePortalContainer } from "./PortalRoot";
-
-import u from "./ui.module.css";
+import dynamic from "next/dynamic";
 
 /**
- * A modal panel, open while mounted. Escape, a click outside and the ×
- * button call onClose; focus starts on `initialFocus` (else the first
- * control, the ×), stays inside while it is open and goes back to the
- * control that opened it. Mounting plays the open UI sound and unmounting
- * the close one, in place of the click of the press that did it.
+ * A modal panel, open while mounted (`DialogPanel` has the details). Its code,
+ * Radix's dialog included, is fetched the first time a dialog opens, so pages
+ * don't load it up front. `loading` gives it a Suspense boundary of its own:
+ * without one, the first open would suspend the page's boundary, hiding the
+ * screen behind its skeleton (and running its layout-effect cleanups) while
+ * the code arrives.
  */
-export function Dialog({
-  title,
-  lead,
-  closeLabel,
-  onClose,
-  className,
-  initialFocus,
-  children,
-}: {
-  title: string;
-  /** A line beside the title, in the header. */
-  lead?: ReactNode;
-  /** The × button's aria-label. */
-  closeLabel: string;
-  onClose: () => void;
-  /** Width, gap and frame colour for this dialog. */
-  className?: string;
-  /** The control focus starts on, such as the sign-in dialog's first provider. */
-  initialFocus?: RefObject<HTMLElement | null>;
-  children: ReactNode;
-}) {
-  const container = usePortalContainer();
-  // Radix only hands focus back to its own trigger; these dialogs are opened
-  // by plain buttons (or the V key), so remember what had focus instead.
-  const opener = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    playSound("open");
-
-    return () => playSound("close");
-  }, []);
-
-  return (
-    <Radix.Root
-      open
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose();
-        }
-      }}
-    >
-      <Radix.Portal container={container}>
-        <Radix.Overlay className={u.overlay}>
-          <Radix.Content
-            className={`${u.panel} ${u.dialog} ${className ?? ""}`}
-            aria-describedby={undefined}
-            onOpenAutoFocus={(e) => {
-              // Runs before focus moves in, so this is still the opener.
-              opener.current =
-                document.activeElement instanceof HTMLElement
-                  ? document.activeElement
-                  : null;
-
-              if (initialFocus?.current) {
-                e.preventDefault();
-                initialFocus.current.focus();
-              }
-            }}
-            onCloseAutoFocus={(e) => {
-              e.preventDefault();
-              opener.current?.focus();
-            }}
-          >
-            <div className={u.dialogHead}>
-              <Radix.Title className={u.dialogTitle}>{title}</Radix.Title>
-              {lead}
-              <Radix.Close asChild>
-                <Button
-                  variant="icon"
-                  className={u.dialogClose}
-                  aria-label={closeLabel}
-                >
-                  ×
-                </Button>
-              </Radix.Close>
-            </div>
-            {children}
-          </Radix.Content>
-        </Radix.Overlay>
-      </Radix.Portal>
-    </Radix.Root>
-  );
-}
+export const Dialog = dynamic(
+  async () => (await import("./DialogPanel")).DialogPanel,
+  { loading: () => null },
+);
