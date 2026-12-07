@@ -40,6 +40,7 @@ function PlayDuel({
   const router = useRouter();
   const { difficulty, direction } = useSettings();
   const onBack = () => router.dismissTo("/play");
+  const onOpenSignIn = () => router.push("/sign-in");
   const pack = use(loadPack(packId));
 
   // A pack with nothing for this minigame to ask never deals a round.
@@ -48,7 +49,14 @@ function PlayDuel({
   }
 
   if (minigameId === "typing-race") {
-    return <RaceScreen pack={pack} difficulty={difficulty} onBack={onBack} />;
+    return (
+      <RaceScreen
+        pack={pack}
+        difficulty={difficulty}
+        onBack={onBack}
+        onOpenSignIn={onOpenSignIn}
+      />
+    );
   }
 
   return (
@@ -58,7 +66,7 @@ function PlayDuel({
       difficulty={difficulty}
       direction={direction}
       onBack={onBack}
-      onOpenSignIn={() => router.push("/sign-in")}
+      onOpenSignIn={onOpenSignIn}
     />
   );
 }

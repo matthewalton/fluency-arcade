@@ -10,7 +10,7 @@ import { useTranslations } from "use-intl";
 import { PixelArt } from "@/components/ui/PixelArt";
 import { colors, fonts } from "@/theme/theme";
 
-/** The run's HUD: time left, WPM and accuracy. A guest has no best to show. */
+/** The run's HUD: time left, WPM and accuracy. An account's best shows at game over. */
 export function RaceHud({
   state,
   secondsLeft,

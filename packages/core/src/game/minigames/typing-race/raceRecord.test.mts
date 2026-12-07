@@ -6,17 +6,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { RULES } from "@fluency-arcade/core/config/game";
+import { RULES } from "../../../config/game.ts";
 import {
   initialRace,
   type RaceAction,
   raceReducer,
   raceScore,
   type RaceState,
-} from "@fluency-arcade/core/game/minigames/typing-race/race";
-import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
-
+} from "./race.ts";
 import { raceRecord } from "./raceRecord.ts";
+import type { RacePiece } from "./raceText.ts";
 
 const word = (id: string, text: string): RacePiece => ({
   itemId: id,

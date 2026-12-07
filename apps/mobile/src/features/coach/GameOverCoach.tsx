@@ -1,9 +1,9 @@
 import { lineFor } from "@fluency-arcade/core/features/coach/gameOverLine";
 import {
+  type GameOverGame,
   gameOverTip,
   missedIds,
 } from "@fluency-arcade/core/features/coach/gameOverTip";
-import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
 import { Image, StyleSheet, Text, View } from "react-native";
@@ -11,7 +11,7 @@ import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
-import { coachRounds, gameOverReadsQuery } from "@/features/duel/accountSaves";
+import { gameOverReadsQuery } from "@/features/duel/accountSaves";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import stik from "../../../assets/brand/stik.png";
@@ -23,32 +23,30 @@ import stik from "../../../assets/brand/stik.png";
  * size before the account's misses arrive, so the review list never moves.
  */
 export function GameOverCoach({
-  state,
+  game,
   pack,
   signedIn,
   onOpenSignIn,
 }: {
-  state: DuelState;
+  /** The game just played (a duel or a Typing race run): when it started, each round's item and whether it was right, and whether it beat the best. */
+  game: Omit<GameOverGame, "daily"> & { startedAt: number };
   pack: LanguagePack;
   signedIn: boolean;
   onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
-  const rounds = coachRounds(state);
+  const { startedAt, rounds, newBest } = game;
   // A guest's tip comes from this game alone (ADR 0008): nothing is read.
   const missed = signedIn ? missedIds(rounds) : [];
   const { data } = useQuery(
-    gameOverReadsQuery(pack.meta.id, missed, state.startedAt),
+    gameOverReadsQuery(pack.meta.id, missed, startedAt),
   );
   const known = missed.length === 0 || data !== undefined;
   // Until the misses are in, the tip they will most likely give (a word missed for the first time) holds the row's size.
   const totals = signedIn ? (data?.totals ?? {}) : null;
-  const tip = gameOverTip(
-    { rounds, newBest: state.newBest, daily: null },
-    totals,
-  );
+  const tip = gameOverTip({ rounds, newBest, daily: null }, totals);
   const note = "itemId" in tip ? (data?.notes[tip.itemId] ?? null) : null;
-  const line = lineFor(tip, pack, state.startedAt, note, t);
+  const line = lineFor(tip, pack, startedAt, note, t);
   const guest = tip.kind === "guest" || tip.kind === "guestMissed";
 
   return (

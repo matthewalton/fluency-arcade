@@ -19,20 +19,24 @@ import { useRace } from "./useRace";
 
 /**
  * A Typing race run in the duel frame: the HUD and the time bar, then the
- * WORDS / SENTENCES switch over START, the page of text, or game over.
+ * WORDS / SENTENCES switch over START, the page of text, or game over. A
+ * signed-in account's run counts in its word history and best scores; a
+ * guest's keeps nothing.
  */
 export function RaceScreen({
   pack,
   difficulty,
   onBack,
+  onOpenSignIn,
 }: {
   pack: LanguagePack;
   difficulty: Difficulty;
   onBack: () => void;
+  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const { raceText, setRaceText } = useSettings();
-  const { state, secondsLeft, start, type, enter } = useRace(
+  const { state, signedIn, secondsLeft, start, type, enter } = useRace(
     pack,
     difficulty,
     raceText,
@@ -74,7 +78,13 @@ export function RaceScreen({
             />
           </View>
         ) : phase === "gameOver" ? (
-          <RaceGameOver state={state} pack={pack} onStart={start} />
+          <RaceGameOver
+            state={state}
+            pack={pack}
+            signedIn={signedIn}
+            onStart={start}
+            onOpenSignIn={onOpenSignIn}
+          />
         ) : (
           <RaceBoard
             state={state}
