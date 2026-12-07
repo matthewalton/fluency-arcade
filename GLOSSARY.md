@@ -93,12 +93,20 @@ A player leaves a room by pressing BACK, or by being gone (tab closed, connectio
 _Avoid_: Quitting, forfeiting, disconnecting
 
 **Versus record**:
-An account's versus duels, read from the Versus area's FULL RECORD: played, won, lost (and win rate from 5 played), head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
+An account's versus duels, read from the Versus area's FULL RECORD: played, won, lost (and win rate from 5 played), its rating in the current language pack, head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
 _Avoid_: Stats, versus history, ladder
 
 **Open room**:
 A room made by FIND OPPONENT, waiting for a stranger learning the same language pack: PLAYER 1 waits with FINDING AN OPPONENT… and CANCEL instead of the room code, and can't CHANGE its settings. The next player to press FIND OPPONENT in that pack takes PLAYER 2 (one with the same game and difficulty first, oldest first), and from then on it is an ordinary room whose code is never shown. Two players who each made an open room are put in the older one within about 10 seconds. An open room nobody joins expires as any room does, with "Nobody turned up" and SEARCH AGAIN.
 _Avoid_: Lobby, queue
+
+**Rating**:
+An account's Versus skill in one language pack, as an Elo number (ADR 0012): 1200 before its first rated match, then moved by each one (K 32 for the first 20, then 16). FIND OPPONENT tries the open room whose maker's rating is closest first, and the versus record shows it as RATING 1214. Not the same as a challenge rating, which is an item's.
+_Avoid_: Elo, MMR, rank, score
+
+**Rated match**:
+A versus match in a room FIND OPPONENT made, rematches included: only these move a rating. Matches in a room made by CREATE ROOM or joined by code never do.
+_Avoid_: Ranked match
 
 **Room code**:
 The four letters that name a room, from consonants that can't be misread (no I, O, L, Y or vowels, so they never spell a word). Typed into the Versus area, or opened as the link `/versus/<code>`.

@@ -19,6 +19,7 @@ import { versusMatch } from "../../../server/schema";
 import { loadRounds } from "./versusDeal";
 import { reportVersusError } from "./versusHealth";
 import { racePlayOf } from "./versusRace";
+import { recordRated } from "./versusRatings";
 import {
   forfeitOf,
   leftOf,
@@ -142,9 +143,10 @@ export async function broadcast(snapshot: RoomSnapshot): Promise<void> {
 }
 
 /**
- * Once the room's current match is won, writes its row in the versus record.
- * Safe to repeat: the row's key is the room and match, so only the first
- * write lands. A failed write is reported, not thrown, so the room still
+ * Once the room's current match is won, writes its row in the versus record,
+ * and in a room FIND OPPONENT made moves both accounts' Versus ratings with
+ * it (`recordRated`). Safe to repeat: the row's key is the room and match, so
+ * only the first write lands. A failed write is reported, not thrown, so the room still
  * plays on; the next catch-up for this room tries again.
  */
 export async function recordMatch(
@@ -159,7 +161,9 @@ export async function recordMatch(
   }
 
   try {
-    await getDb().insert(versusMatch).values(row).onConflictDoNothing();
+    await (room.matchmade
+      ? recordRated(room.packId, row)
+      : getDb().insert(versusMatch).values(row).onConflictDoNothing());
   } catch (e) {
     reportVersusError("record-failed", e, room);
   }

@@ -1,8 +1,10 @@
 "use client";
 
+import { VERSUS_RATING } from "@fluency-arcade/core/config/game";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 
+import { useChosenPackId } from "@/features/language/ChosenPack";
 import type { RecentMatch, VersusRecord } from "@/features/versus/versusRecord";
 import { modeName, type Translator } from "@/i18n/translator";
 import { dateText } from "@/lib/dates";
@@ -29,6 +31,7 @@ const nameText = (name: string | null, t: Translator) =>
  */
 export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations();
+  const packId = useChosenPackId();
 
   const [load, setLoad] = useState<Load>({ status: "loading" });
 
@@ -38,7 +41,7 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
       let record: VersusRecord | null;
 
       try {
-        record = await loadVersusRecord();
+        record = await loadVersusRecord(packId);
       } catch {
         if (live) {
           setLoad({ status: "failed" });
@@ -58,7 +61,7 @@ export function VersusRecordDialog({ onClose }: { onClose: () => void }) {
     return () => {
       live = false;
     };
-  }, []);
+  }, [packId]);
 
   return (
     <Dialog
@@ -93,6 +96,7 @@ const emptyRecord: VersusRecord = {
   winRate: null,
   headToHead: [],
   recent: [],
+  rating: VERSUS_RATING.start,
 };
 
 function Record({ record }: { record: VersusRecord }) {
@@ -115,6 +119,7 @@ function Record({ record }: { record: VersusRecord }) {
             value: t("versusRecord.percent", { n: record.winRate }),
           },
         ]),
+    { label: t("versusRecord.rating"), value: String(record.rating) },
   ];
 
   return (

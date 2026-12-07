@@ -17,8 +17,31 @@ const RECENT_SHOWN = 3;
 /** The account's versus record as the page read it; "failed" when it couldn't be read, null for none. */
 export type SlotRecord = VersusRecord | null | "failed";
 
+/** The rating in the current pack, then won and lost once there is a match. */
+function Tally({ record }: { record: VersusRecord }) {
+  const t = useTranslations();
+
+  return (
+    <span className={ar.tally}>
+      {t("versusArea.rating", { n: record.rating })}
+      {record.played > 0 && (
+        <>
+          {" · "}
+          <span className={ar.won}>
+            {t("versusArea.wins", { n: record.won })}
+          </span>
+          {" · "}
+          <span className={ar.lost}>
+            {t("versusArea.losses", { n: record.lost })}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
 /**
- * The account's versus record in short: won and lost, and the latest
+ * The account's versus record in short: the rating, won and lost, and the latest
  * matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens the whole
  * record in a dialog.
  */
@@ -36,17 +59,7 @@ export function RecordSlot({ record: read }: { record: SlotRecord }) {
         <h2 id="versus-record" className={ar.darkTitle}>
           {t("versusRecord.title")}
         </h2>
-        {record && (
-          <span className={ar.tally}>
-            <span className={ar.won}>
-              {t("versusArea.wins", { n: record.won })}
-            </span>
-            {" · "}
-            <span className={ar.lost}>
-              {t("versusArea.losses", { n: record.lost })}
-            </span>
-          </span>
-        )}
+        {!failed && read && <Tally record={read} />}
       </div>
       {failed && (
         <p className={ar.darkBody} role="alert">

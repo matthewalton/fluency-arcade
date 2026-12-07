@@ -89,6 +89,8 @@ export type VersusRecord = {
   headToHead: HeadToHead[];
   /** Newest first. */
   recent: RecentMatch[];
+  /** The account's Versus rating in the current pack (#398): every pack's matches count in the rest. */
+  rating: number;
 };
 
 /**
@@ -99,7 +101,7 @@ export type VersusRecord = {
 export function versusRecordOf(
   matches: StoredMatch[],
   userId: string,
-): VersusRecord {
+): Omit<VersusRecord, "rating"> {
   let won = 0;
   let drawn = 0;
   let played = 0;
