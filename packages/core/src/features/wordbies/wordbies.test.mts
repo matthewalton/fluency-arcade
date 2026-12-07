@@ -12,6 +12,7 @@ import type { Round } from "../../game/types.ts";
 import {
   initialWordbies,
   spawnDue,
+  walkedAtResume,
   waveOf,
   type WordbiesAction,
   wordbiesReducer,
@@ -299,6 +300,15 @@ describe("pausing while the tab is hidden", () => {
     assert.equal(s.rounds[0]?.atMs, 14_000);
     assert.equal(spawnDue(play(...resumed), 2_800 + 4_000 - 1), false);
     assert.equal(spawnDue(play(...resumed), 2_800 + 4_000), true);
+  });
+
+  it("tells the scene how far each Wordbie had walked when the run came back", () => {
+    const resumed = play(...paused, { type: "resume", at: 9_000 });
+    const [walker] = resumed.walking;
+
+    assert.equal(resumed.resumedAt, 9_000);
+    assert.equal(walkedAtResume(resumed, walker), 5_000);
+    assert.equal(walkedAtResume(play(...paused), walker), 0);
   });
 
   it("takes no answers while paused", () => {

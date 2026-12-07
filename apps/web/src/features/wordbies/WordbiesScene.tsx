@@ -1,6 +1,7 @@
 import {
   arrivesAt,
   type Fallen,
+  walkedAtResume,
   type Wordbie,
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
@@ -14,9 +15,23 @@ import w from "./wordbies.module.css";
 /** A walk's frames on the sprite sheet take this long each; the Wordbie steps forward once a frame. */
 const WALK_FRAME_MS = 160;
 
-/** A Wordbie walking at Stik: its CSS walk runs from the scene's right edge to Stik over its walk time, paused with the scene. */
-function Walker({ wordbie, closest }: { wordbie: Wordbie; closest: boolean }) {
+/**
+ * A Wordbie walking at Stik: its CSS walk runs from the scene's right edge to
+ * Stik over its walk time, started `walked` ms in. It is paused with the
+ * scene, and remounted when the run comes back, so a hidden tab that kept the
+ * walk going can't put it ahead of the run clock.
+ */
+function Walker({
+  wordbie,
+  walked,
+  closest,
+}: {
+  wordbie: Wordbie;
+  walked: number;
+  closest: boolean;
+}) {
   const style = {
+    "--walked": `${walked}ms`,
     "--walk": `${wordbie.walkMs}ms`,
     "--steps": Math.round(wordbie.walkMs / WALK_FRAME_MS),
   } as CSSProperties;
@@ -84,7 +99,12 @@ export function WordbiesScene({
           <Knockout key={`ko-${f.wordbie.id}`} fallen={f} />
         ))}
         {state.walking.map((b) => (
-          <Walker key={b.id} wordbie={b} closest={b === closest} />
+          <Walker
+            key={`${b.id}-${state.resumedAt ?? 0}`}
+            wordbie={b}
+            walked={walkedAtResume(state, b)}
+            closest={b === closest}
+          />
         ))}
       </ul>
       {overlay}

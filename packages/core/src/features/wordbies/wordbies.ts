@@ -72,6 +72,8 @@ export interface WordbiesState {
   bandUntil: number | null;
   /** When the tab was hidden, pausing the run; null while it plays. */
   pausedAt: number | null;
+  /** When the run last came back from a pause; null if it never paused. */
+  resumedAt: number | null;
   /** One point for each Wordbie knocked out. */
   score: number;
   /** When the run's first moment of play was, on the run clock. */
@@ -109,6 +111,14 @@ export type WordbiesAction =
   /** The tab is visible again: every time on the run clock moves on by the pause. */
   | { type: "resume"; at: number };
 
+/**
+ * How long a Wordbie had walked when the run last came back from a pause; 0
+ * if it set off since, or the run never paused. The scene starts its CSS walk
+ * this far in, so the walk matches the run clock whatever a hidden tab did.
+ */
+export const walkedAtResume = (state: WordbiesState, w: Wordbie): number =>
+  state.resumedAt === null ? 0 : Math.max(0, state.resumedAt - w.spawnAt);
+
 /** Whether the run is playing and not paused. */
 const live = (state: WordbiesState) =>
   state.phase === "playing" && state.pausedAt === null;
@@ -124,6 +134,7 @@ export function initialWordbies(best: number | null = null): WordbiesState {
     nextSpawnAt: 0,
     bandUntil: null,
     pausedAt: null,
+    resumedAt: null,
     score: 0,
     startedAt: 0,
     walking: [],
@@ -289,6 +300,7 @@ function resume(state: WordbiesState, at: number): WordbiesState {
   return {
     ...state,
     pausedAt: null,
+    resumedAt: at,
     startedAt: state.startedAt + d,
     nextSpawnAt: state.nextSpawnAt + d,
     stunUntil: state.stunUntil + d,
