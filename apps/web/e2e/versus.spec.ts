@@ -209,9 +209,9 @@ test("a Versus win goes on the record", async ({ page, secondPlayer }) => {
   await expect(page).toHaveURL("/versus");
   await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
 
-  // And again by BACK and the hub's VERSUS card.
+  // And again by BACK to the Multiplayer page and its VERSUS door.
   await page.getByRole("link", { name: en.nav.backAria, exact: true }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/multiplayer");
   await page.getByRole("link", { name: new RegExp(en.nav.versus) }).click();
   await expect(page).toHaveURL("/versus");
   await expect(record).toContainText(t("versusArea.wins", { n: 1 }));

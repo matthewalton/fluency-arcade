@@ -16,6 +16,7 @@ import { test as signedIn } from "./fixtures/signedIn";
 import {
   press,
   secondPlayerBrowser,
+  versusFromHub,
   versusHearts,
   versusOver,
 } from "./fixtures/versus";
@@ -190,11 +191,7 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
   const code = new URL(rival.url()).pathname.split("/").at(-1) ?? "";
 
   await backToHub(page);
-  const versus = page.getByRole("link", { name: new RegExp(en.nav.versus) });
-
-  await expectHydrated(versus);
-  await versus.click();
-  await expect(page).toHaveURL("/versus");
+  await versusFromHub(page);
   const codeBox = page.getByRole("textbox", { name: en.versus.codeLabel });
 
   await expectHydrated(codeBox);
