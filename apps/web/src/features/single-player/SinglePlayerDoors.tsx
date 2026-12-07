@@ -22,9 +22,7 @@ async function WordbiesScene({ best }: { best: number | null | undefined }) {
     <span className={d.scene}>
       <Stik pose="idle" className={d.stik} />
       <span className={d.walker} aria-hidden="true">
-        <span className={d.tag} lang="en">
-          {t("singlePlayer.sceneWord")}
-        </span>
+        <span className={d.tag}>{t("singlePlayer.sceneWord")}</span>
         <span className={d.wordbie} />
       </span>
       {best != null && (
