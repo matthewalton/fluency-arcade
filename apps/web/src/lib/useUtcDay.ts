@@ -1,4 +1,7 @@
-import { msUntilNextDay, utcDay } from "@/features/daily/daily";
+import {
+  msUntilNextDay,
+  utcDay,
+} from "@fluency-arcade/core/features/daily/daily";
 
 import { useClock } from "./useClock";
 

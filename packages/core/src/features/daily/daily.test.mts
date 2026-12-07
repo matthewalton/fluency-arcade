@@ -6,16 +6,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DAILY_ITEMS } from "@fluency-arcade/core/config/game";
-import {
-  duelReducer,
-  initialDuel,
-  isDailyDone,
-} from "@fluency-arcade/core/game/duel";
-import type { Round } from "@fluency-arcade/core/game/types";
-import { seededShuffle } from "@fluency-arcade/core/lib/random";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
+import { DAILY_ITEMS } from "../../config/game.ts";
+import { duelReducer, initialDuel, isDailyDone } from "../../game/duel.ts";
+import type { Round } from "../../game/types.ts";
+import { seededShuffle } from "../../lib/random.ts";
+import type { LanguagePack } from "../../packs/types.ts";
 import {
   completedDay,
   dailySquares,

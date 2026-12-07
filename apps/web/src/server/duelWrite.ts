@@ -1,5 +1,10 @@
 import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
 import {
+  completedDay,
+  isDailyRun,
+  utcDay,
+} from "@fluency-arcade/core/features/daily/daily";
+import {
   isKindOf,
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
@@ -9,8 +14,6 @@ import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-
-import { completedDay, isDailyRun, utcDay } from "@/features/daily/daily";
 
 import { rateChallenges } from "../features/arena/server/challengeRatings";
 import { DAILY_TAG } from "../features/daily/server/data/daily";
@@ -152,7 +155,7 @@ async function parseDuel(input: unknown): Promise<DuelRecord | null> {
 /**
  * The streak write for completing `day`: one more after yesterday, unchanged
  * on a second completion that day, else back to 1. `streakAfter`
- * (`src/game/daily.ts`) is the same rule; every expression here reads the
+ * (`packages/core/src/features/daily/daily.ts`) is the same rule; every expression here reads the
  * row as it was before the write.
  */
 function keepStreak(userId: string, packId: string, day: string) {

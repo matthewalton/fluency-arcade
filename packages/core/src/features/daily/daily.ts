@@ -1,19 +1,17 @@
 /**
  * The daily challenge's pure rules: the day's set, the UTC day and the
- * streak. Relative imports keep it loadable by `node --test` and the server.
+ * streak. Both apps and the server read them here, so they can't draw
+ * different words.
  */
-import { DAILY_ITEMS } from "@fluency-arcade/core/config/game";
-import type { DuelState } from "@fluency-arcade/core/game/duel";
+import { DAILY_ITEMS } from "../../config/game.ts";
+import type { DuelState } from "../../game/duel.ts";
 import {
   buildRound,
   promptCards,
-} from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
-import type {
-  MinigameOptions,
-  RoundDraw,
-} from "@fluency-arcade/core/game/types";
-import { seededShuffle } from "@fluency-arcade/core/lib/random";
-import type { LanguagePack, WordItem } from "@fluency-arcade/core/packs/types";
+} from "../../game/minigames/word-strike/wordStrikeRounds.ts";
+import type { MinigameOptions, RoundDraw } from "../../game/types.ts";
+import { seededShuffle } from "../../lib/random.ts";
+import type { LanguagePack, WordItem } from "../../packs/types.ts";
 
 /** The daily challenge is always Word Strike on Normal tiers, target to base. */
 export const DAILY_OPTS: MinigameOptions = {
