@@ -1,24 +1,19 @@
 import { ARENA, RULES } from "@fluency-arcade/core/config/game";
 import { en } from "@fluency-arcade/core/i18n/en";
+import { loadPack } from "@fluency-arcade/core/packs/index";
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import {
-  answersTo,
-  gapAnswers,
-  LANGS,
-  meaningsOf,
-  sentenceWords,
-} from "./fixtures/answers";
+import { answersFor } from "./fixtures/answers";
 import { prompt } from "./fixtures/duel";
 import { expectHydrated } from "./fixtures/hydration";
 import { escapeRegExp, t } from "./fixtures/text";
 import { test } from "./fixtures/versus";
 
 /**
- * Arena (#418): two new accounts on different packs (Spanish, the pack the
- * answers fixture knows, and Korean) find each other and play their own
- * mixed challenges: Spanish answers right and Korean answers blind. Over
- * the local realtime stand-in, never Ably (ADR 0022).
+ * Arena (#418): two new accounts on different packs (Spanish and Korean)
+ * find each other and play their own mixed challenges: Spanish answers right
+ * and Korean answers wrong, each looked up in their own pack's data. Over the
+ * local realtime stand-in, never Ably (ADR 0022).
  */
 
 /** This player's own hearts in the Arena HUD, showing `n` left. */
@@ -66,75 +61,104 @@ const lastSpoken = (page: Page) =>
       : "",
   );
 
+type Answers = ReturnType<typeof answersFor>;
+
 /** The challenge's controls, whatever its format. */
 function controls(page: Page) {
   const main = page.getByRole("main");
+  const tiles = main.getByRole("group", { name: en.sentence.tileRow });
+  const input = main.getByRole("textbox", { name: en.inputLabel });
+  const choices = main
+    .getByRole("button")
+    .and(page.locator(":not([aria-label])"))
+    .filter({ hasNotText: en.sentence.check })
+    .filter({ hasNotText: en.arena.rematch })
+    .filter({ hasNotText: en.arena.findAnother });
 
   return {
     main,
-    input: main.getByRole("textbox", { name: en.inputLabel }),
-    tiles: main.getByRole("group", { name: en.sentence.tileRow }),
+    input,
+    tiles,
     board: main.getByRole("group", { name: en.matchBoardLabel }),
     listening: main.getByRole("group", { name: en.listening.meaningsLabel }),
     check: main.getByRole("button", { name: en.sentence.check }),
-    choices: main
-      .getByRole("button")
-      .and(page.locator(":not([aria-label])"))
-      .filter({ hasNotText: en.sentence.check })
-      .filter({ hasNotText: en.arena.rematch }),
+    choices,
+    /** A control the player can use now: a challenge is live. */
+    live: input
+      .or(tiles.getByRole("button"))
+      .or(choices)
+      .and(page.locator(":enabled:not([aria-disabled='true'])"))
+      .first(),
   };
 }
 
+/** The answers the challenge's written lines take: Gap Guard's sentence and translation, or a word or meaning. */
+const acceptedFor = async (page: Page, a: Answers) =>
+  (await controls(page).main.getByRole("paragraph").allInnerTexts()).flatMap(
+    (p) => [...a.gapAnswers(p), ...a.answersTo(p)],
+  );
+
+/** The sentence's tiles in order, from the pack's data. */
+async function sentenceFor(page: Page, a: Answers) {
+  return a.sentenceWords(
+    await prompt(page).innerText(),
+    await optionNames(controls(page).tiles.getByRole("button")),
+  );
+}
+
+/** Places the tiles in `words`' order and presses CHECK. */
+async function build(page: Page, words: readonly string[]) {
+  const { tiles, check } = controls(page);
+
+  for (const word of words) {
+    // A tile's text is its word, after its key number if it shows one.
+    await tiles
+      .getByRole("button")
+      .filter({ hasText: new RegExp(`(^|\\d)${escapeRegExp(word)}$`) })
+      .first()
+      .click();
+  }
+
+  await check.click();
+}
+
+/** The board's tiles in one language. */
+const boardTiles = (page: Page, lang: string) =>
+  controls(page)
+    .board.getByRole("button")
+    .filter({ has: page.locator(`[lang='${lang}']`) });
+
 /** Answers the challenge on screen right, whatever its format, from the pack's own data. */
-async function answerRight(page: Page) {
-  const { main, input, tiles, board, listening, check, choices } =
-    controls(page);
+async function answerRight(page: Page, a: Answers) {
+  const { input, tiles, board, listening, choices } = controls(page);
 
   if (await input.isVisible()) {
-    await input.fill(answersTo(await prompt(page).innerText())[0] ?? "");
+    await input.fill(a.answersTo(await prompt(page).innerText())[0] ?? "");
     await input.press("Enter");
   } else if (await tiles.isVisible()) {
-    const words = sentenceWords(
-      await prompt(page).innerText(),
-      await optionNames(tiles.getByRole("button")),
-    );
-
-    for (const word of words) {
-      // A tile's text is its word, after its key number if it shows one.
-      await tiles
-        .getByRole("button")
-        .filter({ hasText: new RegExp(`(^|\\d)${escapeRegExp(word)}$`) })
-        .first()
-        .click();
-    }
-
-    await check.click();
+    await build(page, await sentenceFor(page, a));
   } else if (await board.isVisible()) {
     // Every pair on the board: the third one clears it.
-    const tile = (lang: string) =>
-      board
-        .getByRole("button")
-        .filter({ has: page.locator(`[lang='${lang}']`) });
-    const words = await tile(LANGS.target).allInnerTexts();
-    const meanings = await tile(LANGS.base).allInnerTexts();
+    const words = await boardTiles(page, a.LANGS.target).allInnerTexts();
+    const meanings = await boardTiles(page, a.LANGS.base).allInnerTexts();
 
     for (const word of words) {
-      const meaning = meaningsOf(word).find((m) => meanings.includes(m));
+      const meaning = a.meaningsOf(word).find((m) => meanings.includes(m));
 
       if (meaning) {
-        await tile(LANGS.target).getByText(word, { exact: true }).click();
-        await tile(LANGS.base).getByText(meaning, { exact: true }).click();
+        await boardTiles(page, a.LANGS.target)
+          .getByText(word, { exact: true })
+          .click();
+        await boardTiles(page, a.LANGS.base)
+          .getByText(meaning, { exact: true })
+          .click();
       }
     }
   } else {
-    // Listening says its word; Gap Guard shows a sentence and its
-    // translation; Multiple choice a word or a meaning.
+    // Listening says its word; the other formats write theirs.
     const accepted = (await listening.isVisible())
-      ? meaningsOf(await lastSpoken(page))
-      : (await main.getByRole("paragraph").allInnerTexts()).flatMap((p) => [
-          ...gapAnswers(p),
-          ...answersTo(p),
-        ]);
+      ? a.meaningsOf(await lastSpoken(page))
+      : await acceptedFor(page, a);
     const names = await optionNames(choices);
 
     await choices
@@ -149,82 +173,65 @@ async function answerRight(page: Page) {
 }
 
 /**
- * Answers the challenge on screen at once, with no idea of the answer: the
- * first option, the first word with the first meaning, the tiles as they
- * lie. Mostly wrong, and never late.
+ * Answers the challenge on screen wrong, whatever its format: an answer the
+ * pack's data says is not right. (This player has no voice, so is never
+ * dealt Listening.)
  */
-async function answerBlind(page: Page) {
-  const { input, tiles, board, check, choices } = controls(page);
+async function answerWrong(page: Page, a: Answers) {
+  const { input, tiles, board, choices } = controls(page);
 
   if (await input.isVisible()) {
     await input.fill("zzzz");
     await input.press("Enter");
   } else if (await tiles.isVisible()) {
-    const count = await tiles.getByRole("button").count();
-
-    for (let i = 0; i < count; i++) {
-      await tiles.getByRole("button").first().click();
-    }
-
-    await check.click();
+    // The sentence back to front (3 words at least, so never the same).
+    await build(page, (await sentenceFor(page, a)).toReversed());
   } else if (await board.isVisible()) {
-    const langs = await board
-      .getByRole("button")
-      .evaluateAll((buttons) =>
-        buttons.map((b) => b.querySelector("[lang]")?.getAttribute("lang")),
-      );
+    const [word = ""] = await boardTiles(page, a.LANGS.target).allInnerTexts();
+    const meanings = await boardTiles(page, a.LANGS.base).allInnerTexts();
+    const wrong = meanings.find((m) => !a.meaningsOf(word).includes(m)) ?? "";
 
-    await board.getByRole("button").first().click();
-    await board
-      .getByRole("button")
+    await boardTiles(page, a.LANGS.target)
+      .getByText(word, { exact: true })
+      .click();
+    await boardTiles(page, a.LANGS.base)
+      .getByText(wrong, { exact: true })
+      .click();
+  } else {
+    const accepted = await acceptedFor(page, a);
+    const names = await optionNames(choices);
+
+    await choices
       .nth(
         Math.max(
-          1,
-          langs.findIndex((l) => l !== langs[0]),
+          0,
+          names.findIndex((n) => !accepted.includes(n)),
         ),
       )
       .click();
-  } else {
-    await choices.first().click();
   }
 }
 
 /**
- * Plays `page`'s challenges with `answer` until the match is over: each once,
- * as soon as it is live. No deadline per challenge: on a slow runner the next
- * one can take many seconds to come, and an answer that lands late is a miss
- * like any other.
+ * Plays `page`'s challenges with `answer` until the match is over: waits for
+ * a live challenge (or game over), answers it, and waits for it to go. Fuses
+ * are the server's, in real time (ADR 0026), so no clock is run down here.
  */
 async function playToEnd(page: Page, answer: (page: Page) => Promise<void>) {
-  const { main, input, tiles, choices } = controls(page);
-  const live = input.or(tiles.getByRole("button")).or(choices).first();
-  let answered = "";
+  const { main, live } = controls(page);
 
-  await expect(async () => {
+  for (;;) {
+    await expect(live.or(over(page)).first()).toBeVisible({ timeout: 60_000 });
+
     if (await over(page).isVisible()) {
       return;
     }
 
-    // What the screen shows, so the same challenge is never answered twice.
-    const shown = await main.innerText();
+    const asked = await main.innerText();
 
-    if (shown !== answered && (await live.isEnabled({ timeout: 500 }))) {
-      answered = shown;
-      await answer(page);
-    }
-
-    throw new Error("Still playing");
-  }).toPass({ intervals: [250], timeout: 160_000 });
-}
-
-/** Which of the two players won, once both see game over. */
-async function winnerOf(a: Page, b: Page) {
-  await expect(over(a)).toBeVisible();
-  await expect(over(b)).toBeVisible();
-
-  return (await over(a).innerText()).includes(en.arena.youWin)
-    ? { winner: a, loser: b }
-    : { winner: b, loser: a };
+    await answer(page);
+    await expect(main).not.toHaveText(asked, { timeout: 60_000 });
+  }
 }
 
 test("two players on different packs play a rated Arena match", async ({
@@ -235,6 +242,8 @@ test("two players on different packs play a rated Arena match", async ({
   // match at a slow runner's pace: well past the 90s of test.slow().
   test.setTimeout(240_000);
   const rival = await secondPlayer("ko-en");
+  const spanish = answersFor(await loadPack("es-en"));
+  const korean = answersFor(await loadPack("ko-en"));
 
   await findOpponent(page);
   await findOpponent(rival);
@@ -243,29 +252,24 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
-  // The Spanish player answers right and the Korean player answers blind,
-  // each on their own challenges: a right answer breaks none of the rival's
-  // hearts (ADR 0026), and each miss or expired fuse breaks one of your own.
-  // Neither waits on the other. The Korean player mostly loses, but on a slow
-  // runner expired fuses can sink either, so the test reads who won.
+  // A right answer breaks none of the rival's hearts (ADR 0026); each wrong
+  // one breaks one of your own. Neither player waits on the other.
   await Promise.all([
-    playToEnd(page, answerRight),
-    playToEnd(rival, answerBlind),
+    playToEnd(page, (p) => answerRight(p, spanish)),
+    playToEnd(rival, (p) => answerWrong(p, korean)),
   ]);
-  const { winner, loser } = await winnerOf(page, rival);
-
-  await expect(ownHearts(loser, 0)).toBeVisible();
+  await expect(ownHearts(rival, 0)).toBeVisible();
 
   // Equal ratings at K 32: the winner takes 16 from the loser.
-  await expect(over(winner)).toContainText(en.arena.youWin);
-  await expect(over(winner)).toContainText(`${ARENA.startRating + 16}+16`);
-  await expect(over(loser)).toContainText(en.arena.youLose);
-  await expect(over(loser)).toContainText(`${ARENA.startRating - 16}−16`);
+  await expect(over(page)).toContainText(en.arena.youWin);
+  await expect(over(page)).toContainText(`${ARENA.startRating + 16}+16`);
+  await expect(over(rival)).toContainText(en.arena.youLose);
+  await expect(over(rival)).toContainText(`${ARENA.startRating - 16}−16`);
   await expect(
-    loser.getByRole("button", { name: en.arena.rematch }),
+    rival.getByRole("button", { name: en.arena.rematch }),
   ).toBeVisible();
 
   // The winner's door shows the new rating.
-  await winner.goto("/multiplayer");
-  await expect(arenaDoor(winner)).toContainText(String(ARENA.startRating + 16));
+  await page.goto("/multiplayer");
+  await expect(arenaDoor(page)).toContainText(String(ARENA.startRating + 16));
 });
