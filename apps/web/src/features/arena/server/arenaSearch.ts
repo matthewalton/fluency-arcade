@@ -35,7 +35,12 @@ export interface ArenaSearch {
   /** The player's Arena rating in their pack, and when they started searching (server clock, ms). */
   rating: number;
   since: number;
+  /** The server's clock as it answered (ms), so the browser can read `since` on its own clock. */
+  serverNow: number;
 }
+
+/** A search's answer before the server stamps its clock on it. */
+type Found = Omit<ArenaSearch, "serverNow">;
 
 /** Whether a waiting player is still there: on their match's channel (or still connecting). */
 async function waiterPresent(row: Match, now: Date): Promise<boolean> {
@@ -127,15 +132,25 @@ async function rivalsFor(
 }
 
 /**
+ * FIND OPPONENT's ask (`searchFor`), stamped with the server's clock. Null
+ * for a guest or bad input.
+ */
+export async function findArenaRival(
+  input: unknown,
+): Promise<ArenaSearch | null> {
+  const found = await searchFor(input);
+
+  return found && { ...found, serverNow: Date.now() };
+}
+
+/**
  * Searches: pairs the player with the nearest waiting player in rating
  * (`nearestRival`), or keeps them waiting in a match of their own. A retry
  * (`waiting`) says whether someone has taken the seat, and moves the player
  * into an older waiter's match if one is now near enough. Null for a guest
  * or bad input.
  */
-export async function findArenaRival(
-  input: unknown,
-): Promise<ArenaSearch | null> {
+async function searchFor(input: unknown): Promise<Found | null> {
   const parsed = searchSchema.safeParse(input);
   const player = await seatPlayer();
 
@@ -231,10 +246,7 @@ async function reopen(id: string, since: Date): Promise<void> {
 }
 
 /** The player's match after a rival sat in it while they were moving on. */
-async function searchAgain(
-  id: string,
-  userId: string,
-): Promise<ArenaSearch | null> {
+async function searchAgain(id: string, userId: string): Promise<Found | null> {
   const match = await loadMatch(id);
 
   return match?.p1UserId === userId && match.p2UserId

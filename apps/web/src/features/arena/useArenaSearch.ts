@@ -28,6 +28,8 @@ export function useArenaSearch(packId: string) {
    * of the channel's grant, and this player would never show as present.
    */
   const asking = useRef(false);
+  /** Whether this page still searches: false once the player has left it (CANCEL, BACK or any other way). */
+  const live = useRef(false);
 
   const ask = async () => {
     if (asking.current) {
@@ -51,6 +53,16 @@ export function useArenaSearch(packId: string) {
 
   /** Takes in an ask's answer: the search so far, or the match once paired. */
   const land = (found: ArenaSearch | null) => {
+    // An answer that lands after the player left: never pull them back into
+    // a match, and cancel the waiting match an ask in flight made.
+    if (!live.current) {
+      if (found && !found.paired) {
+        void arenaLeave(found.matchId);
+      }
+
+      return;
+    }
+
     if (!found) {
       setFailed(true);
 
@@ -58,7 +70,8 @@ export function useArenaSearch(packId: string) {
     }
 
     waiting.current = found.matchId;
-    setSearch(found);
+    // `since` on this browser's clock, which may be off from the server's.
+    setSearch({ ...found, since: found.since - found.serverNow + Date.now() });
 
     if (found.paired && !paired.current) {
       paired.current = true;
@@ -68,6 +81,7 @@ export function useArenaSearch(packId: string) {
   const askFromEffect = useEffectEvent(ask);
 
   useEffect(() => {
+    live.current = true;
     // The first ask waits a beat like every later one: no state is set during the effect.
     const start = window.setTimeout(() => void askFromEffect(), 0);
     const retry = window.setInterval(
@@ -76,6 +90,7 @@ export function useArenaSearch(packId: string) {
     );
 
     return () => {
+      live.current = false;
       window.clearTimeout(start);
       window.clearInterval(retry);
 
