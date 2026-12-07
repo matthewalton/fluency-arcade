@@ -87,7 +87,7 @@ export async function seatInFirst<R, S>(
 /**
  * Whether an open room's maker is on its channel, from `present` (the
  * channel's client ids; null if Ably couldn't say). A room younger than
- * `VERSUS.openGraceMs` is never taken for abandoned: its maker may still be
+ * `VERSUS.connectGraceMs` is never taken for abandoned: its maker may still be
  * connecting.
  */
 export function makerPresence(
@@ -100,7 +100,7 @@ export function makerPresence(
     return "present";
   }
 
-  return present && now.getTime() - openSince.getTime() >= VERSUS.openGraceMs
+  return present && now.getTime() - openSince.getTime() >= VERSUS.connectGraceMs
     ? "absent"
     : "unknown";
 }
