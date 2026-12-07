@@ -2,37 +2,49 @@ import {
   raceScore,
   type RaceState,
 } from "@fluency-arcade/core/game/minigames/typing-race/race";
-import { raceMisses } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
+import {
+  raceMisses,
+  raceRounds,
+} from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { PixelButton } from "@/components/ui/PixelButton";
+import { GameOverCoach } from "@/features/coach/GameOverCoach";
+import { ScoreRow } from "@/features/duel/ScoreRow";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { colors, fonts } from "@/theme/theme";
 
 import { RaceReview } from "./RaceReview";
 
 /**
- * A guest's game over, in the board's place: TIME'S UP with the WPM,
- * accuracy and words typed, START AGAIN, then the mistyped words to review.
- * Nothing is kept: a guest has no best.
+ * A run's game over, in the board's place: TIME'S UP with the WPM and
+ * accuracy (with NEW BEST for an account that beat its best), the words
+ * typed and the account's best, START AGAIN, Stik's tip, then the mistyped
+ * words to review. A guest has no best, and Stik asks them to sign in.
  */
 export function RaceGameOver({
   state,
   pack,
+  signedIn,
   onStart,
+  onOpenSignIn,
 }: {
   state: RaceState;
   pack: LanguagePack;
+  signedIn: boolean;
   onStart: () => void;
+  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const { wpm, accuracy, finished } = raceScore(state);
   const misses = raceMisses(state);
   const result = t("race.result", { wpm, accuracy });
 
-  useAnnounce(`${t("race.timesUp")}. ${result}`);
+  useAnnounce(
+    `${t("race.timesUp")}. ${result}${state.newBest ? `. ${t("newBest")}` : ""}`,
+  );
 
   return (
     <ScrollView
@@ -43,11 +55,14 @@ export function RaceGameOver({
         <Text accessibilityRole="header" style={styles.title}>
           {t("race.timesUp")}
         </Text>
-        <Text style={styles.score}>{result}</Text>
+        <ScoreRow score={result} newBest={state.newBest} />
         <Text style={styles.words}>
           {finished === 1
             ? t("race.oneWord")
             : t("race.words", { n: finished })}
+          {state.best != null &&
+            !state.newBest &&
+            ` · ${t("race.best", { n: state.best })}`}
         </Text>
         <PixelButton
           label={t("gauntlet.startAgain")}
@@ -55,6 +70,16 @@ export function RaceGameOver({
           style={styles.start}
         />
       </View>
+      <GameOverCoach
+        game={{
+          startedAt: state.startedAt,
+          rounds: raceRounds(state),
+          newBest: state.newBest,
+        }}
+        pack={pack}
+        signedIn={signedIn}
+        onOpenSignIn={onOpenSignIn}
+      />
       {misses.length > 0 && <RaceReview misses={misses} pack={pack} />}
     </ScrollView>
   );
@@ -71,7 +96,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlign: "center",
   },
-  score: { fontFamily: fonts.pixel, fontSize: 20, color: colors.ink },
   words: {
     fontFamily: fonts.pixel,
     fontSize: 15,

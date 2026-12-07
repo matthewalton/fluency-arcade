@@ -62,7 +62,7 @@ export function GauntletHud({ state }: { state: DuelState }) {
         </div>
       </div>
       <div
-        className={g.ladder}
+        className={`${g.ladder} ${state.round.board ? g.ladderOverBoard : ""}`}
         role="img"
         aria-label={t("gauntlet.ladderAria", {
           name: t(`difficulty.names.${step}`),

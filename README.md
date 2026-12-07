@@ -130,7 +130,7 @@ Server actions (in `src/server/` and each feature's `server/` folder) check the 
 
 ## Mobile app
 
-`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): solo play of Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs and Typing race from a Single player area, as a guest or signed in (a signed-in Typing race run isn't saved yet), and the daily challenge from the hub's DAILY card for a signed-in account, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
+`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): solo play of Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs and Typing race from a Single player area, as a guest or signed in, and the daily challenge from the hub's DAILY card for a signed-in account, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
 
 ```sh
 pnpm install
