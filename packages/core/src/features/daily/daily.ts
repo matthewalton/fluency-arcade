@@ -13,6 +13,17 @@ import type { MinigameOptions, RoundDraw } from "../../game/types.ts";
 import { seededShuffle } from "../../lib/random.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 
+/**
+ * Time left in `ms`, rounded down, as the DAILY card says it: whole hours,
+ * or minutes under an hour.
+ */
+export function timeLeft(ms: number): { hours: number } | { minutes: number } {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  const hours = Math.floor(minutes / 60);
+
+  return hours > 0 ? { hours } : { minutes };
+}
+
 /** The daily challenge is always Word Strike on Normal tiers, target to base. */
 export const DAILY_OPTS: MinigameOptions = {
   direction: "toBase",
@@ -163,6 +174,20 @@ export interface DailyStatus {
   day: string;
   streak: number;
   doneToday: boolean;
+}
+
+/** Whether a server's answer is a daily status: the mobile app checks what its route sent. */
+export function isDailyStatus(value: unknown): value is DailyStatus {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "day" in value &&
+    typeof value.day === "string" &&
+    "streak" in value &&
+    typeof value.streak === "number" &&
+    "doneToday" in value &&
+    typeof value.doneToday === "boolean"
+  );
 }
 
 /** Where an account stands now, from its streak row in the pack (null if it never completed a challenge). */

@@ -19,11 +19,13 @@ import {
   dayBefore,
   hubDailyStatus,
   isDailyRun,
+  isDailyStatus,
   menuDaily,
   msUntilNextDay,
   secondsUntilNextDay,
   shownStreak,
   streakAfter,
+  timeLeft,
   utcDay,
 } from "./daily.ts";
 
@@ -319,5 +321,46 @@ describe("menuDaily", () => {
       menuDaily({ day: "2026-12-03", streak: 0, doneToday: false }),
       { done: false, streak: null },
     );
+  });
+});
+
+describe("isDailyStatus", () => {
+  it("takes a daily status as the route sends it", () => {
+    assert.equal(
+      isDailyStatus({ day: "2026-12-07", streak: 3, doneToday: true }),
+      true,
+    );
+  });
+  it("refuses anything else", () => {
+    assert.equal(isDailyStatus(null), false);
+    assert.equal(isDailyStatus("2026-12-07"), false);
+    assert.equal(isDailyStatus({ day: "2026-12-07", streak: 3 }), false);
+    assert.equal(
+      isDailyStatus({ day: 20261207, streak: 3, doneToday: true }),
+      false,
+    );
+    assert.equal(
+      isDailyStatus({ day: "2026-12-07", streak: "3", doneToday: true }),
+      false,
+    );
+    assert.equal(
+      isDailyStatus({ day: "2026-12-07", streak: 3, doneToday: "yes" }),
+      false,
+    );
+  });
+});
+
+describe("timeLeft", () => {
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+
+  it("is whole hours, rounded down, from an hour up", () => {
+    assert.deepEqual(timeLeft(8 * HOUR + 37 * MIN), { hours: 8 });
+    assert.deepEqual(timeLeft(HOUR), { hours: 1 });
+  });
+  it("is whole minutes under an hour, never below 0", () => {
+    assert.deepEqual(timeLeft(59 * MIN + 59_000), { minutes: 59 });
+    assert.deepEqual(timeLeft(30_000), { minutes: 0 });
+    assert.deepEqual(timeLeft(-MIN), { minutes: 0 });
   });
 });
