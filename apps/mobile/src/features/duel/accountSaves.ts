@@ -6,6 +6,12 @@ import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
 import { duelSave } from "@fluency-arcade/core/features/duel/duelSave";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import {
+  raceScore,
+  type RaceState,
+} from "@fluency-arcade/core/game/minigames/typing-race/race";
+import { raceRecord } from "@fluency-arcade/core/game/minigames/typing-race/raceRecord";
+import { raceSave } from "@fluency-arcade/core/game/minigames/typing-race/raceSave";
 import type { Direction } from "@fluency-arcade/core/game/types";
 import {
   type QueryClient,
@@ -108,32 +114,43 @@ export const gameOverReadsQuery = (
   });
 
 /**
- * Send a signed-in account's finished or abandoned solo duel to its word
- * history, in one write (ADR 0008), and a finished one's score as its best
- * when it may be one (the server keeps the higher). A daily challenge's
- * status is read again once its run is in, so its streak is the new one.
- * Never rejects: answers whether the duel was sent.
+ * One game an app sends to word history: when it started (the coach's reads
+ * are keyed by it), its score, what `duelSave` or `raceSave` says to do
+ * around the send, and the record itself.
  */
-export async function saveDuel(
+type GameSave = {
+  startedAt: number;
+  score: number;
+  readFirst: readonly string[];
+  offerBest: boolean;
+  record: object;
+};
+
+/**
+ * Send a signed-in account's finished or abandoned game to its word history,
+ * in one write (ADR 0008), and a finished one's score as its best when it may
+ * be one (the server keeps the higher). A daily challenge's status is read
+ * again once its run is in, so its streak is the new one. Never rejects:
+ * answers whether the game was sent.
+ */
+async function saveGame(
   queryClient: QueryClient,
   meta: DuelMeta,
-  state: DuelState,
-  endedAt: number,
+  game: GameSave,
 ): Promise<boolean> {
-  const { readFirst, offerBest } = duelSave(state);
+  const { readFirst, offerBest, score } = game;
 
   try {
     if (readFirst.length > 0) {
       // Game over's coach reads the misses before this game is among them.
       await queryClient.query(
-        gameOverReadsQuery(meta.packId, readFirst, state.startedAt),
+        gameOverReadsQuery(meta.packId, readFirst, game.startedAt),
       );
     }
 
     await api("/api/duels", {
       method: "POST",
-      // The id keeps a duel sent twice to one row.
-      body: JSON.stringify(duelRecordOf(randomUUID(), meta, state, endedAt)),
+      body: JSON.stringify(game.record),
     });
 
     if (meta.daily) {
@@ -147,17 +164,50 @@ export async function saveDuel(
 
       await api(bestPath(packId, minigameId), {
         method: "PUT",
-        body: JSON.stringify({ score: state.score }),
+        body: JSON.stringify({ score }),
       });
       queryClient.setQueryData(
         bestQuery(packId, minigameId, true).queryKey,
-        (best) => Math.max(best ?? 0, state.score),
+        (best) => Math.max(best ?? 0, score),
       );
     }
 
     return true;
   } catch {
-    // Offline or signed out elsewhere: this duel isn't kept.
+    // Offline or signed out elsewhere: this game isn't kept.
     return false;
   }
 }
+
+/** A signed-in account's finished or abandoned solo duel, sent as `saveGame` says. */
+export const saveDuel = (
+  queryClient: QueryClient,
+  meta: DuelMeta,
+  state: DuelState,
+  endedAt: number,
+) =>
+  saveGame(queryClient, meta, {
+    ...duelSave(state),
+    startedAt: state.startedAt,
+    score: state.score,
+    // The id keeps a duel sent twice to one row.
+    record: duelRecordOf(randomUUID(), meta, state, endedAt),
+  });
+
+/** A signed-in account's finished or abandoned Typing race run, scored by its WPM. */
+export const saveRace = (
+  queryClient: QueryClient,
+  packId: string,
+  state: RaceState,
+  endedAt: number,
+) =>
+  saveGame(
+    queryClient,
+    { packId, minigameId: "typing-race", direction: null },
+    {
+      ...raceSave(state),
+      startedAt: state.startedAt,
+      score: raceScore(state).wpm,
+      record: raceRecord(randomUUID(), packId, state, endedAt),
+    },
+  );
