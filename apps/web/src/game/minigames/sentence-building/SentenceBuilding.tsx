@@ -1,7 +1,6 @@
 import {
-  sampleSentenceRound,
+  sentenceBuildingRules,
   sentencesByItem,
-  startSentenceDraw,
   startSentencePracticeDraw,
 } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
@@ -14,12 +13,10 @@ import {
 } from "./SentenceShowcase";
 
 export const sentenceBuilding: Minigame = {
-  id: "sentence-building",
+  ...sentenceBuildingRules,
   usesDirection: false,
   usesDifficulty: true,
   hasContent: HAS_CONTENT["sentence-building"],
-  sampleRound: (pack) => sampleSentenceRound(pack),
-  startDraw: startSentenceDraw,
   practiceItems: (pack, missedItemIds) => {
     const byItem = sentencesByItem(pack);
 

@@ -13,7 +13,7 @@ import type { ShowcaseProps } from "../../types";
 import tm from "@/components/title.module.css";
 
 /** The board on the ready screen and in the card previews: the pack's first words, in order. */
-export function sampleMatchBoard(
+function sampleMatchBoard(
   pack: ShowcaseProps["pack"],
   opts: ShowcaseProps["opts"],
 ): MatchBoard {

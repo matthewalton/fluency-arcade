@@ -3,24 +3,33 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { parseSettings, type StoredSettings } from "./storedSettings";
 
-/** Where the device keeps each setting; the difficulty's key is the web app's. */
+/** Where the device keeps each setting; the game settings' keys are the web app's. */
 const KEYS = {
   packId: "word-duel:pack",
   difficulty: SETTING_KEYS.difficulty,
+  direction: SETTING_KEYS.direction,
+  raceText: SETTING_KEYS.raceText,
 } as const satisfies Record<keyof StoredSettings, string>;
 
 /** The remembered settings, read once as the app opens. */
 export async function readSettings(): Promise<StoredSettings> {
   try {
-    const [packId, difficulty] = await Promise.all([
+    const [packId, difficulty, direction, raceText] = await Promise.all([
       AsyncStorage.getItem(KEYS.packId),
       AsyncStorage.getItem(KEYS.difficulty),
+      AsyncStorage.getItem(KEYS.direction),
+      AsyncStorage.getItem(KEYS.raceText),
     ]);
 
-    return parseSettings(packId, difficulty);
+    return parseSettings({ packId, difficulty, direction, raceText });
   } catch {
     // Storage can't be read: the app opens as on a first launch.
-    return parseSettings(null, null);
+    return parseSettings({
+      packId: null,
+      difficulty: null,
+      direction: null,
+      raceText: null,
+    });
   }
 }
 

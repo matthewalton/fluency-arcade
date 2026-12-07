@@ -19,6 +19,10 @@ export const colors = {
   rivalInk: "#e0284a",
   wrongInk: "#b8203f",
   muted: "#6b5f7d",
+  /** A tile to place or pair, lighter than the board it sits on. */
+  white: "#fff",
+  accentPale: "#fff1b8",
+  wrongPale: "#fce1e7",
   track: "#efe6f2",
   strip: "#efe6f2",
   /** A language tile that isn't picked. */

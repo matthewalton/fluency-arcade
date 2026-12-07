@@ -1,18 +1,34 @@
 import { gapGuardRules } from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
+import { matchingPairsRules } from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
+import { multipleChoiceRules } from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
+import { sentenceBuildingRules } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import { wordStrikeRules } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import type { RoundRules } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
-/** The minigames the mobile app plays so far, in the hub's order. */
-export const MINIGAME_IDS = ["word-strike", "gap-guard"] as const;
+/** The minigames the mobile app plays so far, in the Single player area's order (the web app's). */
+export const MINIGAME_IDS = [
+  "word-strike",
+  "gap-guard",
+  "multiple-choice",
+  "sentence-building",
+  "matching-pairs",
+  "typing-race",
+] as const;
 
 export type MobileMinigameId = (typeof MINIGAME_IDS)[number];
 
-/** Each minigame's rules, all from core: the app only draws them. */
-export const MINIGAME_RULES: Record<MobileMinigameId, RoundRules> = {
+/** The minigames played as a duel of rounds; Typing race runs its own screen. */
+export type MobileRoundMinigameId = Exclude<MobileMinigameId, "typing-race">;
+
+/** Each round minigame's rules, all from core: the app only draws them. */
+export const MINIGAME_RULES: Record<MobileRoundMinigameId, RoundRules> = {
   "word-strike": wordStrikeRules,
   "gap-guard": gapGuardRules,
+  "multiple-choice": multipleChoiceRules,
+  "sentence-building": sentenceBuildingRules,
+  "matching-pairs": matchingPairsRules,
 };
 
 export const isMinigameId = (id: unknown): id is MobileMinigameId =>

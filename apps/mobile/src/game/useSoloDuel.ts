@@ -1,5 +1,13 @@
-import { FUSE_SEGMENTS, RULES } from "@fluency-arcade/core/config/game";
+import {
+  boardFuseMs,
+  FUSE_SEGMENTS,
+  RULES,
+} from "@fluency-arcade/core/config/game";
 import { answered } from "@fluency-arcade/core/game/answer";
+import {
+  type BoardClock,
+  clockFor,
+} from "@fluency-arcade/core/game/boardClock";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
 import { fuseLitAt, holdMs } from "@fluency-arcade/core/game/roundClock";
 import type {
@@ -12,9 +20,9 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 /**
  * A solo duel: wires core's pure reducer to this device's timers (the
- * countdown, the fuse while a round is live, and holding each outcome on
- * screen). Every rule is core's. `best` is the account's best score in this
- * minigame, null for a guest and until it loads.
+ * countdown, the fuse while a round is live, Matching pairs' animations, and
+ * holding each outcome on screen). Every rule is core's. `best` is the
+ * account's best score in this minigame, null for a guest and until it loads.
  */
 export function useSoloDuel(
   pack: LanguagePack,
@@ -29,7 +37,11 @@ export function useSoloDuel(
   const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
   // The duel's draw order; each duel, START AGAIN included, starts a fresh one.
   const drawRef = useRef<RoundDraw | null>(null);
-  const { phase, round, fuseMs, outcome, fxKey, count } = state;
+  // A Matching pairs board has one fuse, started when the board is dealt: each
+  // pair made moves on to a new round, so the deadline outlives the round.
+  const boardClockRef = useRef<BoardClock | null>(null);
+  const { phase, round, fuseMs, outcome, fxKey, count, animating } = state;
+  const { board } = round;
 
   // The account's best, once read: the reducer marks a new best against it.
   useEffect(() => {
@@ -42,9 +54,22 @@ export function useSoloDuel(
       return;
     }
 
-    const deadline = performance.now() + fuseMs;
+    const now = performance.now();
+    const total = board ? boardFuseMs(fuseMs, board.pairs.length) : fuseMs;
+    let deadline = now + total;
+
+    if (board) {
+      boardClockRef.current = clockFor(
+        boardClockRef.current,
+        board.id,
+        now,
+        total,
+      );
+      deadline = boardClockRef.current.deadline;
+    }
+
     const id = setInterval(() => {
-      const lit = fuseLitAt(deadline - performance.now(), fuseMs);
+      const lit = fuseLitAt(deadline - performance.now(), total);
 
       setFuseLit(lit);
 
@@ -60,13 +85,26 @@ export function useSoloDuel(
     }, 50);
 
     return () => clearInterval(id);
-  }, [phase, round, fuseMs]);
+  }, [phase, round, board, fuseMs]);
+
+  // Matching pairs: each pair's animation ends on its own time, however many are running.
+  useEffect(() => {
+    const timers = animating.map((pair) =>
+      setTimeout(
+        () => dispatch({ type: "pairDone", key: pair.key }),
+        Math.max(0, pair.doneAt - performance.now()),
+      ),
+    );
+
+    return () => timers.forEach((t) => clearTimeout(t));
+  }, [animating]);
 
   // GO: a fresh draw order and the first round.
   const begin = useEffectEvent(() => {
     const draw = rules.startDraw(pack, opts);
 
     drawRef.current = draw;
+    boardClockRef.current = null;
     setFuseLit(FUSE_SEGMENTS);
     dispatch({ type: "start", round: draw.next(), at: performance.now() });
   });
@@ -76,6 +114,13 @@ export function useSoloDuel(
 
     if (!draw) {
       return;
+    }
+
+    const last = state.rounds.at(-1);
+
+    // Matching pairs locks a right pair in, and ends a board whose fuse ran out.
+    if (last) {
+      draw.settle?.(last.round, last.reason);
     }
 
     setFuseLit(FUSE_SEGMENTS);
@@ -96,11 +141,11 @@ export function useSoloDuel(
           advance();
         }
       },
-      holdMs(outcome, false),
+      holdMs(outcome, board != null),
     );
 
     return () => clearTimeout(t);
-  }, [phase, outcome, fxKey]);
+  }, [phase, outcome, fxKey, board]);
 
   // Countdown: one beat per number, a shorter one on GO, then the first round.
   useEffect(() => {
@@ -125,8 +170,9 @@ export function useSoloDuel(
   /** START on the ready screen, or START AGAIN after game over. */
   const start = () => dispatch({ type: "countdown" });
 
-  const submit = (answer: string) =>
-    dispatch(answered(pack, rules, state.round, answer));
+  /** `itemId` is the item the answer is for, when the player chose it (Matching pairs). */
+  const submit = (answer: string, itemId?: string) =>
+    dispatch(answered(pack, rules, state.round, answer, itemId));
 
   return { state, fuseLit, start, submit };
 }

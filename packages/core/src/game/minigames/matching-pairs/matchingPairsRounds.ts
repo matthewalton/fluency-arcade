@@ -8,7 +8,7 @@ import { MATCH, MAX_TIER } from "../../../config/game.ts";
 import { type Draw, drawOrder, shuffle } from "../../../lib/random.ts";
 import { wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
-import { leadPair, lockPair, pairFields } from "../../matchBoard.ts";
+import { leadPair, lockPair, pairFields, pickRound } from "../../matchBoard.ts";
 import {
   answerLang,
   langText,
@@ -17,6 +17,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  type RoundRules,
   targetText,
 } from "../../types.ts";
 import { sameAnswer } from "../shared/sameAnswer.ts";
@@ -174,3 +175,12 @@ export function startMatchDraw(
     },
   };
 }
+
+/** Matching pairs' rules, the same in every app: its sample board, its draw, and the pair the player chose. */
+export const matchingPairsRules: RoundRules = {
+  id: "matching-pairs",
+  sampleRound: (pack, opts) =>
+    boardRound(pack, sampleBoard(pack, matchPool(pack, opts))),
+  startDraw: (pack, opts) => startMatchDraw(pack, matchPool(pack, opts)),
+  pickRound,
+};

@@ -10,8 +10,9 @@ import {
   minigamesFor,
   type MobileMinigameId,
 } from "@/game/minigames/mobileMinigames";
+import { RaceScreen } from "@/game/minigames/typing-race/RaceScreen";
 
-/** A solo duel of the minigame in the route, in the chosen language and difficulty. */
+/** The minigame in the route, in the chosen language and settings: a solo duel, or Typing race's run. */
 export default function Play() {
   const { minigame } = useLocalSearchParams();
   const { packId } = useSettings();
@@ -28,7 +29,7 @@ export default function Play() {
   );
 }
 
-/** The duel, once the pack's words and gaps have arrived. */
+/** The game, once the pack's words and gaps have arrived. */
 function PlayDuel({
   packId,
   minigameId,
@@ -37,12 +38,17 @@ function PlayDuel({
   minigameId: MobileMinigameId;
 }) {
   const router = useRouter();
-  const { difficulty } = useSettings();
+  const { difficulty, direction } = useSettings();
+  const onBack = () => router.dismissTo("/play");
   const pack = use(loadPack(packId));
 
   // A pack with nothing for this minigame to ask never deals a round.
   if (!minigamesFor(pack).includes(minigameId)) {
-    return <Redirect href="/" />;
+    return <Redirect href="/play" />;
+  }
+
+  if (minigameId === "typing-race") {
+    return <RaceScreen pack={pack} difficulty={difficulty} onBack={onBack} />;
   }
 
   return (
@@ -50,7 +56,8 @@ function PlayDuel({
       pack={pack}
       minigameId={minigameId}
       difficulty={difficulty}
-      onBack={() => router.dismissTo("/")}
+      direction={direction}
+      onBack={onBack}
       onOpenSignIn={() => router.push("/sign-in")}
     />
   );

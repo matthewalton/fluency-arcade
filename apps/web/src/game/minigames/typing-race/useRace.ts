@@ -5,6 +5,7 @@ import {
   raceReducer,
   raceScore,
 } from "@fluency-arcade/core/game/minigames/typing-race/race";
+import { runsLow } from "@fluency-arcade/core/game/minigames/typing-race/raceInput";
 import { raceRounds } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
 import {
   dealAhead,
@@ -211,20 +212,15 @@ export function useRace(
    * dealt whenever fewer than half a deal's words are left ahead.
    */
   const type = (value: string, composing: string): string => {
-    const { finished, rest } = splitTyped(value, composing);
-    const { words, done } = stateRef.current;
     const draw = drawRef.current;
 
-    if (
-      draw &&
-      words.length - done.length - finished.length < RACE.wordsAhead / 2
-    ) {
+    if (draw && runsLow(stateRef.current, value, composing)) {
       dispatch({ type: "deal", pieces: dealAhead(draw, RACE.wordsAhead) });
     }
 
     dispatch({ type: "input", value, composing, at: performance.now() });
 
-    return rest;
+    return splitTyped(value, composing).rest;
   };
 
   /** Enter finishes the word typed so far, as Space does. */

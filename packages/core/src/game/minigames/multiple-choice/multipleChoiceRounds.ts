@@ -14,6 +14,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  type RoundRules,
   targetText,
 } from "../../types.ts";
 import { sameAnswer } from "../shared/sameAnswer.ts";
@@ -190,3 +191,12 @@ export function startChoicePracticeDraw(
     workIn: () => {},
   };
 }
+
+/** Multiple choice's rules, the same in every app: its sample round and its draw. */
+export const multipleChoiceRules: RoundRules = {
+  id: "multiple-choice",
+  // The pack's first word, asked to the target language, its options in the pack's order.
+  sampleRound: (pack) =>
+    buildChoiceRound(pack, askableWords(pack)[0], "toTarget", false),
+  startDraw: startChoiceDraw,
+};

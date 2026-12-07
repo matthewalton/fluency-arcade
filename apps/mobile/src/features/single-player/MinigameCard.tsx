@@ -5,7 +5,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import type { MobileMinigameId } from "@/game/minigames/mobileMinigames";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
-/** One minigame's card on the hub: its name, what you do in it, and PLAY. */
+/** One minigame's card in the Single player area: its name, what you do in it, and PLAY. */
 export function MinigameCard({
   id,
   language,

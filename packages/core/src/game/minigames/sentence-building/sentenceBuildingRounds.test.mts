@@ -17,6 +17,8 @@ import {
   builtSentence,
   fullSentence,
   isBuildable,
+  sampleSentenceRound,
+  sentenceBuildingRules,
   sentencePool,
   sentenceProblems,
   sentencesByItem,
@@ -549,4 +551,29 @@ describe("checking a sentence's orders", () => {
       }
     });
   }
+});
+
+describe("Sentence building's rules", () => {
+  const es = packs.find((p) => p.meta.id === "es-en");
+
+  assert.ok(es);
+  const opts = { direction: "toTarget", difficulty: "easy" } as const;
+
+  it("samples the pack's shortest buildable sentence, its tiles in its own order", () => {
+    const sample = sentenceBuildingRules.sampleRound(es, opts);
+
+    assert.equal(sentenceBuildingRules.id, "sentence-building");
+    assert.deepEqual(sample, sampleSentenceRound(es));
+  });
+
+  it("deals sentences of the difficulty's tiers, as tiles", () => {
+    const draw = sentenceBuildingRules.startDraw(es, opts);
+
+    for (let i = 0; i < 20; i++) {
+      const round = draw.next();
+
+      assert.equal(round.tier, 1);
+      assert.ok((round.options?.length ?? 0) >= 3);
+    }
+  });
 });

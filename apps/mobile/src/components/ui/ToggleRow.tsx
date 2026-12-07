@@ -8,18 +8,21 @@ export function ToggleRow<T extends string>({
   options,
   value,
   onChange,
+  onBoard = false,
 }: {
   /** The group's name, for screen readers. */
   label: string;
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** On the light board, where the options are in ink; otherwise on the dark grid. */
+  onBoard?: boolean;
 }) {
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={styles.row}
+      style={[styles.row, onBoard && styles.rowOnBoard]}
     >
       {options.map((option) => {
         const on = option.value === value;
@@ -32,7 +35,7 @@ export function ToggleRow<T extends string>({
             onPress={() => onChange(option.value)}
             style={[styles.option, on && styles.optionOn]}
           >
-            <Text style={[styles.label, on && styles.labelOn]}>
+            <Text style={[styles.label, (on || onBoard) && styles.labelInk]}>
               {option.label}
             </Text>
           </Pressable>
@@ -44,6 +47,7 @@ export function ToggleRow<T extends string>({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", borderWidth: BORDER, borderColor: colors.line },
+  rowOnBoard: { borderColor: colors.ink },
   option: {
     flex: 1,
     alignItems: "center",
@@ -57,5 +61,5 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     color: colors.board,
   },
-  labelOn: { color: colors.ink },
+  labelInk: { color: colors.ink },
 });

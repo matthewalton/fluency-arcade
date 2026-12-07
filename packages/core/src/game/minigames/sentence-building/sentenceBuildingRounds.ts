@@ -17,6 +17,7 @@ import {
   type MinigameOptions,
   type Round,
   type RoundDraw,
+  type RoundRules,
 } from "../../types.ts";
 import {
   gapsByItem,
@@ -390,3 +391,10 @@ export const startSentencePracticeDraw = (
   startGapPracticeDraw(sentencesByItem(pack), itemIds, (gap) =>
     buildSentenceRound(pack, gap, true),
   );
+
+/** Sentence building's rules, the same in every app: its sample round and its draw. */
+export const sentenceBuildingRules: RoundRules = {
+  id: "sentence-building",
+  sampleRound: (pack) => sampleSentenceRound(pack),
+  startDraw: startSentenceDraw,
+};

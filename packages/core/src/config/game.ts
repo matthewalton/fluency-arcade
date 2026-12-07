@@ -204,6 +204,10 @@ export const RACE = {
   laneWords: 60,
 } as const;
 
+/** Word Strike's directions, in switch order: base → target is a first visit's. */
+export const DIRECTIONS = ["toTarget", "toBase"] as const;
+export const DEFAULT_DIRECTION = "toTarget";
+
 /** Typing race's texts, in switch order: WORDS (a first visit's) or SENTENCES. */
 export const RACE_TEXTS = ["words", "sentences"] as const;
 
