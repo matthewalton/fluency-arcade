@@ -10,7 +10,10 @@ import { SignInButton } from "./SignInButton";
 /*
  * Only an account has the menu, so a guest's page (the language step, a
  * guest's hub) never fetches its code, Radix's menu and floating-ui included.
- * It still renders on the server, so the chip is there at first paint.
+ * It still renders on the server, so the chip is there at first paint. No
+ * `loading` (unlike `Dialog`): the chip first mounts in a server render, whose
+ * chunk is preloaded, or a navigation, which is a transition that keeps the old
+ * screen until the code arrives; a null fallback would make the chip pop in.
  */
 const AccountMenuButton = dynamic(
   async () => (await import("./AccountMenuButton")).AccountMenuButton,
