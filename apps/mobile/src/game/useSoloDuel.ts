@@ -3,6 +3,10 @@ import {
   FUSE_SEGMENTS,
   RULES,
 } from "@fluency-arcade/core/config/game";
+import {
+  dailyDraw,
+  dailyWords,
+} from "@fluency-arcade/core/features/daily/daily";
 import { answered } from "@fluency-arcade/core/game/answer";
 import {
   type BoardClock,
@@ -23,16 +27,22 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
  * countdown, the fuse while a round is live, Matching pairs' animations, and
  * holding each outcome on screen). Every rule is core's. `best` is the
  * account's best score in this minigame, null for a guest and until it loads.
+ * `daily` makes it the daily challenge: the set of that UTC day, in order,
+ * ending after its last item.
  */
 export function useSoloDuel(
   pack: LanguagePack,
   rules: RoundRules,
   opts: MinigameOptions,
   best: number | null,
+  daily: { day: string } | null = null,
 ) {
   // Opens on the ready screen; START runs the countdown, then the first round.
   const [state, dispatch] = useReducer(duelReducer, undefined, () =>
-    initialDuel(rules.sampleRound(pack, opts), { minigame: rules.id }),
+    initialDuel(rules.sampleRound(pack, opts), {
+      minigame: rules.id,
+      dailyTotal: daily && dailyWords(pack, daily.day).length,
+    }),
   );
   const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
   // The duel's draw order; each duel, START AGAIN included, starts a fresh one.
@@ -101,7 +111,9 @@ export function useSoloDuel(
 
   // GO: a fresh draw order and the first round.
   const begin = useEffectEvent(() => {
-    const draw = rules.startDraw(pack, opts);
+    const draw = daily
+      ? dailyDraw(pack, daily.day)
+      : rules.startDraw(pack, opts);
 
     drawRef.current = draw;
     boardClockRef.current = null;

@@ -4,7 +4,8 @@
  *
  * Source: `apps/web/src/app/globals.css` (`:root`, at its phone step:
  * `--s: 1`, `--px: 4px`), the tile colour from
- * `apps/web/src/components/nav.module.css`, and the fonts of
+ * `apps/web/src/components/nav.module.css`, the flame from
+ * `apps/web/src/features/daily/daily.module.css`, and the fonts of
  * `apps/web/src/fonts/` (ADR 0003).
  */
 export const colors = {
@@ -30,6 +31,8 @@ export const colors = {
   /** The dark grid's lines over the screen colour. */
   gridLine: "rgba(255, 255, 255, 0.05)",
   shadow: "#000",
+  /** The streak flame's orange (`daily.module.css`). */
+  flame: "#ff8a3d",
 } as const;
 
 /**

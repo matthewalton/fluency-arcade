@@ -2,12 +2,17 @@ import { Jua_400Regular } from "@expo-google-fonts/jua/400Regular";
 import { PixelifySans_400Regular } from "@expo-google-fonts/pixelify-sans/400Regular";
 import { PixelifySans_700Bold } from "@expo-google-fonts/pixelify-sans/700Bold";
 import { en } from "@fluency-arcade/core/i18n/en";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { Suspense, useEffect } from "react";
+import { AppState } from "react-native";
 import { IntlProvider } from "use-intl";
 
 import { SettingsProvider } from "@/features/settings/SettingsProvider";
@@ -16,7 +21,7 @@ import { colors } from "@/theme/theme";
 // The splash screen stays up until the fonts and the remembered settings are in.
 void SplashScreen.preventAutoHideAsync();
 
-/** Keeps what the app reads of a signed-in account (its best score, game over's reads). */
+/** Keeps what the app reads of a signed-in account (its best score, game over's reads, its daily status). */
 const queryClient = new QueryClient();
 
 /** Hides the splash screen once the first screen is drawn. */
@@ -39,6 +44,17 @@ export default function RootLayout() {
     PixelifySans_700Bold,
     Jua_400Regular,
   });
+
+  // The app back in front counts as focus, as TanStack Query's React Native
+  // guide wires it: reads that may have changed (the daily status, after a
+  // daily played on the web) are read again.
+  useEffect(() => {
+    const listener = AppState.addEventListener("change", (status) => {
+      focusManager.setFocused(status === "active");
+    });
+
+    return () => listener.remove();
+  }, []);
 
   if (!fontsLoaded) {
     return null;

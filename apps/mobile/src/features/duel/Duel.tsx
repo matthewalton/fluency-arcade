@@ -2,8 +2,8 @@ import { duelDirection } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
-import { type ComponentType, useEffect, useState } from "react";
-import { Animated, StyleSheet, View } from "react-native";
+import type { ComponentType } from "react";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
@@ -25,6 +25,7 @@ import { bestQuery } from "./accountSaves";
 import { DuelFrame } from "./DuelFrame";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
+import { HurtFlash } from "./HurtFlash";
 import { PromptBoard } from "./PromptBoard";
 import { useSaveDuel } from "./useSaveDuel";
 
@@ -43,32 +44,6 @@ const VIEWS: Record<
   "sentence-building": { PlayArea: SentencePlayArea },
   "matching-pairs": { PlayArea: MatchPlayArea },
 };
-
-/** The red frame that flashes twice when a heart of yours breaks. */
-function HurtFlash() {
-  const [opacity] = useState(() => new Animated.Value(1));
-
-  useEffect(() => {
-    const flash = Animated.sequence(
-      [0, 1, 0].map((toValue) =>
-        Animated.timing(opacity, {
-          toValue,
-          delay: 120,
-          duration: 0,
-          useNativeDriver: true,
-        }),
-      ),
-    );
-
-    flash.start();
-
-    return () => flash.stop();
-  }, [opacity]);
-
-  return (
-    <Animated.View pointerEvents="none" style={[styles.hurt, { opacity }]} />
-  );
-}
 
 /**
  * One duel: the ready screen, the rounds and game over, in the duel frame. A
@@ -168,14 +143,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.strip,
     borderTopWidth: BORDER,
     borderColor: colors.ink,
-  },
-  hurt: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderWidth: 8,
-    borderColor: colors.rival,
   },
 });
