@@ -3,7 +3,7 @@ import { gotThrough } from "@fluency-arcade/core/features/wordbies/wordbiesRecor
 import type { Miss } from "@fluency-arcade/core/game/types";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useId } from "react";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Stik } from "../coach/Stik.tsx";
@@ -22,10 +22,11 @@ const MOB = 3;
 /** The words that reached Stik, each with its answer, in the shipped review list's rows. */
 function GotThrough({ misses }: { misses: Miss[] }) {
   const t = useTranslations();
+  const headingId = useId();
 
   return (
-    <section className={o.review} aria-labelledby="got-through-heading">
-      <h2 id="got-through-heading" className={o.heading}>
+    <section className={o.review} aria-labelledby={headingId}>
+      <h2 id={headingId} className={o.heading}>
         {t("wordbies.gotThrough", { n: misses.length })}
       </h2>
       <ol className={o.list}>
