@@ -132,7 +132,7 @@ Server actions (in `src/server/` and each feature's `server/` folder) check the 
 
 ## Mobile app
 
-`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): solo play of Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs, Typing race and Listening, and Gauntlet runs, from a Single player area, with the web's sound effects and sound button, as a guest or signed in, and the daily challenge from the hub's DAILY card for a signed-in account, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
+`apps/mobile` is the Expo app for iPhone and Android (ADR 0025): solo play of Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs, Typing race and Listening, and Gauntlet runs with their leaderboards, from a Single player area, with the web's sound effects and sound button, as a guest or signed in, and the daily challenge from the hub's DAILY card for a signed-in account, with every rule, pack and message from `packages/core`. It needs Xcode (for the iOS Simulator) or Android Studio (for the emulator); there is no EAS build and it isn't in the stores.
 
 ```sh
 pnpm install
@@ -155,8 +155,11 @@ The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/an
 | `GET /api/packs/[packId]/bests/[minigameId]` | The account's best in that minigame | (the web reads it with the page) |
 | `GET /api/packs/[packId]/game-over?item=…` | Game over's reads: miss totals and word notes for the items one game missed | `loadGameOverReads` |
 | `GET /api/packs/[packId]/daily` | Where the account stands today in the pack's daily challenge: the day, the streak, whether it is done. A daily run itself is recorded by `POST /api/duels`, with its `daily.day` | `loadDaily` |
+| `POST /api/gauntlet` | Saves a finished Gauntlet run (a run sent twice is kept once), then expires the web's cached runs | `saveGauntletRun` |
+| `GET /api/packs/[packId]/gauntlet` | The account's best Gauntlet run per mode | `loadGauntletBests` |
+| `GET /api/packs/[packId]/leaderboards` | The pack's Gauntlet leaderboards, each mode's THIS WEEK and ALL TIME with the viewer's own row | `loadLeaderboards` |
 
-Every route answers 401 to a guest. The server's address is `EXPO_PUBLIC_API_URL`: `apps/mobile/.env.development` points it at the local web app (`http://localhost:3000`, so run `pnpm dev` too), and without it the app uses `https://www.fluencyarcade.com`. The Android emulator reaches the Mac's `localhost` after `adb reverse tcp:3000 tcp:3000`. To run signed in without a real account, make the dev database's Demo Player (`pnpm db:demo-account`) and put the value of the cookie it prints in `apps/mobile/.env.development.local` as `EXPO_PUBLIC_DEV_SESSION=<value>`: a development build then starts signed in as Demo Player.
+Every route but the leaderboards answers 401 to a guest; the leaderboards give a guest the sign-in row. The server's address is `EXPO_PUBLIC_API_URL`: `apps/mobile/.env.development` points it at the local web app (`http://localhost:3000`, so run `pnpm dev` too), and without it the app uses `https://www.fluencyarcade.com`. The Android emulator reaches the Mac's `localhost` after `adb reverse tcp:3000 tcp:3000`. To run signed in without a real account, make the dev database's Demo Player (`pnpm db:demo-account`) and put the value of the cookie it prints in `apps/mobile/.env.development.local` as `EXPO_PUBLIC_DEV_SESSION=<value>`: a development build then starts signed in as Demo Player.
 
 ## Versus
 

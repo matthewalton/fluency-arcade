@@ -1,7 +1,7 @@
 import { type DuelState, missesOf } from "@fluency-arcade/core/game/duel";
 import { langText } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
@@ -16,7 +16,7 @@ import { ScoreRow } from "./ScoreRow";
 
 /**
  * Game over, in the board's place: the score (with NEW BEST for an account
- * that beat its best), the pack's game-over phrase and START AGAIN, Stik's
+ * that beat its best), the pack's game-over phrase, START AGAIN and any link under it, Stik's
  * tip, then every round lost as one list to review. A guest has no best
  * score, and Stik asks them to sign in.
  */
@@ -27,6 +27,7 @@ export function GameOverPanel({
   onStart,
   onOpenSignIn,
   result,
+  link,
   kept = true,
 }: {
   state: DuelState;
@@ -36,7 +37,9 @@ export function GameOverPanel({
   onOpenSignIn: () => void;
   /** A Gauntlet run's result in place of the score: the rounds survived, and its mode as a tag beside them. */
   result?: { score: string; tag: string };
-  /** Whether an account keeps the game (a Gauntlet run doesn't yet): Stik's tip then never says it was saved. */
+  /** A plain link under START AGAIN: a Gauntlet run's LEADERBOARD. */
+  link?: { label: string; onPress: () => void };
+  /** Whether the game reaches the account's word history (a Gauntlet run's rounds don't yet): Stik's tip then never says it was saved. */
   kept?: boolean;
 }) {
   const t = useTranslations();
@@ -70,6 +73,15 @@ export function GameOverPanel({
           onPress={onStart}
           style={styles.start}
         />
+        {link && (
+          <Pressable
+            accessibilityRole="link"
+            onPress={link.onPress}
+            style={styles.link}
+          >
+            <Text style={styles.linkText}>{link.label}</Text>
+          </Pressable>
+        )}
       </View>
       <GameOverCoach
         game={{
@@ -101,4 +113,7 @@ const styles = StyleSheet.create({
   phrase: { fontSize: 18, color: colors.muted, textAlign: "center" },
   // Not full-width: the button is as wide as its words need.
   start: { alignSelf: "center", minHeight: 52, marginTop: 10 },
+  // A plain secondary link under START AGAIN, tall enough to tap.
+  link: { justifyContent: "center", minHeight: 44, paddingHorizontal: 8 },
+  linkText: { fontFamily: fonts.words, fontSize: 17, color: colors.ink },
 });

@@ -8,12 +8,12 @@ import { colors, fonts } from "@/theme/theme";
 
 /**
  * Top of a Gauntlet run's board, as on the web (round 38, option A): your
- * hearts and the ROUND, and under them the ladder toward the next
+ * hearts, BEST and the ROUND, and under them the ladder toward the next
  * difficulty. A guest has no best run to show.
  */
 export function GauntletHud({ state }: { state: DuelState }) {
   const t = useTranslations();
-  const { hearts, maxHearts, phase } = state;
+  const { hearts, maxHearts, best, phase } = state;
   const round = state.gauntlet?.round ?? 0;
   const { step, fill } = ladderAt(round, phase);
 
@@ -30,13 +30,18 @@ export function GauntletHud({ state }: { state: DuelState }) {
             max: maxHearts,
           })}
         />
-        <View
-          accessible
-          accessibilityLabel={t("gauntlet.roundAria", { n: round })}
-          style={styles.roundRow}
-        >
-          <Text style={styles.roundLabel}>{t("gauntlet.round")}</Text>
-          <Text style={styles.round}>{String(round).padStart(2, "0")}</Text>
+        <View style={styles.scoreBox}>
+          {best != null && (
+            <Text style={styles.best}>{t("best", { score: best })}</Text>
+          )}
+          <View
+            accessible
+            accessibilityLabel={t("gauntlet.roundAria", { n: round })}
+            style={styles.roundRow}
+          >
+            <Text style={styles.roundLabel}>{t("gauntlet.round")}</Text>
+            <Text style={styles.round}>{String(round).padStart(2, "0")}</Text>
+          </View>
         </View>
       </View>
       <View
@@ -73,12 +78,15 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     color: colors.playerInk,
   },
-  roundRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 10,
-    marginLeft: "auto",
+  // BEST over the ROUND, at the HUD's right end, as on the web.
+  scoreBox: { alignItems: "flex-end", marginLeft: "auto" },
+  best: {
+    fontFamily: fonts.pixel,
+    fontSize: 13,
+    letterSpacing: 1,
+    color: colors.muted,
   },
+  roundRow: { flexDirection: "row", alignItems: "baseline", gap: 10 },
   roundLabel: {
     fontFamily: fonts.pixel,
     fontSize: 15,

@@ -8,7 +8,8 @@ import {
 import { answered } from "@fluency-arcade/core/game/answer";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { useSoloDuelSounds } from "@/features/sound/useSoloDuelSounds";
 import {
@@ -17,19 +18,25 @@ import {
 } from "@/game/minigames/mobileMinigames";
 import { useRoundClock } from "@/game/useRoundClock";
 
+import { saveRun } from "./gauntletReads";
+
 /** Every round of a run asks in one direction, at the first rung's difficulty for the ready screen's sample. */
 const OPTS = { direction: GAUNTLET.direction, difficulty: "easy" } as const;
 
 /**
  * A Gauntlet run on this device: core's duel reducer and run draw on the
  * shared round clock, a random minigame each round from `games` (fixed for
- * the screen's life), each round's start band, and its sound effects. Every
- * rule is core's. A run keeps nothing: no best run or word history (#510).
+ * the screen's life), each round's start band, its sound effects, and at
+ * game over the run saved to a signed-in account (ADR 0008). Every rule is
+ * core's. `best` is the account's best run in this mode, null for a guest
+ * and until it is read. Its rounds don't reach word history yet.
  */
 export function useGauntlet(
   pack: LanguagePack,
   games: readonly MobileRoundMinigameId[],
   mode: GauntletMode,
+  best: number | null,
+  signedIn: boolean,
 ) {
   const [runGames] = useState(games);
   const firstGame = runGames.at(0) ?? "word-strike";
@@ -40,6 +47,34 @@ export function useGauntlet(
   );
   // The run's draw; each run, START AGAIN included, starts a fresh one.
   const drawRef = useRef<GauntletDraw | null>(null);
+  // The run being played, by when it started, until it is saved at game over.
+  const unsaved = useRef<number | null>(null);
+  const queryClient = useQueryClient();
+
+  // The account's best, once read: the reducer marks a new best against it.
+  useEffect(() => {
+    dispatch({ type: "loadBest", best });
+  }, [best]);
+
+  // A run is saved once, at game over only, as on the web: one left mid-run isn't.
+  const save = useEffectEvent(() => {
+    if (!signedIn || unsaved.current !== state.startedAt) {
+      return;
+    }
+
+    unsaved.current = null;
+    void saveRun(queryClient, {
+      packId: pack.meta.id,
+      mode,
+      rounds: state.score,
+    });
+  });
+
+  useEffect(() => {
+    if (state.phase === "gameOver") {
+      save();
+    }
+  }, [state.phase]);
 
   // GO: a fresh draw and the first round.
   const begin = () => {
@@ -49,8 +84,11 @@ export function useGauntlet(
     );
     const { game, round } = draw.next(1);
 
+    const at = performance.now();
+
     drawRef.current = draw;
-    dispatch({ type: "start", round, game, at: performance.now() });
+    unsaved.current = at;
+    dispatch({ type: "start", round, game, at });
   };
 
   const advance = () => {
