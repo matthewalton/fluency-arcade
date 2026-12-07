@@ -22,9 +22,9 @@ import {
   loadMatch,
   loadRounds,
   type Match,
-  seatOfUser,
   seatPlayerOf,
 } from "./arenaReferee";
+import { seatOfUser } from "./arenaRows";
 import { advancedView, pingMatch } from "./arenaTurn";
 import { viewOf } from "./arenaView";
 
