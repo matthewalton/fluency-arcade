@@ -11,7 +11,8 @@ const CRACK =
 
 /**
  * The band over a challenge an attack landed on (#515, board ArALandedDesk):
- * red, at the top, naming the attacks and what they did.
+ * red, at the top, naming the attacks and what they did. It goes in the
+ * screen's landed status region, which stays mounted so the band is read out.
  */
 export function ArenaLandedBand({
   attacks,
@@ -25,7 +26,7 @@ export function ArenaLandedBand({
       : t(`arena.landed.${attacks[0] ?? "rush"}`);
 
   return (
-    <div className={a.landedBand} role="status">
+    <div className={a.landedBand}>
       {attacks.map((kind) => (
         <AttackIcon key={kind} kind={kind} className={a.landedIcon} />
       ))}

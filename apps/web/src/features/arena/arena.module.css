@@ -114,7 +114,7 @@
   min-height: 0;
 }
 
-.play > :nth-child(3):not(.landedBand) {
+.play > :nth-child(3):not(.landedRegion) {
   grid-area: strip;
 }
 
@@ -227,6 +227,13 @@
   inset-block-end: 0;
   inset-inline-end: 0;
   transform: rotate(180deg);
+}
+
+/* Over the challenge, empty until an attack lands. */
+.landedRegion {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .landedBand {

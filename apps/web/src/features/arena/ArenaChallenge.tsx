@@ -51,9 +51,12 @@ export function ArenaChallenge({
           <ArenaOverBar view={view} rivalName={rivalName} rematch={rematch} />
         }
       />
-      {attacks.landed.length > 0 && attacks.landedBand && (
-        <ArenaLandedBand attacks={attacks.landed} />
-      )}
+      {/* Mounted all along, so a screen reader reads the band when it fills. */}
+      <div className={a.landedRegion} role="status">
+        {attacks.landed.length > 0 && attacks.landedBand && (
+          <ArenaLandedBand attacks={attacks.landed} />
+        )}
+      </div>
     </div>
   );
 }
