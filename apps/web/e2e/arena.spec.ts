@@ -165,11 +165,17 @@ async function build(page: Page, words: readonly string[]) {
   await check.click();
 }
 
-/** The board's tiles in one language. */
+/** The board's tiles in one language: each tile carries its own `lang`. */
 const boardTiles = (page: Page, lang: string) =>
   controls(page)
     .board.getByRole("button")
-    .filter({ has: page.locator(`[lang='${lang}']`) });
+    .and(page.locator(`[lang='${lang}']`));
+
+/** The board's tile in one language that reads exactly `text`. */
+const boardTile = (page: Page, lang: string, text: string) =>
+  boardTiles(page, lang)
+    .filter({ hasText: new RegExp(`^${escapeRegExp(text)}$`) })
+    .first();
 
 /** Answers the challenge on screen right, whatever its format, from the pack's own data. */
 async function answerRight(page: Page, a: Answers) {
@@ -189,12 +195,8 @@ async function answerRight(page: Page, a: Answers) {
       const meaning = a.meaningsOf(word).find((m) => meanings.includes(m));
 
       if (meaning) {
-        await boardTiles(page, a.LANGS.target)
-          .getByText(word, { exact: true })
-          .click();
-        await boardTiles(page, a.LANGS.base)
-          .getByText(meaning, { exact: true })
-          .click();
+        await boardTile(page, a.LANGS.target, word).click();
+        await boardTile(page, a.LANGS.base, meaning).click();
       }
     }
   } else {
@@ -239,12 +241,8 @@ async function answerWrong(page: Page, a: Answers) {
       return;
     }
 
-    await boardTiles(page, a.LANGS.target)
-      .getByText(word, { exact: true })
-      .click();
-    await boardTiles(page, a.LANGS.base)
-      .getByText(wrong, { exact: true })
-      .click();
+    await boardTile(page, a.LANGS.target, word).click();
+    await boardTile(page, a.LANGS.base, wrong).click();
   } else {
     const accepted = await acceptedFor(page, a);
     const names = await optionNames(choices);
