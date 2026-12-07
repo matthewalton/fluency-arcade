@@ -10,7 +10,7 @@ import { DuelFrame } from "@/features/duel/DuelFrame";
 import { Hud } from "@/features/duel/Hud";
 import { HurtFlash } from "@/features/duel/HurtFlash";
 import { PromptBoard } from "@/features/duel/PromptBoard";
-import { useSaveDuel } from "@/features/duel/useSaveDuel";
+import { useSaveDuel } from "@/features/duel/useSaveGame";
 import { WordStrikeControls } from "@/game/minigames/word-strike/WordStrikeControls";
 import { useSoloDuel } from "@/game/useSoloDuel";
 import { useReduceMotion } from "@/lib/useReduceMotion";

@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl";
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { GameOverCoach } from "@/features/coach/GameOverCoach";
+import { coachRounds } from "@/features/duel/accountSaves";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { colors, fonts } from "@/theme/theme";
 
@@ -67,7 +68,11 @@ export function GameOverPanel({
         />
       </View>
       <GameOverCoach
-        state={state}
+        game={{
+          startedAt: state.startedAt,
+          rounds: coachRounds(state),
+          newBest: state.newBest,
+        }}
         pack={pack}
         signedIn={signedIn}
         onOpenSignIn={onOpenSignIn}

@@ -27,7 +27,7 @@ import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { HurtFlash } from "./HurtFlash";
 import { PromptBoard } from "./PromptBoard";
-import { useSaveDuel } from "./useSaveDuel";
+import { useSaveDuel } from "./useSaveGame";
 
 /**
  * How each minigame takes answers: controls in the strip under the shared
