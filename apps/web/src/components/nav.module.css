@@ -499,7 +499,7 @@
 }
 
 .tileNative {
-  font-family: var(--font-words);
+  font-family: var(--font-native);
   font-size: min(calc(var(--native) * var(--s)), 17cqw);
   line-height: 1;
   white-space: nowrap;
