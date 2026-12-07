@@ -39,9 +39,10 @@
   min-height: 190px;
   overflow: hidden;
   image-rendering: pixelated;
-  background: #14101f url("/brand/wordbies/graveyard.png") no-repeat left bottom;
+  background: var(--night) url("/brand/wordbies/graveyard.png") no-repeat left
+    bottom;
   background-size: calc(384 * var(--art)) calc(120 * var(--art));
-  border: 4px solid #14101f;
+  border: 4px solid var(--night);
 }
 
 .stik {
@@ -79,42 +80,42 @@
   position: absolute;
   bottom: 86px;
   left: 50%;
-  padding: 3px 10px;
+  padding: calc(3px * var(--s)) calc(10px * var(--s));
   font-family: var(--font-words);
-  font-size: 18px;
+  font-size: calc(18px * var(--s));
   line-height: 1.15;
   color: var(--ink);
   white-space: nowrap;
   background: var(--board);
-  border: 3px solid #14101f;
-  box-shadow: 3px 3px 0 #14101f;
+  border: 3px solid var(--night);
+  box-shadow: 3px 3px 0 var(--night);
   transform: translateX(-50%);
 }
 
 .best {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: calc(10px * var(--s));
+  right: calc(10px * var(--s));
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2px * var(--s));
   align-items: flex-end;
-  padding: 6px 10px;
+  padding: calc(6px * var(--s)) calc(10px * var(--s));
   line-height: 1;
   color: var(--ink);
   background: var(--board);
-  border: 3px solid #14101f;
+  border: 3px solid var(--night);
 }
 
 .bestNum {
-  font-size: 22px;
+  font-size: calc(22px * var(--s));
   font-weight: 700;
 }
 
 .bestLabel {
-  font-size: 11px;
+  font-size: calc(11px * var(--s));
   color: var(--muted);
-  letter-spacing: 2px;
+  letter-spacing: calc(2px * var(--s));
 }
 
 @media (width < 720px) {

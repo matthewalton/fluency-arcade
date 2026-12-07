@@ -10,6 +10,9 @@
   --rival: #ff4d6d;
   --accent: #ffd23f;
   --line: #d6c9dd;
+
+  /* The night sky behind the Wordbies graveyard, and the ink of its paper tags. */
+  --night: #14101f;
   --heart-empty: rgb(214 201 221 / 22%);
 
   /* Darker player/rival shades for text on the light board, a muted text
