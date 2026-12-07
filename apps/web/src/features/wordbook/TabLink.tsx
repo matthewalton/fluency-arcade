@@ -1,7 +1,7 @@
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
 import { wordbookHref } from "@/features/wordbook/wordbookUrl";
 
 import { Tab } from "../../components/ui/Tabs";

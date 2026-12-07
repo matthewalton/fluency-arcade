@@ -1,4 +1,4 @@
-import type { WordbookDetail } from "./data/wordbookDetail";
+import type { WordbookDetail } from "@fluency-arcade/core/features/wordbook/wordbook";
 
 /** TanStack Query keeps the stats in the browser; no other cache may keep an account's stats. */
 const PRIVATE = { "Cache-Control": "private, no-store" };

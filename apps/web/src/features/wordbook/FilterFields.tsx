@@ -1,15 +1,19 @@
-import { useTranslations } from "next-intl";
-
+import {
+  gameName,
+  runName,
+  tierName,
+  whenName,
+} from "@fluency-arcade/core/features/wordbook/filterNames";
 import {
   GAMES,
   isFiltering,
   RUNS,
   WHENS,
   type WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { useTranslations } from "next-intl";
 
 import { ToggleGroup } from "../../components/ui/ToggleGroup";
-import { gameName, runName, tierName, whenName } from "./filterNames";
 import { OrderSelect } from "./OrderSelect";
 import type { WordbookNav } from "./useWordbookNav";
 import { WordbookLink } from "./WordbookLink";

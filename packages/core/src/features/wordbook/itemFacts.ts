@@ -1,7 +1,6 @@
-import { findItem } from "@fluency-arcade/core/packs/index";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
-import type { ItemFacts } from "@/features/wordbook/wordbookFilter";
+import { findItem } from "../../packs/index.ts";
+import type { LanguagePack } from "../../packs/types.ts";
+import type { ItemFacts } from "./wordbookFilter.ts";
 
 /** What the search and filters read from an item: its tier and every word that names it. */
 export function itemFacts(

@@ -6,10 +6,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { NO_FILTERS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 
-import { NO_FILTERS } from "./wordbookFilter.ts";
-import { NO_MEMORY, packTiers, parseMemory } from "./wordbookMemory.ts";
+import { NO_MEMORY, parseMemory } from "./wordbookMemory.ts";
 
 const stored = {
   text: "ca",
@@ -54,16 +53,5 @@ describe("parseMemory", () => {
     );
 
     assert.deepEqual(odd, NO_MEMORY);
-  });
-});
-
-describe("packTiers", () => {
-  it("lists each tier of the words and grammar once, easiest first", () => {
-    const pack = {
-      words: [{ tier: 3 }, { tier: 1 }, { tier: 3 }],
-      grammar: [{ tier: 2 }],
-    } as unknown as LanguagePack;
-
-    assert.deepEqual(packTiers(pack), [1, 2, 3]);
   });
 });

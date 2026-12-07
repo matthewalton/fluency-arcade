@@ -1,9 +1,8 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-
-import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
-import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
 
 import { AnkiExportButton } from "./AnkiExportButton";
 import { useBook } from "./useBook";

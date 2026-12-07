@@ -1,7 +1,7 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import type { WordbookDetail } from "@fluency-arcade/core/features/wordbook/wordbook";
+import { isWordStats } from "@fluency-arcade/core/features/wordbook/wordbookJson";
 import { queryOptions } from "@tanstack/react-query";
-
-import type { WordbookDetail } from "@/features/wordbook/server/data/wordbookDetail";
 
 /** The first part of every word stats query key; a recorded duel invalidates them all. */
 export const WORD_STATS_KEY = "word-stats";
@@ -9,30 +9,6 @@ export const WORD_STATS_KEY = "word-stats";
 /** The word stats route for one item of a pack. */
 export const wordStatsUrl = (packId: string, itemId: string) =>
   `/api/packs/${encodeURIComponent(packId)}/words/${encodeURIComponent(itemId)}/stats`;
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null;
-
-/**
- * Whether the route's JSON is an opened row's stats. A guard rather than zod,
- * which stays out of the browser; a wrong prompt kind only picks the target
- * language for a wrong answer, so its value isn't checked.
- */
-export function isWordStats(v: unknown): v is WordbookDetail {
-  return (
-    isRecord(v) &&
-    typeof v.rightInARow === "number" &&
-    (v.averageMs === null || typeof v.averageMs === "number") &&
-    Array.isArray(v.wrongAnswers) &&
-    v.wrongAnswers.every(
-      (a) =>
-        isRecord(a) &&
-        typeof a.given === "string" &&
-        typeof a.kind === "string" &&
-        typeof a.count === "number",
-    )
-  );
-}
 
 /** A word stats answer other than 200, or stats that don't read. */
 export class WordStatsError extends Error {

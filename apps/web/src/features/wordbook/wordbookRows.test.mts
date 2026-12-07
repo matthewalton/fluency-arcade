@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { NO_FILTERS } from "./wordbookFilter.ts";
+import { NO_FILTERS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+
 import { wordbookRows } from "./wordbookRows.ts";
 
 const entry = (itemId: string, lastMissedAt: Date | null = null) => ({

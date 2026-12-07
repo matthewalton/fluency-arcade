@@ -1,7 +1,7 @@
+import { MISSED_KINDS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useEffect, useState } from "react";
 
 import { loadMissedOrOffline } from "../duel/history";
-import { MISSED_KINDS } from "../wordbook/wordbookFilter";
 import type { MissedLists } from "./missedLists";
 
 /**

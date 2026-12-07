@@ -1,9 +1,9 @@
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { SqlJsStatic } from "sql.js";
 
 import type { Translator } from "@/i18n/translator";
 
-import type { WordbookTab } from "../wordbook/wordbookFilter.ts";
 import { ankiFileName, type ExportEntry } from "./ankiExport.ts";
 
 /**

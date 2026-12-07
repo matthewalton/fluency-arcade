@@ -1,6 +1,5 @@
+import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useTranslations } from "next-intl";
-
-import type { WordbookTab } from "@/features/wordbook/wordbookFilter";
 
 import { Dialog } from "../../components/ui/Dialog";
 import { FilterFields } from "./FilterFields";

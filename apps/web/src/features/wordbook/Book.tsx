@@ -1,24 +1,24 @@
 "use client";
 
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import { itemFacts } from "@fluency-arcade/core/features/wordbook/itemFacts";
+import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { Wordbook } from "@fluency-arcade/core/features/wordbook/wordbook";
+import {
+  isFiltering,
+  WORDBOOK_TABS as TABS,
+  type WordbookTab,
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import type { WeekTip } from "@/features/coach/weekSummary";
 import type { MissedLists } from "@/features/study/missedLists";
-import type { WordbookEntry } from "@/features/wordbook/server/data/wordbookTotals";
-import type { Wordbook } from "@/features/wordbook/server/wordbook";
-import {
-  isFiltering,
-  WORDBOOK_TABS as TABS,
-  type WordbookTab,
-} from "@/features/wordbook/wordbookFilter";
 import { wordbookRows } from "@/features/wordbook/wordbookRows";
 import type { WordbookPlace } from "@/features/wordbook/wordbookUrl";
 import type { Translator } from "@/i18n/translator";
 
 import { TabList, TabPanel, Tabs } from "../../components/ui/Tabs";
-import { itemFacts } from "./itemFacts";
 import { Empty, LoadFailed } from "./Messages";
 import { TabLink } from "./TabLink";
 import { TabPage } from "./TabPage";

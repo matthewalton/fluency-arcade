@@ -1,7 +1,5 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
-
-import type { WordbookQuery } from "@/features/wordbook/server/wordbook";
-
+import type { WordbookQuery } from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
   GAMES,
   NO_FILTERS,
@@ -10,7 +8,7 @@ import {
   WHENS,
   WORDBOOK_TABS,
   type WordbookFilters,
-} from "./wordbookFilter.ts";
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 
 /**
  * What a Wordbook URL names: the page of a tab the server loads, and the
