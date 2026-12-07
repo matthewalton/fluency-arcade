@@ -1,4 +1,4 @@
-import { ARENA, RULES } from "@fluency-arcade/core/config/game";
+import { ARENA, FUSE_SEGMENTS, RULES } from "@fluency-arcade/core/config/game";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import { expect, type Locator, type Page } from "@playwright/test";
@@ -257,17 +257,46 @@ async function answerWrong(page: Page, a: Answers) {
 }
 
 /**
+ * Answers the live challenge on `page` with `answer` and waits for the
+ * server to decide it. Fuses are the server's, in real time (ADR 0026), so
+ * no clock is run down here.
+ */
+async function answerOnce(page: Page, answer: (page: Page) => Promise<void>) {
+  const { main } = controls(page);
+  const asked = await main.innerText();
+  const before = await standing(page);
+
+  try {
+    await answer(page);
+  } catch (error) {
+    // The challenge ended under the answer (its fuse, or the match): move on.
+    if (!(await over(page).isVisible()) && (await main.innerText()) === asked) {
+      throw error;
+    }
+  }
+
+  // Placed tiles change the page before the server decides, a slow answer
+  // skips its band and the incoming queue counts down: wait for the
+  // decision itself, which moves this player's hearts or charge.
+  await expect
+    .poll(
+      async () =>
+        (await over(page).isVisible()) || (await standing(page)) !== before,
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+}
+
+/**
  * Plays `page`'s challenges with `answer` until the match is over, or until
- * `until` shows before a challenge is answered: waits for a live challenge,
- * answers it, and waits for the server to decide it. Fuses are the
- * server's, in real time (ADR 0026), so no clock is run down here.
+ * `until` shows before a challenge is answered.
  */
 async function playToEnd(
   page: Page,
   answer: (page: Page) => Promise<void>,
   until?: Locator,
 ) {
-  const { main, live } = controls(page);
+  const { live } = controls(page);
   const ends = until ? over(page).or(until) : over(page);
 
   for (;;) {
@@ -277,31 +306,7 @@ async function playToEnd(
       return;
     }
 
-    const asked = await main.innerText();
-    const before = await standing(page);
-
-    try {
-      await answer(page);
-    } catch (error) {
-      // The challenge ended under the answer (its fuse, or the match): move on.
-      if (
-        !(await over(page).isVisible()) &&
-        (await main.innerText()) === asked
-      ) {
-        throw error;
-      }
-    }
-
-    // Placed tiles change the page before the server decides, a slow answer
-    // skips its band and the incoming queue counts down: wait for the
-    // decision itself, which moves this player's hearts or charge.
-    await expect
-      .poll(
-        async () =>
-          (await over(page).isVisible()) || (await standing(page)) !== before,
-        { timeout: 60_000 },
-      )
-      .toBe(true);
+    await answerOnce(page, answer);
   }
 }
 
@@ -385,7 +390,22 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     })
     .first();
 
-  /** The rival plays right and waits as above until an attack lands on it. */
+  /** The rival's fuse is nearly out (a third of it or less left). */
+  const fuseLow = async () =>
+    Number(
+      (await rival
+        .getByRole("meter", { name: en.timeLeftAria, exact: true })
+        .getAttribute("aria-valuenow")) ?? FUSE_SEGMENTS,
+    ) <=
+    FUSE_SEGMENTS / 3;
+  const { live } = controls(rival);
+
+  /**
+   * The rival plays right and waits as above until an attack lands on it.
+   * While nothing is queued yet, a fuse about to run out is answered (right)
+   * rather than given up, so a slow player costs the rival no hearts: it
+   * gives one up only for an attack already on its way.
+   */
   async function untilLanded() {
     for (;;) {
       await playToEnd(
@@ -393,18 +413,39 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
         (p) => answerRight(p, korean),
         charged.or(queued).or(landed),
       );
-      // Waiting: the attack lands, or the player missed and nothing is coming.
+
+      const now: { state: "landed" | "over" | "play" | "save" | "wait" } = {
+        state: "wait",
+      };
+
+      // Waiting: the attack lands, the player missed and nothing is coming,
+      // or the rival's fuse is about to run out with nothing queued yet.
       await expect
         .poll(
-          async () =>
-            (await landed.isVisible()) ||
-            (await over(rival).isVisible()) ||
-            !(await charged.or(queued).first().isVisible()),
+          async () => {
+            now.state = (await landed.isVisible())
+              ? "landed"
+              : (await over(rival).isVisible())
+                ? "over"
+                : !(await charged.or(queued).first().isVisible())
+                  ? "play"
+                  : !(await queued.isVisible()) &&
+                      (await live.isVisible()) &&
+                      (await fuseLow())
+                    ? "save"
+                    : "wait";
+
+            return now.state;
+          },
           { timeout: 60_000 },
         )
-        .toBe(true);
+        .not.toBe("wait");
 
-      if (!(await over(rival).isVisible()) && !(await landed.isVisible())) {
+      if (now.state === "save") {
+        await answerOnce(rival, (p) => answerRight(p, korean));
+      }
+
+      if (now.state === "play" || now.state === "save") {
         continue;
       }
 
