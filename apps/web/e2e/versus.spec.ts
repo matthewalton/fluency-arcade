@@ -158,10 +158,11 @@ test("a player takes another player's open room with FIND OPPONENT, and the win 
     [page, 1216],
     [stranger, 1184],
   ] as const) {
-    await openVersus(player);
+    // Straight to the Versus area: walking there from the hub, twice, ran past the time on a CI phone.
+    await player.goto("/versus");
     await expect(
       player.getByRole("region", { name: en.versusRecord.title }),
-    ).toContainText(t("versusArea.rating", { n: rating }));
+    ).toContainText(t("versusArea.rating", { n: rating }), { timeout: 15_000 });
   }
 });
 
