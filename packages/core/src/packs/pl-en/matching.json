@@ -1,8 +1,0 @@
-{
-  "normalization": "NFC",
-  "caseInsensitive": true,
-  "ignoreDiacritics": true,
-  "foldLetters": { "pl": { "ł": "l" } },
-  "ignoreLeadingWords": { "en": ["a", "an", "the"] },
-  "ignoreWordClassMarkers": { "en": ["to be", "to", "be"] }
-}

@@ -1,1 +1,0 @@
-ALTER TABLE "duel" ADD COLUMN "mode" text DEFAULT 'solo' NOT NULL;

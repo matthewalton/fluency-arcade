@@ -1,2 +1,0 @@
-ALTER TABLE "versus_room" ADD COLUMN "open_since" timestamp;--> statement-breakpoint
-CREATE INDEX "versus_room_open_idx" ON "versus_room" USING btree ("pack_id","open_since") WHERE "versus_room"."open_since" is not null;

@@ -1,6 +1,0 @@
-{
-  "normalization": "NFKC",
-  "caseInsensitive": true,
-  "ignoreLeadingWords": { "en": ["a", "an", "the"] },
-  "ignoreWordClassMarkers": { "en": ["to be", "to", "be"] }
-}
