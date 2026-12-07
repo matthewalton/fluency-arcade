@@ -10,6 +10,8 @@ import { register } from "node:module";
 import { afterEach, describe, it, mock } from "node:test";
 
 // `ably.ts` is server-only code; resolve the marker as a server component would.
+// Only here: a suite-wide `--conditions=react-server` would load React's server
+// build for the hook tests, which then fail.
 register(
   `data:text/javascript,${encodeURIComponent(`
     export const resolve = (specifier, context, next) =>
