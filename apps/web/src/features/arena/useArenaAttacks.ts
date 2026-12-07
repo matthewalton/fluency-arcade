@@ -1,8 +1,8 @@
+import type { SoundName } from "@fluency-arcade/core/features/sound/soundBank";
 import type { Phase } from "@fluency-arcade/core/game/types";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { playSound } from "@/features/sound/sound";
-import type { SoundName } from "@/features/sound/soundBank";
 
 import type { ArenaRoundView, ArenaView } from "./arena";
 import { queueBusy, queueSlots } from "./arenaAttackShow";
