@@ -53,7 +53,16 @@ export function useSoloDuel(
   // A Matching pairs board has one fuse, started when the board is dealt: each
   // pair made moves on to a new round, so the deadline outlives the round.
   const boardClockRef = useRef<BoardClock | null>(null);
-  const { phase, round, fuseMs, outcome, fxKey, count, animating } = state;
+  const {
+    phase,
+    round,
+    fuseMs,
+    outcome,
+    fxKey,
+    count,
+    animating,
+    promptSpoken,
+  } = state;
   const { board } = round;
 
   useSoloDuelSounds(state, fuseLit);
@@ -63,9 +72,10 @@ export function useSoloDuel(
     dispatch({ type: "loadBest", best });
   }, [best]);
 
-  // The fuse burns while a prompt is live; running out is a timeout.
+  // The fuse burns while a prompt is live (Listening's once its word has been
+  // said); running out is a timeout.
   useEffect(() => {
-    if (phase !== "playing") {
+    if (phase !== "playing" || !promptSpoken) {
       return;
     }
 
@@ -100,7 +110,7 @@ export function useSoloDuel(
     }, 50);
 
     return () => clearInterval(id);
-  }, [phase, round, board, fuseMs]);
+  }, [phase, round, board, fuseMs, promptSpoken]);
 
   // Matching pairs: each pair's animation ends on its own time, however many are running.
   useEffect(() => {
@@ -191,5 +201,8 @@ export function useSoloDuel(
   const submit = (answer: string, itemId?: string) =>
     dispatch(answered(pack, rules, state.round, answer, itemId));
 
-  return { state, fuseLit, start, submit };
+  /** Listening: the round's word has been said once. */
+  const spoken = () => dispatch({ type: "spoken" });
+
+  return { state, fuseLit, start, submit, spoken };
 }

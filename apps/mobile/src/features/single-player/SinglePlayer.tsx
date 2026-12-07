@@ -10,6 +10,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { SoundButton } from "@/features/sound/SoundButton";
+import { useSpeaks } from "@/game/minigames/listening/useDeviceVoices";
 import { MINIGAME_IDS, minigamesFor } from "@/game/minigames/mobileMinigames";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -80,12 +81,13 @@ export function SinglePlayer({ packId }: { packId: string }) {
   );
 }
 
-/** The pack's minigame cards; waits for its words and gaps, which say what it can play. */
+/** The pack's minigame cards; waits for its words and gaps, and the device's voices, which say what it can play. */
 function MinigameCards({ packId }: { packId: string }) {
   const router = useRouter();
   const pack = use(loadPack(packId));
+  const speaks = useSpeaks(pack.meta.target.code);
 
-  return minigamesFor(pack).map((id) => (
+  return minigamesFor(pack, speaks).map((id) => (
     <MinigameCard
       key={id}
       id={id}

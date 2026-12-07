@@ -4,8 +4,18 @@ import { useTranslations } from "use-intl";
 
 import { colors } from "@/theme/theme";
 
-/** The fuse under the prompt. It burns in from both ends toward the middle. */
-export function FuseBar({ lit }: { lit: number }) {
+/**
+ * The fuse under the prompt. It burns in from both ends toward the middle.
+ * `waiting`: Listening's fuse before the word has been said once, drawn
+ * outlined.
+ */
+export function FuseBar({
+  lit,
+  waiting = false,
+}: {
+  lit: number;
+  waiting?: boolean;
+}) {
   const t = useTranslations();
   const mid = (FUSE_SEGMENTS - 1) / 2;
 
@@ -21,7 +31,11 @@ export function FuseBar({ lit }: { lit: number }) {
       {Array.from({ length: FUSE_SEGMENTS }, (_, i) => (
         <View
           key={i}
-          style={[styles.segment, Math.abs(i - mid) < lit / 2 && styles.on]}
+          style={[
+            styles.segment,
+            Math.abs(i - mid) < lit / 2 && styles.on,
+            waiting && styles.waiting,
+          ]}
         />
       ))}
     </View>
@@ -38,4 +52,9 @@ const styles = StyleSheet.create({
   },
   segment: { flex: 1, backgroundColor: colors.track },
   on: { backgroundColor: colors.accent },
+  waiting: {
+    backgroundColor: "transparent",
+    borderWidth: 2,
+    borderColor: colors.muted,
+  },
 });

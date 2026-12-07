@@ -11,6 +11,7 @@ import { isAcceptedAnswer, normalizeAnswer } from "../../../lib/matching.ts";
 import { askableWords, listPacks, loadPack } from "../../../packs/index.ts";
 import {
   buildListeningRound,
+  listeningRules,
   PREVIEW_MAX_CHARS,
   sampleListeningRound,
   startListeningDraw,
@@ -112,4 +113,18 @@ describe("sampleListeningRound", () => {
       );
     });
   }
+});
+
+describe("Listening's rules", () => {
+  it("is Listening, with its sample round and its draw", () => {
+    const pack = packs[0];
+    const opts = { direction: "toTarget", difficulty: "easy" } as const;
+
+    assert.equal(listeningRules.id, "listening");
+    assert.deepEqual(
+      listeningRules.sampleRound(pack, opts),
+      sampleListeningRound(pack),
+    );
+    assert.equal(listeningRules.startDraw(pack, opts).next().spoken, true);
+  });
 });
