@@ -98,8 +98,6 @@ export interface ArenaView {
   charge: Record<Side, number>;
   /** Attacks the rival sent this player, oldest first. */
   incoming: ArenaAttackView[];
-  /** Attacks this player sent the rival, oldest first. */
-  sent: ArenaAttackView[];
   rounds: ArenaRoundView[];
   over: ArenaOver | null;
   /** Who has pressed REMATCH since it ended. */

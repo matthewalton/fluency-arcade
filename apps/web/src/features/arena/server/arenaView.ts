@@ -157,7 +157,6 @@ export async function viewOf(
       rival: attacks.charge[otherSeat(seat)],
     },
     incoming: attacks.attacks.filter((a) => a.from !== seat).map(attackView),
-    sent: attacks.attacks.filter((a) => a.from === seat).map(attackView),
     rounds: mine.map((r) => roundView(pack, match, r, attacks)),
     over,
     rematch: { you: rematch[seat], rival: rematch[otherSeat(seat)] },
