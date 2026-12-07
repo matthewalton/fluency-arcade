@@ -4,6 +4,7 @@ import type { Translator } from "@/i18n/translator";
 
 import type { VersusBandView } from "../versus/versusBand";
 import type { ArenaRoundView } from "./arena";
+import type { AttackKind } from "./arenaAttacks";
 
 /**
  * The band after an Arena answer: as solo's, since nobody races. A right
@@ -23,16 +24,14 @@ export function arenaBand(
   }
 
   if (outcome.loser === "rival") {
-    const attack = (kind: "rush" | "spike") => t(`arena.attacks.${kind}`);
+    const attack = (kind: AttackKind) => t(`arena.attacks.${kind}`);
 
     if (round?.sent) {
       return {
         tone: "right",
         label: t("arena.sent", { attack: attack(round.sent) }),
         word: null,
-        line: t(round.sent === "rush" ? "arena.sentRush" : "arena.sentSpike", {
-          rival: rivalName,
-        }),
+        line: t(`arena.sentLine.${round.sent}`, { rival: rivalName }),
       };
     }
 

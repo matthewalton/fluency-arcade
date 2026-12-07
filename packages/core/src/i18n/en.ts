@@ -264,8 +264,10 @@ export const en = {
     queueSeconds: "{n}s",
     /** The band when your charge sends an attack. */
     sent: "{attack} SENT",
-    sentRush: "{rival} gets a shorter fuse",
-    sentSpike: "{rival} gets a harder word",
+    sentLine: {
+      rush: "{rival} gets a shorter fuse",
+      spike: "{rival} gets a harder word",
+    },
     /** The band after a right answer that cancelled an incoming attack. */
     blocked: "CORRECT · {attack} BLOCKED",
     /** The band over a challenge an attack landed on: the attacks' names, then what they did. */
