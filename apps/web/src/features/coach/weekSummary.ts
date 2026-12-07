@@ -4,12 +4,12 @@
  * Stik speaks from it. Pure, so the server and the tests share it.
  */
 
+import type { CoachPart } from "@fluency-arcade/core/features/coach/coachParts";
 import type { LangText } from "@fluency-arcade/core/game/types";
 
 import type { Translator } from "@/i18n/translator";
 
 import { dayBefore } from "../daily/daily.ts";
-import type { CoachPart } from "./coachTip.ts";
 
 /** One item's rounds over the last two weeks, from the round log. */
 export type WeekItem = {

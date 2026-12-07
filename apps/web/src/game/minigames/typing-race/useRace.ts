@@ -1,4 +1,5 @@
 import { RACE, RULES } from "@fluency-arcade/core/config/game";
+import { missedIds } from "@fluency-arcade/core/features/coach/gameOverTip";
 import {
   initialRace,
   raceReducer,
@@ -19,7 +20,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { getBest, recordBest } from "@/features/account/progress";
-import { missedIds } from "@/features/coach/gameOverReads";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import {
   loadMissedOrOffline,

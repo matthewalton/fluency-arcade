@@ -1,5 +1,5 @@
 {
-  "id": "60111a31-e368-4c8d-8a70-10aa17940f6f",
+  "id": "eb9d14cf-a2b2-4a98-a42d-a679c69e9794",
   "prevId": "80b80127-6dd7-4583-bb78-8a103523a0a2",
   "version": "7",
   "dialect": "postgresql",
@@ -122,403 +122,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.arena_match": {
-      "name": "arena_match",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "p1_user_id": {
-          "name": "p1_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p1_pack_id": {
-          "name": "p1_pack_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "p1_rating_before": {
-          "name": "p1_rating_before",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "p1_rating_after": {
-          "name": "p1_rating_after",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p2_user_id": {
-          "name": "p2_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p2_pack_id": {
-          "name": "p2_pack_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p2_rating_before": {
-          "name": "p2_rating_before",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p2_rating_after": {
-          "name": "p2_rating_after",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p1_hearts": {
-          "name": "p1_hearts",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p2_hearts": {
-          "name": "p2_hearts",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "winner": {
-          "name": "winner",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reason": {
-          "name": "reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "search_since": {
-          "name": "search_since",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "p1_rematch": {
-          "name": "p1_rematch",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "p2_rematch": {
-          "name": "p2_rematch",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "rematch_id": {
-          "name": "rematch_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "ended_at": {
-          "name": "ended_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "arena_match_search_idx": {
-          "name": "arena_match_search_idx",
-          "columns": [
-            {
-              "expression": "search_since",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"arena_match\".\"search_since\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "arena_match_p1_user_idx": {
-          "name": "arena_match_p1_user_idx",
-          "columns": [
-            {
-              "expression": "p1_user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "ended_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "arena_match_p2_user_idx": {
-          "name": "arena_match_p2_user_idx",
-          "columns": [
-            {
-              "expression": "p2_user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "ended_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "arena_match_p1_user_id_user_id_fk": {
-          "name": "arena_match_p1_user_id_user_id_fk",
-          "tableFrom": "arena_match",
-          "tableTo": "user",
-          "columnsFrom": [
-            "p1_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "arena_match_p2_user_id_user_id_fk": {
-          "name": "arena_match_p2_user_id_user_id_fk",
-          "tableFrom": "arena_match",
-          "tableTo": "user",
-          "columnsFrom": [
-            "p2_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.arena_rating": {
-      "name": "arena_rating",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pack_id": {
-          "name": "pack_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rating": {
-          "name": "rating",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "matches": {
-          "name": "matches",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "arena_rating_user_id_user_id_fk": {
-          "name": "arena_rating_user_id_user_id_fk",
-          "tableFrom": "arena_rating",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "arena_rating_user_id_pack_id_pk": {
-          "name": "arena_rating_user_id_pack_id_pk",
-          "columns": [
-            "user_id",
-            "pack_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.arena_round": {
-      "name": "arena_round",
-      "schema": "",
-      "columns": {
-        "match_id": {
-          "name": "match_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "seat": {
-          "name": "seat",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "n": {
-          "name": "n",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "minigame": {
-          "name": "minigame",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "prompt_id": {
-          "name": "prompt_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "prompt_kind": {
-          "name": "prompt_kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fuse_ms": {
-          "name": "fuse_ms",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "starts_at": {
-          "name": "starts_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "deadline": {
-          "name": "deadline",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "outcome": {
-          "name": "outcome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "given": {
-          "name": "given",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pairs": {
-          "name": "pairs",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "resolved_at": {
-          "name": "resolved_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "arena_round_match_id_arena_match_id_fk": {
-          "name": "arena_round_match_id_arena_match_id_fk",
-          "tableFrom": "arena_round",
-          "tableTo": "arena_match",
-          "columnsFrom": [
-            "match_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "arena_round_match_id_seat_n_pk": {
-          "name": "arena_round_match_id_seat_n_pk",
-          "columns": [
-            "match_id",
-            "seat",
-            "n"
-          ]
-        }
-      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1656,6 +1259,72 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.versus_rating": {
+      "name": "versus_rating",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pack_id": {
+          "name": "pack_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rating": {
+          "name": "rating",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "matches": {
+          "name": "matches",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "versus_rating_user_id_user_id_fk": {
+          "name": "versus_rating_user_id_user_id_fk",
+          "tableFrom": "versus_rating",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "versus_rating_user_id_pack_id_pk": {
+          "name": "versus_rating_user_id_pack_id_pk",
+          "columns": [
+            "user_id",
+            "pack_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.versus_room": {
       "name": "versus_room",
       "schema": "",
@@ -1819,6 +1488,13 @@
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
+        },
+        "matchmade": {
+          "name": "matchmade",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {

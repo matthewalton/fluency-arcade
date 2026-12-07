@@ -109,12 +109,20 @@ A player leaves a room by pressing BACK, or by being gone (tab closed, connectio
 _Avoid_: Quitting, forfeiting, disconnecting
 
 **Versus record**:
-An account's versus duels, read from the Versus area's FULL RECORD: played, won, lost (and win rate from 5 played), head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
+An account's versus duels, read from the Versus area's FULL RECORD: played, won, lost (and win rate from 5 played), its rating in the current language pack, head-to-head against each rival account, and the 10 most recent. A rival who leaves loses; duels against guests count in the totals only. Only duels won after it shipped are in it. Interface text says "match" here, as in "Recent matches".
 _Avoid_: Stats, versus history, ladder
 
 **Open room**:
 A room made by FIND OPPONENT, waiting for a stranger learning the same language pack: PLAYER 1 waits with FINDING AN OPPONENT… and CANCEL instead of the room code, and can't CHANGE its settings. The next player to press FIND OPPONENT in that pack takes PLAYER 2 (one with the same game and difficulty first, oldest first), and from then on it is an ordinary room whose code is never shown. Two players who each made an open room are put in the older one within about 10 seconds. An open room nobody joins expires as any room does, with "Nobody turned up" and SEARCH AGAIN.
 _Avoid_: Lobby, queue
+
+**Rating**:
+An account's Versus skill in one language pack, as an Elo number (ADR 0012): 1200 before its first rated match, then moved by each one (K 32 for the first 20, then 16). FIND OPPONENT tries the open room whose maker's rating is closest first, and the versus record shows it as RATING 1214. Not the same as a challenge rating, which is an item's.
+_Avoid_: Elo, MMR, rank, score
+
+**Rated match**:
+A versus match in a room FIND OPPONENT made, rematches included: only these move a rating. Matches in a room made by CREATE ROOM or joined by code never do.
+_Avoid_: Ranked match
 
 **Room code**:
 The four letters that name a room, from consonants that can't be misread (no I, O, L, Y or vowels, so they never spell a word). Typed into the Versus area, or opened as the link `/versus/<code>`.
@@ -286,7 +294,7 @@ Typing race's score: words typed right in the run's minute.
 The minigame in which the player pairs words with their meanings on a **board** of 12 mixed, all white tiles: 6 pack words and their 6 meanings, tapped in either order. No two words on a board are the same answer (answer matching accepts a meaning or target form of one for the other), so every tile has exactly one partner; a word left off for that leads the next board. The whole board has one **fuse**, running edge to edge along its top from when the board is dealt; it does not refill when a pair locks in. A right pair leaves the board and scores; a wrong pair breaks one of the player's **hearts** and the miss is kept for the word tile of the pair made. Each pair is scored as it is made and animates on its own: only its two tiles wait, and every other tile can be picked straight away. A cleared board is one **stage** (STAGE band, next board); when the fuse runs out the board ends as TIME UP, a heart breaks, the miss is kept for the board's first pair still on it, and the next board is dealt. There are no rival hearts and no stage bar. The words are always in the base language and their meanings in the target language, so there is no **direction switch** (#323). In versus a board is one round, raced by both players on one shared board (see **Room**).
 
 **Mobile app**:
-The native app for iPhone and Android, built with Expo in `apps/mobile`, which plays with the same rules, language packs and interface text as the web app (`@fluency-arcade/core`). So far a guest picks a language on the language step, sees a hub with a card each for Word Strike and Gap Guard and the difficulty switch, and plays either solo to game over and START AGAIN. It talks to no server: it remembers only the language and the difficulty, on the device. It runs in the iOS Simulator and the Android emulator and isn't in the stores yet.
+The native app for iPhone and Android, built with Expo in `apps/mobile`, which plays with the same rules, language packs and interface text as the web app (`@fluency-arcade/core`). So far a player picks a language on the language step, sees a hub with a card each for Word Strike and Gap Guard and the difficulty switch, and plays either solo to game over and START AGAIN. A guest's games keep nothing. A player can sign in from the hub with the web's providers and use the same account: their app games then count in word history and best scores, and game over shows the best score and Stik's tip. The app remembers the language and the difficulty on the device, and keeps the session in the device's secure store. It runs in the iOS Simulator and the Android emulator and isn't in the stores yet.
 _Avoid_: Native app (when the web app could be meant), Expo app, phone app
 
 ## Accounts

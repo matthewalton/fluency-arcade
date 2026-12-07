@@ -124,8 +124,15 @@
     {
       "idx": 17,
       "version": "7",
-      "when": 1796605854433,
-      "tag": "0017_arena",
+      "when": 1796600253992,
+      "tag": "0017_versus_rating",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796631247552,
+      "tag": "0018_arena",
       "breakpoints": true
     }
   ]

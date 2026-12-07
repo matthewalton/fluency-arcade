@@ -167,12 +167,7 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
   page,
   signedIn,
   rival,
-  isMobile,
 }) => {
-  // A joiner's browser must be in the room's presence by the first prompt
-  // (`checkPresence`). Two WebKit browsers on a CI phone often connect later
-  // than that, so the joiner is taken for gone before the match starts.
-  test.skip(isMobile, "A CI phone joins a Versus room too late for presence");
   // The Wordbook, two browsers and a whole match: past 30s on CI.
   test.slow();
   await seedMissed(signedIn.id);

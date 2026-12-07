@@ -1,6 +1,5 @@
+import { PROVIDERS } from "@fluency-arcade/core/features/account/providers";
 import { getTranslations } from "next-intl/server";
-
-import { PROVIDERS } from "@/features/account/providers";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
 import { Bar, Skeleton } from "../../components/Skeleton";

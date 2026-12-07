@@ -251,23 +251,24 @@ export function useVersusRoom(code: string) {
   }, [code]);
 
   const lastNudge = useRef(0);
+  const nudging = useRef(false);
+  const ask = async () => {
+    nudging.current = true;
+    await refresh();
+    nudging.current = false;
+  };
   /**
-   * Ask the server to catch up, e.g. a round's time is up. At most every
-   * NUDGE_MS; an ask inside that is dropped, not delayed, since the frame asks
-   * again. A hand-written throttle: nothing installed has one, and the rival
-   * leaving resets it (`lastNudge`) so that ask always goes.
+   * Ask the server to catch up, e.g. a round's time is up: at most every
+   * NUDGE_MS and one at a time (stacked asks swamped a slow server, #546),
+   * dropping the rest, since the frame asks again. A hand-written throttle:
+   * nothing installed has one.
    */
   const nudge = () => {
-    const t = Date.now();
-
-    if (t - lastNudge.current < NUDGE_MS) {
-      return;
+    if (!nudging.current && Date.now() - lastNudge.current >= NUDGE_MS) {
+      lastNudge.current = Date.now();
+      void ask();
     }
-
-    lastNudge.current = t;
-    void refresh();
   };
-  const nudgeFromEffect = useEffectEvent(nudge);
   const snapshotFromEffect = useEffectEvent(() =>
     state.status === "ready" ? state.snapshot : null,
   );
@@ -292,11 +293,9 @@ export function useVersusRoom(code: string) {
             applyFromEffect({ ok: true, seat: seatRef.current, snapshot });
           }
         },
-        // The other seat's presence went: the server decides whether that player has left.
-        onLeave: () => {
-          lastNudge.current = 0;
-          nudgeFromEffect();
-        },
+        // The other seat's presence went: the server decides whether that
+        // player has left. Not a nudge, so it always goes.
+        onLeave: () => void refreshFromEffect(),
         onOpen: setLive,
         snapshot: snapshotFromEffect,
       },

@@ -349,6 +349,8 @@ export const versusRoom = pgTable(
     expiresAt: timestamp("expires_at").notNull(),
     /** When FIND OPPONENT made the room, while it waits for a stranger (an open room); null once PLAYER 2 sits or it closes, and for a room made by CREATE ROOM. */
     openSince: timestamp("open_since"),
+    /** Made by FIND OPPONENT, so its matches (rematches too) are rated matches (#398). */
+    matchmade: boolean("matchmade").notNull().default(false),
   },
   (t) => [
     index("versus_room_code_idx").on(t.code, t.expiresAt),
@@ -444,6 +446,26 @@ export const versusMatch = pgTable(
     index("versus_match_p1_user_idx").on(t.p1UserId, t.endedAt),
     index("versus_match_p2_user_idx").on(t.p2UserId, t.endedAt),
   ],
+);
+
+/**
+ * An account's Versus rating in one pack (#398): Elo, moved only by rated
+ * matches, in the same statement that records the match. No row is the start
+ * rating (`VERSUS_RATING.start`).
+ */
+export const versusRating = pgTable(
+  "versus_rating",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    packId: text("pack_id").notNull(),
+    rating: integer("rating").notNull(),
+    /** Rated matches counted into the rating; K falls once it passes `VERSUS_RATING.newMatches`. */
+    matches: integer("matches").notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.packId] })],
 );
 
 /**

@@ -6,6 +6,7 @@
  */
 import { CHALLENGE_RATING } from "@fluency-arcade/core/config/game";
 import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
+import { eloAfter } from "@fluency-arcade/core/lib/elo";
 
 import { kindAsks } from "../../server/roundPrompt.ts";
 import { PROMPT_KINDS } from "../../server/schema.ts";
@@ -57,10 +58,11 @@ export function ratingAfter(
   player: number,
   outcome: Reason,
 ): number {
-  const expected = 1 / (1 + 10 ** ((player - challenge.rating) / 400));
-  const next = Math.round(
-    challenge.rating +
-      kFactor(challenge.answers) * (challengeScore(outcome) - expected),
+  const next = eloAfter(
+    challenge.rating,
+    player,
+    challengeScore(outcome),
+    kFactor(challenge.answers),
   );
 
   return Math.min(C.max, Math.max(C.min, next));

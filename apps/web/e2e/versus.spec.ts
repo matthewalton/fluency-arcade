@@ -1,6 +1,8 @@
 import { RULES } from "@fluency-arcade/core/config/game";
+import { acceptedTargets } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import { en } from "@fluency-arcade/core/i18n/en";
-import { listPacks } from "@fluency-arcade/core/packs/index";
+import { withoutClarifier } from "@fluency-arcade/core/lib/matching";
+import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
@@ -26,10 +28,10 @@ import {
 const WORD_STRIKE = en.modes["word-strike"];
 
 /**
- * `winner` answers every round right first, breaking a heart of `loser`'s
- * each time, up to game over.
+ * `winner` answers every round right first (`answer`: a right answer to the
+ * prompt), breaking a heart of `loser`'s each time, up to game over.
  */
-async function playToWin(winner: Page, loser: Page) {
+async function playToWin(winner: Page, loser: Page, answer = targetFor) {
   const input = winner.getByRole("textbox", { name: en.inputLabel });
   const go = winner.getByRole("button", { name: en.go });
   let last = "";
@@ -39,7 +41,7 @@ async function playToWin(winner: Page, loser: Page) {
     await expect(prompt(winner)).not.toHaveText(last);
     await expect(go).toBeEnabled();
     last = await prompt(winner).innerText();
-    await input.fill(targetFor(last));
+    await input.fill(answer(last));
     await go.click();
     await expect(versusHearts(winner, "rival", left)).toBeVisible();
     await expect(versusHearts(loser, "you", left)).toBeVisible();
@@ -112,11 +114,11 @@ function openRoomPack(testInfo: TestInfo) {
   return pack.id;
 }
 
-test("a player takes another player's open room with FIND OPPONENT", async ({
+test("a player takes another player's open room with FIND OPPONENT, and the win moves both ratings", async ({
   page,
   secondPlayer,
 }, testInfo) => {
-  // Two signed-in browsers, each loading the hub: past 30s on a CI phone.
+  // Two signed-in browsers, each loading the hub, and a whole match: past 30s on a CI phone.
   test.slow();
   const pack = openRoomPack(testInfo);
   const stranger = await secondPlayer(pack);
@@ -143,6 +145,24 @@ test("a player takes another player's open room with FIND OPPONENT", async ({
   await expect(
     versusHearts(stranger, "rival", RULES.startHearts),
   ).toBeVisible();
+
+  // A rated match: both new accounts start at 1200, and the win moves each by 16.
+  const content = await loadPack(pack);
+
+  await playToWin(page, stranger, (prompt) =>
+    withoutClarifier(acceptedTargets(content, prompt).at(0) ?? ""),
+  );
+  await expect(versusOver(page)).toBeVisible();
+
+  for (const [player, rating] of [
+    [page, 1216],
+    [stranger, 1184],
+  ] as const) {
+    await openVersus(player);
+    await expect(
+      player.getByRole("region", { name: en.versusRecord.title }),
+    ).toContainText(t("versusArea.rating", { n: rating }));
+  }
 });
 
 test("Versus is people only: no PLAYER | BOT switch, and no bot game page (#525)", async ({
@@ -216,4 +236,6 @@ test("a Versus win goes on the record", async ({ page, secondPlayer }) => {
   await expect(page).toHaveURL("/versus");
   await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
   await expect(record).toContainText(t("versusArea.losses", { n: 0 }));
+  // A room made by CREATE ROOM is never rated.
+  await expect(record).toContainText(t("versusArea.rating", { n: 1200 }));
 });

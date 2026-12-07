@@ -1,3 +1,7 @@
+import {
+  type ProviderId,
+  PROVIDERS,
+} from "@fluency-arcade/core/features/account/providers";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
@@ -10,7 +14,6 @@ import {
   type FreshSessionFailure,
   freshSessionFailureOf,
 } from "./deleteAccount";
-import { type ProviderId, PROVIDERS } from "./providers";
 
 /** How a provider link went, read from the URL the link redirect returns to. */
 export type LinkResult = {

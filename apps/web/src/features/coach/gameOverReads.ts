@@ -1,12 +1,7 @@
+import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
-import { type GameOverReads, loadGameOverReads } from "@/server/reads";
-
-import type { GameOverGame } from "./gameOverTip";
-
-/** The items missed in a game, in order: what game over's read asks about. */
-export const missedIds = (rounds: GameOverGame["rounds"]) =>
-  rounds.filter((r) => !r.right).map((r) => r.itemId);
+import { loadGameOverReads } from "@/server/reads";
 
 /**
  * The account's misses before one game (`game`, its `startedAt`) and the

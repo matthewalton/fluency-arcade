@@ -1,4 +1,15 @@
-import { and, asc, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
+import { VERSUS_RATING } from "@fluency-arcade/core/config/game";
+import {
+  and,
+  asc,
+  eq,
+  getTableColumns,
+  gt,
+  isNotNull,
+  isNull,
+  ne,
+  sql,
+} from "drizzle-orm";
 
 import {
   makerPresence,
@@ -11,9 +22,10 @@ import type { RoomChoice } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { presentClients } from "../../../server/realtime";
-import { versusRoom } from "../../../server/schema";
+import { versusRating, versusRoom } from "../../../server/schema";
 import type { SeatPlayer } from "./seatPlayer";
 import { reportVersusError } from "./versusHealth";
+import { ratingOf } from "./versusRatings";
 import type { Room } from "./versusRules";
 import { type TakenSeat, takeSeat } from "./versusSeats";
 
@@ -28,14 +40,35 @@ import "server-only";
 /** Most open rooms one search looks at: far more than wait at once. */
 const SEARCH_LIMIT = 20;
 
+/** An open room, with its maker's Versus rating in the room's pack. */
+type OpenRoom = Room & { makerRating: number };
+
 /**
- * The open rooms in a pack, oldest first: one query on the open-room index.
- * An account is never paired with itself (two tabs searching at once).
+ * The open rooms in a pack, oldest first: one query on the open-room index,
+ * each with its maker's rating (the start rating with none yet). An account
+ * is never paired with itself (two tabs searching at once).
  */
-function openRooms(packId: string, userId: string, now: Date): Promise<Room[]> {
+function openRooms(
+  packId: string,
+  userId: string,
+  now: Date,
+): Promise<OpenRoom[]> {
   return getDb()
-    .select()
+    .select({
+      ...getTableColumns(versusRoom),
+      makerRating:
+        sql<number>`coalesce(${versusRating.rating}, ${VERSUS_RATING.start})`.mapWith(
+          Number,
+        ),
+    })
     .from(versusRoom)
+    .leftJoin(
+      versusRating,
+      and(
+        eq(versusRating.userId, versusRoom.p1UserId),
+        eq(versusRating.packId, versusRoom.packId),
+      ),
+    )
     .where(
       and(
         eq(versusRoom.packId, packId),
@@ -89,8 +122,13 @@ export async function seatStranger(
   player: SeatPlayer,
   now: Date,
 ): Promise<TakenSeat | null> {
+  const [rooms, rating] = await Promise.all([
+    openRooms(packId, player.userId, now),
+    ratingOf(packId, player.userId),
+  ]);
+
   return seatInFirst(
-    searchOrder(await openRooms(packId, player.userId, now), choice),
+    searchOrder(rooms, choice, rating),
     seatPorts(player, now),
   );
 }
@@ -109,10 +147,15 @@ export async function moveWaiter(
   }
 
   const player = { name: room.p1Name, userId: room.p1UserId };
-  const rooms = searchOrder(await openRooms(room.packId, room.p1UserId, now), {
-    ...room,
-    random: room.randomGames,
-  });
+  const [open, rating] = await Promise.all([
+    openRooms(room.packId, room.p1UserId, now),
+    ratingOf(room.packId, room.p1UserId),
+  ]);
+  const rooms = searchOrder(
+    open,
+    { ...room, random: room.randomGames },
+    rating,
+  );
   const mine = and(eq(versusRoom.id, room.id), isNull(versusRoom.p2Token));
 
   return moveToOlder(room, rooms, {

@@ -1,4 +1,4 @@
-import type { ProviderId } from "@/features/account/providers";
+import type { ProviderId } from "@fluency-arcade/core/features/account/providers";
 
 /**
  * Each provider's own mark, unaltered, as their brand rules require. These are

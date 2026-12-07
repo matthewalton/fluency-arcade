@@ -369,6 +369,8 @@ export const en = {
       "Your versus record didn't load. Come back to this screen to try again.",
     wins: "W {n}",
     losses: "L {n}",
+    /** The account's Versus rating in the current pack (#398), before the wins and losses. */
+    rating: "RATING {n}",
     versusRival: "vs {name}",
     fullRecord: "FULL RECORD",
   },
@@ -567,6 +569,8 @@ export const en = {
     draw: "DRAW",
     winRate: "WIN RATE",
     percent: "{n}%",
+    /** The account's Versus rating in the current pack (#398). */
+    rating: "RATING",
     headToHead: "HEAD-TO-HEAD",
     /** Head-to-head when every match so far was against a guest. */
     headToHeadNone: "Matches against other accounts show here.",

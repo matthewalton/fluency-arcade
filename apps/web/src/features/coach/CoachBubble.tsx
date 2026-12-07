@@ -1,14 +1,10 @@
 "use client";
 
 import { COACH } from "@fluency-arcade/core/config/game";
+import type { CoachPart } from "@fluency-arcade/core/features/coach/coachParts";
 import type { CSSProperties, ReactNode } from "react";
 
-import {
-  type CoachPart,
-  type CoachTip,
-  fitsBeside,
-  tipKey,
-} from "@/features/coach/coachTip";
+import { type CoachTip, fitsBeside, tipKey } from "@/features/coach/coachTip";
 import type { StikPose } from "@/features/coach/stik";
 
 import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
