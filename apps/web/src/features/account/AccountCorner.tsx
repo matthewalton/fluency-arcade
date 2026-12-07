@@ -1,19 +1,20 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import dynamic from "next/dynamic";
 
 import type { Account } from "@/features/account/useAccount";
 
 import { useMenuScreen } from "../../components/MenuScreen";
-import { useScreenAccount } from "../../components/ScreenAccount";
-import { Menu } from "../../components/ui/Menu";
-import { useWordbookHref } from "../wordbook/useWordbookHref";
-import { AccountChip } from "./AccountChip";
-import { AccountMenu } from "./AccountMenu";
 import { SignInButton } from "./SignInButton";
 
-import a from "./account.module.css";
+/*
+ * Only an account has the menu, so a guest's page (the language step, a
+ * guest's hub) never fetches its code, Radix's menu and floating-ui included.
+ * It still renders on the server, so the chip is there at first paint.
+ */
+const AccountMenuButton = dynamic(
+  async () => (await import("./AccountMenuButton")).AccountMenuButton,
+);
 
 /**
  * The top bar's corner: SIGN IN for a guest, or the account chip with the
@@ -29,43 +30,14 @@ function AccountCorner({
   packId: string;
   onOpenSignIn: () => void;
 }) {
-  const t = useTranslations();
-
-  const [signOutFailed, setSignOutFailed] = useState(false);
   const { user } = account;
-  const { missedCount: missed, daily } = useScreenAccount();
-  const wordbookHref = useWordbookHref(packId);
 
   if (!user) {
     return <SignInButton onClick={onOpenSignIn} />;
   }
 
-  const accountAria = t("account.accountAria", { name: user.name });
-
   return (
-    <Menu
-      label={accountAria}
-      align="end"
-      onOpenChange={(open) => {
-        if (!open) {
-          setSignOutFailed(false);
-        }
-      }}
-      className={a.menu}
-      trigger={<AccountChip name={user.name} aria-label={accountAria} />}
-    >
-      <AccountMenu
-        name={user.name}
-        missed={missed}
-        wordbookHref={wordbookHref}
-        daily={daily}
-        signOutFailed={signOutFailed}
-        onSignOut={async () => {
-          // Signed out, the page renders again as a guest's; otherwise the menu says so.
-          setSignOutFailed(!(await account.signOut()));
-        }}
-      />
-    </Menu>
+    <AccountMenuButton account={account} name={user.name} packId={packId} />
   );
 }
 
