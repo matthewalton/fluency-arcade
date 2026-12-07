@@ -72,24 +72,33 @@ function controls(page: Page) {
   const main = page.getByRole("main");
   const tiles = main.getByRole("group", { name: en.sentence.tileRow });
   const input = main.getByRole("textbox", { name: en.inputLabel });
+  // Never a sentence's tile or a board's: a challenge that replaces another
+  // under the answer must not take a tile for a choice.
   const choices = main
     .getByRole("button")
-    .and(page.locator(":not([aria-label])"))
+    .and(
+      page.locator(
+        `:not([aria-label]):not([aria-label="${en.sentence.tileRow}"] *, [aria-label="${en.matchBoardLabel}"] *)`,
+      ),
+    )
     .filter({ hasNotText: en.sentence.check })
     .filter({ hasNotText: en.arena.rematch })
     .filter({ hasNotText: en.arena.findAnother });
+
+  const board = main.getByRole("group", { name: en.matchBoardLabel });
 
   return {
     main,
     input,
     tiles,
-    board: main.getByRole("group", { name: en.matchBoardLabel }),
+    board,
     listening: main.getByRole("group", { name: en.listening.meaningsLabel }),
     check: main.getByRole("button", { name: en.sentence.check }),
     choices,
     /** A control the player can use now: a challenge is live. */
     live: input
       .or(tiles.getByRole("button"))
+      .or(board.getByRole("button"))
       .or(choices)
       .and(page.locator(":enabled:not([aria-disabled='true'])"))
       .first(),

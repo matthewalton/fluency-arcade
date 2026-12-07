@@ -28,6 +28,31 @@ const asServer = {
   "x-ably-clientid": Buffer.from(SERVER_CLIENT_ID).toString("base64"),
 };
 
+/**
+ * The error for a call Ably refused: the HTTP status, plus Ably's own error
+ * code and message when the body is its error shape (`{ error: { code,
+ * message } }`), which tells a capability refusal from a bad key.
+ */
+async function refused(what: string, res: Response): Promise<Error> {
+  const failed = `Ably ${what} failed: ${res.status}`;
+
+  try {
+    const body = (await res.json()) as {
+      error?: { code?: unknown; message?: unknown };
+    };
+    const code = body.error?.code;
+    const message = body.error?.message;
+
+    if (typeof code === "number" && typeof message === "string") {
+      return new Error(`${failed} (${String(code)}: ${message})`);
+    }
+  } catch {
+    // Not JSON (a proxy's error page): the status alone says what it can.
+  }
+
+  return new Error(failed);
+}
+
 /** Publishes one message whose data is JSON. Throws if Ably refuses it. */
 export async function publish(
   channel: string,
@@ -50,7 +75,7 @@ export async function publish(
   );
 
   if (!res.ok) {
-    throw new Error(`Ably publish failed: ${res.status}`);
+    throw await refused("publish", res);
   }
 }
 
@@ -65,7 +90,7 @@ export async function presentClients(channel: string): Promise<Set<string>> {
   );
 
   if (!res.ok) {
-    throw new Error(`Ably presence failed: ${res.status}`);
+    throw await refused("presence", res);
   }
 
   const members = (await res.json()) as { clientId?: string }[];
@@ -100,7 +125,7 @@ export async function subscribeToken(
   );
 
   if (!res.ok) {
-    throw new Error(`Ably token request failed: ${res.status}`);
+    throw await refused("token request", res);
   }
 
   const body = (await res.json()) as { token: string; expires: number };
