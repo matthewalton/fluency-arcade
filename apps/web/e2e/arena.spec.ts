@@ -219,8 +219,9 @@ test("two players on different packs play a rated Arena match", async ({
   page,
   secondPlayer,
 }) => {
-  // Two signed-in browsers and a whole match: past 30s on CI.
-  test.slow();
+  // Two signed-in browsers, up to a minute of matchmaking and a whole
+  // match: past the 90s of test.slow() on a CI phone.
+  test.setTimeout(180_000);
   const rival = await secondPlayer("ko-en");
 
   await findOpponent(page);
