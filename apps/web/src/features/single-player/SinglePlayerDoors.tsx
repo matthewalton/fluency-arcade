@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 
 import { ArrowNav } from "../../components/ArrowNav";
+import { Door } from "../../components/Door";
 import { Stik } from "../coach/Stik.tsx";
-import { Door } from "../multiplayer/MultiplayerDoors";
 
-import m from "../multiplayer/multiplayer.module.css";
+import doors from "../../components/doors.module.css";
 import d from "./doors.module.css";
 
 /** The MINIGAMES door's 8×8 pixel play arrow (board Wd53Doors). */
@@ -48,7 +48,7 @@ export async function SinglePlayerDoors({ best }: { best?: number | null }) {
 
   return (
     <ArrowNav
-      className={`${m.doors} ${d.doors}`}
+      className={`${doors.doors} ${d.doors}`}
       aria-label={t("singlePlayer.modesLabel")}
     >
       <Door
@@ -65,7 +65,7 @@ export async function SinglePlayerDoors({ best }: { best?: number | null }) {
         icon={
           <svg
             viewBox="0 0 8 8"
-            className={m.doorIcon}
+            className={doors.doorIcon}
             shapeRendering="crispEdges"
             aria-hidden="true"
           >

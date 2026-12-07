@@ -1,50 +1,13 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 
 import { ArrowNav } from "../../components/ArrowNav";
+import { Door } from "../../components/Door";
 import { HEART_PATH } from "../../components/pixelHeart";
 import { SWORD_PATHS } from "../../components/pixelSwords";
 
+import doors from "../../components/doors.module.css";
 import n from "../../components/nav.module.css";
 import m from "./multiplayer.module.css";
-
-/** One door: its icon (or a scene, on Single player's WORDBIES), name, one line, its action, and Arena's rating plate. */
-export function Door({
-  href,
-  className,
-  icon,
-  name,
-  line,
-  action,
-  plate,
-}: {
-  href: string;
-  className: string;
-  icon: ReactNode;
-  name: string;
-  line: string;
-  action: string;
-  plate?: ReactNode;
-}) {
-  return (
-    <Link href={href} className={`${m.door} ${className}`}>
-      {icon}
-      <span className={m.doorName}>{name}</span>
-      <span className={m.doorLine}>{line}</span>
-      <span className={m.doorAction}>
-        {action}
-        <svg viewBox="0 0 3 5" shapeRendering="crispEdges" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1z"
-          />
-        </svg>
-      </span>
-      {plate}
-    </Link>
-  );
-}
 
 /**
  * The Multiplayer page's two doors (board ArMpPickADesk, A · Doors): VERSUS
@@ -57,14 +20,14 @@ export async function MultiplayerDoors({ rating }: { rating?: number | null }) {
   const t = await getTranslations();
 
   return (
-    <ArrowNav className={m.doors} aria-label={t("multiplayer.modesLabel")}>
+    <ArrowNav className={doors.doors} aria-label={t("multiplayer.modesLabel")}>
       <Door
         href="/versus"
         className={m.doorVersus}
         icon={
           <svg
             viewBox="0 0 7 6"
-            className={m.doorIcon}
+            className={doors.doorIcon}
             shapeRendering="crispEdges"
             aria-hidden="true"
           >
@@ -81,7 +44,7 @@ export async function MultiplayerDoors({ rating }: { rating?: number | null }) {
         icon={
           <svg
             viewBox="0 0 8 8"
-            className={m.doorIcon}
+            className={doors.doorIcon}
             shapeRendering="crispEdges"
             aria-hidden="true"
           >
