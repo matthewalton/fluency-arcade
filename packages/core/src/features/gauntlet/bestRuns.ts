@@ -12,3 +12,15 @@ export function bestRuns(
 
   return { normal: best("normal"), ultra: best("ultra") };
 }
+
+/** Whether a value read from the server is an account's best runs: a whole number per mode. */
+export function isBestRuns(value: unknown): value is BestRuns {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "normal" in value &&
+    typeof value.normal === "number" &&
+    "ultra" in value &&
+    typeof value.ultra === "number"
+  );
+}

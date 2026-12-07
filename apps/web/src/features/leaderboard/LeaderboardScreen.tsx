@@ -3,6 +3,7 @@
 import { GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
 import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import {
+  type Leaderboards,
   type Period,
   PERIODS,
 } from "@fluency-arcade/core/features/leaderboard/leaderboard";
@@ -12,7 +13,6 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { Leaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { weekLeftText } from "@/lib/dates";
 import { useClock } from "@/lib/useClock";
 

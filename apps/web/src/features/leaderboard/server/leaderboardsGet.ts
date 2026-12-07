@@ -1,4 +1,6 @@
-import type { Account, Leaderboards } from "./data/leaderboard";
+import type { Leaderboards } from "@fluency-arcade/core/features/leaderboard/leaderboard";
+
+import type { Account } from "./data/leaderboard";
 
 /** Holds the viewer's own row: no shared cache may keep it. */
 const PRIVATE = { "Cache-Control": "private, no-store" };

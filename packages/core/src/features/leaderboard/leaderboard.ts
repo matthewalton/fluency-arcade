@@ -1,7 +1,9 @@
 /**
  * The Gauntlet leaderboards' rules: ranks with ties, and the viewer's own
- * row. Pure, so the server and `node --test` share them.
+ * row. Pure, so the server, the mobile app and `node --test` share them.
  */
+import { GAUNTLET_MODES } from "../../config/game.ts";
+import type { GauntletMode } from "../gauntlet/gauntlet.ts";
 
 /** One account's best run on a board: its username and rounds survived. */
 type BestRun = { username: string; rounds: number };
@@ -65,3 +67,64 @@ export type Period = (typeof PERIODS)[number];
 
 /** One board as the screen shows it: the top 10 and the viewer's own row. */
 export type Board = { top: BoardEntry[]; you: YourRow };
+
+/** Every board of a pack, by mode and period. */
+export type Leaderboards = {
+  boards: Record<GauntletMode, Record<Period, Board>>;
+  /** The server's clock (ms) as it read them: THIS WEEK's countdown. */
+  now: number;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object";
+
+const isEntry = (value: unknown): value is BoardEntry =>
+  isRecord(value) &&
+  typeof value.username === "string" &&
+  typeof value.rounds === "number" &&
+  typeof value.rank === "number";
+
+function isYourRow(value: unknown): value is YourRow {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  switch (value.kind) {
+    case "signIn":
+      return true;
+    case "start":
+      return typeof value.username === "string";
+    case "ranked":
+      return (
+        typeof value.username === "string" &&
+        typeof value.rank === "number" &&
+        typeof value.rounds === "number"
+      );
+    default:
+      return false;
+  }
+}
+
+const isBoard = (value: unknown): value is Board =>
+  isRecord(value) &&
+  Array.isArray(value.top) &&
+  value.top.every(isEntry) &&
+  isYourRow(value.you);
+
+/** Whether a value read from the server is a pack's leaderboards: both periods of both modes, and the server's clock. */
+export function isLeaderboards(value: unknown): value is Leaderboards {
+  if (!isRecord(value) || typeof value.now !== "number") {
+    return false;
+  }
+
+  const { boards } = value;
+
+  return (
+    isRecord(boards) &&
+    GAUNTLET_MODES.every((mode) => {
+      const periods = boards[mode];
+
+      return isRecord(periods) && PERIODS.every((p) => isBoard(periods[p]));
+    })
+  );
+}

@@ -2,6 +2,7 @@ import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntl
 import {
   type Board,
   type BoardEntry,
+  type Leaderboards,
   type Period,
   type Place,
   rankBoard,
@@ -20,13 +21,6 @@ import { readChosenPack } from "../../../language/server/chosenPack";
 import { placeQuery, topRunsQuery } from "../leaderboardQueries";
 
 import "server-only";
-
-/** Every board for the chosen pack, by mode and period. */
-export type Leaderboards = {
-  boards: Record<GauntletMode, Record<Period, Board>>;
-  /** The server's clock (ms) as it rendered: THIS WEEK's countdown. */
-  now: number;
-};
 
 /**
  * A board's top 10, ranked. Public, the same for every viewer: one copy on

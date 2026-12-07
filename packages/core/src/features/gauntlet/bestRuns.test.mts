@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { bestRuns } from "./bestRuns.ts";
+import { bestRuns, isBestRuns } from "./bestRuns.ts";
 
 describe("bestRuns", () => {
   it("is each mode's highest run", () => {
@@ -25,5 +25,17 @@ describe("bestRuns", () => {
       ultra: 3,
     });
     assert.deepEqual(bestRuns([]), { normal: 0, ultra: 0 });
+  });
+});
+
+describe("isBestRuns", () => {
+  it("takes a best run per mode", () => {
+    assert.equal(isBestRuns({ normal: 12, ultra: 0 }), true);
+  });
+
+  it("refuses anything else", () => {
+    assert.equal(isBestRuns(null), false);
+    assert.equal(isBestRuns({ normal: 12 }), false);
+    assert.equal(isBestRuns({ normal: "12", ultra: 0 }), false);
   });
 });
