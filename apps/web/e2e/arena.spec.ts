@@ -328,6 +328,14 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
+  // A reload draws the board from the page's own render (#563): with the
+  // match's route refused, no browser read can have brought it.
+  await expect(controls(page).live).toBeVisible({ timeout: 30_000 });
+  await page.route(/\/api\/arena\/[0-9a-f-]{36}/, (route) => route.abort());
+  await page.reload();
+  await expect(controls(page).live).toBeVisible();
+  await page.unroute(/\/api\/arena\/[0-9a-f-]{36}/);
+
   // A right answer breaks none of the rival's hearts (ADR 0026); each wrong
   // one breaks one of your own. Neither player waits on the other.
   await Promise.all([
