@@ -1,6 +1,8 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
-import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { Wordbook } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type {
+  Wordbook,
+  WordbookEntry,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
 import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";

@@ -2,8 +2,10 @@
 
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import { itemFacts } from "@fluency-arcade/core/features/wordbook/itemFacts";
-import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { Wordbook } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type {
+  Wordbook,
+  WordbookEntry,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
   isFiltering,
   WORDBOOK_TABS as TABS,

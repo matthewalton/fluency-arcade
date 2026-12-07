@@ -2,8 +2,10 @@ import {
   percent,
   secondsText,
 } from "@fluency-arcade/core/features/wordbook/rowText";
-import type { WordbookDetail } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type {
+  WordbookDetail,
+  WordbookEntry,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
   type GameFilter,
   longestRun,
