@@ -1,4 +1,3 @@
-import { stikPose } from "@/features/coach/stik";
 import type { Translator } from "@/i18n/translator";
 
 import { SpeakerIcon } from "../../components/icons/SpeakerIcon";
@@ -27,7 +26,7 @@ export function DuelSkeleton({ t, plate }: { t: Translator; plate: string }) {
             &lt; {t("nav.back")}
           </span>
           <span className={styles.stikSlot}>
-            <Stik pose={stikPose(null)} className={styles.ledgeStik} />
+            <Stik pose="idle" className={styles.ledgeStik} />
           </span>
           <span
             className={`${u.button} ${u.icon} ${n.soundButton} ${styles.modeSound}`}

@@ -1,7 +1,7 @@
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
-import { stikPose } from "@/features/coach/stik";
+import type { StikReaction } from "@/features/coach/stik";
 
 import { Button } from "../../components/ui/Button";
 import { Stik } from "../coach/Stik.tsx";
@@ -12,18 +12,19 @@ import styles from "./game.module.css";
 /** The bar above a solo duel's board, controls only: BACK, Stik's slot and the sound button. The name is on the board's `NamePlate`. */
 export function DuelModeBar({
   state,
+  stik,
   onMenu,
-  stikStays = false,
 }: {
-  /** What Stik's pose follows; a Typing race run has no outcomes. */
-  state: Pick<DuelState, "phase" | "fxKey" | "outcome">;
+  /** A daily challenge's (`dailyTotal`) Stik stays on the ledge at game over, idle: DAILY DONE has no coach row (round 45, DdADoneDesk). */
+  state: Pick<DuelState, "phase" | "fxKey" | "dailyTotal">;
+  /** Stik's reaction (`stikReaction`); a Typing race run has no outcomes, so Stik idles. */
+  stik: StikReaction;
   onMenu: () => void;
-  /** Stik stays on the ledge at game over, idle: DAILY DONE has no coach row (round 45, DdADoneDesk). */
-  stikStays?: boolean;
 }) {
   const t = useTranslations();
 
   const over = state.phase === "gameOver";
+  const stikStays = state.dailyTotal != null;
 
   return (
     <div className={styles.modeBar}>
@@ -40,7 +41,8 @@ export function DuelModeBar({
         {(!over || stikStays) && (
           <Stik
             key={state.fxKey}
-            pose={stikPose(over ? null : state.outcome)}
+            pose={stik.pose}
+            reactMs={stik.reactMs}
             className={styles.ledgeStik}
           />
         )}
