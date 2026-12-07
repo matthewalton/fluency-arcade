@@ -10,16 +10,9 @@ on:
       - packages/core/**
       - pnpm-lock.yaml
       - .github/workflows/mobile-builds.yml
-  push:
-    branches: [main]
-    paths:
-      - apps/mobile/**
-      - packages/core/**
-      - pnpm-lock.yaml
-      - .github/workflows/mobile-builds.yml
 
 concurrency:
-  group: mobile-builds-${{ github.event.pull_request.number || github.ref }}
+  group: mobile-builds-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 permissions:
