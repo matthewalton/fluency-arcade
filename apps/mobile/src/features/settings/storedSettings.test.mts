@@ -1,7 +1,7 @@
 /**
  * Unit tests for reading the settings the device remembers: the chosen
  * language pack, the difficulty, Word Strike's direction, Typing race's
- * text and the sound button.
+ * text, Gauntlet's mode and the sound button.
  *
  *   pnpm test
  */
@@ -16,16 +16,18 @@ const NONE = {
   difficulty: null,
   direction: null,
   raceText: null,
+  gauntletMode: null,
   sound: null,
 };
 
 describe("parseSettings", () => {
-  it("has no language, Normal, base to target and WORDS on a first launch", () => {
+  it("has no language, Normal, base to target, WORDS and Gauntlet's NORMAL on a first launch", () => {
     assert.deepEqual(parseSettings(NONE), {
       packId: null,
       difficulty: "normal",
       direction: "toTarget",
       raceText: "words",
+      gauntletMode: "normal",
       sound: "on",
     });
   });
@@ -36,6 +38,7 @@ describe("parseSettings", () => {
       difficulty: "hard",
       direction: "toBase",
       raceText: "sentences",
+      gauntletMode: "ultra",
       sound: "off",
     };
 
@@ -62,6 +65,13 @@ describe("parseSettings", () => {
   it("falls back to Normal for a difficulty it doesn't know", () => {
     assert.equal(
       parseSettings({ ...NONE, difficulty: "brutal" }).difficulty,
+      "normal",
+    );
+  });
+
+  it("falls back to Gauntlet's NORMAL for a mode it doesn't know", () => {
+    assert.equal(
+      parseSettings({ ...NONE, gauntletMode: "nightmare" }).gauntletMode,
       "normal",
     );
   });
