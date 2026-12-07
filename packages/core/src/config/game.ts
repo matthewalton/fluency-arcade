@@ -110,6 +110,34 @@ export function fuseForStage(game: RoundMinigameId, stage: number): number {
   return Math.max(floorMs, soloStartMs - (stage - 1) * RULES.fuseStepMs);
 }
 
+/**
+ * Wordbies runs (#595): endless waves of Wordbies walking at Stik. Each wave
+ * sends more of them, walking faster and arriving closer together, down to a
+ * floor. Tuned by play.
+ */
+export const WORDBIES = {
+  hearts: 3,
+  /** Wordbies in wave 1, and how many more each wave sends. */
+  firstWave: 5,
+  waveStep: 2,
+  /** A Wordbie's walk across the scene to Stik: wave 1's, the step each wave takes off, and the floor. */
+  walkMs: 14_000,
+  walkStepMs: 1_000,
+  walkFloorMs: 6_000,
+  /** Time between two Wordbies setting off: wave 1's, the step each wave takes off, and the floor. */
+  spawnGapMs: 2_800,
+  spawnStepMs: 200,
+  spawnFloorMs: 1_200,
+  /** Wordbies on screen at once; the next waits for one to go. */
+  maxOnScreen: 5,
+  /** How long a wrong answer locks the input. */
+  stunMs: 500,
+  /** How long the WAVE band shows before the next wave sets off. */
+  waveBandMs: 1_800,
+  /** A knockout's frames on the sprite sheet: hit flash, stagger, crumble, pages, dust. */
+  knockoutMs: 600,
+} as const;
+
 /** Versus rules (ADR 0012). Hearts and the fuse's step are the solo ones. */
 export const VERSUS = {
   /** A round's fuse with no heart broken yet, and the floor it shortens to (one game for all, unlike solo's `FUSE`). */
