@@ -6,10 +6,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { drawOrder, MISSED_EVERY, rankOrder, weave } from "./random.ts";
+import {
+  drawOrder,
+  dueRankOf,
+  MISSED_EVERY,
+  rankOrder,
+  weave,
+} from "./random.ts";
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const TRIES = 200;
+
+/** A due rank that puts every item `isDue` picks first, all alike. */
+const due =
+  <T,>(isDue: (item: T) => boolean) =>
+  (item: T) =>
+    isDue(item) ? 0 : undefined;
 
 /** Deals `n` items from a draw. */
 function deal<T>(next: () => T, n: number): T[] {
@@ -52,7 +64,7 @@ describe("weave", () => {
     const isMissed = (n: number) => n < 5;
 
     for (let t = 0; t < TRIES; t++) {
-      const order = weave(range(30), isMissed);
+      const order = weave(range(30), due(isMissed));
 
       assert.deepEqual(
         [...order].sort((a, b) => a - b),
@@ -63,18 +75,42 @@ describe("weave", () => {
     }
   });
 
+  it("deals the due items lowest rank first, items of one rank in any order", () => {
+    const firsts = new Set<number>();
+
+    for (let t = 0; t < TRIES; t++) {
+      // 0 and 1 share the lowest rank; 2 comes next, then 3.
+      const rank = [0, 0, 1, 2];
+      const order = weave(range(12), (n) => rank.at(n));
+      const dealt = order.filter((n) => n < 4);
+
+      assert.deepEqual(dealt.slice(2), [2, 3]);
+      firsts.add(dealt[0]);
+    }
+
+    assert.deepEqual([...firsts].sort(), [0, 1]);
+  });
+
   it("puts the missed item anywhere in its block", () => {
     const seen = new Set<number>();
 
     for (let t = 0; t < TRIES; t++) {
-      seen.add(weave(range(9), (n) => n === 0).indexOf(0));
+      seen.add(
+        weave(
+          range(9),
+          due((n) => n === 0),
+        ).indexOf(0),
+      );
     }
 
     assert.deepEqual([...seen].sort(), range(MISSED_EVERY));
   });
 
   it("follows with the leftover missed items when they outnumber the rest", () => {
-    const order = weave(range(6), (n) => n < 5);
+    const order = weave(
+      range(6),
+      due((n) => n < 5),
+    );
 
     assert.deepEqual(
       [...order].sort((a, b) => a - b),
@@ -87,7 +123,10 @@ describe("weave", () => {
     const firsts = new Set<number>();
 
     for (let t = 0; t < TRIES; t++) {
-      const order = weave(range(10), () => false);
+      const order = weave(
+        range(10),
+        due(() => false),
+      );
 
       assert.deepEqual(
         [...order].sort((a, b) => a - b),
@@ -100,12 +139,22 @@ describe("weave", () => {
   });
 });
 
+describe("dueRankOf", () => {
+  it("ranks an item by its earliest due id, and leaves one with none undue", () => {
+    const rank = dueRankOf(["c", "a", "b"], (card: string[]) => card);
+
+    assert.equal(rank(["b", "a"]), 1);
+    assert.equal(rank(["c"]), 0);
+    assert.equal(rank(["x", "y"]), undefined);
+  });
+});
+
 describe("drawOrder", () => {
   it("deals the whole pool before anything repeats, pass after pass", () => {
     const isMissed = (n: number) => n % 7 === 0;
 
     for (let t = 0; t < TRIES; t++) {
-      const draw = drawOrder(range(20), isMissed);
+      const draw = drawOrder(range(20), due(isMissed));
 
       for (let pass = 0; pass < 4; pass++) {
         const order = deal(draw.next, 20);
@@ -122,7 +171,7 @@ describe("drawOrder", () => {
     const isMissed = (n: number) => n < 4;
 
     for (let t = 0; t < TRIES; t++) {
-      const draw = drawOrder(range(24), isMissed);
+      const draw = drawOrder(range(24), due(isMissed));
 
       for (let pass = 0; pass < 3; pass++) {
         assertWoven(deal(draw.next, 24), isMissed, 4);
@@ -132,7 +181,10 @@ describe("drawOrder", () => {
 
   it("never deals the same item twice in a row across a reshuffle", () => {
     for (let t = 0; t < TRIES; t++) {
-      const draw = drawOrder(range(4), (n) => n === 0);
+      const draw = drawOrder(
+        range(4),
+        due((n) => n === 0),
+      );
       const order = deal(draw.next, 40);
 
       order.slice(1).forEach((n, i) => assert.notEqual(n, order[i]));
@@ -146,7 +198,7 @@ describe("drawOrder", () => {
       const draw = drawOrder(range(30));
       const before = deal(draw.next, 6);
 
-      draw.workIn(isMissed);
+      draw.workIn(due(isMissed));
       const rest = deal(draw.next, 24);
 
       assert.deepEqual(
@@ -195,13 +247,16 @@ describe("drawOrder", () => {
       const back = deal(draw.next, 2);
 
       draw.putBack(back);
-      draw.workIn((n) => n > 8);
+      draw.workIn(due((n) => n > 8));
       assert.deepEqual(deal(draw.next, 2), back);
     }
   });
 
   it("deals a one-item pool forever", () => {
-    const draw = drawOrder(["only"], () => true);
+    const draw = drawOrder(
+      ["only"],
+      due(() => true),
+    );
 
     assert.deepEqual(deal(draw.next, 3), ["only", "only", "only"]);
   });

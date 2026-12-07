@@ -4,7 +4,7 @@
  * keep it loadable by `node --test`.
  */
 import { MAX_TIER } from "../../../config/game.ts";
-import { drawOrder, shuffle } from "../../../lib/random.ts";
+import { drawOrder, dueRankOf, shuffle } from "../../../lib/random.ts";
 import { askableGaps, gapsUpToTier, itemTier } from "../../../packs/index.ts";
 import {
   GAP_MARKER,
@@ -72,10 +72,8 @@ export function startGapDraw(
 
   return {
     next: () => build(draw.next()),
-    workIn: (missedItemIds) => {
-      const missed = new Set(missedItemIds);
-
-      draw.workIn((gap) => missed.has(gap.tests));
+    workIn: (dueItemIds) => {
+      draw.workIn(dueRankOf(dueItemIds, (gap) => [gap.tests]));
     },
   };
 }

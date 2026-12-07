@@ -84,7 +84,8 @@ export function startRaceDraw(pool: readonly RacePiece[]): RaceDraw {
     workIn: (missedItemIds) => {
       const missed = new Set(missedItemIds);
 
-      draw.workIn((piece) => missed.has(piece.itemId));
+      // Missed pieces come early in any order: Typing race has no due cards.
+      draw.workIn((piece) => (missed.has(piece.itemId) ? 0 : undefined));
     },
   };
 }
