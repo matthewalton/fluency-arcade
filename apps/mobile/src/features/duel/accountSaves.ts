@@ -2,8 +2,8 @@ import {
   type GameOverReads,
   isGameOverReads,
 } from "@fluency-arcade/core/features/coach/gameOverReads";
-import { missedIds } from "@fluency-arcade/core/features/coach/gameOverTip";
 import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
+import { duelSave } from "@fluency-arcade/core/features/duel/duelSave";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction } from "@fluency-arcade/core/game/types";
@@ -12,8 +12,9 @@ import {
   queryOptions,
   skipToken,
 } from "@tanstack/react-query";
+import { randomUUID } from "expo-crypto";
 
-import { api } from "@/lib/api";
+import { api } from "@/features/account/api";
 
 /** Which account's game this is: the pack, the minigame and the direction it asked in. */
 export type DuelMeta = {
@@ -102,22 +103,6 @@ export const gameOverReadsQuery = (
   });
 
 /**
- * A v4 uuid for a duel, so one sent twice is kept once. Made from
- * `Math.random`, as the app's JavaScript engine (Hermes) has no
- * `crypto.randomUUID`: the id only has to be unlike any other duel's, it
- * guards nothing.
- */
-function newDuelId(): string {
-  const hex = (n: number) =>
-    Array.from({ length: n }, () =>
-      Math.floor(Math.random() * 16).toString(16),
-    ).join("");
-  const variant = (8 + Math.floor(Math.random() * 4)).toString(16);
-
-  return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`;
-}
-
-/**
  * Send a signed-in account's finished or abandoned solo duel to its word
  * history, in one write (ADR 0008), and a finished one's score as its best
  * when it may be one (the server keeps the higher). Never rejects.
@@ -128,24 +113,23 @@ export async function saveDuel(
   state: DuelState,
   endedAt: number,
 ): Promise<void> {
-  const finished = state.phase === "gameOver";
-  const missed = missedIds(coachRounds(state));
+  const { readFirst, offerBest } = duelSave(state);
 
   try {
-    if (finished && missed.length > 0) {
+    if (readFirst.length > 0) {
       // Game over's coach reads the misses before this game is among them.
       await queryClient.query(
-        gameOverReadsQuery(meta.packId, missed, state.startedAt),
+        gameOverReadsQuery(meta.packId, readFirst, state.startedAt),
       );
     }
 
     await api("/api/duels", {
       method: "POST",
-      body: JSON.stringify(duelRecordOf(newDuelId(), meta, state, endedAt)),
+      // The id keeps a duel sent twice to one row.
+      body: JSON.stringify(duelRecordOf(randomUUID(), meta, state, endedAt)),
     });
 
-    // A best that hasn't loaded is unknown: the score is offered anyway.
-    if (finished && state.score > 0 && (state.newBest || state.best == null)) {
+    if (offerBest) {
       const { packId, minigameId } = meta;
 
       await api(bestPath(packId, minigameId), {

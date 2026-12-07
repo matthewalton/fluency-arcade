@@ -1,4 +1,4 @@
-import { API_URL, authClient } from "@/features/account/authClient";
+import { API_URL, authClient } from "./authClient";
 
 /**
  * A call to one of the server's API routes as the signed-in account: the
