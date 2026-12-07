@@ -43,16 +43,16 @@ export interface Wordbie {
 /** When a Wordbie reaches Stik. */
 export const arrivesAt = (w: Wordbie) => w.spawnAt + w.walkMs;
 
-/**
- * "idle" is the ready screen with START; "countdown" runs 3, 2, 1, GO; a run
- * plays until the hearts run out.
- */
 /** A Wordbie just knocked out, where it stood, while its knockout frames play. */
 export interface Fallen {
   wordbie: Wordbie;
   at: number;
 }
 
+/**
+ * "idle" is the ready screen with START; "countdown" runs 3, 2, 1, GO; a run
+ * plays until the hearts run out.
+ */
 export type WordbiesPhase = "idle" | "countdown" | "playing" | "gameOver";
 
 export interface WordbiesState {
