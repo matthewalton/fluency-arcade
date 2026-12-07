@@ -1,6 +1,6 @@
 import {
+  listeningRules,
   sampleListeningRound,
-  startListeningDraw,
 } from "@fluency-arcade/core/game/minigames/listening/listeningRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import { useTranslations } from "next-intl";
@@ -87,13 +87,11 @@ function ListeningHowTo(props: ShowcaseProps) {
 }
 
 export const listening: Minigame = {
-  id: "listening",
+  ...listeningRules,
   // Always hear the target word and pick its meaning.
   usesDirection: false,
   usesDifficulty: true,
   hasContent: HAS_CONTENT.listening,
-  sampleRound: (pack) => sampleListeningRound(pack),
-  startDraw: startListeningDraw,
   PlayArea: ListeningPlayArea,
   Preview: ListeningPreview,
   HowTo: ListeningHowTo,
