@@ -101,7 +101,10 @@ function MinigameCards({ packId }: { packId: string }) {
   return (
     <>
       {offersGauntlet(minigames) && (
-        <GauntletCard onPlay={() => router.push("/gauntlet")} />
+        <GauntletCard
+          onPlay={() => router.push("/gauntlet")}
+          onOpenLeaderboard={() => router.push("/leaderboard")}
+        />
       )}
       {minigames.map((id) => (
         <MinigameCard

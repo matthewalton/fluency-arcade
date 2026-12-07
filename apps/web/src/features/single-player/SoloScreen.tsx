@@ -1,10 +1,10 @@
 "use client";
 
+import type { BestRuns } from "@fluency-arcade/core/features/gauntlet/bestRuns";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { ReactNode } from "react";
 
 import type { Account } from "@/features/account/useAccount";
-import type { BestRuns } from "@/features/gauntlet/server/gauntletRuns";
 import { singlePlayerCards } from "@/features/single-player/singlePlayerCards";
 import {
   type SoloSettings,

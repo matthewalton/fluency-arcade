@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { bestRuns, parseGauntletRun } from "./gauntletRuns.ts";
+import { parseGauntletRun } from "./gauntletRuns.ts";
 
 const run = {
   id: "0b6f4b8e-2f0c-4a5e-9a51-6f1d2c3b4a59",
@@ -39,25 +39,5 @@ describe("parseGauntletRun", () => {
     assert.equal(parseGauntletRun({ ...run, rounds: 1.5 }), null);
     assert.equal(parseGauntletRun({ ...run, userId: "u" }), null);
     assert.equal(parseGauntletRun(null), null);
-  });
-});
-
-describe("bestRuns", () => {
-  it("is each mode's highest run", () => {
-    assert.deepEqual(
-      bestRuns([
-        { mode: "normal", best: 12 },
-        { mode: "ultra", best: 4 },
-      ]),
-      { normal: 12, ultra: 4 },
-    );
-  });
-
-  it("is 0 for a mode with no saved run", () => {
-    assert.deepEqual(bestRuns([{ mode: "ultra", best: 3 }]), {
-      normal: 0,
-      ultra: 3,
-    });
-    assert.deepEqual(bestRuns([]), { normal: 0, ultra: 0 });
   });
 });

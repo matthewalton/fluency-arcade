@@ -33,7 +33,7 @@ export function GameOverCoach({
   game: Omit<GameOverGame, "daily"> & { startedAt: number };
   pack: LanguagePack;
   signedIn: boolean;
-  /** Whether an account keeps the game. A Gauntlet run isn't kept yet (#510), so every player gets a guest's tip, which says nothing was saved. */
+  /** Whether the game reaches the account's word history. A Gauntlet run's rounds don't yet (only the run is saved), so every player gets a guest's tip. */
   kept?: boolean;
   onOpenSignIn: () => void;
 }) {

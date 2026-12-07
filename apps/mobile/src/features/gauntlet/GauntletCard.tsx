@@ -4,6 +4,7 @@ import { useTranslations } from "use-intl";
 
 import { HeartRow } from "@/components/ui/HeartRow";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { TextLink } from "@/components/ui/TextLink";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
@@ -11,10 +12,17 @@ import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 /**
  * The Gauntlet card, first in the Single player area as on the web (round
  * 38, option A2): its name and the chosen mode's hearts, what a run is, the
- * NORMAL / ULTRA switch and PLAY, edged in the player's teal. No direction or
- * difficulty: every run climbs the same ladder.
+ * NORMAL / ULTRA switch, then LEADERBOARD beside PLAY, edged in the player's
+ * teal. No direction or difficulty: every run climbs the same ladder. The
+ * leaderboards have no hub card while they cover only Gauntlet.
  */
-export function GauntletCard({ onPlay }: { onPlay: () => void }) {
+export function GauntletCard({
+  onPlay,
+  onOpenLeaderboard,
+}: {
+  onPlay: () => void;
+  onOpenLeaderboard: () => void;
+}) {
   const t = useTranslations();
   const { gauntletMode, setGauntletMode } = useSettings();
   const name = t("gauntlet.name");
@@ -48,11 +56,19 @@ export function GauntletCard({ onPlay }: { onPlay: () => void }) {
         onChange={setGauntletMode}
         onBoard
       />
-      <PixelButton
-        label={t("title.play")}
-        accessibilityLabel={`${t("title.play")} ${name}`}
-        onPress={onPlay}
-      />
+      <View style={styles.actions}>
+        <TextLink
+          label={t("nav.leaderboard")}
+          onPress={onOpenLeaderboard}
+          labelStyle={styles.leaderboard}
+        />
+        <PixelButton
+          label={t("title.play")}
+          accessibilityLabel={`${t("title.play")} ${name}`}
+          onPress={onPlay}
+          style={styles.play}
+        />
+      </View>
     </View>
   );
 }
@@ -79,6 +95,10 @@ const styles = StyleSheet.create({
     letterSpacing: 4,
     color: colors.ink,
   },
+  actions: { flexDirection: "row", gap: 16 },
+  // Quieter and smaller than game over's link, as on the web's card.
+  leaderboard: { fontSize: 16, color: colors.softInk },
+  play: { flex: 1 },
   description: {
     fontFamily: fonts.words,
     fontSize: 16,

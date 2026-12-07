@@ -7,7 +7,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isYou, rankBoard, yourRow } from "./leaderboard.ts";
+import {
+  type Board,
+  isLeaderboards,
+  isYou,
+  rankBoard,
+  yourRow,
+} from "./leaderboard.ts";
 
 describe("rankBoard", () => {
   it("numbers best runs from 1, best first", () => {
@@ -88,5 +94,57 @@ describe("isYou", () => {
     );
     assert.equal(isYou(entry, yourRow(null, null)), false);
     assert.equal(isYou(entry, yourRow("Alex", null)), false);
+  });
+});
+
+describe("isLeaderboards", () => {
+  const board: Board = {
+    top: [{ username: "pip", rounds: 9, rank: 1 }],
+    you: { kind: "ranked", rank: 1, username: "pip", rounds: 9 },
+  };
+  const modes = { week: board, all: { top: [], you: { kind: "signIn" } } };
+
+  it("takes every board of both modes, and the server's clock", () => {
+    assert.equal(
+      isLeaderboards({ boards: { normal: modes, ultra: modes }, now: 5 }),
+      true,
+    );
+  });
+
+  it("refuses a missing mode, period or clock", () => {
+    assert.equal(isLeaderboards({ boards: { normal: modes }, now: 5 }), false);
+    assert.equal(
+      isLeaderboards({
+        boards: { normal: modes, ultra: { week: board } },
+        now: 5,
+      }),
+      false,
+    );
+    assert.equal(
+      isLeaderboards({ boards: { normal: modes, ultra: modes } }),
+      false,
+    );
+  });
+
+  it("refuses a row that isn't one", () => {
+    const bad = {
+      ...modes,
+      all: { top: [{ username: "pip" }], you: board.you },
+    };
+
+    assert.equal(
+      isLeaderboards({ boards: { normal: modes, ultra: bad }, now: 5 }),
+      false,
+    );
+    assert.equal(
+      isLeaderboards({
+        boards: {
+          normal: modes,
+          ultra: { ...modes, week: { top: [], you: { kind: "boss" } } },
+        },
+        now: 5,
+      }),
+      false,
+    );
   });
 });

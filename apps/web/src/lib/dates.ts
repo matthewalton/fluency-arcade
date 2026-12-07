@@ -1,4 +1,5 @@
 import { timeLeft } from "@fluency-arcade/core/features/daily/daily";
+import { weekLeft } from "@fluency-arcade/core/features/leaderboard/week";
 
 import type { Translator } from "../i18n/translator.ts";
 
@@ -20,15 +21,13 @@ export function timeLeftText(ms: number, t: Translator): string {
  * hours ("6H") in the last day, minutes ("12M") in the last hour.
  */
 export function weekLeftText(ms: number, t: Translator): string {
-  const total = Math.max(0, Math.floor(ms / 60_000));
-  const h = Math.floor(total / 60);
-  const d = Math.floor(h / 24);
+  const left = weekLeft(ms);
 
-  if (d > 0) {
-    return t("leaderboard.days", { d, h: h % 24 });
+  if ("days" in left) {
+    return t("leaderboard.days", { d: left.days, h: left.hours });
   }
 
-  return h > 0
-    ? t("leaderboard.hours", { h })
-    : t("leaderboard.minutes", { m: total });
+  return "hours" in left
+    ? t("leaderboard.hours", { h: left.hours })
+    : t("leaderboard.minutes", { m: left.minutes });
 }

@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { msUntilNextWeek, weekStart } from "./week.ts";
+import { msUntilNextWeek, weekLeft, weekStart } from "./week.ts";
 
 describe("weekStart", () => {
   it("is the Monday 00:00 UTC before a time later in the week", () => {
@@ -47,5 +47,27 @@ describe("msUntilNextWeek", () => {
       msUntilNextWeek(new Date("2026-12-07T00:00:00Z")),
       7 * 24 * 60 * 60 * 1000,
     );
+  });
+});
+
+describe("weekLeft", () => {
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+
+  it("is days and hours, rounded down, from a day up", () => {
+    assert.deepEqual(weekLeft(4 * 24 * HOUR + 6 * HOUR + 59 * MIN), {
+      days: 4,
+      hours: 6,
+    });
+    assert.deepEqual(weekLeft(24 * HOUR), { days: 1, hours: 0 });
+  });
+
+  it("is hours, then minutes, in the last day", () => {
+    assert.deepEqual(weekLeft(23 * HOUR + 59 * MIN), { hours: 23 });
+    assert.deepEqual(weekLeft(59 * MIN + 59_000), { minutes: 59 });
+  });
+
+  it("never goes below 0 minutes", () => {
+    assert.deepEqual(weekLeft(-5), { minutes: 0 });
   });
 });

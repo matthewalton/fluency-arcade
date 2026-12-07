@@ -1,12 +1,11 @@
-import type { LangText } from "@fluency-arcade/core/game/types";
-import { useTranslations } from "next-intl";
-
 import {
   type Board,
   isYou,
   type Period,
   type YourRow,
-} from "@/features/leaderboard/leaderboard";
+} from "@fluency-arcade/core/features/leaderboard/leaderboard";
+import type { LangText } from "@fluency-arcade/core/game/types";
+import { useTranslations } from "next-intl";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
