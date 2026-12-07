@@ -1,5 +1,7 @@
 # Weak items come sooner, never twice
 
+Superseded in part by ADR 0027 (2026-12-07, #598): the draw order below now works in an account's **due** cards, most at risk first, instead of its missed items. The first two paragraphs describe the old rule; the rest (difficulty, guests, practice duels) still stands, and practice duels keep drawing missed items until #599.
+
 For an account, the **missed items** (items whose last outcome in this prompt kind was a miss, wrong or too slow) are worked in early in every duel's draw order: in each block of three rounds one deals a missed item, at a random place in the block, until every missed item in the pool has been dealt; the rest of the pool follows in a plain shuffle. When the pool reshuffles, the next pass works them in early the same way. In Word Strike a prompt card counts as missed if any word on it is.
 
 The list is the one comebacks already load from item stats (ADR 0008). It is fixed when the duel starts: a missed item answered right this duel is still worked in early on the next pass, and play again starts from the list as the last duel left it. If the list hasn't loaded by the first round, the duel starts with a plain shuffle and works the missed items into the rest of the pass once it arrives.

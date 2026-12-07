@@ -93,7 +93,7 @@ One Arena game, from the pairing to game over: WIN or LOSE, the rating change, t
 _Avoid_: Room (that is Versus), duel, game
 
 **Arena rating**:
-An account's Elo rating in one language pack, for Arena: 1200 to start, moved by each Arena match it finishes, K 32 for its first 20 matches, then 16. Matchmaking looks within ±100 of it at first, widening by 50 every 5 seconds and never giving up; each challenge is dealt within ±150 of it (about 1 in 4 from the account's missed items, within ±300), and its rounds move the challenge ratings against it. Kept in the `arena_rating` table.
+An account's Elo rating in one language pack, for Arena: 1200 to start, moved by each Arena match it finishes, K 32 for its first 20 matches, then 16. Matchmaking looks within ±100 of it at first, widening by 50 every 5 seconds and never giving up; each challenge is dealt within ±150 of it (about 1 in 4 from the account's due cards, most at risk first, within ±300), and its rounds move the challenge ratings against it. Kept in the `arena_rating` table.
 _Avoid_: Elo, MMR, rank, versus rating
 
 **Charge**:
@@ -211,8 +211,23 @@ A right answer, by an account, to an item whose last outcome in this prompt kind
 _Avoid_: Redemption, revenge, fixed
 
 **Missed item**:
-An item whose last outcome in a prompt kind, for an account, was a miss (wrong or too slow). Comebacks use it, and every duel's draw order works missed items in early, about one round in three, until they have all been dealt (ADR 0010).
+An item whose last outcome in a prompt kind, for an account, was a miss (wrong or too slow). Comebacks, practice duels and Typing race's draw order use it; every other draw order works in due cards instead, and a missed card is always due (ADR 0010, ADR 0027).
 _Avoid_: Weak word, mistake
+
+**Card**:
+One item in one prompt kind an account has answered it in, as in Anki: Korean to English and English to Korean are separate cards, and Gap Guard and Matching pairs answers make their own (listening counts under Korean to English). `typing` answers never make a card. Its state is worked out on read by replaying its answers from the round log through FSRS (`cardOf` in `packages/core/src/game/fsrs/cardOf.ts`); nothing is stored (ADR 0027).
+_Avoid_: Flashcard, review item
+
+**Recall chance**:
+How likely, from 0 to 1, an account is to remember a card now, from FSRS. FSRS also gives the card's stability: how many days the memory lasts.
+_Avoid_: Retrievability, strength
+
+**Due**:
+A card whose recall chance is under 90%, or whose last answer was a miss. An account's due cards are worked in early in its solo duels, about one round in three, lowest recall chance first (a missed card counts as lowest), and make up Arena's 1-in-4 personal share (ADR 0027).
+_Avoid_: Overdue, scheduled
+
+**FSRS**:
+Free Spaced Repetition Scheduler, the algorithm Anki uses, through the `ts-fsrs` library with its default parameters and 90% desired retention: a right answer is Good, a miss is Again, and every answer is a review (ADR 0027).
 
 **Comeback band**:
 The feedback band shown on a comeback: COMEBACK and the pack's comeback phrase.
@@ -303,7 +318,7 @@ One word of a Sentence building sentence, tapped into order on the board. A gap 
 _Avoid_: Chip, block
 
 **Typing race**:
-The minigame in which the player types target-language text shown ahead of the caret, as fast and accurately as they can, against one 60-second clock (the same at every difficulty), in the duel frame with no hearts, stages or rival. Before START a WORDS / SENTENCES switch, remembered in this browser, picks the text: a stream of pack words (each word item's target form) or the pack's gap sentences with the gap filled in, from the difficulty's tiers, shuffled with missed items worked in early. Space or Enter finishes the current word, even with mistakes; Backspace works within it. A word is right only when it matches the shown word exactly, accents, capitals and punctuation included; a syllable the keyboard is still composing is shown but not judged. The score is the **WPM**: whole words typed right per minute (not characters / 5, so every pack scores alike); accuracy is words right of words finished. Game over shows TIME'S UP, the WPM, accuracy, words typed, an account's best, Stik's tip and the mistyped words to review. Rounds count in word history under the `typing` prompt kind: a word, or a whole sentence under the item it tests. Its card sits before Listening in the Single player area; no direction switch, practice duel, Gauntlet or daily challenge.
+The minigame in which the player types target-language text shown ahead of the caret, as fast and accurately as they can, against one 60-second clock (the same at every difficulty), in the duel frame with no hearts, stages or rival. Before START a WORDS / SENTENCES switch, remembered in this browser, picks the text: a stream of pack words (each word item's target form) or the pack's gap sentences with the gap filled in, from the difficulty's tiers, shuffled with missed items worked in early (its `typing` answers make no cards). Space or Enter finishes the current word, even with mistakes; Backspace works within it. A word is right only when it matches the shown word exactly, accents, capitals and punctuation included; a syllable the keyboard is still composing is shown but not judged. The score is the **WPM**: whole words typed right per minute (not characters / 5, so every pack scores alike); accuracy is words right of words finished. Game over shows TIME'S UP, the WPM, accuracy, words typed, an account's best, Stik's tip and the mistyped words to review. Rounds count in word history under the `typing` prompt kind: a word, or a whole sentence under the item it tests. Its card sits before Listening in the Single player area; no direction switch, practice duel, Gauntlet or daily challenge.
 
 **WPM**:
 Typing race's score: words typed right in the run's minute.
