@@ -46,6 +46,7 @@ jobs:
         working-directory: apps/mobile/ios
         run: pod install
 
+      # The runners are Apple silicon, so only the arm64 simulator slice is built.
       - name: Build for the simulator
         working-directory: apps/mobile/ios
         run: >
@@ -55,6 +56,7 @@ jobs:
           -configuration Debug
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
+          ARCHS=arm64
           CODE_SIGNING_ALLOWED=NO
 
   android:
