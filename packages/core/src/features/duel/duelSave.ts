@@ -9,12 +9,16 @@ import { missedIds } from "../coach/gameOverTip.ts";
  * read). `offerBest` is whether a finished duel's score is sent as a
  * possible best: a new best, or any score while the account's best is
  * unknown (the server keeps the higher). A duel left before game over is
- * only sent.
+ * only sent, and so is a daily challenge, which keeps no best score and ends
+ * with no coach.
  */
 export function duelSave(
-  state: Pick<DuelState, "phase" | "score" | "newBest" | "best" | "rounds">,
+  state: Pick<
+    DuelState,
+    "phase" | "score" | "newBest" | "best" | "rounds" | "dailyTotal"
+  >,
 ): { readFirst: string[]; offerBest: boolean } {
-  if (state.phase !== "gameOver") {
+  if (state.phase !== "gameOver" || state.dailyTotal != null) {
     return { readFirst: [], offerBest: false };
   }
 
