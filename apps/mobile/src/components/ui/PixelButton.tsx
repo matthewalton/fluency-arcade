@@ -7,18 +7,20 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { usePlaySound } from "@/features/sound/usePlaySound";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 /**
  * The app's button: a hard-edged pixel block with an offset shadow.
  * `primary` is the gold action; `quiet` is an outlined control on the dark
- * grid, such as BACK.
+ * grid, such as BACK. A press clicks (ADR 0016), unless it is `silent`.
  */
 export function PixelButton({
   label,
   onPress,
   variant = "primary",
   disabled = false,
+  silent = false,
   accessibilityLabel,
   style,
   labelStyle,
@@ -27,17 +29,27 @@ export function PixelButton({
   onPress: () => void;
   variant?: "primary" | "quiet";
   disabled?: boolean;
+  /** An answer control (GO): the answer's own duel sound plays, not a click. */
+  silent?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
 }) {
+  const playSound = usePlaySound();
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        if (!silent) {
+          playSound("click");
+        }
+
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.button,
         styles[variant],

@@ -1,7 +1,6 @@
 import { LISTENING } from "@fluency-arcade/core/config/game";
+import { voiceFor } from "@fluency-arcade/core/features/sound/voices";
 import { useSyncExternalStore } from "react";
-
-import { voiceFor } from "./voices";
 
 const NONE: readonly SpeechSynthesisVoice[] = [];
 

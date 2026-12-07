@@ -1,6 +1,8 @@
+import {
+  duelSounds,
+  type SoundView,
+} from "@fluency-arcade/core/features/sound/duelSounds";
 import { useEffect, useRef } from "react";
-
-import { duelSounds, type SoundView } from "@/features/sound/duelSounds";
 
 import { playSound } from "./sound";
 

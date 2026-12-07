@@ -111,8 +111,20 @@ const acceptedFor = async (page: Page, a: Answers) =>
     (p) => [...a.gapAnswers(p), ...a.answersTo(p)],
   );
 
-/** The sentence's tiles in order, from the pack's data. */
+/**
+ * The sentence's tiles in order, from the pack's data. Any tile already on
+ * the sentence goes back first: a click that raced the last challenge's end
+ * can land on this one's tile of the same word.
+ */
 async function sentenceFor(page: Page, a: Answers) {
+  const placed = controls(page)
+    .main.getByRole("group", { name: en.sentence.answerRow })
+    .getByRole("button");
+
+  while ((await placed.count()) > 0) {
+    await placed.first().click();
+  }
+
   return a.sentenceWords(
     await prompt(page).innerText(),
     await optionNames(controls(page).tiles.getByRole("button")),

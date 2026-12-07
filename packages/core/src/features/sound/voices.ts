@@ -1,8 +1,9 @@
 /**
- * Listening's voice: plain functions with no browser calls, so they can be
- * tested with `node --test`. `SpeechSynthesisVoice` fits `VoiceLike`.
+ * Listening's voice: plain functions with no browser or device calls, so they
+ * can be tested with `node --test`. The browser's `SpeechSynthesisVoice` fits
+ * `VoiceLike`; the mobile app maps the device's voices onto it.
  */
-import type { LanguageInfo } from "@fluency-arcade/core/packs/types";
+import type { LanguageInfo } from "../../packs/types.ts";
 
 /** A voice the pack names for its language: Apple's, Windows' or Google's, female or male. */
 type PreferredVoice = NonNullable<LanguageInfo["voices"]>[number];
@@ -93,9 +94,11 @@ function rankedVoices<V extends VoiceLike>(
     return i < 0 ? 0 : (ra[i] ?? 0) - (rb[i] ?? 0);
   };
 
+  // `filter` makes a new array, so `sort` leaves the device's list alone
+  // (React Native's Hermes has no `toSorted`).
   return voices
     .filter((v) => primaryOf(tagOf(v.lang)) === primaryOf(wanted))
-    .toSorted(before);
+    .sort(before);
 }
 
 /** The best voice for the language, whatever it is; null when none speaks it. */

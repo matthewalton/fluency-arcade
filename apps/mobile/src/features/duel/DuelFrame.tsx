@@ -3,11 +3,12 @@ import { KeyboardAvoidingView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { PixelButton } from "@/components/ui/PixelButton";
+import { SoundButton } from "@/features/sound/SoundButton";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 /**
- * The frame every game plays in: BACK to the Single player area above the
- * board, and the game's name on a plate set into the board's top edge. The
+ * The frame every game plays in: BACK to the Single player area and the
+ * sound button in the bar above the board, and the game's name on a plate set into the board's top edge. The
  * board shrinks to stay above the keyboard.
  */
 export function DuelFrame({
@@ -23,13 +24,16 @@ export function DuelFrame({
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-      <PixelButton
-        variant="quiet"
-        label={`< ${t("nav.back")}`}
-        accessibilityLabel={t("menuAria")}
-        onPress={onBack}
-        style={styles.back}
-      />
+      <View style={styles.bar}>
+        <PixelButton
+          variant="quiet"
+          label={`< ${t("nav.back")}`}
+          accessibilityLabel={t("menuAria")}
+          onPress={onBack}
+          style={styles.back}
+        />
+        <SoundButton />
+      </View>
       <View style={styles.board}>
         <Text accessibilityRole="header" style={styles.namePlate}>
           {name.toUpperCase()}
@@ -42,7 +46,13 @@ export function DuelFrame({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, gap: 14 },
-  back: { alignSelf: "flex-start", paddingHorizontal: 12 },
+  bar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    // In line with the board's right edge, clear of its shadow.
+    marginRight: 8,
+  },
+  back: { paddingHorizontal: 12 },
   board: {
     flex: 1,
     // Room for the board's shadow.

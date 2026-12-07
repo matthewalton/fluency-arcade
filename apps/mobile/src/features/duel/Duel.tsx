@@ -9,6 +9,7 @@ import { useTranslations } from "use-intl";
 import { Screen } from "@/components/Screen";
 import { useSignedIn } from "@/features/account/authClient";
 import type { ControlsProps, PlayAreaProps } from "@/game/controlsProps";
+import { ListeningPlayArea } from "@/game/minigames/listening/ListeningPlayArea";
 import { MatchPlayArea } from "@/game/minigames/matching-pairs/MatchPlayArea";
 import {
   MINIGAME_RULES,
@@ -43,6 +44,7 @@ const VIEWS: Record<
   "multiple-choice": { Controls: ChoiceControls },
   "sentence-building": { PlayArea: SentencePlayArea },
   "matching-pairs": { PlayArea: MatchPlayArea },
+  listening: { PlayArea: ListeningPlayArea },
 };
 
 /**
@@ -68,15 +70,14 @@ export function Duel({
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
-  const rules = MINIGAME_RULES[minigameId];
   const packId = pack.meta.id;
   const signedIn = useSignedIn();
   const { data: best = null } = useQuery(
     bestQuery(packId, minigameId, signedIn),
   );
-  const { state, fuseLit, start, submit } = useSoloDuel(
+  const { state, fuseLit, start, submit, spoken } = useSoloDuel(
     pack,
-    rules,
+    MINIGAME_RULES[minigameId],
     { direction, difficulty },
     best,
   );
@@ -108,6 +109,7 @@ export function Duel({
             pack={pack}
             fuseLit={fuseLit}
             onSubmit={submit}
+            onSpoken={spoken}
           />
         ) : (
           <>

@@ -16,6 +16,7 @@ import { RaceBoard } from "./RaceBoard";
 import { RaceGameOver } from "./RaceGameOver";
 import { RaceHud } from "./RaceHud";
 import { useRace } from "./useRace";
+import { useRaceSounds } from "./useRaceSounds";
 
 /**
  * A Typing race run in the duel frame: the HUD and the time bar, then the
@@ -48,6 +49,8 @@ export function RaceScreen({
       : phase === "gameOver"
         ? 0
         : FUSE_SEGMENTS;
+
+  useRaceSounds(state, lit);
 
   return (
     <Screen>

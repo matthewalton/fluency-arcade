@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { usePlaySound } from "@/features/sound/usePlaySound";
 import { BORDER, colors, fonts } from "@/theme/theme";
 
-/** A one-of-several switch: its options side by side, the chosen one gold. */
+/** A one-of-several switch: its options side by side, the chosen one gold. Choosing another ticks (ADR 0016). */
 export function ToggleRow<T extends string>({
   label,
   options,
@@ -18,6 +19,8 @@ export function ToggleRow<T extends string>({
   /** On the light board, where the options are in ink; otherwise on the dark grid. */
   onBoard?: boolean;
 }) {
+  const playSound = usePlaySound();
+
   return (
     <View
       accessibilityRole="radiogroup"
@@ -32,7 +35,13 @@ export function ToggleRow<T extends string>({
             key={option.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              if (!on) {
+                playSound("toggle");
+              }
+
+              onChange(option.value);
+            }}
             style={[styles.option, on && styles.optionOn]}
           >
             <Text style={[styles.label, (on || onBoard) && styles.labelInk]}>

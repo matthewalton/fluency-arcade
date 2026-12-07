@@ -93,6 +93,7 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
         {/* The answer's own keyboard key also sends it; GO is for a thumb already on the board. */}
         <PixelButton
           label={t("go")}
+          silent
           disabled={phase !== "playing"}
           onPress={() => submit(text)}
         />

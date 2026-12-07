@@ -1,4 +1,5 @@
 import { gapGuardRules } from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
+import { listeningRules } from "@fluency-arcade/core/game/minigames/listening/listeningRounds";
 import { matchingPairsRules } from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
 import { multipleChoiceRules } from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
 import { sentenceBuildingRules } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
@@ -15,6 +16,7 @@ export const MINIGAME_IDS = [
   "sentence-building",
   "matching-pairs",
   "typing-race",
+  "listening",
 ] as const;
 
 export type MobileMinigameId = (typeof MINIGAME_IDS)[number];
@@ -29,11 +31,20 @@ export const MINIGAME_RULES: Record<MobileRoundMinigameId, RoundRules> = {
   "multiple-choice": multipleChoiceRules,
   "sentence-building": sentenceBuildingRules,
   "matching-pairs": matchingPairsRules,
+  listening: listeningRules,
 };
 
 export const isMinigameId = (id: unknown): id is MobileMinigameId =>
   MINIGAME_IDS.some((known) => known === id);
 
-/** The minigames the pack has content for; a card shows only for these. */
-export const minigamesFor = (pack: LanguagePack): MobileMinigameId[] =>
-  MINIGAME_IDS.filter((id) => HAS_CONTENT[id](pack));
+/**
+ * The minigames the pack has content for; a card shows only for these.
+ * Listening also needs a voice on the device that `speaks` the language.
+ */
+export const minigamesFor = (
+  pack: LanguagePack,
+  speaks: boolean,
+): MobileMinigameId[] =>
+  MINIGAME_IDS.filter(
+    (id) => HAS_CONTENT[id](pack) && (id !== "listening" || speaks),
+  );

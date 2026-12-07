@@ -7,7 +7,12 @@ import { withoutClarifier } from "../../../lib/matching.ts";
 import { seededRandom } from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
-import type { MinigameOptions, Round, RoundDraw } from "../../types.ts";
+import type {
+  MinigameOptions,
+  Round,
+  RoundDraw,
+  RoundRules,
+} from "../../types.ts";
 import {
   choiceDraw,
   choiceRound,
@@ -89,3 +94,10 @@ export function startListeningDraw(
     buildListeningRound(pack, word, Math.random),
   );
 }
+
+/** Listening's rules, the same in every app: its sample round and its draw. */
+export const listeningRules: RoundRules = {
+  id: "listening",
+  sampleRound: (pack) => sampleListeningRound(pack),
+  startDraw: startListeningDraw,
+};

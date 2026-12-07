@@ -1,4 +1,12 @@
-import { isUiSound, type SoundName, SOUNDS, type Voice } from "./soundBank.ts";
+import {
+  ENVELOPE,
+  fillNoise,
+  isUiSound,
+  type SoundName,
+  SOUNDS,
+  type Voice,
+} from "@fluency-arcade/core/features/sound/soundBank";
+
 import { soundOn, storeSoundOn } from "./soundSetting.ts";
 
 /*
@@ -7,18 +15,10 @@ import { soundOn, storeSoundOn } from "./soundSetting.ts";
  * voice, each through its own envelope, into one master gain.
  */
 
-/** The master level: the loudest voice (0.6) peaks at about 0.12 of full scale. */
-const MASTER_LEVEL = 0.2;
 /** Every voice starts this far ahead, so the first is never scheduled in the past. */
 const LEAD_S = 0.01;
-/** The envelope: a linear rise to the voice's level, then an exponential fall to near silence. */
-const ATTACK_S = 0.005;
-const RELEASE_S = 0.03;
-const SILENT = 0.0001;
 /** A source stops this long after its envelope ends. */
 const STOP_AFTER_S = 0.01;
-/** The noise burst's buffer, shared by every noise voice. */
-const NOISE_S = 0.25;
 /** A second play of the same sound this soon after the first is dropped (React's dev Strict Mode, two controller frames). */
 const DEDUPE_MS = 50;
 /** At most one UI sound starts in this window; the rest are dropped, so mashing or key repeat ticks instead of buzzing. */
@@ -89,19 +89,6 @@ function warn(error: unknown) {
   }
 }
 
-/** Fixed-seed noise (mulberry32), so every page load and test run cracks the same. */
-function fillNoise(data: Float32Array) {
-  let seed = 0x5eed;
-
-  for (let i = 0; i < data.length; i++) {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    data[i] = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
-  }
-}
-
 export interface SoundPlayer {
   /** Plays a sound now, unless it is off, the tab is hidden or audio isn't unlocked; such sounds are dropped, never queued. */
   play: (name: SoundName) => void;
@@ -139,7 +126,7 @@ export function createSoundPlayer({
     if (!noise) {
       noise = context.createBuffer(
         1,
-        Math.round(NOISE_S * context.sampleRate),
+        Math.round(ENVELOPE.noiseS * context.sampleRate),
         context.sampleRate,
       );
       fillNoise(noise.getChannelData(0));
@@ -151,7 +138,7 @@ export function createSoundPlayer({
   const masterGain = (context: SoundContext) => {
     if (!master) {
       master = context.createGain();
-      master.gain.value = MASTER_LEVEL;
+      master.gain.value = ENVELOPE.masterLevel;
       master.connect(context.destination);
     }
 
@@ -169,12 +156,12 @@ export function createSoundPlayer({
     const gain = context.createGain();
 
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(voice.level, start + ATTACK_S);
+    gain.gain.linearRampToValueAtTime(voice.level, start + ENVELOPE.attackS);
     gain.gain.setValueAtTime(
       voice.level,
-      Math.max(start + ATTACK_S, end - RELEASE_S),
+      Math.max(start + ENVELOPE.attackS, end - ENVELOPE.releaseS),
     );
-    gain.gain.exponentialRampToValueAtTime(SILENT, end);
+    gain.gain.exponentialRampToValueAtTime(ENVELOPE.silent, end);
     gain.connect(out);
 
     let source: SoundSource;
