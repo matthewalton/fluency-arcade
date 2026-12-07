@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.fluencyarcade.app"
     },
     "android": {
-      "package": "com.fluencyarcade.app",
+      "package": "com.fluencyarcade.app-broken",
       "adaptiveIcon": {
         "backgroundColor": "#2a2440",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
