@@ -92,11 +92,34 @@ export function useArenaMatch(id: string) {
     }
   };
 
+  /**
+   * A read still on its way, and how many reads were asked for. A slow
+   * server answers a read in more than the poll's 2 seconds, so reads would
+   * pile up and slow it further: one at a time, then one more if a ping or
+   * poll came in while it was out.
+   */
+  const reading = useRef(false);
+  const asked = useRef(0);
+
   const refresh = async () => {
+    asked.current += 1;
+
+    if (reading.current) {
+      return;
+    }
+
+    reading.current = true;
+    const before = asked.current;
     const view = await readView(id, listens);
+
+    reading.current = false;
 
     if (view !== undefined) {
       apply(view);
+    }
+
+    if (asked.current !== before) {
+      void refresh();
     }
   };
   const refreshFromEffect = useEffectEvent(refresh);
