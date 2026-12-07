@@ -6,6 +6,7 @@ import {
   raceScore,
 } from "@fluency-arcade/core/game/minigames/typing-race/race";
 import { runsLow } from "@fluency-arcade/core/game/minigames/typing-race/raceInput";
+import { raceRecord } from "@fluency-arcade/core/game/minigames/typing-race/raceRecord";
 import { raceRounds } from "@fluency-arcade/core/game/minigames/typing-race/raceRounds";
 import {
   dealAhead,
@@ -28,8 +29,6 @@ import {
   sendRecord,
 } from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
-
-import { raceRecord } from "./raceRecord";
 
 /**
  * A Typing race run's controller: wires the pure reducer to the countdown,
