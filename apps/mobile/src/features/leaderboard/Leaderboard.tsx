@@ -6,7 +6,7 @@ import { getPackShell } from "@fluency-arcade/core/packs/index";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
@@ -57,7 +57,7 @@ export function Leaderboard({ packId }: { packId: string }) {
       <Text accessibilityRole="header" style={styles.title}>
         {t("nav.leaderboard")}
       </Text>
-      <View style={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <ToggleRow
           label={t("gauntlet.modeLabel")}
           options={GAUNTLET_MODES.map((m) => ({
@@ -82,7 +82,7 @@ export function Leaderboard({ packId }: { packId: string }) {
           style={styles.play}
           labelStyle={styles.playLabel}
         />
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
@@ -110,7 +110,15 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     boxShadow: pixelShadow(6),
   },
-  content: { flex: 1, gap: 16, marginTop: 20, marginRight: 8 },
+  // Clear of the title strip's shadow; it scrolls on a short phone.
+  scroll: { marginTop: 12 },
+  content: {
+    flexGrow: 1,
+    gap: 16,
+    paddingTop: 8,
+    paddingRight: 8,
+    paddingBottom: 8,
+  },
   // The one board: its frame holds the tabs and the chosen period's board.
   boards: {
     backgroundColor: colors.board,

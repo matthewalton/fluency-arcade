@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.words,
     fontSize: 16,
     color: colors.quietInk,
+    textDecorationLine: "underline",
   },
   play: { flex: 1 },
   description: {

@@ -115,5 +115,10 @@ const styles = StyleSheet.create({
   start: { alignSelf: "center", minHeight: 52, marginTop: 10 },
   // A plain secondary link under START AGAIN, tall enough to tap.
   link: { justifyContent: "center", minHeight: 44, paddingHorizontal: 8 },
-  linkText: { fontFamily: fonts.words, fontSize: 17, color: colors.ink },
+  linkText: {
+    fontFamily: fonts.words,
+    fontSize: 17,
+    color: colors.ink,
+    textDecorationLine: "underline",
+  },
 });

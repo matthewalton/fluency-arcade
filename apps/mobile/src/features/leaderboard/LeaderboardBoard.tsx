@@ -122,7 +122,9 @@ const styles = StyleSheet.create({
   dots: {
     height: 20,
     fontFamily: fonts.pixelBold,
-    fontSize: 14,
+    fontSize: 18,
+    lineHeight: 20,
+    letterSpacing: 2,
     color: colors.muted,
     textAlign: "center",
   },
