@@ -6,9 +6,8 @@
  * rows and their server times.
  */
 import { ARENA, ARENA_ATTACKS } from "@fluency-arcade/core/config/game";
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import type { Reason } from "@fluency-arcade/core/game/types";
-
-import type { Seat } from "../versus/versus.ts";
 
 export type AttackKind = (typeof ARENA_ATTACKS)[number];
 

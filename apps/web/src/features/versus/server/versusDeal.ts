@@ -1,9 +1,11 @@
 import { COUNTDOWN_MS, VERSUS } from "@fluency-arcade/core/config/game";
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
+import { boardWinner } from "@fluency-arcade/core/features/versus/versusPairs";
+import {
+  roundDeadline,
+  roundFuseMs,
+} from "@fluency-arcade/core/features/versus/versusRounds";
 import { and, asc, eq, isNull, type SQL, sql } from "drizzle-orm";
-
-import type { Seat } from "@/features/versus/versus";
-import { boardWinner } from "@/features/versus/versusPairs";
-import { roundDeadline, roundFuseMs } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";

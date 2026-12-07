@@ -1,3 +1,5 @@
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
+import { racePiecesOf } from "@fluency-arcade/core/features/versus/versusRace";
 import { duelDirection } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -6,8 +8,6 @@ import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 
 import { rateChallenges } from "@/features/arena/server/challengeRatings";
-import type { Seat } from "@/features/versus/versus";
-import { racePiecesOf } from "@/features/versus/versusRace";
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 
 import { getDb } from "../../../server/db";

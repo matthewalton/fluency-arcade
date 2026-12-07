@@ -1,8 +1,11 @@
+import {
+  otherSeat,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import { and, eq, isNull } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 
-import { otherSeat, type Seat } from "@/features/versus/versus";
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 
 import { getDb } from "../../../server/db";

@@ -3,10 +3,12 @@
  * searcher tries first. Pure, so the order can be tested.
  */
 import { VERSUS } from "@fluency-arcade/core/config/game";
+import {
+  type RoomChoice,
+  sameGames,
+} from "@fluency-arcade/core/features/versus/versusRounds";
 import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Difficulty } from "@fluency-arcade/core/game/types";
-
-import { type RoomChoice, sameGames } from "./versusRounds.ts";
 
 interface OpenRoom {
   openSince: Date | null;

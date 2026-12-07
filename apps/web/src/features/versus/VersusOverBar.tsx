@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
 import {
   otherSeat,
   type RoomSnapshot,
   type Seat,
-} from "@/features/versus/versus";
+} from "@fluency-arcade/core/features/versus/versus";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Button, buttonClass } from "../../components/ui/Button";
-import { seatName } from "./seatName";
 
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";

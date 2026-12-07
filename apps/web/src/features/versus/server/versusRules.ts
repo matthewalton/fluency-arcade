@@ -1,17 +1,20 @@
 import { createHash } from "node:crypto";
 
 import { RULES, VERSUS } from "@fluency-arcade/core/config/game";
-import type { Round } from "@fluency-arcade/core/game/types";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
-import type { versusRoom, versusRound } from "../../../server/schema.ts";
-import { otherSeat, type Seat } from "../versus.ts";
+import {
+  otherSeat,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
 import {
   dealtSettings,
   type DealtWith,
   roomRound,
   type RoomSettings,
-} from "../versusRounds.ts";
+} from "@fluency-arcade/core/features/versus/versusRounds";
+import type { Round } from "@fluency-arcade/core/game/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+
+import type { versusRoom, versusRound } from "../../../server/schema.ts";
 
 /**
  * The versus referee's rules (ADR 0012), worked out from the room and its

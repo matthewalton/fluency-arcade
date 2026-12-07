@@ -1,14 +1,14 @@
+import {
+  isSameChoice,
+  type RoomChoice,
+  shownTicks,
+} from "@fluency-arcade/core/features/versus/versusRounds";
 import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useOptimistic, useTransition } from "react";
 
 import { useSoloSettings } from "@/features/single-player/soloSettings";
 import { useRandomGames } from "@/features/versus/randomGames";
-import {
-  isSameChoice,
-  type RoomChoice,
-  shownTicks,
-} from "@/features/versus/versusRounds";
 import {
   canPickRandom,
   dealableHere,

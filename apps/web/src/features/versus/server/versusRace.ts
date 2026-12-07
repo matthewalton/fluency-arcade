@@ -1,14 +1,16 @@
-import { loadPack } from "@fluency-arcade/core/packs/index";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
-
-import type { RacePlay, Seat } from "@/features/versus/versus";
+import type {
+  RacePlay,
+  Seat,
+} from "@fluency-arcade/core/features/versus/versus";
 import {
   appendTyped,
   raceProgress,
   raceWinner,
   raceWordsOf,
-} from "@/features/versus/versusRace";
+} from "@fluency-arcade/core/features/versus/versusRace";
+import { loadPack } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 
 import { getDb } from "../../../server/db";
 import { versusRound } from "../../../server/schema";

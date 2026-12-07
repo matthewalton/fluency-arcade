@@ -1,14 +1,16 @@
 "use server";
 
-import { loadPack } from "@fluency-arcade/core/packs/index";
-import { updateTag } from "next/cache";
-
 import {
   matchEnded,
   mayChangeSettings,
   type RoomView,
-} from "@/features/versus/versus";
-import { settingsChange, settleChoice } from "@/features/versus/versusRounds";
+} from "@fluency-arcade/core/features/versus/versus";
+import {
+  settingsChange,
+  settleChoice,
+} from "@fluency-arcade/core/features/versus/versusRounds";
+import { loadPack } from "@fluency-arcade/core/packs/index";
+import { updateTag } from "next/cache";
 
 import { VERSUS_TAG } from "./data/versusRecord";
 import { refused, roomSettings, seated, view } from "./versusRequest";

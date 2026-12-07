@@ -1,10 +1,10 @@
 import { RULES } from "@fluency-arcade/core/config/game";
+import type { RoomView } from "@fluency-arcade/core/features/versus/versus";
 import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createTranslator } from "next-intl";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
-import type { RoomView } from "../src/features/versus/versus";
 import { test as signedIn } from "./fixtures/signedIn";
 
 const messages: InterfaceText = en;

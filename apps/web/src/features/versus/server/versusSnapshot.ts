@@ -1,16 +1,16 @@
-import { loadPack } from "@fluency-arcade/core/packs/index";
-
 import {
   roomChannel,
   type RoomSnapshot,
   snapshotSeq,
   type VersusRound,
-} from "@/features/versus/versus";
+} from "@fluency-arcade/core/features/versus/versus";
 import {
   claimedKeys,
   lockoutEndMs,
   seatRound,
-} from "@/features/versus/versusPairs";
+} from "@fluency-arcade/core/features/versus/versusPairs";
+import { loadPack } from "@fluency-arcade/core/packs/index";
+
 import { matchRowOf } from "@/features/versus/versusRecord";
 
 import { getDb } from "../../../server/db";

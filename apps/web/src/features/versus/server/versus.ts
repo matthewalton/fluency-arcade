@@ -1,17 +1,17 @@
 "use server";
 
 import { HISTORY_LIMITS, RACE, VERSUS } from "@fluency-arcade/core/config/game";
-import { updateTag } from "next/cache";
-import { z } from "zod";
-
 import {
   matchEnded,
   roomChannel,
   type RoomView,
   seatClientId,
-} from "@/features/versus/versus";
+} from "@fluency-arcade/core/features/versus/versus";
+import type { RealtimeGrant } from "@fluency-arcade/core/lib/realtime";
+import { updateTag } from "next/cache";
+import { z } from "zod";
+
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
-import type { RealtimeGrant } from "@/lib/realtime";
 
 import { listenGrant } from "../../../server/realtime";
 import { VERSUS_TAG } from "./data/versusRecord";

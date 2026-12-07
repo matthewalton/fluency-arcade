@@ -2,9 +2,9 @@
  * Versus: what the server tells both browsers about a room (ADR 0012). Plain
  * data and pure helpers, shared by the server and the browser.
  */
-import { VERSUS } from "@fluency-arcade/core/config/game";
-import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
-import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+import { VERSUS } from "../../config/game.ts";
+import type { VersusMinigameId } from "../../game/minigames/shared/ids.ts";
+import type { RaceText } from "../../game/minigames/typing-race/raceText.ts";
 import type {
   Difficulty,
   Direction,
@@ -12,8 +12,7 @@ import type {
   Reason,
   Round,
   Side,
-} from "@fluency-arcade/core/game/types";
-
+} from "../../game/types.ts";
 import type { RaceProgress } from "./versusRace.ts";
 
 /** PLAYER 1 made the room; PLAYER 2 joined it. */

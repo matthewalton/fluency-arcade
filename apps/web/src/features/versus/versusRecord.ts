@@ -4,10 +4,13 @@
  * rows. Pure, so the server and the tests share it.
  */
 import { VERSUS } from "@fluency-arcade/core/config/game";
+import type {
+  RoomSnapshot,
+  Seat,
+} from "@fluency-arcade/core/features/versus/versus";
 import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 
 import type { versusMatch, versusRoom } from "../../server/schema";
-import type { RoomSnapshot, Seat } from "./versus";
 
 export type MatchRow = typeof versusMatch.$inferInsert;
 type MatchEnd = (typeof versusMatch.$inferSelect)["reason"];

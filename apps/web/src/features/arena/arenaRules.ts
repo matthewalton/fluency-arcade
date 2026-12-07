@@ -8,11 +8,10 @@ import {
   fuseForStage,
   RULES,
 } from "@fluency-arcade/core/config/game";
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import type { ArenaMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Reason } from "@fluency-arcade/core/game/types";
 import { eloAfter } from "@fluency-arcade/core/lib/elo";
-
-import type { Seat } from "../versus/versus.ts";
 
 /** An Arena rating after one match against a rival rated `rival`, for an account that has played `played` Arena matches in the pack before. */
 export function arenaRatingAfter(

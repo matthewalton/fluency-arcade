@@ -1,8 +1,10 @@
-import type { RoomSnapshot } from "@/features/versus/versus";
-import { roomChannel } from "@/features/versus/versus";
+import type { RoomSnapshot } from "@fluency-arcade/core/features/versus/versus";
+import { roomChannel } from "@fluency-arcade/core/features/versus/versus";
+import type { RealtimeGrant } from "@fluency-arcade/core/lib/realtime";
+import { listenToChannel } from "@fluency-arcade/core/lib/realtimeLine";
+
 import { reportRoomFault } from "@/features/versus/versusFaults";
-import type { RealtimeGrant } from "@/lib/realtime";
-import { listenToChannel } from "@/lib/realtimeLine";
+import { BROWSER_LINE } from "@/lib/browserLine";
 
 /**
  * A browser's line to its room's channel (ADR 0012): the server's snapshots,
@@ -21,17 +23,22 @@ export function listenToRoom(
     snapshot: () => RoomSnapshot | null;
   },
 ): () => void {
-  return listenToChannel(roomChannel(code), getToken, {
-    onMessage: (name, data) => {
-      if (name === "room") {
-        // The server publishes only snapshots under this name.
-        handlers.onSnapshot(data as RoomSnapshot);
-      }
+  return listenToChannel(
+    roomChannel(code),
+    getToken,
+    {
+      onMessage: (name, data) => {
+        if (name === "room") {
+          // The server publishes only snapshots under this name.
+          handlers.onSnapshot(data as RoomSnapshot);
+        }
+      },
+      onLeave: handlers.onLeave,
+      onOpen: handlers.onOpen,
+      onFault: (fault, detail) => {
+        reportRoomFault(fault, detail, handlers.snapshot());
+      },
     },
-    onLeave: handlers.onLeave,
-    onOpen: handlers.onOpen,
-    onFault: (fault, detail) => {
-      reportRoomFault(fault, detail, handlers.snapshot());
-    },
-  });
+    BROWSER_LINE,
+  );
 }

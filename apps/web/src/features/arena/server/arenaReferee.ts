@@ -1,4 +1,10 @@
 import { ARENA, COUNTDOWN_MS, RULES } from "@fluency-arcade/core/config/game";
+import {
+  otherSeat,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+import { BOARD_SEPARATOR } from "@fluency-arcade/core/features/versus/versusPairs";
+import { roundDeadline } from "@fluency-arcade/core/features/versus/versusRounds";
 import { gapsByItem } from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
 import {
   isBuildable,
@@ -14,9 +20,6 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { and, eq, inArray, isNull, lt } from "drizzle-orm";
 
 import { sha256Hex } from "@/features/versus/server/versusRules";
-import { otherSeat, type Seat } from "@/features/versus/versus";
-import { BOARD_SEPARATOR } from "@/features/versus/versusPairs";
-import { roundDeadline } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { type arenaMatch, arenaRound, itemStat } from "../../../server/schema";

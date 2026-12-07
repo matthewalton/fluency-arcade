@@ -1,5 +1,15 @@
 "use client";
 
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
+import {
+  matchEnded,
+  mayChangeSettings,
+  otherSeat,
+  type RacePlay,
+  type RoomSnapshot,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
 import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
@@ -10,16 +20,6 @@ import {
   RaceResultTable,
 } from "./RaceResults";
 import { RoomSettingsLine } from "./RoomSettings";
-import { seatName } from "./seatName";
-import {
-  matchEnded,
-  mayChangeSettings,
-  otherSeat,
-  type RacePlay,
-  type RoomSnapshot,
-  type Seat,
-} from "./versus";
-import type { RoomChoice } from "./versusRounds";
 
 import go from "../duel/gameOver.module.css";
 import v from "./versus.module.css";

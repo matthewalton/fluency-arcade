@@ -1,3 +1,4 @@
+import type { VersusBandView } from "@fluency-arcade/core/features/versus/versusBand";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { AnimatingPair } from "@fluency-arcade/core/game/matchBoard";
 import type {
@@ -17,7 +18,6 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { ComponentType } from "react";
 
 import type { Account } from "../features/account/useAccount";
-import type { VersusBandView } from "../features/versus/versusBand";
 
 /** Props for a minigame's title-screen preview and how-to steps. */
 export interface ShowcaseProps {

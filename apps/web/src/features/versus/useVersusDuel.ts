@@ -1,16 +1,15 @@
 import { FUSE_SEGMENTS, RULES } from "@fluency-arcade/core/config/game";
-import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
-import type { Round } from "@fluency-arcade/core/game/types";
-import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-
 import {
   loserSide,
   otherSeat,
   type RoomSnapshot,
   type Seat,
   type VersusRound,
-} from "./versus";
-import { lockoutPips } from "./versusPairsView";
+} from "@fluency-arcade/core/features/versus/versus";
+import { lockoutPips } from "@fluency-arcade/core/features/versus/versusPairsView";
+import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
+import type { Round } from "@fluency-arcade/core/game/types";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 /** How often the controller catches the screen up with the server's clock. */
 const FRAME_MS = 50;

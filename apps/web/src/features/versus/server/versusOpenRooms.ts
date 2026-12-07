@@ -1,5 +1,10 @@
 import { VERSUS_RATING } from "@fluency-arcade/core/config/game";
 import {
+  roomChannel,
+  seatClientId,
+} from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
+import {
   and,
   asc,
   eq,
@@ -17,8 +22,6 @@ import {
   searchOrder,
   seatInFirst,
 } from "@/features/versus/matchmaking";
-import { roomChannel, seatClientId } from "@/features/versus/versus";
-import type { RoomChoice } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { presentClients } from "../../../server/realtime";

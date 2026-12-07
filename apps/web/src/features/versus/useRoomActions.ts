@@ -1,3 +1,4 @@
+import { isRoomCode } from "@fluency-arcade/core/features/versus/versus";
 import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
@@ -8,7 +9,6 @@ import { useLayoutEffect, useReducer, useRef } from "react";
 
 import { createRoom, joinRoom } from "@/features/versus/server/versus";
 import { findOpponent } from "@/features/versus/server/versusSearch";
-import { isRoomCode } from "@/features/versus/versus";
 
 import { roomActionsReducer, START } from "./roomActions";
 import { keepSeat } from "./versusSeat";

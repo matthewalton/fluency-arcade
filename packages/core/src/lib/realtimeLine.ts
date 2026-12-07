@@ -1,4 +1,4 @@
-import { LOCAL_REALTIME_PATH, type RealtimeGrant } from "@/lib/realtime";
+import { LOCAL_REALTIME_PATH, type RealtimeGrant } from "./realtime.ts";
 
 /**
  * What went wrong with a browser's line to its Ably channel, in Ably's own
@@ -15,24 +15,33 @@ export interface FaultDetail {
 }
 
 /**
- * A browser's line to an Ably channel (ADR 0012; a Versus room's, an Arena
- * match's), spoken in
- * Ably's realtime protocol over a plain WebSocket, so there is no SDK. The
- * browser listens for the server's snapshots and enters the channel's
- * presence, which is how the server knows this seat is still here; it never
- * publishes. The token comes from our server and allows only that. A dropped
- * connection (an expired token included) reconnects with a fresh token after
- * a short wait; Ably keeps a dropped seat present for 15 seconds, so a quick
- * reconnect is never seen as leaving. Each kind of fault is told once per
- * visit to Sentry, however many retries it takes. Off the live site the same
- * messages come from the local stand-in over Server-Sent Events (ADR 0022).
+ * A client's line to an Ably channel (ADR 0012; a Versus room's, an Arena
+ * match's), spoken in Ably's realtime protocol over a plain WebSocket, so
+ * there is no SDK. The client listens for the server's snapshots and enters
+ * the channel's presence, which is how the server knows this seat is still
+ * here; it never publishes. The token comes from our server and allows only
+ * that. A dropped connection (an expired token included) reconnects with a
+ * fresh token after a short wait; Ably keeps a dropped seat present for 15
+ * seconds, so a quick reconnect is never seen as leaving. Each kind of fault
+ * is told once per visit, however many retries it takes. Off the live site
+ * the same messages come from the local stand-in's event stream (ADR 0022).
+ * Each app opens the socket or the stream its own way (`OpenLine`): the
+ * browser with `WebSocket` and `EventSource`, the mobile app with React
+ * Native's `WebSocket` and `expo/fetch` streaming.
  */
-const REALTIME = "wss://realtime.ably.io/";
 const RETRY_MS = 2_000;
 /** Reconnect if nothing (not even a heartbeat) arrives for the server's idle interval plus this. */
 const IDLE_GRACE_MS = 10_000;
 /** How long Ably keeps a dropped seat present: down longer than this, the line counts as suspended. */
 const SUSPENDED_MS = 15_000;
+
+/** Ably's WebSocket address for a grant's token. */
+export const ablySocketUrl = (token: string) =>
+  `wss://realtime.ably.io/?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(token)}`;
+
+/** The local stand-in's event stream for a grant's token, under the site's origin. */
+export const localStreamPath = (token: string) =>
+  `${LOCAL_REALTIME_PATH}/${encodeURIComponent(token)}`;
 
 /** Ably protocol message actions used here. */
 const A = {
@@ -57,40 +66,16 @@ interface Line {
   close: () => void;
 }
 
-/** Opens the line a grant is for; `onData` gets each protocol message, `onDown` a dropped line. */
-function openLine(
+/**
+ * Opens the line a grant is for; `onData` gets each protocol message, `onDown`
+ * a dropped line. The stand-in attaches and enters presence for the client,
+ * so its line's `send` does nothing.
+ */
+export type OpenLine = (
   grant: RealtimeGrant,
   onData: (data: string) => void,
   onDown: () => void,
-): Line {
-  if (grant.via === "local") {
-    const events = new EventSource(
-      `${LOCAL_REALTIME_PATH}/${encodeURIComponent(grant.token)}`,
-    );
-
-    events.onmessage = (e: MessageEvent<string>) => onData(e.data);
-    // EventSource would retry with the spent token; `onDown` reconnects with a fresh one.
-    events.onerror = onDown;
-
-    // The stand-in attaches and enters presence for the browser, so there is nothing to send.
-    return { send: () => undefined, close: () => events.close() };
-  }
-
-  const ws = new WebSocket(
-    `${REALTIME}?v=2&format=json&heartbeats=true&access_token=${encodeURIComponent(grant.token)}`,
-  );
-
-  ws.onmessage = (e: MessageEvent<string>) => onData(e.data);
-  ws.onclose = ws.onerror = onDown;
-
-  return {
-    send: (data) => ws.send(data),
-    close: () => {
-      ws.onclose = ws.onmessage = ws.onerror = null;
-      ws.close();
-    },
-  };
-}
+) => Line;
 
 interface ProtocolMessage {
   action: number;
@@ -113,14 +98,24 @@ export function listenToChannel(
     /** Told once per kind of fault per visit. */
     onFault: (fault: LineFault, detail: FaultDetail) => void;
   },
+  client: {
+    openLine: OpenLine;
+    /**
+     * Runs `tell` once the client is online (now, if it is), so a fault is
+     * told where it can reach the error tracker; returns what cancels a wait.
+     */
+    whenOnline: (tell: () => void) => () => void;
+  },
 ): () => void {
+  type Timer = ReturnType<typeof setTimeout>;
   let socket: Line | null = null;
-  let retry: number | undefined;
-  let idle: number | undefined;
+  let retry: Timer | undefined;
+  let idle: Timer | undefined;
   let idleMs = 15_000;
   let stopped = false;
   let lastAlive = Date.now();
-  let suspended: number | undefined;
+  let suspended: Timer | undefined;
+  let cancelOnline = () => {};
   const faulted = new Set<LineFault>();
 
   const fault = (kind: LineFault, detail: FaultDetail) => {
@@ -134,17 +129,13 @@ export function listenToChannel(
       downSeconds: Math.round((Date.now() - lastAlive) / 1000),
     });
   };
-  // A player whose own network dropped can't reach Sentry either, so it is told once they are back online.
+  // A player whose own network dropped can't reach the error tracker either, so it is told once they are back online.
   const suspend = () => {
-    if (navigator.onLine) {
-      toldSuspended();
-    } else {
-      window.addEventListener("online", toldSuspended, { once: true });
-    }
+    cancelOnline = client.whenOnline(toldSuspended);
   };
 
   const drop = () => {
-    window.clearTimeout(idle);
+    clearTimeout(idle);
 
     socket?.close();
     socket = null;
@@ -159,9 +150,9 @@ export function listenToChannel(
       return;
     }
 
-    retry = window.setTimeout(() => void connect(), RETRY_MS);
+    retry = setTimeout(() => void connect(), RETRY_MS);
     // Silent since the last message: suspended once that is longer than Ably keeps the seat, unless the channel attaches first.
-    suspended ??= window.setTimeout(
+    suspended ??= setTimeout(
       suspend,
       Math.max(0, lastAlive + SUSPENDED_MS - Date.now()),
     );
@@ -170,8 +161,8 @@ export function listenToChannel(
   /** Any message proves the line is alive; silence past the idle interval means it isn't. */
   const alive = () => {
     lastAlive = Date.now();
-    window.clearTimeout(idle);
-    idle = window.setTimeout(reconnect, idleMs + IDLE_GRACE_MS);
+    clearTimeout(idle);
+    idle = setTimeout(reconnect, idleMs + IDLE_GRACE_MS);
   };
 
   const send = (m: object) => socket?.send(JSON.stringify(m));
@@ -196,7 +187,7 @@ export function listenToChannel(
           msgSerial: 0,
           presence: [{ action: P.enter }],
         });
-        window.clearTimeout(suspended);
+        clearTimeout(suspended);
         suspended = undefined;
         handlers.onOpen(true);
         break;
@@ -256,7 +247,7 @@ export function listenToChannel(
     }
 
     if (!grant) {
-      retry = window.setTimeout(() => void connect(), RETRY_MS);
+      retry = setTimeout(() => void connect(), RETRY_MS);
 
       return;
     }
@@ -264,7 +255,7 @@ export function listenToChannel(
     // This seat's own presence id, so its own comings and goings are ignored.
     let mine: string | null = null;
 
-    socket = openLine(
+    socket = client.openLine(
       grant,
       (data) => {
         alive();
@@ -294,9 +285,9 @@ export function listenToChannel(
 
   return () => {
     stopped = true;
-    window.clearTimeout(retry);
-    window.clearTimeout(suspended);
-    window.removeEventListener("online", toldSuspended);
+    clearTimeout(retry);
+    clearTimeout(suspended);
+    cancelOnline();
     drop();
   };
 }

@@ -7,29 +7,23 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  LISTENING,
-  MAX_TIER,
-  RULES,
-  VERSUS,
-} from "@fluency-arcade/core/config/game";
+import { LISTENING, MAX_TIER, RULES, VERSUS } from "../../config/game.ts";
 import {
   buildSentenceRound,
   builtSentence,
   sentencePool,
-} from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
-import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
-import { sameAnswer } from "@fluency-arcade/core/game/minigames/shared/sameAnswer";
-import { normalizeAnswer } from "@fluency-arcade/core/lib/matching";
+} from "../../game/minigames/sentence-building/sentenceBuildingRounds.ts";
+import type { VersusMinigameId } from "../../game/minigames/shared/ids.ts";
+import { sameAnswer } from "../../game/minigames/shared/sameAnswer.ts";
+import { normalizeAnswer } from "../../lib/matching.ts";
 import {
   askableGaps,
   askableWords,
   itemTier,
   listPacks,
   loadPack,
-} from "@fluency-arcade/core/packs/index";
-import type { GapPrompt, LanguagePack } from "@fluency-arcade/core/packs/types";
-
+} from "../../packs/index.ts";
+import type { GapPrompt, LanguagePack } from "../../packs/types.ts";
 import {
   canDeal,
   canDealRandom,

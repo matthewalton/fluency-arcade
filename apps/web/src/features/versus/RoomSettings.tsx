@@ -1,11 +1,11 @@
 "use client";
 
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
 import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useSpeaks } from "@/features/sound/useVoices";
-import type { RoomChoice } from "@/features/versus/versusRounds";
 
 import { DirectionLabel } from "../../components/DirectionLabel";
 import { Button } from "../../components/ui/Button";

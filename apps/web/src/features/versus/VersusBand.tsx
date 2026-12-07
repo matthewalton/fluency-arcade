@@ -1,9 +1,8 @@
+import type { VersusBandView } from "@fluency-arcade/core/features/versus/versusBand";
+import { LOCKOUT_PIPS } from "@fluency-arcade/core/features/versus/versusPairsView";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
-
-import type { VersusBandView } from "@/features/versus/versusBand";
-import { LOCKOUT_PIPS } from "@/features/versus/versusPairsView";
 
 import { LangSpan, wordBreakStyle } from "../../components/LangSpan";
 

@@ -1,10 +1,12 @@
 import {
+  canDeal,
+  type RoomSettings,
+} from "@fluency-arcade/core/features/versus/versusRounds";
+import {
   VERSUS_MINIGAME_IDS,
   type VersusMinigameId,
 } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
-import { canDeal, type RoomSettings } from "../features/versus/versusRounds.ts";
 
 /** A Versus game card: one game, or RANDOM. */
 export type GamePick = VersusMinigameId | "random";

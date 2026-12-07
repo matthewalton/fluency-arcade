@@ -1,8 +1,11 @@
 import { DIFFICULTIES, RACE_TEXTS } from "@fluency-arcade/core/config/game";
+import {
+  isRoomCode,
+  type RoomView,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
 import { VERSUS_MINIGAME_IDS } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { z } from "zod";
-
-import { isRoomCode, type RoomView, type Seat } from "@/features/versus/versus";
 
 import { DIRECTIONS } from "../../../server/schema";
 import { findRoom } from "./versusRoom";

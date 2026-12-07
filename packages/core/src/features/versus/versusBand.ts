@@ -3,9 +3,30 @@
  * solo's feedback. Plain data, so the prompt board and a play area draw the
  * same thing. Relative imports keep it loadable by `node --test`.
  */
-import type { Outcome, Phase } from "@fluency-arcade/core/game/types";
+import type { Outcome, Phase } from "../../game/types.ts";
 
-import type { Translator } from "@/i18n/translator";
+/** The band's labels, read from the app's interface text: its translator (next-intl's on the web, use-intl's in the mobile app) fits as it is. */
+interface VersusBandText {
+  (
+    key:
+      | "versus.wrongPair"
+      | "versus.lockedOut"
+      | "versus.bothWrong"
+      | "versus.bothSlow",
+  ): string;
+  (
+    key: "versus.youFirst" | "versus.rivalFirst",
+    values: { rival: string },
+  ): string;
+  (
+    key: "versus.boardWon" | "versus.boardDraw" | "versus.boardTimeDraw",
+    values: { mine: number; theirs: number },
+  ): string;
+  (
+    key: "versus.boardLost",
+    values: { mine: number; theirs: number; rival: string },
+  ): string;
+}
 
 export interface VersusBandView {
   /** right: you struck first; wrong: the rival did; none: nobody was right; out: you answered wrong and wait. */
@@ -31,7 +52,7 @@ function boardEndBand(
   outcome: Outcome,
   { you, rival }: BoardBand,
   rivalName: string,
-  t: Translator,
+  t: VersusBandText,
 ): VersusBandView {
   const pairs = { mine: you, theirs: rival };
 
@@ -79,7 +100,7 @@ export function versusBand(
     /** A shared Matching pairs board: a whole board, so no one answer to show. */
     board?: BoardBand;
   },
-  t: Translator,
+  t: VersusBandText,
 ): VersusBandView | null {
   if (phase === "resolving" && outcome && board) {
     return boardEndBand(outcome, board, rivalName, t);

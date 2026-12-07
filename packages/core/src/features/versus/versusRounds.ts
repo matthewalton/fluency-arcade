@@ -11,41 +11,36 @@ import {
   RACE,
   VERSUS,
   versusFuse,
-} from "@fluency-arcade/core/config/game";
+} from "../../config/game.ts";
 import {
   buildGapRound,
   gapPool,
-} from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
-import { seededListeningRound } from "@fluency-arcade/core/game/minigames/listening/listeningRounds";
+} from "../../game/minigames/gap-guard/gapGuardRounds.ts";
+import { seededListeningRound } from "../../game/minigames/listening/listeningRounds.ts";
 import {
   matchPool,
   nextBoardWords,
-} from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
-import { seededChoiceRound } from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
+} from "../../game/minigames/matching-pairs/matchingPairsRounds.ts";
+import { seededChoiceRound } from "../../game/minigames/multiple-choice/multipleChoiceRounds.ts";
 import {
   rankedSentenceRound,
   sentencePool,
-} from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
-import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+} from "../../game/minigames/sentence-building/sentenceBuildingRounds.ts";
+import { HAS_CONTENT } from "../../game/minigames/shared/content.ts";
 import {
   VERSUS_MINIGAME_IDS,
   type VersusMinigameId,
-} from "@fluency-arcade/core/game/minigames/shared/ids";
-import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
+} from "../../game/minigames/shared/ids.ts";
+import type { RaceText } from "../../game/minigames/typing-race/raceText.ts";
 import {
   buildRound,
   promptCards,
-} from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
-import type {
-  Difficulty,
-  Direction,
-  Round,
-} from "@fluency-arcade/core/game/types";
-import { isAcceptedAnswer } from "@fluency-arcade/core/lib/matching";
-import { drawOrder, rankOrder } from "@fluency-arcade/core/lib/random";
-import { wordsUpToTier } from "@fluency-arcade/core/packs/index";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
+} from "../../game/minigames/word-strike/wordStrikeRounds.ts";
+import type { Difficulty, Direction, Round } from "../../game/types.ts";
+import { isAcceptedAnswer } from "../../lib/matching.ts";
+import { drawOrder, rankOrder } from "../../lib/random.ts";
+import { wordsUpToTier } from "../../packs/index.ts";
+import type { LanguagePack } from "../../packs/types.ts";
 import { BOARD_SEPARATOR, rankedBoardRound } from "./versusPairs.ts";
 import { dealRace, raceRound } from "./versusRace.ts";
 

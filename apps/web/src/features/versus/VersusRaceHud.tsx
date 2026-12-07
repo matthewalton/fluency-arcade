@@ -1,10 +1,9 @@
 import { RACE } from "@fluency-arcade/core/config/game";
+import type { RaceProgress } from "@fluency-arcade/core/features/versus/versusRace";
 import { clockText } from "@fluency-arcade/core/game/minigames/typing-race/race";
 import { useTranslations } from "next-intl";
 
 import { ClockIcon } from "@/game/minigames/typing-race/RaceHud";
-
-import type { RaceProgress } from "./versusRace";
 
 import r from "@/game/minigames/typing-race/race.module.css";
 
