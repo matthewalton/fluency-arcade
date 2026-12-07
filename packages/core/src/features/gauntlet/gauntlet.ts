@@ -4,9 +4,13 @@
  * run out. No React, so `node --test` can test them.
  */
 import { FUSE, GAUNTLET, type GAUNTLET_MODES } from "../../config/game.ts";
-import type { RoundMinigameId } from "../../game/minigames/shared/ids.ts";
+import type {
+  MinigameId,
+  RoundMinigameId,
+} from "../../game/minigames/shared/ids.ts";
 import type {
   Difficulty,
+  Phase,
   PlayedRound,
   Reason,
   Round,
@@ -35,6 +39,14 @@ export const newRun = (mode: GauntletMode): GauntletRun => ({
   game: null,
   intro: false,
 });
+
+/**
+ * Whether the Single player area offers a run with these minigames (those
+ * the pack can play): it needs two it deals in rounds, since a run never
+ * deals the same game twice in a row and never deals Typing race.
+ */
+export const offersGauntlet = (games: readonly MinigameId[]): boolean =>
+  games.filter((game) => game !== "typing-race").length >= 2;
 
 export const gauntletHearts = (mode: GauntletMode): number =>
   GAUNTLET.hearts[mode];
@@ -72,7 +84,7 @@ export function gauntletFuse(game: RoundMinigameId, round: number): number {
  * this many finished rounds, 0 to 1. Difficult has no end, so it is full once
  * reached.
  */
-export function ladderFill(finished: number): [number, number, number] {
+function ladderFill(finished: number): [number, number, number] {
   const share = (from: number, to: number) =>
     Math.min(1, Math.max(0, (finished - from) / (to - from)));
 
@@ -81,6 +93,23 @@ export function ladderFill(finished: number): [number, number, number] {
     share(GAUNTLET.easyRounds, GAUNTLET.normalRounds),
     finished >= GAUNTLET.normalRounds ? 1 : 0,
   ];
+}
+
+/**
+ * The HUD's ladder during a run's `round` (the run's `round`, 0 before the
+ * first) in this phase: the step the next round is played at, and how full
+ * each step is. The round being played counts once it resolves.
+ */
+export function ladderAt(
+  round: number,
+  phase: Phase,
+): { step: Difficulty; fill: [number, number, number] } {
+  const finished =
+    phase === "resolving" || phase === "gameOver"
+      ? round
+      : Math.max(0, round - 1);
+
+  return { step: difficultyAt(finished + 1), fill: ladderFill(finished) };
 }
 
 /** A random game other than the one just played; a lone game repeats rather than leave nothing to deal. */

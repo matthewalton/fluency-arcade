@@ -1,7 +1,4 @@
-import {
-  difficultyAt,
-  ladderFill,
-} from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import { ladderAt } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
@@ -19,12 +16,7 @@ export function GauntletHud({ state }: { state: DuelState }) {
 
   const { hearts, maxHearts, hurtKey, best, phase } = state;
   const round = state.gauntlet?.round ?? 0;
-  // The round being played isn't finished until it resolves.
-  const finished =
-    phase === "resolving" || phase === "gameOver"
-      ? round
-      : Math.max(0, round - 1);
-  const step = difficultyAt(finished + 1);
+  const { step, fill } = ladderAt(round, phase);
 
   return (
     <>
@@ -68,7 +60,7 @@ export function GauntletHud({ state }: { state: DuelState }) {
           name: t(`difficulty.names.${step}`),
         })}
       >
-        {ladderFill(finished).map((share, i) => (
+        {fill.map((share, i) => (
           <span
             key={i}
             style={{ backgroundSize: `${String(share * 100)}% 100%` }}
