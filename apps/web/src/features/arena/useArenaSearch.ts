@@ -22,26 +22,47 @@ export function useArenaSearch(packId: string) {
   const [failed, setFailed] = useState(false);
   const waiting = useRef<string | null>(null);
   const paired = useRef(false);
+  /**
+   * An ask still on its way. Next.js runs a page's server actions one at a
+   * time, so asks sent faster than the server answers would queue up ahead
+   * of the channel's grant, and this player would never show as present.
+   */
+  const asking = useRef(false);
 
   const ask = async () => {
+    if (asking.current) {
+      return;
+    }
+
+    asking.current = true;
+
+    // A catch, not `finally`: the React Compiler can't compile `finally`.
+    let found: ArenaSearch | null = null;
+
     try {
-      const found = await findArenaRival({ packId, waiting: waiting.current });
-
-      if (!found) {
-        setFailed(true);
-
-        return;
-      }
-
-      waiting.current = found.matchId;
-      setSearch(found);
-
-      if (found.paired && !paired.current) {
-        paired.current = true;
-        router.replace(`/arena/${found.matchId}`);
-      }
+      found = await findArenaRival({ packId, waiting: waiting.current });
     } catch {
+      found = null;
+    }
+
+    asking.current = false;
+    land(found);
+  };
+
+  /** Takes in an ask's answer: the search so far, or the match once paired. */
+  const land = (found: ArenaSearch | null) => {
+    if (!found) {
       setFailed(true);
+
+      return;
+    }
+
+    waiting.current = found.matchId;
+    setSearch(found);
+
+    if (found.paired && !paired.current) {
+      paired.current = true;
+      router.replace(`/arena/${found.matchId}`);
     }
   };
   const askFromEffect = useEffectEvent(ask);
