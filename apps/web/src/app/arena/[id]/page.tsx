@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ArenaMatchPage({ params }: PageProps<"/arena/[id]">) {
   // The id is only known per request, so it streams in behind the static shell.
   return (
-    <Suspense fallback={<RoomFallback />}>
+    <Suspense fallback={<RoomFallback arena />}>
       <Match params={params} />
     </Suspense>
   );
