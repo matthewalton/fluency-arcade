@@ -8,15 +8,17 @@ import { PixelArt } from "./PixelArt";
 /** A full heart's one white pixel. */
 const SHINE = ["0000000", "0100000"];
 
-/** A row of pixel hearts: `count` full ones of `max`, the rest empty. */
+/** A row of pixel hearts: `count` full ones of `max`, the rest empty. Full ones are the player's teal unless `color` says otherwise. */
 export function HeartRow({
   count,
   max,
   label,
+  color = colors.player,
 }: {
   count: number;
   max: number;
   label: string;
+  color?: string;
 }) {
   return (
     <View
@@ -31,7 +33,7 @@ export function HeartRow({
           <PixelArt
             rows={HEART_ROWS}
             px={HEART_PX}
-            color={i < count ? colors.player : colors.line}
+            color={i < count ? color : colors.line}
           />
           {i < count && (
             <View style={StyleSheet.absoluteFill}>

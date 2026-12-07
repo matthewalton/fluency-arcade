@@ -1,3 +1,4 @@
+import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import { createContext, type ReactNode, use, useState } from "react";
@@ -10,6 +11,7 @@ interface Settings extends StoredSettings {
   setDifficulty: (difficulty: Difficulty) => void;
   setDirection: (direction: Direction) => void;
   setRaceText: (raceText: RaceText) => void;
+  setGauntletMode: (mode: GauntletMode) => void;
   setSoundOn: (on: boolean) => void;
 }
 
@@ -39,6 +41,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setDifficulty: (difficulty) => set("difficulty", difficulty),
         setDirection: (direction) => set("direction", direction),
         setRaceText: (raceText) => set("raceText", raceText),
+        setGauntletMode: (mode) => set("gauntletMode", mode),
         setSoundOn: (on) => set("sound", on ? "on" : "off"),
       }}
     >

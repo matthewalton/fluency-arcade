@@ -19,8 +19,9 @@ import type { LanguagePack } from "../../packs/types.ts";
 import {
   difficultyAt,
   gauntletHearts,
-  ladderFill,
+  ladderAt,
   missedMost,
+  offersGauntlet,
   pickGame,
   roundsByGame,
   startGauntletDraw,
@@ -84,14 +85,41 @@ describe("difficultyAt", () => {
   });
 });
 
-describe("ladderFill", () => {
+describe("ladderAt", () => {
   it("fills each step of the ladder by the rounds finished", () => {
-    assert.deepEqual(ladderFill(0), [0, 0, 0]);
-    assert.deepEqual(ladderFill(7), [0.7, 0, 0]);
-    assert.deepEqual(ladderFill(10), [1, 0, 0]);
-    assert.deepEqual(ladderFill(15), [1, 0.5, 0]);
-    assert.deepEqual(ladderFill(20), [1, 1, 1]);
-    assert.deepEqual(ladderFill(33), [1, 1, 1]);
+    assert.deepEqual(ladderAt(1, "playing").fill, [0, 0, 0]);
+    assert.deepEqual(ladderAt(7, "resolving").fill, [0.7, 0, 0]);
+    assert.deepEqual(ladderAt(11, "playing").fill, [1, 0, 0]);
+    assert.deepEqual(ladderAt(15, "gameOver").fill, [1, 0.5, 0]);
+    assert.deepEqual(ladderAt(20, "resolving").fill, [1, 1, 1]);
+    assert.deepEqual(ladderAt(33, "playing").fill, [1, 1, 1]);
+  });
+
+  it("doesn't count the round being played until it resolves", () => {
+    assert.deepEqual(ladderAt(8, "playing").fill, [0.7, 0, 0]);
+    assert.deepEqual(ladderAt(8, "resolving").fill, [0.8, 0, 0]);
+  });
+
+  it("is empty before the first round", () => {
+    assert.deepEqual(ladderAt(0, "idle"), { step: "easy", fill: [0, 0, 0] });
+  });
+
+  it("names the step the next round is played at", () => {
+    assert.equal(ladderAt(10, "playing").step, "easy");
+    assert.equal(ladderAt(10, "resolving").step, "normal");
+    assert.equal(ladderAt(21, "playing").step, "hard");
+  });
+});
+
+describe("offersGauntlet", () => {
+  it("offers a run while two games it deals in rounds can deal", () => {
+    assert.equal(offersGauntlet(["word-strike", "gap-guard"]), true);
+    assert.equal(offersGauntlet(["word-strike"]), false);
+    assert.equal(offersGauntlet([]), false);
+  });
+
+  it("never counts Typing race, which a run never deals", () => {
+    assert.equal(offersGauntlet(["word-strike", "typing-race"]), false);
   });
 });
 
