@@ -1,40 +1,43 @@
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { type ComponentType, useEffect, useState } from "react";
-import {
-  Animated,
-  KeyboardAvoidingView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Animated, StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
-import { PixelButton } from "@/components/ui/PixelButton";
-import type { ControlsProps } from "@/game/controlsProps";
-import { ChoiceControls } from "@/game/minigames/gap-guard/ChoiceControls";
+import type { ControlsProps, PlayAreaProps } from "@/game/controlsProps";
+import { MatchPlayArea } from "@/game/minigames/matching-pairs/MatchPlayArea";
 import {
   MINIGAME_RULES,
-  type MobileMinigameId,
+  type MobileRoundMinigameId,
 } from "@/game/minigames/mobileMinigames";
+import { SentencePlayArea } from "@/game/minigames/sentence-building/SentencePlayArea";
+import { ChoiceControls } from "@/game/minigames/shared/ChoiceControls";
 import { WordStrikeControls } from "@/game/minigames/word-strike/WordStrikeControls";
 import { useSoloDuel } from "@/game/useSoloDuel";
 import { useReduceMotion } from "@/lib/useReduceMotion";
-import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
+import { BORDER, colors } from "@/theme/theme";
 
+import { DuelFrame } from "./DuelFrame";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { PromptBoard } from "./PromptBoard";
 
-/** How each minigame takes answers, in the strip under the prompt. */
-const CONTROLS: Record<MobileMinigameId, ComponentType<ControlsProps>> = {
-  "word-strike": WordStrikeControls,
-  "gap-guard": ChoiceControls,
+/**
+ * How each minigame takes answers: controls in the strip under the shared
+ * prompt, or its own play area in place of both once the first round is on.
+ */
+const VIEWS: Record<
+  MobileRoundMinigameId,
+  | { Controls: ComponentType<ControlsProps>; PlayArea?: never }
+  | { PlayArea: ComponentType<PlayAreaProps>; Controls?: never }
+> = {
+  "word-strike": { Controls: WordStrikeControls },
+  "gap-guard": { Controls: ChoiceControls },
+  "multiple-choice": { Controls: ChoiceControls },
+  "sentence-building": { PlayArea: SentencePlayArea },
+  "matching-pairs": { PlayArea: MatchPlayArea },
 };
-
-/** No direction switch in the app yet: Word Strike asks base → target, the web app's first setting. */
-const DIRECTION: Direction = "toTarget";
 
 /** The red frame that flashes twice when a heart of yours breaks. */
 function HurtFlash() {
@@ -62,19 +65,19 @@ function HurtFlash() {
   );
 }
 
-/**
- * One duel: the ready screen, the rounds and game over, with BACK to the hub
- * above the board. The board shrinks to stay above the keyboard.
- */
+/** One duel: the ready screen, the rounds and game over, in the duel frame. */
 export function Duel({
   pack,
   minigameId,
   difficulty,
+  direction,
   onBack,
 }: {
   pack: LanguagePack;
-  minigameId: MobileMinigameId;
+  minigameId: MobileRoundMinigameId;
   difficulty: Difficulty;
+  /** Word Strike's; the other minigames ask their own way round. */
+  direction: Direction;
   onBack: () => void;
 }) {
   const t = useTranslations();
@@ -82,35 +85,34 @@ export function Duel({
   const { state, fuseLit, start, submit } = useSoloDuel(
     pack,
     MINIGAME_RULES[minigameId],
-    { direction: DIRECTION, difficulty },
+    { direction, difficulty },
   );
-  const Controls = CONTROLS[minigameId];
+  const { Controls, PlayArea } = VIEWS[minigameId];
+  // A play area shows from its first round: the board holds START and the countdown alone.
+  const waiting = state.phase === "idle" || state.phase === "countdown";
 
   return (
     <Screen>
-      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-        <PixelButton
-          variant="quiet"
-          label={`< ${t("nav.back")}`}
-          accessibilityLabel={t("menuAria")}
-          onPress={onBack}
-          style={styles.back}
-        />
-        <View style={styles.board}>
-          <Text accessibilityRole="header" style={styles.namePlate}>
-            {t(`modes.${minigameId}`).toUpperCase()}
-          </Text>
-          <Hud state={state} />
-          {state.phase === "gameOver" ? (
-            <GameOverPanel state={state} pack={pack} onStart={start} />
-          ) : (
-            <>
-              <PromptBoard
-                state={state}
-                pack={pack}
-                fuseLit={fuseLit}
-                onStart={start}
-              />
+      <DuelFrame name={t(`modes.${minigameId}`)} onBack={onBack}>
+        <Hud state={state} />
+        {state.phase === "gameOver" ? (
+          <GameOverPanel state={state} pack={pack} onStart={start} />
+        ) : PlayArea && !waiting ? (
+          <PlayArea
+            state={state}
+            pack={pack}
+            fuseLit={fuseLit}
+            onSubmit={submit}
+          />
+        ) : (
+          <>
+            <PromptBoard
+              state={state}
+              pack={pack}
+              fuseLit={fuseLit}
+              onStart={start}
+            />
+            {Controls && (
               <View style={styles.strip}>
                 <Controls
                   round={state.round}
@@ -119,43 +121,16 @@ export function Duel({
                   onSubmit={submit}
                 />
               </View>
-            </>
-          )}
-        </View>
-      </KeyboardAvoidingView>
+            )}
+          </>
+        )}
+      </DuelFrame>
       {state.hurtKey > 0 && !reduceMotion && <HurtFlash key={state.hurtKey} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, gap: 14 },
-  back: { alignSelf: "flex-start", paddingHorizontal: 12 },
-  board: {
-    flex: 1,
-    // Room for the board's shadow.
-    marginRight: 8,
-    marginBottom: 8,
-    backgroundColor: colors.board,
-    borderWidth: BORDER,
-    borderColor: colors.ink,
-    boxShadow: pixelShadow(8),
-  },
-  // The game's name on a dark plate set into the board's top edge.
-  namePlate: {
-    position: "absolute",
-    top: -BORDER,
-    alignSelf: "center",
-    zIndex: 1,
-    paddingHorizontal: 17,
-    paddingTop: 5,
-    paddingBottom: 3,
-    fontFamily: fonts.pixelBold,
-    fontSize: 16,
-    letterSpacing: 2,
-    color: colors.board,
-    backgroundColor: colors.ink,
-  },
   strip: {
     paddingHorizontal: 16,
     paddingTop: 14,

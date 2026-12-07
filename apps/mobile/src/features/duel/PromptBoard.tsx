@@ -5,9 +5,9 @@ import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
-import { useAnnounce } from "@/lib/useAnnounce";
-import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
+import { colors, fonts } from "@/theme/theme";
 
+import { Countdown } from "./Countdown";
 import { FeedbackBand } from "./FeedbackBand";
 import { FuseBar } from "./FuseBar";
 
@@ -29,14 +29,6 @@ export function PromptBoard({
   const t = useTranslations();
   const { phase, count } = state;
   const fuseActive = phase === "playing" || phase === "resolving";
-  const counting =
-    phase === "countdown"
-      ? count > 0
-        ? String(count)
-        : t("countdownGo")
-      : undefined;
-
-  useAnnounce(counting);
 
   return (
     <View style={styles.area}>
@@ -48,14 +40,7 @@ export function PromptBoard({
           labelStyle={styles.startLabel}
         />
       )}
-      {phase === "countdown" && (
-        <Text
-          accessibilityLiveRegion="assertive"
-          style={count > 0 ? styles.count : styles.go}
-        >
-          {counting}
-        </Text>
-      )}
+      {phase === "countdown" && <Countdown count={count} />}
       {fuseActive && (
         <>
           <RoundPrompt state={state} />
@@ -127,24 +112,6 @@ const styles = StyleSheet.create({
   },
   start: { minWidth: 180, minHeight: 60 },
   startLabel: { fontSize: 28, letterSpacing: 3 },
-  count: {
-    fontFamily: fonts.pixelBold,
-    fontSize: 110,
-    lineHeight: 116,
-    color: colors.ink,
-  },
-  go: {
-    paddingHorizontal: 28,
-    paddingVertical: 6,
-    fontFamily: fonts.pixelBold,
-    fontSize: 72,
-    letterSpacing: 6,
-    color: colors.ink,
-    backgroundColor: colors.accent,
-    borderWidth: BORDER,
-    borderColor: colors.ink,
-    boxShadow: pixelShadow(6, colors.ink),
-  },
   prompt: {
     alignSelf: "stretch",
     fontSize: 40,
