@@ -11,13 +11,14 @@ import { usePortalContainer } from "./PortalRoot";
 import u from "./ui.module.css";
 
 /**
- * A modal panel, open while mounted. Escape, a click outside and the ×
+ * A modal panel, open while mounted (callers use `Dialog`, which loads this
+ * module on first open). Escape, a click outside and the ×
  * button call onClose; focus starts on `initialFocus` (else the first
  * control, the ×), stays inside while it is open and goes back to the
  * control that opened it. Mounting plays the open UI sound and unmounting
  * the close one, in place of the click of the press that did it.
  */
-export function Dialog({
+export function DialogPanel({
   title,
   lead,
   closeLabel,
