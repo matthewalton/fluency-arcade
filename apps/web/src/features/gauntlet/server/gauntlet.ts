@@ -3,10 +3,8 @@
 import { updateTag } from "next/cache";
 
 import { currentUserId } from "../../../server/auth";
-import { getDb } from "../../../server/db";
-import { gauntletRun } from "../../../server/schema";
 import { GAUNTLET_TAG } from "./data/gauntlet";
-import { parseGauntletRun } from "./gauntletRuns";
+import { writeGauntletRun } from "./gauntletWrite";
 
 /**
  * Save a finished Gauntlet run to the signed-in account. Does nothing for a
@@ -14,15 +12,8 @@ import { parseGauntletRun } from "./gauntletRuns";
  */
 export async function saveGauntletRun(input: unknown): Promise<void> {
   const userId = await currentUserId();
-  const run = parseGauntletRun(input);
 
-  if (!userId || !run) {
-    return;
+  if (userId && (await writeGauntletRun(userId, input))) {
+    updateTag(GAUNTLET_TAG);
   }
-
-  await getDb()
-    .insert(gauntletRun)
-    .values({ userId, ...run })
-    .onConflictDoNothing({ target: gauntletRun.id });
-  updateTag(GAUNTLET_TAG);
 }

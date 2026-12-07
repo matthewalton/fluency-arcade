@@ -22,7 +22,10 @@ export const GAUNTLET_TAG = "gauntlet";
  * run. Private: kept only by this browser's router, until a run saved
  * updates `GAUNTLET_TAG`.
  */
-async function loadBestRuns(userId: string, packId: string): Promise<BestRuns> {
+export async function loadBestRuns(
+  userId: string,
+  packId: string,
+): Promise<BestRuns> {
   "use cache: private";
   cacheLife("minutes");
   cacheTag(GAUNTLET_TAG);

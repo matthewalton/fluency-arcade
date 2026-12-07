@@ -70,14 +70,15 @@ async function readPlace(
   return rows.at(0) ?? null;
 }
 
-/** Every board for the chosen pack: each mode's THIS WEEK and ALL TIME, with the viewer's row on each. */
-export async function loadLeaderboards(): Promise<Leaderboards> {
-  const [chosen, account, now] = await Promise.all([
-    readChosenPack(),
-    getCurrentUser(),
-    readNow(),
-  ]);
-  const packId = shownPackId(chosen);
+/** The viewer of a board as the reads need it: their account id, and the username their row shows. */
+export type Account = { id: string; username: string };
+
+/** Every board of a pack at `now` (ms): each mode's THIS WEEK and ALL TIME, with the viewer's row on each; `account` null for a guest. */
+export async function readLeaderboards(
+  account: Account | null,
+  packId: string,
+  now: number,
+): Promise<Leaderboards> {
   const since = { week: weekStart(new Date(now)).toISOString(), all: null };
 
   const board = async (mode: GauntletMode, period: Period): Promise<Board> => {
@@ -102,4 +103,15 @@ export async function loadLeaderboards(): Promise<Leaderboards> {
   ]);
 
   return { boards: { normal, ultra }, now };
+}
+
+/** Every board for the chosen pack, as the signed-in player or a guest sees it. */
+export async function loadLeaderboards(): Promise<Leaderboards> {
+  const [chosen, account, now] = await Promise.all([
+    readChosenPack(),
+    getCurrentUser(),
+    readNow(),
+  ]);
+
+  return readLeaderboards(account, shownPackId(chosen), now);
 }
