@@ -120,6 +120,13 @@
       "when": 1796579408283,
       "tag": "0016_challenge_rating",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796605854433,
+      "tag": "0017_arena",
+      "breakpoints": true
     }
   ]
 }
