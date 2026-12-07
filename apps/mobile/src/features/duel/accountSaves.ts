@@ -28,7 +28,7 @@ const bestPath = (packId: string, minigameId: string) =>
 
 /**
  * The signed-in account's best score in one minigame of a pack, 0 with none
- * yet. Skipped for a guest, who has no best (ADR 0008).
+ * yet, as it was when the app first asked. Skipped for a guest, who has no best (ADR 0008).
  */
 export const bestQuery = (
   packId: string,
@@ -54,6 +54,9 @@ export const bestQuery = (
           return body.best;
         }
       : skipToken,
+    // Read once: the app raises it itself when it saves a new best, so an
+    // older read never replaces a best just saved. Signing out clears it.
+    staleTime: Infinity,
   });
 
 /** Each round of a duel as game over's coach reads it: its item and whether it was right. */
