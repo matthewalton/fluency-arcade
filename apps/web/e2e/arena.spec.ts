@@ -83,6 +83,7 @@ async function answerRight(page: Page) {
   await expect(
     input.or(tiles.getByRole("button")).or(choices).first(),
   ).toBeEnabled();
+  const asked = await prompt(page).innerText();
 
   if (await input.isVisible()) {
     await input.fill(answersTo(await prompt(page).innerText())[0] ?? "");
@@ -138,6 +139,13 @@ async function answerRight(page: Page) {
       )
       .click();
   }
+
+  // Once per challenge: on to the next one (each item comes once a match), or game over.
+  await expect(async () => {
+    if (!(await over(page).isVisible())) {
+      expect(await prompt(page).innerText()).not.toBe(asked);
+    }
+  }).toPass({ intervals: [100], timeout: 15_000 });
 }
 
 test("two players on different packs play a rated Arena match", async ({
@@ -156,13 +164,16 @@ test("two players on different packs play a rated Arena match", async ({
   // The Spanish player answers every challenge right, which breaks none of
   // the rival's hearts (ADR 0026); the Korean player answers nothing, and
   // their fuses run out on all three.
+  // Each challenge is answered as soon as it shows: fuses shorten for both
+  // players as the rival's hearts go.
   await expect(async () => {
-    if (!(await over(page).isVisible())) {
-      await answerRight(page);
+    if (await over(page).isVisible()) {
+      return;
     }
 
-    await expect(over(page)).toBeVisible({ timeout: 4_000 });
-  }).toPass({ timeout: 120_000 });
+    await answerRight(page);
+    throw new Error("Still playing");
+  }).toPass({ intervals: [0], timeout: 120_000 });
   await expect(ownHearts(page, RULES.startHearts)).toBeVisible();
   await expect(ownHearts(rival, 0)).toBeVisible();
 
