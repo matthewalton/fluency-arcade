@@ -1,5 +1,5 @@
 /**
- * Unit tests for how the registry loads a pack's words and gaps.
+ * Unit tests for how the registry loads a pack's words, gaps and grammar.
  *
  *   pnpm test
  */
@@ -30,6 +30,11 @@ describe("loadPack", () => {
     assert.equal(loadedPack("fr-en"), pack);
     assert.deepEqual(pack.meta, getPackShell("fr-en").meta);
     assert.ok(pack.words.length > 0 && pack.gaps.length > 0);
+  });
+
+  it("loads grammar points with the words, not in the shell every screen bundles", async () => {
+    assert.ok(!("grammar" in getPackShell("es-en")));
+    assert.ok((await loadPack("es-en")).grammar.length > 0);
   });
 
   it("throws for an unknown pack", () => {

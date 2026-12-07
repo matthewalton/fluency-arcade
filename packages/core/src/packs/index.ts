@@ -1,30 +1,23 @@
 import enKoFeedback from "./en-ko/feedback.json" with { type: "json" };
-import enKoGrammar from "./en-ko/grammar.json" with { type: "json" };
 import enKoMatching from "./en-ko/matching.json" with { type: "json" };
 import enKoMeta from "./en-ko/meta.json" with { type: "json" };
 import esEnFeedback from "./es-en/feedback.json" with { type: "json" };
-import esEnGrammar from "./es-en/grammar.json" with { type: "json" };
 import esEnMatching from "./es-en/matching.json" with { type: "json" };
 import esEnMeta from "./es-en/meta.json" with { type: "json" };
 import frEnFeedback from "./fr-en/feedback.json" with { type: "json" };
-import frEnGrammar from "./fr-en/grammar.json" with { type: "json" };
 import frEnMatching from "./fr-en/matching.json" with { type: "json" };
 import frEnMeta from "./fr-en/meta.json" with { type: "json" };
 import jaEnFeedback from "./ja-en/feedback.json" with { type: "json" };
-import jaEnGrammar from "./ja-en/grammar.json" with { type: "json" };
 import jaEnMatching from "./ja-en/matching.json" with { type: "json" };
 import jaEnMeta from "./ja-en/meta.json" with { type: "json" };
 import koEnFeedback from "./ko-en/feedback.json" with { type: "json" };
-import koEnGrammar from "./ko-en/grammar.json" with { type: "json" };
 import koEnMatching from "./ko-en/matching.json" with { type: "json" };
 import koEnMeta from "./ko-en/meta.json" with { type: "json" };
 import plEnFeedback from "./pl-en/feedback.json" with { type: "json" };
-import plEnGrammar from "./pl-en/grammar.json" with { type: "json" };
 import plEnMatching from "./pl-en/matching.json" with { type: "json" };
 import plEnMeta from "./pl-en/meta.json" with { type: "json" };
 import type {
   GapPrompt,
-  GrammarItem,
   Item,
   LanguagePack,
   MatchingSettings,
@@ -34,7 +27,6 @@ import type {
   WordItem,
 } from "./types.ts";
 import zhEnFeedback from "./zh-en/feedback.json" with { type: "json" };
-import zhEnGrammar from "./zh-en/grammar.json" with { type: "json" };
 import zhEnMatching from "./zh-en/matching.json" with { type: "json" };
 import zhEnMeta from "./zh-en/meta.json" with { type: "json" };
 
@@ -46,7 +38,7 @@ import zhEnMeta from "./zh-en/meta.json" with { type: "json" };
  * zod stays out of the browser.
  *
  * Each entry has the pack's shell (small, always bundled) and a loader for its
- * words and gaps (the bulk: `<id>/content.ts`, a separate chunk fetched only
+ * words, gaps and grammar points (the bulk: `<id>/content.ts`, a separate chunk fetched only
  * for a pack in use; one plain `import()`, which every bundler takes).
  * A `hidden` pack keeps its content but can't be chosen (ADR 0023).
  */
@@ -60,7 +52,6 @@ const PACKS: Record<string, PackEntry> = {
   "ko-en": {
     shell: {
       meta: koEnMeta as PackMeta,
-      grammar: koEnGrammar as GrammarItem[],
       feedback: koEnFeedback,
       matching: koEnMatching as MatchingSettings,
     },
@@ -69,7 +60,6 @@ const PACKS: Record<string, PackEntry> = {
   "es-en": {
     shell: {
       meta: esEnMeta as PackMeta,
-      grammar: esEnGrammar as GrammarItem[],
       feedback: esEnFeedback,
       matching: esEnMatching as MatchingSettings,
     },
@@ -78,7 +68,6 @@ const PACKS: Record<string, PackEntry> = {
   "fr-en": {
     shell: {
       meta: frEnMeta as PackMeta,
-      grammar: frEnGrammar as GrammarItem[],
       feedback: frEnFeedback,
       matching: frEnMatching as MatchingSettings,
     },
@@ -87,7 +76,6 @@ const PACKS: Record<string, PackEntry> = {
   "pl-en": {
     shell: {
       meta: plEnMeta as PackMeta,
-      grammar: plEnGrammar as GrammarItem[],
       feedback: plEnFeedback,
       matching: plEnMatching as MatchingSettings,
     },
@@ -96,7 +84,6 @@ const PACKS: Record<string, PackEntry> = {
   "ja-en": {
     shell: {
       meta: jaEnMeta as PackMeta,
-      grammar: jaEnGrammar as GrammarItem[],
       feedback: jaEnFeedback,
       matching: jaEnMatching as MatchingSettings,
     },
@@ -105,7 +92,6 @@ const PACKS: Record<string, PackEntry> = {
   "zh-en": {
     shell: {
       meta: zhEnMeta as PackMeta,
-      grammar: zhEnGrammar as GrammarItem[],
       feedback: zhEnFeedback,
       matching: zhEnMatching as MatchingSettings,
     },
@@ -116,7 +102,6 @@ const PACKS: Record<string, PackEntry> = {
     hidden: true,
     shell: {
       meta: enKoMeta as PackMeta,
-      grammar: enKoGrammar,
       feedback: enKoFeedback,
       matching: enKoMatching as MatchingSettings,
     },
