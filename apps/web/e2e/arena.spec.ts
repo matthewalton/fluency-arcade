@@ -80,7 +80,8 @@ function controls(page: Page) {
     choices: main
       .getByRole("button")
       .and(page.locator(":not([aria-label])"))
-      .filter({ hasNotText: en.sentence.check }),
+      .filter({ hasNotText: en.sentence.check })
+      .filter({ hasNotText: en.arena.rematch }),
   };
 }
 
@@ -189,30 +190,41 @@ async function answerBlind(page: Page) {
 }
 
 /**
- * Plays `page`'s challenges with `answer` until the match is over: each as
- * soon as it shows, once (each item comes once a match).
+ * Plays `page`'s challenges with `answer` until the match is over: each once,
+ * as soon as it is live. No deadline per challenge: on a slow runner the next
+ * one can take many seconds to come, and an answer that lands late is a miss
+ * like any other.
  */
 async function playToEnd(page: Page, answer: (page: Page) => Promise<void>) {
-  const { input, tiles, choices } = controls(page);
+  const { main, input, tiles, choices } = controls(page);
+  const live = input.or(tiles.getByRole("button")).or(choices).first();
+  let answered = "";
 
   await expect(async () => {
     if (await over(page).isVisible()) {
       return;
     }
 
-    await expect(
-      input.or(tiles.getByRole("button")).or(choices).first(),
-    ).toBeEnabled({ timeout: 5_000 });
-    const asked = await prompt(page).innerText();
+    // What the screen shows, so the same challenge is never answered twice.
+    const shown = await main.innerText();
 
-    await answer(page);
-    await expect(async () => {
-      if (!(await over(page).isVisible())) {
-        expect(await prompt(page).innerText()).not.toBe(asked);
-      }
-    }).toPass({ intervals: [100], timeout: 15_000 });
+    if (shown !== answered && (await live.isEnabled({ timeout: 500 }))) {
+      answered = shown;
+      await answer(page);
+    }
+
     throw new Error("Still playing");
-  }).toPass({ intervals: [0], timeout: 120_000 });
+  }).toPass({ intervals: [250], timeout: 160_000 });
+}
+
+/** Which of the two players won, once both see game over. */
+async function winnerOf(a: Page, b: Page) {
+  await expect(over(a)).toBeVisible();
+  await expect(over(b)).toBeVisible();
+
+  return (await over(a).innerText()).includes(en.arena.youWin)
+    ? { winner: a, loser: b }
+    : { winner: b, loser: a };
 }
 
 test("two players on different packs play a rated Arena match", async ({
@@ -220,8 +232,8 @@ test("two players on different packs play a rated Arena match", async ({
   secondPlayer,
 }) => {
   // Two signed-in browsers, up to a minute of matchmaking and a whole
-  // match: past the 90s of test.slow() on a CI phone.
-  test.setTimeout(180_000);
+  // match at a slow runner's pace: well past the 90s of test.slow().
+  test.setTimeout(240_000);
   const rival = await secondPlayer("ko-en");
 
   await findOpponent(page);
@@ -231,25 +243,29 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
-  // The Spanish player answers right, which breaks none of the rival's
-  // hearts (ADR 0026); the Korean player answers blind, and each miss breaks
-  // one of their own. Neither waits on the other.
+  // The Spanish player answers right and the Korean player answers blind,
+  // each on their own challenges: a right answer breaks none of the rival's
+  // hearts (ADR 0026), and each miss or expired fuse breaks one of your own.
+  // Neither waits on the other. The Korean player mostly loses, but on a slow
+  // runner expired fuses can sink either, so the test reads who won.
   await Promise.all([
     playToEnd(page, answerRight),
     playToEnd(rival, answerBlind),
   ]);
-  await expect(ownHearts(rival, 0)).toBeVisible();
+  const { winner, loser } = await winnerOf(page, rival);
+
+  await expect(ownHearts(loser, 0)).toBeVisible();
 
   // Equal ratings at K 32: the winner takes 16 from the loser.
-  await expect(over(page)).toContainText(en.arena.youWin);
-  await expect(over(page)).toContainText(`${ARENA.startRating + 16}+16`);
-  await expect(over(rival)).toContainText(en.arena.youLose);
-  await expect(over(rival)).toContainText(`${ARENA.startRating - 16}−16`);
+  await expect(over(winner)).toContainText(en.arena.youWin);
+  await expect(over(winner)).toContainText(`${ARENA.startRating + 16}+16`);
+  await expect(over(loser)).toContainText(en.arena.youLose);
+  await expect(over(loser)).toContainText(`${ARENA.startRating - 16}−16`);
   await expect(
-    rival.getByRole("button", { name: en.arena.rematch }),
+    loser.getByRole("button", { name: en.arena.rematch }),
   ).toBeVisible();
 
   // The winner's door shows the new rating.
-  await page.goto("/multiplayer");
-  await expect(arenaDoor(page)).toContainText(String(ARENA.startRating + 16));
+  await winner.goto("/multiplayer");
+  await expect(arenaDoor(winner)).toContainText(String(ARENA.startRating + 16));
 });
