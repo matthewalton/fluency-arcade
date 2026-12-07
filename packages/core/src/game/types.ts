@@ -195,7 +195,7 @@ export interface RoundRules {
   sampleRound: (pack: LanguagePack, opts: MinigameOptions) => Round;
   /**
    * Starts a duel's draw order. No prompt comes back until the whole pool has
-   * been dealt; an account's due items are worked in early (ADR 0010, #598).
+   * been dealt; an account's due items are worked in early (ADR 0027).
    */
   startDraw: (pack: LanguagePack, opts: MinigameOptions) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */

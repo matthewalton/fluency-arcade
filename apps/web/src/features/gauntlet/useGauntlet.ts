@@ -69,7 +69,7 @@ export function useGauntlet(
   const workInDue = useEffectEvent(() => drawRef.current?.workIn(dueOf));
 
   // The account's due cards, worked in early by each game in its prompt kinds
-  // (ADR 0010, #598), from the first round or whenever they arrive. None for a guest.
+  // (ADR 0027), from the first round or whenever they arrive. None for a guest.
   useEffect(() => {
     let live = true;
     const load = async () => {

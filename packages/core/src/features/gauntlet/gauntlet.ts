@@ -132,7 +132,7 @@ export interface GauntletDraw {
   next: (round: number) => { game: RoundMinigameId; round: Round };
   /** Told how the round resolved, before the next one is dealt; a board ends on a wrong pair. */
   settle: (round: Round, reason: Reason) => void;
-  /** Works each game's due items (ids, most at risk first) in early, in every draw it starts from now on too (ADR 0010, #598). */
+  /** Works each game's due items (ids, most at risk first) in early, in every draw it starts from now on too (ADR 0027). */
   workIn: (dueOf: (game: RoundMinigameId) => readonly string[]) => void;
 }
 

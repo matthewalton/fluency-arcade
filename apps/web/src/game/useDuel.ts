@@ -80,7 +80,7 @@ export function useDuel(
   // The missed list as loaded, until the reducer's copy is in state.
   const loadedMissedRef = useRef<string[] | null>(null);
   // The account's due items in this duel's prompt kinds, most at risk first:
-  // the draw works them in early (ADR 0010, #598). Null for a guest.
+  // the draw works them in early (ADR 0027). Null for a guest.
   const dueRef = useRef<string[] | null>(null);
   const { direction } = opts;
   const drawsDue = !practising && !daily;
@@ -122,7 +122,6 @@ export function useDuel(
 
   // Items last missed in this prompt kind, for comebacks (accounts only).
   // Play again carries the list on from the duel's rounds instead of reloading.
-
   useEffect(() => {
     let live = true;
     // A minigame that picks its direction per round works in what was missed either way.

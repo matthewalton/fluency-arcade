@@ -33,7 +33,7 @@ const isDueIn =
     rank(item) !== undefined;
 
 /**
- * Shuffles items with the due ones worked in early (ADR 0010, #598): each
+ * Shuffles items with the due ones worked in early (ADR 0027): each
  * block of `MISSED_EVERY` rounds deals one due item, lowest rank first, at a
  * random place in the block, until every due item is dealt; the rest follow
  * in a plain shuffle. With nothing due this is a plain shuffle.
