@@ -123,7 +123,7 @@ type GameSave = {
   score: number;
   readFirst: readonly string[];
   offerBest: boolean;
-  record: object;
+  record: ReturnType<typeof duelRecordOf> | ReturnType<typeof raceRecord>;
 };
 
 /**
