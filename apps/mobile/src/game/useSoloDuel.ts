@@ -19,14 +19,16 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 /**
- * A guest's solo duel: wires core's pure reducer to this device's timers
- * (the countdown, the fuse while a round is live, Matching pairs' animations,
- * and holding each outcome on screen). Every rule is core's; nothing is kept once the duel is left.
+ * A solo duel: wires core's pure reducer to this device's timers (the
+ * countdown, the fuse while a round is live, Matching pairs' animations, and
+ * holding each outcome on screen). Every rule is core's. `best` is the
+ * account's best score in this minigame, null for a guest and until it loads.
  */
 export function useSoloDuel(
   pack: LanguagePack,
   rules: RoundRules,
   opts: MinigameOptions,
+  best: number | null,
 ) {
   // Opens on the ready screen; START runs the countdown, then the first round.
   const [state, dispatch] = useReducer(duelReducer, undefined, () =>
@@ -40,6 +42,11 @@ export function useSoloDuel(
   const boardClockRef = useRef<BoardClock | null>(null);
   const { phase, round, fuseMs, outcome, fxKey, count, animating } = state;
   const { board } = round;
+
+  // The account's best, once read: the reducer marks a new best against it.
+  useEffect(() => {
+    dispatch({ type: "loadBest", best });
+  }, [best]);
 
   // The fuse burns while a prompt is live; running out is a timeout.
   useEffect(() => {

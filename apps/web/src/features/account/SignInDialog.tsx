@@ -1,10 +1,13 @@
 "use client";
 
+import {
+  type ProviderId,
+  PROVIDERS,
+} from "@fluency-arcade/core/features/account/providers";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
-import { type ProviderId, PROVIDERS } from "@/features/account/providers";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";

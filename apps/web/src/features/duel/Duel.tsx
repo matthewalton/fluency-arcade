@@ -1,5 +1,6 @@
 "use client";
 
+import { missedIds } from "@fluency-arcade/core/features/coach/gameOverTip";
 import { missesOf } from "@fluency-arcade/core/game/duel";
 import type {
   Difficulty,
@@ -10,7 +11,6 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
-import { missedIds } from "@/features/coach/gameOverReads";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
 import type { Minigame } from "@/game/types";

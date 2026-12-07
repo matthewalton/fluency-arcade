@@ -1,10 +1,13 @@
+import { duelDirection } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { useQuery } from "@tanstack/react-query";
 import { type ComponentType, useEffect, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
+import { useSignedIn } from "@/features/account/authClient";
 import type { ControlsProps, PlayAreaProps } from "@/game/controlsProps";
 import { MatchPlayArea } from "@/game/minigames/matching-pairs/MatchPlayArea";
 import {
@@ -18,10 +21,12 @@ import { useSoloDuel } from "@/game/useSoloDuel";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { BORDER, colors } from "@/theme/theme";
 
+import { bestQuery } from "./accountSaves";
 import { DuelFrame } from "./DuelFrame";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { PromptBoard } from "./PromptBoard";
+import { useSaveDuel } from "./useSaveDuel";
 
 /**
  * How each minigame takes answers: controls in the strip under the shared
@@ -65,13 +70,18 @@ function HurtFlash() {
   );
 }
 
-/** One duel: the ready screen, the rounds and game over, in the duel frame. */
+/**
+ * One duel: the ready screen, the rounds and game over, in the duel frame. A
+ * signed-in account's duel counts in its word history and best scores; a
+ * guest's keeps nothing.
+ */
 export function Duel({
   pack,
   minigameId,
   difficulty,
   direction,
   onBack,
+  onOpenSignIn,
 }: {
   pack: LanguagePack;
   minigameId: MobileRoundMinigameId;
@@ -79,13 +89,27 @@ export function Duel({
   /** Word Strike's; the other minigames ask their own way round. */
   direction: Direction;
   onBack: () => void;
+  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
+  const rules = MINIGAME_RULES[minigameId];
+  const packId = pack.meta.id;
+  const signedIn = useSignedIn();
+  const { data: best = null } = useQuery(
+    bestQuery(packId, minigameId, signedIn),
+  );
   const { state, fuseLit, start, submit } = useSoloDuel(
     pack,
-    MINIGAME_RULES[minigameId],
+    rules,
     { direction, difficulty },
+    best,
+  );
+
+  useSaveDuel(
+    signedIn,
+    { packId, minigameId, direction: duelDirection(minigameId, direction) },
+    state,
   );
   const { Controls, PlayArea } = VIEWS[minigameId];
   // A play area shows from its first round: the board holds START and the countdown alone.
@@ -96,7 +120,13 @@ export function Duel({
       <DuelFrame name={t(`modes.${minigameId}`)} onBack={onBack}>
         <Hud state={state} />
         {state.phase === "gameOver" ? (
-          <GameOverPanel state={state} pack={pack} onStart={start} />
+          <GameOverPanel
+            state={state}
+            pack={pack}
+            signedIn={signedIn}
+            onStart={start}
+            onOpenSignIn={onOpenSignIn}
+          />
         ) : PlayArea && !waiting ? (
           <PlayArea
             state={state}

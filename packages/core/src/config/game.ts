@@ -120,8 +120,8 @@ export const VERSUS = {
   codeLength: 4,
   /** A room nobody has joined expires after this long. */
   waitMs: 30 * 60_000,
-  /** An open room younger than this isn't closed for its maker missing from presence: their browser may still be connecting. */
-  openGraceMs: 15_000,
+  /** A seat missing from presence isn't taken for gone this soon (an open room's maker since it opened, a joined room's seats since the first prompt): their browser may still be connecting. */
+  connectGraceMs: 15_000,
   /** While waiting in an open room, the browser asks the server this often to pair it with an older one. */
   searchRetryMs: 10_000,
   /** A joined room's code stays taken for this long while a match is on. */
@@ -303,6 +303,17 @@ export const COACH = {
 
 /** How long a username may be, in characters (#364). */
 export const USERNAME = { min: 3, max: 16 } as const;
+
+/** The Versus rating (#398): Elo per account and language pack, moved only by rated matches (rooms FIND OPPONENT made). */
+export const VERSUS_RATING = {
+  /** Every account's rating before its first rated match in a pack. */
+  start: 1200,
+  /** K for an account's first this-many rated matches in a pack... */
+  newMatches: 20,
+  newK: 32,
+  /** ...then this K. */
+  settledK: 16,
+} as const;
 
 /** Challenge ratings (#513, ADR 0024): Elo per item and prompt kind, per language pack. */
 export const CHALLENGE_RATING = {

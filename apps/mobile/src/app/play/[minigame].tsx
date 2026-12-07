@@ -58,6 +58,7 @@ function PlayDuel({
       difficulty={difficulty}
       direction={direction}
       onBack={onBack}
+      onOpenSignIn={() => router.push("/sign-in")}
     />
   );
 }

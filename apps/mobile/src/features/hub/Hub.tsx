@@ -13,6 +13,7 @@ import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { PixelArt } from "@/components/ui/PixelArt";
+import { AccountRow } from "@/features/account/AccountRow";
 import { PackFlag } from "@/features/language/PackFlag";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -35,8 +36,8 @@ const CHEVRON_ROWS = ["100", "010", "001", "010", "100"] as const;
 
 /**
  * The hub: the game's name, the chosen language (which opens the language
- * step), and a card per area the app has, so far SINGLE PLAYER. It starts no
- * duel itself.
+ * step), the account entry, and a card per area the app has, so far SINGLE
+ * PLAYER. It starts no duel itself.
  */
 export function Hub({ packId }: { packId: string }) {
   const t = useTranslations();
@@ -68,6 +69,7 @@ export function Hub({ packId }: { packId: string }) {
           </Text>
         </Pressable>
       </View>
+      <AccountRow />
       <ScrollView contentContainerStyle={styles.content}>
         <Pressable
           accessibilityRole="button"

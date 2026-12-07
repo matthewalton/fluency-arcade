@@ -1,12 +1,29 @@
-import { langText } from "@fluency-arcade/core/game/types";
-import { findItem } from "@fluency-arcade/core/packs/index";
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { langText } from "../../game/types.ts";
+import { findItem } from "../../packs/index.ts";
+import type { LanguagePack } from "../../packs/types.ts";
+import { type CoachPart, withNote, withWord, WORD_SLOT } from "./coachParts.ts";
+import type { GameOverTip } from "./gameOverTip.ts";
 
-import { withNote, withWord, WORD_SLOT } from "@/features/coach/coachTip";
-import type { GameOverTip } from "@/features/coach/gameOverTip";
-import type { Translator } from "@/i18n/translator";
+/** The game over tips' interface text: an app's translator, which reads these keys. */
+type GameOverCopy = (
+  key: `coach.${
+    | "overBest"
+    | "overBestShort"
+    | "overDaily"
+    | "overMissedAgain"
+    | "overMissed"
+    | "overGuestMissed"
+    | "overGeneral"
+    | "guest"}`,
+  values?: Record<string, string | number>,
+) => string;
 
-import type { CoachLine } from "./CoachBubble";
+/** What Stik says at game over: the tip (with its game), the pose Stik takes and the text. */
+export type GameOverLine = {
+  tip: GameOverTip & { game: number };
+  pose: "cheer" | "shrug" | "idle" | "wave";
+  text: readonly CoachPart[];
+};
 
 /**
  * What Stik says for a game over tip; `game` makes each game's tip play in,
@@ -17,9 +34,12 @@ export function lineFor(
   pack: LanguagePack,
   game: number,
   note: string | null,
-  t: Translator,
-): CoachLine<GameOverTip & { game: number }> {
-  const said = (pose: CoachLine["pose"], text: CoachLine["text"]) => ({
+  t: GameOverCopy,
+): GameOverLine {
+  const said = (
+    pose: GameOverLine["pose"],
+    text: GameOverLine["text"],
+  ): GameOverLine => ({
     tip: { ...tip, game },
     pose,
     text,

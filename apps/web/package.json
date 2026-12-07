@@ -23,13 +23,14 @@
     "db:reset:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dbResetDev.mts"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.29",
     "@fluency-arcade/core": "workspace:*",
     "@neondatabase/serverless": "^1.2.1",
     "@sentry/nextjs": "^11.23.0",
     "@tanstack/react-query": "^5.108.4",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "2.1.1",
-    "better-auth": "^1.7.27",
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "jszip": "3.10.2",
     "next": "16.4.6",

@@ -65,7 +65,7 @@ export async function seatPlayer(): Promise<SeatPlayer | null> {
  * Makes a room with the maker's pack, minigame (or RANDOM's ticked games, the
  * first match's game drawn from them), direction and difficulty, the maker
  * in PLAYER 1's seat. `open`: made by FIND OPPONENT, so strangers may take
- * PLAYER 2's seat. Null if the choice leaves nothing to deal.
+ * PLAYER 2's seat and its matches are rated. Null if the choice leaves nothing to deal.
  */
 export async function makeRoom(
   packId: string,
@@ -103,6 +103,7 @@ export async function makeRoom(
       p1Token: hashToken(secret),
       expiresAt: new Date(now.getTime() + VERSUS.waitMs),
       openSince: open ? now : null,
+      matchmade: open,
     });
 
   return { code, token: secret };

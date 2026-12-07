@@ -104,3 +104,7 @@ export function gameOverTip(
 
   return last ? { kind: "missed", itemId: last.itemId } : { kind: "general" };
 }
+
+/** The items missed in a game, in order: what game over's read asks about. */
+export const missedIds = (rounds: GameOverGame["rounds"]) =>
+  rounds.filter((r) => !r.right).map((r) => r.itemId);

@@ -170,3 +170,17 @@ export function lateRoundMs(
 
   return late > VERSUS.lateRoundMs ? late : null;
 }
+
+/**
+ * Whether the room's presence is checked yet: only once the match's first
+ * prompt has shown for `VERSUS.connectGraceMs`, so a browser still connecting
+ * (a slow phone can take seconds past the countdown) isn't taken for gone,
+ * and a seat that never connects is gone that long after, as one that
+ * dropped (#546).
+ */
+export const presenceDue = (
+  first: Pick<RoundRow, "startsAt"> | undefined,
+  now: Date,
+): boolean =>
+  first != null &&
+  now.getTime() - first.startsAt.getTime() >= VERSUS.connectGraceMs;

@@ -1,35 +1,45 @@
 import { type DuelState, missesOf } from "@fluency-arcade/core/game/duel";
 import { langText } from "@fluency-arcade/core/game/types";
-import type { PackShell } from "@fluency-arcade/core/packs/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { GameOverCoach } from "@/features/coach/GameOverCoach";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { colors, fonts } from "@/theme/theme";
 
 import { ReviewList } from "./ReviewList";
 
 /**
- * A guest's game over, in the board's place: the score, the pack's game-over
- * phrase and START AGAIN, then every round lost as one list to review.
- * Nothing is kept: a guest has no best score.
+ * Game over, in the board's place: the score (with NEW BEST for an account
+ * that beat its best), the pack's game-over phrase and START AGAIN, Stik's
+ * tip, then every round lost as one list to review. A guest has no best
+ * score, and Stik asks them to sign in.
  */
 export function GameOverPanel({
   state,
   pack,
+  signedIn,
   onStart,
+  onOpenSignIn,
 }: {
   state: DuelState;
-  pack: PackShell;
+  pack: LanguagePack;
+  signedIn: boolean;
   onStart: () => void;
+  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const misses = missesOf(state.rounds);
   const phrase = pack.feedback.gameOver;
 
-  useAnnounce(`${t("gameOver")}. ${t("finalScore", { score: state.score })}`);
+  const score = t("finalScore", { score: state.score });
+
+  useAnnounce(
+    `${t("gameOver")}. ${score}${state.newBest ? `. ${t("newBest")}` : ""}`,
+  );
 
   return (
     <ScrollView
@@ -40,9 +50,10 @@ export function GameOverPanel({
         <Text accessibilityRole="header" style={styles.title}>
           {t("gameOver")}
         </Text>
-        <Text style={styles.score}>
-          {t("finalScore", { score: state.score })}
-        </Text>
+        <View style={styles.scoreRow}>
+          <Text style={styles.score}>{score}</Text>
+          {state.newBest && <Text style={styles.newBest}>{t("newBest")}</Text>}
+        </View>
         {phrase != null && (
           <LangText
             t={langText(pack.meta.target, phrase)}
@@ -55,6 +66,12 @@ export function GameOverPanel({
           style={styles.start}
         />
       </View>
+      <GameOverCoach
+        state={state}
+        pack={pack}
+        signedIn={signedIn}
+        onOpenSignIn={onOpenSignIn}
+      />
       {misses.length > 0 && <ReviewList misses={misses} />}
     </ScrollView>
   );
@@ -71,7 +88,17 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlign: "center",
   },
+  scoreRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   score: { fontFamily: fonts.pixel, fontSize: 20, color: colors.ink },
+  newBest: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    fontFamily: fonts.pixelBold,
+    fontSize: 16,
+    letterSpacing: 1,
+    color: colors.ink,
+    backgroundColor: colors.accent,
+  },
   phrase: { fontSize: 18, color: colors.muted, textAlign: "center" },
   // Not full-width: the button is as wide as its words need.
   start: { alignSelf: "center", minHeight: 52, marginTop: 10 },
