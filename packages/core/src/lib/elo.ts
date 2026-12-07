@@ -1,6 +1,7 @@
 /**
- * The Elo step: a player's rating after one result against a rival. Plain,
- * so every rating shares it (the Versus rating; Arena's next, #418).
+ * The Elo step: a rating after one result against a rival. Plain, so every
+ * rating shares it: the Versus rating and challenge ratings now, Arena's
+ * player rating next (#418).
  */
 
 /**
