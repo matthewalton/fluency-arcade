@@ -117,8 +117,8 @@ export async function arenaAnswer(input: unknown): Promise<ArenaView | null> {
         )
         .returning({ outcome: arenaRound.outcome });
 
-      // A heart broke: the rival's strip shows it.
-      if (decided.at(0)?.outcome === "wrong") {
+      // A heart broke, or charge moved and an attack may have gone or been cancelled: the rival's screen shows it.
+      if (decided.at(0)?.outcome) {
         await pingMatch(match.id);
       }
     }

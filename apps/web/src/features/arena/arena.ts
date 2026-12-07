@@ -13,6 +13,7 @@ import type {
 } from "@fluency-arcade/core/game/types";
 
 import type { Seat } from "../versus/versus.ts";
+import type { AttackKind } from "./arenaAttacks.ts";
 
 /** The match's realtime channel: the server pings it when something changes; each browser then reads its own view. */
 export const arenaChannel = (matchId: string) => `arena:${matchId}`;
@@ -47,11 +48,28 @@ export interface ArenaRoundView {
   deadline: number;
   /** A matching board: the tile keys of the pairs claimed so far. */
   claimed: string[];
+  /** The attacks that landed on this challenge (#515). */
+  attacks: AttackKind[];
+  /** The attack its right answer sent, if one. */
+  sent: AttackKind | null;
+  /** The incoming attack its right answer cancelled, if one. */
+  blocked: AttackKind | null;
   result: null | {
     reason: Reason;
     accepted: string[];
     reveal: LangText;
   };
+}
+
+/** An attack in flight between the players (#515): sent, then cancelled or landed. Times by the server's clock, ms since the epoch. */
+export interface ArenaAttackView {
+  /** The sender's seat and challenge: unique in the match. */
+  id: string;
+  kind: AttackKind;
+  sentAt: number;
+  landsAt: number;
+  /** When the receiver's right answer cancelled it; null when it wasn't. */
+  cancelledAt: number | null;
 }
 
 /** A challenge that cost this player a heart, for game over. */
@@ -76,6 +94,10 @@ export interface ArenaView {
   you: ArenaPlayer;
   rival: ArenaPlayer;
   hearts: Record<Side, number>;
+  /** Each player's charge toward their next attack (#515). */
+  charge: Record<Side, number>;
+  /** Attacks the rival sent this player, oldest first. */
+  incoming: ArenaAttackView[];
   rounds: ArenaRoundView[];
   over: ArenaOver | null;
   /** Who has pressed REMATCH since it ended. */

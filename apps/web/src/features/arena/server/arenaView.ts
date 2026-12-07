@@ -8,9 +8,17 @@ import { claimedKeys, seatRound } from "@/features/versus/versusPairs";
 
 import { getDb } from "../../../server/db";
 import { user } from "../../../server/schema";
-import type { ArenaMiss, ArenaOver, ArenaRoundView, ArenaView } from "../arena";
+import type {
+  ArenaAttackView,
+  ArenaMiss,
+  ArenaOver,
+  ArenaRoundView,
+  ArenaView,
+} from "../arena";
+import type { Attack, AttackState } from "../arenaAttacks";
 import { arenaRound } from "../arenaRound";
 import { arenaHearts } from "../arenaRules";
+import { attackStateOf } from "./arenaCharge";
 import {
   arenaRank,
   type ArenaRow,
@@ -44,10 +52,19 @@ function missOf(
   return { ...shown, reason: row.outcome };
 }
 
+const attackView = (a: Attack): ArenaAttackView => ({
+  id: `${a.from}:${String(a.n)}`,
+  kind: a.kind,
+  sentAt: a.sentAt,
+  landsAt: a.landsAt,
+  cancelledAt: a.cancelledAt,
+});
+
 function roundView(
   pack: LanguagePack,
   match: Match,
   row: ArenaRow,
+  attacks: AttackState,
 ): ArenaRoundView {
   const rank = arenaRank(match.id, row.seat, row.n);
   const { accepted, reveal, ...prompt } = seatRound(
@@ -63,6 +80,14 @@ function roundView(
     startsAt: row.startsAt.getTime(),
     deadline: row.deadline.getTime(),
     claimed: claimedKeys(rank, row.pairs ?? []),
+    attacks: row.attacks ?? [],
+    sent:
+      attacks.attacks.find((a) => a.from === row.seat && a.n === row.n)?.kind ??
+      null,
+    blocked:
+      attacks.attacks.find(
+        (a) => a.from !== row.seat && a.cancelledBy === row.n,
+      )?.kind ?? null,
     result: row.outcome ? { reason: row.outcome, accepted, reveal } : null,
   };
 }
@@ -100,6 +125,7 @@ export async function viewOf(
   ]);
   const mine = rounds.filter((r) => r.seat === seat);
   const hearts = arenaHearts(rounds);
+  const attacks = attackStateOf(match, rounds);
   const player = (p: typeof me) => ({
     name: (p.userId && names.get(p.userId)) || null,
     packId: p.packId,
@@ -126,7 +152,12 @@ export async function viewOf(
     you: player(me),
     rival: player(them),
     hearts: { you: hearts[seat], rival: hearts[otherSeat(seat)] },
-    rounds: mine.map((r) => roundView(pack, match, r)),
+    charge: {
+      you: attacks.charge[seat],
+      rival: attacks.charge[otherSeat(seat)],
+    },
+    incoming: attacks.attacks.filter((a) => a.from !== seat).map(attackView),
+    rounds: mine.map((r) => roundView(pack, match, r, attacks)),
     over,
     rematch: { you: rematch[seat], rival: rematch[otherSeat(seat)] },
     rematchId: match.rematchId,

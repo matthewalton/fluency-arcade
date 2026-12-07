@@ -248,6 +248,34 @@ export const en = {
     missing: "MATCH NOT FOUND",
     lostLine:
       "This match isn't yours, or it never started. Find a rival from the Multiplayer page.",
+    /** Charge and attacks (#515). The HUD's label by your charge meter. */
+    charge: "CHARGE",
+    /** A charge meter, for screen readers. */
+    chargeAria: "{who}: charge {n} of {max}",
+    yourCharge: "Your charge",
+    rivalCharge: "{rival}'s charge",
+    attacks: { rush: "RUSH", spike: "SPIKE" },
+    /** The incoming queue bar, for screen readers: `queueItem`s joined, or empty. */
+    queueAria: "Incoming queue: {list}",
+    queueEmpty: "Incoming queue: empty",
+    queueItem: "{attack} in {n, plural, one {# second} other {# seconds}}",
+    queueBlocked: "{attack} blocked",
+    /** An attack's seconds left before it lands, under its icon on the queue bar. */
+    queueSeconds: "{n}s",
+    /** The band when your charge sends an attack. */
+    sent: "{attack} SENT",
+    sentLine: {
+      rush: "{rival} gets a shorter fuse",
+      spike: "{rival} gets a harder word",
+    },
+    /** The band after a right answer that cancelled an incoming attack. */
+    blocked: "CORRECT · {attack} BLOCKED",
+    /** The band over a challenge an attack landed on: the attacks' names, then what they did. */
+    landed: {
+      rush: "A shorter fuse",
+      spike: "A harder word",
+      both: "A harder word, a shorter fuse",
+    },
   },
   /** The Gauntlet leaderboards (`/leaderboard`): best runs per language and mode, this week and all time. */
   leaderboard: {

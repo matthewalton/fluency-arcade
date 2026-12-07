@@ -62,6 +62,9 @@ export function VersusBand({
               ))}
             </span>
           )}
+          {band.line != null && (
+            <span className={styles.bandWord}>{band.line}</span>
+          )}
           {band.word && (
             <span className={styles.bandWord}>
               {band.word === "cheer" ? (
