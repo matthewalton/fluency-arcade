@@ -9,7 +9,7 @@ import { queueSlots } from "./arenaAttackShow";
 
 /** How often the queue bar's countdown catches up with the server's clock. */
 const TICK_MS = 200;
-/** How long the band naming a landed attack stays over the challenge; the red frame stays all along. */
+/** How long the band naming a landed attack stays over the challenge once it shows; the red frame stays all along. */
 const LANDED_BAND_MS = 2_000;
 
 /**
@@ -40,6 +40,14 @@ export function useArenaAttacks({
 
     return () => window.clearInterval(timer);
   }, []);
+
+  // When this screen first showed the challenge: a slow trip can bring it
+  // after it started, and the landed band still gets its time.
+  const [seen, setSeen] = useState<{ n: number; at: number } | null>(null);
+
+  if (phase === "playing" && current && seen?.n !== current.n) {
+    setSeen({ n: current.n, at: time });
+  }
 
   const right = phase === "resolving" && current?.result?.reason === "correct";
   const sending = right && current.sent != null;
@@ -75,6 +83,7 @@ export function useArenaAttacks({
     landedBand:
       phase === "playing" &&
       current != null &&
-      time - current.startsAt < LANDED_BAND_MS,
+      seen?.n === current.n &&
+      time - Math.max(current.startsAt, seen.at) < LANDED_BAND_MS,
   };
 }
