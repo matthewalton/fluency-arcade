@@ -58,7 +58,11 @@ function ListeningRound({
               live={live}
               say={say}
             />
-            <FuseBar lit={fuseLit} waiting={!promptSpoken} />
+            <FuseBar
+              lit={fuseLit}
+              waiting={!promptSpoken}
+              style={styles.fuse}
+            />
           </>
         )}
       </View>
@@ -196,6 +200,8 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlign: "center",
   },
+  // The web's: the full width under REPLAY.
+  fuse: { width: "100%", height: 12, marginTop: 0 },
   meanings: { gap: 12 },
   meaning: {
     justifyContent: "center",
