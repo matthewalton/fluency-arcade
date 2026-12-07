@@ -244,5 +244,5 @@ export function useArenaDuel({
   // The format on screen: the challenge's shown, or the first's during the countdown.
   const minigame = (current ?? view.rounds[0]).minigame;
 
-  return { state, fuseLit, locked, board, onSubmit, minigame };
+  return { state, current, fuseLit, locked, board, onSubmit, minigame };
 }

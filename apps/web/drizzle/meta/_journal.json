@@ -134,6 +134,13 @@
       "when": 1796631247552,
       "tag": "0018_arena",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796642059700,
+      "tag": "0019_arena_attacks",
+      "breakpoints": true
     }
   ]
 }

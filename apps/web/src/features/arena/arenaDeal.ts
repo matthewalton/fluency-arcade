@@ -47,6 +47,23 @@ export interface DealState {
   previous: ArenaMinigameId | null;
   /** Whether the browser has a voice for the pack, so Listening can be dealt. */
   listens: boolean;
+  /** Whether a Spike landed on this challenge (#515): it is dealt well above the player's rating, never from their missed items. */
+  spike: boolean;
+}
+
+/** The ratings a challenge is dealt near: within `band` of `center`. */
+interface Target {
+  center: number;
+  band: number;
+}
+
+/** Where `state`'s next challenge is dealt: near the player's rating, or a Spike's window above it. */
+function targetOf(state: DealState): Target {
+  const { min, max } = ARENA.spikeAbove;
+
+  return state.spike
+    ? { center: state.player + (min + max) / 2, band: (max - min) / 2 }
+    : { center: state.player, band: ARENA.dealBand };
 }
 
 export interface DealtChallenge {
@@ -106,12 +123,12 @@ function candidates(
   );
 }
 
-/** A matching board led by `first`: two more words near the player that share no answer with it or each other. */
+/** A matching board led by `first`: two more words near the target that share no answer with it or each other. */
 function board(
   pools: ArenaPools,
   first: ChallengeRating,
   pool: readonly ChallengeRating[],
-  player: number,
+  target: Target,
   random: () => number,
 ): ChallengeRating[] | null {
   const chosen = [first];
@@ -123,7 +140,7 @@ function board(
           (o) => o.itemId === c.itemId || pools.clashes(o.itemId, c.itemId),
         ),
     );
-    const next = pick(near(free, player, ARENA.dealBand), random);
+    const next = pick(near(free, target.center, target.band), random);
 
     if (!next) {
       return null;
@@ -172,7 +189,7 @@ export function dealChallenge(
   state: DealState,
   random: () => number = Math.random,
 ): DealtChallenge | null {
-  const wantsMissed = random() < 1 / ARENA.missedEvery;
+  const wantsMissed = random() < 1 / ARENA.missedEvery && !state.spike;
   const formats = ARENA_MINIGAME_IDS.filter(
     (f) => f !== "listening" || state.listens,
   ).map((format) => {
@@ -203,7 +220,7 @@ export function dealChallenge(
       break;
     }
 
-    const dealt = dealIn(pools, chosen, fromMissed, state.player, random);
+    const dealt = dealIn(pools, chosen, fromMissed, targetOf(state), random);
 
     if (dealt) {
       return dealt;
@@ -224,11 +241,11 @@ function dealIn(
     missed: ChallengeRating[];
   },
   fromMissed: boolean,
-  player: number,
+  target: Target,
   random: () => number,
 ): DealtChallenge | null {
   const first = pick(
-    fromMissed ? chosen.missed : near(chosen.all, player, ARENA.dealBand),
+    fromMissed ? chosen.missed : near(chosen.all, target.center, target.band),
     random,
   );
 
@@ -238,7 +255,7 @@ function dealIn(
 
   const asked =
     chosen.format === "matching-pairs"
-      ? board(pools, first, chosen.all, player, random)
+      ? board(pools, first, chosen.all, target, random)
       : [first];
   const promptId = promptOf(pools, chosen.format, first.itemId, random);
 

@@ -13,6 +13,8 @@ export interface VersusBandView {
   label: string;
   /** What follows the label: the pack's cheer, the round's answer, or nothing. */
   word: "cheer" | "reveal" | null;
+  /** Arena (#515): interface text in the word's place, as after an attack sent. */
+  line?: string;
   /** A wrong pair's lockout: how many of its pips are still lit. */
   pips?: number;
 }

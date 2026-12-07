@@ -16,6 +16,8 @@ Versus (ADR 0012) races two players on the same prompts, so both must learn the 
 
 **History.** When a match ends, each account's decided rounds go into word history as a duel row (mode `arena`), round results and item stats. Its challenge ratings move against that player's Arena rating rather than 1200. A board's claimed pairs count as right, and its other pairs take the board's outcome. Rounds still open when the match ends are not kept.
 
+**Attacks (#515).** Right answers build charge, and every 3 charge sends the rival a Rush (a 40% shorter fuse) or a Spike (a challenge 200 to 300 above their rating), picked at random by a hash of the match, seat and challenge, so every read agrees. Only what is decided at a deal is stored: each challenge keeps its rating when dealt and the attacks that landed on it. Charge, sent attacks and the incoming queue are worked out on every read from the rounds' server times: an attack is sent when the answer that filled the charge was judged, waits 5 seconds, and is cancelled by the receiver's first right answer judged in that wait that hasn't cancelled an older one. The next deal for a player applies one of each kind that has landed and isn't yet applied. Ending the match writes each player's attacks sent, cancelled and landed.
+
 **Rematch.** Both press REMATCH; the first press that finds both marked starts a new match at the current ratings, with one conditional update on `rematch_id`, and both browsers move to it.
 
 ## Considered options

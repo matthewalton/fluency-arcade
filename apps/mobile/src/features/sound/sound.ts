@@ -5,6 +5,9 @@ import {
 } from "@fluency-arcade/core/features/sound/soundBank";
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 
+import attackBlocked from "../../../assets/sounds/attackBlocked.wav";
+import attackLanded from "../../../assets/sounds/attackLanded.wav";
+import attackSent from "../../../assets/sounds/attackSent.wav";
 import click from "../../../assets/sounds/click.wav";
 import close from "../../../assets/sounds/close.wav";
 import comeback from "../../../assets/sounds/comeback.wav";
@@ -44,6 +47,9 @@ const FILES: Record<SoundName, number> = {
   lose,
   dailyDone,
   rivalJoined,
+  attackSent,
+  attackBlocked,
+  attackLanded,
   click,
   toggle,
   open,

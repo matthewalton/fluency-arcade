@@ -146,17 +146,22 @@ describe("arenaLoser", () => {
 
 describe("arenaFuseMs", () => {
   it("starts each format on its solo fuse", () => {
-    assert.equal(arenaFuseMs("word-strike", 0), 9_000);
-    assert.equal(arenaFuseMs("sentence-building", 0), 15_000);
+    assert.equal(arenaFuseMs("word-strike", 0, false), 9_000);
+    assert.equal(arenaFuseMs("sentence-building", 0, false), 15_000);
   });
 
   it("shortens by the solo step for every heart either player has lost, down to the floor", () => {
-    assert.equal(arenaFuseMs("multiple-choice", 2), 5_000);
-    assert.equal(arenaFuseMs("multiple-choice", 5), 3_000);
+    assert.equal(arenaFuseMs("multiple-choice", 2, false), 5_000);
+    assert.equal(arenaFuseMs("multiple-choice", 5, false), 3_000);
   });
 
   it("gives a 3-pair board one fuse built from Matching pairs' round fuse", () => {
     // Half of 10 s per pair.
-    assert.equal(arenaFuseMs("matching-pairs", 0), 15_000);
+    assert.equal(arenaFuseMs("matching-pairs", 0, false), 15_000);
+  });
+
+  it("leaves 60% of the fuse when a Rush landed on the challenge", () => {
+    assert.equal(arenaFuseMs("word-strike", 0, true), 5_400);
+    assert.equal(arenaFuseMs("matching-pairs", 0, true), 9_000);
   });
 });

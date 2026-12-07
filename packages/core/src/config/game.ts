@@ -335,6 +335,9 @@ export const CHALLENGE_RATING = {
   max: 2400,
 } as const;
 
+/** The attacks a full charge can send in Arena (#515): Rush shortens the rival's next fuse, Spike deals their next challenge harder. */
+export const ARENA_ATTACKS = ["rush", "spike"] as const;
+
 /** Arena rules (#418): the rated 1v1 mode where players of any pack meet. Hearts and the fuse's step are the solo ones. */
 export const ARENA = {
   /** An account's Arena rating in a pack before its first Arena match there. */
@@ -365,4 +368,16 @@ export const ARENA = {
   outcomePauseMs: 1_500,
   /** A late answer still counts this long past the deadline, for the trip to the server. */
   graceMs: 750,
+  /** Charge and attacks (#515): every this much charge sends one attack and spends it. */
+  chargePerAttack: 3,
+  /** A right answer earns 1 charge, and 1 more when its challenge was rated at least this far above the player's Arena rating... */
+  hardAbove: 100,
+  /** ...or was answered within this share of its fuse. */
+  fastShare: 0.5,
+  /** A sent attack waits this long in the rival's incoming queue before it lands. */
+  queueMs: 5_000,
+  /** A Rush leaves the rival's next fuse this share of its length (40% shorter). */
+  rushFuse: 0.6,
+  /** A Spike deals the rival's next challenge this far above their Arena rating. */
+  spikeAbove: { min: 200, max: 300 },
 } as const;
