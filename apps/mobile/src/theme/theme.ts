@@ -5,7 +5,8 @@
  * Source: `apps/web/src/app/globals.css` (`:root`, at its phone step:
  * `--s: 1`, `--px: 4px`), the tile colour from
  * `apps/web/src/components/nav.module.css`, the flame from
- * `apps/web/src/features/daily/daily.module.css`, and the fonts of
+ * `apps/web/src/features/daily/daily.module.css`, the Wordbook's inks from
+ * `apps/web/src/features/wordbook/wordbook.module.css`, and the fonts of
  * `apps/web/src/fonts/` (ADR 0003).
  */
 export const colors = {
@@ -33,6 +34,10 @@ export const colors = {
   shadow: "#000",
   /** The streak flame's orange (`daily.module.css`). */
   flame: "#ff8a3d",
+  /** The Wordbook's second line of text on the board, and its good and bad stats (`wordbook.module.css`). */
+  softInk: "#4a4060",
+  goodInk: "#1f7a6c",
+  badInk: "#a31f3a",
 } as const;
 
 /**
