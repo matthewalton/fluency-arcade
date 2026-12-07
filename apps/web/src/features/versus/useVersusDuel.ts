@@ -1,32 +1,21 @@
-import { FUSE_SEGMENTS, RULES } from "@fluency-arcade/core/config/game";
+import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
 import {
-  loserSide,
   otherSeat,
   type RoomSnapshot,
   type Seat,
-  type VersusRound,
 } from "@fluency-arcade/core/features/versus/versus";
-import { lockoutPips } from "@fluency-arcade/core/features/versus/versusPairsView";
+import {
+  firstFrame,
+  toRound,
+  versusFrame,
+} from "@fluency-arcade/core/features/versus/versusFrame";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
-import type { Round } from "@fluency-arcade/core/game/types";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 /** How often the controller catches the screen up with the server's clock. */
 const FRAME_MS = 50;
-/** Ask the server again if the next prompt hasn't come this long after its pause should have ended. */
-const LATE_MS = 1_000;
-
 /** No pairs claimed; one array for every render, so the board's focus effect keyed on it doesn't re-run. */
 const NO_KEYS: readonly string[] = [];
-
-/** A versus round as the duel reducer takes it; the answers stay empty until the round is decided. */
-function toRound(r: VersusRound): Round {
-  return {
-    ...r.round,
-    accepted: r.result?.accepted ?? [],
-    reveal: r.result?.reveal ?? r.round.prompt,
-  };
-}
 
 /**
  * Versus duel controller: replaces the solo fuse and CPU (`useDuel`) with the
@@ -61,142 +50,35 @@ export function useVersusDuel({
   const [pips, setPips] = useState(0);
 
   // What the reducer has been told so far.
-  const done = useRef({
-    countdown: false,
-    count: RULES.countdownFrom,
-    started: 0,
-    resolved: 0,
-    over: false,
-    resolvedAt: 0,
-    /** The round on screen as the server last described it, for `onSubmit`. */
-    current: undefined as VersusRound | undefined,
-  });
+  const done = useRef(firstFrame());
 
   const frame = useEffectEvent(() => {
-    const s = snapshot;
-    const d = done.current;
-    const t = now();
-    const first = s.rounds.at(0);
+    const step = versusFrame(
+      done.current,
+      snapshot,
+      seat,
+      { now: now(), perf: performance.now() },
+      (n) => given.current.get(n),
+    );
 
-    if (!first) {
-      return;
+    done.current = step.done;
+
+    for (const action of step.actions) {
+      dispatch(action);
     }
 
-    // A player left before the match was won: it ends now, mid-round or not.
-    if (s.forfeit) {
-      if (!d.over) {
-        dispatch({ type: "gameOver", forfeit: true });
-        d.over = true;
-      }
+    setStarted(step.done.started);
 
-      return;
+    if (step.fuseLit !== null) {
+      setFuseLit(step.fuseLit);
     }
 
-    if (!d.countdown) {
-      dispatch({ type: "countdown" });
-      d.countdown = true;
+    if (step.pips !== null) {
+      setPips(step.pips);
     }
 
-    if (d.started === 0) {
-      const left = first.startsAt - t;
-      const target =
-        left > RULES.countdownGoMs
-          ? Math.min(
-              RULES.countdownFrom,
-              Math.ceil((left - RULES.countdownGoMs) / RULES.countdownBeatMs),
-            )
-          : 0;
-
-      while (d.count > target) {
-        dispatch({ type: "tick" });
-        d.count -= 1;
-      }
-    }
-
-    // Outcomes and prompts in order, as far as the server's clock has got.
-    // A flag, not `for (;;)`: the React Compiler can't compile an endless `for`.
-    let stepped = true;
-
-    while (stepped) {
-      stepped = false;
-      const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
-
-      if (current?.result && d.resolved < d.started) {
-        const { winner, reason } = current.result;
-
-        dispatch({
-          type: "resolve",
-          loser: loserSide(winner, seat),
-          reason,
-          given: given.current.get(current.n),
-          round: toRound(current),
-          at: performance.now(),
-        });
-        d.resolved += 1;
-        d.resolvedAt = performance.now();
-        stepped = true;
-        continue;
-      }
-
-      const next = s.rounds.at(d.started);
-
-      if (next && t >= next.startsAt && d.resolved === d.started) {
-        const action = {
-          round: toRound(next),
-          at: performance.now(),
-          fuseMs: next.fuseMs,
-        };
-
-        dispatch(
-          d.started === 0
-            ? { type: "start", ...action }
-            : { type: "next", ...action },
-        );
-        d.started += 1;
-        setStarted(d.started);
-        setFuseLit(FUSE_SEGMENTS);
-        stepped = true;
-        continue;
-      }
-    }
-
-    const current = d.started > 0 ? s.rounds.at(d.started - 1) : undefined;
-
-    d.current = current;
-
-    if (current && !current.result) {
-      const left = (current.deadline - t) / current.fuseMs;
-
-      // Listening: the first saying's lead is over, so the fuse is drawn running
-      // (the server set the deadline after it; the reducer ignores a repeat).
-      if (current.round.spoken && left <= 1) {
-        dispatch({ type: "spoken" });
-      }
-
-      setFuseLit(
-        Math.max(0, Math.min(FUSE_SEGMENTS, Math.ceil(left * FUSE_SEGMENTS))),
-      );
-      setPips(lockoutPips(current.board?.lockedUntil[seat] ?? null, t));
-
-      // Time's up: ask the server to end the round.
-      if (left <= 0) {
-        nudge();
-      }
-    } else if (current?.result && !s.winner && !s.rounds.at(d.started)) {
-      // Decided, but no next prompt yet: it may have been missed.
-      if (performance.now() - d.resolvedAt > RULES.revealMs + LATE_MS) {
-        nudge();
-      }
-    }
-
-    if (
-      s.winner &&
-      !d.over &&
-      d.resolved === s.rounds.length &&
-      performance.now() - d.resolvedAt >= RULES.revealMs
-    ) {
-      dispatch({ type: "gameOver" });
-      d.over = true;
+    if (step.nudge) {
+      nudge();
     }
   });
 
@@ -215,7 +97,7 @@ export function useVersusDuel({
 
   /** Sends an answer; settles once the server has replied (or the send failed). */
   const onSubmit = async (answer: string) => {
-    const r = done.current.current;
+    const r = current;
 
     // Answers before the prompt shows or after it is decided aren't sent.
     if (!r || r.result) {
