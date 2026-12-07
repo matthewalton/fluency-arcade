@@ -4,7 +4,12 @@
  */
 import { MAX_TIER, RULES } from "../../../config/game.ts";
 import { isAcceptedAnswer } from "../../../lib/matching.ts";
-import { drawOrder, seededRandom, shuffle } from "../../../lib/random.ts";
+import {
+  drawOrder,
+  dueRankOf,
+  seededRandom,
+  shuffle,
+} from "../../../lib/random.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
 import {
@@ -161,10 +166,8 @@ export function choiceDraw(
 
   return {
     next: () => build(draw.next()),
-    workIn: (missedItemIds) => {
-      const missed = new Set(missedItemIds);
-
-      draw.workIn((word) => missed.has(word.id));
+    workIn: (dueItemIds) => {
+      draw.workIn(dueRankOf(dueItemIds, (word) => [word.id]));
     },
   };
 }

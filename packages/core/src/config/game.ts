@@ -357,7 +357,7 @@ export const ARENA = {
   searchRetryMs: 2_500,
   /** A challenge is dealt within this far of the player's Arena rating... */
   dealBand: 150,
-  /** ...or, about one in `missedEvery`, a missed item of theirs within this far. */
+  /** ...or, about one in `missedEvery`, one of their due cards within this far (#598). */
   missedBand: 300,
   missedEvery: 4,
   /** Pairs on an Arena matching board. */

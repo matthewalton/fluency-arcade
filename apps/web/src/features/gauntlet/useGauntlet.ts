@@ -7,18 +7,17 @@ import {
 } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import { answered } from "@fluency-arcade/core/game/answer";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
+import {
+  type DueCard,
+  dueIdsOf,
+} from "@fluency-arcade/core/game/fsrs/dueCards";
 import type { RoundMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { recordRun } from "@/features/account/progress";
-import {
-  loadMissedOrOffline,
-  newDuelId,
-  sendRun,
-} from "@/features/duel/history";
-import type { MissedLists } from "@/features/study/missedLists";
+import { loadDueOrOffline, newDuelId, sendRun } from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
 
@@ -60,32 +59,26 @@ export function useGauntlet(
   const minigameOf = (id: RoundMinigameId | null | undefined) =>
     runGames.find((g) => g.id === id) ?? runGames[0];
   const drawRef = useRef<GauntletDraw | null>(null);
-  const missedRef = useRef<MissedLists | null>(null);
-  const missedOf = (game: RoundMinigameId) => {
-    const lists = missedRef.current;
-    const kinds = promptKindsOf(minigameOf(game), GAUNTLET.direction);
+  const dueRef = useRef<DueCard[] | null>(null);
+  const dueOf = (game: RoundMinigameId) =>
+    dueIdsOf(
+      dueRef.current ?? [],
+      promptKindsOf(minigameOf(game), GAUNTLET.direction),
+    );
 
-    return [...new Set(kinds.flatMap((kind) => lists?.[kind] ?? []))];
-  };
+  const workInDue = useEffectEvent(() => drawRef.current?.workIn(dueOf));
 
-  const workInMissed = useEffectEvent(() => drawRef.current?.workIn(missedOf));
-
-  // The account's missed items in every game's prompt kinds, worked in early
-  // (ADR 0010), from the first round or whenever they arrive. None for a guest.
+  // The account's due cards, worked in early by each game in its prompt kinds
+  // (ADR 0027), from the first round or whenever they arrive. None for a guest.
   useEffect(() => {
     let live = true;
     const load = async () => {
-      const kinds = runGames.flatMap((g) =>
-        promptKindsOf(g, GAUNTLET.direction),
-      );
-      // Offline (undefined): missed items aren't worked in early this run.
-      const lists = await loadMissedOrOffline(pack.meta.id, [
-        ...new Set(kinds),
-      ]);
+      // Offline (undefined): due items aren't worked in early this run.
+      const cards = await loadDueOrOffline(pack.meta.id);
 
-      if (live && lists) {
-        missedRef.current = lists;
-        workInMissed();
+      if (live && cards) {
+        dueRef.current = cards;
+        workInDue();
       }
     };
 
@@ -94,12 +87,12 @@ export function useGauntlet(
     return () => {
       live = false;
     };
-  }, [pack.meta.id, runGames]);
+  }, [pack.meta.id]);
 
   const startDraw = () => {
     const draw = startGauntletDraw(pack, runGames);
 
-    draw.workIn(missedOf);
+    draw.workIn(dueOf);
 
     return draw;
   };

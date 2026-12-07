@@ -18,67 +18,78 @@ export function shuffle<T>(
   return out;
 }
 
-/** How often missed items are dealt while any are left in a pass: one round in this many. */
+/** How often due items are dealt while any are left in a pass: one round in this many. */
 export const MISSED_EVERY = 3;
 
 /**
- * Shuffles items with the missed ones worked in early (ADR 0010): each block
- * of `MISSED_EVERY` rounds deals one missed item, at a random place in the
- * block, until every missed item is dealt; the rest follow in a plain shuffle.
- * With nothing missed this is a plain shuffle.
+ * An item's place among the due ones (#598): lower is dealt sooner, items of
+ * one rank in any order. Undefined when the item isn't due.
  */
-export function weave<T>(
-  items: readonly T[],
-  isMissed: (item: T) => boolean,
-): T[] {
-  const missed = shuffle(items.filter(isMissed));
-  const rest = shuffle(items.filter((item) => !isMissed(item)));
+export type DueRank<T> = (item: T) => number | undefined;
+
+const isDueIn =
+  <T>(rank: DueRank<T>) =>
+  (item: T) =>
+    rank(item) !== undefined;
+
+/**
+ * Shuffles items with the due ones worked in early (ADR 0027): each
+ * block of `MISSED_EVERY` rounds deals one due item, lowest rank first, at a
+ * random place in the block, until every due item is dealt; the rest follow
+ * in a plain shuffle. With nothing due this is a plain shuffle.
+ */
+export function weave<T>(items: readonly T[], rank: DueRank<T>): T[] {
+  const isDue = isDueIn(rank);
+  const due = shuffle(items.filter(isDue)).sort(
+    (a, b) => (rank(a) ?? 0) - (rank(b) ?? 0),
+  );
+  const rest = shuffle(items.filter((item) => !isDue(item)));
   const out: T[] = [];
 
-  while (missed.length > 0 && rest.length > 0) {
+  while (due.length > 0 && rest.length > 0) {
     const block = rest.splice(0, MISSED_EVERY - 1);
 
     block.splice(
       Math.floor(Math.random() * (block.length + 1)),
       0,
-      missed.shift() as T,
+      due.shift() as T,
     );
     out.push(...block);
   }
 
-  return [...out, ...missed, ...rest];
+  return [...out, ...due, ...rest];
 }
 
 export interface Draw<T> {
   /** Deals the next item. */
   next: () => T;
   /**
-   * Works missed items in early from now on: the rest of this pass is
-   * re-dealt with them woven in, and so is every later pass. Items already
-   * dealt this pass don't come back.
+   * Works due items in early from now on: the rest of this pass is re-dealt
+   * with them woven in, and so is every later pass. Items already dealt this
+   * pass don't come back.
    */
-  workIn: (isMissed: (item: T) => boolean) => void;
+  workIn: (rank: DueRank<T>) => void;
   /** Returns dealt items that went unused, so they are the next ones dealt, even if items are worked in first. */
   putBack: (items: readonly T[]) => void;
 }
 
-const noneMissed = () => false;
+const noneDue = () => undefined;
 
 /**
  * Deals a pool in a shuffled draw order: nothing comes back until the whole
  * pool has been dealt, then the pool is reshuffled, never starting with the
- * one just dealt. Missed items, once known, are worked in early in each pass
+ * one just dealt. Due items, once known, are worked in early in each pass
  * (`weave`).
  */
 export function drawOrder<T>(
   pool: readonly T[],
-  isMissed: (item: T) => boolean = noneMissed,
+  rank: DueRank<T> = noneDue,
 ): Draw<T> {
   if (pool.length === 0) {
     throw new Error("drawOrder needs a non-empty pool");
   }
 
-  let missed = isMissed;
+  let dueRank = rank;
   let order: T[] = [];
   // Put back and not yet dealt again: held apart from the order, so a re-weave leaves them in front.
   let back: T[] = [];
@@ -87,14 +98,15 @@ export function drawOrder<T>(
   return {
     next: () => {
       if (back.length === 0 && order.length === 0) {
-        order = weave(pool, missed);
+        order = weave(pool, dueRank);
 
         // No back-to-back repeat across a reshuffle. Swap with one of the
-        // same kind (missed or not) where possible, to keep the weave.
+        // same kind (due or not) where possible, to keep the weave.
         if (order.length > 1 && order[0] === last) {
+          const isDue = isDueIn(dueRank);
           const others = order.map((_, i) => i).slice(1);
           const alike = others.filter(
-            (i) => missed(order[i]) === missed(order[0]),
+            (i) => isDue(order[i]) === isDue(order[0]),
           );
           const from = alike.length > 0 ? alike : others;
           const swap = from[Math.floor(Math.random() * from.length)];
@@ -114,15 +126,33 @@ export function drawOrder<T>(
 
       return dealt;
     },
-    workIn: (isMissedNow) => {
-      missed = isMissedNow;
-      order = weave(order, missed);
+    workIn: (rankNow) => {
+      dueRank = rankNow;
+      order = weave(order, dueRank);
     },
     putBack: (items) => {
       // A reshuffle since they were dealt may have queued them again: one copy each.
       back = [...new Set([...items, ...back])];
       order = order.filter((item) => !back.includes(item));
     },
+  };
+}
+
+/**
+ * The due rank of items that each hold one or more item ids (a Word Strike
+ * card holds several): the place of its earliest id in `dueIds`, which are
+ * in due order. Undefined when none of its ids is due.
+ */
+export function dueRankOf<T>(
+  dueIds: readonly string[],
+  idsOf: (item: T) => readonly string[],
+): DueRank<T> {
+  const place = new Map(dueIds.map((id, i) => [id, i]));
+
+  return (item) => {
+    const places = idsOf(item).flatMap((id) => place.get(id) ?? []);
+
+    return places.length > 0 ? Math.min(...places) : undefined;
   };
 }
 

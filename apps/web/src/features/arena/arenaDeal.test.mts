@@ -1,6 +1,6 @@
 /**
  * Unit tests for Arena's deal (#418): each player's challenges, mixed across
- * formats, near their Arena rating, sometimes from their missed items, and
+ * formats, near their Arena rating, sometimes from their due cards, and
  * never the same item twice in a match.
  *
  *   pnpm test
@@ -42,7 +42,7 @@ const ratings: ChallengeRating[] = [
 ];
 const fresh = (over: Partial<DealState> = {}): DealState => ({
   player: 1200,
-  missed: new Set(),
+  due: [],
   used: new Set(),
   previous: null,
   listens: true,
@@ -148,16 +148,16 @@ describe("dealChallenge", () => {
     }
   });
 
-  it("deals a missed item within 300 about one time in four", () => {
-    // w30 (1400) is missed: outside 150 of 1200, inside 300.
-    const missed = new Set(
-      (["toTarget", "toBase", "matchToTarget"] as const).map((k) => `w30:${k}`),
+  it("deals a due card within 300 about one time in four", () => {
+    // w30 (1400) is due: outside 150 of 1200, inside 300.
+    const due = (["toTarget", "toBase", "matchToTarget"] as const).map(
+      (k) => `w30:${k}`,
     );
     const random = seededRandom("missed");
     let hits = 0;
 
     for (let i = 0; i < 400; i++) {
-      const dealt = dealChallenge(pools, ratings, fresh({ missed }), random);
+      const dealt = dealChallenge(pools, ratings, fresh({ due }), random);
 
       if (dealt?.itemIds.includes("w30")) {
         hits++;
@@ -165,6 +165,28 @@ describe("dealChallenge", () => {
     }
 
     assert.ok(hits > 60 && hits < 140, `${String(hits)} of 400`);
+  });
+
+  it("deals the most at-risk due card first, then the next", () => {
+    // Every random draw passes the 1-in-4 check; all four are within 300.
+    const due = ["w22:toBase", "w18:gap", "w25:toTarget", "w10:toBase"];
+    const state = fresh({ due });
+    const dealt = [0, 1].map(() => {
+      const challenge = dealChallenge(pools, ratings, state, () => 0);
+
+      for (const id of challenge?.itemIds ?? []) {
+        state.used.add(id);
+      }
+
+      state.previous = challenge?.minigame ?? null;
+
+      return challenge;
+    });
+
+    assert.deepEqual(
+      dealt.map((d) => `${d?.itemIds[0] ?? ""}:${d?.promptKind ?? ""}`),
+      ["w22:toBase", "w18:gap"],
+    );
   });
 
   it("deals a matching board of 3 pairs that never share an answer", () => {
@@ -216,10 +238,10 @@ describe("dealChallenge", () => {
     }
   });
 
-  it("deals a Spike 200 to 300 above the player, never from their missed items", () => {
+  it("deals a Spike 200 to 300 above the player, never from their due cards", () => {
     // Word i is rated 800 + 20 i: 1100 to 1200 is w15 to w20, in every format.
-    const missed = new Set(
-      (["toTarget", "toBase", "matchToTarget"] as const).map((k) => `w5:${k}`),
+    const due = (["toTarget", "toBase", "matchToTarget"] as const).map(
+      (k) => `w5:${k}`,
     );
     const random = seededRandom("spike");
 
@@ -227,7 +249,7 @@ describe("dealChallenge", () => {
       const dealt = dealChallenge(
         pools,
         ratings,
-        fresh({ player: 900, missed, spike: true }),
+        fresh({ player: 900, due, spike: true }),
         random,
       );
 

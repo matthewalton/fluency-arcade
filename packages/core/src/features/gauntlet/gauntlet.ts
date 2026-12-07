@@ -132,8 +132,8 @@ export interface GauntletDraw {
   next: (round: number) => { game: RoundMinigameId; round: Round };
   /** Told how the round resolved, before the next one is dealt; a board ends on a wrong pair. */
   settle: (round: Round, reason: Reason) => void;
-  /** Works each game's missed items (ids) in early, in every draw it starts from now on too (ADR 0010). */
-  workIn: (missedOf: (game: RoundMinigameId) => readonly string[]) => void;
+  /** Works each game's due items (ids, most at risk first) in early, in every draw it starts from now on too (ADR 0027). */
+  workIn: (dueOf: (game: RoundMinigameId) => readonly string[]) => void;
 }
 
 /**
@@ -150,7 +150,7 @@ export function startGauntletDraw(
 ): GauntletDraw {
   /** Each game's draw at each difficulty, keyed by both; a null draw had nothing to ask. */
   const draws = new Map<string, { game: GameSource; draw: RoundDraw | null }>();
-  let missedOf: ((game: RoundMinigameId) => readonly string[]) | null = null;
+  let dueOf: ((game: RoundMinigameId) => readonly string[]) | null = null;
   let last: { game: RoundMinigameId; draw: RoundDraw } | null = null;
 
   const drawOf = (game: GameSource, difficulty: Difficulty) => {
@@ -176,10 +176,10 @@ export function startGauntletDraw(
       return null;
     }
 
-    const missed = missedOf?.(game.id);
+    const due = dueOf?.(game.id);
 
-    if (missed?.length) {
-      draw.workIn(missed);
+    if (due?.length) {
+      draw.workIn(due);
     }
 
     return draw;
@@ -217,11 +217,11 @@ export function startGauntletDraw(
         round.board && reason === "wrong" ? "timeout" : reason,
       );
     },
-    workIn: (missed) => {
-      missedOf = missed;
+    workIn: (due) => {
+      dueOf = due;
 
       for (const { game, draw } of draws.values()) {
-        const ids = missed(game.id);
+        const ids = due(game.id);
 
         if (draw && ids.length > 0) {
           draw.workIn(ids);

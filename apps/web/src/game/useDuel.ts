@@ -5,6 +5,10 @@ import {
 import { keepOnly } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { answered } from "@fluency-arcade/core/game/answer";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
+import {
+  type DueCard,
+  dueIdsOf,
+} from "@fluency-arcade/core/game/fsrs/dueCards";
 import type {
   MinigameOptions,
   RoundDraw,
@@ -15,6 +19,7 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
 import { getBest, recordBest } from "@/features/account/progress";
 import {
+  loadDueOrOffline,
   loadMissedOrOffline,
   newDuelId,
   sendDuel,
@@ -74,13 +79,49 @@ export function useDuel(
   const drawRef = useRef<RoundDraw | null>(null);
   // The missed list as loaded, until the reducer's copy is in state.
   const loadedMissedRef = useRef<string[] | null>(null);
-
-  // Items last missed in this prompt kind, for comebacks and the draw order
-  // (accounts only). Play again carries the list on from the duel's rounds
-  // instead of reloading. If it arrives after the first round, the draw
-  // works the missed items in from then on.
+  // The account's due items in this duel's prompt kinds, most at risk first:
+  // the draw works them in early (ADR 0027). Null for a guest.
+  const dueRef = useRef<string[] | null>(null);
   const { direction } = opts;
+  const drawsDue = !practising && !daily;
 
+  /** Keeps the due items read, and works them into the draw under way. */
+  const workInDue = (cards: DueCard[] | null) => {
+    const ids = cards && dueIdsOf(cards, promptKindsOf(minigame, direction));
+
+    dueRef.current = ids;
+
+    if (ids?.length) {
+      drawRef.current?.workIn(ids);
+    }
+  };
+  const workInDueFromEffect = useEffectEvent(workInDue);
+
+  // If the due cards arrive after the first round, the draw works them in from then on.
+  useEffect(() => {
+    if (!drawsDue) {
+      return;
+    }
+
+    let live = true;
+    const load = async () => {
+      const cards = await loadDueOrOffline(pack.meta.id);
+
+      // Offline (undefined): a plain shuffle this time.
+      if (live && cards !== undefined) {
+        workInDueFromEffect(cards);
+      }
+    };
+
+    void load();
+
+    return () => {
+      live = false;
+    };
+  }, [pack.meta.id, minigame, direction, drawsDue]);
+
+  // Items last missed in this prompt kind, for comebacks (accounts only).
+  // Play again carries the list on from the duel's rounds instead of reloading.
   useEffect(() => {
     let live = true;
     // A minigame that picks its direction per round works in what was missed either way.
@@ -98,11 +139,6 @@ export function useDuel(
       const itemIds = lists ? [...new Set(Object.values(lists).flat())] : null;
 
       loadedMissedRef.current = itemIds;
-
-      if (itemIds?.length) {
-        drawRef.current?.workIn(itemIds);
-      }
-
       dispatch({ type: "loadLastMissed", itemIds });
     };
 
@@ -139,6 +175,7 @@ export function useDuel(
     }
 
     duelIdRef.current = null;
+    const over = stateRef.current.phase === "gameOver";
     const meta = {
       packId: pack.meta.id,
       minigameId: minigame.id,
@@ -149,6 +186,16 @@ export function useDuel(
     const settle = async () => {
       await sendDuel(id, meta, stateRef.current, performance.now());
       setSettled(true);
+
+      // Play again draws from the due cards as this duel left them.
+      if (over && drawsDue) {
+        const cards = await loadDueOrOffline(pack.meta.id);
+
+        if (cards !== undefined) {
+          workInDue(cards);
+        }
+      }
+
       // The Wordbook's open rows ask the round log again for this duel's answers.
       await queryClient.invalidateQueries({ queryKey: [WORD_STATS_KEY] });
     };
@@ -167,8 +214,8 @@ export function useDuel(
   useEffect(() => () => sendFromEffect(), []);
 
   /**
-   * A fresh draw order for a new duel, with the missed items fixed as the duel
-   * starts. A practice duel deals only its items; play again leaves out those
+   * A fresh draw order for a new duel, with the due items worked in early. A
+   * practice duel deals only its missed items; play again leaves out those
    * answered right since, until every one has been, then deals them all again.
    */
   const startDraw = () => {
@@ -189,9 +236,10 @@ export function useDuel(
     }
 
     const draw = minigame.startDraw(pack, opts);
+    const due = dueRef.current;
 
-    if (missed?.length) {
-      draw.workIn(missed);
+    if (due?.length) {
+      draw.workIn(due);
     }
 
     return draw;

@@ -5,7 +5,7 @@
  */
 import { MAX_TIER } from "../../../config/game.ts";
 import { normalizeAnswer } from "../../../lib/matching.ts";
-import { drawOrder } from "../../../lib/random.ts";
+import { drawOrder, dueRankOf } from "../../../lib/random.ts";
 import { isWrongScript } from "../../../lib/script.ts";
 import { askableWords, wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
@@ -167,10 +167,8 @@ function startDraw(pack: LanguagePack, opts: MinigameOptions): RoundDraw {
         card[Math.floor(Math.random() * card.length)],
       );
     },
-    workIn: (missedItemIds) => {
-      const missed = new Set(missedItemIds);
-
-      draw.workIn((card) => card.some((word) => missed.has(word.id)));
+    workIn: (dueItemIds) => {
+      draw.workIn(dueRankOf(dueItemIds, (card) => card.map((word) => word.id)));
     },
   };
 }

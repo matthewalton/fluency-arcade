@@ -5,7 +5,12 @@
  * player may pair any tile. The draw keeps the board between rounds.
  */
 import { MATCH, MAX_TIER } from "../../../config/game.ts";
-import { type Draw, drawOrder, shuffle } from "../../../lib/random.ts";
+import {
+  type Draw,
+  drawOrder,
+  dueRankOf,
+  shuffle,
+} from "../../../lib/random.ts";
 import { wordsUpToTier } from "../../../packs/index.ts";
 import type { LanguagePack, WordItem } from "../../../packs/types.ts";
 import { leadPair, lockPair, pairFields, pickRound } from "../../matchBoard.ts";
@@ -168,10 +173,8 @@ export function startMatchDraw(
         board = null;
       }
     },
-    workIn: (missedItemIds) => {
-      const ids = new Set(missedItemIds);
-
-      draw.workIn((w) => ids.has(w.id));
+    workIn: (dueItemIds) => {
+      draw.workIn(dueRankOf(dueItemIds, (w) => [w.id]));
     },
   };
 }

@@ -179,8 +179,8 @@ export type Miss = PlayedRound & { reason: Exclude<Reason, "correct"> };
 export interface RoundDraw {
   /** Deals the next round. */
   next: () => Round;
-  /** Works these missed items (ids) in early from now on; see `drawOrder`. */
-  workIn: (missedItemIds: readonly string[]) => void;
+  /** Works these items (ids, most at risk first: the account's due items) in early from now on; see `drawOrder`. */
+  workIn: (dueItemIds: readonly string[]) => void;
   /** Told how a round resolved before the next one is dealt (Matching pairs locks right pairs in). */
   settle?: (round: Round, reason: Reason) => void;
 }
@@ -195,7 +195,7 @@ export interface RoundRules {
   sampleRound: (pack: LanguagePack, opts: MinigameOptions) => Round;
   /**
    * Starts a duel's draw order. No prompt comes back until the whole pool has
-   * been dealt; an account's missed items are worked in early (ADR 0010).
+   * been dealt; an account's due items are worked in early (ADR 0027).
    */
   startDraw: (pack: LanguagePack, opts: MinigameOptions) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
