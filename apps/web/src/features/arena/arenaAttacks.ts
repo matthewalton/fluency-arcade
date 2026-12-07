@@ -136,7 +136,7 @@ function cancelled(
 }
 
 /** Whether an attack has landed by `now`: its wait is over and nobody cancelled it. */
-export const hasLanded = (attack: Attack, now: number): boolean =>
+const hasLanded = (attack: Attack, now: number): boolean =>
   attack.cancelledBy == null && attack.landsAt <= now;
 
 /**
