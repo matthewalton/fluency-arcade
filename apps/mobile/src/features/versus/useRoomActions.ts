@@ -1,0 +1,87 @@
+import {
+  roomActionsReducer,
+  START,
+} from "@fluency-arcade/core/features/versus/roomActions";
+import { isRoomCode } from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
+import { useRouter } from "expo-router";
+import { useReducer } from "react";
+import { useTranslations } from "use-intl";
+
+import { keepSeat } from "./roomSeats";
+import { createRoom, joinRoom } from "./versusApi";
+
+/**
+ * CREATE ROOM and JOIN on the Versus page, as the web's `useRoomActions`:
+ * each takes a seat and opens the room, or says why it couldn't.
+ */
+export function useRoomActions(choice: RoomChoice & { packId: string }) {
+  const t = useTranslations();
+  const router = useRouter();
+  const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
+
+  const go = (code: string, token: string) => {
+    keepSeat(code, token);
+    dispatch({ type: "left" });
+    router.push({ pathname: "/versus/[code]", params: { code } });
+  };
+
+  const create = async () => {
+    dispatch({ type: "start", busy: "create" });
+    let taken: Awaited<ReturnType<typeof createRoom>>;
+
+    try {
+      taken = await createRoom(choice);
+    } catch {
+      taken = null;
+    }
+
+    if (taken) {
+      go(taken.code, taken.token);
+
+      return;
+    }
+
+    dispatch({ type: "failed", error: t("versus.createFailed") });
+  };
+
+  const join = async (code: string) => {
+    if (!isRoomCode(code)) {
+      dispatch({ type: "failed", error: t("versus.missing") });
+
+      return;
+    }
+
+    dispatch({ type: "start", busy: "join" });
+    let joined: Awaited<ReturnType<typeof joinRoom>> | null;
+
+    try {
+      joined = await joinRoom(code);
+    } catch {
+      joined = null;
+    }
+
+    if (joined && "token" in joined) {
+      go(code, joined.token);
+
+      return;
+    }
+
+    dispatch({
+      type: "failed",
+      error: !joined
+        ? t("versus.joinFailed")
+        : joined.error === "full"
+          ? t("versus.full")
+          : t("versus.missing"),
+    });
+  };
+
+  return {
+    busy,
+    error,
+    clearError: () => dispatch({ type: "cleared" }),
+    create,
+    join,
+  };
+}
