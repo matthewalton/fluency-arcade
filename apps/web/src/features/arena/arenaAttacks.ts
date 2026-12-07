@@ -5,14 +5,12 @@
  * challenge: charge, sent attacks and the incoming queue all follow from the
  * rows and their server times.
  */
-import { ARENA } from "@fluency-arcade/core/config/game";
+import { ARENA, ARENA_ATTACKS } from "@fluency-arcade/core/config/game";
 import type { Reason } from "@fluency-arcade/core/game/types";
 
 import type { Seat } from "../versus/versus.ts";
 
-/** The attacks a full charge can send: Rush shortens the rival's next fuse, Spike deals their next challenge harder. */
-export const ATTACK_KINDS = ["rush", "spike"] as const;
-export type AttackKind = (typeof ATTACK_KINDS)[number];
+export type AttackKind = (typeof ARENA_ATTACKS)[number];
 
 /** What the attack rules read from one challenge row. */
 export interface AttackRound {
@@ -159,7 +157,7 @@ export function nextAttacks(
   const count = (kinds: readonly AttackKind[], kind: AttackKind) =>
     kinds.filter((k) => k === kind).length;
 
-  return ATTACK_KINDS.filter(
+  return ARENA_ATTACKS.filter(
     (kind) =>
       count(
         landed.map((a) => a.kind),

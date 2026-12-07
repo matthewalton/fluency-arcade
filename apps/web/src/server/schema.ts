@@ -9,6 +9,7 @@
  * with each player's private challenges.
  */
 import {
+  ARENA_ATTACKS,
   DIFFICULTIES,
   GAUNTLET_MODES,
   RACE_TEXTS,
@@ -520,6 +521,13 @@ export const arenaMatch = pgTable(
     /** The match a REMATCH started, once both pressed it. */
     rematchId: uuid("rematch_id"),
     endedAt: timestamp("ended_at"),
+    /** Attacks each player sent (#515), how many of those the rival cancelled, and how many landed; written when the match ends. */
+    p1AttacksSent: integer("p1_attacks_sent").notNull().default(0),
+    p1AttacksCancelled: integer("p1_attacks_cancelled").notNull().default(0),
+    p1AttacksLanded: integer("p1_attacks_landed").notNull().default(0),
+    p2AttacksSent: integer("p2_attacks_sent").notNull().default(0),
+    p2AttacksCancelled: integer("p2_attacks_cancelled").notNull().default(0),
+    p2AttacksLanded: integer("p2_attacks_landed").notNull().default(0),
   },
   (t) => [
     index("arena_match_search_idx")
@@ -559,6 +567,10 @@ export const arenaRound = pgTable(
     /** A matching board's pairs claimed so far, by word id; null before the first. */
     pairs: text("pairs").array(),
     resolvedAt: timestamp("resolved_at"),
+    /** The challenge's rating when it was dealt (#515), for charge's hard bonus; null on challenges dealt before. */
+    rating: integer("rating"),
+    /** The attacks that landed on this challenge (#515); null or empty when none did. */
+    attacks: text("attacks", { enum: ARENA_ATTACKS }).array(),
   },
   (t) => [primaryKey({ columns: [t.matchId, t.seat, t.n] })],
 );
