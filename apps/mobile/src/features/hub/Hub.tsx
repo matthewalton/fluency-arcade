@@ -1,7 +1,6 @@
-import { DIFFICULTIES, GAME_NAME } from "@fluency-arcade/core/config/game";
-import { getPackShell, loadPack } from "@fluency-arcade/core/packs/index";
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import { getPackShell } from "@fluency-arcade/core/packs/index";
 import { useRouter } from "expo-router";
-import { Suspense, use } from "react";
 import {
   Image,
   Pressable,
@@ -13,24 +12,35 @@ import {
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
-import { ToggleRow } from "@/components/ui/ToggleRow";
+import { PixelArt } from "@/components/ui/PixelArt";
 import { PackFlag } from "@/features/language/PackFlag";
-import { useSettings } from "@/features/settings/SettingsProvider";
-import { MINIGAME_IDS, minigamesFor } from "@/game/minigames/mobileMinigames";
-import { BORDER, colors, fonts } from "@/theme/theme";
+import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import logoBar from "../../../assets/brand/logoBar.png";
-import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
+
+/** The SINGLE PLAYER card's 8 × 8 play arrow, the web app's. */
+const PLAY_ROWS = [
+  "1000",
+  "1100",
+  "1110",
+  "1111",
+  "1111",
+  "1110",
+  "1100",
+  "1000",
+] as const;
+
+/** A card's 3 × 5 chevron: it opens an area. */
+const CHEVRON_ROWS = ["100", "010", "001", "010", "100"] as const;
 
 /**
  * The hub: the game's name, the chosen language (which opens the language
- * step), the difficulty switch, and a card for each minigame the pack can
- * play. It starts no duel itself.
+ * step), and a card per area the app has, so far SINGLE PLAYER. It starts no
+ * duel itself.
  */
 export function Hub({ packId }: { packId: string }) {
   const t = useTranslations();
   const router = useRouter();
-  const { difficulty, setDifficulty } = useSettings();
   const { target, flag } = getPackShell(packId).meta;
 
   return (
@@ -59,47 +69,22 @@ export function Hub({ packId }: { packId: string }) {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.setting}>
-          <Text style={styles.settingLabel}>
-            {t("difficulty.label").toUpperCase()}
-          </Text>
-          <ToggleRow
-            label={t("difficulty.label")}
-            options={DIFFICULTIES.map((d) => ({
-              value: d,
-              label: t(`difficulty.names.${d}`),
-            }))}
-            value={difficulty}
-            onChange={setDifficulty}
-          />
-        </View>
-        <Suspense
-          fallback={MINIGAME_IDS.map((id) => (
-            <MinigameCardFallback key={id} />
-          ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t("nav.single")}. ${t("nav.singleLine")}`}
+          onPress={() => router.push("/play")}
+          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
         >
-          <MinigameCards packId={packId} />
-        </Suspense>
+          <PixelArt rows={PLAY_ROWS} px={6} color={colors.ink} />
+          <View style={styles.cardText}>
+            <Text style={styles.cardName}>{t("nav.single")}</Text>
+            <Text style={styles.cardLine}>{t("nav.singleLine")}</Text>
+          </View>
+          <PixelArt rows={CHEVRON_ROWS} px={4} color={colors.ink} />
+        </Pressable>
       </ScrollView>
     </Screen>
   );
-}
-
-/** The pack's minigame cards; waits for its words and gaps, which say what it can play. */
-function MinigameCards({ packId }: { packId: string }) {
-  const router = useRouter();
-  const pack = use(loadPack(packId));
-
-  return minigamesFor(pack).map((id) => (
-    <MinigameCard
-      key={id}
-      id={id}
-      language={pack.meta.target.name}
-      onPlay={() =>
-        router.push({ pathname: "/play/[minigame]", params: { minigame: id } })
-      }
-    />
-  ));
 }
 
 const styles = StyleSheet.create({
@@ -128,11 +113,27 @@ const styles = StyleSheet.create({
     color: colors.board,
   },
   content: { gap: 22, paddingTop: 22, paddingRight: 8, paddingBottom: 16 },
-  setting: { gap: 8 },
-  settingLabel: {
-    fontFamily: fonts.pixelBold,
-    fontSize: 14,
-    letterSpacing: 2,
-    color: colors.line,
+  // SINGLE PLAYER is the light card, edged in gold.
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
+    minHeight: 104,
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    backgroundColor: colors.board,
+    borderWidth: BORDER,
+    borderColor: colors.accent,
+    boxShadow: pixelShadow(8, colors.accent),
   },
+  // Pressed in: the card moves onto its shadow.
+  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }] },
+  cardText: { flex: 1, gap: 6 },
+  cardName: {
+    fontFamily: fonts.pixelBold,
+    fontSize: 22,
+    letterSpacing: 4,
+    color: colors.ink,
+  },
+  cardLine: { fontFamily: fonts.words, fontSize: 16, color: colors.ink },
 });
