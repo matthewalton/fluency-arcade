@@ -7,6 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { Reason } from "@fluency-arcade/core/game/types";
+
 import {
   arenaFuseMs,
   arenaHearts,
@@ -109,10 +111,36 @@ describe("arenaHearts", () => {
 });
 
 describe("arenaLoser", () => {
+  /** A decided challenge: `outcome` at `at` seconds (a timeout breaks at its deadline). */
+  const broke = (seat: "p1" | "p2", outcome: Reason, at: number) => ({
+    seat,
+    outcome,
+    deadline: new Date(at * 1000),
+    // Fuses are ended by whichever request comes next, so later than the deadline.
+    resolvedAt: new Date((outcome === "timeout" ? at + 9 : at) * 1000),
+  });
+
   it("is the player out of hearts, or nobody yet", () => {
-    assert.equal(arenaLoser({ p1: 1, p2: 2 }), null);
-    assert.equal(arenaLoser({ p1: 1, p2: 0 }), "p2");
-    assert.equal(arenaLoser({ p1: 0, p2: 3 }), "p1");
+    const two = [broke("p1", "wrong", 1), broke("p1", "wrong", 2)];
+
+    assert.equal(arenaLoser(two), null);
+    assert.equal(arenaLoser([...two, broke("p2", "correct", 3)]), null);
+    assert.equal(arenaLoser([...two, broke("p1", "timeout", 3)]), "p1");
+  });
+
+  it("when both run out of hearts at once, is the one whose last heart broke first", () => {
+    // PLAYER 2's last fuse ran out at 30s, PLAYER 1's last miss came at 31s:
+    // one request ends both, but PLAYER 2 was out first.
+    const rounds = [
+      broke("p1", "wrong", 10),
+      broke("p1", "wrong", 20),
+      broke("p1", "wrong", 31),
+      broke("p2", "timeout", 12),
+      broke("p2", "timeout", 22),
+      broke("p2", "timeout", 30),
+    ];
+
+    assert.equal(arenaLoser(rounds), "p2");
   });
 });
 

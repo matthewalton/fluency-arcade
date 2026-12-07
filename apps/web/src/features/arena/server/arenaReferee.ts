@@ -263,4 +263,4 @@ export async function expireOverdue(match: Match, now: Date): Promise<number> {
 
 /** The seat out of hearts by these rounds, if either. */
 export const outOfHearts = (rounds: readonly ArenaRow[]): Seat | null =>
-  arenaLoser(arenaHearts(rounds));
+  arenaLoser(rounds);

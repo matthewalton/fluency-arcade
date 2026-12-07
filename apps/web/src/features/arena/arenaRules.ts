@@ -76,9 +76,42 @@ export function arenaHearts(
   return hearts;
 }
 
-/** The player who has lost the match: the one out of hearts; null while both have some. */
-export const arenaLoser = (hearts: Record<Seat, number>): Seat | null =>
-  hearts.p1 <= 0 ? "p1" : hearts.p2 <= 0 ? "p2" : null;
+/**
+ * The player who has lost the match: the first out of hearts, null while
+ * both have some. One request can end both players' last challenges, so the
+ * hearts break in the order they broke: a miss when it was answered, an
+ * expired fuse at its deadline.
+ */
+export function arenaLoser(
+  rounds: readonly {
+    seat: Seat;
+    outcome: Reason | null;
+    deadline: Date;
+    resolvedAt: Date | null;
+  }[],
+): Seat | null {
+  const hearts = { p1: RULES.startHearts, p2: RULES.startHearts };
+  const breaks = rounds
+    .filter((r) => r.outcome != null && r.outcome !== "correct")
+    .map((r) => ({
+      seat: r.seat,
+      at: (r.outcome === "timeout"
+        ? r.deadline
+        : (r.resolvedAt ?? r.deadline)
+      ).getTime(),
+    }))
+    .toSorted((a, b) => a.at - b.at);
+
+  for (const { seat } of breaks) {
+    hearts[seat] -= 1;
+
+    if (hearts[seat] <= 0) {
+      return seat;
+    }
+  }
+
+  return null;
+}
 
 /**
  * A challenge's fuse: its format's solo fuse, one solo step shorter for every

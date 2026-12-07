@@ -109,11 +109,18 @@ export async function endMatch(
     ).flat();
 
     if (writes.length > 0) {
-      // neon-http runs a batch as one transaction.
-      await getDb().batch([writes[0], ...writes.slice(1)]);
+      // neon-http runs a batch as one transaction, so a failed one wrote
+      // nothing: try once more before game over's numbers stay unsaved.
+      const batch = () => getDb().batch([writes[0], ...writes.slice(1)]);
+
+      try {
+        await batch();
+      } catch {
+        await batch();
+      }
     }
   } catch (error) {
-    // The result stands; only the ratings or history failed to land.
+    // The result stands; only the ratings or history failed to land, twice.
     reportArenaError("end-failed", error);
   }
 
