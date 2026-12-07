@@ -403,28 +403,24 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     .first();
 
   /**
-   * The rival's challenge has used some of its fuse. An attack lands on the
-   * challenge dealt after its 5-second wait, so one sent onto a fuse already
-   * half gone runs the fuse out first and costs the rival a heart (two in a
-   * row cost it the match before anything lands). The rival waits for the
-   * attack only on a fresh fuse, which outlasts the wait.
+   * Half the rival's fuse or less is left. Not later: on a slow runner,
+   * seeing it and answering take seconds, and a rival that waits too long
+   * times out of all its hearts while the player sits on charge 2.
    */
-  const fuseUsed = async () =>
+  const fuseLow = async () =>
     Number(
       (await rival
         .getByRole("meter", { name: en.timeLeftAria, exact: true })
         .getAttribute("aria-valuenow")) ?? FUSE_SEGMENTS,
-    ) <
-    FUSE_SEGMENTS * 0.9;
+    ) <=
+    FUSE_SEGMENTS / 2;
   const { live } = controls(rival);
 
   /**
    * The rival plays right and waits as above until an attack lands on it.
-   * While the player sits on charge 2 with nothing queued yet, a fuse that
-   * has started to burn is answered (right), so the attack is sent onto a
-   * fresh challenge whose fuse outlasts its wait. Once the wait is over, a
-   * right answer no longer cancels it: the rival plays on and it lands on
-   * the next challenge.
+   * While nothing is queued yet, a fuse half gone is answered (right)
+   * rather than given up, so a slow player costs the rival no hearts: it
+   * gives one up only for an attack already on its way.
    */
   async function untilLanded() {
     for (;;) {
@@ -438,9 +434,8 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
         state: "wait",
       };
 
-      // Waiting: the attack lands, the player missed (or the attack is due)
-      // and nothing is waiting, or the player is on charge 2 and the rival's
-      // fuse is no longer fresh.
+      // Waiting: the attack lands, the player missed and nothing is coming,
+      // or the rival's fuse is about to run out with nothing queued yet.
       await expect
         .poll(
           async () => {
@@ -452,13 +447,13 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
                   ? "play"
                   : !(await queued.isVisible()) &&
                       (await live.isVisible()) &&
-                      (await fuseUsed())
+                      (await fuseLow())
                     ? "save"
                     : "wait";
 
             return now.state;
           },
-          // Checked often, so a fuse that has started to burn is seen at once.
+          // Checked often, so a fuse at half is seen with time left to answer.
           { timeout: 60_000, intervals: [250] },
         )
         .not.toBe("wait");
