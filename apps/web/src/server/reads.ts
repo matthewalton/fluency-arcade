@@ -12,6 +12,7 @@
 
 import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
+import type { DueCard } from "@fluency-arcade/core/game/fsrs/dueCards";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
 
@@ -20,6 +21,7 @@ import type { VersusRecord } from "@/features/versus/versusRecord";
 
 import { readGameOverReads } from "../features/coach/server/gameOverReads";
 import { readDailyStatus } from "../features/daily/server/data/daily";
+import { readDueCards } from "../features/study/server/data/due";
 import { readMissedLists } from "../features/study/server/data/missed";
 import { readVersusRecord } from "../features/versus/server/data/versusRecord";
 import { currentUserId } from "./auth";
@@ -83,6 +85,21 @@ export async function loadMissedLists(
   }
 
   return readMissedLists(userId, packId, kinds.data);
+}
+
+/**
+ * The signed-in account's due cards in this pack, most at risk first (#598),
+ * for the draw order at a duel's start. Null for a guest, and empty for a
+ * pack that isn't one.
+ */
+export async function loadDueCards(packId: unknown): Promise<DueCard[] | null> {
+  const userId = await currentUserId();
+
+  if (!userId) {
+    return null;
+  }
+
+  return isPackId(packId) ? readDueCards(userId, packId) : [];
 }
 
 /**

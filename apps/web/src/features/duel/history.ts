@@ -2,6 +2,7 @@ import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
 import { roundsByGame } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
+import type { DueCard } from "@fluency-arcade/core/game/fsrs/dueCards";
 import type {
   MinigameId,
   RoundMinigameId,
@@ -10,7 +11,7 @@ import type { Direction, PromptKind } from "@fluency-arcade/core/game/types";
 
 import type { DuelRecord } from "@/server/duelWrite";
 import { recordDuel } from "@/server/history";
-import { loadDaily, loadMissedLists } from "@/server/reads";
+import { loadDaily, loadDueCards, loadMissedLists } from "@/server/reads";
 
 import { recordsDuel } from "../account/progress";
 import type { MissedLists } from "../study/missedLists";
@@ -62,6 +63,24 @@ export async function loadMissedOrOffline(
 ): Promise<MissedLists | null | undefined> {
   try {
     return await loadMissed(packId, promptKinds);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The account's due cards in this pack, most at risk first (null for a
+ * guest), once any duel still being sent is in; undefined when the read
+ * failed (offline). Hooks call this rather than catching themselves, as
+ * `loadMissedOrOffline`.
+ */
+export async function loadDueOrOffline(
+  packId: string,
+): Promise<DueCard[] | null | undefined> {
+  try {
+    await duelsSent();
+
+    return await loadDueCards(packId);
   } catch {
     return undefined;
   }
