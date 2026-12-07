@@ -34,23 +34,6 @@ const over = (page: Page) =>
 /** The attacks' names, as the bands and the queue bar write them. */
 const attackNames = `(${en.arena.attacks.rush}|${en.arena.attacks.spike})`;
 
-/** The band after a challenge is decided: right (an attack sent, or one blocked), wrong or too slow. */
-const decided = (page: Page) =>
-  page
-    .getByRole("main")
-    .getByRole("status")
-    .filter({
-      hasText: new RegExp(
-        [
-          escapeRegExp(en.correct),
-          escapeRegExp(en.wrong),
-          escapeRegExp(en.tooSlow),
-          en.arena.sent.replace("{attack}", attackNames),
-        ].join("|"),
-      ),
-    })
-    .filter({ hasNotText: en.arena.ratingLabel });
-
 /** The Arena door's link on the Multiplayer page, with the rating it shows. */
 const arenaDoor = (page: Page) =>
   page.getByRole("link", { name: new RegExp(en.multiplayer.arenaAction) });
@@ -244,9 +227,8 @@ async function answerWrong(page: Page, a: Answers) {
 /**
  * Plays `page`'s challenges with `answer` until the match is over, or until
  * `until` shows before a challenge is answered: waits for a live challenge,
- * answers it, and waits for the server to decide it (its band) and the band
- * to go. Fuses are the server's, in real time (ADR 0026), so no clock is run
- * down here.
+ * answers it, and waits for the server to take the answer. Fuses are the
+ * server's, in real time (ADR 0026), so no clock is run down here.
  */
 async function playToEnd(
   page: Page,
@@ -277,12 +259,12 @@ async function playToEnd(
       }
     }
 
-    // Placed tiles change the page before the server has judged the answer:
-    // wait for its band, not just a change.
-    await expect(decided(page).or(over(page)).first()).toBeVisible({
+    // Placed tiles change the page before the server takes the answer, and
+    // a slow answer skips its band: wait for the page to move on from the
+    // answer as given.
+    await expect(main).not.toHaveText(await main.innerText(), {
       timeout: 60_000,
     });
-    await expect(decided(page)).toBeHidden({ timeout: 60_000 });
   }
 }
 
@@ -341,16 +323,16 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
-  // Answered at once, each right answer is fast (+2 charge): the second
-  // sends an attack (#515). The rival answers right (so its hearts last)
-  // until an attack waits in its queue, then answers nothing until it has
-  // landed, so nothing cancels it, then answers wrong to the end.
-  const sent = page
-    .getByRole("status")
-    .filter({
-      hasText: new RegExp(en.arena.sent.replace("{attack}", attackNames)),
-    })
-    .first();
+  // The rival answers right (so its hearts last) until the player has
+  // charge, so their next right answer or two send an attack (#515); then
+  // it answers nothing, so nothing cancels the attack, until it has landed,
+  // then answers wrong to the end. (A slow answer can skip its band, so the
+  // player's own SENT band is not waited for.)
+  const charged = rival.getByRole("meter", {
+    name: new RegExp(
+      `${escapeRegExp(en.arena.rivalCharge.replace("{rival}", ""))}: charge [12] of ${ARENA.chargePerAttack}$`,
+    ),
+  });
   const queued = rival.getByRole("img", {
     name: new RegExp(
       `^${escapeRegExp(en.arena.queueAria.replace("{list}", ""))}${attackNames} in`,
@@ -367,9 +349,8 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
 
   await Promise.all([
     playToEnd(page, (p) => answerRight(p, spanish)),
-    expect(sent).toBeVisible({ timeout: 60_000 }),
     (async () => {
-      await playToEnd(rival, (p) => answerRight(p, korean), queued);
+      await playToEnd(rival, (p) => answerRight(p, korean), charged);
       await expect(queued).toBeVisible({ timeout: 60_000 });
       await expect(landed).toBeVisible({ timeout: 60_000 });
       await playToEnd(rival, (p) => answerWrong(p, korean));
