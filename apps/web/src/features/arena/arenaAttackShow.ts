@@ -56,3 +56,18 @@ export function queueSlots(
       : [];
   });
 }
+
+/**
+ * Whether the queue bar still has something to show after `now`: an attack
+ * waiting or knocked off. One sent after `now` counts, so a screen whose
+ * clock last ticked before it arrived starts ticking again.
+ */
+export const queueBusy = (
+  incoming: readonly ArenaAttackView[],
+  now: number,
+): boolean =>
+  incoming.some((a) =>
+    a.cancelledAt == null
+      ? a.landsAt > now
+      : now - a.cancelledAt < KNOCK_SHOW_MS,
+  );
