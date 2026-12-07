@@ -8,15 +8,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  FUSE,
-  FUSE_SEGMENTS,
-  RULES,
-  VERSUS,
-} from "@fluency-arcade/core/config/game";
-
+import { FUSE, FUSE_SEGMENTS, RULES, VERSUS } from "../../config/game.ts";
 import {
   DUEL_SOUND_NAMES,
+  fillNoise,
   SOUND_NAMES,
   soundLength,
   type SoundName,
@@ -112,5 +107,19 @@ describe("SOUNDS", () => {
 
   it("rivalHit is a strike, then heartBreak 50 ms later", () => {
     assert.equal(soundLength("rivalHit"), soundLength("heartBreak") + 50);
+  });
+});
+
+describe("fillNoise", () => {
+  it("fills the same burst every time, inside full scale", () => {
+    const a = new Float32Array(500);
+    const b = new Float32Array(500);
+
+    fillNoise(a);
+    fillNoise(b);
+
+    assert.deepEqual(a, b);
+    assert.ok(a.every((x) => x >= -1 && x <= 1));
+    assert.ok(new Set(a).size > 400);
   });
 });

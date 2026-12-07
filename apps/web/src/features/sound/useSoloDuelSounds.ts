@@ -1,6 +1,6 @@
+import { soloResult } from "@fluency-arcade/core/features/sound/duelSounds";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 
-import { soloResult } from "@/features/sound/duelSounds";
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 
 /** A solo duel's sounds; only versus has a lockout. */
