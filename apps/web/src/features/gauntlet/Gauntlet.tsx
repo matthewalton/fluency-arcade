@@ -5,6 +5,7 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
+import { stikReaction } from "@/features/coach/stik";
 import { useGauntlet } from "@/features/gauntlet/useGauntlet";
 import type { Minigame } from "@/game/types";
 import { leavesOnEscape } from "@/lib/keys";
@@ -67,7 +68,11 @@ export function Gauntlet({
           aria-hidden="true"
         />
       )}
-      <DuelModeBar state={state} onMenu={onMenu} />
+      <DuelModeBar
+        state={state}
+        stik={stikReaction(state, fuseLit)}
+        onMenu={onMenu}
+      />
       {/* The two jolts are alike; taking turns replays it when hearts break back to back. */}
       <div
         className={`${styles.board} ${lost ? (state.hearts.you % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}

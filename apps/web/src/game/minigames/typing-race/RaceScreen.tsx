@@ -77,7 +77,11 @@ export function RaceScreen({
 
   return (
     <main className={`${styles.screen} ${r.screen}`}>
-      <DuelModeBar state={{ phase, fxKey: 0, outcome: null }} onMenu={onMenu} />
+      <DuelModeBar
+        state={{ phase, fxKey: 0, dailyTotal: null }}
+        stik={{ pose: "idle" }}
+        onMenu={onMenu}
+      />
       <div className={`${styles.board} ${r.board}`}>
         <NamePlate name={t("modes.typing-race").toUpperCase()} />
         <RaceHud state={state} secondsLeft={secondsLeft} />

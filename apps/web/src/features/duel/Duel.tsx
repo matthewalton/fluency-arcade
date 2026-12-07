@@ -11,6 +11,7 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import type { Account } from "@/features/account/useAccount";
+import { stikReaction } from "@/features/coach/stik";
 import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverReads";
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
 import type { Minigame } from "@/game/types";
@@ -83,6 +84,7 @@ export function Duel({
   useEscape(onMenu, { enabled: leavesOnEscape(state.phase) });
   const lost = state.hurtKey > 0;
   const dailyLoad = useDailyStatus(pack.meta.id, daily != null && settled);
+  const stik = stikReaction(state, fuseLit);
 
   return (
     <main className={styles.screen}>
@@ -93,7 +95,7 @@ export function Duel({
           aria-hidden="true"
         />
       )}
-      <DuelModeBar state={state} onMenu={onMenu} stikStays={daily != null} />
+      <DuelModeBar state={state} stik={stik} onMenu={onMenu} />
       {/* The two jolts are alike; taking turns on each miss replays it back to back, in every mode (a daily challenge breaks no heart of yours). */}
       <div
         className={`${styles.board} ${lost ? (missesOf(state.rounds).length % 2 ? styles.boardJolt : styles.boardJoltAgain) : ""}`}
