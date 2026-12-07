@@ -12,12 +12,12 @@ import { useTranslations } from "use-intl";
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { coachRounds, gameOverReadsQuery } from "@/features/duel/accountSaves";
-import { BORDER, colors, fonts } from "@/theme/theme";
+import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import stik from "../../../assets/brand/stik.png";
 
 /**
- * Stik's coach row at game over: one tip about the game just played, under
+ * Stik's coach row at game over, one framed panel as on the web: one tip about the game just played, under
  * the result, as on the web. An account's tip names a word it missed (again)
  * or cheers a new best; a guest's asks to sign in. Laid out at the tip's own
  * size before the account's misses arrive, so the review list never moves.
@@ -59,7 +59,12 @@ export function GameOverCoach({
         importantForAccessibility="no"
         style={styles.stik}
       />
-      <View style={[styles.bubble, !known && styles.unseen]}>
+      <View
+        // The tip that holds the row's size isn't read out before the real one is in.
+        accessibilityElementsHidden={!known}
+        importantForAccessibility={known ? "auto" : "no-hide-descendants"}
+        style={[styles.bubble, !known && styles.unseen]}
+      >
         <Text style={styles.text}>
           {/* Index keys: the tip's pieces are fixed while shown. */}
           {line.text.map((part, i) =>
@@ -88,17 +93,22 @@ export function GameOverCoach({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  // One framed panel, as the web's coach strip: a lilac edge with its offset shadow.
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginRight: 6,
+    marginBottom: 6,
+    padding: 10,
+    backgroundColor: colors.board,
+    borderWidth: BORDER,
+    borderColor: colors.line,
+    boxShadow: pixelShadow(6, colors.line),
+  },
   // Stik's art is 40 × 44 pixels, drawn at 2 points each.
   stik: { width: 80, height: 88 },
-  bubble: {
-    flex: 1,
-    gap: 10,
-    padding: 10,
-    backgroundColor: colors.strip,
-    borderWidth: BORDER,
-    borderColor: colors.ink,
-  },
+  bubble: { flex: 1, gap: 10 },
   unseen: { opacity: 0 },
   text: { fontFamily: fonts.words, fontSize: 16, color: colors.ink },
   missed: { color: colors.wrongInk },
