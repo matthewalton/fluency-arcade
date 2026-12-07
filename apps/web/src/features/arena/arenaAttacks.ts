@@ -20,17 +20,19 @@ export interface AttackRound {
   startsAt: Date;
   resolvedAt: Date | null;
   fuseMs: number;
+  /** When the fuse runs out: `fuseMs` after it starts, which is after Listening says its word. */
+  deadline: Date;
   /** The challenge's rating when it was dealt; null on rows dealt before #515. */
   rating: number | null;
 }
 
-/** Charge one right answer earns: 1, and 1 more for a hard challenge or a fast answer. */
+/** Charge one right answer earns: 1, and 1 more for a hard challenge or a fast answer (timed from the fuse's start). */
 function chargeOf(round: AttackRound, playerRating: number): number {
   const hard =
     round.rating != null && round.rating - playerRating >= ARENA.hardAbove;
   const fast =
     round.resolvedAt != null &&
-    round.resolvedAt.getTime() - round.startsAt.getTime() <
+    round.resolvedAt.getTime() - (round.deadline.getTime() - round.fuseMs) <
       round.fuseMs * ARENA.fastShare;
 
   return hard || fast ? 2 : 1;

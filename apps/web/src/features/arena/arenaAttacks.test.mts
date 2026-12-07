@@ -22,13 +22,17 @@ const FUSE = 10_000;
 const ratings = { p1: 1200, p2: 1200 };
 const rush = (): AttackKind => "rush";
 
-/** A challenge of `seat`'s, dealt at `start` seconds, decided `took` seconds later. */
+/** A challenge of `seat`'s, dealt at `start` seconds, decided `took` seconds later; its fuse starts `saying` seconds in (Listening says its word first). */
 function round(
   seat: Seat,
   n: number,
   start: number,
   outcome: Reason | null,
-  { took = 6, rating = 1200 }: { took?: number; rating?: number } = {},
+  {
+    took = 6,
+    rating = 1200,
+    saying = 0,
+  }: { took?: number; rating?: number; saying?: number } = {},
 ) {
   return {
     seat,
@@ -37,6 +41,7 @@ function round(
     startsAt: new Date(T0 + start * 1000),
     resolvedAt: outcome ? new Date(T0 + (start + took) * 1000) : null,
     fuseMs: FUSE,
+    deadline: new Date(T0 + (start + saying) * 1000 + FUSE),
     rating,
   };
 }
@@ -79,6 +84,22 @@ describe("arenaAttacks: charge", () => {
     assert.equal(fast.charge.p1, 2);
     assert.equal(both.charge.p1, 2);
     assert.equal(neither.charge.p1, 1);
+  });
+
+  it("times a fast answer from the fuse's start, after Listening says its word", () => {
+    const listened = arenaAttacks(
+      [round("p1", 1, 0, "correct", { took: 7, saying: 3 })],
+      ratings,
+      rush,
+    );
+    const slow = arenaAttacks(
+      [round("p1", 1, 0, "correct", { took: 8, saying: 3 })],
+      ratings,
+      rush,
+    );
+
+    assert.equal(listened.charge.p1, 2);
+    assert.equal(slow.charge.p1, 1);
   });
 
   it("empties on a miss or a timeout", () => {
