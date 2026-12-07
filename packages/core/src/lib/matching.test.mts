@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 import esEn from "../packs/es-en/matching.json" with { type: "json" };
 import frEn from "../packs/fr-en/matching.json" with { type: "json" };
 import jaEn from "../packs/ja-en/matching.json" with { type: "json" };
+import jaWords from "../packs/ja-en/words.json" with { type: "json" };
 import koEn from "../packs/ko-en/matching.json" with { type: "json" };
 import plEn from "../packs/pl-en/matching.json" with { type: "json" };
 import plWords from "../packs/pl-en/words.json" with { type: "json" };
@@ -240,6 +241,17 @@ describe("clarifiers", () => {
 
     for (const given of ["hard", "hard (tiring)"]) {
       assert.ok(accepts(zh, "en", xinku.base, given), given);
+    }
+  });
+
+  it("accepts a Japanese word's plain meaning, clarifier and all", () => {
+    const yugata = jaWords.find((w) => w.id === "夕方.evening");
+
+    assert.ok(yugata);
+    assert.equal(yugata.base[0], "evening (dusk)");
+
+    for (const given of ["evening", "evening (dusk)"]) {
+      assert.ok(accepts(ja, "en", yugata.base, given), given);
     }
   });
 
