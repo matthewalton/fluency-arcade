@@ -2,16 +2,19 @@
 
 import { GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
 import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import {
+  type Period,
+  PERIODS,
+} from "@fluency-arcade/core/features/leaderboard/leaderboard";
+import { msUntilNextWeek } from "@fluency-arcade/core/features/leaderboard/week";
 import { langText } from "@fluency-arcade/core/game/types";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { type Period, PERIODS } from "@/features/leaderboard/leaderboard";
 import type { Leaderboards } from "@/features/leaderboard/server/data/leaderboard";
 import { weekLeftText } from "@/lib/dates";
 import { useClock } from "@/lib/useClock";
-import { msUntilNextWeek } from "@/lib/week";
 
 import { LangSpan } from "../../components/LangSpan";
 import { useMenuScreen } from "../../components/MenuScreen";

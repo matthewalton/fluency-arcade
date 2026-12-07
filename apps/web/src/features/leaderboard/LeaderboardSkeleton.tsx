@@ -1,7 +1,10 @@
 import { GAUNTLET, GAUNTLET_MODES } from "@fluency-arcade/core/config/game";
+import {
+  type Period,
+  PERIODS,
+} from "@fluency-arcade/core/features/leaderboard/leaderboard";
 import { getTranslations } from "next-intl/server";
 
-import { type Period, PERIODS } from "@/features/leaderboard/leaderboard";
 import type { Translator } from "@/i18n/translator";
 
 import { Bar, Skeleton } from "../../components/Skeleton";

@@ -1,7 +1,4 @@
 import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntlet";
-import { cacheLife, cacheTag } from "next/cache";
-
-import { shownPackId } from "@/features/language/packCookie";
 import {
   type Board,
   type BoardEntry,
@@ -9,8 +6,11 @@ import {
   type Place,
   rankBoard,
   yourRow,
-} from "@/features/leaderboard/leaderboard";
-import { weekStart } from "@/lib/week";
+} from "@fluency-arcade/core/features/leaderboard/leaderboard";
+import { weekStart } from "@fluency-arcade/core/features/leaderboard/week";
+import { cacheLife, cacheTag } from "next/cache";
+
+import { shownPackId } from "@/features/language/packCookie";
 
 import { getCurrentUser } from "../../../../server/data/user";
 import { getDb } from "../../../../server/db";

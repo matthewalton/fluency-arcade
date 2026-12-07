@@ -1,3 +1,7 @@
+import {
+  type BestRuns,
+  bestRuns,
+} from "@fluency-arcade/core/features/gauntlet/bestRuns";
 import { and, eq, max } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -7,7 +11,6 @@ import { getCurrentUser } from "../../../../server/data/user";
 import { getDb } from "../../../../server/db";
 import { gauntletRun } from "../../../../server/schema";
 import { readChosenPack } from "../../../language/server/chosenPack";
-import { type BestRuns, bestRuns } from "../gauntletRuns";
 
 import "server-only";
 
