@@ -31,6 +31,26 @@ const ownHearts = (page: Page, n: number) =>
 const over = (page: Page) =>
   page.getByRole("status").filter({ hasText: en.arena.ratingLabel });
 
+/** The attacks' names, as the bands and the queue bar write them. */
+const attackNames = `(${en.arena.attacks.rush}|${en.arena.attacks.spike})`;
+
+/** The band after a challenge is decided: right (an attack sent, or one blocked), wrong or too slow. */
+const decided = (page: Page) =>
+  page
+    .getByRole("main")
+    .getByRole("status")
+    .filter({
+      hasText: new RegExp(
+        [
+          escapeRegExp(en.correct),
+          escapeRegExp(en.wrong),
+          escapeRegExp(en.tooSlow),
+          en.arena.sent.replace("{attack}", attackNames),
+        ].join("|"),
+      ),
+    })
+    .filter({ hasNotText: en.arena.ratingLabel });
+
 /** The Arena door's link on the Multiplayer page, with the rating it shows. */
 const arenaDoor = (page: Page) =>
   page.getByRole("link", { name: new RegExp(en.multiplayer.arenaAction) });
@@ -222,17 +242,24 @@ async function answerWrong(page: Page, a: Answers) {
 }
 
 /**
- * Plays `page`'s challenges with `answer` until the match is over: waits for
- * a live challenge (or game over), answers it, and waits for it to go. Fuses
- * are the server's, in real time (ADR 0026), so no clock is run down here.
+ * Plays `page`'s challenges with `answer` until the match is over, or until
+ * `until` shows before a challenge is answered: waits for a live challenge,
+ * answers it, and waits for the server to decide it (its band) and the band
+ * to go. Fuses are the server's, in real time (ADR 0026), so no clock is run
+ * down here.
  */
-async function playToEnd(page: Page, answer: (page: Page) => Promise<void>) {
+async function playToEnd(
+  page: Page,
+  answer: (page: Page) => Promise<void>,
+  until?: Locator,
+) {
   const { main, live } = controls(page);
+  const ends = until ? over(page).or(until) : over(page);
 
   for (;;) {
-    await expect(live.or(over(page)).first()).toBeVisible({ timeout: 60_000 });
+    await expect(live.or(ends).first()).toBeVisible({ timeout: 60_000 });
 
-    if (await over(page).isVisible()) {
+    if (await ends.first().isVisible()) {
       return;
     }
 
@@ -250,7 +277,12 @@ async function playToEnd(page: Page, answer: (page: Page) => Promise<void>) {
       }
     }
 
-    await expect(main).not.toHaveText(asked, { timeout: 60_000 });
+    // Placed tiles change the page before the server has judged the answer:
+    // wait for its band, not just a change.
+    await expect(decided(page).or(over(page)).first()).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(decided(page)).toBeHidden({ timeout: 60_000 });
   }
 }
 
@@ -294,9 +326,6 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(arenaDoor(page)).toContainText(String(ARENA.startRating + 16));
 });
 
-/** The attacks' names, as the bands and the queue bar write them. */
-const attackNames = `(${en.arena.attacks.rush}|${en.arena.attacks.spike})`;
-
 test("a right-answer streak sends an attack that waits in the rival's queue, then lands", async ({
   page,
   secondPlayer,
@@ -313,8 +342,9 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
   // Answered at once, each right answer is fast (+2 charge): the second
-  // sends an attack (#515). The rival answers nothing until it has landed,
-  // so nothing cancels it, then answers wrong to the end.
+  // sends an attack (#515). The rival answers right (so its hearts last)
+  // until an attack waits in its queue, then answers nothing until it has
+  // landed, so nothing cancels it, then answers wrong to the end.
   const sent = page
     .getByRole("status")
     .filter({
@@ -339,6 +369,7 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     playToEnd(page, (p) => answerRight(p, spanish)),
     expect(sent).toBeVisible({ timeout: 60_000 }),
     (async () => {
+      await playToEnd(rival, (p) => answerRight(p, korean), queued);
       await expect(queued).toBeVisible({ timeout: 60_000 });
       await expect(landed).toBeVisible({ timeout: 60_000 });
       await playToEnd(rival, (p) => answerWrong(p, korean));
