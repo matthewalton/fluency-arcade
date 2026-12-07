@@ -185,12 +185,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 14,
+    paddingHorizontal: 8,
     paddingBottom: 4,
   },
   // Shrinks on a short screen, so the text stays above the keyboard.
   lines: { flexGrow: 0, alignSelf: "stretch" },
-  words: { flexDirection: "row", flexWrap: "wrap", columnGap: 8 },
+  // Six of the page's side points sit inside, so versus's rival caret before a line's first word isn't clipped.
+  words: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: 8,
+    paddingHorizontal: 6,
+  },
   // Over the whole page and never seen: the text under it shows what is typed.
   input: {
     position: "absolute",

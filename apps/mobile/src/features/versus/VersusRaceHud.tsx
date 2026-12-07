@@ -154,12 +154,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   lanes: { gap: 4 },
-  lane: {
-    height: 8,
-    borderWidth: BORDER,
-    borderColor: colors.ink,
-    backgroundColor: colors.board,
-  },
+  lane: { height: 6, backgroundColor: colors.track },
   fill: { height: "100%" },
   youFill: { backgroundColor: colors.player },
   rivalFill: { backgroundColor: colors.rival },

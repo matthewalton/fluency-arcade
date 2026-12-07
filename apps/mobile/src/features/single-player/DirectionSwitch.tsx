@@ -14,10 +14,13 @@ export function DirectionSwitch({
   pack,
   value,
   onChange,
+  onBoard = false,
 }: {
   pack: PackShell;
   value: Direction;
   onChange: (direction: Direction) => void;
+  /** On a light panel (the Versus page's), in ink; otherwise on the dark grid. */
+  onBoard?: boolean;
 }) {
   const t = useTranslations();
   const { base, target } = pack.meta;
@@ -38,9 +41,9 @@ export function DirectionSwitch({
       style={styles.row}
     >
       <View style={styles.label}>
-        <Name language={from} />
-        <Text style={styles.arrow}>→</Text>
-        <Name language={to} />
+        <Name language={from} onBoard={onBoard} />
+        <Text style={[styles.arrow, onBoard && styles.arrowOnBoard]}>→</Text>
+        <Name language={to} onBoard={onBoard} />
       </View>
       <View style={[styles.track, on && styles.trackOn]}>
         <View style={[styles.knob, on && styles.knobOn]} />
@@ -50,12 +53,22 @@ export function DirectionSwitch({
 }
 
 /** A language's own name, in its language. */
-function Name({ language }: { language: LanguageInfo }) {
+function Name({
+  language,
+  onBoard,
+}: {
+  language: LanguageInfo;
+  onBoard: boolean;
+}) {
   return (
     <Text
       accessibilityLanguage={language.code}
       numberOfLines={1}
-      style={[styles.name, { writingDirection: language.dir }]}
+      style={[
+        styles.name,
+        onBoard && styles.nameOnBoard,
+        { writingDirection: language.dir },
+      ]}
     >
       {language.nativeName}
     </Text>
@@ -80,6 +93,8 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: colors.board,
   },
+  nameOnBoard: { color: colors.ink },
+  arrowOnBoard: { color: colors.ink },
   arrow: { fontFamily: fonts.pixelBold, fontSize: 18, color: colors.accent },
   track: {
     width: 52,

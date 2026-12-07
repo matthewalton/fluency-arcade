@@ -57,6 +57,7 @@ export function RoomPanel({
       )}
       {showDirection && (
         <DirectionSwitch
+          onBoard
           pack={pack}
           value={settings.direction}
           onChange={settings.setDirection}

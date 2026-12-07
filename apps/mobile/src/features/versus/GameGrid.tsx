@@ -99,5 +99,11 @@ const styles = StyleSheet.create({
   // Room for the picked card's shadow.
   grid: { gap: 10, paddingRight: 4, paddingBottom: 4 },
   row: { flexDirection: "row", gap: 10 },
-  empty: { flex: 1 },
+  // A card's border and padding too: Yoga adds them to each place's share, so a bare place comes out narrower.
+  empty: {
+    flex: 1,
+    paddingHorizontal: 8,
+    borderWidth: 3,
+    borderColor: "transparent",
+  },
 });
