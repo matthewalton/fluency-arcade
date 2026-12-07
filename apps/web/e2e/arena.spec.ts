@@ -109,12 +109,16 @@ function controls(page: Page) {
     listening: main.getByRole("group", { name: en.listening.meaningsLabel }),
     check: main.getByRole("button", { name: en.sentence.check }),
     choices,
-    /** A control the player can use now: a challenge is live. */
+    /**
+     * A control the player can use now: a challenge is live. Word Strike's
+     * input stays enabled but read-only between challenges (so a phone
+     * keyboard stays open), which is not live.
+     */
     live: input
       .or(tiles.getByRole("button"))
       .or(board.getByRole("button"))
       .or(choices)
-      .and(page.locator(":enabled:not([aria-disabled='true'])"))
+      .and(page.locator(":enabled:not([aria-disabled='true'], [readonly])"))
       .first(),
   };
 }
