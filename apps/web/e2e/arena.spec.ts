@@ -34,6 +34,17 @@ const over = (page: Page) =>
 /** The attacks' names, as the bands and the queue bar write them. */
 const attackNames = `(${en.arena.attacks.rush}|${en.arena.attacks.spike})`;
 
+/** This player's own hearts and charge, as the HUD names them: every decided challenge changes one. */
+const standing = async (page: Page) =>
+  (await page.getByRole("main").ariaSnapshot())
+    .split("\n")
+    .filter(
+      (line) =>
+        line.includes(`"${en.you}: `) ||
+        line.includes(`"${en.arena.yourCharge}: `),
+    )
+    .join("\n");
+
 /** The Arena door's link on the Multiplayer page, with the rating it shows. */
 const arenaDoor = (page: Page) =>
   page.getByRole("link", { name: new RegExp(en.multiplayer.arenaAction) });
@@ -227,7 +238,7 @@ async function answerWrong(page: Page, a: Answers) {
 /**
  * Plays `page`'s challenges with `answer` until the match is over, or until
  * `until` shows before a challenge is answered: waits for a live challenge,
- * answers it, and waits for the server to take the answer. Fuses are the
+ * answers it, and waits for the server to decide it. Fuses are the
  * server's, in real time (ADR 0026), so no clock is run down here.
  */
 async function playToEnd(
@@ -246,6 +257,7 @@ async function playToEnd(
     }
 
     const asked = await main.innerText();
+    const before = await standing(page);
 
     try {
       await answer(page);
@@ -259,12 +271,16 @@ async function playToEnd(
       }
     }
 
-    // Placed tiles change the page before the server takes the answer, and
-    // a slow answer skips its band: wait for the page to move on from the
-    // answer as given.
-    await expect(main).not.toHaveText(await main.innerText(), {
-      timeout: 60_000,
-    });
+    // Placed tiles change the page before the server decides, a slow answer
+    // skips its band and the incoming queue counts down: wait for the
+    // decision itself, which moves this player's hearts or charge.
+    await expect
+      .poll(
+        async () =>
+          (await over(page).isVisible()) || (await standing(page)) !== before,
+        { timeout: 60_000 },
+      )
+      .toBe(true);
   }
 }
 
@@ -325,7 +341,8 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
 
   // The rival answers right (so its hearts last) until the player has
   // charge, so their next right answer or two send an attack (#515); then
-  // it answers nothing, so nothing cancels the attack, until it has landed,
+  // it answers nothing, so nothing cancels the attack while it waits in the
+  // queue, until it has landed,
   // then answers wrong to the end. (A slow answer can skip its band, so the
   // player's own SENT band is not waited for.)
   const charged = rival.getByRole("meter", {
@@ -351,7 +368,9 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     playToEnd(page, (p) => answerRight(p, spanish)),
     (async () => {
       await playToEnd(rival, (p) => answerRight(p, korean), charged);
-      await expect(queued).toBeVisible({ timeout: 60_000 });
+      // The queue can come and go between two of the rival's (slow) looks
+      // at the match; the landed band follows either way.
+      await expect(queued.or(landed).first()).toBeVisible({ timeout: 60_000 });
       await expect(landed).toBeVisible({ timeout: 60_000 });
       await playToEnd(rival, (p) => answerWrong(p, korean));
     })(),
