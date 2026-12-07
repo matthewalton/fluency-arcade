@@ -31,17 +31,19 @@ export default function Daily() {
   );
 }
 
-/** Waits for the pack's words and the account's daily status. */
+/** Waits for the pack's words and the account's daily status, read on arrival: a status kept from before may be out of date (a daily finished on the web). */
 function DailyGate({ packId }: { packId: string }) {
   const pack = use(loadPack(packId));
-  const { data: status, isError } = useQuery(dailyQuery(packId, true));
+  const { data, isError, isFetchedAfterMount } = useQuery(
+    dailyQuery(packId, true),
+  );
 
-  if (!status) {
+  if (!data || !isFetchedAfterMount) {
     // Offline: no day to play, so back to the hub.
     return isError ? <Redirect href="/" /> : <Screen>{null}</Screen>;
   }
 
-  return <DailyRun pack={pack} arrival={status} />;
+  return <DailyRun pack={pack} arrival={data.status} />;
 }
 
 /**
