@@ -1,0 +1,143 @@
+/*
+ * The Single player doors page (round 53, Wd53Doors, option A): the
+ * Multiplayer page's doors, WORDBIES with a graveyard scene in its window
+ * and MINIGAMES as a white card.
+ */
+.doors {
+  grid-template-rows: calc(440px * var(--s));
+}
+
+.doorWordbies {
+  --edge: var(--accent);
+  --card-shadow: var(--accent);
+
+  padding: calc(24px * var(--s)) calc(24px * var(--s)) calc(22px * var(--s));
+}
+
+.doorMinigames {
+  --edge: var(--accent);
+  --card-shadow: #000;
+  --icon: var(--ink);
+  --line: #4a4060;
+  --accent: var(--ink);
+
+  padding: calc(24px * var(--s)) calc(24px * var(--s)) calc(22px * var(--s));
+  color: var(--ink);
+  background: var(--board);
+}
+
+.doorMinigames:hover {
+  background: #fff;
+}
+
+/* The scene: the graveyard drawn at two screen pixels an art pixel, its ground at the window's foot. */
+.scene {
+  --art: 2px;
+
+  position: relative;
+  flex: 1 1 0;
+  min-height: 190px;
+  overflow: hidden;
+  image-rendering: pixelated;
+  background: #14101f url("/brand/wordbies/graveyard.png") no-repeat left bottom;
+  background-size: calc(384 * var(--art)) calc(120 * var(--art));
+  border: 4px solid #14101f;
+}
+
+.stik {
+  --stik-px: var(--art);
+
+  position: absolute;
+  bottom: 26px;
+  left: 6px;
+}
+
+.walker {
+  position: absolute;
+  bottom: 26px;
+  left: 210px;
+  width: calc(32 * var(--art));
+  height: calc(40 * var(--art));
+}
+
+.wordbie {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/brand/wordbies/wordbie.png") no-repeat 0 0;
+  background-size: calc(288 * var(--art)) calc(40 * var(--art));
+  animation: walkInPlace 640ms steps(4) infinite;
+}
+
+@keyframes walkInPlace {
+  to {
+    background-position: calc(-128 * var(--art)) 0;
+  }
+}
+
+.tag {
+  position: absolute;
+  bottom: 86px;
+  left: 50%;
+  padding: 3px 10px;
+  font-family: var(--font-words);
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  background: var(--board);
+  border: 3px solid #14101f;
+  box-shadow: 3px 3px 0 #14101f;
+  transform: translateX(-50%);
+}
+
+.best {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+  padding: 6px 10px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--board);
+  border: 3px solid #14101f;
+}
+
+.bestNum {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bestLabel {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+@media (width < 720px) {
+  .doors {
+    grid-template-rows: repeat(2, auto);
+  }
+
+  .doorWordbies,
+  .doorMinigames {
+    padding: 18px 18px 16px;
+  }
+
+  .scene {
+    min-height: 150px;
+  }
+
+  .walker {
+    left: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordbie {
+    animation: none;
+  }
+}

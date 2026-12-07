@@ -62,7 +62,7 @@ export async function HubCards({
   return (
     <ArrowNav className={n.hub} aria-label={t("nav.areasLabel")}>
       <HubCard
-        href="/play"
+        href="/single-player"
         className={n.cardSingle}
         name={t("nav.single")}
         line={t("nav.singleLine")}

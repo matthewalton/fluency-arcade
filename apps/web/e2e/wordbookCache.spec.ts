@@ -124,13 +124,13 @@ test("the Wordbook stays cached until a game records words", async ({
   await openWordbook(page);
   const loads = wordbookLoads(page);
 
-  // Wordbook, Single player, back to the Wordbook.
+  // Wordbook, the Single player doors page, back to the Wordbook.
   await backToHub(page);
   const single = page.getByRole("link", { name: new RegExp(en.nav.single) });
 
   await expectHydrated(single);
   await single.click();
-  await expect(page).toHaveURL("/play");
+  await expect(page).toHaveURL("/single-player");
   await backToHub(page);
   await study(page);
   expect(loads).toEqual([]);

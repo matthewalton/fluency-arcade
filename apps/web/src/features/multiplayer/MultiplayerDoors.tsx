@@ -9,8 +9,8 @@ import { SWORD_PATHS } from "../../components/pixelSwords";
 import n from "../../components/nav.module.css";
 import m from "./multiplayer.module.css";
 
-/** One door: its icon, name, one line, its action, and Arena's rating plate. */
-function Door({
+/** One door: its icon (or a scene, on Single player's WORDBIES), name, one line, its action, and Arena's rating plate. */
+export function Door({
   href,
   className,
   icon,

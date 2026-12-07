@@ -9,8 +9,8 @@ import { TopBar } from "../../components/TopBar";
 
 import n from "../../components/nav.module.css";
 
-type Area = "single" | "versus" | "multiplayer" | "arena";
-/** A screen under the shared top bar: an area, the Wordbook (the hub's Study card), the leaderboards, the account page, or a legal page (Credits among them). */
+type Area = "singlePlayer" | "single" | "versus" | "multiplayer" | "arena";
+/** A screen under the shared top bar: an area or a doors page (`singlePlayer` is the Single player doors page, `single` the minigames area it opens), the Wordbook (the hub's Study card), the leaderboards, the account page, or a legal page (Credits among them). */
 export type BarScreen =
   | Area
   | "wordbook"
@@ -23,6 +23,7 @@ export type BarScreen =
 /** Each screen's title and title strip colour. */
 function screens(t: Translator) {
   return {
+    singlePlayer: { name: t("nav.single"), strip: n.areaSingle },
     single: { name: t("nav.single"), strip: n.areaSingle },
     versus: { name: t("nav.versus"), strip: n.areaVersus },
     multiplayer: { name: t("nav.multiplayer"), strip: n.areaMultiplayer },
@@ -57,8 +58,9 @@ function screens(t: Translator) {
 /**
  * An area screen's top bar (board LayoutSet): BACK (`<` alone on a phone),
  * the screen's title strip in its colour beside it, the sound button and
- * the account. BACK goes to the hub, or from Versus and Arena to the
- * Multiplayer page that opens them. Escape goes back too, unless a
+ * the account. BACK goes to the hub, or to the doors page that opens the
+ * screen: Single player's for the minigames area, Multiplayer's for Versus
+ * and Arena. Escape goes back too, unless a
  * menu or dialog is open (it closes that instead) or the player is typing
  * (a room code, say).
  */
@@ -72,7 +74,12 @@ export async function AreaBar({
 }) {
   const t = await getTranslations();
   const { name, strip } = screens(t)[screen];
-  const back = screen === "versus" || screen === "arena" ? "/multiplayer" : "/";
+  const back =
+    screen === "versus" || screen === "arena"
+      ? "/multiplayer"
+      : screen === "single"
+        ? "/single-player"
+        : "/";
 
   return (
     <TopBar
