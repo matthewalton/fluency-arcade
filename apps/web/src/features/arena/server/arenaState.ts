@@ -3,7 +3,8 @@ import { z } from "zod";
 import { seatPlayer } from "@/features/versus/server/versusSeats";
 
 import type { ArenaView } from "../arena";
-import { loadMatch, seatOfUser } from "./arenaReferee";
+import { loadMatch } from "./arenaReferee";
+import { seatOfUser } from "./arenaRows";
 import { advancedView } from "./arenaTurn";
 
 import "server-only";
