@@ -208,14 +208,14 @@ guest(
 );
 
 guest(
-  "the hub's first paint never guesses the VERSUS card's line (#519)",
+  "the hub's first paint never guesses the MULTIPLAYER card's line (#519, #418)",
   async ({ page, browser }) => {
     await page.goto("/");
     const hub = await staticShell(page, browser, "/", { status: false });
 
-    await expectPainted(hub, en.nav.versus);
+    await expectPainted(hub, en.nav.multiplayer);
 
-    for (const line of [en.nav.versusLine, en.nav.guestLine]) {
+    for (const line of [en.nav.multiplayerLine, en.nav.guestLine]) {
       await expect(
         hub.getByText(line, { exact: true }).locator("visible=true"),
       ).toHaveCount(0);
