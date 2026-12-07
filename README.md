@@ -32,7 +32,7 @@ Paths starting `src/`, `e2e/`, `scripts/` or `drizzle/` are the web app's, under
 | --- | --- |
 | `packages/core/src/config/game.ts` | Game name, default pack id, duel rules (hearts, fuse, scoring) |
 | `packages/core/src/i18n/en.ts` | All interface text: the English messages file (the only interface language for now), loaded by `src/i18n/request.ts`, which sits with the rest of the next-intl setup in `src/i18n/`, and read through `useTranslations()` or `getTranslations()` |
-| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json`, and `content.ts`, which the registry imports for the pack's words and gaps |
+| `packages/core/src/packs/<id>/` | A language pack: `meta.json`, `words.json`, `grammar.json`, `gaps.json`, `feedback.json`, `matching.json`, and `content.ts`, which the registry imports for the pack's words, gaps and grammar points |
 | `packages/core/src/packs/schema.ts` | Pack schemas (zod); `packages/core/src/packs/types.ts` infers the types from them |
 | `packages/core/src/packs/index.ts` | Pack registry (the only way game code reads pack content) and font loading |
 | `packages/core/scripts/` | `pnpm check:packs` validates every pack; `pnpm packs:ids` gives new entries an id |
