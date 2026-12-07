@@ -93,7 +93,7 @@
     }
   ],
   "fonts": {
-    "system": ["Apple SD Gothic Neo", "Malgun Gothic"]
+    "system": ["Apple SD Gothic Neo Bold", "AppleSDGothicNeo-Bold", "Malgun Gothic Bold", "MalgunGothicBold", "Noto Sans CJK KR Bold", "NotoSansCJKkr-Bold", "Apple SD Gothic Neo", "Malgun Gothic"]
   },
   "credits": [
     {
