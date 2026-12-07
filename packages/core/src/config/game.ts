@@ -335,10 +335,10 @@ export const CHALLENGE_RATING = {
   max: 2400,
 } as const;
 
-/** Arena rules (#418): the rated 1v1 mode where players of any pack meet. Hearts and the fuse's step are the solo ones. */
 /** The attacks a full charge can send in Arena (#515): Rush shortens the rival's next fuse, Spike deals their next challenge harder. */
 export const ARENA_ATTACKS = ["rush", "spike"] as const;
 
+/** Arena rules (#418): the rated 1v1 mode where players of any pack meet. Hearts and the fuse's step are the solo ones. */
 export const ARENA = {
   /** An account's Arena rating in a pack before its first Arena match there. */
   startRating: 1200,
