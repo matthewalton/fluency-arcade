@@ -19,6 +19,9 @@ export const DUEL_SOUND_NAMES = [
   "lose",
   "dailyDone",
   "rivalJoined",
+  "attackSent",
+  "attackBlocked",
+  "attackLanded",
 ] as const satisfies readonly string[];
 
 /** The UI sounds: a press, a toggle group or tab switch, a dialog opening and closing. */
@@ -181,6 +184,36 @@ export const SOUNDS: Record<SoundName, Voice[]> = {
   ],
   /** Versus: the rival joins your room, a two-note doorbell. */
   rivalJoined: [triangle(B5, 0, 120, 0.5), triangle(E6, 120, 240, 0.5)],
+  /** Arena: your charge sends an attack, a zap rising away from you. */
+  attackSent: [
+    {
+      wave: "square",
+      freq: G4,
+      slideTo: C7,
+      start: 0,
+      length: 180,
+      level: 0.45,
+    },
+    square(G6, 180, 90, 0.4),
+  ],
+  /** Arena: your right answer knocks an incoming attack off the queue, a clank. */
+  attackBlocked: [
+    { wave: "noise", start: 0, length: 40, level: 0.4 },
+    square(C6, 20, 70, 0.45),
+  ],
+  /** Arena: an attack lands on your challenge, a falling alarm. */
+  attackLanded: [
+    square(E5, 0, 90, 0.45),
+    square(E5, 120, 90, 0.45),
+    {
+      wave: "square",
+      freq: C5,
+      slideTo: C4,
+      start: 240,
+      length: 200,
+      level: 0.45,
+    },
+  ],
   /*
    * UI sounds: shorter than the shortest duel sound (tick, 30 ms) and at most
    * half as loud as the quietest duel voice (0.4), so one under a duel sound

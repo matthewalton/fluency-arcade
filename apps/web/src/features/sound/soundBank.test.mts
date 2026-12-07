@@ -45,6 +45,10 @@ const LIMITS: Record<DuelSoundName, number> = {
   lose: 1_000,
   dailyDone: 1_000,
   rivalJoined: 1_000,
+  // Arena attacks (#515): each ends while its band is still on screen.
+  attackSent: 1_000,
+  attackBlocked: RULES.hitPauseMs,
+  attackLanded: 1_000,
 };
 
 /** The longest each UI sound may last: one note, or a two-note blip. */
