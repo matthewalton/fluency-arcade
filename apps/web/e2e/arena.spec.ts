@@ -293,3 +293,58 @@ test("two players on different packs play a rated Arena match", async ({
   await page.goto("/multiplayer");
   await expect(arenaDoor(page)).toContainText(String(ARENA.startRating + 16));
 });
+
+/** The attacks' names, as the bands and the queue bar write them. */
+const attackNames = `(${en.arena.attacks.rush}|${en.arena.attacks.spike})`;
+
+test("a right-answer streak sends an attack that waits in the rival's queue, then lands", async ({
+  page,
+  secondPlayer,
+}) => {
+  // As above: matchmaking, a 5-second queue and a whole match on a slow runner.
+  test.setTimeout(240_000);
+  const rival = await secondPlayer("ko-en");
+  const spanish = answersFor(await loadPack("es-en"));
+  const korean = answersFor(await loadPack("ko-en"));
+
+  await findOpponent(page);
+  await findOpponent(rival);
+  await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+  await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
+
+  // Answered at once, each right answer is fast (+2 charge): the second
+  // sends an attack (#515). The rival answers nothing until it has landed,
+  // so nothing cancels it, then answers wrong to the end.
+  const sent = page
+    .getByRole("status")
+    .filter({
+      hasText: new RegExp(en.arena.sent.replace("{attack}", attackNames)),
+    })
+    .first();
+  const queued = rival.getByRole("img", {
+    name: new RegExp(
+      `^${escapeRegExp(en.arena.queueAria.replace("{list}", ""))}${attackNames} in`,
+    ),
+  });
+  const landed = rival
+    .getByRole("status")
+    .filter({
+      hasText: new RegExp(
+        Object.values(en.arena.landed).map(escapeRegExp).join("|"),
+      ),
+    })
+    .first();
+
+  await Promise.all([
+    playToEnd(page, (p) => answerRight(p, spanish)),
+    expect(sent).toBeVisible({ timeout: 60_000 }),
+    (async () => {
+      await expect(queued).toBeVisible({ timeout: 60_000 });
+      await expect(landed).toBeVisible({ timeout: 60_000 });
+      await playToEnd(rival, (p) => answerWrong(p, korean));
+    })(),
+  ]);
+
+  await expect(over(page)).toContainText(en.arena.youWin);
+  await expect(over(rival)).toContainText(en.arena.youLose);
+});
