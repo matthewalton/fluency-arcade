@@ -193,6 +193,8 @@ export const en = {
     /** The hub's card for the Multiplayer page: Versus and Arena. */
     multiplayer: "MULTIPLAYER",
     multiplayerLine: "Versus · Arena",
+    /** The mobile app hub's MULTIPLAYER line, while its Multiplayer page has only Versus. */
+    multiplayerAppLine: "Race a friend",
     arena: "ARENA",
     /** The MULTIPLAYER and DAILY cards' line for a guest, whose card is locked. */
     guestLine: "Sign in to play",
@@ -672,6 +674,9 @@ export const en = {
     shareLink: "SHARE LINK",
     copied: "COPIED!",
     shareTitle: "Race me in {game}",
+    /** The mobile app's share sheet: the room's code and its web link. */
+    shareMessage: "Race me in {game}! Room {code}: {url}",
+    share: "SHARE",
     getReady: "GET READY",
     settings: "{minigame} · {difficulty}",
     connecting: "CONNECTING…",
