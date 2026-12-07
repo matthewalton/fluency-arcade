@@ -1,0 +1,453 @@
+/*
+ * A Wordbies run (round 53, option A · Graveyard at night): the duel frame,
+ * wider, with the graveyard scene and the answer input on the board. --art
+ * is one art pixel of the sprites and the scene: four screen pixels on a
+ * desktop, three on a tablet, two on a phone. Wordbies walk in steps, one
+ * step a walk frame, never eased.
+ */
+.screen {
+  --art: 4px;
+  --stik-left: 24px;
+  --stop: calc(var(--stik-left) + 30 * var(--art));
+  --tag-max: 300px;
+  --tag-font: 26px;
+  --tag-pad: 6px 14px;
+  --tag-edge: 4px;
+  --lift: 0px;
+
+  max-width: calc(1220px * var(--s));
+  max-height: calc(900px * var(--s));
+}
+
+.board {
+  min-height: 0;
+}
+
+/* ---------- The scene ---------- */
+
+.scene {
+  position: relative;
+  flex: 1 1 0;
+  min-height: calc(60 * var(--art));
+  container-type: inline-size;
+  overflow: hidden;
+  image-rendering: pixelated;
+  background: #14101f url("/brand/wordbies/graveyard.png") no-repeat left bottom;
+  background-size: calc(384 * var(--art)) calc(120 * var(--art));
+  border-block-start: var(--border);
+}
+
+.stik {
+  --stik-px: var(--art);
+
+  position: absolute;
+  bottom: calc(14 * var(--art));
+  left: var(--stik-left);
+  z-index: 1;
+}
+
+.walkers {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Walks from the scene's right edge to Stik over its walk time, one step a walk frame. */
+.walker {
+  position: absolute;
+  bottom: calc(14 * var(--art));
+  left: var(--stop);
+  z-index: 2;
+  width: calc(32 * var(--art));
+  height: calc(40 * var(--art));
+  animation: walkIn var(--walk) steps(var(--steps)) forwards;
+}
+
+@keyframes walkIn {
+  from {
+    transform: translateX(calc(100cqw - var(--stop)));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Knocked out: held where it stood, `--x` of the way along its walk still to go. */
+.fallen {
+  transform: translateX(calc((100cqw - var(--stop)) * var(--x)));
+  animation: none;
+}
+
+.wordbie {
+  display: block;
+  width: calc(32 * var(--art));
+  height: calc(40 * var(--art));
+  background: url("/brand/wordbies/wordbie.png") no-repeat 0 0;
+  background-size: calc(288 * var(--art)) calc(40 * var(--art));
+  animation: walkFrames 640ms steps(4) infinite;
+}
+
+@keyframes walkFrames {
+  to {
+    background-position: calc(-128 * var(--art)) 0;
+  }
+}
+
+/* Hit flash, stagger, crumble, pages, dust: the sheet's frames 5 to 9, once. */
+.knockout {
+  animation: knockout 600ms steps(5) forwards;
+}
+
+@keyframes knockout {
+  from {
+    background-position: calc(-128 * var(--art)) 0;
+  }
+
+  to {
+    background-position: calc(-288 * var(--art)) 0;
+  }
+}
+
+/* The word on a white paper tag above the Wordbie; every other one a level higher on a narrow scene, so neighbours' tags don't cover each other. */
+.tag {
+  position: absolute;
+  bottom: calc(40 * var(--art) + 6px);
+  left: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--tag-max);
+  padding: var(--tag-pad);
+  font-family: var(--font-words);
+  font-size: var(--tag-font);
+  line-height: 1.15;
+  color: var(--ink);
+  text-align: center;
+  background: var(--board);
+  border: var(--tag-edge) solid #14101f;
+  box-shadow: 4px 4px 0 #14101f;
+  transform: translateX(-50%);
+}
+
+.lifted .tag {
+  bottom: calc(40 * var(--art) + 6px + var(--lift));
+}
+
+/* The closest to Stik: its tag edged red and on top. */
+.closest {
+  z-index: 3;
+}
+
+.closest .tag {
+  border-color: var(--rival-ink);
+}
+
+.tagHit {
+  background: var(--player);
+}
+
+.plusOne {
+  position: absolute;
+  bottom: calc(40 * var(--art) + 64px);
+  left: 50%;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 3px 3px 0 #14101f;
+  transform: translateX(-50%);
+  animation: rise 600ms steps(5) forwards;
+}
+
+@keyframes rise {
+  to {
+    transform: translate(-50%, -30px);
+  }
+}
+
+/* START, the countdown and the WAVE band, over the scene; OR PRESS ENTER in the light line colour, to read on the night sky. */
+.overlay {
+  --muted: var(--line);
+
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay:empty {
+  pointer-events: none;
+}
+
+.band {
+  position: absolute;
+  top: 38%;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 18px 0 16px;
+  background: var(--screen);
+  border-block: 4px solid var(--accent);
+}
+
+.bandTitle {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 6px;
+}
+
+.bandLine {
+  font-size: 20px;
+  color: var(--line);
+  letter-spacing: 2px;
+}
+
+/* ---------- The HUD ---------- */
+
+.waveLine {
+  display: flex;
+  gap: calc(14px * var(--s));
+}
+
+.waveNum {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- The answer input ---------- */
+
+.strip {
+  flex: none;
+}
+
+.typeRow {
+  display: flex;
+  gap: calc(12px * var(--s));
+  align-items: center;
+}
+
+.field {
+  position: relative;
+}
+
+.wrong {
+  animation: shake 500ms steps(1, end);
+}
+
+.wrongAgain {
+  animation: shakeAgain 500ms steps(1, end);
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(-8px);
+  }
+
+  12% {
+    transform: translateX(8px);
+  }
+
+  24% {
+    transform: translateX(-6px);
+  }
+
+  36% {
+    transform: translateX(4px);
+  }
+
+  48%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes shakeAgain {
+  0% {
+    transform: translateX(-8px);
+  }
+
+  12% {
+    transform: translateX(8px);
+  }
+
+  24% {
+    transform: translateX(-6px);
+  }
+
+  36% {
+    transform: translateX(4px);
+  }
+
+  48%,
+  100% {
+    transform: none;
+  }
+}
+
+/* The stun draining away under the input. */
+.lockBar {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: 0;
+  height: 6px;
+  pointer-events: none;
+  background: var(--rival-ink);
+  animation: drain 500ms steps(5, start);
+}
+
+@keyframes drain {
+  from {
+    width: calc(100% - 8px);
+  }
+
+  to {
+    width: 0;
+  }
+}
+
+.locked {
+  flex: none;
+  font-size: calc(16px * var(--s));
+  font-weight: 700;
+  color: var(--wrong-ink);
+  letter-spacing: 2px;
+  animation: lockedFor 500ms steps(1, end) forwards;
+}
+
+@keyframes lockedFor {
+  to {
+    visibility: hidden;
+  }
+}
+
+.enterKey {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 15px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  border: 3px solid var(--line);
+}
+
+/* ---------- Game over ---------- */
+
+.overStrip {
+  --art: 2px;
+
+  position: relative;
+  flex: none;
+  height: 170px;
+  overflow: hidden;
+  image-rendering: pixelated;
+
+  /* Repeated along the strip, which is wider than the art at this size. */
+  background: #14101f url("/brand/wordbies/graveyard.png") repeat-x left bottom;
+  background-size: calc(384 * var(--art)) calc(120 * var(--art));
+  border-block: var(--border);
+}
+
+.overStik {
+  --stik-px: var(--art);
+
+  position: absolute;
+  bottom: 28px;
+  left: var(--stik-left);
+}
+
+.mob {
+  position: absolute;
+  bottom: 28px;
+  left: calc(120px + var(--i) * 58px);
+  animation-delay: calc(var(--i) * -200ms);
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (width < 1200px) {
+  .screen {
+    --art: 3px;
+    --stik-left: 16px;
+    --tag-max: 200px;
+    --tag-font: 22px;
+    --tag-pad: 5px 12px;
+    --tag-edge: 3px;
+    --lift: 60px;
+  }
+
+  .bandTitle {
+    font-size: 44px;
+  }
+
+  .bandLine {
+    font-size: 14px;
+  }
+
+  .overStrip {
+    height: 160px;
+  }
+}
+
+@media (width < 600px) {
+  .screen {
+    --art: 2px;
+    --stik-left: 8px;
+    --tag-max: 112px;
+    --tag-font: 15px;
+    --tag-pad: 3px 7px;
+    --lift: 80px;
+  }
+
+  .plusOne {
+    font-size: 22px;
+  }
+
+  .band {
+    padding: 12px 0 10px;
+  }
+
+  .bandTitle {
+    font-size: 32px;
+  }
+
+  .overStrip {
+    height: 120px;
+  }
+
+  .mob {
+    left: calc(86px + var(--i) * 50px);
+  }
+}
+
+/* Touch screens have no Enter key to point at. */
+@media (hover: none), (width < 600px) {
+  .enterKey {
+    display: none;
+  }
+}
+
+/* Hidden tab: everything in the scene stops where it is. */
+.scene.paused * {
+  animation-play-state: paused;
+}
+
+/* The walk cycle stands still, but Wordbies still move: the movement is the game. */
+@media (prefers-reduced-motion: reduce) {
+  .wordbie,
+  .knockout,
+  .plusOne,
+  .wrong,
+  .wrongAgain,
+  .lockBar {
+    animation: none;
+  }
+}

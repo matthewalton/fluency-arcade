@@ -93,7 +93,6 @@ export interface WordbiesState {
 }
 
 export type WordbiesAction =
-  | { type: "loadBest"; best: number | null }
   /** START, or play again after game over. */
   | { type: "countdown" }
   | { type: "tick" }
@@ -304,8 +303,6 @@ export function wordbiesReducer(
   action: WordbiesAction,
 ): WordbiesState {
   switch (action.type) {
-    case "loadBest":
-      return { ...state, best: action.best };
     case "countdown":
       return { ...initialWordbies(state.best), phase: "countdown" };
     case "tick":
