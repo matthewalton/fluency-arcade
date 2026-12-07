@@ -1,16 +1,16 @@
 // Relative imports, so `node --test` can load it (hubCoachLine.test.mts).
+import {
+  withNote,
+  withWord,
+  WORD_SLOT,
+} from "@fluency-arcade/core/features/coach/coachParts";
 import { type LangText, langText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 
 import { modeName, type Translator } from "../../i18n/translator.ts";
 import type { CoachLine } from "../coach/CoachBubble.tsx";
-import {
-  type CoachTip,
-  withNote,
-  withWord,
-  WORD_SLOT,
-} from "../coach/coachTip.ts";
+import type { CoachTip } from "../coach/coachTip.ts";
 
 /**
  * A tip's pack word by its item id: the target word, or undefined once the

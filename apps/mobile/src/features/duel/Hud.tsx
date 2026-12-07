@@ -34,18 +34,25 @@ export function Hud({ state }: { state: DuelState }) {
             max: maxHearts,
           })}
         />
-        <View style={styles.scoreRow}>
-          {scored != null && (
-            <Text style={styles.points}>
-              {t("pointsLabel", { points: scored })}
+        <View style={styles.scoreBox}>
+          {state.best != null && (
+            <Text style={styles.best}>
+              {t("best", { score: padScore(state.best) })}
             </Text>
           )}
-          <Text
-            accessibilityLabel={`${t("score")} ${score}`}
-            style={styles.score}
-          >
-            {padScore(score)}
-          </Text>
+          <View style={styles.scoreRow}>
+            {scored != null && (
+              <Text style={styles.points}>
+                {t("pointsLabel", { points: scored })}
+              </Text>
+            )}
+            <Text
+              accessibilityLabel={`${t("score")} ${score}`}
+              style={styles.score}
+            >
+              {padScore(score)}
+            </Text>
+          </View>
         </View>
       </View>
       <View
@@ -83,12 +90,15 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     color: colors.playerInk,
   },
-  scoreRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginLeft: "auto",
+  scoreBox: { alignItems: "flex-end", marginLeft: "auto" },
+  // The account's best score, over the score; a guest has none.
+  best: {
+    fontFamily: fonts.pixel,
+    fontSize: 13,
+    letterSpacing: 1,
+    color: colors.muted,
   },
+  scoreRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   points: {
     paddingHorizontal: 8,
     paddingVertical: 3,

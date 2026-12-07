@@ -14,6 +14,7 @@ import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { ToggleRow } from "@/components/ui/ToggleRow";
+import { AccountRow } from "@/features/account/AccountRow";
 import { PackFlag } from "@/features/language/PackFlag";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { MINIGAME_IDS, minigamesFor } from "@/game/minigames/mobileMinigames";
@@ -24,7 +25,7 @@ import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
 
 /**
  * The hub: the game's name, the chosen language (which opens the language
- * step), the difficulty switch, and a card for each minigame the pack can
+ * step), the account entry, the difficulty switch, and a card for each minigame the pack can
  * play. It starts no duel itself.
  */
 export function Hub({ packId }: { packId: string }) {
@@ -58,6 +59,7 @@ export function Hub({ packId }: { packId: string }) {
           </Text>
         </Pressable>
       </View>
+      <AccountRow />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.setting}>
           <Text style={styles.settingLabel}>

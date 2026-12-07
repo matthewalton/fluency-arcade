@@ -14,3 +14,7 @@ Vercel may not be the long-term host. Plain Postgres plus a library that stores 
 ## Update: the session is read on the server (#248)
 
 Pages read the session on the server, in the Suspense hole that renders each screen, and pass the account's data down from there (ADR 0018). The browser's Better Auth client is kept for signing in, linking a provider, signing out and deleting the account.
+
+## Update: the mobile app signs in through Better Auth's Expo plugin (#505)
+
+The mobile app signs in through Better Auth's Expo plugin and calls API routes that wrap the server actions' functions. The server adds the plugin (`@better-auth/expo`) and trusts the app's `fluencyarcade://` scheme; it keeps cookie sessions, and the app's plugin keeps the cookie in the device's secure store and sends it with each call, so there is no token or session code of our own. The OAuth callback stays the web's `/api/auth/...` route, so the providers' settings don't change. The app can't call server actions, so each write or read it needs is a route handler under `src/app/api` that calls the same function as the web's server action (README: Mobile app lists them); the web keeps its server actions. Changing the username, linking a provider and deleting the account stay on the web until the store release (#507).

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 
+import { PROVIDERS } from "@fluency-arcade/core/features/account/providers";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
-import { PROVIDERS } from "../src/features/account/providers";
 import { utcDay } from "../src/features/daily/daily";
 import * as schema from "../src/server/schema";
 import { PACK } from "./fixtures/guest";
