@@ -1,4 +1,10 @@
 import {
+  canPickRandom,
+  dealableHere,
+  type GamePick,
+  pressPick,
+} from "@fluency-arcade/core/features/versus/gameCards";
+import {
   isSameChoice,
   type RoomChoice,
   shownTicks,
@@ -9,12 +15,6 @@ import { useOptimistic, useTransition } from "react";
 
 import { useSoloSettings } from "@/features/single-player/soloSettings";
 import { useRandomGames } from "@/features/versus/randomGames";
-import {
-  canPickRandom,
-  dealableHere,
-  type GamePick,
-  pressPick,
-} from "@/game/gameCards";
 import { raceTextSetting } from "@/game/minigames/typing-race/raceTextSetting";
 
 /**
