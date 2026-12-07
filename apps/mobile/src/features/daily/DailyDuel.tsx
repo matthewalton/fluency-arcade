@@ -56,11 +56,11 @@ export function DailyDuel({
     state,
   );
   // Read again once the run is in (`saveDuel`), so this is the streak after it.
-  const { data: status, isError } = useQuery(dailyQuery(packId, true));
+  const { data, isError } = useQuery(dailyQuery(packId, true));
   const load =
     sent === undefined
       ? undefined
-      : { status: sent && !isError ? (status ?? null) : null };
+      : { status: sent && !isError ? (data?.status ?? null) : null };
 
   return (
     <Screen>

@@ -12,6 +12,7 @@ import type { Round } from "../../game/types.ts";
 import { seededShuffle } from "../../lib/random.ts";
 import type { LanguagePack } from "../../packs/types.ts";
 import {
+  clockAhead,
   completedDay,
   dailySquares,
   dailyStatusOf,
@@ -362,5 +363,18 @@ describe("timeLeft", () => {
     assert.deepEqual(timeLeft(59 * MIN + 59_000), { minutes: 59 });
     assert.deepEqual(timeLeft(30_000), { minutes: 0 });
     assert.deepEqual(timeLeft(-MIN), { minutes: 0 });
+  });
+});
+
+describe("clockAhead", () => {
+  const device = Date.parse("2026-12-07T23:59:58Z");
+
+  it("is how far the server's clock is ahead of the device's, from the response's Date header", () => {
+    assert.equal(clockAhead("Tue, 08 Dec 2026 00:00:03 GMT", device), 5000);
+    assert.equal(clockAhead("Mon, 07 Dec 2026 23:59:48 GMT", device), -10_000);
+  });
+  it("is 0 without a date it can read: the device's clock stands", () => {
+    assert.equal(clockAhead(null, device), 0);
+    assert.equal(clockAhead("soon", device), 0);
   });
 });

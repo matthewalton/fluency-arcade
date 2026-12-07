@@ -14,6 +14,21 @@ import { seededShuffle } from "../../lib/random.ts";
 import type { LanguagePack, WordItem } from "../../packs/types.ts";
 
 /**
+ * How far the server's clock is ahead of the device's (ms, negative when
+ * behind), from a response's `Date` header read at `deviceNow`: the day
+ * changes by the server's clock, so an app counts down on it. 0 without a
+ * date it can read.
+ */
+export function clockAhead(
+  serverDate: string | null,
+  deviceNow: number,
+): number {
+  const server = serverDate == null ? NaN : Date.parse(serverDate);
+
+  return Number.isNaN(server) ? 0 : server - deviceNow;
+}
+
+/**
  * Time left in `ms`, rounded down, as the DAILY card says it: whole hours,
  * or minutes under an hour.
  */
