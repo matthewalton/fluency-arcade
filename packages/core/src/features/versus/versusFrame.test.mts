@@ -21,9 +21,15 @@ const round = (n: number, over: Partial<VersusRound> = {}): VersusRound => ({
     itemId: `w${String(n)}`,
     promptId: `w${String(n)}`,
     tier: 1,
-    promptKind: "word",
-    prompt: { text: "perro", lang: "es" },
-    answerLang: "base",
+    promptKind: "toBase",
+    prompt: { text: "perro", lang: "es", dir: "ltr" },
+    answerLang: {
+      code: "en",
+      dir: "ltr",
+      name: "English",
+      script: "latin",
+      keyboards: {},
+    },
   },
   fuseMs: FUSE,
   startsAt: START,
@@ -37,7 +43,7 @@ const won = (winner: "p1" | "p2" | null): VersusRound["result"] => ({
   winner,
   reason: winner ? "correct" : "timeout",
   accepted: ["dog"],
-  reveal: { text: "dog", lang: "en" },
+  reveal: { text: "dog", lang: "en", dir: "ltr" },
 });
 
 type FrameSnapshot = Pick<RoomSnapshot, "rounds" | "forfeit" | "winner">;
