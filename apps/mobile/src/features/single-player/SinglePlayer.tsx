@@ -1,4 +1,5 @@
 import { DIFFICULTIES } from "@fluency-arcade/core/config/game";
+import { offersGauntlet } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import { getPackShell, loadPack } from "@fluency-arcade/core/packs/index";
 import { useRouter } from "expo-router";
 import { Suspense, use } from "react";
@@ -8,6 +9,7 @@ import { useTranslations } from "use-intl";
 import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
+import { GauntletCard } from "@/features/gauntlet/GauntletCard";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { SoundButton } from "@/features/sound/SoundButton";
 import { useSpeaks } from "@/game/minigames/listening/useDeviceVoices";
@@ -20,8 +22,8 @@ import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
 /**
  * The Single player area: BACK to the hub, the sound button and the area's
  * title strip, the
- * difficulty switch and Word Strike's direction switch, then a card for each
- * minigame the pack can play, in the web app's order. It starts no duel
+ * difficulty switch and Word Strike's direction switch, then the Gauntlet
+ * card and a card for each minigame the pack can play, in the web app's order. It starts no duel
  * itself.
  */
 export function SinglePlayer({ packId }: { packId: string }) {
@@ -70,7 +72,7 @@ export function SinglePlayer({ packId }: { packId: string }) {
           />
         </View>
         <Suspense
-          fallback={MINIGAME_IDS.map((id) => (
+          fallback={["gauntlet", ...MINIGAME_IDS].map((id) => (
             <MinigameCardFallback key={id} />
           ))}
         >
@@ -81,22 +83,33 @@ export function SinglePlayer({ packId }: { packId: string }) {
   );
 }
 
-/** The pack's minigame cards; waits for its words and gaps, and the device's voices, which say what it can play. */
+/** The pack's cards, Gauntlet first while it can run; waits for its words and gaps, and the device's voices, which say what it can play. */
 function MinigameCards({ packId }: { packId: string }) {
   const router = useRouter();
   const pack = use(loadPack(packId));
   const speaks = useSpeaks(pack.meta.target.code);
+  const minigames = minigamesFor(pack, speaks);
 
-  return minigamesFor(pack, speaks).map((id) => (
-    <MinigameCard
-      key={id}
-      id={id}
-      language={pack.meta.target.name}
-      onPlay={() =>
-        router.push({ pathname: "/play/[minigame]", params: { minigame: id } })
-      }
-    />
-  ));
+  return (
+    <>
+      {offersGauntlet(minigames) && (
+        <GauntletCard onPlay={() => router.push("/gauntlet")} />
+      )}
+      {minigames.map((id) => (
+        <MinigameCard
+          key={id}
+          id={id}
+          language={pack.meta.target.name}
+          onPlay={() =>
+            router.push({
+              pathname: "/play/[minigame]",
+              params: { minigame: id },
+            })
+          }
+        />
+      ))}
+    </>
+  );
 }
 
 const styles = StyleSheet.create({
