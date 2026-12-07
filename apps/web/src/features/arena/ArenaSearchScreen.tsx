@@ -31,6 +31,30 @@ function useSecondsSince(since: number | null): number {
   return since == null ? 0 : Math.max(0, Math.floor((now - since) / 1000));
 }
 
+/** The search's last line: what it is doing, TRY AGAIN after a failure, and CANCEL. */
+function SearchFoot({ failed, retry }: { failed: boolean; retry: () => void }) {
+  const t = useTranslations();
+
+  return (
+    <div className={a.searchFoot}>
+      <span className={a.searchLine}>
+        {failed ? t("arena.findFailed") : t("arena.findingBody")}
+      </span>
+      {failed && (
+        <Button variant="primary" className={styles.goldButton} onClick={retry}>
+          {t("arena.tryAgain")}
+        </Button>
+      )}
+      <Link
+        href="/multiplayer"
+        className={buttonClass(a.secondButton, "outlined")}
+      >
+        {t("arena.cancel")}
+      </Link>
+    </div>
+  );
+}
+
 /**
  * Arena's searching board (board ArASearchDesk, option A): FINDING A RIVAL
  * with the time searched, your card (pack flag, native name, Arena rating),
@@ -97,22 +121,7 @@ export function ArenaSearchScreen({ packId }: { packId: string }) {
             </span>
           </div>
         </div>
-        <div className={a.searchFoot}>
-          <span className={a.searchLine}>
-            {failed ? t("arena.findFailed") : t("arena.findingBody")}
-          </span>
-          {failed && (
-            <Button className={styles.goldButton} onClick={retry}>
-              {t("arena.tryAgain")}
-            </Button>
-          )}
-          <Link
-            href="/multiplayer"
-            className={buttonClass(`${styles.goldButton} ${a.cancel}`)}
-          >
-            {t("arena.cancel")}
-          </Link>
-        </div>
+        <SearchFoot failed={failed} retry={retry} />
       </section>
     </div>
   );

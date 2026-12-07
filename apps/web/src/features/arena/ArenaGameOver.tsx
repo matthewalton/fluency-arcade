@@ -40,7 +40,7 @@ export function ArenaGameOver({
       : t("arena.rivalWins", { rival: rivalName });
 
   return (
-    <div className={`${styles.gameOver} ${v.over}`} role="status">
+    <div className={`${styles.gameOver} ${v.over} ${a.over}`} role="status">
       <div className={v.overSummary}>
         <span className={`${v.overTag} ${won ? v.overTagWin : v.overTagLose}`}>
           {tag}

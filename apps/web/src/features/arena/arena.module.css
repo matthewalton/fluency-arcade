@@ -250,9 +250,23 @@
   color: #4a4060;
 }
 
-.cancel {
-  min-width: 160px;
-  text-decoration: none;
+/* CANCEL and FIND ANOTHER (boards ArASearchDesk, ArAWinDesk): the outlined
+ * Button in ink on white, with the gold button's size and shadow, on one line. */
+.secondButton {
+  --btn-ink: var(--ink);
+  --btn-edge: var(--ink);
+  --btn-hover-bg: var(--track);
+  --btn-hover-edge: var(--ink);
+
+  flex: none;
+  min-width: calc(160px * var(--s));
+  padding: calc(10px * var(--s)) calc(18px * var(--s));
+  font-size: calc(22px * var(--s));
+  text-align: center;
+  letter-spacing: calc(2px * var(--s));
+  white-space: nowrap;
+  background: var(--board);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 /* Game over (boards ArAWinDesk, ArALoseDesk): the rating after and its change, and HIT HARDEST. */
@@ -337,6 +351,24 @@
 }
 
 /* Phone: the rival strip lies flat above the board (board ArAMatchPhone). */
+
+/*
+ * Game over on a board narrowed by the rival strip: the result above HIT
+ * HARDEST, and the note above full-width buttons (Versus stacks only at
+ * 640px, with no strip beside its board).
+ */
+@media (width < 900px) {
+  .screen .over {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screen .overBar {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+}
+
 @media (width < 720px) {
   .stage {
     flex-direction: column;

@@ -7,6 +7,7 @@ import type { ArenaView } from "./arena";
 
 import styles from "../duel/game.module.css";
 import v from "../versus/versus.module.css";
+import a from "./arena.module.css";
 
 /**
  * The answer bar at Arena game over: FIND ANOTHER (a new search) and
@@ -54,7 +55,7 @@ export function ArenaOverBar({
       : t("arena.rematchNote");
 
   return (
-    <div className={v.overBar}>
+    <div className={`${v.overBar} ${a.overBar}`}>
       <span
         className={asked || view.rematch.rival ? v.overAsk : v.overNote}
         role="status"
@@ -64,7 +65,7 @@ export function ArenaOverBar({
       <Link
         ref={findRef}
         href="/arena"
-        className={buttonClass(styles.goldButton)}
+        className={buttonClass(a.secondButton, "outlined")}
       >
         {t("arena.findAnother")}
       </Link>
