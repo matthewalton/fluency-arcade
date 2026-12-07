@@ -7,12 +7,13 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { usePlaySound } from "@/features/sound/usePlaySound";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 /**
  * The app's button: a hard-edged pixel block with an offset shadow.
  * `primary` is the gold action; `quiet` is an outlined control on the dark
- * grid, such as BACK.
+ * grid, such as BACK. A press clicks (ADR 0016).
  */
 export function PixelButton({
   label,
@@ -31,13 +32,18 @@ export function PixelButton({
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
 }) {
+  const playSound = usePlaySound();
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        playSound("click");
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.button,
         styles[variant],

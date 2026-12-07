@@ -3,6 +3,7 @@ import type { LanguageInfo, PackShell } from "@fluency-arcade/core/packs/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { usePlaySound } from "@/features/sound/usePlaySound";
 import { BORDER, colors, fonts } from "@/theme/theme";
 
 /**
@@ -22,6 +23,7 @@ export function DirectionSwitch({
   const { base, target } = pack.meta;
   const on = value === "toBase";
   const [from, to] = on ? [target, base] : [base, target];
+  const playSound = usePlaySound();
 
   return (
     <Pressable
@@ -29,7 +31,10 @@ export function DirectionSwitch({
       accessibilityLabel={t("directionSwitch")}
       accessibilityValue={{ text: `${from.name} → ${to.name}` }}
       accessibilityState={{ checked: on }}
-      onPress={() => onChange(on ? "toTarget" : "toBase")}
+      onPress={() => {
+        playSound("toggle");
+        onChange(on ? "toTarget" : "toBase");
+      }}
       style={styles.row}
     >
       <View style={styles.label}>

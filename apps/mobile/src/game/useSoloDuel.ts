@@ -22,10 +22,13 @@ import type {
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
+import { useSoloDuelSounds } from "@/features/sound/useSoloDuelSounds";
+
 /**
  * A solo duel: wires core's pure reducer to this device's timers (the
  * countdown, the fuse while a round is live, Matching pairs' animations, and
- * holding each outcome on screen). Every rule is core's. `best` is the
+ * holding each outcome on screen), and plays its sound effects. Every rule
+ * is core's. `best` is the
  * account's best score in this minigame, null for a guest and until it loads.
  * `daily` makes it the daily challenge: the set of that UTC day, in order,
  * ending after its last item.
@@ -52,6 +55,8 @@ export function useSoloDuel(
   const boardClockRef = useRef<BoardClock | null>(null);
   const { phase, round, fuseMs, outcome, fxKey, count, animating } = state;
   const { board } = round;
+
+  useSoloDuelSounds(state, fuseLit);
 
   // The account's best, once read: the reducer marks a new best against it.
   useEffect(() => {

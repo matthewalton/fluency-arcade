@@ -9,6 +9,7 @@ import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import { useSettings } from "@/features/settings/SettingsProvider";
+import { SoundButton } from "@/features/sound/SoundButton";
 import { MINIGAME_IDS, minigamesFor } from "@/game/minigames/mobileMinigames";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -16,7 +17,8 @@ import { DirectionSwitch } from "./DirectionSwitch";
 import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
 
 /**
- * The Single player area: BACK to the hub and the area's title strip, the
+ * The Single player area: BACK to the hub, the sound button and the area's
+ * title strip, the
  * difficulty switch and Word Strike's direction switch, then a card for each
  * minigame the pack can play, in the web app's order. It starts no duel
  * itself.
@@ -28,13 +30,16 @@ export function SinglePlayer({ packId }: { packId: string }) {
 
   return (
     <Screen>
-      <PixelButton
-        variant="quiet"
-        label="<"
-        accessibilityLabel={t("nav.backAria")}
-        onPress={() => router.dismissTo("/")}
-        style={styles.back}
-      />
+      <View style={styles.bar}>
+        <PixelButton
+          variant="quiet"
+          label="<"
+          accessibilityLabel={t("nav.backAria")}
+          onPress={() => router.dismissTo("/")}
+          style={styles.back}
+        />
+        <SoundButton />
+      </View>
       <Text accessibilityRole="header" style={styles.title}>
         {t("nav.single")}
       </Text>
@@ -93,7 +98,13 @@ function MinigameCards({ packId }: { packId: string }) {
 }
 
 const styles = StyleSheet.create({
-  back: { alignSelf: "flex-start", minWidth: 44, paddingHorizontal: 12 },
+  bar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    // In line with the title strip's right edge, clear of its shadow.
+    marginRight: 8,
+  },
+  back: { minWidth: 44, paddingHorizontal: 12 },
   // The area's title on a strip in its colour, on its own row under BACK.
   title: {
     marginTop: 14,

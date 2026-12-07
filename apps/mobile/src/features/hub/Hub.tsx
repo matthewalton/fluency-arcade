@@ -17,6 +17,7 @@ import { AccountRow } from "@/features/account/AccountRow";
 import { useSignedIn } from "@/features/account/authClient";
 import { DailyCard } from "@/features/daily/DailyCard";
 import { PackFlag } from "@/features/language/PackFlag";
+import { SoundButton } from "@/features/sound/SoundButton";
 import { BORDER, colors, fonts } from "@/theme/theme";
 
 import logoBar from "../../../assets/brand/logoBar.png";
@@ -36,7 +37,7 @@ const PLAY_ROWS = [
 
 /**
  * The hub: the game's name, the chosen language (which opens the language
- * step), the account entry, and a card per area the app has: SINGLE PLAYER,
+ * step), the sound button, the account entry, and a card per area the app has: SINGLE PLAYER,
  * and DAILY for a signed-in account (a guest has no daily challenge, so no
  * card). It starts no duel itself.
  */
@@ -70,6 +71,7 @@ export function Hub({ packId }: { packId: string }) {
             {target.nativeName}
           </Text>
         </Pressable>
+        <SoundButton />
       </View>
       <AccountRow />
       <ScrollView contentContainerStyle={styles.content}>
