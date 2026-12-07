@@ -26,9 +26,8 @@ import { BORDER, colors, pixelShadow } from "@/theme/theme";
 const COLUMNS = 3;
 
 /**
- * Matching pairs' board: its one fuse over the tiles, paired by two taps, a
- * word and its meaning in either order. A pair's result shows on its tiles;
- * the band shows only when the board ends.
+ * Matching pairs' board: one fuse over the tiles, paired by two taps in either
+ * order. A pair's result shows on its tiles; the band only when the board ends.
  */
 export function MatchPlayArea({
   state,
@@ -50,7 +49,6 @@ export function MatchPlayArea({
 
   const selected = picked?.tiles === board.tiles ? picked : null;
   const selectedId = selected && tileId(selected.itemId, selected.side);
-  const live = phase === "playing";
   const pairOf = (itemId: string) =>
     board.pairs.find((p) => p.itemId === itemId);
   const stateOf = (itemId: string, side: TileSide) =>
@@ -99,7 +97,7 @@ export function MatchPlayArea({
                   text={text}
                   state={tile}
                   selected={selectedId === id}
-                  pickable={live && tile === "free"}
+                  pickable={phase === "playing" && tile === "free"}
                   onPick={() => pick(itemId, side)}
                 />
               );
@@ -137,6 +135,9 @@ function MatchTile({
   pickable: boolean;
   onPick: () => void;
 }) {
+  // One line for a lone word, so a long one shrinks to fit rather than breaking in two.
+  const lines = (text.text.includes(" ") ? 2 : 1) + (text.reading ? 1 : 0);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -147,7 +148,7 @@ function MatchTile({
     >
       <LangText
         t={text}
-        numberOfLines={text.reading == null ? 2 : 3}
+        numberOfLines={lines}
         adjustsFontSizeToFit
         minimumFontScale={0.6}
         style={[styles.text, state === "dead" && styles.deadText]}

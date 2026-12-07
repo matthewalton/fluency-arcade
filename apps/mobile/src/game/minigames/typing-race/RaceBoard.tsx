@@ -4,13 +4,7 @@ import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/r
 import { isWrongScript } from "@fluency-arcade/core/lib/script";
 import type { LanguageInfo, PackShell } from "@fluency-arcade/core/packs/types";
 import { type ComponentRef, useRef, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Countdown } from "@/features/duel/Countdown";
@@ -42,6 +36,7 @@ function useRaceField(
   onEnter: () => void,
 ) {
   const t = useTranslations();
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The field's length, and how much of it the run has had as finished words (`freshText`).
   const field = useRef({ length: 0, used: 0 });
   // Words caught on the wrong keyboard in a row; a word on the right one clears it.
@@ -83,15 +78,24 @@ function useRaceField(
     onEnter();
   };
 
-  return { hint, change, enter };
+  /** A tap on the page can put the caret inside the unseen text: typing always goes on at its end. */
+  const keepCaretAtEnd = ({ start, end }: { start: number; end: number }) => {
+    const { length } = field.current;
+
+    if (start !== length || end !== length) {
+      inputRef.current?.setSelection(length, length);
+    }
+  };
+
+  return { inputRef, hint, change, enter, keepCaretAtEnd };
 }
 
 /**
  * The page of text: the words wrap over a fixed number of lines, and
  * finished lines scroll up a line at a time so the current word stays on the
  * first or second line. One hidden input owns the keyboard, which opens on
- * START (the countdown) and stays up for the run; a tap on the text brings
- * it back. The countdown shows in the text's place.
+ * START (the countdown) and stays up for the run; the input lies unseen
+ * over the text, so a tap on the text brings the keyboard back. The countdown shows in the text's place.
  */
 export function RaceBoard({
   state,
@@ -107,11 +111,15 @@ export function RaceBoard({
   onEnter: () => void;
 }) {
   const t = useTranslations();
-  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const linesRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const { target } = pack.meta;
   const size = TEXT_SIZE[text];
-  const { hint, change, enter } = useRaceField(target, state, onType, onEnter);
+  const { inputRef, hint, change, enter, keepCaretAtEnd } = useRaceField(
+    target,
+    state,
+    onType,
+    onEnter,
+  );
 
   /** Scrolls whole lines, so the current word's line is the first or second shown. */
   const keepInView = (top: number) => {
@@ -124,11 +132,7 @@ export function RaceBoard({
   };
 
   return (
-    <Pressable
-      accessibilityLabel={t("race.textLabel")}
-      onPress={() => inputRef.current?.focus()}
-      style={styles.page}
-    >
+    <View accessibilityLabel={t("race.textLabel")} style={styles.page}>
       {state.phase === "countdown" ? (
         <Countdown count={state.count} />
       ) : (
@@ -152,7 +156,9 @@ export function RaceBoard({
         submitBehavior="submit"
         // START and START AGAIN mount the input: the native prop opens the keyboard with it.
         autoFocus
+        onSelectionChange={(e) => keepCaretAtEnd(e.nativeEvent.selection)}
         caretHidden
+        contextMenuHidden
         autoCapitalize="none"
         autoCorrect={false}
         spellCheck={false}
@@ -162,7 +168,7 @@ export function RaceBoard({
       <Text accessibilityLiveRegion="polite" style={styles.hint}>
         {hint}
       </Text>
-    </Pressable>
+    </View>
   );
 }
 
@@ -177,8 +183,16 @@ const styles = StyleSheet.create({
   // Shrinks on a short screen, so the text stays above the keyboard.
   lines: { flexGrow: 0, alignSelf: "stretch" },
   words: { flexDirection: "row", flexWrap: "wrap", columnGap: 8 },
-  // Never seen: the text above shows what is typed.
-  input: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  // Over the whole page and never seen: the text under it shows what is typed.
+  input: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    fontSize: 1,
+    color: "transparent",
+  },
   // Its line is kept while empty, so the text doesn't move when the hint shows.
   hint: {
     alignSelf: "stretch",
