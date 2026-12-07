@@ -11,7 +11,7 @@ import {
   loadPack,
 } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, isNull, lt } from "drizzle-orm";
 
 import { sha256Hex } from "@/features/versus/server/versusRules";
 import { otherSeat, type Seat } from "@/features/versus/versus";
@@ -19,7 +19,8 @@ import { BOARD_SEPARATOR } from "@/features/versus/versusPairs";
 import { roundDeadline } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
-import { type arenaMatch, arenaRound, itemStat } from "../../../server/schema";
+import { type arenaMatch, arenaRound } from "../../../server/schema";
+import { readDueCards } from "../../study/server/data/due";
 import { nextAttacks } from "../arenaAttacks";
 import { type ArenaPools, dealChallenge } from "../arenaDeal";
 import { arenaFuseMs, arenaHearts, arenaLoser } from "../arenaRules";
@@ -125,23 +126,11 @@ function poolsOf(pack: LanguagePack): ArenaPools {
   };
 }
 
-/** The account's missed challenges in the pack, as `itemId:promptKind`: those whose last outcome was a miss. */
-async function readMissed(
-  userId: string,
-  packId: string,
-): Promise<Set<string>> {
-  const rows = await getDb()
-    .select({ itemId: itemStat.itemId, promptKind: itemStat.promptKind })
-    .from(itemStat)
-    .where(
-      and(
-        eq(itemStat.userId, userId),
-        eq(itemStat.packId, packId),
-        inArray(itemStat.lastOutcome, ["wrong", "timeout"]),
-      ),
-    );
+/** The account's due cards in the pack, as `itemId:promptKind`, most at risk first (#598). */
+async function readDue(userId: string, packId: string): Promise<string[]> {
+  const cards = await readDueCards(userId, packId);
 
-  return new Set(rows.map((r) => `${r.itemId}:${r.promptKind}`));
+  return cards.map((c) => `${c.itemId}:${c.promptKind}`);
 }
 
 /** Hearts broken so far, both players together: each speeds up the fuse. */
@@ -180,10 +169,10 @@ export async function dealNext(
     return false;
   }
 
-  const [pack, ratings, missed] = await Promise.all([
+  const [pack, ratings, due] = await Promise.all([
     loadPack(player.packId),
     challengeRatings(player.packId),
-    readMissed(player.userId, player.packId),
+    readDue(player.userId, player.packId),
   ]);
   const attacks = nextAttacks(
     attackStateOf(match, rounds),
@@ -193,7 +182,7 @@ export async function dealNext(
   );
   const dealt = dealChallenge(poolsOf(pack), ratings, {
     player: player.rating,
-    missed,
+    due,
     used: new Set(mine.flatMap((r) => itemsOf(pack, r))),
     previous: last?.minigame ?? null,
     listens,

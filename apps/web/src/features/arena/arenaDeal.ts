@@ -2,8 +2,8 @@
  * Arena's deal (#418): each player's next challenge, from their own pack.
  * Formats are mixed (never the same twice in a row), the challenge is rated
  * near the player's Arena rating (#513's challenge ratings), about one in
- * four comes from the player's missed items, and no item comes twice in a
- * match. Plain, so it can be tested with `node --test`.
+ * four comes from the player's due cards (#598), most at risk first, and no
+ * item comes twice in a match. Plain, so it can be tested with `node --test`.
  */
 import { ARENA } from "@fluency-arcade/core/config/game";
 import {
@@ -40,14 +40,14 @@ export interface ArenaPools {
 export interface DealState {
   /** The player's Arena rating in their pack. */
   player: number;
-  /** The player's missed challenges, as `itemId:promptKind`. */
-  missed: ReadonlySet<string>;
+  /** The player's due cards, as `itemId:promptKind`, most at risk first. */
+  due: readonly string[];
   /** Items already dealt to the player this match. */
   used: Set<string>;
   previous: ArenaMinigameId | null;
   /** Whether the browser has a voice for the pack, so Listening can be dealt. */
   listens: boolean;
-  /** Whether a Spike landed on this challenge (#515): it is dealt well above the player's rating, never from their missed items. */
+  /** Whether a Spike landed on this challenge (#515): it is dealt well above the player's rating, never from their due cards. */
   spike: boolean;
 }
 
@@ -180,8 +180,9 @@ function promptOf(
 
 /**
  * The player's next challenge, or null when their pack has nothing left to
- * deal this match. `random` is consumed in a fixed order: the missed check,
- * the format, then the challenge.
+ * deal this match. `random` is consumed in a fixed order: the due check,
+ * the format, then the challenge. A due deal takes the most at-risk due card
+ * any fresh format can ask.
  */
 export function dealChallenge(
   pools: ArenaPools,
@@ -189,18 +190,22 @@ export function dealChallenge(
   state: DealState,
   random: () => number = Math.random,
 ): DealtChallenge | null {
-  const wantsMissed = random() < 1 / ARENA.missedEvery && !state.spike;
+  const wantsDue = random() < 1 / ARENA.missedEvery && !state.spike;
+  const place = new Map(state.due.map((key, i) => [key, i]));
+  const rankOf = (c: ChallengeRating) => place.get(keyOf(c)) ?? Infinity;
   const formats = ARENA_MINIGAME_IDS.filter(
     (f) => f !== "listening" || state.listens,
   ).map((format) => {
     const all = candidates(pools, ratings, state, format);
-    const missed = all.filter(
-      (c) =>
-        state.missed.has(keyOf(c)) &&
-        Math.abs(c.rating - state.player) <= ARENA.missedBand,
-    );
+    const due = all
+      .filter(
+        (c) =>
+          place.has(keyOf(c)) &&
+          Math.abs(c.rating - state.player) <= ARENA.missedBand,
+      )
+      .sort((a, b) => rankOf(a) - rankOf(b));
 
-    return { format, all, missed };
+    return { format, all, due };
   });
   const dealable = formats.filter(
     (f) =>
@@ -208,19 +213,23 @@ export function dealChallenge(
   );
   const fresh = dealable.filter((f) => f.format !== state.previous);
   const choices = fresh.length > 0 ? fresh : dealable;
-  const withMissed = choices.filter((f) => f.missed.length > 0);
-  const fromMissed = wantsMissed && withMissed.length > 0;
-  let left = fromMissed ? withMissed : choices;
+  const withDue = choices.filter((f) => f.due.length > 0);
+  const fromDue = wantsDue && withDue.length > 0;
+  const firstDue = (f: { due: ChallengeRating[] }) =>
+    Math.min(...f.due.map(rankOf));
+  let left = fromDue
+    ? withDue.toSorted((a, b) => firstDue(a) - firstDue(b))
+    : choices;
 
   // A format can still fail (a board whose last words share an answer): try the others.
   while (left.length > 0) {
-    const chosen = pick(left, random);
+    const chosen = fromDue ? left.at(0) : pick(left, random);
 
     if (!chosen) {
       break;
     }
 
-    const dealt = dealIn(pools, chosen, fromMissed, targetOf(state), random);
+    const dealt = dealIn(pools, chosen, fromDue, targetOf(state), random);
 
     if (dealt) {
       return dealt;
@@ -238,16 +247,15 @@ function dealIn(
   chosen: {
     format: ArenaMinigameId;
     all: ChallengeRating[];
-    missed: ChallengeRating[];
+    due: ChallengeRating[];
   },
-  fromMissed: boolean,
+  fromDue: boolean,
   target: Target,
   random: () => number,
 ): DealtChallenge | null {
-  const first = pick(
-    fromMissed ? chosen.missed : near(chosen.all, target.center, target.band),
-    random,
-  );
+  const first = fromDue
+    ? chosen.due.at(0)
+    : pick(near(chosen.all, target.center, target.band), random);
 
   if (!first) {
     return null;
