@@ -221,9 +221,12 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
 
   await expect(versusOver(page)).toContainText(en.versus.youLose);
 
-  // Back the way the player came, not MENU: the room, then the Versus area.
+  // Back the way the player came, not MENU: the room, then the Versus area,
+  // whose BACK goes to the Multiplayer page.
   await page.goBack();
   await expect(page).toHaveURL("/versus");
+  await page.getByRole("link", { name: en.nav.backAria, exact: true }).click();
+  await expect(page).toHaveURL("/multiplayer");
   await backToHub(page);
   await study(page);
   await expectMissShown(page, meaning);
