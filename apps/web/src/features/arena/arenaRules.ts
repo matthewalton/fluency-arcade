@@ -117,12 +117,20 @@ export function arenaLoser(
  * A challenge's fuse: its format's solo fuse, one solo step shorter for every
  * heart either player has lost, so matches end. A matching board has one fuse
  * for its pairs, as solo's. (Listening's deadline also gives its first
- * saying time: `roundDeadline`.)
+ * saying time: `roundDeadline`.) A Rush that landed on the challenge leaves
+ * `ARENA.rushFuse` of it (#515).
  */
 export function arenaFuseMs(
   format: ArenaMinigameId,
   heartsLost: number,
+  rushed: boolean,
 ): number {
+  const full = arenaFullFuseMs(format, heartsLost);
+
+  return rushed ? Math.round(full * ARENA.rushFuse) : full;
+}
+
+function arenaFullFuseMs(format: ArenaMinigameId, heartsLost: number): number {
   const fuse = fuseForStage(format, heartsLost + 1);
 
   switch (format) {

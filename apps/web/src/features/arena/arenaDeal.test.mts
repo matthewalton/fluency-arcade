@@ -46,6 +46,7 @@ const fresh = (over: Partial<DealState> = {}): DealState => ({
   used: new Set(),
   previous: null,
   listens: true,
+  spike: false,
   ...over,
 });
 /** Draws past the 1-in-4 missed check (random 0.9 first). */
@@ -211,6 +212,30 @@ describe("dealChallenge", () => {
 
       if (dealt?.minigame === "sentence-building") {
         assert.equal(dealt.promptId, `s-${dealt.itemIds[0] ?? ""}`);
+      }
+    }
+  });
+
+  it("deals a Spike 200 to 300 above the player, never from their missed items", () => {
+    // Word i is rated 800 + 20 i: 1100 to 1200 is w15 to w20, in every format.
+    const missed = new Set(
+      (["toTarget", "toBase", "matchToTarget"] as const).map((k) => `w5:${k}`),
+    );
+    const random = seededRandom("spike");
+
+    for (let i = 0; i < 200; i++) {
+      const dealt = dealChallenge(
+        pools,
+        ratings,
+        fresh({ player: 900, missed, spike: true }),
+        random,
+      );
+
+      for (const id of dealt?.itemIds ?? []) {
+        assert.ok(
+          rated(id) >= 1100 && rated(id) <= 1200,
+          `${id} is rated ${String(rated(id))}`,
+        );
       }
     }
   });
