@@ -1,6 +1,8 @@
 import {
   DEFAULT_DIFFICULTY,
+  DEFAULT_DIRECTION,
   DIFFICULTIES,
+  DIRECTIONS,
   GAUNTLET_MODES,
   SETTING_KEYS,
 } from "@fluency-arcade/core/config/game";
@@ -8,11 +10,6 @@ import type { GauntletMode } from "@fluency-arcade/core/features/gauntlet/gauntl
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 
 import { storedSetting } from "../../lib/storedSetting";
-
-const DIRECTIONS = [
-  "toTarget",
-  "toBase",
-] as const satisfies readonly Direction[];
 
 /**
  * The difficulty and direction last picked on the minigame cards, kept in
@@ -28,7 +25,7 @@ const difficultySetting = storedSetting<Difficulty>(
 const directionSetting = storedSetting<Direction>(
   SETTING_KEYS.direction,
   DIRECTIONS,
-  "toTarget",
+  DEFAULT_DIRECTION,
 );
 const gauntletModeSetting = storedSetting<GauntletMode>(
   SETTING_KEYS.gauntletMode,

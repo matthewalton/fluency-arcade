@@ -62,12 +62,14 @@ export function RaceGameOver({
 
 const styles = StyleSheet.create({
   panel: { gap: 22, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 },
-  header: { gap: 6 },
+  // Centred, as the web's game over is on a phone; the review list under it stays left-aligned.
+  header: { alignItems: "center", gap: 6 },
   title: {
     fontFamily: fonts.pixelBold,
     fontSize: 40,
     letterSpacing: 3,
     color: colors.ink,
+    textAlign: "center",
   },
   score: { fontFamily: fonts.pixel, fontSize: 20, color: colors.ink },
   words: {
@@ -77,5 +79,5 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   // Not full-width: the button is as wide as its words need.
-  start: { alignSelf: "flex-start", minHeight: 52, marginTop: 10 },
+  start: { alignSelf: "center", minHeight: 52, marginTop: 10 },
 });

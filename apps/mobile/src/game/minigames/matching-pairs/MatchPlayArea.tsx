@@ -13,7 +13,7 @@ import type {
   MatchBoard,
 } from "@fluency-arcade/core/game/types";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
@@ -110,7 +110,7 @@ export function MatchPlayArea({
   );
 }
 
-const MARK: Partial<Record<TileState, object>> = {
+const MARK: Partial<Record<TileState, ViewStyle>> = {
   right: { backgroundColor: colors.player },
   wrong: { backgroundColor: colors.rival },
   // The fuse ran out: what is left of the board goes grey.

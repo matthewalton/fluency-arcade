@@ -1,17 +1,13 @@
 import {
   DEFAULT_DIFFICULTY,
+  DEFAULT_DIRECTION,
   DIFFICULTIES,
+  DIRECTIONS,
   RACE_TEXTS,
 } from "@fluency-arcade/core/config/game";
 import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import { listPacks } from "@fluency-arcade/core/packs/index";
-
-/** Word Strike's directions, in switch order: base → target is a first launch's. */
-const DIRECTIONS = [
-  "toTarget",
-  "toBase",
-] as const satisfies readonly Direction[];
 
 /** What the device remembers for a guest: the language and the game settings, nothing else. */
 export interface StoredSettings {
@@ -37,7 +33,8 @@ export function parseSettings(
     packId: listPacks().find((pack) => pack.id === stored.packId)?.id ?? null,
     difficulty:
       DIFFICULTIES.find((d) => d === stored.difficulty) ?? DEFAULT_DIFFICULTY,
-    direction: DIRECTIONS.find((d) => d === stored.direction) ?? "toTarget",
+    direction:
+      DIRECTIONS.find((d) => d === stored.direction) ?? DEFAULT_DIRECTION,
     raceText: RACE_TEXTS.find((text) => text === stored.raceText) ?? "words",
   };
 }

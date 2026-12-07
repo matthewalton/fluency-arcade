@@ -87,7 +87,11 @@ export function useRace(
   }, [phase, startedAt]);
 
   /** START on the ready screen, or START AGAIN after game over. */
-  const start = () => dispatch({ type: "countdown" });
+  const start = () => {
+    // The last run's clock stopped at 0:00: the countdown shows a full one.
+    setSecondsLeft(RACE.runMs / 1000);
+    dispatch({ type: "countdown" });
+  };
 
   /** What the input holds now. More text is dealt whenever the run is low on it. */
   const type = (value: string) => {
