@@ -60,7 +60,7 @@ jobs:
         run: pnpm --filter @fluency-arcade/web exec playwright install-deps ${{ matrix.browser }}
 
       - name: Browser tests
-        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.total }} --repeat-each=10 --workers=1 e2e/versus.spec.ts e2e/wordbookCache.spec.ts
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.total }}
         # A placeholder, not a secret: Better Auth wants a non-default secret, and the signed-in tests sign
         # their test players' session cookies with it (ADR 0021).
         env:
