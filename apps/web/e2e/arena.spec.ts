@@ -16,6 +16,10 @@ import { test } from "./fixtures/versus";
  * local realtime stand-in, never Ably (ADR 0022).
  */
 
+// A control can go between finding it and clicking it (the challenge ended,
+// or the match did): a click gives up rather than wait out the whole test.
+test.use({ actionTimeout: 15_000 });
+
 /** This player's own hearts in the Arena HUD, showing `n` left. */
 const ownHearts = (page: Page, n: number) =>
   page.getByRole("img", {
@@ -187,9 +191,14 @@ async function answerWrong(page: Page, a: Answers) {
     // The sentence back to front (3 words at least, so never the same).
     await build(page, (await sentenceFor(page, a)).toReversed());
   } else if (await board.isVisible()) {
-    const [word = ""] = await boardTiles(page, a.LANGS.target).allInnerTexts();
+    const word = (await boardTiles(page, a.LANGS.target).allInnerTexts()).at(0);
     const meanings = await boardTiles(page, a.LANGS.base).allInnerTexts();
-    const wrong = meanings.find((m) => !a.meaningsOf(word).includes(m)) ?? "";
+    const wrong = meanings.find((m) => !a.meaningsOf(word ?? "").includes(m));
+
+    // The board went (game over) before its tiles were read.
+    if (!word || !wrong) {
+      return;
+    }
 
     await boardTiles(page, a.LANGS.target)
       .getByText(word, { exact: true })
@@ -229,7 +238,18 @@ async function playToEnd(page: Page, answer: (page: Page) => Promise<void>) {
 
     const asked = await main.innerText();
 
-    await answer(page);
+    try {
+      await answer(page);
+    } catch (error) {
+      // The challenge ended under the answer (its fuse, or the match): move on.
+      if (
+        !(await over(page).isVisible()) &&
+        (await main.innerText()) === asked
+      ) {
+        throw error;
+      }
+    }
+
     await expect(main).not.toHaveText(asked, { timeout: 60_000 });
   }
 }
