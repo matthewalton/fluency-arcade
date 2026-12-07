@@ -1,5 +1,6 @@
 "use client";
 
+import { wordbiesBest } from "@fluency-arcade/core/features/wordbies/wordbies";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import { useRouter } from "next/navigation";
 import { use } from "react";
@@ -39,7 +40,7 @@ export function WordbiesScreen() {
         difficulty={difficulty}
         direction={direction}
         // An account with no run yet has a best of 0, as in a duel.
-        best={bests && { wordbies: 0, ...bests }.wordbies}
+        best={bests && wordbiesBest(bests)}
         onMenu={() => router.push("/single-player")}
       />
     </PortalRoot>

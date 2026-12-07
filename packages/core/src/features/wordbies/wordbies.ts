@@ -4,7 +4,7 @@
  * functions, the same in every app; relative imports keep it loadable by
  * `node --test`.
  */
-import { RULES, WORDBIES } from "../../config/game.ts";
+import { RULES, WORDBIES, WORDBIES_ID } from "../../config/game.ts";
 import type { PlayedRound, Round } from "../../game/types.ts";
 
 /** One wave: how many Wordbies it sends, how long each walks to Stik, and the time between two setting off. */
@@ -39,6 +39,11 @@ export interface Wordbie {
   spawnAt: number;
   walkMs: number;
 }
+
+/** An account's Wordbies best in a pack, from its best scores there; 0 before its first run. */
+export const wordbiesBest = (
+  bests: Readonly<Record<string, number>>,
+): number => (Object.hasOwn(bests, WORDBIES_ID) ? bests[WORDBIES_ID] : 0);
 
 /** When a Wordbie reaches Stik. */
 export const arrivesAt = (w: Wordbie) => w.spawnAt + w.walkMs;

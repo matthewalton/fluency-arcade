@@ -15,6 +15,7 @@ import {
   walkedAtResume,
   waveOf,
   type WordbiesAction,
+  wordbiesBest,
   wordbiesReducer,
   type WordbiesState,
 } from "./wordbies.ts";
@@ -317,5 +318,12 @@ describe("pausing while the tab is hidden", () => {
         .score,
       0,
     );
+  });
+});
+
+describe("an account's best", () => {
+  it("reads the Wordbies best from the pack's best scores, 0 before a first run", () => {
+    assert.equal(wordbiesBest({ wordbies: 12, "word-strike": 40 }), 12);
+    assert.equal(wordbiesBest({ "word-strike": 40 }), 0);
   });
 });

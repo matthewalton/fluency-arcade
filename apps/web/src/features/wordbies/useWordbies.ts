@@ -1,4 +1,4 @@
-import { RULES } from "@fluency-arcade/core/config/game";
+import { RULES, WORDBIES_ID } from "@fluency-arcade/core/config/game";
 import {
   initialWordbies,
   spawnDue,
@@ -145,7 +145,7 @@ export function useWordbies(
   useEffect(() => {
     // Every run's score is offered; progress sends it if it may be a new best.
     if (phase === "gameOver") {
-      recordBest(packId, "wordbies", score);
+      recordBest(packId, WORDBIES_ID, score);
     }
   }, [phase, score, packId]);
 

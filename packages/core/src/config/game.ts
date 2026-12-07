@@ -110,6 +110,9 @@ export function fuseForStage(game: RoundMinigameId, stage: number): number {
   return Math.max(floorMs, soloStartMs - (stage - 1) * RULES.fuseStepMs);
 }
 
+/** Wordbies' id where an account keeps a best score per pack, beside the minigames' ids. */
+export const WORDBIES_ID = "wordbies";
+
 /**
  * Wordbies runs (#595): endless waves of Wordbies walking at Stik. Each wave
  * sends more of them, walking faster and arriving closer together, down to a

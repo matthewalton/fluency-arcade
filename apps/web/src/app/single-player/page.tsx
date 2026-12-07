@@ -1,3 +1,4 @@
+import { wordbiesBest } from "@fluency-arcade/core/features/wordbies/wordbies";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -33,8 +34,7 @@ export default function SinglePlayerPage() {
 async function Area() {
   const screen = await loadScreen();
   // Null for a guest; an account with no run yet has a best of 0, as in a duel.
-  const best =
-    screen.account.bests && { wordbies: 0, ...screen.account.bests }.wordbies;
+  const best = screen.account.bests && wordbiesBest(screen.account.bests);
 
   return (
     <ScreenProvider {...screen}>
