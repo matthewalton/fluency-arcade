@@ -57,6 +57,11 @@ export function GauntletCard({ onPlay }: { onPlay: () => void }) {
   );
 }
 
+/** The card's place while the pack's words and gaps load: the same frame, empty, at the card's height. */
+export function GauntletCardFallback() {
+  return <View style={[styles.card, styles.fallback]} />;
+}
+
 const styles = StyleSheet.create({
   card: {
     gap: 12,
@@ -66,6 +71,7 @@ const styles = StyleSheet.create({
     borderColor: colors.player,
     boxShadow: pixelShadow(8, colors.player),
   },
+  fallback: { height: 258 },
   head: { flexDirection: "row", alignItems: "center", gap: 12 },
   name: {
     fontFamily: fonts.pixelBold,

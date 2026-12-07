@@ -9,7 +9,10 @@ import { useTranslations } from "use-intl";
 import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
-import { GauntletCard } from "@/features/gauntlet/GauntletCard";
+import {
+  GauntletCard,
+  GauntletCardFallback,
+} from "@/features/gauntlet/GauntletCard";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { SoundButton } from "@/features/sound/SoundButton";
 import { useSpeaks } from "@/game/minigames/listening/useDeviceVoices";
@@ -72,9 +75,14 @@ export function SinglePlayer({ packId }: { packId: string }) {
           />
         </View>
         <Suspense
-          fallback={["gauntlet", ...MINIGAME_IDS].map((id) => (
-            <MinigameCardFallback key={id} />
-          ))}
+          fallback={
+            <>
+              <GauntletCardFallback />
+              {MINIGAME_IDS.map((id) => (
+                <MinigameCardFallback key={id} />
+              ))}
+            </>
+          }
         >
           <MinigameCards packId={packId} />
         </Suspense>
