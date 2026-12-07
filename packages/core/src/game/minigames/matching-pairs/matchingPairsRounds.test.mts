@@ -25,6 +25,7 @@ import {
 } from "../shared/ids.ts";
 import { sameAnswer } from "../shared/sameAnswer.ts";
 import {
+  matchingPairsRules,
   matchPool,
   pairOf,
   sampleBoard,
@@ -395,5 +396,38 @@ describe("pairOf", () => {
 
   it("has no reading for a word written only in kana", () => {
     assert.equal(pairOf(pack, word("ねこ")).meaning.reading, undefined);
+  });
+});
+
+describe("Matching pairs' rules", () => {
+  const es = packs.find((p) => p.meta.id === "es-en");
+
+  assert.ok(es);
+  const opts = optsOf("toTarget", "easy");
+
+  it("samples a board of the pack's first words, in order", () => {
+    const sample = matchingPairsRules.sampleRound(es, opts);
+
+    assert.equal(matchingPairsRules.id, "matching-pairs");
+    assert.equal(sample.board?.id, "sample");
+    assert.deepEqual(sample.board, sampleBoard(es, matchPool(es, opts)));
+  });
+
+  it("deals boards of the difficulty's words", () => {
+    const board = matchingPairsRules.startDraw(es, opts).next().board;
+
+    assert.equal(board?.pairs.length, MATCH.pairsPerBoard);
+    assert.ok(board.pairs.every((p) => p.tier === 1));
+  });
+
+  it("asks the pair the player chose", () => {
+    const round = matchingPairsRules.startDraw(es, opts).next();
+    const chosen = round.board?.pairs.at(-1);
+
+    assert.ok(chosen);
+    assert.equal(
+      matchingPairsRules.pickRound?.(round, chosen.itemId).itemId,
+      chosen.itemId,
+    );
   });
 });

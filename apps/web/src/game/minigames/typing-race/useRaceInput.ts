@@ -1,4 +1,4 @@
-import { splitTyped } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
+import { typedInput } from "@fluency-arcade/core/game/minigames/typing-race/raceInput";
 import { isWrongScript } from "@fluency-arcade/core/lib/script";
 import type { Script } from "@fluency-arcade/core/packs/types";
 import { useRef, useState } from "react";
@@ -29,7 +29,6 @@ export function useRaceInput({
   const composingRef = useRef("");
   // Words caught on the wrong keyboard in a row; a word on the right one clears it.
   const [caught, setCaught] = useState(0);
-  const isWrong = (word: string) => isWrongScript(word, script);
 
   const onInput = () => {
     const input = inputRef.current;
@@ -39,17 +38,16 @@ export function useRaceInput({
     }
 
     const composing = composingRef.current;
-    const { finished } = splitTyped(input.value, composing);
-    const wrong = finished.find(isWrong);
+    const change = typedInput(input.value, composing, script);
 
     // The hint stays until a word is finished on the right keyboard.
-    if (wrong !== undefined) {
+    if (change.keyboard === "wrong") {
       setCaught((n) => n + 1);
-    } else if (finished.length > 0) {
+    } else if (change.keyboard === "right") {
       setCaught(0);
     }
 
-    const rest = onType(wrong ?? input.value, composing);
+    const rest = onType(change.value, composing);
 
     if (rest !== input.value) {
       input.value = rest;
@@ -62,7 +60,7 @@ export function useRaceInput({
   };
 
   const enter = () => {
-    if (isWrong(typed)) {
+    if (isWrongScript(typed, script)) {
       setCaught((n) => n + 1);
 
       return;

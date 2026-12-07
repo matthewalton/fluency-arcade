@@ -14,6 +14,7 @@ import type { Direction } from "../../types.ts";
 import {
   buildChoiceRound,
   distractors,
+  multipleChoiceRules,
   startChoiceDraw,
   startChoicePracticeDraw,
 } from "./multipleChoiceRounds.ts";
@@ -236,5 +237,32 @@ describe("readings in a choice round", () => {
     assert.equal(round.readings, undefined);
     assert.equal(round.prompt.reading, "ねこ");
     assert.equal(round.reveal.reading, undefined);
+  });
+});
+
+describe("Multiple choice's rules", () => {
+  const es = packs.find((p) => p.meta.id === "es-en");
+
+  assert.ok(es);
+  const opts = { direction: "toBase", difficulty: "easy" } as const;
+
+  it("samples the pack's first word asked to the target language, the same every time", () => {
+    const sample = multipleChoiceRules.sampleRound(es, opts);
+
+    assert.equal(multipleChoiceRules.id, "multiple-choice");
+    assert.equal(sample.itemId, askableWords(es)[0].id);
+    assert.equal(sample.promptKind, "toTarget");
+    assert.deepEqual(multipleChoiceRules.sampleRound(es, opts), sample);
+  });
+
+  it("deals four options from the difficulty's tiers", () => {
+    const draw = multipleChoiceRules.startDraw(es, opts);
+
+    for (let i = 0; i < 30; i++) {
+      const round = draw.next();
+
+      assert.equal(round.tier, 1);
+      assert.equal(round.options?.length, RULES.choiceOptions);
+    }
   });
 });
