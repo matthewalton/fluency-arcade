@@ -16,6 +16,7 @@ import { test as signedIn } from "./fixtures/signedIn";
 import {
   press,
   secondPlayerBrowser,
+  versusFromHub,
   versusHearts,
   versusOver,
 } from "./fixtures/versus";
@@ -185,11 +186,7 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
   const code = new URL(rival.url()).pathname.split("/").at(-1) ?? "";
 
   await backToHub(page);
-  const versus = page.getByRole("link", { name: new RegExp(en.nav.versus) });
-
-  await expectHydrated(versus);
-  await versus.click();
-  await expect(page).toHaveURL("/versus");
+  await versusFromHub(page);
   const codeBox = page.getByRole("textbox", { name: en.versus.codeLabel });
 
   await expectHydrated(codeBox);
@@ -224,9 +221,12 @@ test("a Versus match the rival ends clears the cached Wordbook", async ({
 
   await expect(versusOver(page)).toContainText(en.versus.youLose);
 
-  // Back the way the player came, not MENU: the room, then the Versus area.
+  // Back the way the player came, not MENU: the room, then the Versus area,
+  // whose BACK goes to the Multiplayer page.
   await page.goBack();
   await expect(page).toHaveURL("/versus");
+  await page.getByRole("link", { name: en.nav.backAria, exact: true }).click();
+  await expect(page).toHaveURL("/multiplayer");
   await backToHub(page);
   await study(page);
   await expectMissShown(page, meaning);

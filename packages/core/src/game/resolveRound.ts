@@ -41,7 +41,12 @@ export function resolveRound(state: DuelState, action: Resolve): DuelState {
   // A daily challenge has no hearts of yours: a miss is marked and the run goes on to its last item.
   const daily = state.dailyTotal != null;
 
-  if (action.loser && !(daily && action.loser === "you")) {
+  // Arena's right answers break no heart: the rival plays their own challenges.
+  const breaks =
+    !(daily && action.loser === "you") &&
+    !(state.arena && action.loser === "rival");
+
+  if (action.loser && breaks) {
     hearts[action.loser] = Math.max(0, hearts[action.loser] - 1);
   }
 

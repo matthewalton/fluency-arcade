@@ -321,7 +321,7 @@ export const CHALLENGE_RATING = {
   seedEasiest: 800,
   /** ...and its hardest; the tiers between are spread evenly. */
   seedHardest: 1600,
-  /** The player's side of every Elo step until Arena ratings exist (#418). */
+  /** The player's side of every Elo step outside Arena, which uses the player's Arena rating (#418). */
   player: 1200,
   /** K for a challenge with fewer than this many answers... */
   newAnswers: 20,
@@ -333,4 +333,36 @@ export const CHALLENGE_RATING = {
   settledK: 8,
   min: 400,
   max: 2400,
+} as const;
+
+/** Arena rules (#418): the rated 1v1 mode where players of any pack meet. Hearts and the fuse's step are the solo ones. */
+export const ARENA = {
+  /** An account's Arena rating in a pack before its first Arena match there. */
+  startRating: 1200,
+  /** K for an account's first this many Arena matches in a pack... */
+  newMatches: 20,
+  newK: 32,
+  /** ...then this K. */
+  settledK: 16,
+  /** FIND OPPONENT pairs ratings this far apart at first... */
+  windowStart: 100,
+  /** ...widening by this much... */
+  windowStep: 50,
+  /** ...every this long the waiting player has searched. */
+  windowStepMs: 5_000,
+  /** While searching, the browser asks the server this often to pair it, as the window widens. */
+  searchRetryMs: 2_500,
+  /** A challenge is dealt within this far of the player's Arena rating... */
+  dealBand: 150,
+  /** ...or, about one in `missedEvery`, a missed item of theirs within this far. */
+  missedBand: 300,
+  missedEvery: 4,
+  /** Pairs on an Arena matching board. */
+  boardPairs: 3,
+  /** An Arena Sentence building challenge uses sentences of this many words. */
+  sentenceWords: { min: 3, max: 6 },
+  /** How long a challenge's outcome stays on screen before the next is dealt. */
+  outcomePauseMs: 1_500,
+  /** A late answer still counts this long past the deadline, for the trip to the server. */
+  graceMs: 750,
 } as const;

@@ -1,0 +1,260 @@
+/**
+ * Arena's deal (#418): each player's next challenge, from their own pack.
+ * Formats are mixed (never the same twice in a row), the challenge is rated
+ * near the player's Arena rating (#513's challenge ratings), about one in
+ * four comes from the player's missed items, and no item comes twice in a
+ * match. Plain, so it can be tested with `node --test`.
+ */
+import { ARENA } from "@fluency-arcade/core/config/game";
+import {
+  ARENA_MINIGAME_IDS,
+  type ArenaMinigameId,
+} from "@fluency-arcade/core/game/minigames/shared/ids";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
+
+import type { ChallengeRating } from "./challengeRating.ts";
+
+/** The prompt kinds each format asks a challenge in. */
+const FORMAT_KINDS = {
+  "word-strike": ["toTarget", "toBase"],
+  "multiple-choice": ["toTarget", "toBase"],
+  listening: ["toBase"],
+  "gap-guard": ["gap"],
+  "sentence-building": ["gap"],
+  "matching-pairs": ["matchToTarget"],
+} as const satisfies Record<ArenaMinigameId, readonly PromptKind[]>;
+
+/** What a pack can ask, by format. */
+export interface ArenaPools {
+  /** Askable word ids. */
+  words: readonly string[];
+  /** Gap Guard's gap sentences by the item each tests. */
+  gaps: ReadonlyMap<string, readonly string[]>;
+  /** Short buildable sentences (`ARENA.sentenceWords`) by the item each tests. */
+  sentences: ReadonlyMap<string, readonly string[]>;
+  /** Whether two words share an answer, so they can't sit on one matching board. */
+  clashes: (a: string, b: string) => boolean;
+}
+
+/** Where a player's match stands, for the next deal. */
+export interface DealState {
+  /** The player's Arena rating in their pack. */
+  player: number;
+  /** The player's missed challenges, as `itemId:promptKind`. */
+  missed: ReadonlySet<string>;
+  /** Items already dealt to the player this match. */
+  used: Set<string>;
+  previous: ArenaMinigameId | null;
+  /** Whether the browser has a voice for the pack, so Listening can be dealt. */
+  listens: boolean;
+}
+
+export interface DealtChallenge {
+  minigame: ArenaMinigameId;
+  promptKind: PromptKind;
+  /** The word or gap sentence asked; a matching board's word ids, joined with commas. */
+  promptId: string;
+  /** The items asked: one, or a matching board's three. */
+  itemIds: string[];
+  /** The challenge's rating; a board's is its pairs' mean. */
+  rating: number;
+}
+
+const keyOf = (c: ChallengeRating) => `${c.itemId}:${c.promptKind}`;
+
+const pick = <T>(items: readonly T[], random: () => number): T | undefined =>
+  items.at(Math.floor(random() * items.length));
+
+/** The challenges within `band` of `center`; with none, the nearest ones. */
+function near(
+  challenges: readonly ChallengeRating[],
+  center: number,
+  band: number,
+): ChallengeRating[] {
+  const gap = (c: ChallengeRating) => Math.abs(c.rating - center);
+  const inBand = challenges.filter((c) => gap(c) <= band);
+
+  if (inBand.length > 0 || challenges.length === 0) {
+    return inBand;
+  }
+
+  const nearest = Math.min(...challenges.map(gap));
+
+  return challenges.filter((c) => gap(c) === nearest);
+}
+
+/** The challenges a format could ask now: its kinds, of items in its pool not dealt yet. */
+function candidates(
+  pools: ArenaPools,
+  ratings: readonly ChallengeRating[],
+  state: DealState,
+  format: ArenaMinigameId,
+): ChallengeRating[] {
+  const kinds: readonly PromptKind[] = FORMAT_KINDS[format];
+  const inPool = (id: string) =>
+    format === "gap-guard"
+      ? pools.gaps.has(id)
+      : format === "sentence-building"
+        ? pools.sentences.has(id)
+        : pools.words.includes(id);
+
+  return ratings.filter(
+    (c) =>
+      kinds.includes(c.promptKind) &&
+      !state.used.has(c.itemId) &&
+      inPool(c.itemId),
+  );
+}
+
+/** A matching board led by `first`: two more words near the player that share no answer with it or each other. */
+function board(
+  pools: ArenaPools,
+  first: ChallengeRating,
+  pool: readonly ChallengeRating[],
+  player: number,
+  random: () => number,
+): ChallengeRating[] | null {
+  const chosen = [first];
+
+  while (chosen.length < ARENA.boardPairs) {
+    const free = pool.filter(
+      (c) =>
+        !chosen.some(
+          (o) => o.itemId === c.itemId || pools.clashes(o.itemId, c.itemId),
+        ),
+    );
+    const next = pick(near(free, player, ARENA.dealBand), random);
+
+    if (!next) {
+      return null;
+    }
+
+    chosen.push(next);
+  }
+
+  return chosen;
+}
+
+/** The prompt that asks `challenge` in `format`. */
+function promptOf(
+  pools: ArenaPools,
+  format: ArenaMinigameId,
+  itemId: string,
+  random: () => number,
+): string | undefined {
+  switch (format) {
+    case "gap-guard":
+      return pick(pools.gaps.get(itemId) ?? [], random);
+    case "sentence-building":
+      return pick(pools.sentences.get(itemId) ?? [], random);
+    case "word-strike":
+    case "multiple-choice":
+    case "listening":
+    case "matching-pairs":
+      return itemId;
+
+    default: {
+      const unhandled: never = format;
+
+      throw new Error(`Unknown Arena format ${String(unhandled)}`);
+    }
+  }
+}
+
+/**
+ * The player's next challenge, or null when their pack has nothing left to
+ * deal this match. `random` is consumed in a fixed order: the missed check,
+ * the format, then the challenge.
+ */
+export function dealChallenge(
+  pools: ArenaPools,
+  ratings: readonly ChallengeRating[],
+  state: DealState,
+  random: () => number = Math.random,
+): DealtChallenge | null {
+  const wantsMissed = random() < 1 / ARENA.missedEvery;
+  const formats = ARENA_MINIGAME_IDS.filter(
+    (f) => f !== "listening" || state.listens,
+  ).map((format) => {
+    const all = candidates(pools, ratings, state, format);
+    const missed = all.filter(
+      (c) =>
+        state.missed.has(keyOf(c)) &&
+        Math.abs(c.rating - state.player) <= ARENA.missedBand,
+    );
+
+    return { format, all, missed };
+  });
+  const dealable = formats.filter(
+    (f) =>
+      f.all.length >= (f.format === "matching-pairs" ? ARENA.boardPairs : 1),
+  );
+  const fresh = dealable.filter((f) => f.format !== state.previous);
+  const choices = fresh.length > 0 ? fresh : dealable;
+  const withMissed = choices.filter((f) => f.missed.length > 0);
+  const fromMissed = wantsMissed && withMissed.length > 0;
+  let left = fromMissed ? withMissed : choices;
+
+  // A format can still fail (a board whose last words share an answer): try the others.
+  while (left.length > 0) {
+    const chosen = pick(left, random);
+
+    if (!chosen) {
+      break;
+    }
+
+    const dealt = dealIn(pools, chosen, fromMissed, state.player, random);
+
+    if (dealt) {
+      return dealt;
+    }
+
+    left = left.filter((f) => f !== chosen);
+  }
+
+  return null;
+}
+
+/** A challenge in the chosen format, or null if it can't make one. */
+function dealIn(
+  pools: ArenaPools,
+  chosen: {
+    format: ArenaMinigameId;
+    all: ChallengeRating[];
+    missed: ChallengeRating[];
+  },
+  fromMissed: boolean,
+  player: number,
+  random: () => number,
+): DealtChallenge | null {
+  const first = pick(
+    fromMissed ? chosen.missed : near(chosen.all, player, ARENA.dealBand),
+    random,
+  );
+
+  if (!first) {
+    return null;
+  }
+
+  const asked =
+    chosen.format === "matching-pairs"
+      ? board(pools, first, chosen.all, player, random)
+      : [first];
+  const promptId = promptOf(pools, chosen.format, first.itemId, random);
+
+  if (!asked || promptId == null) {
+    return null;
+  }
+
+  const itemIds = asked.map((c) => c.itemId);
+
+  return {
+    minigame: chosen.format,
+    promptKind: first.promptKind,
+    promptId: chosen.format === "matching-pairs" ? itemIds.join(",") : promptId,
+    itemIds,
+    rating: Math.round(
+      asked.reduce((sum, c) => sum + c.rating, 0) / asked.length,
+    ),
+  };
+}

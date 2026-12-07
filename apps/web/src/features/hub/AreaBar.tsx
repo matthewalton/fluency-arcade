@@ -9,7 +9,7 @@ import { TopBar } from "../../components/TopBar";
 
 import n from "../../components/nav.module.css";
 
-type Area = "single" | "versus";
+type Area = "single" | "versus" | "multiplayer" | "arena";
 /** A screen under the shared top bar: an area, the Wordbook (the hub's Study card), the leaderboards, the account page, or a legal page (Credits among them). */
 export type BarScreen =
   | Area
@@ -25,6 +25,8 @@ function screens(t: Translator) {
   return {
     single: { name: t("nav.single"), strip: n.areaSingle },
     versus: { name: t("nav.versus"), strip: n.areaVersus },
+    multiplayer: { name: t("nav.multiplayer"), strip: n.areaMultiplayer },
+    arena: { name: t("nav.arena"), strip: n.areaMultiplayer },
     wordbook: { name: t("wordbook.title"), strip: n.areaStudy },
     leaderboard: {
       name: t("nav.leaderboard"),
@@ -55,7 +57,8 @@ function screens(t: Translator) {
 /**
  * An area screen's top bar (board LayoutSet): BACK (`<` alone on a phone),
  * the screen's title strip in its colour beside it, the sound button and
- * the account. BACK goes to the hub. Escape goes back too, unless a
+ * the account. BACK goes to the hub, or from Versus and Arena to the
+ * Multiplayer page that opens them. Escape goes back too, unless a
  * menu or dialog is open (it closes that instead) or the player is typing
  * (a room code, say).
  */
@@ -69,13 +72,14 @@ export async function AreaBar({
 }) {
   const t = await getTranslations();
   const { name, strip } = screens(t)[screen];
+  const back = screen === "versus" || screen === "arena" ? "/multiplayer" : "/";
 
   return (
     <TopBar
       lead={
         <>
-          <EscapeBack href="/" />
-          <Link href="/" className={n.back} aria-label={t("nav.backAria")}>
+          <EscapeBack href={back} />
+          <Link href={back} className={n.back} aria-label={t("nav.backAria")}>
             &lt;<span className={n.backLabel}> {t("nav.back")}</span>
           </Link>
         </>
