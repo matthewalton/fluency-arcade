@@ -11,14 +11,14 @@ import {
 } from "./fixtures/answers";
 import { prompt } from "./fixtures/duel";
 import { expectHydrated } from "./fixtures/hydration";
-import { t } from "./fixtures/text";
+import { escapeRegExp, t } from "./fixtures/text";
 import { test } from "./fixtures/versus";
 
 /**
  * Arena (#418): two new accounts on different packs (Spanish, the pack the
  * answers fixture knows, and Korean) find each other and play their own
- * mixed challenges: Spanish answers right and Korean lets every fuse run
- * out. Over the local realtime stand-in, never Ably (ADR 0022).
+ * mixed challenges: Spanish answers right and Korean answers blind. Over
+ * the local realtime stand-in, never Ably (ADR 0022).
  */
 
 /** This player's own hearts in the Arena HUD, showing `n` left. */
@@ -66,24 +66,28 @@ const lastSpoken = (page: Page) =>
       : "",
   );
 
+/** The challenge's controls, whatever its format. */
+function controls(page: Page) {
+  const main = page.getByRole("main");
+
+  return {
+    main,
+    input: main.getByRole("textbox", { name: en.inputLabel }),
+    tiles: main.getByRole("group", { name: en.sentence.tileRow }),
+    board: main.getByRole("group", { name: en.matchBoardLabel }),
+    listening: main.getByRole("group", { name: en.listening.meaningsLabel }),
+    check: main.getByRole("button", { name: en.sentence.check }),
+    choices: main
+      .getByRole("button")
+      .and(page.locator(":not([aria-label])"))
+      .filter({ hasNotText: en.sentence.check }),
+  };
+}
+
 /** Answers the challenge on screen right, whatever its format, from the pack's own data. */
 async function answerRight(page: Page) {
-  const main = page.getByRole("main");
-  const input = main.getByRole("textbox", { name: en.inputLabel });
-  const tiles = main.getByRole("group", { name: en.sentence.tileRow });
-  const board = main.getByRole("group", { name: en.matchBoardLabel });
-  const listening = main.getByRole("group", {
-    name: en.listening.meaningsLabel,
-  });
-  const choices = main
-    .getByRole("button")
-    .and(page.locator(":not([aria-label])"))
-    .filter({ hasNotText: en.sentence.check });
-
-  await expect(
-    input.or(tiles.getByRole("button")).or(choices).first(),
-  ).toBeEnabled();
-  const asked = await prompt(page).innerText();
+  const { main, input, tiles, board, listening, check, choices } =
+    controls(page);
 
   if (await input.isVisible()) {
     await input.fill(answersTo(await prompt(page).innerText())[0] ?? "");
@@ -91,17 +95,19 @@ async function answerRight(page: Page) {
   } else if (await tiles.isVisible()) {
     const words = sentenceWords(
       await prompt(page).innerText(),
-      await tiles.getByRole("button").allTextContents(),
+      await optionNames(tiles.getByRole("button")),
     );
 
     for (const word of words) {
+      // A tile's text is its word, after its key number if it shows one.
       await tiles
-        .getByRole("button", { name: word, exact: true })
+        .getByRole("button")
+        .filter({ hasText: new RegExp(`(^|\\d)${escapeRegExp(word)}$`) })
         .first()
         .click();
     }
 
-    await main.getByRole("button", { name: en.sentence.check }).click();
+    await check.click();
   } else if (await board.isVisible()) {
     // Every pair on the board: the third one clears it.
     const tile = (lang: string) =>
@@ -139,13 +145,74 @@ async function answerRight(page: Page) {
       )
       .click();
   }
+}
 
-  // Once per challenge: on to the next one (each item comes once a match), or game over.
-  await expect(async () => {
-    if (!(await over(page).isVisible())) {
-      expect(await prompt(page).innerText()).not.toBe(asked);
+/**
+ * Answers the challenge on screen at once, with no idea of the answer: the
+ * first option, the first word with the first meaning, the tiles as they
+ * lie. Mostly wrong, and never late.
+ */
+async function answerBlind(page: Page) {
+  const { input, tiles, board, check, choices } = controls(page);
+
+  if (await input.isVisible()) {
+    await input.fill("zzzz");
+    await input.press("Enter");
+  } else if (await tiles.isVisible()) {
+    const count = await tiles.getByRole("button").count();
+
+    for (let i = 0; i < count; i++) {
+      await tiles.getByRole("button").first().click();
     }
-  }).toPass({ intervals: [100], timeout: 15_000 });
+
+    await check.click();
+  } else if (await board.isVisible()) {
+    const langs = await board
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons.map((b) => b.querySelector("[lang]")?.getAttribute("lang")),
+      );
+
+    await board.getByRole("button").first().click();
+    await board
+      .getByRole("button")
+      .nth(
+        Math.max(
+          1,
+          langs.findIndex((l) => l !== langs[0]),
+        ),
+      )
+      .click();
+  } else {
+    await choices.first().click();
+  }
+}
+
+/**
+ * Plays `page`'s challenges with `answer` until the match is over: each as
+ * soon as it shows, once (each item comes once a match).
+ */
+async function playToEnd(page: Page, answer: (page: Page) => Promise<void>) {
+  const { input, tiles, choices } = controls(page);
+
+  await expect(async () => {
+    if (await over(page).isVisible()) {
+      return;
+    }
+
+    await expect(
+      input.or(tiles.getByRole("button")).or(choices).first(),
+    ).toBeEnabled({ timeout: 5_000 });
+    const asked = await prompt(page).innerText();
+
+    await answer(page);
+    await expect(async () => {
+      if (!(await over(page).isVisible())) {
+        expect(await prompt(page).innerText()).not.toBe(asked);
+      }
+    }).toPass({ intervals: [100], timeout: 15_000 });
+    throw new Error("Still playing");
+  }).toPass({ intervals: [0], timeout: 120_000 });
 }
 
 test("two players on different packs play a rated Arena match", async ({
@@ -163,22 +230,13 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
-  // The Spanish player answers every challenge right, which breaks none of
-  // the rival's hearts (ADR 0026); the Korean player answers nothing, and
-  // their fuses run out on all three.
-  // Each challenge is answered as soon as it shows: fuses shorten for both
-  // players as the rival's hearts go.
-  await expect(async () => {
-    if (await over(page).isVisible()) {
-      return;
-    }
-
-    await answerRight(page);
-    throw new Error("Still playing");
-  }).toPass({ intervals: [0], timeout: 120_000 });
-  // A slow runner may let one of the winner's fuses run out too; the loser's
-  // hearts are all gone. (The reducer's tests hold that a right answer breaks
-  // no rival heart.)
+  // The Spanish player answers right, which breaks none of the rival's
+  // hearts (ADR 0026); the Korean player answers blind, and each miss breaks
+  // one of their own. Neither waits on the other.
+  await Promise.all([
+    playToEnd(page, answerRight),
+    playToEnd(rival, answerBlind),
+  ]);
   await expect(ownHearts(rival, 0)).toBeVisible();
 
   // Equal ratings at K 32: the winner takes 16 from the loser.
