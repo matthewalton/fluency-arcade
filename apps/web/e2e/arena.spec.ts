@@ -1,4 +1,4 @@
-import { ARENA, FUSE_SEGMENTS, RULES } from "@fluency-arcade/core/config/game";
+import { ARENA, RULES } from "@fluency-arcade/core/config/game";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import { expect, type Locator, type Page } from "@playwright/test";
@@ -374,16 +374,12 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
   await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
   // The rival answers right (so its hearts last), but answers nothing while
-  // the player's charge is 2 (their next right answer sends an attack,
-  // #515) or an attack waits in its queue, so nothing cancels it. If the
-  // player misses instead, the rival plays on. Once an attack has landed it
-  // answers wrong to the end. (A slow answer can skip its band, so the
-  // player's own SENT band is not waited for.)
-  const charged = rival.getByRole("meter", {
-    name: new RegExp(
-      `${escapeRegExp(en.arena.rivalCharge.replace("{rival}", ""))}: charge 2 of ${ARENA.chargePerAttack}$`,
-    ),
-  });
+  // an attack waits in its queue, since a right answer then cancels it
+  // (#515). It never waits on the player's charge: a right answer cancels
+  // only a queued attack, and a rival waiting out its fuses on a slow runner
+  // runs out of hearts before the player's streak comes. Once an attack has
+  // landed it answers wrong to the end. (A slow answer can skip its band, so
+  // the player's own SENT band is not waited for.)
   const queued = rival.getByRole("img", {
     name: new RegExp(
       `^${escapeRegExp(en.arena.queueAria.replace("{list}", ""))}${attackNames} in`,
@@ -398,68 +394,28 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     })
     .first();
 
-  /** The rival's fuse is nearly out (a third of it or less left). */
-  const fuseLow = async () =>
-    Number(
-      (await rival
-        .getByRole("meter", { name: en.timeLeftAria, exact: true })
-        .getAttribute("aria-valuenow")) ?? FUSE_SEGMENTS,
-    ) <=
-    FUSE_SEGMENTS / 3;
-  const { live } = controls(rival);
-
-  /**
-   * The rival plays right and waits as above until an attack lands on it.
-   * While nothing is queued yet, a fuse about to run out is answered (right)
-   * rather than given up, so a slow player costs the rival no hearts: it
-   * gives one up only for an attack already on its way.
-   */
+  /** The rival plays right and waits as above until an attack lands on it. */
   async function untilLanded() {
     for (;;) {
-      await playToEnd(
-        rival,
-        (p) => answerRight(p, korean),
-        charged.or(queued).or(landed),
-      );
+      await playToEnd(rival, (p) => answerRight(p, korean), queued.or(landed));
 
-      const now: { state: "landed" | "over" | "play" | "save" | "wait" } = {
-        state: "wait",
-      };
-
-      // Waiting: the attack lands, the player missed and nothing is coming,
-      // or the rival's fuse is about to run out with nothing queued yet.
+      // Waiting: the queued attack lands, or the rival's answer just before
+      // it was queued cancelled it and the queue is empty again.
       await expect
         .poll(
-          async () => {
-            now.state = (await landed.isVisible())
-              ? "landed"
-              : (await over(rival).isVisible())
-                ? "over"
-                : !(await charged.or(queued).first().isVisible())
-                  ? "play"
-                  : !(await queued.isVisible()) &&
-                      (await live.isVisible()) &&
-                      (await fuseLow())
-                    ? "save"
-                    : "wait";
-
-            return now.state;
-          },
+          async () =>
+            (await landed.isVisible()) ||
+            (await over(rival).isVisible()) ||
+            !(await queued.isVisible()),
           { timeout: 60_000 },
         )
-        .not.toBe("wait");
+        .toBe(true);
 
-      if (now.state === "save") {
-        await answerOnce(rival, (p) => answerRight(p, korean));
+      if (await landed.or(over(rival)).first().isVisible()) {
+        await expect(landed).toBeVisible();
+
+        return;
       }
-
-      if (now.state === "play" || now.state === "save") {
-        continue;
-      }
-
-      await expect(landed).toBeVisible();
-
-      return;
     }
   }
 
