@@ -7,7 +7,9 @@ import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 
 import { getDb } from "../../../server/db";
 import { arenaMatch } from "../../../server/schema";
+import { attackCounts } from "../arenaAttacks";
 import { arenaHearts, arenaRatingAfter } from "../arenaRules";
+import { attackStateOf } from "./arenaCharge";
 import { reportArenaError } from "./arenaHealth";
 import { arenaHistoryWrites } from "./arenaHistory";
 import { arenaRatingWrite, readArenaStanding } from "./arenaRatings";
@@ -24,8 +26,8 @@ export interface MatchEnd {
 
 /**
  * Ends the match once, in one conditional statement: each player's rating
- * after it (Elo against the other's rating before it), hearts left, winner
- * and how it ended. Then the new Arena ratings and both players' rounds in
+ * after it (Elo against the other's rating before it), hearts left, attacks
+ * sent, cancelled and landed, winner and how it ended. Then the new Arena ratings and both players' rounds in
  * their word history, in one transaction. False when it had already ended.
  */
 export async function endMatch(
@@ -60,6 +62,7 @@ export async function endMatch(
     s2.matches,
   );
   const hearts = arenaHearts(rounds);
+  const attacks = attackCounts(attackStateOf(match, rounds), now.getTime());
   const ended = await getDb()
     .update(arenaMatch)
     .set({
@@ -67,6 +70,12 @@ export async function endMatch(
       p2RatingAfter: p2After,
       p1Hearts: hearts.p1,
       p2Hearts: hearts.p2,
+      p1AttacksSent: attacks.p1.sent,
+      p1AttacksCancelled: attacks.p1.cancelled,
+      p1AttacksLanded: attacks.p1.landed,
+      p2AttacksSent: attacks.p2.sent,
+      p2AttacksCancelled: attacks.p2.cancelled,
+      p2AttacksLanded: attacks.p2.landed,
       winner,
       reason,
       endedAt: now,

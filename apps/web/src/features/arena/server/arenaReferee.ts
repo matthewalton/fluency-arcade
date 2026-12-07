@@ -20,8 +20,10 @@ import { roundDeadline } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { arenaMatch, arenaRound, itemStat } from "../../../server/schema";
+import { nextAttacks } from "../arenaAttacks";
 import { type ArenaPools, dealChallenge } from "../arenaDeal";
 import { arenaFuseMs, arenaHearts, arenaLoser } from "../arenaRules";
+import { attackStateOf } from "./arenaCharge";
 import { challengeRatings } from "./challengeRatings";
 
 import "server-only";
@@ -170,7 +172,8 @@ const heartsLost = (rounds: readonly ArenaRow[]) => {
 
 /**
  * Deals `seat` its next challenge once its last one is decided, from its own
- * pack, starting after the outcome's pause (the first after the countdown).
+ * pack, starting after the outcome's pause (the first after the countdown),
+ * with the attacks that have landed on them since their last (#515).
  * Only the seat's own requests deal for it, so a player who has gone stops
  * being dealt. Inserting a challenge already dealt does nothing, so two
  * requests at once deal it once. A pack with nothing left to deal this match
@@ -201,19 +204,30 @@ export async function dealNext(
     challengeRatings(player.packId),
     readMissed(player.userId, player.packId),
   ]);
+  const attacks = nextAttacks(
+    attackStateOf(match, rounds),
+    seat,
+    mine.map((r) => r.attacks ?? []),
+    now.getTime(),
+  );
   const dealt = dealChallenge(poolsOf(pack), ratings, {
     player: player.rating,
     missed,
     used: new Set(mine.flatMap((r) => itemsOf(pack, r))),
     previous: last?.minigame ?? null,
     listens,
+    spike: attacks.includes("spike"),
   });
 
   if (!dealt) {
     return false;
   }
 
-  const fuseMs = arenaFuseMs(dealt.minigame, heartsLost(rounds));
+  const fuseMs = arenaFuseMs(
+    dealt.minigame,
+    heartsLost(rounds),
+    attacks.includes("rush"),
+  );
   const startsAt = last?.resolvedAt
     ? Math.max(now.getTime(), last.resolvedAt.getTime() + ARENA.outcomePauseMs)
     : now.getTime() + COUNTDOWN_MS;
@@ -230,6 +244,8 @@ export async function dealNext(
       fuseMs,
       startsAt: new Date(startsAt),
       deadline: new Date(roundDeadline(dealt.minigame, startsAt, fuseMs)),
+      rating: dealt.rating,
+      attacks,
     })
     .onConflictDoNothing();
 
