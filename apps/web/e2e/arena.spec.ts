@@ -158,8 +158,10 @@ test("two players on different packs play a rated Arena match", async ({
 
   await findOpponent(page);
   await findOpponent(rival);
-  await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/);
-  await expect(rival).toHaveURL(page.url());
+  // Matchmaking asks every few seconds, and a slow runner answers each ask
+  // in several: pairing can take a while.
+  await expect(page).toHaveURL(/\/arena\/[0-9a-f-]{36}$/, { timeout: 60_000 });
+  await expect(rival).toHaveURL(page.url(), { timeout: 30_000 });
 
   // The Spanish player answers every challenge right, which breaks none of
   // the rival's hearts (ADR 0026); the Korean player answers nothing, and
