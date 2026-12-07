@@ -177,6 +177,9 @@ export function Book({
         ) : (
           <WordbookSkeleton />
         )
+      ) : filtering && !matches && list.isError ? (
+        // The whole list for the search or a filter didn't come.
+        <LoadFailed onRetry={() => void list.refetch()} />
       ) : pages.isPlaceholderData ? (
         <WordbookSkeleton />
       ) : (
