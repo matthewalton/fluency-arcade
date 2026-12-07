@@ -1,6 +1,6 @@
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { cacheLife, cacheTag } from "next/cache";
 
-import type { DailyStatus } from "@/features/daily/daily";
 import { shownPackId } from "@/features/language/packCookie";
 
 import { loadDailyStatus } from "../../features/daily/server/data/daily";

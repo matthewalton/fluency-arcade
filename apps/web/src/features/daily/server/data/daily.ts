@@ -1,11 +1,10 @@
-import { and, eq } from "drizzle-orm";
-import { cacheLife, cacheTag } from "next/cache";
-
 import {
   type DailyStatus,
   dailyStatusOf,
   secondsUntilNextDay,
-} from "@/features/daily/daily";
+} from "@fluency-arcade/core/features/daily/daily";
+import { and, eq } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 
 import { getDb } from "../../../../server/db";
 import { dailyStreak } from "../../../../server/schema";

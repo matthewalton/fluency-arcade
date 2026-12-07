@@ -1,19 +1,43 @@
 /**
  * The daily challenge's pure rules: the day's set, the UTC day and the
- * streak. Relative imports keep it loadable by `node --test` and the server.
+ * streak. Both apps and the server read them here, so they can't draw
+ * different words.
  */
-import { DAILY_ITEMS } from "@fluency-arcade/core/config/game";
-import type { DuelState } from "@fluency-arcade/core/game/duel";
+import { DAILY_ITEMS } from "../../config/game.ts";
+import type { DuelState } from "../../game/duel.ts";
 import {
   buildRound,
   promptCards,
-} from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
-import type {
-  MinigameOptions,
-  RoundDraw,
-} from "@fluency-arcade/core/game/types";
-import { seededShuffle } from "@fluency-arcade/core/lib/random";
-import type { LanguagePack, WordItem } from "@fluency-arcade/core/packs/types";
+} from "../../game/minigames/word-strike/wordStrikeRounds.ts";
+import type { MinigameOptions, RoundDraw } from "../../game/types.ts";
+import { seededShuffle } from "../../lib/random.ts";
+import type { LanguagePack, WordItem } from "../../packs/types.ts";
+
+/**
+ * How far the server's clock is ahead of the device's (ms, negative when
+ * behind), from a response's `Date` header read at `deviceNow`: the day
+ * changes by the server's clock, so an app counts down on it. 0 without a
+ * date it can read.
+ */
+export function clockAhead(
+  serverDate: string | null,
+  deviceNow: number,
+): number {
+  const server = serverDate == null ? NaN : Date.parse(serverDate);
+
+  return Number.isNaN(server) ? 0 : server - deviceNow;
+}
+
+/**
+ * Time left in `ms`, rounded down, as the DAILY card says it: whole hours,
+ * or minutes under an hour.
+ */
+export function timeLeft(ms: number): { hours: number } | { minutes: number } {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  const hours = Math.floor(minutes / 60);
+
+  return hours > 0 ? { hours } : { minutes };
+}
 
 /** The daily challenge is always Word Strike on Normal tiers, target to base. */
 export const DAILY_OPTS: MinigameOptions = {
@@ -165,6 +189,20 @@ export interface DailyStatus {
   day: string;
   streak: number;
   doneToday: boolean;
+}
+
+/** Whether a server's answer is a daily status: the mobile app checks what its route sent. */
+export function isDailyStatus(value: unknown): value is DailyStatus {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "day" in value &&
+    typeof value.day === "string" &&
+    "streak" in value &&
+    typeof value.streak === "number" &&
+    "doneToday" in value &&
+    typeof value.doneToday === "boolean"
+  );
 }
 
 /** Where an account stands now, from its streak row in the pack (null if it never completed a challenge). */

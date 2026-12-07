@@ -11,10 +11,10 @@
  */
 
 import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
 
-import type { DailyStatus } from "@/features/daily/daily";
 import { type MissedLists, missedListsOf } from "@/features/study/missedLists";
 import type { VersusRecord } from "@/features/versus/versusRecord";
 

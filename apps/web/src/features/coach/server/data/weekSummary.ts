@@ -1,4 +1,5 @@
 import { COACH } from "@fluency-arcade/core/config/game";
+import { utcDay } from "@fluency-arcade/core/features/daily/daily";
 import { and, eq, gt, ne, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -7,7 +8,6 @@ import {
   type WeekTip,
   weekTip,
 } from "@/features/coach/weekSummary";
-import { utcDay } from "@/features/daily/daily";
 
 import { currentUserId } from "../../../../server/auth";
 import { getDb } from "../../../../server/db";

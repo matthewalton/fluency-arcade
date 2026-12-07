@@ -1,8 +1,8 @@
+import { dailyWords, utcDay } from "@fluency-arcade/core/features/daily/daily";
 import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
 import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 
-import { dailyWords, utcDay } from "@/features/daily/daily";
 import { knownPackId, PACK_COOKIE } from "@/features/language/packCookie";
 
 import "server-only";

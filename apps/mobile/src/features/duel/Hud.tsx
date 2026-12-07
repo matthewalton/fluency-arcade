@@ -4,37 +4,43 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { HeartRow } from "@/components/ui/HeartRow";
+import { DailyProgress } from "@/features/daily/DailySquares";
 import { colors, fonts } from "@/theme/theme";
 
 /** A score as the four digits the game shows (0110). */
 const padScore = (score: number) => String(score).padStart(4, "0");
 
-/** Top of the board: your hearts, the score, and stage progress underneath. */
+/** Top of the board: your hearts, the score, and stage progress underneath (a daily challenge's squares instead). */
 export function Hud({ state }: { state: DuelState }) {
   const t = useTranslations();
-  const { hearts, maxHearts, outcome, phase, stage, score } = state;
+  const { hearts, maxHearts, outcome, phase, score } = state;
+  const daily = state.dailyTotal != null;
   // The points just scored, shown beside the score while the outcome holds.
   const scored =
     phase === "resolving" && outcome?.reason === "correct"
       ? outcome.points + (outcome.stageCleared ? RULES.stageBonus : 0)
       : null;
-  // Right answers so far this stage: each is one of the CPU rival's hearts (ADR 0005).
-  const done = maxHearts - hearts.rival;
 
   return (
     <>
       <View style={styles.hud}>
-        <Text style={styles.you}>{t("you")}</Text>
-        <HeartRow
-          count={hearts.you}
-          max={maxHearts}
-          label={t("heartsAria", {
-            who: t("you"),
-            n: hearts.you,
-            max: maxHearts,
-          })}
-        />
+        {/* A daily challenge has no hearts of yours (round 45, option A). */}
+        {!daily && (
+          <>
+            <Text style={styles.you}>{t("you")}</Text>
+            <HeartRow
+              count={hearts.you}
+              max={maxHearts}
+              label={t("heartsAria", {
+                who: t("you"),
+                n: hearts.you,
+                max: maxHearts,
+              })}
+            />
+          </>
+        )}
         <View style={styles.scoreBox}>
+          {daily && <Text style={styles.best}>{t("daily.tag")}</Text>}
           {state.best != null && (
             <Text style={styles.best}>
               {t("best", { score: padScore(state.best) })}
@@ -55,23 +61,38 @@ export function Hud({ state }: { state: DuelState }) {
           </View>
         </View>
       </View>
-      <View
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel={t("stageProgressAria", {
-          stage,
-          n: done,
-          max: maxHearts,
-        })}
-        accessibilityValue={{ min: 0, max: maxHearts, now: done }}
-        style={styles.stage}
-      >
-        {/* Index keys: the chunks are fixed while shown. */}
-        {Array.from({ length: maxHearts }, (_, i) => (
-          <View key={i} style={[styles.chunk, i < done && styles.chunkOn]} />
-        ))}
-      </View>
+      {daily ? (
+        <DailyProgress state={state} />
+      ) : (
+        <StageProgress state={state} />
+      )}
     </>
+  );
+}
+
+/** Right answers so far this stage: each is one of the CPU rival's hearts (ADR 0005). */
+function StageProgress({ state }: { state: DuelState }) {
+  const t = useTranslations();
+  const { hearts, maxHearts, stage } = state;
+  const done = maxHearts - hearts.rival;
+
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={t("stageProgressAria", {
+        stage,
+        n: done,
+        max: maxHearts,
+      })}
+      accessibilityValue={{ min: 0, max: maxHearts, now: done }}
+      style={styles.stage}
+    >
+      {/* Index keys: the chunks are fixed while shown. */}
+      {Array.from({ length: maxHearts }, (_, i) => (
+        <View key={i} style={[styles.chunk, i < done && styles.chunkOn]} />
+      ))}
+    </View>
   );
 }
 

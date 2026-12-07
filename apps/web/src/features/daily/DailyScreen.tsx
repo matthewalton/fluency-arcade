@@ -1,10 +1,10 @@
 "use client";
 
+import { DAILY_OPTS } from "@fluency-arcade/core/features/daily/daily";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { useAccount } from "@/features/account/useAccount";
-import { DAILY_OPTS } from "@/features/daily/daily";
 import { duelsSent } from "@/features/duel/history";
 import { usePackContent } from "@/features/language/usePackContent";
 import { wordStrike } from "@/game/minigames/word-strike/WordStrike";

@@ -1,6 +1,5 @@
+import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { useEffect, useState } from "react";
-
-import type { DailyStatus } from "@/features/daily/daily";
 
 import { loadDailyStatus } from "../duel/history";
 

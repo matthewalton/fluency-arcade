@@ -1,8 +1,10 @@
+import {
+  type DailyStatus,
+  menuDaily,
+} from "@fluency-arcade/core/features/daily/daily";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-
-import { type DailyStatus, menuDaily } from "@/features/daily/daily";
 
 import { AccountIcon } from "../../components/icons/AccountIcon";
 import { FlameIcon } from "../../components/icons/FlameIcon";

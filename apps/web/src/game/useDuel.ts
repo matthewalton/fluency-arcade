@@ -1,3 +1,7 @@
+import {
+  dailyDraw,
+  dailyWords,
+} from "@fluency-arcade/core/features/daily/daily";
 import { answered } from "@fluency-arcade/core/game/answer";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
 import type {
@@ -18,7 +22,6 @@ import { keepOnly } from "@/features/wordbook/wordbookFilter";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
 import { promptKindsOf } from "@/game/minigames";
 
-import { dailyDraw, dailyWords } from "../features/daily/daily";
 import type { Minigame } from "./types";
 import { useRoundClock } from "./useRoundClock";
 

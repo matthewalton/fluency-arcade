@@ -40,6 +40,7 @@ const over = {
   score: 20,
   newBest: false,
   best: 500,
+  dailyTotal: null,
 } as const;
 
 describe("duelSave", () => {
@@ -86,6 +87,13 @@ describe("duelSave", () => {
       duelSave({ ...over, phase: "resolving", newBest: true, rounds: ROUNDS })
         .offerBest,
       false,
+    );
+  });
+
+  it("only sends a daily challenge: it keeps no best score and its end has no coach to read for", () => {
+    assert.deepEqual(
+      duelSave({ ...over, best: null, dailyTotal: 3, rounds: ROUNDS }),
+      { readFirst: [], offerBest: false },
     );
   });
 });

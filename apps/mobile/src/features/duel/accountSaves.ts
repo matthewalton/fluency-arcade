@@ -15,12 +15,14 @@ import {
 import { randomUUID } from "expo-crypto";
 
 import { api } from "@/features/account/api";
+import { dailyQuery } from "@/features/daily/dailyStatus";
 
-/** Which account's game this is: the pack, the minigame and the direction it asked in. */
+/** Which account's game this is: the pack, the minigame, the direction it asked in, and for a daily challenge the UTC day of its set. */
 export type DuelMeta = {
   packId: string;
   minigameId: MinigameId;
   direction: Direction | null;
+  daily?: { day: string };
 };
 
 const bestPath = (packId: string, minigameId: string) =>
@@ -108,14 +110,16 @@ export const gameOverReadsQuery = (
 /**
  * Send a signed-in account's finished or abandoned solo duel to its word
  * history, in one write (ADR 0008), and a finished one's score as its best
- * when it may be one (the server keeps the higher). Never rejects.
+ * when it may be one (the server keeps the higher). A daily challenge's
+ * status is read again once its run is in, so its streak is the new one.
+ * Never rejects: answers whether the duel was sent.
  */
 export async function saveDuel(
   queryClient: QueryClient,
   meta: DuelMeta,
   state: DuelState,
   endedAt: number,
-): Promise<void> {
+): Promise<boolean> {
   const { readFirst, offerBest } = duelSave(state);
 
   try {
@@ -132,6 +136,12 @@ export async function saveDuel(
       body: JSON.stringify(duelRecordOf(randomUUID(), meta, state, endedAt)),
     });
 
+    if (meta.daily) {
+      await queryClient.invalidateQueries({
+        queryKey: dailyQuery(meta.packId, true).queryKey,
+      });
+    }
+
     if (offerBest) {
       const { packId, minigameId } = meta;
 
@@ -144,7 +154,10 @@ export async function saveDuel(
         (best) => Math.max(best ?? 0, state.score),
       );
     }
+
+    return true;
   } catch {
     // Offline or signed out elsewhere: this duel isn't kept.
+    return false;
   }
 }
