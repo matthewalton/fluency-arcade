@@ -7,13 +7,26 @@
  *   pnpm test
  */
 import assert from "node:assert/strict";
+import { register } from "node:module";
 import { afterEach, describe, it, mock } from "node:test";
 
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
 import * as schema from "../../../server/schema.ts";
-import { seatMatch } from "./arenaRows.ts";
+
+// `arenaRows.ts` is server-only code; resolve the marker as a server component
+// would (as `src/server/ably.test.mts` does).
+register(
+  `data:text/javascript,${encodeURIComponent(`
+    export const resolve = (specifier, context, next) =>
+      next(specifier, specifier === "server-only"
+        ? { ...context, conditions: [...context.conditions, "react-server"] }
+        : context);
+  `)}`,
+);
+
+const { seatMatch } = await import("./arenaRows.ts");
 
 const MATCH_ID = "0b6f9b1e-7c1a-4c39-9d0e-2f1f0d3e4a51";
 const now = Date.UTC(2026, 11, 7, 12);

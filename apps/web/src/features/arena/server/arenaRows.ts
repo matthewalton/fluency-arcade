@@ -12,6 +12,8 @@ import type * as schema from "../../../server/schema.ts";
 import { arenaMatch, arenaRound } from "../../../server/schema.ts";
 import type { ArenaRow, Match } from "./arenaReferee.ts";
 
+import "server-only";
+
 type Db = NeonHttpDatabase<typeof schema>;
 
 /** The seat an account holds in the match, if either. */
