@@ -29,6 +29,12 @@ import type {
 export interface DuelState {
   /** Versus: no stages, scores, combos or comebacks, and the duel ends when either side runs out of hearts. */
   versus: boolean;
+  /**
+   * Arena (#418), a kind of versus: each player answers their own challenges,
+   * so a right answer breaks none of the rival's hearts, and the duel ends
+   * when yours run out or, told by `gameOver` with `forfeit`, the rival's.
+   */
+  arena: boolean;
   phase: Phase;
   stage: number;
   score: number;
@@ -103,7 +109,7 @@ export type DuelAction =
       at: number;
       round?: Round;
     }
-  /** `forfeit`: versus, the other player left mid-match, so the duel ends wherever it is. */
+  /** `forfeit`: versus, the other player left mid-match (or, in Arena, ran out of hearts), so the duel ends wherever it is. */
   /** Matching pairs: this animating pair is over. */
   | { type: "pairDone"; key: number }
   | { type: "gameOver"; forfeit?: boolean }
@@ -158,14 +164,14 @@ export type DuelKind = {
   dailyTotal?: number | null;
 } & (
   | { minigame: RoundMinigameId; versus?: never; gauntlet?: never }
-  | { versus: true; minigame?: never; gauntlet?: never }
+  | { versus: true; arena?: boolean; minigame?: never; gauntlet?: never }
   | { gauntlet: GauntletRun; minigame?: never; versus?: never }
 );
 
 /** The fields that say what kind of duel a state is, kept across play again. */
 type KindOf = Pick<
   DuelState,
-  "practice" | "versus" | "dailyTotal" | "gauntlet" | "minigame"
+  "practice" | "versus" | "arena" | "dailyTotal" | "gauntlet" | "minigame"
 >;
 
 /**
@@ -202,6 +208,7 @@ export function initialDuel(sample: Round, kind: DuelKind): DuelState {
   return freshDuel(sample, {
     practice: kind.practice ?? false,
     versus: kind.versus ?? false,
+    arena: "arena" in kind && kind.arena === true,
     dailyTotal: kind.dailyTotal ?? null,
     gauntlet: kind.gauntlet ?? null,
     minigame: kind.minigame ?? null,
@@ -211,12 +218,13 @@ export function initialDuel(sample: Round, kind: DuelKind): DuelState {
 /** A duel of this kind on its ready screen; play again starts from one too. */
 function freshDuel(
   sample: Round,
-  { practice, versus, dailyTotal, gauntlet, minigame }: KindOf,
+  { practice, versus, arena, dailyTotal, gauntlet, minigame }: KindOf,
 ): DuelState {
   const hearts = gauntlet ? gauntletHearts(gauntlet.mode) : RULES.startHearts;
 
   return {
     versus,
+    arena,
     phase: "idle",
     stage: 1,
     score: 0,
