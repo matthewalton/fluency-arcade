@@ -124,15 +124,23 @@ export function useArenaMatch(id: string, initial: ArenaView | null) {
     }
   };
   const refreshFromEffect = useEffectEvent(refresh);
-  // The server's clock as its render read it: the first poll takes off the time the page took to arrive.
-  const startClockFromEffect = useEffectEvent(() => {
+  /**
+   * Starts from the server's render: its clock (the first poll takes off the
+   * time the page took to arrive), and a read at once when no challenge has
+   * been dealt yet (a match just paired), since only a read deals one.
+   */
+  const startFromEffect = useEffectEvent(() => {
     if (initial) {
       offset.current = initial.serverNow - Date.now();
+    }
+
+    if (initial && initial.rounds.length === 0) {
+      void refresh();
     }
   });
 
   useEffect(() => {
-    startClockFromEffect();
+    startFromEffect();
     const poll = window.setInterval(() => void refreshFromEffect(), POLL_MS);
     const stop = listenToChannel(arenaChannel(id), () => arenaListen(id), {
       onMessage: (name) => {
