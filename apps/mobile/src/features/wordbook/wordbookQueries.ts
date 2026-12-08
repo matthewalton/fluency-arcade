@@ -1,75 +1,36 @@
 import type {
-  Wordbook,
+  AppWordbook,
   WordbookDetail,
-  WordbookEntry,
 } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type {
-  WordbookOrder,
-  WordbookTab,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import {
-  entriesFromJson,
-  wordbookFromJson,
+  appWordbookFromJson,
   wordStatsFromJson,
 } from "@fluency-arcade/core/features/wordbook/wordbookJson";
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "@/features/account/api";
 
-/** The Wordbook routes of one pack. */
-const wordbookPath = (packId: string) =>
-  `/api/packs/${encodeURIComponent(packId)}/wordbook`;
-
 /**
- * A tab of the signed-in account's Wordbook, a page at a time, in the web's
- * page size: the list asks for the next page as the player scrolls to its
- * end. Each page carries the whole Wordbook's counts. Read again when the
- * app comes back to the front (`focusManager` in `_layout.tsx`), so games
- * played on the web show.
+ * The signed-in account's Wordbook in one pack: every item grouped by label,
+ * with FOCUS TODAY and PROGRESS. The app shows each group's first rows and
+ * applies the search and filters itself, by the web's rules. Read again
+ * when the app comes back to the front (`focusManager` in `_layout.tsx`), so
+ * games played on the web show.
  */
-export const wordbookPagesQuery = (
-  packId: string,
-  tab: WordbookTab,
-  order: WordbookOrder,
-) =>
-  infiniteQueryOptions({
-    queryKey: ["wordbook", packId, tab, order],
-    queryFn: async ({ pageParam }): Promise<Wordbook> => {
+export const wordbookQuery = (packId: string) =>
+  queryOptions({
+    queryKey: ["wordbook", packId],
+    queryFn: async (): Promise<AppWordbook> => {
       const response = await api(
-        `${wordbookPath(packId)}?tab=${tab}&order=${order}&page=${String(pageParam)}`,
+        `/api/packs/${encodeURIComponent(packId)}/wordbook`,
       );
-      const book = wordbookFromJson(await response.json());
+      const book = appWordbookFromJson(await response.json());
 
       if (!book) {
-        throw new Error("Not a Wordbook page");
+        throw new Error("Not a Wordbook");
       }
 
       return book;
-    },
-    initialPageParam: 1,
-    getNextPageParam: (last) =>
-      last.page < last.pageCount ? last.page + 1 : undefined,
-  });
-
-/** A tab's whole list, which the search and filters narrow on the device, as the web's do. */
-export const wordbookListQuery = (
-  packId: string,
-  tab: WordbookTab,
-  order: WordbookOrder,
-) =>
-  queryOptions({
-    queryKey: ["wordbook", packId, tab, order, "list"],
-    queryFn: async (): Promise<WordbookEntry[]> => {
-      const response = await api(
-        `${wordbookPath(packId)}/list?tab=${tab}&order=${order}`,
-      );
-      const entries = entriesFromJson(await response.json());
-
-      if (!entries) {
-        throw new Error("Not a Wordbook list");
-      }
-
-      return entries;
     },
   });
 
