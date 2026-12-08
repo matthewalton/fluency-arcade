@@ -895,18 +895,31 @@ export const en = {
     seconds: "{n}s",
     none: "-",
     wrongAnswers: "YOUR WRONG ANSWERS",
-    /** The wrong answers' heading once one of them is another pack item's answer, named after it. */
-    mixedUpWith: "MIXED UP WITH",
-    thatsItem: "· that's",
     times: "×{n}",
     timesAria: "{n} times",
-    /** An opened row's HISTORY: its latest answers as squares, oldest first, with the days at both ends. */
-    history: "HISTORY",
-    historyAria:
-      "Last {n, plural, one {answer} other {# answers}}, oldest first",
-    /** A HISTORY square's name and tooltip: day, game, direction when the game has one, and outcome. */
-    square: "{day} · {game} · {outcome}",
-    squareWay: "{day} · {game} · {direction} · {outcome}",
+    /** An opened row's word card (round 55, M3 · final): the recall chance, four facts and BY GAME. */
+    card: {
+      howWell: "HOW WELL YOU KNOW IT",
+      percent: "{n}%",
+      chance: "chance you get it right today",
+      right: "RIGHT",
+      rightOf: "of {total}",
+      streak: "STREAK",
+      inARow: "in a row",
+      lastPlayed: "LAST PLAYED",
+      byGame: "BY GAME",
+      lastAnswers: "LAST {n, plural, one {ANSWER} other {# ANSWERS}}",
+      typical: "TYPICAL",
+      /** A BY GAME row's count, and the count of the row that trips the player up. */
+      gameCount: "{right} of {total} right",
+      gameCountWeak: "{right} of {total} right · trips you up",
+      /** A dot chart's name for screen readers: {answers} lists each answer, oldest first. */
+      chartAria:
+        "Last {n, plural, one {answer} other {# answers}}, oldest first: {answers}",
+      /** A right answer's dot, named by its time ("1.7s"). */
+      dotRight: "right in {time}",
+      keyRight: "right, higher is slower",
+    },
     /** A direction, by the language answered in. */
     toLanguage: "to {language}",
     outcomes: {
@@ -914,16 +927,6 @@ export const en = {
       wrong: "wrong",
       timeout: "too slow",
     } satisfies Record<Reason, string>,
-    /** The speed line under HISTORY: the latest right answers' average time against the ones before. */
-    speed: {
-      faster: "Getting faster: {before} → {now}",
-      slower: "Getting slower: {before} → {now}",
-      steady: "Steady at {now}",
-    },
-    /** An opened row's WHERE: right answers by game and direction, and the weak spot. */
-    where: "WHERE",
-    whereRight: "{right}/{total} right",
-    weakSpot: "Trips you up: {way}",
     /** A game with its direction, "Word Strike to Korean". */
     gameWay: "{game} {direction}",
     loading: "LOADING…",

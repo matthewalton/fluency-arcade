@@ -1,12 +1,10 @@
 import type { PromptKind } from "../../game/types.ts";
 import type { FocusPick } from "./focusItems.ts";
+import type { GameRow } from "./gameRows.ts";
 import type { Label } from "./itemLabel.ts";
 import type { ProgressWeek } from "./progressWeeks.ts";
 import type { WeakSpot } from "./weakSpot.ts";
-import type { Where } from "./whereLines.ts";
-import type { GameFilter } from "./wordbookFilter.ts";
 import type { LabelledItem } from "./wordbookLabels.ts";
-import type { ItemHistory } from "./wordHistory.ts";
 
 /** One item's totals for one prompt kind, and its run there. */
 export type WordbookKind = {
@@ -38,16 +36,20 @@ export type WrongAnswer = { given: string; kind: PromptKind; count: number };
 
 /** What the round log adds when a wordbook row opens. */
 export type WordbookDetail = {
-  /** Right answers in a row, newest first, across prompt kinds. */
+  /** Right answers in a row, newest first, across prompt kinds: the STREAK. */
   rightInARow: number;
   /** Mean time to answer over every round, timeouts left out; null if never answered. */
   averageMs: number | null;
   /** Distinct wrong answers, most often given first. */
   wrongAnswers: WrongAnswer[];
-  /** HISTORY for each Game filter, so changing the filter needs no new read. */
-  history: Record<GameFilter, ItemHistory>;
-  /** WHERE, across every game whatever the Game filter. */
-  where: Where;
+  /** The chance it is answered right now, 0 to 1 (`itemRecall`); null for an item only typed in Typing race. */
+  recall: number | null;
+  /** Right answers and all answers, all time. */
+  right: number;
+  total: number;
+  firstSeenAt: Date;
+  /** BY GAME: one row per game and direction, most answers first. */
+  games: GameRow[];
 };
 
 /** One item in the Wordbook's list: its item stats, with its label and when it was last answered. */

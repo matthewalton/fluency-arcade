@@ -19,6 +19,23 @@ export type LabelledItem = {
 
 const time = (d: Date | null) => d?.getTime() ?? -Infinity;
 
+/** One answer of one item, as its cards read it. */
+type ItemAnswer = Omit<AnswerRow, "itemId">;
+
+/** An item's cards as of `now`: one per prompt kind it was answered in, Typing race left out. */
+const itemCards = (answers: readonly ItemAnswer[], now: Date): Card[] =>
+  [
+    ...Map.groupBy(
+      answers.filter((a) => a.promptKind !== "typing"),
+      (a) => a.promptKind,
+    ).values(),
+  ].map((kind) =>
+    cardOf(
+      kind.map((a) => ({ at: a.at, right: a.outcome === "correct" })),
+      now,
+    ),
+  );
+
 /**
  * The items answered in `rows`, each labelled by `itemLabel` from one card
  * per prompt kind, as of `now`. Typing race answers never count, so an item
@@ -34,13 +51,7 @@ export function labelItems(
   );
 
   return [...byItem].map(([itemId, answers]) => {
-    const cards = [...Map.groupBy(answers, (a) => a.promptKind).values()].map(
-      (kind) =>
-        cardOf(
-          kind.map((a) => ({ at: a.at, right: a.outcome === "correct" })),
-          now,
-        ),
-    );
+    const cards = itemCards(answers, now);
 
     return {
       itemId,
@@ -49,6 +60,19 @@ export function labelItems(
       nextDue: new Date(Math.min(...cards.map((c) => c.due.getTime()))),
     };
   });
+}
+
+/**
+ * An item's chance of being answered right now, 0 to 1: the lowest recall
+ * among its cards. Null for an item only typed in Typing race, which has none.
+ */
+export function itemRecall(
+  answers: readonly ItemAnswer[],
+  now: Date,
+): number | null {
+  const cards = itemCards(answers, now);
+
+  return cards.length > 0 ? Math.min(...cards.map((c) => c.recall)) : null;
 }
 
 /**

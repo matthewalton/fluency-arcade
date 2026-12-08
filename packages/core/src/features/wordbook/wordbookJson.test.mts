@@ -177,68 +177,86 @@ describe("appWordbookFromJson", () => {
   });
 });
 
-const noHistory = { strip: [], speed: null };
+const SQUARE = {
+  at: "2026-12-04T10:00:00.000Z",
+  minigame: "word-strike",
+  direction: "toBase",
+  outcome: "correct",
+  answerMs: 1600,
+};
 const stats = (more: Record<string, unknown> = {}) => ({
   rightInARow: 2,
   averageMs: 1800,
   wrongAnswers: [{ given: "gata", kind: "toBase", count: 1 }],
-  history: {
-    all: {
-      strip: [
-        {
-          at: "2026-12-04T10:00:00.000Z",
-          minigame: "word-strike",
-          direction: "toBase",
-          outcome: "wrong",
-        },
-      ],
-      speed: { trend: "faster", beforeMs: 2100, nowMs: 1600 },
+  recall: 0.52,
+  right: 9,
+  total: 14,
+  firstSeenAt: "2026-11-21T09:00:00.000Z",
+  games: [
+    {
+      minigame: "word-strike",
+      direction: "toBase",
+      right: 8,
+      total: 10,
+      weak: false,
+      strip: [SQUARE],
     },
-    "word-strike": noHistory,
-    gap: noHistory,
-    match: noHistory,
-    typing: noHistory,
-  },
-  where: {
-    lines: [
-      { minigame: "word-strike", direction: "toBase", right: 8, total: 10 },
-      { minigame: "gap-guard", direction: null, right: 1, total: 4 },
-    ],
-    weak: { minigame: "gap-guard", direction: null, right: 1, total: 4 },
-  },
+    {
+      minigame: "gap-guard",
+      direction: null,
+      right: 1,
+      total: 4,
+      weak: true,
+      strip: [],
+    },
+  ],
   ...more,
 });
 
 describe("wordStatsFromJson", () => {
-  it("reads the route's stats, the strip's days back as dates", () => {
+  it("reads the route's stats, its days back as dates", () => {
     const read = wordStatsFromJson(stats());
 
     assert.ok(read);
     assert.equal(read.rightInARow, 2);
-    assert.deepEqual(
-      read.history.all.strip.at(0)?.at,
-      new Date("2026-12-04T10:00:00.000Z"),
-    );
-    assert.equal(read.history.all.speed?.trend, "faster");
-    assert.equal(read.where.lines.length, 2);
-    assert.equal(read.where.weak?.minigame, "gap-guard");
+    assert.equal(read.recall, 0.52);
+    assert.equal(read.right, 9);
+    assert.equal(read.total, 14);
+    assert.deepEqual(read.firstSeenAt, new Date("2026-11-21T09:00:00.000Z"));
+    assert.deepEqual(read.games.at(0)?.strip, [
+      { ...SQUARE, at: new Date("2026-12-04T10:00:00.000Z") },
+    ]);
+    assert.equal(read.games.at(1)?.weak, true);
   });
 
-  it("takes stats with no average, speed line or weak spot", () => {
+  it("takes stats with no average, recall, times or games", () => {
     const read = wordStatsFromJson(
-      stats({ averageMs: null, where: { lines: [], weak: null } }),
+      stats({
+        averageMs: null,
+        recall: null,
+        games: [
+          {
+            minigame: "word-strike",
+            direction: "toBase",
+            right: 0,
+            total: 1,
+            weak: false,
+            strip: [{ ...SQUARE, outcome: "timeout", answerMs: null }],
+          },
+        ],
+      }),
     );
 
     assert.equal(read?.averageMs, null);
-    assert.equal(read.where.weak, null);
+    assert.equal(read.recall, null);
+    assert.equal(read.games.at(0)?.strip.at(0)?.answerMs, null);
+    assert.deepEqual(wordStatsFromJson(stats({ games: [] }))?.games, []);
   });
 
   it("refuses anything else", () => {
-    const strip = (square: Record<string, unknown>) =>
-      stats({
-        history: { ...stats().history, all: { strip: [square], speed: null } },
-      });
-    const square = stats().history.all.strip[0];
+    const row = stats().games[0];
+    const withSquare = (square: Record<string, unknown>) =>
+      stats({ games: [{ ...row, strip: [square] }] });
 
     for (const v of [
       null,
@@ -247,11 +265,15 @@ describe("wordStatsFromJson", () => {
       stats({ rightInARow: "2" }),
       stats({ averageMs: "fast" }),
       stats({ wrongAnswers: [{ given: 1 }] }),
-      stats({ history: { all: noHistory } }),
-      strip({ ...square, at: "not a day" }),
-      strip({ ...square, minigame: 7 }),
-      strip({ ...square, outcome: "maybe" }),
-      stats({ where: { lines: [{ minigame: "gap-guard" }], weak: null } }),
+      stats({ recall: "half" }),
+      stats({ right: null }),
+      stats({ firstSeenAt: "not a day" }),
+      stats({ games: [{ ...row, weak: "yes" }] }),
+      stats({ games: [{ minigame: "gap-guard" }] }),
+      withSquare({ ...SQUARE, at: "not a day" }),
+      withSquare({ ...SQUARE, minigame: 7 }),
+      withSquare({ ...SQUARE, outcome: "maybe" }),
+      withSquare({ ...SQUARE, answerMs: "quick" }),
     ]) {
       assert.equal(wordStatsFromJson(v), null);
     }

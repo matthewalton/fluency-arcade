@@ -13,11 +13,11 @@ import {
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 import {
+  answersChart,
   group,
   groupRows,
   openWordbook,
   wordRow,
-  wrongAnswer,
 } from "./fixtures/wordbook";
 
 /**
@@ -123,7 +123,9 @@ test("search and filters count the matches in each group", async ({ page }) => {
   await expectCount(page, "due", String(DUE_COUNT));
 });
 
-test("a word opened to why it is DUE, then its stats", async ({ page }) => {
+test("a word opened to its card: DUE, its facts and its game", async ({
+  page,
+}) => {
   // An old tab and page in the URL open the Wordbook all the same. Every
   // DUE row shows: the missed words tie, so any of them may sort past the
   // group's first rows.
@@ -134,12 +136,12 @@ test("a word opened to why it is DUE, then its stats", async ({ page }) => {
   await word.click();
   await expect(word).toHaveAttribute("aria-expanded", "true");
   await expect(
-    group(page, "due").getByText(
-      t("wordbook.whyLabel", { label: en.wordbook.labels.due }),
-    ),
+    group(page, "due").getByText(en.wordbook.card.howWell),
   ).toBeVisible();
   await expect(
-    group(page, "due").getByText(t("wordbook.rightOf", { right: 0, total: 1 })),
+    group(page, "due").getByText(t("wordbook.card.rightOf", { total: 1 }), {
+      exact: true,
+    }),
   ).toBeVisible();
-  await expect(wrongAnswer(page, "el perro")).toBeVisible();
+  await expect(answersChart(page, 1, /wrong$/)).toBeVisible();
 });

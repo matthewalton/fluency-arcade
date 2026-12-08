@@ -16,14 +16,11 @@ const DETAIL: WordbookDetail = {
   rightInARow: 3,
   averageMs: 2400,
   wrongAnswers: [{ given: "gata", kind: "toBase", count: 2 }],
-  history: {
-    all: { strip: [], speed: null },
-    "word-strike": { strip: [], speed: null },
-    gap: { strip: [], speed: null },
-    match: { strip: [], speed: null },
-    typing: { strip: [], speed: null },
-  },
-  where: { lines: [], weak: null },
+  recall: 0.52,
+  right: 9,
+  total: 14,
+  firstSeenAt: new Date("2026-11-21T09:00:00.000Z"),
+  games: [],
 };
 
 const ctx = (packId: string, itemId: string) => ({
@@ -51,7 +48,8 @@ describe("wordStatsGet", () => {
     const res = await GET(request, ctx("es-en", "gato.cat"));
 
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), DETAIL);
+    // Days go over the wire as ISO strings.
+    assert.deepEqual(await res.json(), JSON.parse(JSON.stringify(DETAIL)));
     // The session is read once: the handler passes the account on.
     assert.deepEqual(asked, [["u1", "es-en", "gato.cat"]]);
     assert.equal(sessionReads, 1);
