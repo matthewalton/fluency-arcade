@@ -120,6 +120,18 @@ function cardLabels(rows: readonly TimedAnswerRow[]): LabelsAt {
     );
 }
 
+/** The table's rows for `by`, in order, every one always shown. */
+export function rowKeys(by: Breakdown): RowKey[] {
+  switch (by) {
+    case "game":
+      return BREAKDOWN_GAMES.map((key) => ({ by, key }));
+    case "difficulty":
+      return DIFFICULTIES.map((key) => ({ by, key }));
+    case "prompt":
+      return FOCUS_KINDS.map((key) => ({ by, key }));
+  }
+}
+
 /** The table's rows for `by`, every one present, from an account's rounds in one pack. */
 export function breakdownRows(
   by: Breakdown,
@@ -129,31 +141,31 @@ export function breakdownRows(
   now: Date,
 ): BreakdownRow[] {
   const labelsAt = labelTimeline(rows);
+  const subset = (k: RowKey) => {
+    switch (k.by) {
+      case "game":
+        return gameRow(k.key, rows, labelsAt);
 
-  switch (by) {
-    case "game":
-      return BREAKDOWN_GAMES.map((game) => {
-        const g = gameRow(game, rows, labelsAt);
+      case "difficulty": {
+        const inTier = (id: string) => tierOf(id) === MAX_TIER[k.key];
 
-        return rowOf({ by, key: game }, g.rows, g.labelsAt, window, now);
-      });
-    case "difficulty":
-      return DIFFICULTIES.map((d) => {
-        const inTier = (id: string) => tierOf(id) === MAX_TIER[d];
+        return {
+          rows: rows.filter((r) => inTier(r.itemId)),
+          labelsAt: only(labelsAt, inTier),
+        };
+      }
 
-        return rowOf(
-          { by, key: d },
-          rows.filter((r) => inTier(r.itemId)),
-          only(labelsAt, inTier),
-          window,
-          now,
-        );
-      });
-    case "prompt":
-      return FOCUS_KINDS.map((kind) => {
-        const mine = rows.filter((r) => focusKindOf(r.promptKind) === kind);
+      case "prompt": {
+        const mine = rows.filter((r) => focusKindOf(r.promptKind) === k.key);
 
-        return rowOf({ by, key: kind }, mine, cardLabels(mine), window, now);
-      });
-  }
+        return { rows: mine, labelsAt: cardLabels(mine) };
+      }
+    }
+  };
+
+  return rowKeys(by).map((k) => {
+    const s = subset(k);
+
+    return rowOf(k, s.rows, s.labelsAt, window, now);
+  });
 }
