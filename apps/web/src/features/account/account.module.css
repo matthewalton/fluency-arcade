@@ -468,6 +468,14 @@
   color: var(--ink);
 }
 
+/* SOUND is in the menu only on a phone (R54BHub): from tablet up the sound
+   button sits beside the account in the corner. */
+@media (width >= 600px) {
+  .soundRow {
+    display: none;
+  }
+}
+
 /* SOUND's OFF / ON switch: the word for the sound's state is filled teal. */
 .soundSwitch {
   display: flex;

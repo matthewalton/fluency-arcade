@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { PersonIcon } from "../../components/icons/PersonIcon";
 import { Button } from "../../components/ui/Button";
 import { Menu, MenuItem } from "../../components/ui/Menu";
-import { SoundMenuRow } from "../sound/SoundMenuRow";
 import { LanguageRow } from "./MenuRows";
+import { SoundMenuRow } from "./SoundMenuRow";
 
 import a from "./account.module.css";
 

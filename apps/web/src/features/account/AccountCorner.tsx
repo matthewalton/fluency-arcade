@@ -13,6 +13,9 @@ import { SignInButton } from "./SignInButton";
  * `Dialog`): a corner first mounts in a server render, whose chunk is
  * preloaded, or a navigation, which is a transition that keeps the old screen
  * until the code arrives; a null fallback would make the corner pop in.
+ * A guest's menu is only shown on a phone, but CSS picks the width, so every
+ * guest page loads its chunk (Radix's menu) from tablet up too: accepted, so
+ * the corner is right at first paint at every width with nothing jumping.
  */
 const AccountMenuButton = dynamic(
   async () => (await import("./AccountMenuButton")).AccountMenuButton,
