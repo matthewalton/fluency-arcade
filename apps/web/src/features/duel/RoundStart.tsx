@@ -1,7 +1,6 @@
 import type { GauntletRun } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import { modeName } from "@fluency-arcade/core/game/modeName";
 import { useTranslations } from "next-intl";
-
-import { modeName } from "@/i18n/translator";
 
 import g from "../gauntlet/gauntlet.module.css";
 

@@ -1,7 +1,8 @@
 import { offersGauntlet } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import { modeName } from "@fluency-arcade/core/game/modeName";
 
 import type { AnyMinigame } from "@/game/types";
-import { modeName, type Translator } from "@/i18n/translator";
+import type { Translator } from "@/i18n/translator";
 
 /** Gauntlet's card id on the Single player list: it is not a minigame of its own. */
 export const GAUNTLET_ID = "gauntlet";

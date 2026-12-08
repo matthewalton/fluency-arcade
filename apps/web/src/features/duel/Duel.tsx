@@ -2,6 +2,7 @@
 
 import { missedIds } from "@fluency-arcade/core/features/coach/gameOverTip";
 import { missesOf } from "@fluency-arcade/core/game/duel";
+import { modeName } from "@fluency-arcade/core/game/modeName";
 import type {
   Difficulty,
   Direction,
@@ -16,7 +17,6 @@ import { usePrefetchGameOverReads } from "@/features/coach/usePrefetchGameOverRe
 import { useDailyStatus } from "@/features/daily/useDailyStatus";
 import type { Minigame } from "@/game/types";
 import { type DailyRun, useDuel } from "@/game/useDuel";
-import { modeName } from "@/i18n/translator";
 import { leavesOnEscape } from "@/lib/keys";
 import { useEscape } from "@/lib/useEscape";
 
