@@ -40,9 +40,14 @@ export function Stik({
   className?: string;
 }) {
   const [tap, setTap] = useState<Tap | null>(null);
-  const tapped = tap !== null && tap.from === pose;
-  const tapping = tapped && !tap.ended;
-  const shown = tapping ? tap.pose : tapped ? settled(pose) : pose;
+
+  // The placement's pose moving on (a game's reaction, the fuse) ends the tap.
+  if (tap && tap.from !== pose) {
+    setTap(null);
+  }
+
+  const tapping = tap !== null && !tap.ended;
+  const shown = tapping ? tap.pose : tap ? settled(pose) : pose;
 
   useEffect(() => {
     if (!tap || tap.ended) {
