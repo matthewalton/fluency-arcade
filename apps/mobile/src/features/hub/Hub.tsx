@@ -1,26 +1,16 @@
 import { GAME_NAME } from "@fluency-arcade/core/config/game";
-import { getPackShell } from "@fluency-arcade/core/packs/index";
 import { useRouter } from "expo-router";
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { PixelArt } from "@/components/ui/PixelArt";
-import { AccountRow } from "@/features/account/AccountRow";
+import { AccountCorner } from "@/features/account/AccountCorner";
 import { useSignedIn } from "@/features/account/authClient";
 import { DailyCard } from "@/features/daily/DailyCard";
-import { PackFlag } from "@/features/language/PackFlag";
 import { MultiplayerCard } from "@/features/multiplayer/MultiplayerCard";
-import { SoundButton } from "@/features/sound/SoundButton";
 import { WordbookCard } from "@/features/wordbook/WordbookCard";
-import { BORDER, colors, fonts } from "@/theme/theme";
+import { colors } from "@/theme/theme";
 
 import logoBar from "../../../assets/brand/logoBar.png";
 import { HubCard } from "./HubCard";
@@ -38,15 +28,14 @@ const PLAY_ROWS = [
 ] as const;
 
 /**
- * The hub: the game's name, the chosen language (which opens the language
- * step), the sound button, the account entry, and a card per area the app has: SINGLE PLAYER,
+ * The hub: the game's name, the corner's account menu (round 54, option B:
+ * sound, the language step and the account), and a card per area the app has: SINGLE PLAYER,
  * MULTIPLAYER (muted for a guest), DAILY for a signed-in account (a guest has no daily challenge, so no
  * card), then WORDBOOK, muted for a guest. It starts no duel itself.
  */
 export function Hub({ packId }: { packId: string }) {
   const t = useTranslations();
   const router = useRouter();
-  const { target, flag } = getPackShell(packId).meta;
   const signedIn = useSignedIn();
 
   return (
@@ -58,24 +47,8 @@ export function Hub({ packId }: { packId: string }) {
           accessibilityLabel={GAME_NAME}
           style={styles.logo}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${target.name}. ${t("nav.languagePageTitle")}`}
-          onPress={() => router.push("/language")}
-          style={styles.language}
-        >
-          <PackFlag flag={flag} width={36} />
-          <Text
-            accessibilityLanguage={target.code}
-            numberOfLines={1}
-            style={[styles.languageName, { writingDirection: target.dir }]}
-          >
-            {target.nativeName}
-          </Text>
-        </Pressable>
-        <SoundButton />
+        <AccountCorner packId={packId} />
       </View>
-      <AccountRow />
       <ScrollView contentContainerStyle={styles.content}>
         <HubCard
           icon={<PixelArt rows={PLAY_ROWS} px={6} color={colors.ink} />}
@@ -102,21 +75,5 @@ const styles = StyleSheet.create({
   },
   // The logo's art is 90 × 32 pixels, drawn at 2 points each.
   logo: { width: 180, height: 64 },
-  language: {
-    flexShrink: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 44,
-    paddingHorizontal: 8,
-    borderWidth: BORDER,
-    borderColor: colors.line,
-  },
-  languageName: {
-    flexShrink: 1,
-    fontFamily: fonts.words,
-    fontSize: 17,
-    color: colors.board,
-  },
   content: { gap: 22, paddingTop: 22, paddingRight: 8, paddingBottom: 16 },
 });
