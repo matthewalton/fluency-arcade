@@ -418,6 +418,22 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     FUSE_SEGMENTS / 2;
   const { live } = controls(rival);
 
+  // The band is up for two seconds only, and the rival can be busy all
+  // through it: an answer that races its fuse waits out the action timeout
+  // on a control that has gone, while the next challenge's band comes and
+  // goes (#627). So it is watched for from the start, not looked for between
+  // answers.
+  const seen = { landed: false };
+
+  void (async () => {
+    try {
+      await landed.waitFor({ timeout: 0 });
+      seen.landed = true;
+    } catch {
+      // The test ended first: the check below says no attack landed.
+    }
+  })();
+
   /**
    * The rival plays right and waits as above until an attack lands on it.
    * While nothing is queued yet, a fuse half gone is answered (right)
@@ -441,7 +457,7 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
       await expect
         .poll(
           async () => {
-            now.state = (await landed.isVisible())
+            now.state = seen.landed
               ? "landed"
               : (await over(rival).isVisible())
                 ? "over"
@@ -468,8 +484,7 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
         continue;
       }
 
-      // The band is up for two seconds only: the poll saw it, and a second
-      // look on a slow runner can come after it has gone (#616).
+      // Not a second look at the band: it can be gone by now (#616).
       expect(now.state, "an attack lands before the match ends").toBe("landed");
 
       return;
