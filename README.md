@@ -158,8 +158,7 @@ The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/an
 | `POST /api/gauntlet` | Saves a finished Gauntlet run (a run sent twice is kept once), then expires the web's cached runs | `saveGauntletRun` |
 | `GET /api/packs/[packId]/gauntlet` | The account's best Gauntlet run per mode | `loadGauntletBests` |
 | `GET /api/packs/[packId]/leaderboards` | The pack's Gauntlet leaderboards, each mode's THIS WEEK and ALL TIME with the viewer's own row | `loadLeaderboards` |
-| `GET /api/packs/[packId]/wordbook?tab=…&order=…&page=…` | One page of a Wordbook tab, with the Wordbook's counts | (the web's Wordbook groups items by label instead, #590; the app's follows in #600) |
-| `GET /api/packs/[packId]/wordbook/list?tab=…&order=…` | A tab's whole list, which the app searches and filters with core's rules | (as above) |
+| `GET /api/packs/[packId]/wordbook` | Every item of the account's Wordbook grouped by label, with FOCUS TODAY and PROGRESS; the app searches, filters and shows each group's first rows with core's rules | (the web reads it with the page) |
 | `GET /api/packs/[packId]/words/[itemId]/stats` | An opened Wordbook row's stats (the web's own route) | (the web fetches it too) |
 | `POST /api/versus` | Makes a room with `{ packId, minigame, random, direction, difficulty, raceText }`; answers the code and PLAYER 1's seat token, or `null` | `createRoom` |
 | `POST /api/versus/find` | FIND OPPONENT with the same body: PLAYER 2's seat in an open room in the pack, or a new open room to wait in; answers the code and the seat token, or `null` | `findOpponent` |
