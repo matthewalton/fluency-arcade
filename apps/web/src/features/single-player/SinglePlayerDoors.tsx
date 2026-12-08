@@ -1,9 +1,9 @@
+import type { GamePick } from "@fluency-arcade/core/features/versus/gameCards";
 import { getTranslations } from "next-intl/server";
 
 import { ArrowNav } from "../../components/ArrowNav";
 import { Door } from "../../components/Door";
 import { GameIcon } from "../../components/icons/GameIcon";
-import type { GamePick } from "../../game/gameCards";
 import { modeName } from "../../i18n/translator";
 import { Stik } from "../coach/Stik.tsx";
 
