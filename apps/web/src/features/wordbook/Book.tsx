@@ -2,12 +2,11 @@
 
 import { itemFacts } from "@fluency-arcade/core/features/wordbook/itemFacts";
 import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import { shownGroups } from "@fluency-arcade/core/features/wordbook/shownGroups";
 import type { WordbookGroups } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { isFiltering } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-
-import { shownGroups } from "@/features/wordbook/shownGroups";
 
 import { Boards } from "./Boards";
 import { Groups } from "./Groups";

@@ -1,6 +1,10 @@
 "use client";
 
 import { PRACTICE_MIN_MISSED } from "@fluency-arcade/core/config/game";
+import {
+  focusKindName,
+  focusPractice,
+} from "@fluency-arcade/core/features/wordbook/focusKindName";
 import { targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import Link from "next/link";
@@ -11,7 +15,6 @@ import { startPractice } from "@/features/study/practiceLink";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
-import { focusKindName, focusPractice } from "./focusKindName";
 import { LabelMeter } from "./GroupHead";
 import type { WordbookBoards } from "./server/wordbookBoards";
 import { useBook } from "./useBook";

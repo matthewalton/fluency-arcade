@@ -2,6 +2,7 @@ import {
   type Label,
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { ShownGroup } from "@fluency-arcade/core/features/wordbook/shownGroups";
 import type {
   GroupedEntry,
   WordbookGroups,
@@ -9,7 +10,6 @@ import type {
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
-import type { ShownGroup } from "@/features/wordbook/shownGroups";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { Button } from "../../components/ui/Button";
