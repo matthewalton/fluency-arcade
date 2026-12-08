@@ -6,15 +6,16 @@ import {
 } from "@fluency-arcade/core/features/coach/gameOverTip";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { gameOverReadsQuery } from "@/features/duel/accountSaves";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
-import stik from "../../../assets/brand/stik.png";
+import { Stik } from "./Stik";
 
 /**
  * Stik's coach row at game over, one framed panel as on the web: one tip about the game just played, under
@@ -38,6 +39,7 @@ export function GameOverCoach({
   onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
+  const reduceMotion = useReduceMotion();
   const { startedAt, rounds, newBest } = game;
   const keeps = signedIn && kept;
   // A guest's tip comes from this game alone (ADR 0008): nothing is read.
@@ -55,12 +57,7 @@ export function GameOverCoach({
 
   return (
     <View style={styles.row}>
-      <Image
-        source={stik}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-        style={styles.stik}
-      />
+      <Stik pose="idle" still={reduceMotion} />
       <View
         // The tip that holds the row's size isn't read out before the real one is in.
         accessibilityElementsHidden={!known}
@@ -108,8 +105,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     boxShadow: pixelShadow(6, colors.line),
   },
-  // Stik's art is 40 × 44 pixels, drawn at 2 points each.
-  stik: { width: 80, height: 88 },
   bubble: { flex: 1, gap: 10 },
   unseen: { opacity: 0 },
   text: { fontFamily: fonts.words, fontSize: 16, color: colors.ink },

@@ -3,8 +3,9 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { PixelArt } from "@/components/ui/PixelArt";
+import { Stik } from "@/features/coach/Stik";
 import { GAME_ICONS } from "@/features/versus/gameIcons";
-import { StikSprite, WordbieSprite } from "@/features/wordbies/Sprite";
+import { WordbieSprite } from "@/features/wordbies/Sprite";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -35,12 +36,7 @@ export function WordbiesWindow({ best }: { best: number | undefined }) {
         importantForAccessibility="no"
         style={styles.graveyard}
       />
-      <StikSprite
-        pose="idle"
-        reactMs={0}
-        still={reduceMotion}
-        style={styles.stik}
-      />
+      <Stik pose="idle" still={reduceMotion} style={styles.stik} />
       <View style={styles.walker}>
         <View style={styles.tagSlot}>
           <Text style={styles.tag}>{t("singlePlayer.sceneWord")}</Text>
