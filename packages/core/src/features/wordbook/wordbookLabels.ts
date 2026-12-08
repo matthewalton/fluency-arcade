@@ -1,0 +1,73 @@
+/**
+ * An account's items in one pack, labelled from its round log on read (#590)
+ * and grouped in the Wordbook's order. Nothing is stored.
+ */
+import { cardOf } from "../../game/fsrs/cardOf.ts";
+import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
+import { byLabel, type ItemLabel, itemLabel, type Label } from "./itemLabel.ts";
+
+/** An item with its label, and when it was last answered outside Typing race. */
+export type LabelledItem = { itemId: string; label: ItemLabel; lastAt: Date };
+
+const time = (d: Date | null) => d?.getTime() ?? -Infinity;
+
+/**
+ * The items answered in `rows`, each labelled by `itemLabel` from one card
+ * per prompt kind, as of `now`. Typing race answers never count, so an item
+ * only typed is left out. In first-answered order.
+ */
+export function labelItems(
+  rows: readonly AnswerRow[],
+  now: Date,
+): LabelledItem[] {
+  const byItem = Map.groupBy(
+    rows.filter((r) => r.promptKind !== "typing"),
+    (r) => r.itemId,
+  );
+
+  return [...byItem].map(([itemId, answers]) => {
+    const cards = [...Map.groupBy(answers, (a) => a.promptKind).values()].map(
+      (kind) =>
+        cardOf(
+          kind.map((a) => ({ at: a.at, right: a.outcome === "correct" })),
+          now,
+        ),
+    );
+
+    return {
+      itemId,
+      label: itemLabel(cards, answers.length),
+      lastAt: new Date(Math.max(...answers.map((a) => a.at.getTime()))),
+    };
+  });
+}
+
+/** How two items of one label sort; 0 when they tie. */
+function sameLabelOrder(a: LabelledItem, b: LabelledItem): number {
+  const x = a.label;
+  const y = b.label;
+
+  // A missed card first, most recently missed first; then the lowest recall.
+  if (x.label === "due" && y.label === "due") {
+    return time(y.missedAt) - time(x.missedAt) || x.recall - y.recall;
+  }
+
+  // The soonest due first.
+  if (x.label === "learning" && y.label === "learning") {
+    return x.due.getTime() - y.due.getTime();
+  }
+
+  // NEW and SOLID: the most recently answered first.
+  return b.lastAt.getTime() - a.lastAt.getTime();
+}
+
+/** The items in each label's group, every group present, each in its fixed order; ties by item id. */
+export function groupByLabel<E extends LabelledItem>(
+  items: readonly E[],
+): Record<Label, E[]> {
+  const sorted = items.toSorted(
+    (a, b) => sameLabelOrder(a, b) || a.itemId.localeCompare(b.itemId),
+  );
+
+  return byLabel((label) => sorted.filter((i) => i.label.label === label));
+}
