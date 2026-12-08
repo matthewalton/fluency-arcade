@@ -1,3 +1,4 @@
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import { promptKindFor } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction } from "@fluency-arcade/core/game/types";
 import type {
@@ -5,7 +6,6 @@ import type {
   LanguagePack,
 } from "@fluency-arcade/core/packs/types";
 
-import type { MissedLists } from "@/features/study/missedLists";
 import type { PracticeKind } from "@/features/study/practiceLink";
 import { minigamesFor, practiceCount } from "@/game/minigames";
 import type { AnyMinigame } from "@/game/types";

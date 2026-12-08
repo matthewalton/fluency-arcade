@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { missedListsOf } from "./missedLists.ts";
+import { isMissedLists, missedListsOf } from "./missedLists.ts";
 
 describe("missedListsOf", () => {
   it("groups missed items by prompt kind", () => {
@@ -36,5 +36,20 @@ describe("missedListsOf", () => {
       missedListsOf(["gap"], [{ itemId: "w1", promptKind: "toTarget" }]),
       { gap: [] },
     );
+  });
+});
+
+describe("isMissedLists", () => {
+  it("accepts missed lists read from the server, a kind with no list included", () => {
+    assert.equal(isMissedLists({ toTarget: ["w1"], gap: [] }), true);
+    assert.equal(isMissedLists({}), true);
+  });
+
+  it("refuses anything else", () => {
+    assert.equal(isMissedLists(null), false);
+    assert.equal(isMissedLists(["w1"]), false);
+    assert.equal(isMissedLists({ toTarget: "w1" }), false);
+    assert.equal(isMissedLists({ toTarget: [1] }), false);
+    assert.equal(isMissedLists({ shouting: ["w1"] }), false);
   });
 });
