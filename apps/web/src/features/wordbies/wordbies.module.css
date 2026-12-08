@@ -19,7 +19,7 @@
   --tag-height: calc(
     var(--tag-font) * 1.15 + 2 * var(--tag-pad-y) + 2 * var(--tag-edge)
   );
-  --lift: calc(var(--tag-height) + 6px);
+  --lift: calc(var(--tag-height) + 6px * var(--s));
 
   max-width: calc(1220px * var(--s));
   max-height: calc(900px * var(--s));
@@ -124,14 +124,26 @@
 
 /*
  * The word on a white paper tag above the Wordbie. A tag close to a
- * neighbour's sits `--level` tag heights higher, so they don't
- * cover each other, but never above the scene's top.
+ * neighbour's sits `--level` tag heights higher, so they don't cover each
+ * other. On a scene too short for that level (a phone with the keyboard up)
+ * it steps as far down over its own Wordbie instead, so it stays in the
+ * scene and still clear of its neighbour's tag.
  */
 .tag {
+  --tag-base: calc(40 * var(--art) + 6px);
+  --tag-up: calc(var(--tag-base) + var(--level, 0) * var(--lift));
+
+  /* The highest a tag fits in the scene, its shadow included. */
+  --tag-top: calc(100cqh - 14 * var(--art) - var(--tag-height) - 4px);
+
+  /* 1 while the level fits above, -1 when it doesn't. */
+  --tag-way: calc(
+    2 * clamp(0, sign(var(--tag-top) - var(--tag-up)) + 1, 1) - 1
+  );
+
   position: absolute;
-  bottom: min(
-    calc(40 * var(--art) + 6px + var(--level, 0) * var(--lift)),
-    calc(100cqh - 14 * var(--art) - var(--tag-height) - 4px)
+  bottom: calc(
+    var(--tag-base) + var(--tag-way) * var(--level, 0) * var(--lift)
   );
   left: 50%;
   z-index: 2;
