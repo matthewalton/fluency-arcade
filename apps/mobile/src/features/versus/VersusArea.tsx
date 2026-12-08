@@ -9,6 +9,7 @@ import { colors, fonts } from "@/theme/theme";
 
 import { GameGrid } from "./GameGrid";
 import { JoinStrip } from "./JoinStrip";
+import { RecordSlot } from "./RecordSlot";
 import { RoomPanel } from "./RoomPanel";
 import { useRoomActions } from "./useRoomActions";
 import { useVersusPick } from "./useVersusPick";
@@ -16,7 +17,8 @@ import { useVersusPick } from "./useVersusPick";
 /**
  * The Versus page (round 37, VsPickD*, at phone width): the game grid, the
  * settings panel that makes a room with the game, difficulty and direction
- * picked, or RANDOM with the games ticked on the grid, and JOIN by code.
+ * picked, or RANDOM with the games ticked on the grid (FIND OPPONENT or
+ * CREATE ROOM), JOIN by code, and the account's VERSUS RECORD.
  * `content` is the pack's words and gaps, null while they load: every game
  * shows as dealable until then.
  */
@@ -84,6 +86,7 @@ export function VersusArea({
             {room.error}
           </Text>
         )}
+        <RecordSlot packId={pack.meta.id} />
       </ScrollView>
     </Screen>
   );

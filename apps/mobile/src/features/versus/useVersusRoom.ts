@@ -101,6 +101,8 @@ export function useVersusRoom(code: string) {
       // The match's rounds are in word history: the Wordbook reads them again.
       void queryClient.invalidateQueries({ queryKey: ["wordbook"] });
       void queryClient.invalidateQueries({ queryKey: ["word-stats"] });
+      // And the versus record, with the rating the match moved.
+      void queryClient.invalidateQueries({ queryKey: ["versus-record"] });
       void sawEnd();
     }
 
