@@ -12,8 +12,12 @@ import { expectHydrated } from "./fixtures/hydration";
  * answer box with focus and gives way to the game's reactions.
  */
 
-/** Stik, by the pose he shows (he's hidden from screen readers). */
-const stik = (page: Page) => page.locator("[data-pose]");
+/**
+ * The Stik on screen, by the pose he shows (he's hidden from screen readers);
+ * the router keeps the pages before it, hidden, with their own Stik.
+ */
+const stik = (page: Page) =>
+  page.locator("[data-pose]").filter({ visible: true });
 
 /** A tap's reaction: any pose but idle and wait. */
 const REACTION = /^(wave|cheer|right|shrug|dizzy|miss)$/;
