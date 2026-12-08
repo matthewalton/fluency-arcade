@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { PromptKind, Reason } from "../types.ts";
-import { dueCards, dueIdsOf } from "./dueCards.ts";
+import { dueCards, dueIdsOf, isDueCards } from "./dueCards.ts";
 
 const now = new Date("2026-12-07T12:00:00Z");
 const row = (
@@ -95,5 +95,29 @@ describe("dueIdsOf", () => {
     ] as const;
 
     assert.deepEqual(dueIdsOf(cards, ["toTarget", "toBase"]), ["a", "c"]);
+  });
+});
+
+describe("isDueCards", () => {
+  it("accepts due cards read from the server", () => {
+    assert.equal(
+      isDueCards([{ itemId: "w1", promptKind: "toTarget", recall: 0.8 }]),
+      true,
+    );
+    assert.equal(isDueCards([]), true);
+  });
+
+  it("refuses anything else", () => {
+    assert.equal(isDueCards(null), false);
+    assert.equal(isDueCards({ itemId: "w1" }), false);
+    assert.equal(isDueCards([{ itemId: "w1", promptKind: "toTarget" }]), false);
+    assert.equal(
+      isDueCards([{ itemId: "w1", promptKind: "shouting", recall: 0.8 }]),
+      false,
+    );
+    assert.equal(
+      isDueCards([{ itemId: 1, promptKind: "toTarget", recall: 0.8 }]),
+      false,
+    );
   });
 });

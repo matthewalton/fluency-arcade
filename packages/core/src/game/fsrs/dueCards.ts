@@ -2,6 +2,7 @@
  * An account's due cards in one pack (#598), worked out from its round log
  * on read, in the order the draw works them in: the most at-risk first.
  */
+import { isPromptKind } from "../../features/wordbook/wordbookFilter.ts";
 import type { PromptKind, Reason } from "../types.ts";
 import { type Card, cardOf, isDue } from "./cardOf.ts";
 
@@ -69,3 +70,18 @@ export const dueIdsOf = (
     cards.filter((c) => kinds.includes(c.promptKind)).map((c) => c.itemId),
   ),
 ];
+
+/** Whether a value read from the server is a list of due cards. */
+export const isDueCards = (value: unknown): value is DueCard[] =>
+  Array.isArray(value) &&
+  value.every(
+    (card: unknown) =>
+      card !== null &&
+      typeof card === "object" &&
+      "itemId" in card &&
+      typeof card.itemId === "string" &&
+      "promptKind" in card &&
+      isPromptKind(card.promptKind) &&
+      "recall" in card &&
+      typeof card.recall === "number",
+  );

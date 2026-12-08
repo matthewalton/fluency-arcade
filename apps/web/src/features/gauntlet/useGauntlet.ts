@@ -11,7 +11,10 @@ import {
   type DueCard,
   dueIdsOf,
 } from "@fluency-arcade/core/game/fsrs/dueCards";
-import type { RoundMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import {
+  promptKindsOf,
+  type RoundMinigameId,
+} from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
@@ -19,7 +22,6 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { recordRun } from "@/features/account/progress";
 import { loadDueOrOffline, newDuelId, sendRun } from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
-import { promptKindsOf } from "@/game/minigames";
 
 import type { Minigame } from "../../game/types";
 import { useRoundClock } from "../../game/useRoundClock";
@@ -63,7 +65,7 @@ export function useGauntlet(
   const dueOf = (game: RoundMinigameId) =>
     dueIdsOf(
       dueRef.current ?? [],
-      promptKindsOf(minigameOf(game), GAUNTLET.direction),
+      promptKindsOf(minigameOf(game).id, GAUNTLET.direction),
     );
 
   const workInDue = useEffectEvent(() => drawRef.current?.workIn(dueOf));

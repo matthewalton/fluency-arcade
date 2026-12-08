@@ -1,8 +1,8 @@
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import { MISSED_KINDS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useEffect, useState } from "react";
 
 import { loadMissedOrOffline } from "../duel/history";
-import type { MissedLists } from "./missedLists";
 
 /**
  * The signed-in account's missed items in this pack, for the Wordbook's

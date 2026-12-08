@@ -1,6 +1,7 @@
 "use client";
 
 import type { BestRuns } from "@fluency-arcade/core/features/gauntlet/bestRuns";
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { ReactNode } from "react";
 
@@ -11,7 +12,6 @@ import {
   useSoloSettings,
 } from "@/features/single-player/soloSettings";
 import { useVoices } from "@/features/sound/useVoices";
-import type { MissedLists } from "@/features/study/missedLists";
 import { getMinigame, MINIGAMES, minigamesFor } from "@/game/minigames";
 import { type AnyMinigame, isRoundMinigame } from "@/game/types";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
