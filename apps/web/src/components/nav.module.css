@@ -338,10 +338,19 @@
   height: 1em;
 }
 
-/* In a versus room's waiting bar, alone in the corner: a square box. */
+/* In a versus room's waiting bar, alone in the corner: a game bar's
+   frameless lilac glyph (round 54, option A), hover turning it yellow. */
 .barSound {
+  --focus-border: 0px;
+
   width: calc(44px * var(--s));
   height: calc(44px * var(--s));
+  color: var(--line);
+  border: 0;
+}
+
+.barSound:hover:not(:disabled) {
+  color: var(--accent);
 }
 
 /* The top bar's corner from tablet up (round 54, option B, R54BHub): the
