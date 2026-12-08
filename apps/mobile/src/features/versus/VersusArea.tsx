@@ -70,7 +70,8 @@ export function VersusArea({
           pack={pack}
           showDirection={plays("word-strike")}
           showRaceText={plays("typing-race")}
-          busy={room.busy != null}
+          busy={room.busy}
+          onFind={() => void room.find()}
           onCreate={() => void room.create()}
         />
         <JoinStrip

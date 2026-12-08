@@ -48,25 +48,34 @@ async function roomView(response: Promise<Response>): Promise<RoomView> {
 export const roomState = (code: string, token: string) =>
   roomView(api(room(code), { headers: { [SEAT_TOKEN_HEADER]: token } }));
 
-/** CREATE ROOM: the room's code and the maker's seat token; null if the server made none. */
-export async function createRoom(
+/** A seat taken with the room settings at `path`: its code and token; null if the server took none. */
+async function takeSeat(
+  path: string,
   choice: RoomChoice & { packId: string },
 ): Promise<{ code: string; token: string } | null> {
-  const made: unknown = await (await send("/api/versus", null, choice)).json();
+  const taken: unknown = await (await send(path, null, choice)).json();
 
-  if (made === null) {
+  if (taken === null) {
     return null;
   }
 
-  if (!isObject(made) || !hasText(made, "code") || !hasText(made, "token")) {
-    throw new Error("CREATE ROOM answered something else");
+  if (!isObject(taken) || !hasText(taken, "code") || !hasText(taken, "token")) {
+    throw new Error(`${path} answered something else`);
   }
 
   return {
-    code: String(Reflect.get(made, "code")),
-    token: String(Reflect.get(made, "token")),
+    code: String(Reflect.get(taken, "code")),
+    token: String(Reflect.get(taken, "token")),
   };
 }
+
+/** CREATE ROOM: the room's code and the maker's seat token; null if the server made none. */
+export const createRoom = (choice: RoomChoice & { packId: string }) =>
+  takeSeat("/api/versus", choice);
+
+/** FIND OPPONENT: an open room's code and this seat's token, PLAYER 2's in a waiting room or PLAYER 1's in a new one; null if the server took none. */
+export const findOpponent = (choice: RoomChoice & { packId: string }) =>
+  takeSeat("/api/versus/find", choice);
 
 /** JOIN: this seat's token, or why the room can't be joined. */
 export async function joinRoom(

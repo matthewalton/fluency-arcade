@@ -1,3 +1,4 @@
+import { VERSUS } from "@fluency-arcade/core/config/game";
 import {
   isRoomSnapshot,
   matchEnded,
@@ -7,13 +8,18 @@ import {
   type RoomView,
   type Seat,
 } from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
 import { listenToChannel } from "@fluency-arcade/core/lib/realtimeLine";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { APP_LINE } from "./appLine";
-import { seatToken } from "./roomSeats";
+import { keepSeat, seatToken } from "./roomSeats";
 import * as calls from "./versusApi";
+
+/** What FIND OPPONENT searched with: the open room's pack and settings. */
+export type SearchSettings = RoomChoice & { packId: string };
 
 /** How often the room is asked for while the live connection is down. */
 const POLL_MS = 2_000;
@@ -22,7 +28,9 @@ const NUDGE_MS = 400;
 
 export type VersusRoomState =
   | { status: "loading" }
-  | { status: "error"; error: RoomError | "moved" | "failed" }
+  | { status: "error"; error: RoomError | "failed" }
+  /** An open room nobody turned up to has expired; SEARCH AGAIN uses `search`. */
+  | { status: "expired"; search: SearchSettings }
   | { status: "ready"; seat: Seat; snapshot: RoomSnapshot };
 
 /**
@@ -42,6 +50,9 @@ export function useVersusRoom(code: string) {
   const endedRef = useRef(false);
   const [live, setLive] = useState(false);
   const queryClient = useQueryClient();
+  const router = useRouter();
+  // The newest snapshot while the room is open (FIND OPPONENT's), so its expiry can offer the same search again.
+  const openRef = useRef<SearchSettings | null>(null);
 
   /** Runs one of the room's calls with this seat's token, if it has one. */
   const withToken = async (call: (token: string) => Promise<void>) => {
@@ -62,7 +73,20 @@ export function useVersusRoom(code: string) {
 
   const apply = (view: RoomView) => {
     if (!view.ok) {
-      setState({ status: "error", error: view.error });
+      const open = openRef.current;
+
+      if (view.error === "moved") {
+        // Paired with an older open room: this seat is in that room now.
+        keepSeat(view.code, view.token);
+        router.replace({
+          pathname: "/versus/[code]",
+          params: { code: view.code },
+        });
+      } else if (view.error === "missing" && open) {
+        setState({ status: "expired", search: open });
+      } else {
+        setState({ status: "error", error: view.error });
+      }
 
       return;
     }
@@ -80,6 +104,12 @@ export function useVersusRoom(code: string) {
       void sawEnd();
     }
 
+    const { open, packId, minigame, random, direction, difficulty, raceText } =
+      view.snapshot;
+
+    openRef.current = open
+      ? { packId, minigame, random, direction, difficulty, raceText }
+      : null;
     endedRef.current = ended;
     seqRef.current = view.snapshot.seq;
     seatRef.current = view.seat;
@@ -206,6 +236,23 @@ export function useVersusRoom(code: string) {
 
     return () => clearInterval(id);
   }, [seated, live]);
+
+  // Waiting in an open room: ask now and then, so the server can pair this
+  // waiter with an older open room, and so its expiry is seen, as the web does.
+  const searching = state.status === "ready" && state.snapshot.open;
+
+  useEffect(() => {
+    if (!searching) {
+      return;
+    }
+
+    const id = setInterval(
+      () => void refreshFromEffect(),
+      VERSUS.searchRetryMs,
+    );
+
+    return () => clearInterval(id);
+  }, [searching]);
 
   /** Sends one of the room's moves; the reply is the room as it now stands. */
   const move = async (call: (token: string) => Promise<RoomView>) => {

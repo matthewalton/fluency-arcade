@@ -12,19 +12,23 @@ import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 /**
  * The Versus page's settings panel (round 37, VsPickD, at phone width): the
  * difficulty, Word Strike's direction and Typing race's text when the room
- * may play them (the Single player area's remembered ones), and CREATE ROOM.
+ * may play them (the Single player area's remembered ones), then FIND
+ * OPPONENT and CREATE ROOM, as the web's panel.
  */
 export function RoomPanel({
   pack,
   showDirection,
   showRaceText,
   busy,
+  onFind,
   onCreate,
 }: {
   pack: PackShell;
   showDirection: boolean;
   showRaceText: boolean;
-  busy: boolean;
+  /** Which room button waits on the server; null when all are ready. */
+  busy: "find" | "create" | "join" | null;
+  onFind: () => void;
   onCreate: () => void;
 }) {
   const t = useTranslations();
@@ -64,8 +68,16 @@ export function RoomPanel({
         />
       )}
       <PixelButton
-        label={busy ? t("versus.working") : t("versus.createButton")}
-        disabled={busy}
+        label={busy === "find" ? t("versus.working") : t("versus.findButton")}
+        disabled={busy != null}
+        onPress={onFind}
+        style={styles.go}
+      />
+      <PixelButton
+        label={
+          busy === "create" ? t("versus.working") : t("versus.createButton")
+        }
+        disabled={busy != null}
         onPress={onCreate}
         style={styles.go}
       />
