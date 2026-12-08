@@ -40,3 +40,15 @@ export const gotThrough = (state: WordbiesState): Miss[] =>
 /** The words the player knocked out, in the order they did: game over's KNOCKED OUT. */
 export const knockedOut = (state: WordbiesState): PlayedRound[] =>
   state.rounds.filter((r) => r.reason === "correct");
+
+/**
+ * Whether a run's score is sent as a possible best (ADR 0008): a finished
+ * run's new best, or any score while the account's best is unknown (the
+ * server keeps the higher). A run left before game over offers none.
+ */
+export const wordbiesOffersBest = (
+  state: Pick<WordbiesState, "phase" | "score" | "newBest" | "best">,
+): boolean =>
+  state.phase === "gameOver" &&
+  state.score > 0 &&
+  (state.newBest || state.best == null);
