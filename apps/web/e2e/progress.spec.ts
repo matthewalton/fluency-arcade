@@ -6,6 +6,7 @@ import { expect } from "@playwright/test";
 import { answersTo } from "./fixtures/answers";
 import {
   band,
+  fastForwardTo,
   hearts,
   playToGameOver,
   prompt,
@@ -13,10 +14,14 @@ import {
 } from "./fixtures/duel";
 import { PACK } from "./fixtures/guest";
 import { seedHistory, WORDS, wrong } from "./fixtures/history";
-import { expectHydrated } from "./fixtures/hydration";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
-import { practiseButton, wordRow, wrongAnswer } from "./fixtures/wordbook";
+import {
+  openWordbook,
+  practiseButton,
+  wordRow,
+  wrongAnswer,
+} from "./fixtures/wordbook";
 
 test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
   test.slow(
@@ -50,19 +55,18 @@ test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
   await expect(wrongAnswer(page, "zzzz")).toBeVisible();
 });
 
-test("Study practises the missed words", async ({ page, signedIn }) => {
+// Opened at the Wordbook, and the countdown run down with the clock: on a
+// CI phone the hub, the Wordbook and the duel's countdown in real time took
+// the whole 30s, so the test ran out on GO! (#631). STUDY to the Wordbook is
+// in wordbookCache.spec.ts.
+test("the Wordbook practises the missed words", async ({ page, signedIn }) => {
   const { meta } = getPackShell(PACK);
   const missed = WORDS.slice(0, PRACTICE_MIN_MISSED);
 
   await seedHistory(signedIn.id, [
     { daysAgo: 0, rounds: missed.map((w) => wrong(w)) },
   ]);
-  const study = page.getByRole("link", { name: new RegExp(en.nav.study) });
-
-  await page.goto("/");
-  await expectHydrated(study);
-  await study.click();
-  await expect(page).toHaveURL("/wordbook");
+  await openWordbook(page);
   await practiseButton(page).click();
   await page
     .getByRole("dialog", { name: en.practice.chooserTitle })
@@ -79,6 +83,7 @@ test("Study practises the missed words", async ({ page, signedIn }) => {
   await page.getByRole("button", { name: en.start }).click();
 
   await expect(page.getByText(en.practice.tag)).toBeVisible();
+  await fastForwardTo(page, prompt(page));
   expect(missed.flatMap((w) => w.base)).toContain(
     await prompt(page).innerText(),
   );
