@@ -1,7 +1,7 @@
-import type { TimedAnswerRow } from "@fluency-arcade/core/features/progress-page/progressSeries";
 import {
   type DueCard,
   dueCards,
+  type TimedAnswerRow,
 } from "@fluency-arcade/core/game/fsrs/dueCards";
 import { and, eq, ne } from "drizzle-orm";
 

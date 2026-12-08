@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { cardOf, isDue } from "./cardOf.ts";
+import { cardOf, cardTimeline, isDue } from "./cardOf.ts";
 
 const at = (iso: string) => new Date(iso);
 const right = (iso: string) => ({ at: at(iso), right: true });
@@ -94,5 +94,35 @@ describe("cardOf", () => {
 
     assert.deepEqual(cardOf(answers.toReversed(), now), cardOf(answers, now));
     assert.equal(cardOf(answers.toReversed(), now).lastRight, true);
+  });
+});
+
+describe("cardTimeline", () => {
+  const answers = [
+    right("2026-11-01T10:00:00Z"),
+    miss("2026-11-04T10:00:00Z"),
+    right("2026-11-10T10:00:00Z"),
+  ];
+
+  it("is the card from the answers up to each moment, as cardOf works it out", () => {
+    const cardAt = cardTimeline(answers);
+
+    for (const iso of [
+      "2026-11-02T00:00:00Z",
+      "2026-11-04T10:00:00Z",
+      "2026-11-30T00:00:00Z",
+    ]) {
+      assert.deepEqual(
+        cardAt(at(iso)),
+        cardOf(
+          answers.filter((a) => a.at <= at(iso)),
+          at(iso),
+        ),
+      );
+    }
+  });
+
+  it("has no card before the first answer", () => {
+    assert.equal(cardTimeline(answers)(at("2026-10-31T00:00:00Z")), null);
   });
 });

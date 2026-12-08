@@ -7,7 +7,7 @@ import {
   progressSeries,
   type ProgressWindow,
 } from "@fluency-arcade/core/features/progress-page/progressSeries";
-import { labelItems } from "@fluency-arcade/core/features/wordbook/wordbookLabels";
+import { labelTimeline } from "@fluency-arcade/core/features/wordbook/wordbookLabels";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 
 import { readAnswerRows } from "@/features/study/server/data/due";
@@ -39,9 +39,10 @@ export async function readProgress(
   const known = new Set(items.map((i) => i.id));
   const rows = all.filter((r) => known.has(r.itemId));
   const now = new Date();
+  const labelsAt = labelTimeline(rows);
 
   return {
-    series: progressSeries(rows, window, now),
-    coverage: packCoverage(items, labelItems(rows, now)),
+    series: progressSeries(rows, labelsAt, window, now),
+    coverage: packCoverage(items, labelsAt(now)),
   };
 }

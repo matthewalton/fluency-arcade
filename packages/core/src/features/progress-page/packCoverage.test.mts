@@ -7,16 +7,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { LabelledItem } from "../wordbook/wordbookLabels.ts";
+import type { Label } from "../wordbook/itemLabel.ts";
 import { packCoverage } from "./packCoverage.ts";
 
-const AT = new Date("2026-12-08T12:00:00Z");
-
-const item = (itemId: string, label: "solid" | "new"): LabelledItem => ({
-  itemId,
-  lastAt: AT,
-  label: label === "solid" ? { label, stability: 30 } : { label, answers: 1 },
-});
+const labels = (entries: [string, Label][]) => new Map(entries);
 
 describe("packCoverage", () => {
   it("counts each tier's items, those answered and those SOLID, easiest first", () => {
@@ -29,11 +23,14 @@ describe("packCoverage", () => {
     ];
 
     assert.deepEqual(
-      packCoverage(pack, [
-        item("e1", "solid"),
-        item("e2", "new"),
-        item("h1", "new"),
-      ]),
+      packCoverage(
+        pack,
+        labels([
+          ["e1", "solid"],
+          ["e2", "new"],
+          ["h1", "learning"],
+        ]),
+      ),
       [
         { tier: 1, size: 3, seen: 2, solid: 1 },
         { tier: 2, size: 1, seen: 0, solid: 0 },
@@ -49,7 +46,10 @@ describe("packCoverage", () => {
           { id: "a", tier: 1 },
           { id: "old", tier: 1, retired: true },
         ],
-        [item("old", "solid"), item("gone", "solid")],
+        labels([
+          ["old", "solid"],
+          ["gone", "solid"],
+        ]),
       ),
       [{ tier: 1, size: 1, seen: 0, solid: 0 }],
     );

@@ -8,12 +8,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { TimedAnswerRow } from "../../game/fsrs/dueCards.ts";
 import type { PromptKind, Reason } from "../../game/types.ts";
-import {
-  progressSeries,
-  type ProgressWindow,
-  type TimedAnswerRow,
-} from "./progressSeries.ts";
+import { labelTimeline } from "../wordbook/wordbookLabels.ts";
+import { progressSeries, type ProgressWindow } from "./progressSeries.ts";
 
 const NOW = new Date("2026-12-08T12:00:00Z");
 const DAY = 86_400_000;
@@ -33,7 +31,7 @@ const row = (
 });
 
 const seriesOf = (rows: TimedAnswerRow[], window: ProgressWindow) =>
-  progressSeries(rows, window, NOW);
+  progressSeries(rows, labelTimeline(rows), window, NOW);
 
 describe("progressSeries: points", () => {
   it("is the first week, with nothing drawn, before the first round, Typing race aside", () => {
@@ -47,11 +45,8 @@ describe("progressSeries: points", () => {
       before: null,
     };
 
-    assert.deepEqual(progressSeries([], "4w", NOW), none);
-    assert.deepEqual(
-      progressSeries([row("a", 1, "correct", "typing")], "4w", NOW),
-      none,
-    );
+    assert.deepEqual(progressSeries([], labelTimeline([]), "4w", NOW), none);
+    assert.deepEqual(seriesOf([row("a", 1, "correct", "typing")], "4w"), none);
   });
 
   it("draws one point per day for 4 weeks, per week for 3 months, oldest first, ending now", () => {

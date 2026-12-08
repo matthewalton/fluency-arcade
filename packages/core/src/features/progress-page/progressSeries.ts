@@ -1,13 +1,11 @@
 /**
  * The Progress page's charts (#596): SOLID ITEMS, RIGHT ANSWERS and SPEED
- * over one window, worked out on read from the round log by replaying the
- * Wordbook's label function (#590) up to each point; nothing is stored.
+ * over one window, worked out on read from the round log by reading the
+ * Wordbook's labels (#590) at each point from one `labelTimeline`; nothing
+ * is stored.
  */
-import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
-import { labelItems } from "../wordbook/wordbookLabels.ts";
-
-/** A round with how long it took: null on a timeout. */
-export type TimedAnswerRow = AnswerRow & { answerMs: number | null };
+import type { TimedAnswerRow } from "../../game/fsrs/dueCards.ts";
+import type { Label } from "../wordbook/itemLabel.ts";
 
 /** The window switch: 4 WEEKS by day, 3 MONTHS by week, ALL TIME by month. */
 export const WINDOWS = ["4w", "3m", "all"] as const;
@@ -113,15 +111,16 @@ function figures(rows: readonly TimedAnswerRow[]): ProgressFigures {
 const between = (rows: readonly TimedAnswerRow[], start: number, end: number) =>
   rows.filter((r) => r.at.getTime() > start && r.at.getTime() <= end);
 
-const solidAt = (rows: readonly TimedAnswerRow[], at: number) =>
-  labelItems(
-    rows.filter((r) => r.at.getTime() <= at),
-    new Date(at),
-  ).filter((item) => item.label.label === "solid").length;
+/** Every item's label at a moment: `labelTimeline` over the same rows. */
+type LabelsAt = (at: Date) => ReadonlyMap<string, Label>;
+
+const solidAt = (labelsAt: LabelsAt, at: number) =>
+  [...labelsAt(new Date(at)).values()].filter((l) => l === "solid").length;
 
 /** A rolling window's figures, the ones before it and its change in SOLID items. */
 function windowed(
   rows: readonly TimedAnswerRow[],
+  labelsAt: LabelsAt,
   { points, ms }: { points: number; ms: number },
   end: number,
   solid: number,
@@ -129,19 +128,21 @@ function windowed(
   const start = end - points * ms;
 
   return {
-    solidChange: solid - solidAt(rows, start),
+    solidChange: solid - solidAt(labelsAt, start),
     window: figures(between(rows, start, end)),
     before: figures(between(rows, start - points * ms, start)),
   };
 }
 
 /**
- * The charts for `window` as of `now`, from an account's rounds in one pack:
+ * The charts for `window` as of `now`, from an account's rounds in one pack
+ * and their labels at any moment (`labelTimeline(rows)`):
  * before its first round, the first week with nothing drawn. Typing race
  * answers never count.
  */
 export function progressSeries(
   rows: readonly TimedAnswerRow[],
+  labelsAt: LabelsAt,
   window: ProgressWindow,
   now: Date,
 ): ProgressSeries {
@@ -164,10 +165,10 @@ export function progressSeries(
 
   const points = periods(window, first, now).map(({ start, end }) => ({
     end: new Date(end),
-    solid: solidAt(counted, end),
+    solid: solidAt(labelsAt, end),
     ...figures(between(counted, start, end)),
   }));
-  const solid = solidAt(counted, now.getTime());
+  const solid = solidAt(labelsAt, now.getTime());
   const end = now.getTime();
 
   return {
@@ -177,6 +178,6 @@ export function progressSeries(
     solid,
     ...(window === "all"
       ? { solidChange: null, window: figures(counted), before: null }
-      : windowed(counted, ROLLING[window], end, solid)),
+      : windowed(counted, labelsAt, ROLLING[window], end, solid)),
   };
 }
