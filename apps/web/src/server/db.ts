@@ -19,7 +19,7 @@ function connect() {
   if (local) {
     neonConfig.fetchEndpoint = local;
 
-    // The local proxy reuses Postgres connections only when asked; without it every query opens a new one, seconds apiece on a busy CI runner (#627).
+    // The local proxy reuses its Postgres connections only when asked, so fewer queries open a new one (#627).
     neonConfig.fetchFunction = (input: string, init: RequestInit) => {
       const headers = new Headers(init.headers);
 

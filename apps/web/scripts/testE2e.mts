@@ -29,7 +29,7 @@ const PROXY_WAIT_MS = 30_000;
 const run = (command: string, args: string[]) =>
   spawnSync(command, args, { stdio: "inherit", cwd: ROOT }).status ?? 1;
 
-/** Waits for the proxy to answer, then applies every migration. */
+/** Waits for the proxy to answer, makes its logins cheap, then applies every migration. */
 async function migrateTestDatabase() {
   neonConfig.fetchEndpoint = localProxyEndpoint(TEST_DATABASE_URL) ?? "";
   const sql = neon(TEST_DATABASE_URL);
@@ -48,6 +48,11 @@ async function migrateTestDatabase() {
     }
   }
 
+  // The proxy hashes the password for every query, slowly (#627): one round is plenty for a throwaway database.
+  await sql.transaction([
+    sql`SET LOCAL scram_iterations = 1`,
+    sql`ALTER ROLE CURRENT_USER PASSWORD ${sql.unsafe(`'${new URL(TEST_DATABASE_URL).password}'`)}`,
+  ]);
   await migrate(drizzle(sql), { migrationsFolder: join(ROOT, "drizzle") });
   console.log("Migrated the test database");
 }
