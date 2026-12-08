@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     color: colors.board,
   },
   won: { color: colors.player },
-  lost: { color: "#ff8fa3" },
+  lost: { color: colors.recordLost },
   drawn: { color: colors.line },
   body: { fontFamily: fonts.words, fontSize: 15, color: colors.line },
   match: {
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 10,
     borderWidth: 3,
-    borderColor: "#4e4670",
+    borderColor: colors.recordEdge,
   },
   result: {
     minWidth: 54,

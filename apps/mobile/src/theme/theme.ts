@@ -42,6 +42,9 @@ export const colors = {
   softInk: "#4a4060",
   goodInk: "#1f7a6c",
   badInk: "#a31f3a",
+  /** The versus record on the dark grid: a lost match's text, and each recent match's edge (`area.module.css`). */
+  recordLost: "#ff8fa3",
+  recordEdge: "#4e4670",
 } as const;
 
 /**
