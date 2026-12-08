@@ -56,6 +56,9 @@ export function History({
       : t("wordbook.square", values);
   };
   const seconds = (ms: number) => secondsText(ms, t);
+  // A strip played in one day names it once.
+  const firstDay = dateText(first.at, lang, t);
+  const lastDay = dateText(last.at, lang, t);
 
   return (
     <section className={w.section}>
@@ -82,8 +85,8 @@ export function History({
           })}
         </ol>
         <p className={w.stripDays} aria-hidden="true">
-          <span>{dateText(first.at, lang, t)}</span>
-          {strip.length > 1 && <span>{dateText(last.at, lang, t)}</span>}
+          <span>{firstDay}</span>
+          {lastDay !== firstDay && <span>{lastDay}</span>}
         </p>
       </div>
       {speed && (
