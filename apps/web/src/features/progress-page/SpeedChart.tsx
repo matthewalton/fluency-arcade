@@ -127,6 +127,7 @@ export async function SpeedChart({ window, series }: Props) {
     <TrendCard
       name={t("progressPage.speed.name")}
       chartKey={<SpeedKey />}
+      twoAxes
       figures={series && <SpeedFigures window={window} series={series} />}
       plot={plot}
       firstWeekLine={t("progressPage.firstWeekChart")}

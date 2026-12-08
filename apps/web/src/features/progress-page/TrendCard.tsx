@@ -77,6 +77,7 @@ export function TrendCard({
   solidMark = false,
   figures,
   chartKey,
+  twoAxes = false,
   plot,
   firstWeekLine,
   caption,
@@ -88,13 +89,13 @@ export function TrendCard({
   /** Null while loading. */
   figures: ReactNode | null;
   chartKey?: ReactNode;
+  /** SPEED's plot: bars on the left axis, too slow squares on the right. */
+  twoAxes?: boolean;
   plot: Plot | "loading" | "firstWeek";
   firstWeekLine: string;
   caption: string;
   meaning: string;
 }) {
-  const speed = chartKey !== undefined;
-
   return (
     <figure className={p.card}>
       <div className={p.cardHead}>
@@ -110,12 +111,12 @@ export function TrendCard({
         </span>
         {figures ?? (
           <span
-            className={`${p.block} ${speed ? p.figuresBlockWide : p.figuresBlock}`}
+            className={`${p.block} ${twoAxes ? p.figuresBlockWide : p.figuresBlock}`}
           />
         )}
       </div>
       {chartKey}
-      <div className={speed ? `${p.plot} ${p.plotTwoAxes}` : p.plot}>
+      <div className={twoAxes ? `${p.plot} ${p.plotTwoAxes}` : p.plot}>
         {plot === "loading" || plot === "firstWeek" ? (
           <>
             <span />
@@ -132,7 +133,7 @@ export function TrendCard({
             <span />
           </>
         ) : (
-          <Bars plot={plot} speed={speed} />
+          <Bars plot={plot} speed={twoAxes} />
         )}
       </div>
       <figcaption className={p.caption}>
