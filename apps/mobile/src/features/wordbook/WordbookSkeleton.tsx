@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.ink,
   },
-  countN: { width: 44, height: 22, backgroundColor: "rgba(42, 36, 64, 0.12)" },
+  countN: { width: 44, height: 22, backgroundColor: colors.skeletonInk },
   charts: { height: 96 },
   tools: { flexDirection: "row", gap: 8, padding: 12, paddingBottom: 0 },
   search: { flex: 1, height: 40 },
