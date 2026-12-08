@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 
 import {
   hasForfeitedMatch,
+  isRoomSnapshot,
   isRoomView,
   mayChangeSettings,
   roomChannel,
@@ -172,6 +173,19 @@ describe("sincePlayed: what PLAYER 1 changed since the match shown was played", 
       ),
       "settings",
     );
+  });
+});
+
+describe("isRoomSnapshot", () => {
+  it("accepts a snapshot, which carries its seq", () => {
+    assert.equal(isRoomSnapshot({ seq: 3, players: {} }), true);
+  });
+
+  it("rejects anything else the live line might carry", () => {
+    assert.equal(isRoomSnapshot(null), false);
+    assert.equal(isRoomSnapshot("room"), false);
+    assert.equal(isRoomSnapshot({}), false);
+    assert.equal(isRoomSnapshot({ seq: "3" }), false);
   });
 });
 

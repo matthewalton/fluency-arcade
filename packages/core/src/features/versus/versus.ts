@@ -141,6 +141,19 @@ export type RoomView =
   | { ok: false; error: "moved"; code: string; token: string };
 
 /**
+ * Whether a value from outside (the live line, a reply) is a room's snapshot:
+ * the server is the only sender, so its seq is checked, not every field.
+ */
+export function isRoomSnapshot(value: unknown): value is RoomSnapshot {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "seq" in value &&
+    typeof value.seq === "number"
+  );
+}
+
+/**
  * Whether a reply from the room's route handler is a room view: a refusal
  * with its error, or a seat with a numbered snapshot. Checks only what
  * `useVersusRoom` reads first; the rest is the server's own snapshot.
@@ -159,10 +172,7 @@ export function isRoomView(value: unknown): value is RoomView {
     "seat" in value &&
     (value.seat === "p1" || value.seat === "p2") &&
     "snapshot" in value &&
-    typeof value.snapshot === "object" &&
-    value.snapshot !== null &&
-    "seq" in value.snapshot &&
-    typeof value.snapshot.seq === "number"
+    isRoomSnapshot(value.snapshot)
   );
 }
 

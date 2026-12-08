@@ -1,4 +1,5 @@
 import {
+  isRoomSnapshot,
   matchEnded,
   roomChannel,
   type RoomError,
@@ -176,12 +177,12 @@ export function useVersusRoom(code: string) {
           : Promise.resolve(null),
       {
         onMessage: (name, data) => {
-          // The server publishes only snapshots under this name.
-          if (name === "room" && seatRef.current) {
+          // The server publishes snapshots under this name; anything else is dropped.
+          if (name === "room" && seatRef.current && isRoomSnapshot(data)) {
             applyFromEffect({
               ok: true,
               seat: seatRef.current,
-              snapshot: data as RoomSnapshot,
+              snapshot: data,
             });
           }
         },

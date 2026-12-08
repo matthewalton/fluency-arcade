@@ -1,5 +1,8 @@
 import type { RoomSnapshot } from "@fluency-arcade/core/features/versus/versus";
-import { roomChannel } from "@fluency-arcade/core/features/versus/versus";
+import {
+  isRoomSnapshot,
+  roomChannel,
+} from "@fluency-arcade/core/features/versus/versus";
 import type { RealtimeGrant } from "@fluency-arcade/core/lib/realtime";
 import { listenToChannel } from "@fluency-arcade/core/lib/realtimeLine";
 
@@ -28,9 +31,9 @@ export function listenToRoom(
     getToken,
     {
       onMessage: (name, data) => {
-        if (name === "room") {
-          // The server publishes only snapshots under this name.
-          handlers.onSnapshot(data as RoomSnapshot);
+        // The server publishes snapshots under this name; anything else is dropped.
+        if (name === "room" && isRoomSnapshot(data)) {
+          handlers.onSnapshot(data);
         }
       },
       onLeave: handlers.onLeave,
