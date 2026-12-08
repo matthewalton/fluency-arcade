@@ -2,14 +2,16 @@ import { getTranslations } from "next-intl/server";
 
 import { ArrowNav } from "../../components/ArrowNav";
 import { Door } from "../../components/Door";
+import { GameIcon } from "../../components/icons/GameIcon";
+import type { GamePick } from "../../game/gameCards";
+import { modeName } from "../../i18n/translator";
 import { Stik } from "../coach/Stik.tsx";
 
 import doors from "../../components/doors.module.css";
 import d from "./doors.module.css";
 
-/** The MINIGAMES door's 8×8 pixel play arrow (board Wd53Doors). */
-const PLAY_PATH =
-  "M1 0h2v1h-2zM1 1h3v1h-3zM1 2h4v1h-4zM1 3h5v2h-5zM1 5h4v1h-4zM1 6h3v1h-3zM1 7h2v1h-2z";
+/** The minigames whose cards stand in the MINIGAMES door's window, left to right. */
+const SCENE_GAMES: GamePick[] = ["word-strike", "gap-guard", "listening"];
 
 /** A score as the four digits the game shows (0042). */
 const padScore = (score: number) => String(score).padStart(4, "0");
@@ -31,6 +33,25 @@ async function WordbiesScene({ best }: { best: number | null | undefined }) {
           <span className={d.bestLabel}>{t("singlePlayer.best")}</span>
         </span>
       )}
+    </span>
+  );
+}
+
+/** The MINIGAMES door's window, the size of WORDBIES': Stik on the dark grid beside three minigames' cards, each with its game icon and name. */
+async function MinigamesScene() {
+  const t = await getTranslations();
+
+  return (
+    <span className={`${d.scene} ${d.sceneGames}`} aria-hidden="true">
+      <Stik pose="idle" className={d.stik} />
+      <span className={d.cards}>
+        {SCENE_GAMES.map((game) => (
+          <span key={game} className={d.card}>
+            <GameIcon pick={game} className={d.cardIcon} />
+            <span className={d.cardName}>{modeName(t, game)}</span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -60,16 +81,7 @@ export async function SinglePlayerDoors({ best }: { best?: number | null }) {
       <Door
         href="/play"
         className={d.doorMinigames}
-        icon={
-          <svg
-            viewBox="0 0 8 8"
-            className={doors.doorIcon}
-            shapeRendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path fill="currentColor" d={PLAY_PATH} />
-          </svg>
-        }
+        icon={<MinigamesScene />}
         name={t("singlePlayer.minigames")}
         line={t("singlePlayer.minigamesLine")}
         action={t("singlePlayer.minigamesAction")}

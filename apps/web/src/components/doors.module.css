@@ -61,7 +61,7 @@
   margin-top: calc(8px * var(--s));
   font-size: calc(18px * var(--s));
   font-weight: 700;
-  color: var(--accent);
+  color: var(--door-action, var(--accent));
   letter-spacing: calc(2px * var(--s));
 }
 
