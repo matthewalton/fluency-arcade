@@ -1,3 +1,4 @@
+import type { Breakdown } from "@fluency-arcade/core/features/progress-page/breakdown";
 import type { ProgressWindow } from "@fluency-arcade/core/features/progress-page/progressSeries";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { cacheLife, cacheTag } from "next/cache";
@@ -5,6 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { WORDBOOK_TAG } from "@/features/wordbook/server/wordbookPage";
 import { currentUserId } from "@/server/auth";
 
+import { readBreakdown } from "../breakdownRead";
 import { readProgress } from "../progressRead";
 
 import "server-only";
@@ -24,5 +26,22 @@ export async function loadProgress(packId: string, window: ProgressWindow) {
 
   return userId && isPackId(packId)
     ? readProgress(userId, packId, window)
+    : null;
+}
+
+/** The breakdown table for one pack, window and switch, kept like `loadProgress`. */
+export async function loadBreakdown(
+  packId: string,
+  window: ProgressWindow,
+  by: Breakdown,
+) {
+  "use cache: private";
+  cacheLife("minutes");
+  cacheTag(WORDBOOK_TAG);
+
+  const userId = await currentUserId();
+
+  return userId && isPackId(packId)
+    ? readBreakdown(userId, packId, window, by)
     : null;
 }
