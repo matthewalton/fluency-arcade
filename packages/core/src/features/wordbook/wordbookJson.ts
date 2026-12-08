@@ -1,4 +1,5 @@
 import { DIRECTIONS } from "../../config/game.ts";
+import { isPromptKind } from "../../game/minigames/shared/ids.ts";
 import type { Direction, Reason } from "../../game/types.ts";
 import type { GameRow } from "./gameRows.ts";
 import { byLabel, type ItemLabel } from "./itemLabel.ts";
@@ -14,7 +15,6 @@ import type {
   WordbookKind,
   WrongAnswer,
 } from "./wordbook.ts";
-import { isPromptKind } from "./wordbookFilter.ts";
 import type { HistorySquare } from "./wordHistory.ts";
 
 /*

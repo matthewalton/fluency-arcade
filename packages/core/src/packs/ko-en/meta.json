@@ -44,9 +44,7 @@
   "flag": [
     {
       "fill": "#FBF7FC",
-      "rects": [
-        [0, 0, 24, 16]
-      ]
+      "rects": [[0, 0, 24, 16]]
     },
     {
       "fill": "#E0284A",
@@ -93,7 +91,16 @@
     }
   ],
   "fonts": {
-    "system": ["Apple SD Gothic Neo Bold", "AppleSDGothicNeo-Bold", "Malgun Gothic Bold", "MalgunGothicBold", "Noto Sans CJK KR Bold", "NotoSansCJKkr-Bold", "Apple SD Gothic Neo", "Malgun Gothic"]
+    "system": [
+      "Apple SD Gothic Neo Bold",
+      "AppleSDGothicNeo-Bold",
+      "Malgun Gothic Bold",
+      "MalgunGothicBold",
+      "Noto Sans CJK KR Bold",
+      "NotoSansCJKkr-Bold",
+      "Apple SD Gothic Neo",
+      "Malgun Gothic"
+    ]
   },
   "credits": [
     {

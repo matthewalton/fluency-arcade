@@ -11,7 +11,7 @@ import type {
   RoundRules,
 } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 
 import { useSoloDuelSounds } from "@/features/sound/useSoloDuelSounds";
 
@@ -66,10 +66,23 @@ export function useSoloDuel(
     }
   }, [due]);
 
-  // The items last missed, once read (again after a saved duel): the reducer scores comebacks against them.
+  /**
+   * The items last missed, once read (again after a saved duel): the reducer
+   * scores comebacks against them. A re-read that lands mid-duel is older
+   * than the reducer's own list, which already counts this duel's comebacks,
+   * so it waits for game over, when the duel's save reads them again.
+   */
+  const loadMissed = useEffectEvent((itemIds: readonly string[]) => {
+    const between = state.phase === "idle" || state.phase === "gameOver";
+
+    if (between || state.lastMissed === null) {
+      dispatch({ type: "loadLastMissed", itemIds: [...itemIds] });
+    }
+  });
+
   useEffect(() => {
     if (missed) {
-      dispatch({ type: "loadLastMissed", itemIds: [...missed] });
+      loadMissed(missed);
     }
   }, [missed]);
 

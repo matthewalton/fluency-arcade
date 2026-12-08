@@ -2,7 +2,7 @@
  * An account's due cards in one pack (#598), worked out from its round log
  * on read, in the order the draw works them in: the most at-risk first.
  */
-import { isPromptKind } from "../../features/wordbook/wordbookFilter.ts";
+import { isPromptKind } from "../minigames/shared/ids.ts";
 import type { PromptKind, Reason } from "../types.ts";
 import { type Card, cardOf, isDue } from "./cardOf.ts";
 

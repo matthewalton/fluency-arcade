@@ -44,9 +44,7 @@
   "flag": [
     {
       "fill": "#EE1C25",
-      "rects": [
-        [0, 0, 24, 16]
-      ]
+      "rects": [[0, 0, 24, 16]]
     },
     {
       "fill": "#FFDE00",
@@ -65,7 +63,16 @@
     }
   ],
   "fonts": {
-    "system": ["PingFang SC Semibold", "PingFangSC-Semibold", "Microsoft YaHei Bold", "MicrosoftYaHei-Bold", "Noto Sans SC Bold", "NotoSansSC-Bold", "Noto Sans CJK SC Bold", "NotoSansCJKsc-Bold"]
+    "system": [
+      "PingFang SC Semibold",
+      "PingFangSC-Semibold",
+      "Microsoft YaHei Bold",
+      "MicrosoftYaHei-Bold",
+      "Noto Sans SC Bold",
+      "NotoSansSC-Bold",
+      "Noto Sans CJK SC Bold",
+      "NotoSansCJKsc-Bold"
+    ]
   },
   "credits": [
     {

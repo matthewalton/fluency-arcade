@@ -166,7 +166,3 @@ export const MISSED_KINDS = [
   "matchToBase",
   "typing",
 ] as const satisfies readonly PromptKind[];
-
-/** Whether a value read from the server is a prompt kind. */
-export const isPromptKind = (v: unknown): v is PromptKind =>
-  MISSED_KINDS.some((k) => k === v);

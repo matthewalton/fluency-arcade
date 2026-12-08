@@ -1,118 +1,370 @@
 [
-  { "itemId": "water.물", "note": "동사로는 to water, '(식물에) 물을 주다'라는 뜻도 있어요." },
-  { "itemId": "time.시간-때", "note": "시각·시간의 time. '한 시간'처럼 60분을 셀 때는 hour를 써요." },
-  { "itemId": "back.등-신체", "note": "몸의 '등'이에요. '뒤로, 다시'라는 뜻의 back과 구별하세요." },
-  { "itemId": "way.방법", "note": "여기서는 '방법'. way는 '길, 방향'이라는 뜻으로도 써요." },
-  { "itemId": "work.일", "note": "명사 work는 '일, 직장'. to work는 '일하다'예요." },
-  { "itemId": "to-work.일하다", "note": "사람이 '일하다'. 기계가 '작동하다'도 to work라고 해요." },
-  { "itemId": "to-work.작동하다", "note": "기계가 '작동하다'. 사람이 '일하다'도 to work예요." },
-  { "itemId": "room.방", "note": "집의 '방'. room은 '여유 공간'이라는 뜻도 있어요." },
-  { "itemId": "watch.손목시계", "note": "손목에 차는 시계. 벽이나 책상의 시계는 clock이에요." },
-  { "itemId": "clock.시계", "note": "벽이나 책상의 시계. 손목시계는 watch예요." },
-  { "itemId": "to-watch.지켜보다", "note": "움직이는 것을 지켜볼 때 써요. 손목시계도 watch예요." },
-  { "itemId": "to-see.보다", "note": "눈에 보일 때 to see, 일부러 지켜볼 때는 to watch예요." },
-  { "itemId": "to-look.바라보다", "note": "시선을 향할 때 to look at. 지켜보는 것은 to watch예요." },
-  { "itemId": "to-look-for.찾아보다", "note": "to look for는 '찾는 중', to find는 '찾아내다'예요." },
-  { "itemId": "to-find.찾다", "note": "to find는 '찾아내다', 찾는 중일 때는 to look for예요." },
-  { "itemId": "to-say.말하다", "note": "말한 내용에 초점: say something. 상대에게는 to tell이에요." },
-  { "itemId": "to-tell.알려주다", "note": "듣는 사람이 바로 와요: tell me. 내용만 말할 때는 to say예요." },
-  { "itemId": "to-talk.이야기하다", "note": "서로 이야기할 때 to talk, 언어를 말할 때는 to speak예요." },
-  { "itemId": "to-speak.말하다", "note": "언어를 '말하다'는 speak English처럼 to speak를 써요." },
-  { "itemId": "to-hear.듣다", "note": "소리가 들리면 to hear, 귀 기울여 들으면 to listen to예요." },
-  { "itemId": "to-listen.귀-기울이다", "note": "보통 to listen to ...로 써요. 그냥 들리는 것은 to hear예요." },
-  { "itemId": "second.초", "note": "시간의 '초'. second는 '두 번째'라는 뜻도 있어요." },
-  { "itemId": "minute.분", "note": "시간의 '분'. 형용사 minute는 '아주 작은'이라는 뜻이에요." },
-  { "itemId": "party.파티", "note": "축하 파티. party는 '정당, 일행'이라는 뜻도 있어요." },
-  { "itemId": "story.이야기", "note": "'이야기'. 미국 영어에서 story는 건물의 '층'도 뜻해요." },
-  { "itemId": "to-call.전화하다", "note": "전화할 때. to call은 '~라고 부르다'라는 뜻도 있어요." },
-  { "itemId": "to-leave.떠나다", "note": "'떠나다'. 물건을 '두고 가다'도 to leave라고 해요." },
-  { "itemId": "to-miss.그리워하다", "note": "사람을 '그리워하다'. 버스를 '놓치다'도 to miss예요." },
-  { "itemId": "to-miss.놓치다", "note": "버스를 '놓치다'. 사람을 '그리워하다'도 to miss예요." },
-  { "itemId": "to-play.놀다", "note": "놀이·운동을 할 때. 악기를 연주할 때도 to play를 써요." },
-  { "itemId": "to-play.연주하다", "note": "악기 연주: play the piano. 놀이를 할 때도 to play예요." },
-  { "itemId": "to-rest.쉬다", "note": "'쉬다'. the rest는 '나머지'라는 뜻이에요." },
+  {
+    "itemId": "water.물",
+    "note": "동사로는 to water, '(식물에) 물을 주다'라는 뜻도 있어요."
+  },
+  {
+    "itemId": "time.시간-때",
+    "note": "시각·시간의 time. '한 시간'처럼 60분을 셀 때는 hour를 써요."
+  },
+  {
+    "itemId": "back.등-신체",
+    "note": "몸의 '등'이에요. '뒤로, 다시'라는 뜻의 back과 구별하세요."
+  },
+  {
+    "itemId": "way.방법",
+    "note": "여기서는 '방법'. way는 '길, 방향'이라는 뜻으로도 써요."
+  },
+  {
+    "itemId": "work.일",
+    "note": "명사 work는 '일, 직장'. to work는 '일하다'예요."
+  },
+  {
+    "itemId": "to-work.일하다",
+    "note": "사람이 '일하다'. 기계가 '작동하다'도 to work라고 해요."
+  },
+  {
+    "itemId": "to-work.작동하다",
+    "note": "기계가 '작동하다'. 사람이 '일하다'도 to work예요."
+  },
+  {
+    "itemId": "room.방",
+    "note": "집의 '방'. room은 '여유 공간'이라는 뜻도 있어요."
+  },
+  {
+    "itemId": "watch.손목시계",
+    "note": "손목에 차는 시계. 벽이나 책상의 시계는 clock이에요."
+  },
+  {
+    "itemId": "clock.시계",
+    "note": "벽이나 책상의 시계. 손목시계는 watch예요."
+  },
+  {
+    "itemId": "to-watch.지켜보다",
+    "note": "움직이는 것을 지켜볼 때 써요. 손목시계도 watch예요."
+  },
+  {
+    "itemId": "to-see.보다",
+    "note": "눈에 보일 때 to see, 일부러 지켜볼 때는 to watch예요."
+  },
+  {
+    "itemId": "to-look.바라보다",
+    "note": "시선을 향할 때 to look at. 지켜보는 것은 to watch예요."
+  },
+  {
+    "itemId": "to-look-for.찾아보다",
+    "note": "to look for는 '찾는 중', to find는 '찾아내다'예요."
+  },
+  {
+    "itemId": "to-find.찾다",
+    "note": "to find는 '찾아내다', 찾는 중일 때는 to look for예요."
+  },
+  {
+    "itemId": "to-say.말하다",
+    "note": "말한 내용에 초점: say something. 상대에게는 to tell이에요."
+  },
+  {
+    "itemId": "to-tell.알려주다",
+    "note": "듣는 사람이 바로 와요: tell me. 내용만 말할 때는 to say예요."
+  },
+  {
+    "itemId": "to-talk.이야기하다",
+    "note": "서로 이야기할 때 to talk, 언어를 말할 때는 to speak예요."
+  },
+  {
+    "itemId": "to-speak.말하다",
+    "note": "언어를 '말하다'는 speak English처럼 to speak를 써요."
+  },
+  {
+    "itemId": "to-hear.듣다",
+    "note": "소리가 들리면 to hear, 귀 기울여 들으면 to listen to예요."
+  },
+  {
+    "itemId": "to-listen.귀-기울이다",
+    "note": "보통 to listen to ...로 써요. 그냥 들리는 것은 to hear예요."
+  },
+  {
+    "itemId": "second.초",
+    "note": "시간의 '초'. second는 '두 번째'라는 뜻도 있어요."
+  },
+  {
+    "itemId": "minute.분",
+    "note": "시간의 '분'. 형용사 minute는 '아주 작은'이라는 뜻이에요."
+  },
+  {
+    "itemId": "party.파티",
+    "note": "축하 파티. party는 '정당, 일행'이라는 뜻도 있어요."
+  },
+  {
+    "itemId": "story.이야기",
+    "note": "'이야기'. 미국 영어에서 story는 건물의 '층'도 뜻해요."
+  },
+  {
+    "itemId": "to-call.전화하다",
+    "note": "전화할 때. to call은 '~라고 부르다'라는 뜻도 있어요."
+  },
+  {
+    "itemId": "to-leave.떠나다",
+    "note": "'떠나다'. 물건을 '두고 가다'도 to leave라고 해요."
+  },
+  {
+    "itemId": "to-miss.그리워하다",
+    "note": "사람을 '그리워하다'. 버스를 '놓치다'도 to miss예요."
+  },
+  {
+    "itemId": "to-miss.놓치다",
+    "note": "버스를 '놓치다'. 사람을 '그리워하다'도 to miss예요."
+  },
+  {
+    "itemId": "to-play.놀다",
+    "note": "놀이·운동을 할 때. 악기를 연주할 때도 to play를 써요."
+  },
+  {
+    "itemId": "to-play.연주하다",
+    "note": "악기 연주: play the piano. 놀이를 할 때도 to play예요."
+  },
+  {
+    "itemId": "to-rest.쉬다",
+    "note": "'쉬다'. the rest는 '나머지'라는 뜻이에요."
+  },
   { "itemId": "right.맞다", "note": "'맞는'. 방향의 '오른쪽'도 right예요." },
-  { "itemId": "right.오른쪽의", "note": "'오른쪽'. '맞다'라는 뜻의 right도 있어요." },
-  { "itemId": "left.왼쪽의", "note": "'왼쪽'. left는 leave(떠나다)의 과거형이기도 해요." },
-  { "itemId": "mean.못되다", "note": "'못된'. to mean은 '의미하다'로 뜻이 전혀 달라요." },
-  { "itemId": "to-mean.의미하다", "note": "'의미하다'. 형용사 mean은 '못된'이라는 뜻이에요." },
+  {
+    "itemId": "right.오른쪽의",
+    "note": "'오른쪽'. '맞다'라는 뜻의 right도 있어요."
+  },
+  {
+    "itemId": "left.왼쪽의",
+    "note": "'왼쪽'. left는 leave(떠나다)의 과거형이기도 해요."
+  },
+  {
+    "itemId": "mean.못되다",
+    "note": "'못된'. to mean은 '의미하다'로 뜻이 전혀 달라요."
+  },
+  {
+    "itemId": "to-mean.의미하다",
+    "note": "'의미하다'. 형용사 mean은 '못된'이라는 뜻이에요."
+  },
   { "itemId": "fine.괜찮다", "note": "'괜찮은'. 명사 fine은 '벌금'이에요." },
-  { "itemId": "kind.친절하다", "note": "'친절한'. a kind of는 '~의 한 종류'예요." },
-  { "itemId": "old.낡다", "note": "물건이 낡았을 때. 나이가 많다는 뜻의 old도 있어요." },
-  { "itemId": "old.늙다", "note": "나이가 많음. 반대말은 young, 낡은 물건의 반대말은 new예요." },
-  { "itemId": "hard.단단하다", "note": "'단단한'. '어렵다, 힘들다'도 hard예요." },
+  {
+    "itemId": "kind.친절하다",
+    "note": "'친절한'. a kind of는 '~의 한 종류'예요."
+  },
+  {
+    "itemId": "old.낡다",
+    "note": "물건이 낡았을 때. 나이가 많다는 뜻의 old도 있어요."
+  },
+  {
+    "itemId": "old.늙다",
+    "note": "나이가 많음. 반대말은 young, 낡은 물건의 반대말은 new예요."
+  },
+  {
+    "itemId": "hard.단단하다",
+    "note": "'단단한'. '어렵다, 힘들다'도 hard예요."
+  },
   { "itemId": "hard.힘들다", "note": "'힘든, 어려운'. '단단하다'도 hard예요." },
-  { "itemId": "open.열려-있는", "note": "'열려 있는'. to open은 '열다'라는 동작이에요." },
-  { "itemId": "close.가까이-있는", "note": "'가까운'은 s 소리, to close(닫다)는 z 소리로 읽어요." },
-  { "itemId": "to-close.닫다", "note": "'닫다'는 z 소리, 형용사 close(가까운)는 s 소리예요." },
-  { "itemId": "free.무료의", "note": "'공짜'. free는 '한가한, 자유로운'이라는 뜻도 있어요." },
-  { "itemId": "free.한가하다", "note": "'한가한'. '공짜'라는 뜻의 free도 있어요." },
-  { "itemId": "cool.시원하다", "note": "'시원한'. cool은 '멋진'이라는 뜻으로도 자주 써요." },
+  {
+    "itemId": "open.열려-있는",
+    "note": "'열려 있는'. to open은 '열다'라는 동작이에요."
+  },
+  {
+    "itemId": "close.가까이-있는",
+    "note": "'가까운'은 s 소리, to close(닫다)는 z 소리로 읽어요."
+  },
+  {
+    "itemId": "to-close.닫다",
+    "note": "'닫다'는 z 소리, 형용사 close(가까운)는 s 소리예요."
+  },
+  {
+    "itemId": "free.무료의",
+    "note": "'공짜'. free는 '한가한, 자유로운'이라는 뜻도 있어요."
+  },
+  {
+    "itemId": "free.한가하다",
+    "note": "'한가한'. '공짜'라는 뜻의 free도 있어요."
+  },
+  {
+    "itemId": "cool.시원하다",
+    "note": "'시원한'. cool은 '멋진'이라는 뜻으로도 자주 써요."
+  },
   { "itemId": "line.선", "note": "'선'. 사람들이 서는 '줄'도 line이에요." },
-  { "itemId": "light.불빛", "note": "'불빛, 전등'. '가벼운', '연한'도 light예요." },
-  { "itemId": "light.가볍다", "note": "'가벼운'. 반대말은 heavy. '전등'도 light예요." },
+  {
+    "itemId": "light.불빛",
+    "note": "'불빛, 전등'. '가벼운', '연한'도 light예요."
+  },
+  {
+    "itemId": "light.가볍다",
+    "note": "'가벼운'. 반대말은 heavy. '전등'도 light예요."
+  },
   { "itemId": "light.연하다", "note": "색이 '연한'. 반대말은 dark예요." },
-  { "itemId": "country.나라", "note": "'나라'. the country는 '시골'이라는 뜻이에요." },
+  {
+    "itemId": "country.나라",
+    "note": "'나라'. the country는 '시골'이라는 뜻이에요."
+  },
   { "itemId": "book.책", "note": "읽는 '책'. to book은 '예약하다'예요." },
-  { "itemId": "to-book.예약하다", "note": "'예약하다'. 명사 book은 '책'이에요." },
+  {
+    "itemId": "to-book.예약하다",
+    "note": "'예약하다'. 명사 book은 '책'이에요."
+  },
   { "itemId": "sound.소리", "note": "'소리'. sound good은 '좋게 들리다'예요." },
-  { "itemId": "company.회사", "note": "'회사'. company는 '함께 있는 사람'이라는 뜻도 있어요." },
-  { "itemId": "cold.감기", "note": "'감기': catch a cold. 형용사 cold는 '차가운'이에요." },
+  {
+    "itemId": "company.회사",
+    "note": "'회사'. company는 '함께 있는 사람'이라는 뜻도 있어요."
+  },
+  {
+    "itemId": "cold.감기",
+    "note": "'감기': catch a cold. 형용사 cold는 '차가운'이에요."
+  },
   { "itemId": "cold.차갑다", "note": "'차가운, 추운'. a cold는 '감기'예요." },
   { "itemId": "lie.거짓말", "note": "'거짓말'. to lie (down)은 '눕다'예요." },
-  { "itemId": "to-lie.거짓말하다", "note": "'거짓말하다'. 과거형은 lied. '눕다'도 to lie예요." },
-  { "itemId": "to-lie.눕다", "note": "'눕다'. 과거형은 lay. '거짓말하다'도 to lie예요." },
-  { "itemId": "dream.꿈", "note": "잠잘 때의 '꿈'. 이루고 싶은 '꿈'도 dream이에요." },
-  { "itemId": "fall.가을", "note": "'가을'(미국 영어). to fall은 '떨어지다'예요." },
-  { "itemId": "to-fall.떨어지다", "note": "'떨어지다, 넘어지다'. 명사 fall은 '가을'이에요." },
-  { "itemId": "class.수업", "note": "'수업'. class는 '반, 계층'이라는 뜻도 있어요." },
+  {
+    "itemId": "to-lie.거짓말하다",
+    "note": "'거짓말하다'. 과거형은 lied. '눕다'도 to lie예요."
+  },
+  {
+    "itemId": "to-lie.눕다",
+    "note": "'눕다'. 과거형은 lay. '거짓말하다'도 to lie예요."
+  },
+  {
+    "itemId": "dream.꿈",
+    "note": "잠잘 때의 '꿈'. 이루고 싶은 '꿈'도 dream이에요."
+  },
+  {
+    "itemId": "fall.가을",
+    "note": "'가을'(미국 영어). to fall은 '떨어지다'예요."
+  },
+  {
+    "itemId": "to-fall.떨어지다",
+    "note": "'떨어지다, 넘어지다'. 명사 fall은 '가을'이에요."
+  },
+  {
+    "itemId": "class.수업",
+    "note": "'수업'. class는 '반, 계층'이라는 뜻도 있어요."
+  },
   { "itemId": "train.기차", "note": "'기차'. to train은 '훈련하다'예요." },
-  { "itemId": "to-train.훈련하다", "note": "'훈련하다'. 명사 train은 '기차'예요." },
-  { "itemId": "table.탁자", "note": "가구 '탁자'. table은 '표(도표)'라는 뜻도 있어요." },
+  {
+    "itemId": "to-train.훈련하다",
+    "note": "'훈련하다'. 명사 train은 '기차'예요."
+  },
+  {
+    "itemId": "table.탁자",
+    "note": "가구 '탁자'. table은 '표(도표)'라는 뜻도 있어요."
+  },
   { "itemId": "floor.바닥", "note": "'바닥'. 건물의 '층'도 floor예요." },
   { "itemId": "ring.반지", "note": "'반지'. to ring은 '(종이) 울리다'예요." },
   { "itemId": "letter.편지", "note": "'편지'. 알파벳 '글자'도 letter예요." },
   { "itemId": "test.시험", "note": "'시험'. to test는 '시험해 보다'예요." },
   { "itemId": "box.상자", "note": "'상자'. to box는 '권투하다'예요." },
   { "itemId": "ball.공", "note": "'공'. ball은 '무도회'라는 뜻도 있어요." },
-  { "itemId": "key.열쇠", "note": "'열쇠'. 키보드의 '키', '중요한'이라는 뜻도 있어요." },
-  { "itemId": "lock.자물쇠", "note": "'자물쇠, 잠그다'. 여는 '열쇠'는 key예요." },
+  {
+    "itemId": "key.열쇠",
+    "note": "'열쇠'. 키보드의 '키', '중요한'이라는 뜻도 있어요."
+  },
+  {
+    "itemId": "lock.자물쇠",
+    "note": "'자물쇠, 잠그다'. 여는 '열쇠'는 key예요."
+  },
   { "itemId": "star.별", "note": "하늘의 '별'. 인기 '스타'도 star예요." },
-  { "itemId": "bank.은행", "note": "돈을 맡기는 '은행'. 강의 '둑'도 bank예요." },
+  {
+    "itemId": "bank.은행",
+    "note": "돈을 맡기는 '은행'. 강의 '둑'도 bank예요."
+  },
   { "itemId": "park.공원", "note": "'공원'. to park는 '주차하다'예요." },
-  { "itemId": "to-park.주차하다", "note": "'주차하다'. 명사 park는 '공원'이에요." },
-  { "itemId": "dress.드레스", "note": "'원피스'. to get dressed는 '옷을 입다'예요." },
+  {
+    "itemId": "to-park.주차하다",
+    "note": "'주차하다'. 명사 park는 '공원'이에요."
+  },
+  {
+    "itemId": "dress.드레스",
+    "note": "'원피스'. to get dressed는 '옷을 입다'예요."
+  },
   { "itemId": "store.가게", "note": "'가게'. to store는 '저장하다'예요." },
   { "itemId": "glass.유리잔", "note": "'유리잔'. 안경은 복수형 glasses예요." },
   { "itemId": "cup.컵", "note": "주로 손잡이 있는 '컵'. 유리잔은 glass예요." },
-  { "itemId": "plane.비행기", "note": "'비행기'(airplane). plane은 '평면'이라는 뜻도 있어요." },
+  {
+    "itemId": "plane.비행기",
+    "note": "'비행기'(airplane). plane은 '평면'이라는 뜻도 있어요."
+  },
   { "itemId": "bear.곰", "note": "'곰'. to bear는 '참다'라는 뜻이에요." },
   { "itemId": "wind.바람", "note": "'바람'. to wind(감다)는 발음이 달라요." },
-  { "itemId": "spring.봄", "note": "'봄'. spring은 '용수철, 샘'이라는 뜻도 있어요." },
+  {
+    "itemId": "spring.봄",
+    "note": "'봄'. spring은 '용수철, 샘'이라는 뜻도 있어요."
+  },
   { "itemId": "page.페이지", "note": "책의 '쪽'. 웹의 '페이지'도 page예요." },
-  { "itemId": "cook.요리사", "note": "'요리사'. cooker는 사람이 아니라 조리 기구를 말해요." },
-  { "itemId": "to-cook.요리하다", "note": "'요리하다'. 요리사는 cooker가 아니라 cook이에요." },
+  {
+    "itemId": "cook.요리사",
+    "note": "'요리사'. cooker는 사람이 아니라 조리 기구를 말해요."
+  },
+  {
+    "itemId": "to-cook.요리하다",
+    "note": "'요리하다'. 요리사는 cooker가 아니라 cook이에요."
+  },
   { "itemId": "iron.철", "note": "'철'. an iron은 '다리미'예요." },
-  { "itemId": "plate.접시", "note": "납작한 '접시'. 담긴 음식은 dish라고도 해요." },
+  {
+    "itemId": "plate.접시",
+    "note": "납작한 '접시'. 담긴 음식은 dish라고도 해요."
+  },
   { "itemId": "duck.오리", "note": "'오리'. to duck은 '몸을 숙이다'예요." },
-  { "itemId": "orange.오렌지", "note": "과일 '오렌지'. 색깔 '주황색'도 orange예요." },
-  { "itemId": "orange.주황색", "note": "'주황색'. 과일 '오렌지'도 orange예요." },
+  {
+    "itemId": "orange.오렌지",
+    "note": "과일 '오렌지'. 색깔 '주황색'도 orange예요."
+  },
+  {
+    "itemId": "orange.주황색",
+    "note": "'주황색'. 과일 '오렌지'도 orange예요."
+  },
   { "itemId": "bat.박쥐", "note": "'박쥐'. 야구 '방망이'도 bat이에요." },
   { "itemId": "bat.방망이", "note": "야구 '방망이'. '박쥐'도 bat이에요." },
   { "itemId": "mouse.쥐", "note": "'쥐'. 컴퓨터 '마우스'도 mouse예요." },
-  { "itemId": "to-save.저축하다", "note": "돈을 '모으다'. 사람을 '구하다'도 to save예요." },
-  { "itemId": "to-save.구하다", "note": "'구하다'. 돈을 '모으다'도 to save예요." },
-  { "itemId": "to-order.주문하다", "note": "음식을 '주문하다'. order는 '순서, 명령'이기도 해요." },
-  { "itemId": "to-lose.잃어버리다", "note": "'잃어버리다'. 경기에서 '지다'도 to lose예요." },
-  { "itemId": "to-win.이기다", "note": "경기에서 '이기다'. 반대말 '지다'는 to lose예요." },
+  {
+    "itemId": "to-save.저축하다",
+    "note": "돈을 '모으다'. 사람을 '구하다'도 to save예요."
+  },
+  {
+    "itemId": "to-save.구하다",
+    "note": "'구하다'. 돈을 '모으다'도 to save예요."
+  },
+  {
+    "itemId": "to-order.주문하다",
+    "note": "음식을 '주문하다'. order는 '순서, 명령'이기도 해요."
+  },
+  {
+    "itemId": "to-lose.잃어버리다",
+    "note": "'잃어버리다'. 경기에서 '지다'도 to lose예요."
+  },
+  {
+    "itemId": "to-win.이기다",
+    "note": "경기에서 '이기다'. 반대말 '지다'는 to lose예요."
+  },
   { "itemId": "to-fly.날다", "note": "'날다'. 명사 fly는 '파리'예요." },
-  { "itemId": "to-smell.냄새-맡다", "note": "'냄새 맡다'. 명사 smell은 '냄새'예요." },
-  { "itemId": "smell.냄새", "note": "'냄새'. to smell은 '냄새를 맡다, 냄새가 나다'예요." },
-  { "itemId": "to-draw.그리다", "note": "'그리다'. to draw는 '끌어당기다, 비기다'라는 뜻도 있어요." },
-  { "itemId": "single.미혼의", "note": "'미혼의'. '단 하나의'라는 뜻도 있어요." },
+  {
+    "itemId": "to-smell.냄새-맡다",
+    "note": "'냄새 맡다'. 명사 smell은 '냄새'예요."
+  },
+  {
+    "itemId": "smell.냄새",
+    "note": "'냄새'. to smell은 '냄새를 맡다, 냄새가 나다'예요."
+  },
+  {
+    "itemId": "to-draw.그리다",
+    "note": "'그리다'. to draw는 '끌어당기다, 비기다'라는 뜻도 있어요."
+  },
+  {
+    "itemId": "single.미혼의",
+    "note": "'미혼의'. '단 하나의'라는 뜻도 있어요."
+  },
   { "itemId": "safe.안전하다", "note": "'안전한'. a safe는 '금고'예요." },
   { "itemId": "short.짧다", "note": "길이가 '짧은'. 키가 '작은'도 short예요." },
-  { "itemId": "sweet.달다", "note": "'단'. 성격이 '다정한'이라는 뜻도 있어요." },
-  { "itemId": "round.둥글다", "note": "'둥근'. a round는 경기의 '한 판'이에요." },
-  { "itemId": "hot.뜨겁다", "note": "'뜨거운, 더운'. 음식이 '매운'도 hot이라고 해요." }
+  {
+    "itemId": "sweet.달다",
+    "note": "'단'. 성격이 '다정한'이라는 뜻도 있어요."
+  },
+  {
+    "itemId": "round.둥글다",
+    "note": "'둥근'. a round는 경기의 '한 판'이에요."
+  },
+  {
+    "itemId": "hot.뜨겁다",
+    "note": "'뜨거운, 더운'. 음식이 '매운'도 hot이라고 해요."
+  }
 ]
