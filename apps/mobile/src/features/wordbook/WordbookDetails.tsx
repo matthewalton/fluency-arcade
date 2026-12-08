@@ -97,8 +97,9 @@ export function WordbookDetails({
 const styles = StyleSheet.create({
   details: {
     marginBottom: 14,
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    // The card sits 8pt inside the row's lavender frame (round 55's `unit.pad`).
+    paddingHorizontal: 8,
+    paddingBottom: 8,
     backgroundColor: colors.track,
   },
   card: {

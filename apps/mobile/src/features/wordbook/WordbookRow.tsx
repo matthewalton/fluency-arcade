@@ -50,7 +50,7 @@ export function WordbookRow({
 
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
-  const { main, sub, tone } = labelMeta(entry.label, entry, t);
+  const meta = labelMeta(entry.label, entry, t);
   // Pressing down asks for the stats before the tap opens the row.
   const prefetch = async () => {
     try {
@@ -72,33 +72,20 @@ export function WordbookRow({
         style={[styles.head, open && styles.headOpen]}
       >
         <View style={styles.wordsAndLine}>
-          <View style={styles.words}>
-            <LangText t={targetText(target, item)} style={styles.target} />
+          <View style={[styles.words, open && styles.wordsOpen]}>
+            <LangText
+              t={targetText(target, item)}
+              style={[styles.target, open && styles.targetOpen]}
+            />
             <LangText
               t={langText(base, baseWord)}
-              numberOfLines={1}
+              numberOfLines={open ? 2 : 1}
               style={styles.base}
             />
           </View>
-          {open && (
-            <Text style={styles.metaLine}>
-              <Text
-                style={[styles.metaLineMain, tone && { color: TONE_INK[tone] }]}
-              >
-                {main}
-              </Text>
-              {` · ${sub}`}
-            </Text>
-          )}
+          {open && <RowMeta {...meta} line />}
         </View>
-        {!open && (
-          <View style={styles.meta}>
-            <Text style={[styles.metaMain, tone && { color: TONE_INK[tone] }]}>
-              {main}
-            </Text>
-            <Text style={styles.metaSub}>{sub}</Text>
-          </View>
-        )}
+        {!open && <RowMeta {...meta} />}
         <View style={[styles.chevron, open && styles.chevronOpen]}>
           <PixelArt
             rows={open ? UP_ROWS : DOWN_ROWS}
@@ -108,6 +95,28 @@ export function WordbookRow({
         </View>
       </Pressable>
       {open && <WordbookDetails pack={pack} entry={entry} at={at} />}
+    </View>
+  );
+}
+
+/** The row's label stat and the line under it, or, as one line under an open row's words, both. */
+function RowMeta({
+  main,
+  sub,
+  tone,
+  line = false,
+}: ReturnType<typeof labelMeta> & { line?: boolean }) {
+  const ink = tone && { color: TONE_INK[tone] };
+
+  return line ? (
+    <Text style={styles.metaLine}>
+      <Text style={[styles.metaLineMain, ink]}>{main}</Text>
+      {` · ${sub}`}
+    </Text>
+  ) : (
+    <View style={styles.meta}>
+      <Text style={[styles.metaMain, ink]}>{main}</Text>
+      <Text style={styles.metaSub}>{sub}</Text>
     </View>
   );
 }
@@ -130,7 +139,10 @@ const styles = StyleSheet.create({
     gap: 12,
     minWidth: 0,
   },
+  // Open, the word stacks over its meaning (two lines at most), as on round 55's app board.
+  wordsOpen: { flexDirection: "column", alignItems: "flex-start", gap: 4 },
   target: { flexShrink: 0, fontSize: 20, color: colors.ink },
+  targetOpen: { fontSize: 24 },
   base: { flexShrink: 1, fontSize: 15, color: colors.softInk },
   meta: { alignItems: "flex-end", gap: 4 },
   metaMain: { fontFamily: fonts.pixelBold, fontSize: 16, color: colors.ink },

@@ -9,6 +9,8 @@ import { useLocale, useTranslations } from "use-intl";
 import { PixelArt } from "@/components/ui/PixelArt";
 import { colors, fonts } from "@/theme/theme";
 
+import { DottedRule } from "./DottedRule";
+
 /** The chart's guide lines, at these answer times. */
 const GUIDES_MS = [2000, 3000];
 
@@ -103,7 +105,7 @@ function Guides() {
 
   return (
     <>
-      <DottedRule style={styles.band} />
+      <DottedRule color={colors.muted} style={styles.band} />
       {GUIDES_MS.map((ms) => (
         <View
           key={ms}
@@ -112,7 +114,7 @@ function Guides() {
             { bottom: 8 + (HEIGHT - 26) * answerHeight(ms) },
           ]}
         >
-          <DottedRule style={styles.guideRule} />
+          <DottedRule color={colors.muted} style={styles.guideRule} />
           <Text style={styles.guideText}>
             {t("wordbook.seconds", { n: ms / 1000 })}
           </Text>
@@ -144,29 +146,10 @@ function AnswerMark({ outcome }: { outcome: HistorySquare["outcome"] }) {
 const heldAlign = (x: number) =>
   x < 100 / 3 ? "flex-start" : x > 200 / 3 ? "flex-end" : "center";
 
-/**
- * A 2pt dotted line. iOS draws a dotted border only when all four sides have
- * one, so a dotted box shows only its top edge through a 2pt window.
- */
-function DottedRule({ style }: { style: object }) {
-  return (
-    <View style={[styles.rule, style]}>
-      <View style={styles.ruleBox} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   chart: { height: HEIGHT },
-  rule: { height: 2, overflow: "hidden" },
-  ruleBox: {
-    height: 4,
-    marginHorizontal: -2,
-    borderWidth: 2,
-    borderStyle: "dotted",
-    borderColor: colors.muted,
-  },
-  band: { position: "absolute", top: 10, right: 0, left: 0 },
+  // Just under the misses' marks, which span the chart's top 12pt.
+  band: { position: "absolute", top: 14, right: 0, left: 0 },
   guide: {
     position: "absolute",
     right: 0,

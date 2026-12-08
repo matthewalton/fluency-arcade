@@ -10,6 +10,8 @@ import { useTranslations } from "use-intl";
 import { PixelArt } from "@/components/ui/PixelArt";
 import { colors, fonts } from "@/theme/theme";
 
+import { DottedRule } from "./DottedRule";
+
 /** The web's 8 × 8 clock beside the comes-back line (`clockIcon`). */
 const CLOCK_ROWS = [
   "00111100",
@@ -58,6 +60,7 @@ export function CardLead({
         </Text>
         <Text style={styles.chance}>{t("wordbook.card.chance")}</Text>
       </View>
+      <DottedRule color={colors.line} style={styles.backRule} />
       <View style={styles.back}>
         <View style={styles.clock}>
           <PixelArt rows={CLOCK_ROWS} px={1.75} color={colors.softInk} />
@@ -101,16 +104,14 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.ink,
   },
-  // When it comes back: the label's WHY line under a rule.
+  // When it comes back: the label's WHY line under a dotted rule.
+  backRule: { alignSelf: "stretch", marginTop: 14 },
   back: {
     flexDirection: "row",
     alignItems: "flex-start",
     alignSelf: "stretch",
     gap: 8,
-    marginTop: 14,
     paddingTop: 12,
-    borderTopWidth: 2,
-    borderColor: colors.line,
   },
   clock: { marginTop: 3 },
   backText: {
