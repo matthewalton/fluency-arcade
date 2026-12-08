@@ -17,11 +17,13 @@ import { mine } from "./wordbookItems";
 
 import "server-only";
 
-// One item's totals across its prompt kinds, for a query grouped by item id.
-const right = sql<number>`sum(${itemStat.right})::int`;
-const misses = sql<number>`sum(${itemStat.wrong} + ${itemStat.timeouts})::int`;
+// One item's totals across its prompt kinds, for a query grouped by item id
+// (or reading one item's rows, as the opened row's stats do).
+export const right = sql<number>`sum(${itemStat.right})::int`;
+export const misses = sql<number>`sum(${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
-const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(
+
+export const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(
   itemStat.firstSeenAt,
 );
 const lastMissedAt = sql`max(${itemStat.lastMissedAt})`.mapWith(

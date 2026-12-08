@@ -20,12 +20,7 @@ import {
   versusHearts,
   versusOver,
 } from "./fixtures/versus";
-import {
-  openWordbook,
-  wordbookReady,
-  wordRow,
-  wrongAnswer,
-} from "./fixtures/wordbook";
+import { openWordbook, wordbookReady, wordRow } from "./fixtures/wordbook";
 
 /** The wrong answer the game gives: no other request carries it. */
 const GIVEN = "qqqq";
@@ -61,14 +56,16 @@ const givenLands = (page: Page) =>
       (r.request().postData() ?? "").includes(GIVEN),
   );
 
-/** The opened row of a word with `meaning` shows GIVEN among its wrong answers. */
+/** The row of a word with `meaning` shows today's miss; the seeded ones were yesterday. */
 async function expectMissShown(page: Page, meaning: string) {
   // Any word with that meaning: the prompt doesn't say which one it asked.
-  await wordRow(
+  const row = wordRow(
     page,
     answersTo(meaning).map((target) => `${target} ${meaning}`),
-  ).click();
-  await expect(wrongAnswer(page, GIVEN)).toBeVisible();
+  );
+
+  await expect(row).toContainText(en.wordbook.missedMeta);
+  await expect(row).toContainText(en.days.today);
 }
 
 /** Requests for the Wordbook's page data (RSC), prefetches aside. */

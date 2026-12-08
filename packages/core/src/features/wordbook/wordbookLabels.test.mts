@@ -10,7 +10,12 @@ import { describe, it } from "node:test";
 import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
 import type { PromptKind, Reason } from "../../game/types.ts";
 import type { ItemLabel } from "./itemLabel.ts";
-import { groupByLabel, labelItems, labelTimeline } from "./wordbookLabels.ts";
+import {
+  groupByLabel,
+  itemRecall,
+  labelItems,
+  labelTimeline,
+} from "./wordbookLabels.ts";
 
 const at = (iso: string) => new Date(iso);
 const NOW = at("2026-12-08T12:00:00Z");
@@ -171,6 +176,35 @@ describe("groupByLabel", () => {
       new: [],
       solid: [],
     });
+  });
+});
+
+describe("itemRecall", () => {
+  it("is the lowest recall chance among the item's cards, as its DUE label says", () => {
+    const rows = [
+      row("w1", "2026-12-08T11:00:00Z", "wrong", "toBase"),
+      ...steady("w1", 4),
+    ];
+    const label = labelItems(rows, NOW).at(0)?.label;
+
+    assert.equal(label?.label, "due");
+    assert.equal(itemRecall(rows, NOW), label.recall);
+  });
+
+  it("is high just after a run of right answers, and lower days later", () => {
+    const rows = steady("w1", 4);
+    const now = itemRecall(rows, NOW) ?? 0;
+    const later = itemRecall(rows, at("2026-12-20T12:00:00Z")) ?? 1;
+
+    assert.ok(now > 0.9 && now <= 1);
+    assert.ok(later < now);
+  });
+
+  it("is null for an item only typed in Typing race, which has no card", () => {
+    assert.equal(
+      itemRecall([row("w1", "2026-12-08T11:00:00Z", "correct", "typing")], NOW),
+      null,
+    );
   });
 });
 
