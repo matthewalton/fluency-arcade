@@ -121,3 +121,44 @@ test("PROGRESS's counts jump to their groups, over its weekly charts", async ({
   await expect(page).toHaveURL(/#group-solid$/);
   await expect(group(page, "solid")).toBeInViewport();
 });
+
+test("FOCUS TODAY counts the DUE items and PROGRESS the ones due tomorrow, both following the search", async ({
+  page,
+  signedIn,
+}) => {
+  // el amor ("love") comes due in about 23 hours: right 7 and 6 days ago.
+  // la familia comes due later, el hermano ("brother") and la cabeza are DUE.
+  const [tomorrow, later, ...missed] = [30, 31, 34, 35].map((i) => WORDS[i]);
+
+  await seedHistory(signedIn.id, [
+    { daysAgo: 7, rounds: [right(tomorrow)] },
+    { daysAgo: 6, rounds: [right(tomorrow)] },
+    { daysAgo: 2, rounds: [right(later)] },
+    { daysAgo: 1, rounds: [right(later), ...missed.map((w) => wrong(w))] },
+  ]);
+  await openWordbook(page);
+
+  const due = (n: number) =>
+    focus(page).getByText(t("wordbook.focus.due", { n }));
+  const dueTomorrow = (n: number) =>
+    progress(page).getByText(t("wordbook.progress.tomorrow", { n }));
+
+  await expect(due(2)).toBeVisible();
+  await expect(dueTomorrow(1)).toBeVisible();
+  await expect(
+    progress(page).getByRole("link", {
+      name: t("wordbook.progress.dueTomorrowAria", { n: 2, tomorrow: 1 }),
+    }),
+  ).toBeVisible();
+
+  const search = page.getByRole("searchbox", { name: en.wordbook.search });
+
+  await expectHydrated(search);
+  await search.fill("love");
+  await expect(dueTomorrow(1)).toBeVisible();
+  await expect(focus(page)).not.toContainText(/\d+ DUE/);
+
+  await search.fill("brother");
+  await expect(due(1)).toBeVisible();
+  await expect(progress(page)).not.toContainText(/TOMORROW/);
+});
