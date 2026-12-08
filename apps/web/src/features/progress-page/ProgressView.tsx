@@ -79,10 +79,7 @@ export function ProgressView({
       </div>
       <div className={`${p.row} ${p.rowWide}`}>
         <SpeedChart window={window} series={series} />
-        <CoverageCard
-          coverage={progress?.coverage ?? null}
-          language={language ?? ""}
-        />
+        <CoverageCard coverage={progress?.coverage ?? null} />
       </div>
     </>
   );

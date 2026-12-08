@@ -1043,7 +1043,7 @@ export const en = {
       /** {seen} and {solid} are percents of the tier's {size} items. */
       stat: "SEEN {seen}% · SOLID {solid}% · {size, number} ITEMS",
       aria: "{tier}: {seen, number} of {size, number} items seen, {solid, number} solid",
-      caption: "How much of the {language} pack you have met, by difficulty.",
+      caption: "How much of this pack you have met, by difficulty.",
       meaning:
         "Seen: answered at least once outside Typing race. Solid: SOLID now. It doesn't follow the window.",
     },

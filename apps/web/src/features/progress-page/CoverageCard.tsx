@@ -67,12 +67,9 @@ async function TierRow({ row: r, loading }: { row: Row; loading: boolean }) {
  */
 export async function CoverageCard({
   coverage,
-  language,
 }: {
   /** Null while loading. */
   coverage: TierCoverage[] | null;
-  /** The pack's target language, as the interface names it. */
-  language: string;
 }) {
   const t = await getTranslations();
   const rows: Row[] =
@@ -86,10 +83,8 @@ export async function CoverageCard({
     }));
 
   return (
-    <section aria-labelledby="coverage-title" className={p.card}>
-      <h2 id="coverage-title" className={p.name}>
-        {t("progressPage.coverage.name")}
-      </h2>
+    <section aria-label={t("progressPage.coverage.name")} className={p.card}>
+      <h2 className={p.name}>{t("progressPage.coverage.name")}</h2>
       <div className={p.key}>
         <span>
           <span className={p.swatchSolid} aria-hidden="true" />
@@ -110,7 +105,7 @@ export async function CoverageCard({
         ))}
       </ul>
       <p className={p.caption}>
-        <span>{t("progressPage.coverage.caption", { language })}</span>
+        <span>{t("progressPage.coverage.caption")}</span>
         <span className={p.meaning}>{t("progressPage.coverage.meaning")}</span>
       </p>
     </section>
