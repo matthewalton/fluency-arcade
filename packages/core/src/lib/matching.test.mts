@@ -11,6 +11,7 @@ import frEn from "../packs/fr-en/matching.json" with { type: "json" };
 import jaEn from "../packs/ja-en/matching.json" with { type: "json" };
 import jaWords from "../packs/ja-en/words.json" with { type: "json" };
 import koEn from "../packs/ko-en/matching.json" with { type: "json" };
+import koWords from "../packs/ko-en/words.json" with { type: "json" };
 import plEn from "../packs/pl-en/matching.json" with { type: "json" };
 import plWords from "../packs/pl-en/words.json" with { type: "json" };
 import { matchingSettingsSchema } from "../packs/schema.ts";
@@ -219,6 +220,17 @@ describe("clarifiers", () => {
 
     for (const given of ["heart", "the heart", "heart (organ)"]) {
       assert.ok(accepts(ko, "en", ["heart (organ)"], given), given);
+    }
+  });
+
+  it("accepts a Korean word's plain meaning, clarifier and all", () => {
+    const eunhaeng = koWords.find((w) => w.id === "은행.bank");
+
+    assert.ok(eunhaeng);
+    assert.equal(eunhaeng.base[0], "bank (money)");
+
+    for (const given of ["bank", "bank (money)"]) {
+      assert.ok(accepts(ko, "en", eunhaeng.base, given), given);
     }
   });
 
