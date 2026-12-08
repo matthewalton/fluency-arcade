@@ -2,11 +2,10 @@ import type {
   ProgressSeries,
   ProgressWindow,
 } from "@fluency-arcade/core/features/progress-page/progressSeries";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
-import { barHeights, rightLow, roundUp } from "./chartScale";
-import { dayText, monthText } from "./progressText";
-import { type Plot, TrendCard } from "./TrendCard";
+import { points, rightPlot, solidPlot, trendPlot } from "./chartPlots";
+import { TrendCard } from "./TrendCard";
 
 import p from "./progress.module.css";
 
@@ -21,61 +20,12 @@ export function Change({ text, good }: { text: string; good: boolean }) {
   return <span className={good ? p.change : p.changeDown}>{text}</span>;
 }
 
-/** Shares 0 to 1 as whole points; null stays null. */
-export const points = (v: number | null) =>
-  v === null ? null : Math.round(v * 100);
-
-/** What every trend chart's plot needs besides its values: the dates under it, or why there is none. */
-export async function plotFrame(
-  window: ProgressWindow,
-  series: ProgressSeries | null,
-) {
-  const t = await getTranslations();
-  const lang = await getLocale();
-
-  if (!series) {
-    return "loading" as const;
-  }
-
-  if (series.firstWeek) {
-    return "firstWeek" as const;
-  }
-
-  const now = series.points.at(-1)?.end ?? new Date(0);
-  const first = series.points.at(0)?.end ?? now;
-
-  return {
-    xStart:
-      window === "all"
-        ? monthText(series.since ?? first, now, lang)
-        : dayText(first, now, lang),
-    xEnd: t(`progressPage.now.${window}`),
-  };
-}
-
 /** SOLID ITEMS: how many items were SOLID at each point, with the count now and its change over the window. */
 export async function SolidChart({ window, series }: Props) {
   const t = await getTranslations();
-  const frame = await plotFrame(window, series);
   const per = t(`progressPage.per.${window}`);
-  const values = series?.points.map((pt) => pt.solid) ?? [];
-  const high = roundUp(values, 1);
   const change = series?.solidChange ?? null;
-
-  const plot: Plot | typeof frame =
-    typeof frame === "string"
-      ? frame
-      : {
-          ...frame,
-          heights: barHeights(values, 0, high),
-          yTop: t("progressPage.count", { n: high }),
-          yBot: t("progressPage.count", { n: 0 }),
-          aria: t("progressPage.solid.aria", {
-            per,
-            first: values.at(0) ?? 0,
-            last: values.at(-1) ?? 0,
-          }),
-        };
+  const plot = await trendPlot(window, series, per, solidPlot);
 
   return (
     <TrendCard
@@ -114,29 +64,10 @@ export async function SolidChart({ window, series }: Props) {
 /** RIGHT ANSWERS: the share right at each point, with the window's share and its change on the window before. */
 export async function RightChart({ window, series }: Props) {
   const t = await getTranslations();
-  const frame = await plotFrame(window, series);
   const per = t(`progressPage.per.${window}`);
-  const values = series?.points.map((pt) => points(pt.right)) ?? [];
-  const low = rightLow(values);
   const now = points(series?.window.right ?? null);
   const then = points(series?.before?.right ?? null);
-  const pct = (n: number | null) =>
-    n === null ? t("progressPage.noAnswers") : t("progressPage.percent", { n });
-
-  const plot: Plot | typeof frame =
-    typeof frame === "string"
-      ? frame
-      : {
-          ...frame,
-          heights: barHeights(values, low, 100),
-          yTop: t("progressPage.percent", { n: 100 }),
-          yBot: t("progressPage.percent", { n: low }),
-          aria: t("progressPage.right.aria", {
-            per,
-            first: pct(values.find((v) => v !== null) ?? null),
-            last: pct(values.at(-1) ?? null),
-          }),
-        };
+  const plot = await trendPlot(window, series, per, rightPlot);
 
   return (
     <TrendCard
