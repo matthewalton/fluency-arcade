@@ -61,7 +61,9 @@ export function Stik({
   return (
     // A mouse and touch easter egg only: Stik stays out of the tab order and
     // hidden from screen readers. Pressing it never takes focus, so the answer
-    // box keeps it (and a phone keeps its keyboard open).
+    // box keeps it (and a phone keeps its keyboard open). The reaction starts
+    // on click, not press: the new key swaps the element, and a press that
+    // lost its target would land on the parent and take focus after all.
     <span
       key={tap?.n ?? 0}
       className={`${styles.stik} ${styles[shown]} ${className ?? ""}`}
@@ -72,7 +74,7 @@ export function Stik({
       }
       data-pose={shown}
       aria-hidden="true"
-      onPointerDown={() => {
+      onClick={() => {
         setTap({
           pose: tapReaction(tap?.pose ?? null),
           from: pose,
