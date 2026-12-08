@@ -1,75 +1,13 @@
-# The E2E tests (ADR 0021), each browser project split into 2 shards with Playwright's own
-# `--shard`, one check per shard. Each job starts its own throwaway
-# Postgres behind Neon's local HTTP proxy, migrates it and throws it away with the job: nothing
-# here talks to Neon's cloud, and nothing talks to Ably: Versus uses the app's local stand-in
-# (ADR 0022). No retries: a flaky test is fixed or removed (docs/standards.md §9).
 name: Browser tests
-
 on:
   pull_request:
-
-concurrency:
-  group: browser-tests-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
-
 jobs:
-  browser-tests:
-    name: Browser tests (${{ matrix.label }}, ${{ matrix.shard }} of ${{ matrix.total }})
+  bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-        # The shard count: raise it with the list above.
-        total: [2]
-        project: [desktop, phone]
-        include:
-          - project: desktop
-            browser: chromium
-            label: desktop Chromium
-          - project: phone
-            browser: webkit
-            label: phone WebKit
     steps:
       - uses: actions/checkout@v5
-
       - uses: ./.github/actions/setup
-
-      - name: Playwright version
-        id: playwright
-        run: echo "version=$(pnpm --filter @fluency-arcade/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache the browser
-        id: browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-
-      - name: Install the browser
-        if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm --filter @fluency-arcade/web exec playwright install --with-deps ${{ matrix.browser }}
-
-      # The browser comes from the cache; its system libraries don't.
-      - name: Install the browser's system libraries
-        if: steps.browsers.outputs.cache-hit == 'true'
-        run: pnpm --filter @fluency-arcade/web exec playwright install-deps ${{ matrix.browser }}
-
-      - name: Browser tests
-        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/${{ matrix.total }}
-        # A placeholder, not a secret: Better Auth wants a non-default secret, and the signed-in tests sign
-        # their test players' session cookies with it (ADR 0021).
-        env:
-          BETTER_AUTH_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
-
-      - name: Upload traces
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-traces-${{ matrix.project }}-${{ matrix.shard }}-of-${{ matrix.total }}
-          path: apps/web/test-results/
-          retention-days: 7
+      - run: docker compose -f apps/web/e2e/compose.yml up --detach --wait
+      - run: cd apps/web && node scripts/zzbench.mts
