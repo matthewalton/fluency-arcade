@@ -1,8 +1,6 @@
 "use client";
 
-import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { useTranslations } from "next-intl";
-
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
 import {
   matchEnded,
   mayChangeSettings,
@@ -10,11 +8,12 @@ import {
   type RoomSnapshot,
   roundsWon,
   type Seat,
-} from "@/features/versus/versus";
-import type { RoomChoice } from "@/features/versus/versusRounds";
+} from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { useTranslations } from "next-intl";
 
 import { RoomSettingsLine } from "./RoomSettings";
-import { seatName } from "./seatName";
 
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";

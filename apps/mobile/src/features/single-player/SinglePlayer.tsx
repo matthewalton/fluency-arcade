@@ -6,18 +6,17 @@ import { Suspense, use } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { AreaHeader } from "@/components/AreaHeader";
 import { Screen } from "@/components/Screen";
-import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import {
   GauntletCard,
   GauntletCardFallback,
 } from "@/features/gauntlet/GauntletCard";
 import { useSettings } from "@/features/settings/SettingsProvider";
-import { SoundButton } from "@/features/sound/SoundButton";
 import { useSpeaks } from "@/game/minigames/listening/useDeviceVoices";
 import { MINIGAME_IDS, minigamesFor } from "@/game/minigames/mobileMinigames";
-import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
+import { colors, fonts } from "@/theme/theme";
 
 import { DirectionSwitch } from "./DirectionSwitch";
 import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
@@ -31,24 +30,11 @@ import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
  */
 export function SinglePlayer({ packId }: { packId: string }) {
   const t = useTranslations();
-  const router = useRouter();
   const { difficulty, direction, setDifficulty, setDirection } = useSettings();
 
   return (
     <Screen>
-      <View style={styles.bar}>
-        <PixelButton
-          variant="quiet"
-          label="<"
-          accessibilityLabel={t("nav.backAria")}
-          onPress={() => router.dismissTo("/")}
-          style={styles.back}
-        />
-        <SoundButton />
-      </View>
-      <Text accessibilityRole="header" style={styles.title}>
-        {t("nav.single")}
-      </Text>
+      <AreaHeader title={t("nav.single")} strip={colors.accent} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.setting}>
           <Text style={styles.settingLabel}>
@@ -124,29 +110,6 @@ function MinigameCards({ packId }: { packId: string }) {
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    // In line with the title strip's right edge, clear of its shadow.
-    marginRight: 8,
-  },
-  back: { minWidth: 44, paddingHorizontal: 12 },
-  // The area's title on a strip in its colour, on its own row under BACK.
-  title: {
-    marginTop: 14,
-    // Room for the strip's shadow.
-    marginRight: 8,
-    paddingVertical: 8,
-    fontFamily: fonts.pixelBold,
-    fontSize: 18,
-    letterSpacing: 5,
-    color: colors.ink,
-    textAlign: "center",
-    backgroundColor: colors.accent,
-    borderWidth: BORDER,
-    borderColor: colors.accent,
-    boxShadow: pixelShadow(6),
-  },
   // Clear of the title strip's shadow, so a card scrolls away under a gap.
   scroll: { marginTop: 12 },
   content: { gap: 22, paddingTop: 14, paddingRight: 8, paddingBottom: 16 },

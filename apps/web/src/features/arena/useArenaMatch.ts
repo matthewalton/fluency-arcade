@@ -1,3 +1,4 @@
+import { listenToChannel } from "@fluency-arcade/core/lib/realtimeLine";
 import { getPackShell } from "@fluency-arcade/core/packs/index";
 import * as Sentry from "@sentry/nextjs";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSpeaks } from "@/features/sound/useVoices";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
-import { listenToChannel } from "@/lib/realtimeLine";
+import { BROWSER_LINE } from "@/lib/browserLine";
 
 import {
   arenaChannel,
@@ -142,23 +143,28 @@ export function useArenaMatch(id: string, initial: ArenaView | null) {
   useEffect(() => {
     startFromEffect();
     const poll = window.setInterval(() => void refreshFromEffect(), POLL_MS);
-    const stop = listenToChannel(arenaChannel(id), () => arenaListen(id), {
-      onMessage: (name) => {
-        if (name === "match") {
-          void refreshFromEffect();
-        }
+    const stop = listenToChannel(
+      arenaChannel(id),
+      () => arenaListen(id),
+      {
+        onMessage: (name) => {
+          if (name === "match") {
+            void refreshFromEffect();
+          }
+        },
+        // The rival may have gone: the server checks presence on the next read.
+        onLeave: () => void refreshFromEffect(),
+        onOpen: () => {},
+        onFault: (fault, detail) => {
+          Sentry.captureMessage(`arena Ably connection ${fault}`, {
+            level: "error",
+            tags: { area: "arena", kind: fault },
+            extra: { ...detail },
+          });
+        },
       },
-      // The rival may have gone: the server checks presence on the next read.
-      onLeave: () => void refreshFromEffect(),
-      onOpen: () => {},
-      onFault: (fault, detail) => {
-        Sentry.captureMessage(`arena Ably connection ${fault}`, {
-          level: "error",
-          tags: { area: "arena", kind: fault },
-          extra: { ...detail },
-        });
-      },
-    });
+      BROWSER_LINE,
+    );
 
     return () => {
       window.clearInterval(poll);

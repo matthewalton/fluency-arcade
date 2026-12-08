@@ -1,7 +1,11 @@
+import type {
+  RoomSnapshot,
+  Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+
 import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import { useVersusDuel } from "@/features/versus/useVersusDuel";
 import type { useVersusRoom } from "@/features/versus/useVersusRoom";
-import type { RoomSnapshot, Seat } from "@/features/versus/versus";
 
 /** The room's server calls the duel makes. */
 export type DuelCalls = Pick<

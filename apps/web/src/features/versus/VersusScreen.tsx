@@ -4,6 +4,7 @@ import {
   COUNTDOWN_MS,
   DEFAULT_PACK_ID,
 } from "@fluency-arcade/core/config/game";
+import { hasForfeitedMatch } from "@fluency-arcade/core/features/versus/versus";
 import { getPackShell, listPacks } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
@@ -11,7 +12,6 @@ import type { ReactNode } from "react";
 
 import { usePackContent } from "@/features/language/usePackContent";
 import { useVersusRoom } from "@/features/versus/useVersusRoom";
-import { hasForfeitedMatch } from "@/features/versus/versus";
 import { useViewportHeight, viewportVars } from "@/lib/useViewportHeight";
 
 import { packVars } from "../../components/packVars";

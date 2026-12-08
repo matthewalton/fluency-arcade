@@ -1,8 +1,8 @@
+import type { VersusBandView } from "@fluency-arcade/core/features/versus/versusBand";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { ReactNode } from "react";
 
-import type { VersusBandView } from "@/features/versus/versusBand";
 import { VersusPairsGrid } from "@/game/minigames/matching-pairs/VersusPairsGrid";
 import type { Minigame } from "@/game/types";
 

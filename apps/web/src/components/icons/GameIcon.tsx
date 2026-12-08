@@ -1,6 +1,5 @@
+import type { GamePick } from "@fluency-arcade/core/features/versus/gameCards";
 import type { CSSProperties } from "react";
-
-import type { GamePick } from "@/game/gameCards";
 
 /**
  * Each Versus game card's pixel icon (round 37, VsPickD): a viewBox in icon

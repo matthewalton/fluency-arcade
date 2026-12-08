@@ -2,11 +2,10 @@
  * An Arena match's rows as they are stored, read without moving the match on.
  * The database is passed in, so `node --test` can see every statement sent.
  */
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import { asc, eq } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { z } from "zod";
-
-import type { Seat } from "@/features/versus/versus";
 
 import type * as schema from "../../../server/schema.ts";
 import { arenaMatch, arenaRound } from "../../../server/schema.ts";

@@ -1,13 +1,12 @@
 import { VERSUS } from "@fluency-arcade/core/config/game";
-import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
-import { headers } from "next/headers";
-import { z } from "zod";
-
 import {
   dealDraw,
   type RoomChoice,
   settleChoice,
-} from "@/features/versus/versusRounds";
+} from "@fluency-arcade/core/features/versus/versusRounds";
+import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
+import { headers } from "next/headers";
+import { z } from "zod";
 
 import { getAuth } from "../../../server/auth";
 import { getDb } from "../../../server/db";

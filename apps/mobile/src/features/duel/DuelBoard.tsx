@@ -18,7 +18,7 @@ import { PromptBoard } from "./PromptBoard";
  * How each minigame takes answers: controls in the strip under the shared
  * prompt, or its own play area in place of both once the first round is on.
  */
-const VIEWS: Record<
+export const VIEWS: Record<
   MobileRoundMinigameId,
   | { Controls: ComponentType<ControlsProps>; PlayArea?: never }
   | { PlayArea: ComponentType<PlayAreaProps>; Controls?: never }

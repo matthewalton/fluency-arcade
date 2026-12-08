@@ -1,4 +1,14 @@
 import { VERSUS } from "@fluency-arcade/core/config/game";
+import {
+  isRoomView,
+  matchEnded,
+  type RoomError,
+  type RoomSnapshot,
+  type RoomView,
+  type Seat,
+  SEAT_TOKEN_HEADER,
+} from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -16,17 +26,6 @@ import { changeRoomSettings } from "@/features/versus/server/versusSettings";
 import { listenToRoom } from "@/features/versus/versusChannel";
 import { keepSeat, readSeat } from "@/features/versus/versusSeat";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
-
-import {
-  isRoomView,
-  matchEnded,
-  type RoomError,
-  type RoomSnapshot,
-  type RoomView,
-  type Seat,
-  SEAT_TOKEN_HEADER,
-} from "./versus";
-import type { RoomChoice } from "./versusRounds";
 
 /** How often the room is asked for while the live connection is down. */
 const POLL_MS = 2_000;

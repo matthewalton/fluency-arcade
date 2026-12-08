@@ -4,6 +4,7 @@
  * Each player's challenges are private: a player's view never holds the
  * rival's prompts, only the rival's name, pack, rating and hearts.
  */
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import type { ArenaMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type {
   LangText,
@@ -12,7 +13,6 @@ import type {
   Side,
 } from "@fluency-arcade/core/game/types";
 
-import type { Seat } from "../versus/versus.ts";
 import type { AttackKind } from "./arenaAttacks.ts";
 
 /** The match's realtime channel: the server pings it when something changes; each browser then reads its own view. */

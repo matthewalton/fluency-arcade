@@ -1,8 +1,9 @@
 import { ARENA } from "@fluency-arcade/core/config/game";
+import { listenToChannel } from "@fluency-arcade/core/lib/realtimeLine";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { listenToChannel } from "@/lib/realtimeLine";
+import { BROWSER_LINE } from "@/lib/browserLine";
 
 import { arenaChannel } from "./arena";
 import { arenaLeave, arenaListen } from "./server/arenaActions";
@@ -108,18 +109,23 @@ export function useArenaSearch(packId: string) {
       return;
     }
 
-    return listenToChannel(arenaChannel(matchId), () => arenaListen(matchId), {
-      onMessage: (name) => {
-        // A rival took the seat: open the match now, not at the next retry.
-        if (name === "match") {
-          void askFromEffect();
-        }
+    return listenToChannel(
+      arenaChannel(matchId),
+      () => arenaListen(matchId),
+      {
+        onMessage: (name) => {
+          // A rival took the seat: open the match now, not at the next retry.
+          if (name === "match") {
+            void askFromEffect();
+          }
+        },
+        onLeave: () => {},
+        onOpen: () => {},
+        // A searcher not seen on the channel isn't paired; the retries carry on.
+        onFault: () => {},
       },
-      onLeave: () => {},
-      onOpen: () => {},
-      // A searcher not seen on the channel isn't paired; the retries carry on.
-      onFault: () => {},
-    });
+      BROWSER_LINE,
+    );
   }, [matchId, search?.paired]);
 
   /** Asks again after a failed search. */

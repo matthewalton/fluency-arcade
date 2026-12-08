@@ -1,5 +1,9 @@
+import {
+  otherSeat,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+
 import { makerPresence } from "@/features/versus/matchmaking";
-import { otherSeat, type Seat } from "@/features/versus/versus";
 
 import { presentClients, publish } from "../../../server/realtime";
 import { arenaChannel, arenaClientId, type ArenaView } from "../arena";

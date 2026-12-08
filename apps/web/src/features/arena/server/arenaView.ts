@@ -1,10 +1,15 @@
+import {
+  otherSeat,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+import {
+  claimedKeys,
+  seatRound,
+} from "@fluency-arcade/core/features/versus/versusPairs";
 import type { LangText, Side } from "@fluency-arcade/core/game/types";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { inArray } from "drizzle-orm";
-
-import { otherSeat, type Seat } from "@/features/versus/versus";
-import { claimedKeys, seatRound } from "@/features/versus/versusPairs";
 
 import { getDb } from "../../../server/db";
 import { user } from "../../../server/schema";

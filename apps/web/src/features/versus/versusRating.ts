@@ -4,9 +4,8 @@
  * server and the tests share it.
  */
 import { VERSUS_RATING } from "@fluency-arcade/core/config/game";
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import { eloAfter } from "@fluency-arcade/core/lib/elo";
-
-import type { Seat } from "./versus.ts";
 
 /** An account's rating in a pack and how many rated matches made it. */
 export interface Standing {
