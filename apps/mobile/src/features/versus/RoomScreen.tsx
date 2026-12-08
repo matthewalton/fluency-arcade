@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl";
 import { Screen } from "@/components/Screen";
 
 import { RoomMessage } from "./RoomMessage";
+import { SearchExpired } from "./SearchExpired";
 import { useCountdownReached } from "./useCountdownReached";
 import {
   type RoomCalls,
@@ -80,7 +81,7 @@ export function RoomScreen({ code }: { code: string }) {
   );
 }
 
-/** What the room shows now: an error, connecting, the waiting room or the match. */
+/** What the room shows now: an error, an expired search, connecting, the waiting room or the match. */
 function RoomPhase({
   state,
   room,
@@ -100,6 +101,10 @@ function RoomPhase({
     return (
       <RoomMessage title={t("versus.youLeft")} body={t("versus.youLeftBody")} />
     );
+  }
+
+  if (state.status === "expired") {
+    return <SearchExpired search={state.search} />;
   }
 
   if (state.status === "error") {

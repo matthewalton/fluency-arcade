@@ -14,6 +14,7 @@ import {
   GAUNTLET_MODES,
   RACE_TEXTS,
 } from "@fluency-arcade/core/config/game";
+import { MATCH_ENDS } from "@fluency-arcade/core/features/versus/versusRecord";
 import {
   ARENA_MINIGAME_IDS,
   VERSUS_MINIGAME_IDS,
@@ -59,8 +60,6 @@ export const OUTCOMES = [
 export const SEATS = ["p1", "p2"] as const;
 /** How an account's recorded game was played: on its own (solo, daily, practice, Gauntlet), in a versus room, in an Arena match, or against a bot (bot games were removed in #525; their old rows still read). */
 export const DUEL_MODES = ["solo", "versus", "bot", "arena"] as const;
-/** How a versus match ended: the loser ran out of hearts (or lost a Typing race), left before it was won, or a Typing race was a tie. */
-export const MATCH_ENDS = ["hearts", "left", "draw"] as const;
 
 /** How an Arena match ended: the loser ran out of hearts, or left (or dropped) before it was won. */
 export const ARENA_ENDS = ["hearts", "left"] as const;

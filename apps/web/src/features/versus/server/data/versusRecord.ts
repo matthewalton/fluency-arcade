@@ -1,13 +1,11 @@
+import type { VersusRecord } from "@fluency-arcade/core/features/versus/versusRecord";
 import { desc, eq, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { shownPackId } from "@/features/language/packCookie";
 import { readChosenPack } from "@/features/language/server/chosenPack";
-import {
-  type VersusRecord,
-  versusRecordOf,
-} from "@/features/versus/versusRecord";
+import { versusRecordOf } from "@/features/versus/versusRecord";
 
 import { getCurrentUser } from "../../../../server/data/user";
 import { getDb } from "../../../../server/db";

@@ -4,6 +4,7 @@ import {
   type Seat,
 } from "@fluency-arcade/core/features/versus/versus";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
+import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { useTranslations } from "use-intl";
@@ -15,11 +16,13 @@ import { colors, fonts } from "@/theme/theme";
 import { FaceOff } from "./FaceOff";
 import { RoomCodeRow } from "./RoomCodeRow";
 import { RoomSettingsLine } from "./RoomSettingsLine";
+import { SearchingRow } from "./SearchingRow";
 
 /**
  * The waiting room: two player cards face off; the code and SHARE wait
- * under them until the friend joins (then GET READY), over the room's
- * settings. BACK leaves the room.
+ * under them until the friend joins (in an open room, FINDING AN OPPONENT…
+ * and CANCEL instead), then GET READY, over the room's settings. BACK
+ * leaves the room.
  */
 export function VersusWaiting({
   snapshot,
@@ -34,6 +37,7 @@ export function VersusWaiting({
 }) {
   const t = useTranslations();
   const playSound = usePlaySound();
+  const router = useRouter();
   const joined = snapshot.players[otherSeat(seat)] != null;
   // The doorbell when the empty card fills; arriving to a room the rival is already in is silent.
   const wasJoined = useRef(joined);
@@ -60,6 +64,13 @@ export function VersusWaiting({
           <Text accessibilityRole="alert" style={styles.getReady}>
             {t("versus.getReady")}
           </Text>
+        ) : snapshot.open ? (
+          <SearchingRow
+            onCancel={() => {
+              onLeave();
+              router.dismissTo("/versus");
+            }}
+          />
         ) : (
           <RoomCodeRow code={snapshot.code} />
         )}
