@@ -16,7 +16,7 @@ import b from "./boards.module.css";
 
 /**
  * PROGRESS (board Wb52Progress): one count per label in the list's order,
- * each a link to its group, over the SOLID ITEMS and RIGHT ANSWERS charts.
+ * each a link to its group while it has items, over the SOLID ITEMS and RIGHT ANSWERS charts.
  * In the account's first week, a line takes the charts' place.
  */
 export function ProgressBoard({
@@ -46,7 +46,18 @@ export function ProgressBoard({
         {LABELS.map((label) => {
           const name = t(`wordbook.labels.${label}`);
 
-          return (
+          const inner = (
+            <>
+              <span className={b.countName}>
+                <LabelMeter label={label} />
+                {name}
+              </span>
+              <span className={b.countN}>{counts[label]}</span>
+            </>
+          );
+
+          // A label with no items has no group to jump to.
+          return counts[label] > 0 ? (
             <a
               key={label}
               href={`#${groupAnchor(label)}`}
@@ -56,12 +67,12 @@ export function ProgressBoard({
                 label: name.toLowerCase(),
               })}
             >
-              <span className={b.countName}>
-                <LabelMeter label={label} />
-                {name}
-              </span>
-              <span className={b.countN}>{counts[label]}</span>
+              {inner}
             </a>
+          ) : (
+            <span key={label} className={`${b.count} ${LABEL_CLASS[label]}`}>
+              {inner}
+            </span>
           );
         })}
       </div>
