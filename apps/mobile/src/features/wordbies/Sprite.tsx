@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   Animated,
   type ImageSourcePropType,
@@ -7,8 +6,11 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { stepRange } from "@/lib/pixelSteps";
+import { useSpriteClock } from "@/lib/useSpriteClock";
+
 import wordbieSheet from "../../../assets/brand/wordbies/wordbie.png";
-import { LINEAR, stepRange, WORDBIE_SIZE } from "./wordbiesLayout";
+import { WORDBIE_SIZE } from "./wordbiesLayout";
 
 type Size = { width: number; height: number };
 
@@ -42,28 +44,7 @@ function Sprite({
   still?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const [progress] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    if (still) {
-      return;
-    }
-
-    const play = Animated.timing(progress, {
-      toValue: 1,
-      duration: ms,
-      easing: LINEAR,
-      useNativeDriver: true,
-    });
-    const run = Animated.sequence([
-      Animated.delay(delayMs),
-      once ? play : Animated.loop(play),
-    ]);
-
-    run.start();
-
-    return () => run.stop();
-  }, [progress, ms, once, delayMs, still]);
+  const progress = useSpriteClock({ ms, still, once, delayMs });
 
   const translateX = progress.interpolate(
     stepRange(frames, -first * frame.width, -(first + frames) * frame.width),

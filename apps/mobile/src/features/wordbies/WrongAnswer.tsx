@@ -3,10 +3,9 @@ import { useEffect, useState } from "react";
 import { Animated, StyleSheet, Text } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { stepRange } from "@/lib/pixelSteps";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { BORDER, colors, fonts } from "@/theme/theme";
-
-import { stepRange } from "./wordbiesLayout";
 
 /** The shake after a wrong answer, a jump every 60 ms: the web's (`wordbies.module.css`). */
 const SHAKE = [-8, 8, -6, 4, 0];

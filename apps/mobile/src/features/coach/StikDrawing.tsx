@@ -1,11 +1,11 @@
 import { Animated, StyleSheet, View } from "react-native";
 
-import { ART } from "@/features/wordbies/wordbiesLayout";
+import { ART, heldRange } from "@/lib/pixelSteps";
+import { useSpriteClock } from "@/lib/useSpriteClock";
 import { colors } from "@/theme/theme";
 
 import stikSheet from "../../../assets/brand/wordbies/stikSheet.png";
 import {
-  heldRange,
   HOP,
   ORBIT,
   STIK_ART,
@@ -13,7 +13,6 @@ import {
   type StikPose,
   WOBBLE,
 } from "./stikArt";
-import { useStikClock } from "./useStikClock";
 
 /** As degrees, for a rotation. */
 const degrees = ({
@@ -39,13 +38,13 @@ export function StikDrawing({
 }) {
   const art = STIK_ART[pose];
   const once = "once" in art;
-  const frames = useStikClock(once ? ms : art.ms, still, once, onEnd);
+  const frames = useSpriteClock({ ms: once ? ms : art.ms, still, once, onEnd });
   const hops = pose === "cheer" && !still;
   const dizzy = pose === "dizzy";
-  const sway = useStikClock(
-    hops ? HOP.ms : WOBBLE.ms,
-    !(hops || dizzy) || still,
-  );
+  const sway = useSpriteClock({
+    ms: hops ? HOP.ms : WOBBLE.ms,
+    still: !(hops || dizzy) || still,
+  });
   const at = (values: readonly number[]) =>
     frames.interpolate(heldRange(values));
 
@@ -96,7 +95,7 @@ export function StikDrawing({
 
 /** Dizzy's two stars circling his head, half a circle apart. */
 function DizzyStars({ still }: { still: boolean }) {
-  const orbit = useStikClock(ORBIT.ms, still);
+  const orbit = useSpriteClock({ ms: ORBIT.ms, still });
   // Where a star is on its circle, `ahead` quarters on from the first.
   const orbitAt = (path: readonly number[], ahead: number) =>
     orbit.interpolate(

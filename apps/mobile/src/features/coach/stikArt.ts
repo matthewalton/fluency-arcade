@@ -6,7 +6,7 @@
  */
 import type { TapPose } from "@fluency-arcade/core/features/coach/stikTap";
 
-import { ART } from "../wordbies/wordbiesLayout.ts";
+import { ART } from "../../lib/pixelSteps.ts";
 
 /** The poses the app draws: idling, and every reaction a tap can play. */
 export type StikPose = "idle" | TapPose;
@@ -92,20 +92,3 @@ export const ORBIT = {
   x: [-13, 0, 11, 0],
   y: [0, 2, 0, -3],
 } as const;
-
-/**
- * An Animated interpolation over 0 to 1 that holds each of `values` for an
- * equal share, jumping between them (CSS's `steps(1, end)` keyframes): the
- * pixel style never eases.
- */
-export function heldRange(values: readonly number[]): {
-  inputRange: number[];
-  outputRange: number[];
-} {
-  const n = values.length;
-
-  return {
-    inputRange: values.flatMap((_, i) => [i / n, (i + 1) / n]),
-    outputRange: values.flatMap((v) => [v, v]),
-  };
-}

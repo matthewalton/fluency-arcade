@@ -9,11 +9,12 @@ import { type ReactNode, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { Stik } from "@/features/coach/Stik";
+import { ART } from "@/lib/pixelSteps";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { colors } from "@/theme/theme";
 
 import graveyard from "../../../assets/brand/wordbies/graveyard.png";
-import { ART, GROUND, STIK_LEFT } from "./wordbiesLayout";
+import { GROUND, STIK_LEFT } from "./wordbiesLayout";
 import { Knockout, type SceneSize, Walker } from "./WordbiesWalkers";
 
 /**

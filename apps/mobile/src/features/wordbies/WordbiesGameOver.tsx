@@ -8,13 +8,14 @@ import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { Stik } from "@/features/coach/Stik";
 import { ScoreRow } from "@/features/duel/ScoreRow";
+import { ART } from "@/lib/pixelSteps";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { colors, fonts } from "@/theme/theme";
 
 import graveyard from "../../../assets/brand/wordbies/graveyard.png";
 import { WordbieSprite } from "./Sprite";
-import { ART, GROUND, STIK_LEFT } from "./wordbiesLayout";
+import { GROUND, STIK_LEFT } from "./wordbiesLayout";
 import { WordbiesReview } from "./WordbiesReview";
 
 /** A score as the four digits the game shows (0031). */
