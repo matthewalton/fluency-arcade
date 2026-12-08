@@ -302,15 +302,16 @@ export const WORDBOOK = {
   focusWeakGap: 10,
   /** Most focus items FOCUS TODAY picks: as many as a practice duel needs. */
   focusItems: PRACTICE_MIN_MISSED,
-  /** Latest answers an opened row's HISTORY strip shows. */
+  /** Latest answers an opened row's BY GAME dot charts show, across its games. */
   historyAnswers: 20,
-  /** Right answers on each side of the speed line's comparison: the latest ones against as many before them. */
-  speedAnswers: 3,
-  /** How much quicker or slower (a share of the earlier average) reads as getting faster or slower. */
-  speedChange: 0.15,
-  /** Points of right rate a WHERE line sits below the best line to be the weak spot. */
+  /** The answer times at the bottom and top of a BY GAME dot chart; quicker and slower answers sit at its edges. */
+  chartFastMs: 1_000,
+  chartSlowMs: 4_000,
+  /** An opened row's recall chance under this shows in red. */
+  recallLowUnder: 0.6,
+  /** Points of right rate a BY GAME row sits below the best row to trip the player up. */
   weakSpotGap: 30,
-  /** Answers both lines need before one can be the weak spot. */
+  /** Answers both rows need before one can trip the player up. */
   weakSpotAnswers: 3,
 } as const;
 

@@ -13,12 +13,7 @@ import {
 } from "./fixtures/duel";
 import { seedHistory, WORDS, wrong } from "./fixtures/history";
 import { test } from "./fixtures/signedIn";
-import {
-  focusPractise,
-  openWordbook,
-  wordRow,
-  wrongAnswer,
-} from "./fixtures/wordbook";
+import { focusPractise, openWordbook, wordRow } from "./fixtures/wordbook";
 
 test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
   test.slow(
@@ -49,7 +44,7 @@ test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
 
   await expect(word).toContainText(en.wordbook.missedMeta);
   await word.click();
-  await expect(wrongAnswer(page, "zzzz")).toBeVisible();
+  await expect(page.getByText(en.wordbook.card.howWell)).toBeVisible();
 });
 
 // The countdown is run down with the clock, never waited out (#631). STUDY to

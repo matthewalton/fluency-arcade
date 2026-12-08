@@ -7,10 +7,8 @@ export const GAMES = ["all", "word-strike", "gap", "match", "typing"] as const;
 export type GameFilter = (typeof GAMES)[number];
 
 /** Whether a prompt kind belongs to the game. */
-export const inGame = (
-  kind: PromptKind,
-  game: Exclude<GameFilter, "all">,
-): boolean => wayOf(kind).minigame === GAME_MINIGAME[game];
+const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean =>
+  wayOf(kind).minigame === GAME_MINIGAME[game];
 
 export const GAME_MINIGAME = {
   "word-strike": "word-strike",
@@ -95,7 +93,7 @@ export const longestRun = (
   );
 
 /** Lower case with accents taken off, so "cafe" finds "café". */
-export const fold = (s: string): string =>
+const fold = (s: string): string =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 /**

@@ -28,11 +28,16 @@ export const wordRow = (page: Page, start: string | string[]) =>
     name: new RegExp(`^(?:${[start].flat().map(escapeRegExp).join("|")}) `),
   });
 
-/** One of the opened row's wrong answers. */
-export const wrongAnswer = (page: Page, given: string) =>
-  wordbook(page)
-    .getByRole("listitem")
-    .filter({ hasText: new RegExp(`^${escapeRegExp(given)}`) });
+/**
+ * A dot chart in the opened row's BY GAME, by how many answers it shows and
+ * a pattern its answers' names match, oldest first ("right in 2.0s, wrong").
+ */
+export const answersChart = (page: Page, n: number, answers: RegExp) =>
+  wordbook(page).getByRole("img", {
+    name: new RegExp(
+      `^${escapeRegExp(t("wordbook.card.chartAria", { n, answers: "" }))}${answers.source}`,
+    ),
+  });
 
 /** FOCUS TODAY's PRACTISE, enabled, over `n` focus items. */
 export const focusPractise = (page: Page, n: number) =>

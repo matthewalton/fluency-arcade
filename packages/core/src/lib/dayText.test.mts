@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { en } from "../i18n/en.ts";
-import { dateText, dayText } from "./dayText.ts";
+import { dateText, dayDateText, dayText } from "./dayText.ts";
 
 /** Noon `days` local calendar days before today, clear of midnight. */
 const daysBack = (days: number) => {
@@ -46,5 +46,16 @@ describe("dateText", () => {
 
   it("formats dates in the interface language it is given", () => {
     assert.equal(dateText(new Date(2024, 10, 26, 12), "fr", t), "26 NOV.");
+  });
+});
+
+describe("dayDateText", () => {
+  it("says TODAY for today, else the day before the short month", () => {
+    assert.equal(dayDateText(daysBack(0), "en", t), "TODAY");
+    assert.equal(dayDateText(new Date(2024, 10, 21, 12), "en", t), "21 NOV");
+  });
+
+  it("keeps the interface language's month word", () => {
+    assert.equal(dayDateText(new Date(2024, 10, 21, 12), "fr", t), "21 NOV.");
   });
 });
