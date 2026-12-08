@@ -401,7 +401,9 @@ describe("a Multiple choice room", () => {
           [round.reveal.text],
         );
 
-        const optionWords = options.map((o) => byText(round, o));
+        const optionWords = options.map((o) =>
+          o === round.reveal.text ? [w] : byText(round, o),
+        );
 
         for (const [i, a] of optionWords.entries()) {
           for (const b of optionWords.slice(i + 1)) {
