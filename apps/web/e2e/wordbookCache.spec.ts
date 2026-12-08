@@ -22,7 +22,7 @@ import {
 } from "./fixtures/versus";
 import {
   openWordbook,
-  practiseButton,
+  wordbookReady,
   wordRow,
   wrongAnswer,
 } from "./fixtures/wordbook";
@@ -43,7 +43,7 @@ const test = signedIn.extend<{ rival: Page }>({
   },
 });
 
-/** Missed words, so the Wordbook has PRACTISE MISSED WORDS to wait on. */
+/** Missed words, so the Wordbook has a list to wait on. */
 const seedMissed = (userId: string) =>
   seedHistory(userId, [
     {
@@ -106,7 +106,7 @@ async function study(page: Page) {
   await expectHydrated(link);
   await link.click();
   await expect(page).toHaveURL("/wordbook");
-  await expect(practiseButton(page)).toBeEnabled();
+  await wordbookReady(page);
 }
 
 /**

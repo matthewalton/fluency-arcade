@@ -204,6 +204,11 @@
   height: calc(16px * var(--s));
 }
 
+.playIcon {
+  width: 8px;
+  height: 14px;
+}
+
 .filterCount {
   display: grid;
   place-items: center;

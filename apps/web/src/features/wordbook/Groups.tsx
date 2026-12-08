@@ -18,6 +18,7 @@ import { Row } from "./Row";
 import { useBook } from "./useBook";
 import type { WordbookNav } from "./useWordbookNav";
 import { WordbookLink } from "./WordbookLink";
+import { groupAnchor } from "./wordbookUrl";
 
 import w from "./wordbook.module.css";
 
@@ -90,7 +91,12 @@ function Group({
       : t("wordbook.filteredCount", { n: group.matched, total: group.total });
 
   return (
-    <div role="group" aria-labelledby={`${id}-name`} className={w.group}>
+    <div
+      role="group"
+      id={groupAnchor(label)}
+      aria-labelledby={`${id}-name`}
+      className={w.group}
+    >
       <h3 className={w.groupHeading}>
         <Button
           className={`${w.groupHead} ${LABEL_CLASS[label]}`}

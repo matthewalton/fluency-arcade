@@ -1,0 +1,330 @@
+/*
+ * FOCUS TODAY and PROGRESS over the Wordbook's list (round 52, option A):
+ * two boards on the grid, stacked FOCUS TODAY first, side by side on a
+ * desktop with PROGRESS on the left, as the board draws them.
+ */
+
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(22px * var(--s));
+  align-items: stretch;
+
+  /* Room for the boards' shadows, as the panel under them has. */
+  margin-bottom: calc(22px * var(--s));
+}
+
+.board {
+  --focus-shadow: 8px;
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(16px * var(--s));
+  min-width: 0;
+  padding: calc(18px * var(--s)) calc(20px * var(--s));
+  color: var(--ink);
+  background: var(--board);
+  border: var(--border);
+  box-shadow: 8px 8px 0 #000;
+}
+
+.focus {
+  gap: calc(14px * var(--s));
+}
+
+.boardHead {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(15px * var(--s));
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.since {
+  margin-inline-start: auto;
+  font-size: calc(13px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* Sentences: the weak spot, the new account's line, the first week's line. */
+.text {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  line-height: 1.4;
+}
+
+.muted {
+  color: #4a4060;
+}
+
+.caption {
+  font-size: calc(12px * var(--s));
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.action {
+  gap: 10px;
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: calc(16px * var(--s));
+}
+
+.action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ---------- FOCUS TODAY ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px 10px 2px 8px;
+  background: #fff;
+  border: 3px solid var(--ink);
+}
+
+.chipWord {
+  min-width: 0;
+  font-family: var(--font-words);
+  font-size: calc(20px * var(--s));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.weak {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+/* ---------- PROGRESS ---------- */
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.count {
+  --focus-shadow: 0px;
+  --focus-border: 3px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  color: var(--ink);
+  text-decoration: none;
+  border: 3px solid var(--ink);
+}
+
+.countName {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: calc(12px * var(--s));
+  letter-spacing: 1px;
+}
+
+.countN {
+  font-size: calc(28px * var(--s));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(24px * var(--s));
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+
+.value {
+  font-size: calc(20px * var(--s));
+  font-weight: 700;
+}
+
+.change {
+  font-size: calc(13px * var(--s));
+  font-weight: 700;
+  color: #1f7a6c;
+  letter-spacing: 1px;
+}
+
+.changeDown {
+  font-size: calc(13px * var(--s));
+  font-weight: 700;
+  color: var(--wrong-ink);
+  letter-spacing: 1px;
+}
+
+.bars {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: calc(56px * var(--s));
+  border-bottom: 3px solid var(--ink);
+}
+
+.bar,
+.barNow {
+  flex: 1 1 0;
+  background: var(--line);
+}
+
+.barNow {
+  background: var(--player);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(10px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* ---------- Loading: flat blocks where the numbers, bars and chips go ---------- */
+
+.block {
+  display: block;
+  background: var(--track);
+}
+
+.countBlock {
+  width: 44px;
+  height: calc(28px * var(--s));
+  background: rgb(42 36 64 / 12%);
+}
+
+.valueBlock {
+  width: 96px;
+  height: 24px;
+}
+
+.chartBlock {
+  height: calc(74px * var(--s));
+}
+
+.chipBlock {
+  height: 40px;
+}
+
+.lineBlock {
+  width: 78%;
+  height: 18px;
+}
+
+.actionBlock {
+  width: 152px;
+  height: 48px;
+}
+
+/* ---------- Desktop: side by side, PROGRESS on the left ---------- */
+
+/* Breakpoint from src/config/layout.ts. */
+@media (width >= 1200px) {
+  .band {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: calc(28px * var(--s));
+  }
+
+  .progress {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .focus {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (width < 600px) {
+  .board {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .count {
+    padding: 6px 8px 8px;
+  }
+
+  .countName {
+    font-size: 11px;
+  }
+
+  .countN {
+    font-size: 22px;
+  }
+
+  .charts {
+    gap: 14px;
+  }
+
+  .changeDown {
+    font-size: calc(13px * var(--s));
+    font-weight: 700;
+    color: var(--wrong-ink);
+    letter-spacing: 1px;
+  }
+
+  .bars {
+    height: 40px;
+  }
+
+  .chartBlock {
+    height: 58px;
+  }
+
+  .chipWord {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves. */
+}

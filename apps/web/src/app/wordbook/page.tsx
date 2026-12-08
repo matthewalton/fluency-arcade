@@ -5,13 +5,14 @@ import { Suspense } from "react";
 
 import { InScreen } from "@/components/InScreen";
 import { AreaFallback } from "@/components/ScreenFallbacks";
-import { loadWeekSummary } from "@/features/coach/server/data/weekSummary";
 import { shownPackId } from "@/features/language/packCookie";
 import { readChosenPack } from "@/features/language/server/chosenPack";
-import { loadChosenMissedLists } from "@/features/study/server/data/missed";
 import { Book } from "@/features/wordbook/Book";
 import { BookSkeleton } from "@/features/wordbook/BookSkeleton";
-import { loadWordbookGroups } from "@/features/wordbook/server/wordbookPage";
+import {
+  loadWordbookBoards,
+  loadWordbookGroups,
+} from "@/features/wordbook/server/wordbookPage";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
 
@@ -59,16 +60,14 @@ async function Page({
   // While the search or a filter is on, the browser filters every item and
   // cuts each group to its shown rows itself.
   const whole = isFiltering(loaded.filters);
-  // Null for a failed read (a guest never sees the Book), as are the summary
-  // and the missed lists, read with the page so PRACTISE MISSED WORDS is
-  // settled in the first render.
-  const [book, summary, missed] = await Promise.all([
+  // Null for a failed read (a guest never sees the Book), as are the boards,
+  // read with the page so FOCUS TODAY and PROGRESS are in the first render.
+  const [book, boards] = await Promise.all([
     readBook(packId, whole ? "all" : loaded.shown),
-    readSummary(packId),
-    readMissed(),
+    readBoards(packId),
   ]);
 
-  return <Book book={book} summary={summary} missed={missed} />;
+  return <Book book={book} boards={boards} />;
 }
 
 async function readBook(...args: Parameters<typeof loadWordbookGroups>) {
@@ -82,22 +81,11 @@ async function readBook(...args: Parameters<typeof loadWordbookGroups>) {
   }
 }
 
-async function readMissed() {
+async function readBoards(packId: string) {
   try {
-    return await loadChosenMissedLists();
+    return await loadWordbookBoards(packId);
   } catch (error) {
-    // The Wordbook shows without PRACTISE MISSED WORDS; the cause goes to the server log.
-    console.error(error);
-
-    return null;
-  }
-}
-
-async function readSummary(packId: string) {
-  try {
-    return await loadWeekSummary(packId);
-  } catch (error) {
-    // The Wordbook shows without Stik's summary; the cause goes to the server log.
+    // The Wordbook shows without FOCUS TODAY and PROGRESS; the cause goes to the server log.
     console.error(error);
 
     return null;

@@ -2,12 +2,11 @@ import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import { getTranslations } from "next-intl/server";
 
-import { CoachBubble } from "../coach/CoachBubble";
+import { BoardsSkeleton } from "./BoardsSkeleton";
 import { GroupHead, LABEL_CLASS } from "./GroupHead";
 import { chevron, deckIcon, funnel } from "./WordbookIcons";
 
 import u from "../../components/ui/ui.module.css";
-import c from "../coach/coach.module.css";
 import styles from "../duel/game.module.css";
 import w from "./wordbook.module.css";
 
@@ -53,8 +52,8 @@ function SkeletonRow({ bars }: { bars: (typeof BARS)[number] }) {
 }
 
 /**
- * The Wordbook while it loads (board Wb52List, loading): Stik's dots, the
- * search, FILTER and export row, and each label's header with its words in
+ * The Wordbook while it loads (boards Wb52List and Wb52 option A, loading):
+ * FOCUS TODAY and PROGRESS with their numbers still blocks, the search, FILTER and export row, and each label's header with its words in
  * place and its count still a bar, the first groups over rows of shapes, in
  * the real classes so the Book replaces it without anything moving. Inert:
  * nothing in it can be focused or pressed, and screen readers hear only
@@ -70,7 +69,7 @@ export async function BookSkeleton({ shell = false }: { shell?: boolean }) {
         {t("wordbook.loading")}
       </p>
       <div className={w.skeleton} inert>
-        <CoachBubble line={null} className={`${c.week} ${c.strip}`} />
+        <BoardsSkeleton />
         <div className={w.panel}>
           <div className={w.listHead}>
             <div className={w.tools}>

@@ -296,6 +296,16 @@ export const WORDBOOK = {
   /** Rows each label's group shows before SHOW 20 MORE, and how many that adds. */
   groupFirst: 5,
   groupMore: 20,
+  /** Days in one of PROGRESS's weeks and in the weak spot's week: rolling, ending now. */
+  weekDays: 7,
+  /** Weeks PROGRESS's charts draw at most, this week last. */
+  chartWeeks: 6,
+  /** Answers a prompt kind needs in the week to count for FOCUS TODAY's weak spot. */
+  focusWeakAnswers: 10,
+  /** Points of right answers FOCUS TODAY's weak spot sits at least below the rest of the week's answers. */
+  focusWeakGap: 10,
+  /** Most focus items FOCUS TODAY picks: as many as a practice duel needs. */
+  focusItems: PRACTICE_MIN_MISSED,
   /** Latest answers an opened row's HISTORY strip shows. */
   historyAnswers: 20,
   /** Right answers on each side of the speed line's comparison: the latest ones against as many before them. */

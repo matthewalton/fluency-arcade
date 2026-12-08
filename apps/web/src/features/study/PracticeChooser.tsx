@@ -20,8 +20,7 @@ import { usePracticeWays } from "./usePracticeWays";
 import w from "../wordbook/wordbook.module.css";
 
 /**
- * The practice chooser on its own, for PRACTISE MISSED WORDS outside the
- * Wordbook (Stik's hub tip): every way to practise the account's missed
+ * The practice chooser for PRACTISE MISSED WORDS in Stik's hub tip: every way to practise the account's missed
  * items, shown once their counts have loaded.
  */
 export function PracticeChooser({
@@ -35,18 +34,14 @@ export function PracticeChooser({
 }) {
   const ways = usePracticeWays(pack, userId);
 
-  return (
-    ways && <PracticeChooserDialog ways={ways} only={null} onClose={onClose} />
-  );
+  return ways && <PracticeChooserDialog ways={ways} onClose={onClose} />;
 }
 
-export function PracticeChooserDialog({
+function PracticeChooserDialog({
   ways,
-  only,
   onClose,
 }: {
   ways: (PracticeWay & { count: number })[];
-  only: readonly string[] | null;
   onClose: () => void;
 }) {
   const t = useTranslations();
@@ -91,7 +86,7 @@ export function PracticeChooserDialog({
               {way.count >= PRACTICE_MIN_MISSED ? (
                 <Link
                   href="/play"
-                  onNavigate={() => startPractice(way.kind, only)}
+                  onNavigate={() => startPractice(way.kind)}
                   className={w.way}
                   aria-label={aria}
                 >

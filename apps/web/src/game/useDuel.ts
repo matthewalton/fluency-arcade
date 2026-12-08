@@ -40,8 +40,9 @@ export interface DailyRun {
  * scores and word history (accounts only). A versus controller would replace the fuse/CPU part
  * with server messages while reusing `duelReducer` and the same screen.
  *
- * A practice duel (accounts only) deals only the missed items in `practice`
- * (read with the page, so they are there before START), any tier, and keeps
+ * A practice duel (accounts only) deals only the items in `practice` (the
+ * missed items, read with the page so they are there before START, or
+ * FOCUS TODAY's focus items), any tier, and keeps
  * no best score; its rounds still go into word history.
  *
  * A daily challenge (accounts only) asks the day's fixed set in order and ends
@@ -77,6 +78,8 @@ export function useDuel(
 
   // The duel's draw order; each duel, play again included, starts a fresh one.
   const drawRef = useRef<RoundDraw | null>(null);
+  // Whether a practice duel has dealt yet: its first deal is every practice item.
+  const practisedRef = useRef(false);
   // The missed list as loaded, until the reducer's copy is in state.
   const loadedMissedRef = useRef<string[] | null>(null);
   // The account's due items in this duel's prompt kinds, most at risk first:
@@ -215,7 +218,8 @@ export function useDuel(
 
   /**
    * A fresh draw order for a new duel, with the due items worked in early. A
-   * practice duel deals only its missed items; play again leaves out those
+   * practice duel deals only its items, all of them the first time (FOCUS
+   * TODAY's include LEARNING items never missed); play again leaves out those
    * answered right since, until every one has been, then deals them all again.
    */
   const startDraw = () => {
@@ -226,7 +230,10 @@ export function useDuel(
     const missed = stateRef.current.lastMissed ?? loadedMissedRef.current;
 
     if (practice && minigame.startPracticeDraw) {
-      const left = missed ? keepOnly(practice, missed) : [];
+      const left =
+        practisedRef.current && missed ? keepOnly(practice, missed) : [];
+
+      practisedRef.current = true;
 
       return minigame.startPracticeDraw(
         pack,
