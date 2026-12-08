@@ -66,3 +66,19 @@ export function stikReaction(
 
   return { pose: outcome.reason === "timeout" ? "shrug" : "miss", reactMs };
 }
+
+/** The reactions a tap on Stik picks from: every pose drawn, bar idle and wait. */
+const TAP_POSES = ["wave", "cheer", "right", "shrug", "dizzy", "miss"] as const;
+
+/**
+ * The reaction a tap on Stik plays (#626): a random one of his poses, never
+ * the one the last tap played (`last`).
+ */
+export function tapReaction(
+  last: StikPose | null,
+  random: () => number = Math.random,
+): StikPose {
+  const poses = TAP_POSES.filter((pose) => pose !== last);
+
+  return poses[Math.floor(random() * poses.length)];
+}
