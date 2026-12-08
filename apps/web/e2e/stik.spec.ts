@@ -1,5 +1,5 @@
 import { en } from "@fluency-arcade/core/i18n/en";
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 import { targetFor } from "./fixtures/answers";
@@ -22,22 +22,24 @@ const stik = (page: Page) =>
 /** A tap's reaction: any pose but idle and wait. */
 const REACTION = /^(wave|cheer|right|shrug|dizzy|miss)$/;
 
-const pose = (locator: Locator) => locator.getAttribute("data-pose");
-
 test("a click on the hub's Stik plays a reaction, a new one each time", async ({
   page,
 }) => {
+  // Every random pick takes the last choice, so the reactions are known:
+  // miss, then dizzy, as the same one never plays twice in a row.
+  await page.addInitScript(() => {
+    Math.random = () => 0.99;
+  });
   await page.goto("/");
   const hubStik = stik(page);
 
+  // The coach's tip typed out, so his own pose stays put.
+  await expect(page.locator('[data-phase="done"]')).toBeVisible();
   await expectHydrated(hubStik);
   await hubStik.click();
-  await expect(hubStik).toHaveAttribute("data-pose", REACTION);
-  const first = await pose(hubStik);
-
+  await expect(hubStik).toHaveAttribute("data-pose", "miss");
   await hubStik.click();
-  await expect(hubStik).toHaveAttribute("data-pose", REACTION);
-  expect(await pose(hubStik)).not.toBe(first);
+  await expect(hubStik).toHaveAttribute("data-pose", "dizzy");
 });
 
 test("a click on Stik mid-duel keeps the answer box's focus, and a right answer's reaction replaces his", async ({
