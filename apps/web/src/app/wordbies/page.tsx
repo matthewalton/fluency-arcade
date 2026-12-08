@@ -9,10 +9,14 @@ import { loadScreen } from "@/server/data/screen";
 
 import styles from "@/features/duel/game.module.css";
 
+/** A run, like the daily duel: not indexed. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t("wordbies.title") };
+  return {
+    title: t("wordbies.title"),
+    robots: { index: false },
+  };
 }
 
 /** The shell is static; the run streams in once the chosen pack and the account are read (ADR 0011). */
