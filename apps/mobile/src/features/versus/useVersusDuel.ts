@@ -1,4 +1,3 @@
-import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
 import {
   otherSeat,
   type RoomSnapshot,
@@ -6,6 +5,8 @@ import {
 } from "@fluency-arcade/core/features/versus/versus";
 import {
   firstFrame,
+  firstView,
+  frameView,
   toRound,
   versusFrame,
 } from "@fluency-arcade/core/features/versus/versusFrame";
@@ -35,14 +36,11 @@ export function useVersusDuel(
   const [state, dispatch] = useReducer(duelReducer, undefined, () =>
     initialDuel(toRound(snapshot.rounds[0]), { versus: true }),
   );
-  const [fuseLit, setFuseLit] = useState(FUSE_SEGMENTS);
+  /** What the frames draw: prompts shown, the fuse, a shared board's lockout pips. */
+  const [view, setView] = useState(firstView);
   const [pending, setPending] = useState<number | null>(null);
   /** What this player answered, by round number: the result shows their pick against the answer. */
   const given = useRef(new Map<number, string>());
-  /** Rounds whose prompt has shown. */
-  const [started, setStarted] = useState(0);
-  /** A shared board: the WRONG band's pips still lit while a wrong pair holds this seat off it. */
-  const [pips, setPips] = useState(0);
   // What the reducer has been told so far.
   const done = useRef(firstFrame());
 
@@ -61,15 +59,7 @@ export function useVersusDuel(
       dispatch(action);
     }
 
-    setStarted(step.done.started);
-
-    if (step.fuseLit !== null) {
-      setFuseLit(step.fuseLit);
-    }
-
-    if (step.pips !== null) {
-      setPips(step.pips);
-    }
+    setView((v) => frameView(v, step));
 
     if (step.nudge) {
       nudge();
@@ -84,6 +74,7 @@ export function useVersusDuel(
   }, []);
 
   /** The round on screen, as the server last described it. */
+  const { started, fuseLit, pips } = view;
   const current = started > 0 ? (snapshot.rounds[started - 1] ?? null) : null;
 
   /** Sends an answer; settles once the server has replied (or the send failed). */

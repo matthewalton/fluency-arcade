@@ -10,7 +10,13 @@ import { describe, it } from "node:test";
 
 import { FUSE_SEGMENTS, RULES } from "../../config/game.ts";
 import type { RoomSnapshot, VersusRound } from "./versus.ts";
-import { firstFrame, toRound, versusFrame } from "./versusFrame.ts";
+import {
+  firstFrame,
+  firstView,
+  frameView,
+  toRound,
+  versusFrame,
+} from "./versusFrame.ts";
 
 const START = 10_000;
 const FUSE = 8_000;
@@ -217,5 +223,48 @@ describe("versusFrame", () => {
     );
 
     assert.deepEqual(step.actions, [{ type: "gameOver", forfeit: true }]);
+  });
+});
+
+describe("frameView", () => {
+  const step = (over: {
+    started?: number;
+    fuseLit?: number | null;
+    pips?: number | null;
+  }) => ({
+    done: { ...firstFrame(), started: over.started ?? 0 },
+    fuseLit: over.fuseLit ?? null,
+    pips: over.pips ?? null,
+  });
+
+  it("starts before the first prompt, with the fuse full and no pips", () => {
+    assert.deepEqual(firstView(), {
+      started: 0,
+      fuseLit: FUSE_SEGMENTS,
+      pips: 0,
+    });
+  });
+
+  it("takes the frame's prompts shown, fuse and pips", () => {
+    assert.deepEqual(
+      frameView(firstView(), step({ started: 2, fuseLit: 5, pips: 3 })),
+      { started: 2, fuseLit: 5, pips: 3 },
+    );
+  });
+
+  it("keeps the fuse and pips a frame leaves as they are", () => {
+    const view = { started: 1, fuseLit: 4, pips: 2 };
+
+    assert.deepEqual(frameView(view, step({ started: 2 })), {
+      started: 2,
+      fuseLit: 4,
+      pips: 2,
+    });
+  });
+
+  it("answers the same view when nothing changed, so the screen doesn't redraw", () => {
+    const view = { started: 1, fuseLit: 4, pips: 0 };
+
+    assert.equal(frameView(view, step({ started: 1, fuseLit: 4 })), view);
   });
 });

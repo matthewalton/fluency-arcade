@@ -54,6 +54,44 @@ interface FrameStep {
   nudge: boolean;
 }
 
+/** What the screen draws from the frames: one value, so a frame sets it once. */
+export interface FrameView {
+  /** Rounds whose prompt has shown. */
+  started: number;
+  /** The open round's fuse segments still lit. */
+  fuseLit: number;
+  /** A shared board: the WRONG band's pips still lit while a wrong pair holds this seat off it; 0 when free to play. */
+  pips: number;
+}
+
+/** The screen before the first frame: no prompt yet, the fuse full, no pips. */
+export const firstView = (): FrameView => ({
+  started: 0,
+  fuseLit: FUSE_SEGMENTS,
+  pips: 0,
+});
+
+/**
+ * The screen after a frame. The same object when nothing changed, so a state
+ * setter given it skips the redraw most frames would otherwise cost.
+ */
+export function frameView(
+  view: FrameView,
+  step: Pick<FrameStep, "done" | "fuseLit" | "pips">,
+): FrameView {
+  const next = {
+    started: step.done.started,
+    fuseLit: step.fuseLit ?? view.fuseLit,
+    pips: step.pips ?? view.pips,
+  };
+
+  return next.started === view.started &&
+    next.fuseLit === view.fuseLit &&
+    next.pips === view.pips
+    ? view
+    : next;
+}
+
 /** The countdown number the server's clock says is showing. */
 function countdownAt(first: VersusRound, now: number): number {
   const left = first.startsAt - now;
