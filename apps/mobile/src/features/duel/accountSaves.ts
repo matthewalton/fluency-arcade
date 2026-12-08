@@ -29,6 +29,8 @@ import { randomUUID } from "expo-crypto";
 import { api } from "@/features/account/api";
 import { dailyQuery } from "@/features/daily/dailyStatus";
 
+import { readDuelReadsAgain } from "./duelReads";
+
 /** Which account's game this is: the pack, the minigame, the direction it asked in, and for a daily challenge the UTC day of its set. */
 export type DuelMeta = {
   packId: string;
@@ -179,9 +181,7 @@ async function saveGame(
       );
     }
 
-    // A solo duel's START AGAIN draws from the due cards and comebacks as this game left them.
-    await queryClient.invalidateQueries({ queryKey: ["due", meta.packId] });
-    await queryClient.invalidateQueries({ queryKey: ["missed", meta.packId] });
+    await readDuelReadsAgain(queryClient, meta.packId);
 
     return true;
   } catch {

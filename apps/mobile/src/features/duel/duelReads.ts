@@ -1,7 +1,11 @@
 import { isMissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import { dueIdsOf, isDueCards } from "@fluency-arcade/core/game/fsrs/dueCards";
 import type { PromptKind } from "@fluency-arcade/core/game/types";
-import { queryOptions, skipToken } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  queryOptions,
+  skipToken,
+} from "@tanstack/react-query";
 
 import { api } from "@/features/account/api";
 
@@ -66,3 +70,16 @@ export const missedQuery = (
       : skipToken,
     select: (lists) => [...new Set(Object.values(lists).flat())],
   });
+
+/**
+ * Reads a pack's due cards and missed lists again once a game is kept, so a
+ * solo duel's START AGAIN draws from them as that game left them.
+ */
+export async function readDuelReadsAgain(
+  queryClient: QueryClient,
+  packId: string,
+): Promise<void> {
+  await queryClient.invalidateQueries({ queryKey: ["due", packId] });
+  // Every prompt kinds' missed lists in the pack: the key's prefix.
+  await queryClient.invalidateQueries({ queryKey: ["missed", packId] });
+}
