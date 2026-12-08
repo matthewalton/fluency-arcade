@@ -15,9 +15,8 @@ export const STOP = STIK_LEFT + 30 * ART;
 /** The scene's ground line, where Stik and the Wordbies stand. */
 export const GROUND = 14 * ART;
 
-/** One frame of each sheet, in points. */
+/** One frame of the Wordbie sheet, in points. */
 export const WORDBIE_SIZE = { width: 32 * ART, height: 40 * ART };
-export const STIK_SIZE = { width: 40 * ART, height: 44 * ART };
 
 /** A word tag's type and edges. */
 export const TAG = { font: 15, padY: 3, padX: 7, edge: 3, maxWidth: 112 };

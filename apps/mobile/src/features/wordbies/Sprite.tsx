@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Animated,
   type ImageSourcePropType,
@@ -7,14 +7,13 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import stikSheet from "../../../assets/brand/wordbies/stikSheet.png";
 import wordbieSheet from "../../../assets/brand/wordbies/wordbie.png";
-import { LINEAR, stepRange, STIK_SIZE, WORDBIE_SIZE } from "./wordbiesLayout";
+import { LINEAR, stepRange, WORDBIE_SIZE } from "./wordbiesLayout";
 
 type Size = { width: number; height: number };
 
 /**
- * One sprite of a sheet, its frames side by side on row `row`: frames
+ * One sprite of a sheet, its frames side by side: frames
  * `first` to `first + frames - 1` play over `ms`, one jump a frame, on a
  * loop or `once` (holding the last), after `delayMs` on the first frame.
  * `still` holds the first frame (reduced motion, or a paused run).
@@ -24,32 +23,26 @@ function Sprite({
   source,
   frame,
   sheet,
-  row = 0,
   first = 0,
   frames,
   ms,
   once = false,
   delayMs = 0,
   still = false,
-  onEnd,
   style,
 }: {
   source: ImageSourcePropType;
   frame: Size;
   sheet: Size;
-  row?: number;
   first?: number;
   frames: number;
   ms: number;
   once?: boolean;
   delayMs?: number;
   still?: boolean;
-  /** Called when a sprite played `once` has shown its last frame. */
-  onEnd?: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
   const [progress] = useState(() => new Animated.Value(0));
-  const ended = useEffectEvent(() => onEnd?.());
 
   useEffect(() => {
     if (still) {
@@ -67,11 +60,7 @@ function Sprite({
       once ? play : Animated.loop(play),
     ]);
 
-    run.start(({ finished }) => {
-      if (finished) {
-        ended();
-      }
-    });
+    run.start();
 
     return () => run.stop();
   }, [progress, ms, once, delayMs, still]);
@@ -90,55 +79,10 @@ function Sprite({
         source={source}
         style={{
           ...sheet,
-          transform: [{ translateX }, { translateY: -row * frame.height }],
+          transform: [{ translateX }],
         }}
       />
     </View>
-  );
-}
-
-/** Stik's poses on his sheet (`public/brand/stik/stik.png`): one row each, with its frames. */
-const STIK_POSES = {
-  idle: { row: 0, frames: 6, ms: 1140 },
-  right: { row: 1, frames: 8 },
-  miss: { row: 2, frames: 8 },
-} as const;
-
-/**
- * Stik on the Wordbies sheet's scale: idling, or playing a reaction once
- * (`reactMs` long) and idling again. Key it by the event, so the same
- * reaction twice plays twice.
- */
-export function StikSprite({
-  pose,
-  reactMs,
-  still,
-  style,
-}: {
-  pose: keyof typeof STIK_POSES;
-  reactMs: number;
-  still: boolean;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const [reacted, setReacted] = useState(false);
-  const shown = reacted || pose === "idle" ? STIK_POSES.idle : STIK_POSES[pose];
-  const reacting = shown !== STIK_POSES.idle;
-
-  return (
-    <Sprite
-      key={reacting ? "react" : "idle"}
-      source={stikSheet}
-      frame={STIK_SIZE}
-      sheet={{ width: 8 * STIK_SIZE.width, height: 3 * STIK_SIZE.height }}
-      row={shown.row}
-      frames={shown.frames}
-      ms={reacting ? reactMs : STIK_POSES.idle.ms}
-      once={reacting}
-      // A reaction plays even with reduced motion: it is the run's news.
-      still={still && !reacting}
-      onEnd={reacting ? () => setReacted(true) : undefined}
-      style={style}
-    />
   );
 }
 
