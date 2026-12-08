@@ -1,12 +1,15 @@
 "use client";
 
 import { VERSUS_RATING } from "@fluency-arcade/core/config/game";
+import type {
+  RecentMatch,
+  VersusRecord,
+} from "@fluency-arcade/core/features/versus/versusRecord";
 import { dateText } from "@fluency-arcade/core/lib/dayText";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 
 import { useChosenPackId } from "@/features/language/ChosenPack";
-import type { RecentMatch, VersusRecord } from "@/features/versus/versusRecord";
 import { modeName, type Translator } from "@/i18n/translator";
 import { loadVersusRecord } from "@/server/reads";
 

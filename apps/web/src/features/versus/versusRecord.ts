@@ -8,12 +8,15 @@ import type {
   RoomSnapshot,
   Seat,
 } from "@fluency-arcade/core/features/versus/versus";
-import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
+import type {
+  HeadToHead,
+  RecentMatch,
+  VersusRecord,
+} from "@fluency-arcade/core/features/versus/versusRecord";
 
 import type { versusMatch, versusRoom } from "../../server/schema";
 
 export type MatchRow = typeof versusMatch.$inferInsert;
-type MatchEnd = (typeof versusMatch.$inferSelect)["reason"];
 
 /** What the record needs from a room: its id and who sat where. */
 export type RoomSeats = Pick<
@@ -64,36 +67,6 @@ export type StoredMatch = Omit<
   /** The seat's account's current name; null for a guest or a deleted account. */
   p1Current: string | null;
   p2Current: string | null;
-};
-
-type HeadToHead = { name: string; won: number; lost: number };
-
-export type RecentMatch = {
-  /** The rival's name; null for a guest. */
-  rival: string | null;
-  minigame: VersusMinigameId;
-  won: boolean;
-  /** A Typing race that ended level: neither won nor lost. */
-  drawn: boolean;
-  reason: MatchEnd;
-  hearts: number;
-  rivalHearts: number;
-  endedAt: Date;
-};
-
-export type VersusRecord = {
-  played: number;
-  won: number;
-  lost: number;
-  drawn: number;
-  /** Whole percent; null until VERSUS.recordWinRateFrom matches are played. */
-  winRate: number | null;
-  /** One row per rival account, most played first. */
-  headToHead: HeadToHead[];
-  /** Newest first. */
-  recent: RecentMatch[];
-  /** The account's Versus rating in the current pack (#398): every pack's matches count in the rest. */
-  rating: number;
 };
 
 /**

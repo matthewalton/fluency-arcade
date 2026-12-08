@@ -1,10 +1,9 @@
 "use client";
 
+import type { VersusRecord } from "@fluency-arcade/core/features/versus/versusRecord";
 import { dateText } from "@fluency-arcade/core/lib/dayText";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-
-import type { VersusRecord } from "@/features/versus/versusRecord";
 
 import { Button } from "../../components/ui/Button";
 import { VersusRecordDialog } from "./VersusRecordDialog";

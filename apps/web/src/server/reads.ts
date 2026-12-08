@@ -13,6 +13,7 @@
 
 import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
+import type { VersusRecord } from "@fluency-arcade/core/features/versus/versusRecord";
 import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
 import type { DueCard } from "@fluency-arcade/core/game/fsrs/dueCards";
@@ -20,7 +21,6 @@ import { isPackId } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
 
 import { type MissedLists, missedListsOf } from "@/features/study/missedLists";
-import type { VersusRecord } from "@/features/versus/versusRecord";
 
 import { readGameOverReads } from "../features/coach/server/gameOverReads";
 import { readDailyStatus } from "../features/daily/server/data/daily";
