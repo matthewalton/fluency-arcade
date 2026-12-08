@@ -87,6 +87,10 @@ const BEST_MISSED_END = 56;
 const MISSED_END = 86;
 const BULK_END = 96;
 const NEW_END = 99;
+// Words NEW_END on: a Word Strike duel each week for the five weeks before the
+// four days, right more often each week, so PROGRESS draws six weeks (#599).
+const WEEKS_END = NEW_END + 40;
+const WEEKS_BEFORE = 5;
 
 type Round = {
   itemId: string;
@@ -102,7 +106,7 @@ const { meta, matching } = pack;
 const words = askableWords(pack);
 const gaps = askableGaps(pack);
 
-if (words.length < NEW_END) {
+if (words.length < WEEKS_END) {
   fail(`${DEFAULT_PACK_ID} has too few words for the demo history.`);
 }
 
@@ -351,6 +355,26 @@ if (RUNS_ONLY) {
         rounds: bulkBase,
       });
     }
+  }
+
+  // Missed 5 in 10 five weeks back, one fewer each week after.
+  for (let w = WEEKS_BEFORE; w >= 1; w--) {
+    const rounds: Round[] = [];
+
+    for (let i = NEW_END; i < WEEKS_END; i++) {
+      rounds.push(
+        (i * 7 + w) % 10 < w
+          ? wrong(i, "toTarget", 1)
+          : right(i, "toTarget", 2000),
+      );
+    }
+
+    duels.push({
+      day: -7 * w,
+      minigameId: "word-strike",
+      direction: "toTarget",
+      rounds,
+    });
   }
 }
 
