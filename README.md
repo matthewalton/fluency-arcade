@@ -142,6 +142,26 @@ pnpm android   # expo run:android: the same for a running Android emulator or de
 pnpm start     # Metro only, once the app is installed
 ```
 
+### Install on your iPhone
+
+A free Apple ID is enough: no paid developer account, EAS or TestFlight. The install is a Release build, so it runs without Metro and plays against the live site (`apps/mobile/.env.production`).
+
+The first time, with a cable:
+
+1. In Xcode, open **Settings → Accounts** and sign in with your Apple ID.
+2. Plug the iPhone into the Mac, unlock it and tap **Trust** when it asks about this computer.
+3. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode** and restart when it asks (the switch shows up once Xcode has seen the phone).
+4. Run `pnpm --filter @fluency-arcade/mobile ios --device --configuration Release` from the repo root and pick your iPhone. The first run makes `apps/mobile/ios`.
+5. If the build stops on signing, open `apps/mobile/ios/FluencyArcade.xcworkspace`, select the **FluencyArcade** target, and under **Signing & Capabilities** pick your **(Personal Team)**. If Xcode says the bundle identifier is taken, set `ios.bundleIdentifier` in `app.json` to one of your own (for example `com.yourname.fluencyarcade`), but don't commit it. Then run step 4 again.
+6. The first launch is blocked until you trust yourself: on the iPhone, open **Settings → General → VPN & Device Management**, tap your Apple ID under Developer App and tap **Trust**.
+
+Later installs over Wi-Fi:
+
+1. With the phone plugged in once, open Xcode's **Window → Devices and Simulators**, select the iPhone and tick **Connect via network**.
+2. From then on, with the phone unlocked on the same Wi-Fi as the Mac, step 4 installs without the cable.
+
+An app signed by a free Apple ID stops opening after 7 days. Run step 4 again to install it for another 7 days; your games and sign-in stay.
+
 **Sound and speech.** The sound effects are WAV files in `apps/mobile/assets/sounds/`, rendered from core's note table (ADR 0016). After changing the table, run `pnpm --filter @fluency-arcade/mobile sounds` and commit the files; `pnpm test` fails while a sound has no file or a stale one. Listening says its word with `expo-speech`, the device's own Apple or Google voices, picked by core's voice rules (`packages/core/src/features/sound/voices.ts`); its card shows only when a voice speaks the language.
 
 The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/android` (not committed; configure them in `app.json`, never by hand). Add a package with `pnpm exec expo install <package>`, which picks the version the Expo SDK needs. The app's checks (`lint`, `typecheck`, `test`, knip, formatting) run with the root ones; native builds don't run on CI yet (#507).
@@ -168,7 +188,7 @@ The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/an
 | `POST /api/versus/[code]/listen` | A one-use grant to listen on the room's channel | `listenToken` |
 | `GET /api/packs/[packId]/versus-record` | The account's versus record (totals, head-to-head, recent matches) with its Versus rating in the pack | `loadVersusRecord` |
 
-Every route but the leaderboards and the Versus rooms' answers 401 to a guest (FIND OPPONENT and the versus record included); the leaderboards give a guest the sign-in row, and the Versus room routes refuse a guest as their server actions do (no room made, a missing room). The Versus routes take the seat token in the same header as the room's `GET /api/versus/[code]` (ADR 0012); the app keeps it in memory, so a room is left when the app closes. Their live line is the local realtime stand-in in development, read with `expo/fetch`, so the app never reaches Ably off the live site (ADR 0022). The server's address is `EXPO_PUBLIC_API_URL`: `apps/mobile/.env.development` points it at the local web app (`http://localhost:3000`, so run `pnpm dev` too), and without it the app uses `https://www.fluencyarcade.com`. The Android emulator reaches the Mac's `localhost` after `adb reverse tcp:3000 tcp:3000`. To run signed in without a real account, make the dev database's Demo Player (`pnpm db:demo-account`) and put the value of the cookie it prints in `apps/mobile/.env.development.local` as `EXPO_PUBLIC_DEV_SESSION=<value>`: a development build then starts signed in as Demo Player.
+Every route but the leaderboards and the Versus rooms' answers 401 to a guest (FIND OPPONENT and the versus record included); the leaderboards give a guest the sign-in row, and the Versus room routes refuse a guest as their server actions do (no room made, a missing room). The Versus routes take the seat token in the same header as the room's `GET /api/versus/[code]` (ADR 0012); the app keeps it in memory, so a room is left when the app closes. Their live line is the local realtime stand-in in development, read with `expo/fetch`, so the app never reaches Ably off the live site (ADR 0022). The server's address is `EXPO_PUBLIC_API_URL`: `apps/mobile/.env.development` points it at the local web app (`http://localhost:3000`, so run `pnpm dev` too), and `apps/mobile/.env.production` points a Release build at the live site, `https://www.fluencyarcade.com` (Expo CLI picks the file by the build configuration). The Android emulator reaches the Mac's `localhost` after `adb reverse tcp:3000 tcp:3000`. To run signed in without a real account, make the dev database's Demo Player (`pnpm db:demo-account`) and put the value of the cookie it prints in `apps/mobile/.env.development.local` as `EXPO_PUBLIC_DEV_SESSION=<value>`: a development build then starts signed in as Demo Player.
 
 ## Versus
 
