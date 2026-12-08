@@ -7,9 +7,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { FIRST_SHOWN } from "@fluency-arcade/core/features/wordbook/shownGroups";
 import { NO_FILTERS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 
-import { FIRST_SHOWN, readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
+import { readWordbookUrl, wordbookHref } from "./wordbookUrl.ts";
 
 const paramsOf = (href: string) =>
   Object.fromEntries(new URL(href, "http://x").searchParams);

@@ -1,5 +1,6 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import type { Label } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import { FIRST_SHOWN } from "@fluency-arcade/core/features/wordbook/shownGroups";
 import type { WordbookGroups } from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
   isFiltering,
@@ -12,7 +13,6 @@ import { type MouseEvent, useOptimistic, useState, useTransition } from "react";
 
 import { writeMemory } from "@/features/wordbook/wordbookMemory";
 import {
-  FIRST_SHOWN,
   readWordbookUrl,
   wordbookHref,
   type WordbookPlace,

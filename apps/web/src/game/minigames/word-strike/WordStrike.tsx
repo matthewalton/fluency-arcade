@@ -1,7 +1,6 @@
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import {
   practiceWords,
-  startPracticeDraw,
   wordStrikeRules,
 } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import {
@@ -115,7 +114,6 @@ export const wordStrike: StripMinigame = {
   hasContent: HAS_CONTENT["word-strike"],
   practiceItems: (pack, missedItemIds) =>
     practiceWords(pack, missedItemIds).map((w) => w.id),
-  startPracticeDraw,
   Controls: WordStrikeControls,
   Preview: WordStrikePreview,
   HowTo: WordStrikeHowTo,

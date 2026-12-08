@@ -1,7 +1,8 @@
+import { whyText } from "@fluency-arcade/core/features/wordbook/labelText";
 import { secondsText } from "@fluency-arcade/core/features/wordbook/rowText";
 import type {
+  GroupedEntry,
   WordbookDetail,
-  WordbookEntry,
 } from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
   type GameFilter,
@@ -24,18 +25,21 @@ import { ByPrompt } from "./ByPrompt";
 import { wordStatsQuery } from "./wordbookQueries";
 
 /**
- * An opened row's stats, as the web's: right answers by prompt kind, the
- * item's stats, and the wrong answers given. The round log's part comes from
+ * An opened row, as the web's: the WHY line for its label, then right
+ * answers by prompt kind, the item's stats, and the wrong answers given. The round log's part comes from
  * the word stats route; the stats open once it arrives or fails, so they
  * open at their final height and never grow.
  */
 export function WordbookDetails({
   pack,
   entry,
+  at,
   game,
 }: {
   pack: LanguagePack;
-  entry: WordbookEntry;
+  entry: GroupedEntry;
+  /** When the labels were worked out, which the WHY line counts from. */
+  at: Date;
   game: GameFilter;
 }) {
   const t = useTranslations();
@@ -74,6 +78,14 @@ export function WordbookDetails({
 
   return (
     <View style={styles.details}>
+      <Text style={styles.why}>
+        <Text style={styles.whyLabel}>
+          {t("wordbook.whyLabel", {
+            label: t(`wordbook.labels.${entry.label.label}`),
+          })}
+        </Text>{" "}
+        {whyText(entry.label, at, t)}
+      </Text>
       <ByPrompt entry={entry} languageOf={languageOf} />
       <View style={styles.stats}>
         {stats.map((st) => (
@@ -132,6 +144,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 2,
     color: colors.muted,
+  },
+  why: {
+    marginTop: 8,
+    fontFamily: fonts.words,
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.ink,
+  },
+  whyLabel: {
+    fontFamily: fonts.pixelBold,
+    fontSize: 13,
+    letterSpacing: 2,
   },
   details: {
     gap: 14,

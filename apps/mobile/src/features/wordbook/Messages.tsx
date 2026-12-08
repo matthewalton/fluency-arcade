@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -15,7 +14,7 @@ export function Message({
 }: {
   title: string;
   text: string;
-  action?: { label: string; onPress: () => void; gold?: boolean };
+  action?: { label: string; onPress: () => void };
 }) {
   return (
     <View style={styles.message}>
@@ -26,32 +25,23 @@ export function Message({
       <Text style={styles.text}>{text}</Text>
       {action && (
         <PixelButton
-          variant={action.gold ? "primary" : "quiet"}
+          variant="quiet"
           label={action.label}
           onPress={action.onPress}
-          style={!action.gold && styles.plain}
-          labelStyle={!action.gold && styles.plainLabel}
+          style={styles.plain}
+          labelStyle={styles.plainLabel}
         />
       )}
     </View>
   );
 }
 
-/** No words yet: PLAY opens Single player. */
+/** No words yet, under FOCUS TODAY, whose PLAY opens Single player. */
 export function Empty() {
   const t = useTranslations();
-  const router = useRouter();
 
   return (
-    <Message
-      title={t("wordbook.emptyTitle")}
-      text={t("wordbook.emptyBody")}
-      action={{
-        label: t("wordbook.play"),
-        onPress: () => router.push("/play"),
-        gold: true,
-      }}
-    />
+    <Message title={t("wordbook.emptyTitle")} text={t("wordbook.emptyBody")} />
   );
 }
 

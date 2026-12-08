@@ -1,10 +1,6 @@
-import {
-  matchingPairsRules,
-  startMatchDraw,
-} from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
+import { matchingPairsRules } from "@fluency-arcade/core/game/minigames/matching-pairs/matchingPairsRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import { practiceWords } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
-import type { RoundDraw } from "@fluency-arcade/core/game/types";
 
 import type { Minigame } from "../../types";
 import { MatchingPairsControls } from "./MatchingPairsControls";
@@ -20,9 +16,6 @@ export const matchingPairs: Minigame = {
   hasContent: HAS_CONTENT["matching-pairs"],
   practiceItems: (pack, missedItemIds) =>
     practiceWords(pack, missedItemIds).map((w) => w.id),
-  /** Boards of the missed words only; a board is smaller when fewer than six were missed. */
-  startPracticeDraw: (pack, opts, itemIds): RoundDraw =>
-    startMatchDraw(pack, practiceWords(pack, itemIds)),
   Controls: MatchingPairsControls,
   Preview: MatchingPairsPreview,
   HowTo: MatchingPairsHowTo,

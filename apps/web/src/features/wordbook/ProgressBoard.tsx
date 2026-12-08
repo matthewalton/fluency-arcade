@@ -4,12 +4,12 @@ import {
   type Label,
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { LABEL_CLASS, LabelMeter } from "./GroupHead";
 import { ProgressCharts } from "./ProgressCharts";
-import type { WordbookBoards } from "./server/wordbookBoards";
 import { groupAnchor } from "./wordbookUrl";
 
 import b from "./boards.module.css";

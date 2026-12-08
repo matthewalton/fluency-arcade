@@ -19,30 +19,14 @@ export const GAME_MINIGAME = {
   typing: "typing-race",
 } as const;
 
-/** The Wordbook's two tabs. */
-export const WORDBOOK_TABS = ["missed", "best"] as const;
-export type WordbookTab = (typeof WORDBOOK_TABS)[number];
-
 /** The MISSED tab's When filter: every miss, or only items last missed in the past 7 or 30 days. */
-export const WHENS = ["all", "7", "30"] as const;
-export type WhenFilter = (typeof WHENS)[number];
+type WhenFilter = "all" | "7" | "30";
 
 /**
  * The MISSED tab's RUN filter: every item, or only items on a run of at least
  * 2 or 3 misses in a row in some prompt kind.
  */
-export const RUNS = ["any", "2", "3"] as const;
-export type RunFilter = (typeof RUNS)[number];
-
-/** The MISSED tab's ORDER choices; BEST has one order. */
-export const ORDERS = [
-  "newest",
-  "oldest",
-  "most",
-  "slowest",
-  "tooSlow",
-] as const;
-export type WordbookOrder = (typeof ORDERS)[number];
+type RunFilter = "any" | "2" | "3";
 
 /** The search box and the Game, Difficulty, When and RUN filters; unset unless this browser remembers them for the tab. */
 export type WordbookFilters = {

@@ -1,7 +1,9 @@
+import {
+  countHeights,
+  shareHeights,
+} from "@fluency-arcade/core/features/wordbook/barHeights";
 import type { ProgressWeek } from "@fluency-arcade/core/features/wordbook/progressWeeks";
 import { useTranslations } from "next-intl";
-
-import { countHeights, shareHeights } from "./barHeights";
 
 import b from "./boards.module.css";
 

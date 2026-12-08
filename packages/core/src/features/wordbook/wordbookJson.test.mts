@@ -6,12 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  entriesFromJson,
-  joinPages,
-  wordbookFromJson,
-  wordStatsFromJson,
-} from "./wordbookJson.ts";
+import { appWordbookFromJson, wordStatsFromJson } from "./wordbookJson.ts";
 
 const entry = (itemId: string) => ({
   itemId,
@@ -23,89 +18,138 @@ const entry = (itemId: string) => ({
   lastMissedAt: "2026-12-06T10:00:00.000Z",
   averageMs: 2400,
 });
-const book = (entries: unknown[], page = 1) => ({
-  seen: 4,
-  missedCount: 3,
-  bestCount: 1,
-  page,
-  pageCount: 2,
-  entries,
-  list: null,
+const grouped = (itemId: string, label: unknown) => ({
+  ...entry(itemId),
+  label,
+  lastAt: "2026-12-07T10:00:00.000Z",
+});
+const answer = (over: Record<string, unknown> = {}) => ({
+  book: {
+    counts: { due: 1, learning: 1, new: 1, solid: 1 },
+    groups: {
+      due: [
+        grouped("d1", {
+          label: "due",
+          recall: 0.6,
+          missedAt: "2026-12-06T10:00:00.000Z",
+        }),
+      ],
+      learning: [
+        grouped("l1", { label: "learning", due: "2026-12-10T10:00:00.000Z" }),
+      ],
+      new: [grouped("n1", { label: "new", answers: 2 })],
+      solid: [grouped("s1", { label: "solid", stability: 30 })],
+    },
+    whole: true,
+    at: "2026-12-08T10:00:00.000Z",
+  },
+  boards: {
+    weeks: [
+      { solid: 1, right: null },
+      { solid: 2, right: 0.8 },
+    ],
+    weak: { kind: "gap", right: 0.5, rest: 0.9 },
+    focus: {
+      kind: "gap",
+      items: [
+        { itemId: "d1", label: "due" },
+        { itemId: "l1", label: "learning" },
+      ],
+    },
+  },
+  ...over,
 });
 
-describe("entriesFromJson", () => {
-  it("reads entries, their days back as dates", () => {
-    const read = entriesFromJson([entry("w1")])?.at(0);
+describe("appWordbookFromJson", () => {
+  it("reads the groups and the boards, their days back as dates", () => {
+    const read = appWordbookFromJson(answer());
 
     assert.ok(read);
-    assert.equal(read.itemId, "w1");
-    assert.deepEqual(read.firstSeenAt, new Date("2026-12-01T10:00:00.000Z"));
-    assert.deepEqual(read.lastMissedAt, new Date("2026-12-06T10:00:00.000Z"));
-    assert.equal(read.kinds.at(0)?.run, 2);
+    assert.deepEqual(read.book.at, new Date("2026-12-08T10:00:00.000Z"));
+    assert.equal(read.book.whole, true);
+    assert.equal(read.book.counts.solid, 1);
+
+    const due = read.book.groups.due.at(0);
+
+    assert.ok(due);
+    assert.deepEqual(due.lastAt, new Date("2026-12-07T10:00:00.000Z"));
+    assert.deepEqual(due.firstSeenAt, new Date("2026-12-01T10:00:00.000Z"));
+    assert.deepEqual(due.label, {
+      label: "due",
+      recall: 0.6,
+      missedAt: new Date("2026-12-06T10:00:00.000Z"),
+    });
+    assert.deepEqual(read.book.groups.learning.at(0)?.label, {
+      label: "learning",
+      due: new Date("2026-12-10T10:00:00.000Z"),
+    });
+    assert.deepEqual(read.boards.weeks.at(0), { solid: 1, right: null });
+    assert.equal(read.boards.weak?.kind, "gap");
+    assert.deepEqual(read.boards.focus?.items.at(1), {
+      itemId: "l1",
+      label: "learning",
+    });
   });
 
-  it("keeps an item never missed without a last miss", () => {
-    const read = entriesFromJson([{ ...entry("w1"), lastMissedAt: null }]);
+  it("keeps a DUE item never missed, and boards with no weak spot or focus", () => {
+    const base = answer();
+    const read = appWordbookFromJson({
+      ...base,
+      book: {
+        ...base.book,
+        groups: {
+          ...base.book.groups,
+          due: [grouped("d1", { label: "due", recall: 0.6, missedAt: null })],
+        },
+      },
+      boards: { weeks: [], weak: null, focus: null },
+    });
 
-    assert.equal(read?.at(0)?.lastMissedAt, null);
+    assert.ok(read);
+    assert.deepEqual(read.book.groups.due.at(0)?.label, {
+      label: "due",
+      recall: 0.6,
+      missedAt: null,
+    });
+    assert.equal(read.boards.weak, null);
+    assert.equal(read.boards.focus, null);
   });
 
-  it("refuses anything that isn't a list of entries", () => {
-    assert.equal(entriesFromJson(null), null);
-    assert.equal(entriesFromJson({}), null);
-    assert.equal(entriesFromJson([{ ...entry("w1"), right: "1" }]), null);
+  it("refuses an answer whose groups or boards don't read", () => {
+    const base = answer();
+
+    assert.equal(appWordbookFromJson(null), null);
+    assert.equal(appWordbookFromJson({ book: base.book }), null);
     assert.equal(
-      entriesFromJson([{ ...entry("w1"), firstSeenAt: "soon" }]),
+      appWordbookFromJson({
+        ...base,
+        book: {
+          ...base.book,
+          groups: { ...base.book.groups, new: [grouped("n1", { label: "x" })] },
+        },
+      }),
       null,
     );
     assert.equal(
-      entriesFromJson([{ ...entry("w1"), kinds: [{ kind: 3 }] }]),
+      appWordbookFromJson({ ...base, book: { ...base.book, at: "soon" } }),
       null,
     );
-  });
-});
-
-describe("wordbookFromJson", () => {
-  it("reads a page with its counts", () => {
-    const read = wordbookFromJson(book([entry("w1")], 2));
-
-    assert.ok(read);
-    assert.equal(read.missedCount, 3);
-    assert.equal(read.page, 2);
-    assert.equal(read.pageCount, 2);
-    assert.equal(read.entries.at(0)?.firstSeenAt instanceof Date, true);
-    assert.equal(read.list, null);
-  });
-
-  it("refuses a page whose counts or entries don't read", () => {
-    assert.equal(wordbookFromJson({ ...book([]), seen: null }), null);
-    assert.equal(wordbookFromJson(book([{ itemId: 1 }])), null);
-    assert.equal(wordbookFromJson("book"), null);
-  });
-});
-
-describe("joinPages", () => {
-  it("lists the pages' entries in order", () => {
-    const pages = [
-      wordbookFromJson(book([entry("a"), entry("b")])),
-      wordbookFromJson(book([entry("c")], 2)),
-    ].filter((p) => p !== null);
-
-    assert.deepEqual(
-      joinPages(pages).map((e) => e.itemId),
-      ["a", "b", "c"],
+    assert.equal(
+      appWordbookFromJson({
+        ...base,
+        boards: { ...base.boards, weak: { kind: "typing", right: 1, rest: 1 } },
+      }),
+      null,
     );
-  });
-
-  it("shows an item once when the list moved between pages", () => {
-    const pages = [
-      wordbookFromJson(book([entry("a"), entry("b")])),
-      wordbookFromJson(book([entry("b"), entry("c")], 2)),
-    ].filter((p) => p !== null);
-
-    assert.deepEqual(
-      joinPages(pages).map((e) => e.itemId),
-      ["a", "b", "c"],
+    assert.equal(
+      appWordbookFromJson({
+        ...base,
+        boards: {
+          ...base.boards,
+          focus: { kind: "gap", items: [{ itemId: "s1", label: "solid" }] },
+        },
+      }),
+      null,
     );
   });
 });

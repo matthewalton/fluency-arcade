@@ -197,7 +197,7 @@ export const en = {
     study: "STUDY",
     studyLine: "Wordbook",
     /** The mobile app hub's WORDBOOK card's line, and a guest's, whose card is muted. */
-    wordbookLine: "Missed and best words",
+    wordbookLine: "Focus and progress",
     wordbookGuestLine: "Sign in to keep one",
     leaderboard: "LEADERBOARD",
     /** A page's skeleton, for screen readers while the page loads. */
@@ -804,38 +804,14 @@ export const en = {
     missedRowAria: "Wordbook: {n} missed words",
     missedRowAriaOne: "Wordbook: 1 missed word",
     gameOverLink: "OPEN WORDBOOK",
-    tabsLabel: "Wordbook",
-    missed: "MISSED",
-    best: "BEST",
-    order: "ORDER",
-    newest: "NEWEST",
-    oldest: "OLDEST",
-    mostMissed: "MOST MISSED",
-    slowest: "SLOWEST",
-    /** The ORDER choice for most too-slow rounds first; the row's count follows it. */
-    tooSlowOrder: "TOO SLOW",
-    tooSlowCount: "{n} TOO SLOW",
-    /** Under a SLOWEST row's average answer time. */
-    averageShort: "AVERAGE",
     /** The search box and the Game, Difficulty, When and Run filters; each group has a visible label. */
     search: "Search words",
     gameFilter: "Game",
     difficultyFilter: "Difficulty",
-    whenFilter: "When",
-    runFilter: "Run",
-    /** The Run filter's choices: any item, or at least 2 or 3 misses in a row. */
-    runAny: "ANY",
-    run2: "2+",
-    run3: "3+",
-    /** The When filter's choices after ALL; they also name the window for screen readers. */
-    when7: "7 DAYS",
-    when30: "30 DAYS",
     /** The button that opens the filters dialog; the count of filters on follows it. */
     filterButton: "FILTER",
     /** FILTER's name for screen readers while filters are on. */
     filterOn: "FILTER: {n} on",
-    /** The mobile app's ORDER and filters dialog. */
-    filtersTitle: "ORDER AND FILTERS",
     /** The web's filters dialog: Game and Difficulty. */
     filterTitle: "FILTERS",
     /** The row holding the search and FILTER, named for screen readers. */
@@ -891,12 +867,6 @@ export const en = {
         "Should stay with you about {n, plural, one {a month} other {# months}}.",
       learning: "Due again in {n, plural, one {# day} other {# days}}.",
     },
-    bestIntro:
-      "Your most accurate words, once you have answered them {n} times or more.",
-    misses: "{n} MISSES",
-    oneMiss: "1 MISS",
-    lastWhen: "LAST {when}",
-    percent: "{n}%",
     rightOf: "{right} OF {total} RIGHT",
     byPrompt: "BY PROMPT",
     promptKinds: {
@@ -958,12 +928,6 @@ export const en = {
     emptyBody:
       "Play a duel and the words you answer show up here: the ones to practise, and the ones you know best.",
     play: "PLAY",
-    noMissesTitle: "NO MISSES",
-    noMissesBody:
-      "Every word you've answered, you got right. Your strongest ones are under BEST.",
-    noBestTitle: "NOTHING YET",
-    noBestBody:
-      "Answer a word {n} times and your most accurate ones show up here.",
   },
   /** The public language page (`/learn/korean`). Counts and samples come from the pack. */
   learn: {

@@ -17,7 +17,7 @@ import { ScoreRow } from "./ScoreRow";
 
 /**
  * Game over, in the board's place: the score (with NEW BEST for an account
- * that beat its best), the pack's game-over phrase, START AGAIN and any link under it, Stik's
+ * that beat its best, or a practice duel's PRACTICE), the pack's game-over phrase, START AGAIN and any link under it, Stik's
  * tip, then every round lost as one list to review. A guest has no best
  * score, and Stik asks them to sign in.
  */
@@ -62,7 +62,11 @@ export function GameOverPanel({
         <Text accessibilityRole="header" style={styles.title}>
           {t("gameOver")}
         </Text>
-        <ScoreRow score={score} tag={result?.tag} newBest={state.newBest} />
+        <ScoreRow
+          score={score}
+          tag={result?.tag ?? (state.practice ? t("practice.tag") : undefined)}
+          newBest={state.newBest}
+        />
         {phrase != null && (
           <LangText
             t={langText(pack.meta.target, phrase)}
