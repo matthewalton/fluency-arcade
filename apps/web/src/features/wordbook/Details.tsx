@@ -1,8 +1,10 @@
+import { whyText } from "@fluency-arcade/core/features/wordbook/labelText";
 import {
   percent,
   secondsText,
 } from "@fluency-arcade/core/features/wordbook/rowText";
 import type {
+  GroupedEntry,
   WordbookDetail,
   WordbookEntry,
 } from "@fluency-arcade/core/features/wordbook/wordbook";
@@ -29,20 +31,23 @@ const METER_SQUARES = 5;
 type LanguageOf = (kind: PromptKind) => LanguageInfo;
 
 /**
- * An opened row's stats: right answers by prompt kind, the item's stats, and
- * the wrong answers given. It opens once the round log's part (`detail`) has
+ * An opened row: the WHY line for its label, then its stats: right answers
+ * by prompt kind, the item's stats, and the wrong answers given. It opens once the round log's part (`detail`) has
  * arrived or failed, so it opens at its final height and never grows.
  */
 export function Details({
   id,
   pack,
   entry,
+  at,
   game,
   detail,
 }: {
   id: string;
   pack: LanguagePack;
-  entry: WordbookEntry;
+  entry: GroupedEntry;
+  /** When the labels were worked out, which the WHY line counts from. */
+  at: Date;
   game: GameFilter;
   detail: WordbookDetail | "failed";
 }) {
@@ -78,6 +83,14 @@ export function Details({
   return (
     <div ref={reveal} className={w.drawer}>
       <div id={id} className={w.details}>
+        <p className={w.why}>
+          <span className={w.whyLabel}>
+            {t("wordbook.whyLabel", {
+              label: t(`wordbook.labels.${entry.label.label}`),
+            })}
+          </span>{" "}
+          {whyText(entry.label, at, t)}
+        </p>
         <ByPrompt entry={entry} languageOf={languageOf} />
 
         <dl className={w.stats}>

@@ -1,4 +1,5 @@
-import { FUSE_SEGMENTS, RACE, RULES } from "@fluency-arcade/core/config/game";
+import { FUSE_SEGMENTS, RACE } from "@fluency-arcade/core/config/game";
+import { raceFrame } from "@fluency-arcade/core/features/versus/raceFrame";
 import {
   initialRace,
   raceReducer,
@@ -43,36 +44,18 @@ export function useRaceClock({
     }
 
     const t = now();
+    const step = raceFrame(state, { startsAt, deadline, now: t, pieces });
 
-    if (state.phase === "idle") {
-      dispatch({ type: "countdown" });
-
-      return;
+    if (step.secondsLeft !== null) {
+      setSecondsLeft(step.secondsLeft);
     }
 
-    if (state.phase === "countdown") {
-      const left = startsAt - t;
-
-      if (left <= 0) {
-        dispatch({ type: "start", pieces, at: startsAt });
-      } else if (
-        state.count > 0 &&
-        left <= RULES.countdownGoMs + (state.count - 1) * RULES.countdownBeatMs
-      ) {
-        dispatch({ type: "tick" });
-      }
-
-      return;
+    if (step.running) {
+      onFrame(t);
     }
 
-    setSecondsLeft(
-      Math.max(0, Math.min(RACE.runMs, Math.ceil((deadline - t) / 1000))),
-    );
-    onFrame(t);
-
-    // Time's up: no more typing.
-    if (t >= deadline) {
-      dispatch({ type: "timeUp" });
+    if (step.action) {
+      dispatch(step.action);
     }
   });
 

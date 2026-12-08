@@ -1,21 +1,21 @@
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
+import {
+  otherSeat,
+  type RoomSnapshot,
+  type Seat,
+  sincePlayed,
+} from "@fluency-arcade/core/features/versus/versus";
+import { versusBand } from "@fluency-arcade/core/features/versus/versusBand";
 import type { RoundVersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useStrangerSeat } from "@/features/versus/useStrangerSeat";
-import {
-  otherSeat,
-  type RoomSnapshot,
-  type Seat,
-  sincePlayed,
-} from "@/features/versus/versus";
-import { versusBand } from "@/features/versus/versusBand";
 import { getVersusMinigame } from "@/game/minigames";
 import { modeName } from "@/i18n/translator";
 
 import { NamePlate } from "../duel/NamePlate";
-import { seatName } from "./seatName";
 import { type DuelCalls, useVersusRace } from "./useVersusRace";
 import { VersusBoard } from "./VersusBoard";
 import { VersusOver } from "./VersusGameOver";

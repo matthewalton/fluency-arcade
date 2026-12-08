@@ -1,3 +1,9 @@
+import {
+  matchEnded,
+  type RoomSnapshot,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+import { racePiecesOf } from "@fluency-arcade/core/features/versus/versusRace";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 
@@ -5,8 +11,6 @@ import { useDuelSounds } from "@/features/sound/useDuelSounds";
 import { useRaceClock } from "@/game/minigames/typing-race/useRaceClock";
 
 import type { useVersusRoom } from "./useVersusRoom";
-import { matchEnded, type RoomSnapshot, type Seat } from "./versus";
-import { racePiecesOf } from "./versusRace";
 
 /** A word send the server didn't take is tried again this many times, after this pause, doubling each time. */
 const SEND_RETRIES = 3;

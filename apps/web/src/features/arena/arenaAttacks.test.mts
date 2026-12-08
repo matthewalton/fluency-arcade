@@ -7,9 +7,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import type { Reason } from "@fluency-arcade/core/game/types";
 
-import type { Seat } from "../versus/versus.ts";
 import {
   arenaAttacks,
   attackCounts,

@@ -1,19 +1,20 @@
 "use client";
 
 import { RULES } from "@fluency-arcade/core/config/game";
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
+import {
+  mayChangeSettings,
+  otherSeat,
+  type RoomSnapshot,
+  type Seat,
+} from "@fluency-arcade/core/features/versus/versus";
+import type { RoomChoice } from "@fluency-arcade/core/features/versus/versusRounds";
 import type { LanguagePack, PackShell } from "@fluency-arcade/core/packs/types";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { playSound } from "@/features/sound/sound";
-import {
-  mayChangeSettings,
-  otherSeat,
-  type RoomSnapshot,
-  type Seat,
-} from "@/features/versus/versus";
-import type { RoomChoice } from "@/features/versus/versusRounds";
 import type { Translator } from "@/i18n/translator";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
@@ -21,7 +22,6 @@ import { SoundButton } from "../sound/SoundButton";
 import { RoomCodeRow } from "./RoomCodeRow";
 import { RoomSettingsLine } from "./RoomSettings";
 import { SearchingRow } from "./SearchingRow";
-import { seatName } from "./seatName";
 
 import n from "../../components/nav.module.css";
 import v from "./versus.module.css";

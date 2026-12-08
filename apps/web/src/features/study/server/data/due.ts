@@ -1,4 +1,5 @@
 import {
+  type AnswerRow,
   type DueCard,
   dueCards,
 } from "@fluency-arcade/core/game/fsrs/dueCards";
@@ -10,14 +11,14 @@ import { roundResult } from "../../../../server/schema";
 import "server-only";
 
 /**
- * An account's due cards in one pack, most at risk first (#598): worked out
- * on read from its whole round log there, so nothing is stored.
+ * An account's whole round log in one pack outside Typing race, which cards
+ * (#598) and the Wordbook's labels (#590) are worked out from on read.
  */
-export async function readDueCards(
+export function readAnswerRows(
   userId: string,
   packId: string,
-): Promise<DueCard[]> {
-  const rows = await getDb()
+): Promise<AnswerRow[]> {
+  return getDb()
     .select({
       itemId: roundResult.itemId,
       promptKind: roundResult.promptKind,
@@ -32,6 +33,15 @@ export async function readDueCards(
         ne(roundResult.promptKind, "typing"),
       ),
     );
+}
 
-  return dueCards(rows, new Date());
+/**
+ * An account's due cards in one pack, most at risk first (#598): worked out
+ * on read from its whole round log there, so nothing is stored.
+ */
+export async function readDueCards(
+  userId: string,
+  packId: string,
+): Promise<DueCard[]> {
+  return dueCards(await readAnswerRows(userId, packId), new Date());
 }

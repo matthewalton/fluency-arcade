@@ -1,5 +1,10 @@
 "use client";
 
+import { pairGiven } from "@fluency-arcade/core/features/versus/versusPairs";
+import {
+  type PairTileState,
+  pairTileState,
+} from "@fluency-arcade/core/features/versus/versusPairsView";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import {
   type PickedTile,
@@ -10,11 +15,6 @@ import { type Dispatch, type SetStateAction, useState } from "react";
 
 import { useEscape } from "@/lib/useEscape";
 
-import { pairGiven } from "../../../features/versus/versusPairs";
-import {
-  type PairTileState,
-  pairTileState,
-} from "../../../features/versus/versusPairsView";
 import { useTileFocus } from "../shared/useTileFocus";
 import { MatchTile } from "./MatchingPairsControls";
 

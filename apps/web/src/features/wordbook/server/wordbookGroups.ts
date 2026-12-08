@@ -1,0 +1,53 @@
+import { byLabel } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type {
+  Shown,
+  WordbookGroups,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
+import {
+  groupByLabel,
+  labelItems,
+} from "@fluency-arcade/core/features/wordbook/wordbookLabels";
+
+import { readAnswerRows } from "@/features/study/server/data/due";
+
+import { loadItemIds } from "./data/wordbookItems";
+import { loadEntries } from "./data/wordbookTotals";
+
+import "server-only";
+
+/**
+ * An account's Wordbook in one pack (#590): every item it has answered
+ * outside Typing race, labelled from its round log on read and grouped, with
+ * its item stats. Each group is cut to its `shown` count, or with "all" sent
+ * whole. Items the pack doesn't know are left out. The caller has read the
+ * session and checked the pack.
+ */
+export async function readWordbookGroups(
+  userId: string,
+  packId: string,
+  shown: Shown | "all",
+): Promise<WordbookGroups> {
+  const ids = await loadItemIds(packId);
+  const [entries, rows] = await Promise.all([
+    loadEntries(userId, packId, ids),
+    readAnswerRows(userId, packId),
+  ]);
+  const at = new Date();
+  const stats = new Map(entries.map((e) => [e.itemId, e]));
+  const grouped = groupByLabel(
+    labelItems(rows, at).flatMap((item) => {
+      const entry = stats.get(item.itemId);
+
+      return entry ? [{ ...entry, ...item }] : [];
+    }),
+  );
+
+  return {
+    counts: byLabel((label) => grouped[label].length),
+    groups: byLabel((label) =>
+      shown === "all" ? grouped[label] : grouped[label].slice(0, shown[label]),
+    ),
+    whole: shown === "all",
+    at,
+  };
+}

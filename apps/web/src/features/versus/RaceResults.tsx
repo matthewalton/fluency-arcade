@@ -1,13 +1,15 @@
 "use client";
 
 import { RACE } from "@fluency-arcade/core/config/game";
+import {
+  raceMissesOf,
+  type RaceProgress,
+} from "@fluency-arcade/core/features/versus/versusRace";
 import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 
 import { RaceReview } from "@/game/minigames/typing-race/RaceReview";
-
-import { raceMissesOf, type RaceProgress } from "./versusRace";
 
 import game from "../duel/game.module.css";
 import go from "../duel/gameOver.module.css";

@@ -8,8 +8,22 @@ import type { ControlsProps } from "@/game/controlsProps";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { BORDER, colors, fonts } from "@/theme/theme";
 
+/** An answer is typed as it is: nothing capitalised, corrected or filled in. */
+const PLAIN_TEXT = {
+  autoCapitalize: "none",
+  autoCorrect: false,
+  spellCheck: false,
+  autoComplete: "off",
+  returnKeyType: "go",
+} as const;
+
 /** Word Strike's answer input and GO, with the wrong-keyboard hint under them. */
-export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
+export function WordStrikeControls({
+  round,
+  phase,
+  onSubmit,
+  locked = false,
+}: ControlsProps) {
   const t = useTranslations();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   // What is typed for this prompt, and how many answers were caught on the
@@ -39,7 +53,7 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
   useAnnounce(hint);
 
   const submit = (answer: string) => {
-    if (phase !== "playing" || !answer.trim()) {
+    if (phase !== "playing" || locked || !answer.trim()) {
       return;
     }
 
@@ -83,18 +97,14 @@ export function WordStrikeControls({ round, phase, onSubmit }: ControlsProps) {
           placeholderTextColor={colors.muted}
           // START AGAIN mounts the input mid-game: the native prop opens the keyboard with it.
           autoFocus={inGame}
-          autoCapitalize="none"
-          autoCorrect={false}
-          spellCheck={false}
-          autoComplete="off"
-          returnKeyType="go"
+          {...PLAIN_TEXT}
           style={[styles.input, { writingDirection: dir }]}
         />
         {/* The answer's own keyboard key also sends it; GO is for a thumb already on the board. */}
         <PixelButton
           label={t("go")}
           silent
-          disabled={phase !== "playing"}
+          disabled={phase !== "playing" || locked}
           onPress={() => submit(text)}
         />
       </View>

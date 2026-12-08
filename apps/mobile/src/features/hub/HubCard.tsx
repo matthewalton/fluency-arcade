@@ -10,7 +10,8 @@ const CHEVRON_ROWS = ["100", "010", "001", "010", "100"] as const;
 /**
  * One of the hub's cards: its icon, its name and one short line, and the
  * chevron, there in every state so the card never changes shape. `light` is
- * SINGLE PLAYER's white card; the others are dark, edged in `edge`. `dim`
+ * SINGLE PLAYER's white card; the others are dark, edged in `edge`, with a
+ * shadow in `shadow` (the edge's colour unless it says otherwise). `dim`
  * greys the name (today's daily is done). Without `onPress` the card opens
  * nothing; without a `line` it is a frame still loading, kept from screen
  * readers.
@@ -20,6 +21,7 @@ export function HubCard({
   name,
   line,
   edge,
+  shadow = edge,
   light = false,
   dim = false,
   onPress,
@@ -28,6 +30,7 @@ export function HubCard({
   name: string;
   line: string | null;
   edge: string;
+  shadow?: string;
   light?: boolean;
   dim?: boolean;
   onPress?: () => void;
@@ -36,7 +39,7 @@ export function HubCard({
   const box = [
     styles.card,
     light && styles.light,
-    { borderColor: edge, boxShadow: pixelShadow(8, edge) },
+    { borderColor: edge, boxShadow: pixelShadow(8, shadow) },
   ];
   const label = line == null ? undefined : `${name}. ${line}`;
   const parts = (

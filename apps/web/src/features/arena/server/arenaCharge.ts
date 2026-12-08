@@ -1,7 +1,7 @@
 import { ARENA_ATTACKS } from "@fluency-arcade/core/config/game";
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 
 import { sha256Hex } from "@/features/versus/server/versusRules";
-import type { Seat } from "@/features/versus/versus";
 
 import {
   arenaAttacks,

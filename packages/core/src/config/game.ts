@@ -282,6 +282,13 @@ export const WORDBOOK = {
   searchMax: 100,
   /** How long the browser keeps an opened row's stats before asking again. */
   statsFreshMs: 5 * 60_000,
+  /** An item answered fewer times than this (outside Typing race) is NEW. */
+  newUnder: 3,
+  /** Days of stability every card of an item needs for SOLID (Anki calls a card mature at 21). */
+  solidDays: 21,
+  /** Rows each label's group shows before SHOW 20 MORE, and how many that adds. */
+  groupFirst: 5,
+  groupMore: 20,
 } as const;
 
 /** Caps on a duel sent to word history; the server rejects anything larger. */

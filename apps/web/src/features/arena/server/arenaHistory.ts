@@ -1,9 +1,9 @@
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
+import { BOARD_SEPARATOR } from "@fluency-arcade/core/features/versus/versusPairs";
 import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
 import { sha256Hex } from "@/features/versus/server/versusRules";
-import type { Seat } from "@/features/versus/versus";
-import { BOARD_SEPARATOR } from "@/features/versus/versusPairs";
 
 import { getDb } from "../../../server/db";
 import { addItemStats } from "../../../server/itemStats";

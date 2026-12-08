@@ -3,13 +3,13 @@
 import { randomUUID } from "node:crypto";
 
 import { ARENA } from "@fluency-arcade/core/config/game";
+import type { RealtimeGrant } from "@fluency-arcade/core/lib/realtime";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { seatPlayer } from "@/features/versus/server/versusSeats";
 
-import type { RealtimeGrant } from "../../../lib/realtime";
 import { getDb } from "../../../server/db";
 import { listenGrant } from "../../../server/realtime";
 import { arenaMatch, arenaRound } from "../../../server/schema";

@@ -1,4 +1,7 @@
-import { matchEnded, type RoomView } from "@/features/versus/versus";
+import {
+  matchEnded,
+  type RoomView,
+} from "@fluency-arcade/core/features/versus/versus";
 
 import { advance } from "./versusDeal";
 import { reportVersusWarning } from "./versusHealth";

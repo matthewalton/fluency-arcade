@@ -1,3 +1,11 @@
+import {
+  canPickRandom,
+  dealableHere,
+  type GamePick,
+  type Picked,
+  pressPick,
+} from "@fluency-arcade/core/features/versus/gameCards";
+import { shownTicks } from "@fluency-arcade/core/features/versus/versusRounds";
 import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
@@ -6,14 +14,6 @@ import { useState } from "react";
 
 import { useSpeaks } from "@/features/sound/useVoices";
 import { useRandomGames } from "@/features/versus/randomGames";
-import { shownTicks } from "@/features/versus/versusRounds";
-import {
-  canPickRandom,
-  dealableHere,
-  type GamePick,
-  type Picked,
-  pressPick,
-} from "@/game/gameCards";
 
 /**
  * The Versus area's game grid: the game picked, or RANDOM with its ticked

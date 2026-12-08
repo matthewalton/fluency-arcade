@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-
+import { rematchLine } from "@fluency-arcade/core/features/versus/rematchLine";
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
 import {
   otherSeat,
   type RoomSnapshot,
   type Seat,
-} from "@/features/versus/versus";
+} from "@fluency-arcade/core/features/versus/versus";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Button, buttonClass } from "../../components/ui/Button";
-import { seatName } from "./seatName";
 
 import styles from "../duel/game.module.css";
 import v from "./versus.module.css";
@@ -64,7 +64,7 @@ export function VersusOverBar({
     setSending(false);
   };
 
-  const ask = askLine({
+  const ask = rematchLine({
     asked,
     rivalAsked,
     changed: seat === "p2" ? changed : null,
@@ -113,29 +113,4 @@ export function VersusOverBar({
       </Button>
     </div>
   );
-}
-
-/** The line beside REMATCH, if any, by message key: whose press it waits for, else that PLAYER 1 changed the settings. */
-function askLine({
-  asked,
-  rivalAsked,
-  changed,
-}: {
-  asked: boolean;
-  rivalAsked: boolean;
-  changed: "game" | "settings" | null;
-}) {
-  if (asked) {
-    return "versus.waitingForRival";
-  }
-
-  if (rivalAsked) {
-    return "versus.rivalWantsRematch";
-  }
-
-  if (!changed) {
-    return null;
-  }
-
-  return changed === "game" ? "versus.changedGame" : "versus.changedSettings";
 }

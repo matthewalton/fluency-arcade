@@ -1,11 +1,15 @@
 "use client";
 
+import {
+  gameCards,
+  type GamePick,
+  toggleTick,
+} from "@fluency-arcade/core/features/versus/gameCards";
 import type { VersusMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { playPressSound } from "@/features/sound/sound";
-import { gameCards, type GamePick, toggleTick } from "@/game/gameCards";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { GameIcon } from "../../components/icons/GameIcon";

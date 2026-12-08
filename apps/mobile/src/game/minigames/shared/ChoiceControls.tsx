@@ -24,8 +24,9 @@ export function ChoiceControls({
   phase,
   outcome,
   onSubmit,
+  locked = false,
 }: ControlsProps) {
-  const live = phase === "playing";
+  const live = phase === "playing" && !locked;
   // Before the first round the choices stay blank so they don't give the sample away.
   const waiting = phase === "idle" || phase === "countdown";
   const { code, dir } = round.answerLang;

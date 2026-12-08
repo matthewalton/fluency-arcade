@@ -1,4 +1,4 @@
-import type { RealtimeGrant } from "@/lib/realtime";
+import type { RealtimeGrant } from "@fluency-arcade/core/lib/realtime";
 
 import * as ably from "./ably";
 import * as local from "./localRealtime";

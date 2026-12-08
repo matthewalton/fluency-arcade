@@ -17,6 +17,7 @@ import { AccountRow } from "@/features/account/AccountRow";
 import { useSignedIn } from "@/features/account/authClient";
 import { DailyCard } from "@/features/daily/DailyCard";
 import { PackFlag } from "@/features/language/PackFlag";
+import { MultiplayerCard } from "@/features/multiplayer/MultiplayerCard";
 import { SoundButton } from "@/features/sound/SoundButton";
 import { WordbookCard } from "@/features/wordbook/WordbookCard";
 import { BORDER, colors, fonts } from "@/theme/theme";
@@ -39,7 +40,7 @@ const PLAY_ROWS = [
 /**
  * The hub: the game's name, the chosen language (which opens the language
  * step), the sound button, the account entry, and a card per area the app has: SINGLE PLAYER,
- * DAILY for a signed-in account (a guest has no daily challenge, so no
+ * MULTIPLAYER (muted for a guest), DAILY for a signed-in account (a guest has no daily challenge, so no
  * card), then WORDBOOK, muted for a guest. It starts no duel itself.
  */
 export function Hub({ packId }: { packId: string }) {
@@ -84,6 +85,7 @@ export function Hub({ packId }: { packId: string }) {
           light
           onPress={() => router.push("/play")}
         />
+        <MultiplayerCard signedIn={signedIn} />
         {signedIn && <DailyCard packId={packId} />}
         <WordbookCard signedIn={signedIn} />
       </ScrollView>

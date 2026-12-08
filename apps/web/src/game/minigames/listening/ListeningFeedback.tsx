@@ -1,5 +1,6 @@
 "use client";
 
+import type { VersusBandView } from "@fluency-arcade/core/features/versus/versusBand";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { Outcome } from "@fluency-arcade/core/game/types";
 import { useTranslations } from "next-intl";
@@ -12,8 +13,6 @@ import {
 } from "@/components/LangSpan";
 import type { Translator } from "@/i18n/translator";
 import { useFitHeight } from "@/lib/useFitText";
-
-import type { VersusBandView } from "../../../features/versus/versusBand";
 
 import styles from "./listening.module.css";
 

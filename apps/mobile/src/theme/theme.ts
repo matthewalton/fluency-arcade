@@ -23,6 +23,8 @@ export const colors = {
   muted: "#6b5f7d",
   /** The viewer's own row in a leaderboard's top 10. */
   playerPale: "#b8eee5",
+  /** The rival's claimed pairs on a shared Matching pairs board. */
+  rivalPale: "#ffc7d0",
   /** A tile to place or pair, lighter than the board it sits on. */
   white: "#fff",
   accentPale: "#fff1b8",

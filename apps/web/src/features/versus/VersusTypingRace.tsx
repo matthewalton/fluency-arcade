@@ -1,5 +1,12 @@
 "use client";
 
+import { seatName } from "@fluency-arcade/core/features/versus/seatName";
+import {
+  otherSeat,
+  type RoomSnapshot,
+  type Seat,
+  sincePlayed,
+} from "@fluency-arcade/core/features/versus/versus";
 import { raceScore } from "@fluency-arcade/core/game/minigames/typing-race/race";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
@@ -9,11 +16,9 @@ import { FuseBar } from "@/features/duel/FuseBar";
 import { NamePlate } from "@/features/duel/NamePlate";
 import { RaceBoard } from "@/game/minigames/typing-race/RaceBoard";
 
-import { seatName } from "./seatName";
 import { useStrangerSeat } from "./useStrangerSeat";
 import type { DuelCalls } from "./useVersusRace";
 import { type RaceCalls, useVersusTypingRace } from "./useVersusTypingRace";
-import { otherSeat, type RoomSnapshot, type Seat, sincePlayed } from "./versus";
 import { VersusModeBar } from "./VersusModeBar";
 import { VersusOverBar } from "./VersusOverBar";
 import { VersusRaceHud } from "./VersusRaceHud";

@@ -1,8 +1,8 @@
+import type { VersusBandView } from "@fluency-arcade/core/features/versus/versusBand";
 import type { Outcome, Phase } from "@fluency-arcade/core/game/types";
 
 import type { Translator } from "@/i18n/translator";
 
-import type { VersusBandView } from "../versus/versusBand";
 import type { ArenaRoundView } from "./arena";
 import type { AttackKind } from "./arenaAttacks";
 

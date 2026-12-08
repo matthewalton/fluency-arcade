@@ -6,6 +6,8 @@
  * relative imports keep it loadable by `node --test`.
  */
 import { HISTORY_LIMITS } from "@fluency-arcade/core/config/game";
+import type { Seat } from "@fluency-arcade/core/features/versus/versus";
+import { pairTiles } from "@fluency-arcade/core/features/versus/versusPairs";
 import { promptKindFor } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { RacePiece } from "@fluency-arcade/core/game/minigames/typing-race/raceText";
 import { isRightWord } from "@fluency-arcade/core/game/minigames/typing-race/raceWord";
@@ -15,8 +17,6 @@ import type {
   Round,
 } from "@fluency-arcade/core/game/types";
 
-import type { Seat } from "../versus.ts";
-import { pairTiles } from "../versusPairs.ts";
 import type { RoundRow } from "./versusRules.ts";
 
 /** One round log row for one seat, before it is tied to that seat's account. */

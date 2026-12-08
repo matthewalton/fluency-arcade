@@ -1,10 +1,13 @@
+import {
+  cleanCode,
+  isRoomCode,
+} from "@fluency-arcade/core/features/versus/versus";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { RoomFallback } from "@/features/versus/RoomFallback";
-import { cleanCode, isRoomCode } from "@/features/versus/versus";
 import { VersusScreen } from "@/features/versus/VersusScreen";
 import { getCurrentUser } from "@/server/data/user";
 

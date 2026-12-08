@@ -1,10 +1,6 @@
-import { rowMeta } from "@fluency-arcade/core/features/wordbook/rowText";
-import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type {
-  GameFilter,
-  WordbookOrder,
-  WordbookTab,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { labelMeta } from "@fluency-arcade/core/features/wordbook/labelText";
+import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { GameFilter } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { langText, targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -22,22 +18,21 @@ import w from "./wordbook.module.css";
 
 const TONE_CLASS = { good: w.good, bad: w.bad } as const;
 
-/** One item of a tab's list: its words and the stat the list sorts by; pressing it opens it to show its stats. */
+/** One item of a label's group: its words and its label's stat; pressing it opens it to show why it has the label and its stats. */
 export function Row({
   id,
   pack,
   entry,
-  tab,
-  order,
+  at,
   game,
   open,
   onToggle,
 }: {
   id: string;
   pack: LanguagePack;
-  entry: WordbookEntry;
-  tab: WordbookTab;
-  order: WordbookOrder;
+  entry: GroupedEntry;
+  /** When the labels were worked out, for the WHY line. */
+  at: Date;
   /** The Game filter, so the opened row's run is the one RUN filtered by. */
   game: GameFilter;
   open: boolean;
@@ -83,7 +78,7 @@ export function Row({
           <LangSpan t={targetText(target, item)} className={w.target} />
           <LangSpan t={langText(base, baseWord)} className={w.base} />
         </span>
-        <RowMeta entry={entry} tab={tab} order={order} />
+        <RowMeta entry={entry} />
         {chevron}
       </Button>
       {open && (
@@ -91,6 +86,7 @@ export function Row({
           id={`${id}-details`}
           pack={pack}
           entry={entry}
+          at={at}
           game={game}
         />
       )}
@@ -98,18 +94,10 @@ export function Row({
   );
 }
 
-/** The row's right side: the stat the tab and ORDER sort by, and the line under it. */
-function RowMeta({
-  entry,
-  tab,
-  order,
-}: {
-  entry: WordbookEntry;
-  tab: WordbookTab;
-  order: WordbookOrder;
-}) {
+/** The row's right side: its label's stat, and the line under it. */
+function RowMeta({ entry }: { entry: GroupedEntry }) {
   const t = useTranslations();
-  const { main, sub, tone } = rowMeta(entry, tab, order, t);
+  const { main, sub, tone } = labelMeta(entry.label, entry, t);
 
   return (
     <span className={w.meta}>

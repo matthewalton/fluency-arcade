@@ -1,7 +1,8 @@
 /**
- * The Wordbook's queries for each tab's list and counts. Not a cached screen read like the
- * rest of `data/`: only the server actions in `src/server/wordbook.ts` call
- * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
+ * The Wordbook's queries for its entries and counts. Not a cached screen read
+ * like the rest of `data/`: `wordbookGroups.ts` calls these for the web page
+ * (cached in `wordbookPage.ts`) and the Anki export, and `wordbookRead.ts`
+ * for the mobile app's tabs.
  */
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import type {
@@ -116,14 +117,8 @@ type TabRead = {
   order: WordbookOrder;
 };
 
-/**
- * One tab's items in its order, grouped, filtered and sorted in the database:
- * page `page` of `WORDBOOK.pageSize` items, or with no page the whole list.
- */
-export async function loadTabEntries(
-  { userId, packId, ids, tab, order }: TabRead,
-  page?: number,
-): Promise<WordbookEntry[]> {
+/** Every item's totals for an account in one pack, grouped by item in the database, for a query to narrow. */
+function entriesQuery(userId: string, packId: string, ids: Set<string>) {
   const averageMs = averageOf(userId, packId, sql`${itemStat.itemId}`);
   const query = getDb()
     .select({
@@ -139,9 +134,35 @@ export async function loadTabEntries(
     .from(itemStat)
     .where(mine(userId, packId, ids))
     .groupBy(itemStat.itemId)
-    .having(inTab[tab])
-    .orderBy(...orderOf(tab, order, averageMs))
     .$dynamic();
+
+  return { query, averageMs };
+}
+
+/** Every item an account has been asked in one pack (`ids`, `loadItemIds`), in no order: the Wordbook's list labels and groups them. */
+export async function loadEntries(
+  userId: string,
+  packId: string,
+  ids: Set<string>,
+): Promise<WordbookEntry[]> {
+  const rows = await entriesQuery(userId, packId, ids).query;
+
+  return rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
+}
+
+/**
+ * One tab's items in its order (the mobile app's MISSED and BEST), grouped,
+ * filtered and sorted in the database: page `page` of `WORDBOOK.pageSize`
+ * items, or with no page the whole list.
+ */
+export async function loadTabEntries(
+  { userId, packId, ids, tab, order }: TabRead,
+  page?: number,
+): Promise<WordbookEntry[]> {
+  const { query: all, averageMs } = entriesQuery(userId, packId, ids);
+  const query = all
+    .having(inTab[tab])
+    .orderBy(...orderOf(tab, order, averageMs));
   const size = WORDBOOK.pageSize;
   const rows = await (page === undefined
     ? query

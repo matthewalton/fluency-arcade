@@ -1,5 +1,6 @@
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -13,18 +14,21 @@ import { FuseBar } from "./FuseBar";
 
 /**
  * The middle of the board: START on the ready screen, then the countdown,
- * then the prompt, its fuse and the feedback band over it.
+ * then the prompt, its fuse and the feedback band over it (versus: its own
+ * `band` in its place).
  */
 export function PromptBoard({
   state,
   pack,
   fuseLit,
   onStart,
+  band,
 }: {
   state: DuelState;
   pack: PackShell;
   fuseLit: number;
   onStart: () => void;
+  band?: ReactNode;
 }) {
   const t = useTranslations();
   const { phase, count } = state;
@@ -47,7 +51,7 @@ export function PromptBoard({
           <FuseBar lit={fuseLit} />
         </>
       )}
-      <FeedbackBand state={state} pack={pack} />
+      {band === undefined ? <FeedbackBand state={state} pack={pack} /> : band}
     </View>
   );
 }

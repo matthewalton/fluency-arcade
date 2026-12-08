@@ -1,13 +1,9 @@
-import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type {
-  WordbookOrder,
-  WordbookTab,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { loadWordbookList } from "@/features/wordbook/server/wordbook";
+import { loadWordbookAll } from "@/server/reads";
 
 import { Button } from "../../components/ui/Button";
 import { Tooltip } from "../../components/ui/Tooltip";
@@ -17,25 +13,21 @@ import w from "./wordbook.module.css";
 
 /**
  * The Anki export, a small icon button with a tooltip: builds the `.apkg` of
- * a tab's items, in its current order, in the browser: the whole list, or
+ * the Wordbook's items, in group order, in the browser: every item, or
  * just the matches while the Wordbook is filtered (`filtered`: null when it
- * isn't, "loading" until the matches arrive). No matches disables it, and its tooltip says why. The
- * whole list (when not filtered) and the deck writer load only on tap; while
+ * isn't, "loading" until the matches arrive). No matches disables it, and its tooltip says why. Every
+ * item (when not filtered) and the deck writer load only on tap; while
  * they load and the deck is built the button is named "Exporting to Anki…",
  * dims and ignores taps. It is aria-disabled rather than disabled so keyboard
  * focus stays on it and the tooltip still opens.
  */
 export function AnkiExportButton({
   pack,
-  tab,
-  order,
   filtered,
   onFail,
 }: {
   pack: LanguagePack;
-  tab: WordbookTab;
-  order: WordbookOrder;
-  filtered: WordbookEntry[] | "loading" | null;
+  filtered: GroupedEntry[] | "loading" | null;
   onFail: (failed: boolean) => void;
 }) {
   const t = useTranslations();
@@ -53,7 +45,7 @@ export function AnkiExportButton({
 
     try {
       const [entries, { exportAnkiDeck }] = await Promise.all([
-        filtered ?? loadWordbookList(pack.meta.id, tab, order),
+        filtered ?? loadWordbookAll(pack.meta.id),
         import("@/features/anki/ankiDownload"),
       ]);
 
@@ -61,7 +53,7 @@ export function AnkiExportButton({
         throw new Error("The Wordbook list didn't load for the Anki export.");
       }
 
-      await exportAnkiDeck(pack, entries, tab, new Date(), t);
+      await exportAnkiDeck(pack, entries, new Date(), t);
     } catch (error) {
       // warn, not error: the player already sees the error line, and Next's dev overlay counts console.error as an Issue.
       console.warn(error);

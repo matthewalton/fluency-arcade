@@ -45,7 +45,7 @@ test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
     answersTo(meaning).map((target) => `${target} ${meaning}`),
   );
 
-  await expect(word).toContainText(t("wordbook.oneMiss"));
+  await expect(word).toContainText(en.wordbook.missedMeta);
   await word.click();
   await expect(wrongAnswer(page, "zzzz")).toBeVisible();
 });

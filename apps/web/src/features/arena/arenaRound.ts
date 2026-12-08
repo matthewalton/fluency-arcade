@@ -6,6 +6,11 @@
  * answers never change and can't be worked out ahead.
  */
 import { ARENA } from "@fluency-arcade/core/config/game";
+import { judgePair } from "@fluency-arcade/core/features/versus/versusPairs";
+import {
+  isRightAnswer,
+  roomRound,
+} from "@fluency-arcade/core/features/versus/versusRounds";
 import { choiceRound } from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
 import type { ArenaMinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type {
@@ -15,9 +20,6 @@ import type {
 } from "@fluency-arcade/core/game/types";
 import { seededRandom } from "@fluency-arcade/core/lib/random";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-
-import { judgePair } from "../versus/versusPairs.ts";
-import { isRightAnswer, roomRound } from "../versus/versusRounds.ts";
 
 /** What a challenge's row keeps of it. */
 export interface DealtRow {

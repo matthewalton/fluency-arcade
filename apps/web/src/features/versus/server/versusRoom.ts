@@ -1,8 +1,11 @@
 import { VERSUS } from "@fluency-arcade/core/config/game";
+import {
+  roomChannel,
+  type Seat,
+  seatClientId,
+} from "@fluency-arcade/core/features/versus/versus";
+import type { settingsChange } from "@fluency-arcade/core/features/versus/versusRounds";
 import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
-
-import { roomChannel, type Seat, seatClientId } from "@/features/versus/versus";
-import type { settingsChange } from "@/features/versus/versusRounds";
 
 import { getDb } from "../../../server/db";
 import { presentClients } from "../../../server/realtime";
