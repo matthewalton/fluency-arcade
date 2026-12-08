@@ -80,9 +80,9 @@ async function bringToFront(page: Page, name: string, choose: Locator) {
 }
 
 /**
- * Opens a minigame's or Gauntlet's card on Single player and presses its
+ * Opens a minigame's or Gauntlet's card in the minigames area and presses its
  * button (or link: Gauntlet's LEADERBOARD), up to the duel's START, from the
- * hub as a player gets there.
+ * hub through the Single player doors page, as a player gets there.
  */
 export async function openCard(page: Page, name: string, button: string) {
   await page.goto("/");
@@ -104,8 +104,15 @@ export async function openCardFromHub(
     .getByRole("button", { name: button })
     .or(card.getByRole("link", { name: button }));
 
+  const minigames = page.getByRole("link", {
+    name: new RegExp(en.singlePlayer.minigames),
+  });
+
   await expectHydrated(single);
   await single.click();
+  await expect(page).toHaveURL("/single-player");
+  await expectHydrated(minigames);
+  await minigames.click();
   await expect(page).toHaveURL("/play");
   // The skeleton has the cards' names but not the carousel's NEXT, so a phone
   // would read it as the desktop list: wait for the page to replace it.

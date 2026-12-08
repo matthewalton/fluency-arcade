@@ -1,0 +1,96 @@
+/* A doors page's doors (Multiplayer, board ArMpPickADesk; Single player, Wd53Doors): hub-style cards side by side, stacked on a phone. Each page sets a door's --edge, --card-shadow and --icon. */
+.doors {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: calc(420px * var(--s));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(36px * var(--s));
+  align-content: center;
+  align-self: center;
+  width: 100%;
+  max-width: calc(960px * var(--s));
+  min-height: 0;
+  padding: 0 10px 10px 0;
+}
+
+.door {
+  --focus-shadow: calc(10px * var(--s));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10px * var(--s));
+  min-width: 0;
+  padding: calc(28px * var(--s)) calc(28px * var(--s)) calc(24px * var(--s));
+  color: var(--board);
+  text-decoration: none;
+  background: #332c4e;
+  border: 4px solid var(--edge);
+  box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 var(--card-shadow);
+}
+
+.door:hover {
+  background: #3b335a;
+}
+
+.doorIcon {
+  flex: none;
+  width: calc(88px * var(--s));
+  height: auto;
+  margin-bottom: auto;
+  color: var(--icon);
+}
+
+.doorName {
+  font-size: calc(34px * var(--s));
+  font-weight: 700;
+  letter-spacing: calc(4px * var(--s));
+}
+
+.doorLine {
+  font-family: var(--font-words);
+  font-size: calc(19px * var(--s));
+  color: var(--line);
+}
+
+.doorAction {
+  display: flex;
+  gap: calc(12px * var(--s));
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: calc(8px * var(--s));
+  font-size: calc(18px * var(--s));
+  font-weight: 700;
+  color: var(--door-action, var(--accent));
+  letter-spacing: calc(2px * var(--s));
+}
+
+.doorAction svg {
+  width: calc(12px * var(--s));
+  height: calc(20px * var(--s));
+}
+
+@media (width < 720px) {
+  .doors {
+    grid-template-rows: repeat(2, minmax(260px, auto));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    align-self: stretch;
+  }
+
+  .door {
+    padding: 20px 20px 18px;
+  }
+
+  .doorIcon {
+    width: 64px;
+  }
+
+  .doorName {
+    font-size: 28px;
+  }
+
+  .doorLine {
+    font-size: 17px;
+  }
+}

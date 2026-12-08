@@ -1,0 +1,235 @@
+/*
+ * The Single player doors page (round 53, Wd53Doors, option A): the
+ * Multiplayer page's doors, WORDBIES with a graveyard scene in its window
+ * and MINIGAMES as a white card.
+ */
+.doors {
+  grid-template-rows: calc(440px * var(--s));
+}
+
+.doorWordbies {
+  --edge: var(--accent);
+  --card-shadow: var(--accent);
+
+  padding: calc(24px * var(--s)) calc(24px * var(--s)) calc(22px * var(--s));
+}
+
+.doorMinigames {
+  --edge: var(--ink);
+  --card-shadow: #000;
+  --icon: var(--ink);
+  --line: #4a4060;
+  --door-action: var(--ink);
+
+  padding: calc(24px * var(--s)) calc(24px * var(--s)) calc(22px * var(--s));
+  color: var(--ink);
+  background: var(--board);
+}
+
+.doorMinigames:hover {
+  background: #fff;
+}
+
+/* The scene: the graveyard drawn at two screen pixels an art pixel, its ground at the window's foot. */
+.scene {
+  --art: 2px;
+
+  position: relative;
+  flex: 1 1 0;
+  min-height: 190px;
+  overflow: hidden;
+  image-rendering: pixelated;
+  background: var(--night) url("/brand/wordbies/graveyard.png") no-repeat left
+    bottom;
+  background-size: calc(384 * var(--art)) calc(120 * var(--art));
+  border: 4px solid var(--night);
+}
+
+.stik {
+  --stik-px: var(--art);
+
+  position: absolute;
+  bottom: 26px;
+  left: 6px;
+}
+
+.walker {
+  position: absolute;
+  bottom: 26px;
+  left: 210px;
+  width: calc(32 * var(--art));
+  height: calc(40 * var(--art));
+}
+
+.wordbie {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/brand/wordbies/wordbie.png") no-repeat 0 0;
+  background-size: calc(288 * var(--art)) calc(40 * var(--art));
+  animation: walkInPlace 640ms steps(4) infinite;
+}
+
+@keyframes walkInPlace {
+  to {
+    background-position: calc(-128 * var(--art)) 0;
+  }
+}
+
+.tag {
+  position: absolute;
+  bottom: 86px;
+  left: 50%;
+  padding: calc(3px * var(--s)) calc(10px * var(--s));
+  font-family: var(--font-words);
+  font-size: calc(18px * var(--s));
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  background: var(--board);
+  border: 3px solid var(--night);
+  box-shadow: 3px 3px 0 var(--night);
+  transform: translateX(-50%);
+}
+
+.best {
+  position: absolute;
+  top: calc(10px * var(--s));
+  right: calc(10px * var(--s));
+  display: flex;
+  flex-direction: column;
+  gap: calc(2px * var(--s));
+  align-items: flex-end;
+  padding: calc(6px * var(--s)) calc(10px * var(--s));
+  line-height: 1;
+  color: var(--ink);
+  background: var(--board);
+  border: 3px solid var(--night);
+}
+
+.bestNum {
+  font-size: calc(22px * var(--s));
+  font-weight: 700;
+}
+
+.bestLabel {
+  font-size: calc(11px * var(--s));
+  color: var(--muted);
+  letter-spacing: calc(2px * var(--s));
+}
+
+/* The MINIGAMES window: the dark grid with a night floor for Stik, and three game cards standing on it. */
+.sceneGames {
+  background-color: var(--screen);
+  background-image:
+    linear-gradient(var(--night) 0 0),
+    linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
+  background-repeat: no-repeat, repeat, repeat;
+  background-position:
+    left bottom,
+    0 0,
+    0 0;
+  background-size:
+    100% 26px,
+    16px 16px,
+    16px 16px;
+}
+
+.cards {
+  position: absolute;
+  right: calc(14px * var(--s));
+  bottom: 26px;
+  display: flex;
+  gap: calc(10px * var(--s));
+  align-items: flex-end;
+}
+
+.card {
+  --icon-accent: var(--rival);
+  --icon-hole: var(--board);
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(8px * var(--s));
+  align-items: center;
+  justify-content: center;
+  width: calc(92px * var(--s));
+  height: calc(108px * var(--s));
+  padding: calc(6px * var(--s));
+  color: var(--ink);
+  background: var(--board);
+  border: 4px solid var(--ink);
+  box-shadow: 4px 4px 0 #000;
+}
+
+/* The middle card stands a step higher and gold, like the hub's chosen card. */
+.card:nth-child(2) {
+  margin-bottom: calc(14px * var(--s));
+  background: var(--accent);
+}
+
+.cardIcon {
+  width: calc(var(--w) * 5px * var(--s));
+  height: calc(var(--h) * 5px * var(--s));
+}
+
+.cardName {
+  font-size: calc(11px * var(--s));
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: calc(1px * var(--s));
+}
+
+@media (width < 720px) {
+  .doors {
+    grid-template-rows: repeat(2, auto);
+  }
+
+  .doorWordbies,
+  .doorMinigames {
+    padding: 18px 18px 16px;
+  }
+
+  .scene {
+    min-height: 150px;
+  }
+
+  .walker {
+    left: 120px;
+  }
+
+  .cards {
+    right: 8px;
+    gap: 6px;
+  }
+
+  .card {
+    gap: 4px;
+    width: 62px;
+    height: 76px;
+    padding: 4px;
+  }
+
+  .card:nth-child(2) {
+    margin-bottom: 10px;
+  }
+
+  .cardIcon {
+    width: calc(var(--w) * 3px);
+    height: calc(var(--h) * 3px);
+  }
+
+  .cardName {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordbie {
+    animation: none;
+  }
+}

@@ -217,6 +217,39 @@ export const en = {
     /** Under the account's Arena rating for the current pack. */
     rating: "RATING",
   },
+  /** The Single player doors page (`/single-player`, #595): a door to Wordbies and one to the minigames. */
+  singlePlayer: {
+    modesLabel: "Single player modes",
+    wordbiesLine: "Knock out the word monsters before they reach Stik.",
+    wordbiesAction: "PLAY",
+    minigames: "MINIGAMES",
+    minigamesLine: "Word Strike, Gap Guard and the rest, one at a time.",
+    minigamesAction: "CHOOSE",
+    /** Under the account's best Wordbies score in the current pack. */
+    best: "BEST",
+    /** The word on the tag of the Wordbie walking in the WORDBIES door's scene. */
+    sceneWord: "grave",
+  },
+  /** Wordbies (#595): word monsters walk at Stik; type their words' translations to knock them out. */
+  wordbies: {
+    /** The page title. */
+    title: "Wordbies",
+    name: "WORDBIES",
+    backAria: "Back to Single player",
+    wave: "WAVE {n}",
+    /** The band as a wave sets off: how many it sends. */
+    waveLine: "{n} WORDBIES · FASTER",
+    waveBarAria: "{n} of {max} Wordbies in this wave knocked out",
+    /** Beside the input while a wrong answer locks it. */
+    locked: "LOCKED",
+    /** The button beside the input that sends the answer, as Enter does; its name for screen readers. */
+    enterKey: "ENTER ↵",
+    enterAria: "Send answer",
+    result: "SCORE {score} · WAVE {wave}",
+    gotThrough: "GOT THROUGH · {n}",
+    /** The scene, for screen readers: the words walking at Stik, closest first. */
+    sceneAria: "Wordbies walking at Stik",
+  },
   /** Arena (#418): the rated 1v1 mode where players of any language meet. */
   arena: {
     /** The page title. */

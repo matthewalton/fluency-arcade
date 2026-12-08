@@ -48,7 +48,7 @@ _Avoid_: Timer, countdown (the countdown is the 3, 2, 1 before the first round)
 
 **Stage**:
 A level of the duel. Clearing all of the rival's hearts advances the stage and shortens the fuse.
-_Avoid_: Level, wave
+_Avoid_: Level, wave (a wave is Wordbies')
 
 **Combo**:
 The number of right answers in a row; it multiplies points up to a cap.
@@ -79,6 +79,22 @@ _Avoid_: High score
 **Versus**:
 Two players racing each other on the same Word Strike, Gap Guard, Multiple choice, Sentence building, Matching pairs, Typing race or Listening prompts in a private room. The first right answer (or pick) the server receives breaks the other player's heart; a wrong one locks that player out of the round, and if nobody is right in time no heart breaks. Matching pairs is raced on one shared board instead, and Typing race as one 60-second race (see **Room**). The last player with hearts wins; a Typing race match goes to more words right, and a tie is a **draw**, which the versus record counts as neither won nor lost. Guests and accounts both play; only an account keeps a versus record, and its rounds count in its word history as solo's do (ADR 0008, ADR 0012).
 _Avoid_: PvP, online mode (Multiplayer is the page that holds Versus and Arena)
+
+**Single player doors page**:
+The page at `/single-player`, opened from the hub's SINGLE PLAYER card, guests and accounts alike: two doors, WORDBIES (a graveyard window with Stik and a walking Wordbie, an account's BEST in the current pack, PLAY, to Wordbies) and MINIGAMES (CHOOSE, to the Single player area), and BACK to the hub, as Escape does. BACK in the Single player area comes here.
+_Avoid_: Single player menu, solo lobby
+
+**Wordbies**:
+The solo action minigame at `/wordbies` (design round 53, option A, Graveyard at night): Wordbies walk in from the right of a pixel graveyard towards Stik, each carrying a Word Strike word on a paper tag, several on screen at once, and the player types one answer under the scene and presses Enter. An answer Word Strike would accept for a Wordbie on screen knocks it out for 1 point (the closest to Stik when several would take it); one that matches none shakes the input and locks it for half a second, costing nothing. A Wordbie that reaches Stik breaks one of the player's 3 hearts, and the run ends at none. Endless **waves**; the tab being hidden pauses the run. It uses the Single player area's difficulty and Word Strike's direction, and two Wordbies on screen never share an answer. Game over shows the score, the wave reached, an account's NEW BEST and GOT THROUGH (the words that reached Stik, with their answers). An account keeps its best per pack under `wordbies`, and its word history as Word Strike rounds: a knockout right, a Wordbie that reached Stik too slow; wrong answers and Wordbies still walking at the end aren't recorded. No practice duel, daily, Gauntlet, versus or leaderboard.
+_Avoid_: Zombie mode, monsters
+
+**Wordbie**:
+One word monster in Wordbies, carrying one item's prompt.
+_Avoid_: Zombie, enemy, monster
+
+**Wave**:
+One batch of Wordbies in a Wordbies run (a duel has stages instead). Each wave sends more Wordbies than the last, walking faster and setting off closer together, down to a floor (`WORDBIES` in `packages/core/src/config/game.ts`); when the last one of a wave is gone, the WAVE band names the next and it sets off.
+_Avoid_: Stage, level, round
 
 **Multiplayer page**:
 The page at `/multiplayer`, opened from the hub's MULTIPLAYER card ("Versus · Arena", accounts only): two doors, VERSUS (ROOMS, to the Versus area) and ARENA (FIND OPPONENT, with the account's Arena rating for the current pack), and BACK to the hub. BACK in the Versus area and on the Arena search comes here.
@@ -261,15 +277,15 @@ _Avoid_: Mode, game type
 The minigame in which the player types the translation of a word.
 
 **Hub**:
-The home screen at `/` once a language is chosen: the top bar over its cards: SINGLE PLAYER, MULTIPLAYER and DAILY together, then STUDY, which opens the Wordbook; each with its icon, name and one short line. A guest's MULTIPLAYER and DAILY cards are locked: muted, with "Sign in to play", and they open nothing. The hub starts no duel itself; M opens the Multiplayer page for an account.
+The home screen at `/` once a language is chosen: the top bar over its cards: SINGLE PLAYER (to the Single player doors page), MULTIPLAYER and DAILY together, then STUDY, which opens the Wordbook; each with its icon, name and one short line. A guest's MULTIPLAYER and DAILY cards are locked: muted, with "Sign in to play", and they open nothing. The hub starts no duel itself; M opens the Multiplayer page for an account.
 _Avoid_: Title screen, menu, home page
 
 **Area**:
-One of the two screens the hub's cards open, Single player and Versus, each with its own screen headed by BACK (`< BACK`, on a phone just `<`), which goes to the hub as Escape does, and a title strip in its colour beside it (on a phone, on its own row under the top bar).
+One of the two screens the doors pages open, Single player and Versus, each with its own screen headed by BACK (`< BACK`, on a phone just `<`), which goes back to its doors page as Escape does, and a title strip in its colour beside it (on a phone, on its own row under the top bar).
 _Avoid_: Mode, section, tab
 
 **Single player area**:
-The area screen at `/play` where the player chooses a minigame, its direction and difficulty, and plays against the CPU rival.
+The area screen at `/play`, opened from the Single player doors page's MINIGAMES, where the player chooses a minigame, its direction and difficulty, and plays against the CPU rival.
 _Avoid_: Title screen, solo menu
 
 **Versus area**:

@@ -9,8 +9,11 @@ import { ReviewList } from "./ReviewList";
 import game from "./game.module.css";
 import styles from "./gameOver.module.css";
 
+/** What the panel shows of a game: a duel's, or a Wordbies run's as a duel's. */
+type PanelGame = Pick<DuelState, "rounds" | "score" | "practice" | "newBest">;
+
 /** A duel's score, with its PRACTICE tag or NEW BEST. */
-function DuelScore({ state }: { state: DuelState }) {
+function DuelScore({ state }: { state: PanelGame }) {
   const t = useTranslations();
 
   return (
@@ -41,7 +44,7 @@ function GameOverPhrase({ pack }: { pack: PackShell }) {
 /**
  * A solo duel's game over, in the board's place (design canvas, review option
  * 1): the score and play again, Stik's tip, then every round lost as one
- * list to review.
+ * list to review (or the game's own list, `review`).
  */
 export function GameOverPanel({
   state,
@@ -51,8 +54,9 @@ export function GameOverPanel({
   result,
   startLabel,
   link,
+  review,
 }: {
-  state: DuelState;
+  state: PanelGame;
   pack: PackShell;
   onStart: () => void;
   /** Stik's coach row, between the result and the review list. */
@@ -62,17 +66,18 @@ export function GameOverPanel({
   startLabel?: string;
   /** A secondary link under the start button (Gauntlet's LEADERBOARD). */
   link?: ReactNode;
+  /** In place of the rounds lost: Wordbies' GOT THROUGH; false when it has none. */
+  review?: ReactNode;
 }) {
   const t = useTranslations();
 
   const misses = missesOf(state.rounds);
+  const list = review ?? (misses.length > 0 && <ReviewList misses={misses} />);
 
   return (
     <div className={styles.panel} role="status">
       <div className={styles.column}>
-        <div
-          className={`${styles.header} ${misses.length === 0 ? styles.alone : ""}`}
-        >
+        <div className={`${styles.header} ${list ? "" : styles.alone}`}>
           <span className={styles.title}>{t("gameOver")}</span>
           <span className={styles.summary}>
             <span className={styles.score}>
@@ -94,7 +99,7 @@ export function GameOverPanel({
           </span>
         </div>
         {coach}
-        {misses.length > 0 && <ReviewList misses={misses} />}
+        {list}
       </div>
     </div>
   );
