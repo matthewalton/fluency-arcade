@@ -1,3 +1,4 @@
+import type { Breakdown } from "@fluency-arcade/core/features/progress-page/breakdown";
 import type {
   ProgressSeries,
   ProgressWindow,
@@ -40,8 +41,8 @@ async function Since({ series }: { series: ProgressSeries | null }) {
 }
 
 /**
- * The Progress page for one pack (round 53, option D, without #605's
- * table): the pack and the window switch over SOLID ITEMS and RIGHT
+ * The Progress page's charts for one pack (round 53, option D; the
+ * breakdown table under them is `BreakdownTable`): the pack and the window switch over SOLID ITEMS and RIGHT
  * ANSWERS, then SPEED and PACK COVERAGE; two by two on a desktop and
  * tablet, stacked on a phone. While `progress` loads (null) every
  * name, key and caption is in place and the numbers and plots are flat
@@ -50,11 +51,14 @@ async function Since({ series }: { series: ProgressSeries | null }) {
 export function ProgressView({
   language,
   window,
+  by,
   progress,
 }: {
   /** The pack's target language, as the interface names it; null in the page's shell, before the pack is read. */
   language: string | null;
   window: ProgressWindow;
+  /** The breakdown table's switch, which the window switch keeps. */
+  by: Breakdown;
   /** Null while loading. */
   progress: Progress | null;
 }) {
@@ -71,7 +75,7 @@ export function ProgressView({
           )}
           <Since series={series} />
         </p>
-        <WindowSwitch window={window} />
+        <WindowSwitch window={window} by={by} />
       </div>
       <div className={p.row}>
         <SolidChart window={window} series={series} />

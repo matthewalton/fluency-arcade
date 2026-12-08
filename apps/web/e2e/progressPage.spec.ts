@@ -10,7 +10,8 @@ import { openWordbook } from "./fixtures/wordbook";
 /**
  * The Progress page (#596): ALL PROGRESS in the Wordbook's PROGRESS opens
  * it, its window switch lives in the URL, and a new account sees its first
- * week.
+ * week. Its breakdown table (#605) switches by URL too, and a row opens to
+ * its own charts.
  */
 
 const chart = (page: Page, name: string, per: string) =>
@@ -79,4 +80,75 @@ test("ALL PROGRESS opens the Progress page, whose window switch is in the URL", 
 
   await page.goBack();
   await expect(page).toHaveURL(/\?window=3m$/);
+});
+
+const breakdown = (page: Page) =>
+  page.getByRole("region", { name: en.progressPage.breakdown.name });
+
+const byLink = (page: Page, by: keyof typeof en.progressPage.breakdown.by) =>
+  breakdown(page)
+    .getByRole("navigation", { name: en.progressPage.breakdown.switchLabel })
+    .getByRole("link", { name: en.progressPage.breakdown.by[by] });
+
+test("the breakdown table switches GAME, DIFFICULTY and PROMPT by URL, and a row opens to its charts", async ({
+  page,
+  signedIn,
+}) => {
+  await seedHistory(
+    signedIn.id,
+    [60, 30, 10, 1].map((daysAgo) => ({
+      daysAgo,
+      rounds: WORDS.slice(0, 4).map((w) => right(w)),
+    })),
+  );
+  await page.goto("/wordbook/progress");
+
+  const table = breakdown(page);
+  const strike = table.getByRole("button", {
+    name: new RegExp(`^${escapeRegExp(en.modes["word-strike"].toUpperCase())}`),
+  });
+
+  // Every game shows, an unplayed one as NOT PLAYED YET.
+  await expect(
+    table.getByText(en.progressPage.breakdown.notPlayed),
+  ).toHaveCount(5);
+  await expect(byLink(page, "game")).toHaveAttribute("aria-current", "page");
+
+  await expectHydrated(strike);
+  await expect(strike).toHaveAttribute("aria-expanded", "false");
+  await strike.click();
+  await expect(strike).toHaveAttribute("aria-expanded", "true");
+
+  const per = `in ${en.modes["word-strike"]}, ${en.progressPage.per["4w"]}`;
+
+  for (const name of [
+    "Solid items",
+    "Share of right answers",
+    "Average answer time",
+  ]) {
+    await expect(chart(page, name, per)).toBeVisible();
+  }
+
+  // The keyboard closes it as the pointer opened it.
+  await strike.press("Enter");
+  await expect(strike).toHaveAttribute("aria-expanded", "false");
+  await expect(chart(page, "Solid items", per)).toHaveCount(0);
+
+  await byLink(page, "difficulty").click();
+  await expect(page).toHaveURL(/\?by=difficulty$/);
+  await expect(
+    table.getByRole("button", {
+      name: new RegExp(`^${en.difficulty.names.easy}`),
+    }),
+  ).toBeVisible();
+
+  await windowLink(page, "3m").click();
+  await expect(page).toHaveURL(/\?window=3m&by=difficulty$/);
+
+  await byLink(page, "prompt").click();
+  await expect(page).toHaveURL(/\?window=3m&by=prompt$/);
+  await expect(byLink(page, "prompt")).toHaveAttribute("aria-current", "page");
+  await expect(
+    table.getByText(en.progressPage.breakdown.notPlayed),
+  ).toHaveCount(3);
 });

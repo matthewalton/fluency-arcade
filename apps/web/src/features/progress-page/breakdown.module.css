@@ -1,0 +1,441 @@
+/*
+ * The Progress page's breakdown table (round 53, option D, board
+ * Pg53DTable): one white card under the charts, a row per game, difficulty
+ * or prompt kind. A tablet and desktop give each figure and the small chart
+ * a column under the heads; a phone puts the small chart on the name line
+ * and the figures under it, each with its own label.
+ * Pixel rules: 4px borders, square corners, unblurred shadows, no motion.
+ * Breakpoints from src/config/layout.ts.
+ */
+
+.table {
+  --cols: minmax(0, 1fr) 84px 28px;
+  --pad: 16px;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--board);
+  border: var(--border);
+  box-shadow: 8px 8px 0 #000;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 16px var(--pad) 10px;
+}
+
+.top > .switch {
+  flex: 1 1 100%;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* A phone fits all three names across the card. */
+.top > .switch > a {
+  padding: 0 4px;
+}
+
+/* On the white card the switch's buttons are white, as the board draws them. */
+.switch > a:not([aria-current]) {
+  color: var(--ink);
+  background: var(--board);
+}
+
+.caption,
+.foot {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: 15px;
+  line-height: 1.4;
+  color: #4a4060;
+}
+
+.caption {
+  padding: 0 var(--pad) 14px;
+}
+
+.foot {
+  padding: 12px var(--pad) 16px;
+  font-size: 14px;
+}
+
+/* The column heads: a tablet and desktop only. */
+.heads {
+  display: none;
+}
+
+.solidHead {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.solidHead > span > span {
+  width: 6px;
+  height: 6px;
+}
+
+/* ---------- Rows ---------- */
+
+.rows {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 3px solid var(--ink);
+}
+
+.row {
+  border-bottom: 3px solid var(--track);
+}
+
+.head {
+  --focus-border: -12px;
+  --focus-shadow: 0px;
+
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 8px 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 104px;
+  padding: 8px var(--pad);
+  color: var(--ink);
+  text-align: start;
+  background: var(--board);
+}
+
+.headOpen {
+  background: var(--accent-pale);
+}
+
+.headOpen > span:last-child {
+  color: var(--board);
+  background: var(--ink);
+}
+
+.headOpen > span:last-child svg {
+  transform: rotate(180deg);
+}
+
+.name,
+.nameUnplayed {
+  grid-row: 1;
+  grid-column: 1;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.nameUnplayed {
+  color: var(--muted);
+}
+
+.solid,
+.right,
+.speed {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.solid {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.right {
+  grid-row: 2;
+  grid-column: 2 / 4;
+}
+
+.speed {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+
+.notPlayed {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.cellLabel {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  align-items: baseline;
+}
+
+.value {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.figure > :not(.value) {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.noChange {
+  color: var(--muted);
+}
+
+.figure > .slow {
+  font-size: 12px;
+  font-weight: 400;
+  color: #4a4060;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.cellBlock {
+  width: 64px;
+  height: 36px;
+}
+
+.speedBlock {
+  width: 96px;
+  height: 21px;
+}
+
+/* The small chart: on the name line on a phone. */
+.spark,
+.sparkNone,
+.sparkFirstWeek {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 1px;
+  align-items: flex-end;
+  width: 84px;
+  height: 24px;
+}
+
+.spark {
+  border-bottom: 2px solid var(--ink);
+}
+
+.sparkFirstWeek {
+  border: 2px dashed var(--line);
+}
+
+.sparkBar,
+.sparkNow {
+  flex: 1 1 0;
+  background: var(--line);
+}
+
+.sparkNow {
+  background: var(--player);
+}
+
+.head > span:last-child:not(.spark, .sparkNone, .sparkFirstWeek) {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+/* ---------- An opened row's charts ---------- */
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px 22px;
+  padding: 16px var(--pad) 18px;
+  background: #f4eef6;
+  border-top: 3px solid var(--track);
+}
+
+.mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.miniHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+
+.miniName {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.ends {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: #4a4060;
+  letter-spacing: 1px;
+}
+
+.miniPlot {
+  --plot-h: 64px;
+}
+
+.miniFirstWeek {
+  display: grid;
+  place-items: center;
+  height: 82px;
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: 14px;
+  color: #4a4060;
+  border: 3px dashed var(--line);
+}
+
+.miniCaption {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* ---------- Tablet and up: a column each ---------- */
+
+@media (width >= 600px) {
+  .table {
+    --cols: minmax(0, 1fr) 84px 84px 92px 104px 28px;
+    --pad: 24px;
+  }
+
+  .top {
+    padding-top: 18px;
+  }
+
+  .top > .switch {
+    flex: 0 0 auto;
+  }
+
+  .top > .switch > a {
+    padding: 0 14px;
+  }
+
+  .caption {
+    padding-bottom: 16px;
+  }
+
+  .heads {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 10px;
+    align-items: end;
+    padding: 10px var(--pad) 8px;
+    font-size: 12px;
+    color: #4a4060;
+    letter-spacing: 1px;
+    background: var(--track);
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .rows {
+    border-top: 0;
+  }
+
+  .head {
+    gap: 10px;
+    min-height: 64px;
+  }
+
+  .name,
+  .nameUnplayed,
+  .solid,
+  .right,
+  .speed,
+  .spark,
+  .sparkNone,
+  .sparkFirstWeek,
+  .head > span:last-child:not(.spark, .sparkNone, .sparkFirstWeek) {
+    grid-row: 1;
+    grid-column: auto;
+  }
+
+  .name,
+  .nameUnplayed {
+    font-size: 15px;
+  }
+
+  .notPlayed {
+    grid-row: 1;
+    grid-column: 2 / 5;
+  }
+
+  .spark,
+  .sparkNone,
+  .sparkFirstWeek {
+    grid-column: 5;
+    width: auto;
+    height: 28px;
+  }
+
+  /* The heads name the columns; the labels stay for screen readers. */
+  .cellLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .value {
+    font-size: 19px;
+  }
+
+  .cellBlock,
+  .speedBlock {
+    height: 22px;
+  }
+
+  .charts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Desktop: wider columns, figures on one line ---------- */
+
+@media (width >= 1200px) {
+  .table {
+    --cols: minmax(0, 1fr) 140px 140px 150px 160px 32px;
+  }
+
+  .heads,
+  .head {
+    gap: 14px;
+  }
+
+  .head {
+    min-height: 58px;
+  }
+
+  .solid,
+  .right,
+  .speed {
+    flex-direction: row;
+    align-items: baseline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves. */
+}

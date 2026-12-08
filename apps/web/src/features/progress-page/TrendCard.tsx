@@ -17,7 +17,7 @@ export type Plot = {
 };
 
 /** The bars, their axis ends and the dates under them. */
-function Bars({ plot, speed }: { plot: Plot; speed: boolean }) {
+export function Bars({ plot, speed }: { plot: Plot; speed: boolean }) {
   const last = plot.heights.length - 1;
 
   return (

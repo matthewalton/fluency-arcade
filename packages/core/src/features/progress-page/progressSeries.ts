@@ -135,6 +135,28 @@ function windowed(
 }
 
 /**
+ * This week's figures as of `now` (#605's table): the change in SOLID items
+ * over the last 7 days, and the share right in them and in the 7 before.
+ * Each share is null with no answers; Typing race answers never count.
+ */
+export function weekChange(
+  rows: readonly TimedAnswerRow[],
+  labelsAt: LabelsAt,
+  now: Date,
+) {
+  const end = now.getTime();
+  const { solidChange, window, before } = windowed(
+    rows.filter((r) => r.promptKind !== "typing"),
+    labelsAt,
+    { points: 7, ms: DAY_MS },
+    end,
+    solidAt(labelsAt, end),
+  );
+
+  return { solidChange, right: window.right, before: before.right };
+}
+
+/**
  * The charts for `window` as of `now`, from an account's rounds in one pack
  * and their labels at any moment (`labelTimeline(rows)`):
  * before its first round, the first week with nothing drawn. Typing race

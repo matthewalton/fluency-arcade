@@ -10,7 +10,7 @@ type FocusCopy = (
 /** A prompt kind as players see it: "Korean to English", "Gap sentences". */
 export function focusKindName(
   kind: FocusKind,
-  pack: LanguagePack,
+  pack: Pick<LanguagePack, "meta">,
   t: FocusCopy,
 ): string {
   const { base, target } = pack.meta;
