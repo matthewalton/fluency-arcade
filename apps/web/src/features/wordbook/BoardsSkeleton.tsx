@@ -1,6 +1,7 @@
 import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import { getTranslations } from "next-intl/server";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { LABEL_CLASS, LabelMeter } from "./GroupHead";
 
 import b from "./boards.module.css";
@@ -66,6 +67,10 @@ export async function BoardsSkeleton() {
             </div>
           ))}
         </div>
+        <span className={b.allProgress}>
+          {t("wordbook.progress.allProgress")}
+          <ChevronIcon className={b.allProgressIcon} />
+        </span>
       </section>
     </div>
   );

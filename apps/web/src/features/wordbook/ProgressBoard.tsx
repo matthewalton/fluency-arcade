@@ -4,9 +4,12 @@ import {
   type Label,
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
+import { progressHref } from "../progress-page/progressUrl";
 import { LABEL_CLASS, LabelMeter } from "./GroupHead";
 import { ProgressCharts } from "./ProgressCharts";
 import type { WordbookBoards } from "./server/wordbookBoards";
@@ -17,7 +20,8 @@ import b from "./boards.module.css";
 /**
  * PROGRESS (board Wb52Progress): one count per label in the list's order,
  * each a link to its group while it has items, over the SOLID ITEMS and RIGHT ANSWERS charts.
- * In the account's first week, a line takes the charts' place.
+ * In the account's first week, a line takes the charts' place. ALL PROGRESS
+ * under them opens the Progress page (board Pg53Entry).
  */
 export function ProgressBoard({
   counts,
@@ -83,6 +87,10 @@ export function ProgressBoard({
       ) : (
         <ProgressCharts weeks={weeks} />
       )}
+      <Link href={progressHref("4w")} className={b.allProgress}>
+        {t("wordbook.progress.allProgress")}
+        <ChevronIcon className={b.allProgressIcon} />
+      </Link>
     </section>
   );
 }

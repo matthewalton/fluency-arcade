@@ -221,6 +221,34 @@
   letter-spacing: 1px;
 }
 
+/* The way to the Progress page (board Pg53Entry). */
+.allProgress {
+  --focus-shadow: 4px;
+  --focus-border: 3px;
+
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  align-self: flex-end;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: calc(14px * var(--s));
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 2px;
+  text-decoration: none;
+  background: var(--board);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.allProgressIcon {
+  width: 8px;
+  height: 14px;
+  transform: scaleX(-1);
+}
+
 /* ---------- Loading: flat blocks where the numbers, bars and chips go ---------- */
 
 .block {
@@ -299,6 +327,10 @@
 
   .countN {
     font-size: 22px;
+  }
+
+  .allProgress {
+    align-self: stretch;
   }
 
   .charts {
