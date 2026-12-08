@@ -1,5 +1,6 @@
 import type { Translator } from "@/i18n/translator";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { SpeakerIcon } from "../../components/icons/SpeakerIcon";
 import { Skeleton } from "../../components/Skeleton";
 
@@ -20,7 +21,8 @@ export function WordbiesSkeleton({ t }: { t: Translator }) {
       <div className={`${styles.screen} ${w.screen}`}>
         <div className={styles.modeBar}>
           <span className={`${u.button} ${styles.modeButton}`}>
-            &lt; {t("nav.back")}
+            <ChevronIcon className={styles.backChevron} />
+            {t("nav.back")}
           </span>
           <span
             className={`${u.button} ${u.icon} ${n.soundButton} ${styles.modeSound}`}

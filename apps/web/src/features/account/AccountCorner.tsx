@@ -8,21 +8,27 @@ import { useMenuScreen } from "../../components/MenuScreen";
 import { SignInButton } from "./SignInButton";
 
 /*
- * Only an account has the menu, so a guest's page (the language step, a
- * guest's hub) never fetches its code, Radix's menu and floating-ui included.
- * It still renders on the server, so the chip is there at first paint. No
- * `loading` (unlike `Dialog`): the chip first mounts in a server render, whose
- * chunk is preloaded, or a navigation, which is a transition that keeps the old
- * screen until the code arrives; a null fallback would make the chip pop in.
+ * The menus are split out of the page's first chunk; both still render on the
+ * server, so the corner is there at first paint. No `loading` (unlike
+ * `Dialog`): a corner first mounts in a server render, whose chunk is
+ * preloaded, or a navigation, which is a transition that keeps the old screen
+ * until the code arrives; a null fallback would make the corner pop in.
+ * A guest's menu is only shown on a phone, but CSS picks the width, so every
+ * guest page loads its chunk (Radix's menu) from tablet up too: accepted, so
+ * the corner is right at first paint at every width with nothing jumping.
  */
 const AccountMenuButton = dynamic(
   async () => (await import("./AccountMenuButton")).AccountMenuButton,
 );
+const GuestMenuButton = dynamic(
+  async () => (await import("./GuestMenuButton")).GuestMenuButton,
+);
 
 /**
- * The top bar's corner: SIGN IN for a guest, or the account chip with the
- * account menu's shortcuts and SIGN OUT. On a phone each is one square
- * button: a person icon, or the account's initial.
+ * The top bar's account corner: for a guest, SIGN IN from tablet up and a
+ * person button opening SOUND, LANGUAGE and SIGN IN on a phone (CSS shows
+ * one); for an account, the account chip with the account menu's
+ * shortcuts, SOUND and SIGN OUT, which on a phone is the account's initial.
  */
 function AccountCorner({
   account,
@@ -36,7 +42,12 @@ function AccountCorner({
   const { user } = account;
 
   if (!user) {
-    return <SignInButton onClick={onOpenSignIn} />;
+    return (
+      <>
+        <SignInButton onClick={onOpenSignIn} />
+        <GuestMenuButton onOpenSignIn={onOpenSignIn} />
+      </>
+    );
   }
 
   return (

@@ -202,8 +202,8 @@
 
 /* ---------- Top bar ---------- */
 
-/* BACK and an area's title strip, or the brand, on the left; the sound
-   button and the account on the right. */
+/* BACK and an area's title strip, or the brand, on the left; the corner
+   (the sound button and the account) on the right. */
 .bar {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
@@ -338,10 +338,63 @@
   height: 1em;
 }
 
-/* In the top bar, square like the account button. */
+/* In a versus room's waiting bar, alone in the corner: a game bar's
+   frameless lilac glyph (round 54, option A), hover turning it yellow. */
 .barSound {
+  --focus-border: 0px;
+
   width: calc(44px * var(--s));
   height: calc(44px * var(--s));
+  color: var(--line);
+  border: 0;
+}
+
+.barSound:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+/* The top bar's corner from tablet up (round 54, option B, R54BHub): the
+   sound button and the account (or SIGN IN) as cells of one 4px frame, split
+   by a 4px line. */
+.cornerFrame {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: calc(44px * var(--s));
+  border: 4px solid var(--line);
+}
+
+.cornerSound {
+  --focus-border: 0px;
+
+  width: calc(44px * var(--s) - 8px);
+  height: 100%;
+  border: 0;
+}
+
+.cornerSound:hover:not(:disabled) {
+  background: #3b335a;
+}
+
+.cornerDivider {
+  flex: none;
+  width: 4px;
+  background: var(--line);
+}
+
+/* A phone: the account's one button is the whole corner, and SOUND is in
+   its menu. */
+@media (width < 600px) {
+  .cornerJoined {
+    height: auto;
+    border: 0;
+  }
+
+  .cornerJoined .cornerSound,
+  .cornerJoined .cornerDivider {
+    display: none;
+  }
 }
 
 /* ---------- Language step ---------- */

@@ -5,6 +5,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createTranslator } from "next-intl";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
+import { expectHydrated } from "./fixtures/hydration";
 import { test as signedIn } from "./fixtures/signedIn";
 
 const messages: InterfaceText = en;
@@ -89,6 +90,33 @@ async function expectAboveKeyboard(page: Page, bottom: Locator) {
     .poll(async () => (await modeBar.boundingBox())?.y ?? -Infinity)
     .toBeGreaterThanOrEqual(KEYBOARD_UP.top);
 }
+
+test("a phone's corner menu turns sound off, and a duel's sound button shows it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const corner = page.getByRole("button", { name: en.account.guestMenuAria });
+  const soundButton = page.getByRole("button", { name: en.sound.buttonAria });
+
+  // The phone's top bar has one corner button; SOUND is in its menu.
+  await expect(corner).toBeVisible();
+  await expect(soundButton).toBeHidden();
+  await expectHydrated(corner);
+  await corner.click();
+
+  const sound = page.getByRole("menuitemcheckbox", { name: en.sound.menu });
+
+  await expect(sound).toBeChecked();
+  await sound.click();
+  // The menu stays open, showing the change.
+  await expect(sound).not.toBeChecked();
+
+  await page.goto("/play");
+  await startWordStrike(page);
+  await expect(soundButton).toHaveAttribute("aria-pressed", "false");
+  await soundButton.click();
+  await expect(soundButton).toHaveAttribute("aria-pressed", "true");
+});
 
 test("Word Strike fits above the phone keyboard", async ({ page }) => {
   await page.goto("/play");

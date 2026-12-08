@@ -17,9 +17,20 @@ const accountChip = (page: Page) =>
     name: t("account.accountAria", { name: PLAYER_NAME }),
   });
 
-/** A guest's SIGN IN in the top bar. */
+/** A guest's top bar corner: SIGN IN, or on a phone the one button whose menu holds SIGN IN. */
 const signInButton = (page: Page) =>
-  page.getByRole("button", { name: en.account.signInAria, exact: true });
+  page
+    .getByRole("button", { name: en.account.signInAria, exact: true })
+    .or(page.getByRole("button", { name: en.account.guestMenuAria }));
+
+/** Opens sign-in from the top bar; on a phone, through the corner's menu. */
+async function openSignIn(page: Page, isMobile: boolean) {
+  await signInButton(page).click();
+
+  if (isMobile) {
+    await page.getByRole("menuitem", { name: en.account.signIn }).click();
+  }
+}
 
 async function openAccountMenu(page: Page) {
   await accountChip(page).click();
@@ -29,6 +40,7 @@ async function openAccountMenu(page: Page) {
 
 test("signing out returns to the guest view, with the providers to sign in again", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/");
   await expect(signInButton(page)).toBeHidden();
@@ -47,7 +59,7 @@ test("signing out returns to the guest view, with the providers to sign in again
   // The account page is for accounts: a guest lands on the hub.
   await page.goto("/account");
   await expect(page).toHaveURL("/");
-  await signInButton(page).click();
+  await openSignIn(page, isMobile);
 
   // The providers are listed, never clicked: no test reaches a real provider.
   const dialog = page.getByRole("dialog", { name: en.account.panelTitle });

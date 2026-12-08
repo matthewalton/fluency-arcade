@@ -1,11 +1,10 @@
 import { useTranslations } from "next-intl";
 
-import { PersonIcon } from "../../components/icons/PersonIcon";
 import { Button } from "../../components/ui/Button";
 
 import a from "./account.module.css";
 
-/** A guest's top bar corner: SIGN IN, or a person icon on a phone. */
+/** A guest's top bar corner from tablet up: SIGN IN, beside the sound button. */
 export function SignInButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations();
 
@@ -16,8 +15,7 @@ export function SignInButton({ onClick }: { onClick: () => void }) {
       aria-label={t("account.signInAria")}
       onClick={onClick}
     >
-      <PersonIcon className={a.person} />
-      <span className={a.signInLabel}>{t("account.signIn")}</span>
+      {t("account.signIn")}
     </Button>
   );
 }

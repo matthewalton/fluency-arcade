@@ -1,5 +1,6 @@
 import type { Translator } from "@/i18n/translator";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { SpeakerIcon } from "../../components/icons/SpeakerIcon";
 import { Skeleton } from "../../components/Skeleton";
 import { Stik } from "../coach/Stik.tsx";
@@ -23,7 +24,8 @@ export function DuelSkeleton({ t, plate }: { t: Translator; plate: string }) {
       <div className={styles.screen}>
         <div className={styles.modeBar}>
           <span className={`${u.button} ${styles.modeButton}`}>
-            &lt; {t("nav.back")}
+            <ChevronIcon className={styles.backChevron} />
+            {t("nav.back")}
           </span>
           <span className={styles.stikSlot}>
             <Stik pose="idle" className={styles.ledgeStik} />

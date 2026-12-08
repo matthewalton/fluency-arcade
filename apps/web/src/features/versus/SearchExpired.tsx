@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRoomActions } from "@/features/versus/useRoomActions";
 import type { SearchSettings } from "@/features/versus/useVersusRoom";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { Button, buttonClass } from "../../components/ui/Button";
 import { SoundButton } from "../sound/SoundButton";
 
@@ -35,7 +36,8 @@ export function SearchExpired({
           className={buttonClass(`${styles.modeButton} ${v.menuLink}`)}
           aria-label={t("nav.backAria")}
         >
-          &lt; {t("nav.back")}
+          <ChevronIcon className={styles.backChevron} />
+          {t("nav.back")}
         </Link>
         <span className={styles.duelName}>{t("versus.title")}</span>
         <SoundButton className={styles.modeSound} />
