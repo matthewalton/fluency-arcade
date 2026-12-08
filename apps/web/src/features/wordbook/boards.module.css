@@ -351,6 +351,15 @@
     font-size: 11px;
   }
 
+  .tomorrow {
+    min-height: 11px;
+    font-size: 11px;
+  }
+
+  .tomorrowBlock {
+    height: 11px;
+  }
+
   .countN {
     font-size: 22px;
   }
