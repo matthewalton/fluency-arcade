@@ -6,14 +6,6 @@ import type { LanguagePack } from "../../packs/types.ts";
 export const GAMES = ["all", "word-strike", "gap", "match", "typing"] as const;
 export type GameFilter = (typeof GAMES)[number];
 
-/** The web Wordbook's Game filter (#590): no Typing race, whose answers never count toward a label. */
-export const LABEL_GAMES = [
-  "all",
-  "word-strike",
-  "gap",
-  "match",
-] as const satisfies readonly GameFilter[];
-
 /** Whether a prompt kind belongs to the game. */
 const inGame = (kind: PromptKind, game: Exclude<GameFilter, "all">): boolean =>
   wayOf(kind).minigame === GAME_MINIGAME[game];

@@ -65,13 +65,14 @@ describe("readWordbookUrl", () => {
     );
   });
 
-  it("ignores Typing race as a game, and cuts a long search", () => {
+  it("reads every game, Typing race too, ignores an unknown one, and cuts a long search", () => {
     const { filters } = readWordbookUrl({
       game: "typing",
       q: "a".repeat(500),
     });
 
-    assert.equal(filters.game, "all");
+    assert.equal(filters.game, "typing");
+    assert.equal(readWordbookUrl({ game: "chess" }).filters.game, "all");
     assert.equal(filters.text.length, 100);
   });
 });

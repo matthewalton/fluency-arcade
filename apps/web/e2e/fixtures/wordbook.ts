@@ -11,16 +11,12 @@ const wordbook = (page: Page) =>
     has: page.getByRole("searchbox", { name: en.wordbook.search }),
   });
 
-/** A label's group (a `<details>`), by its header's name. */
+/** A label's group, named by its label. */
 export const group = (page: Page, label: Label) =>
-  wordbook(page)
-    .getByRole("group")
-    .filter({
-      has: page.getByRole("heading", {
-        name: en.wordbook.labels[label],
-        exact: true,
-      }),
-    });
+  wordbook(page).getByRole("group", {
+    name: en.wordbook.labels[label],
+    exact: true,
+  });
 
 /** A label's group's rows, one per word. */
 export const groupRows = (page: Page, label: Label) =>

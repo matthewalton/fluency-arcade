@@ -3,7 +3,7 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { loadWordbookAll } from "@/features/wordbook/server/wordbook";
+import { loadWordbookAll } from "@/server/reads";
 
 import { Button } from "../../components/ui/Button";
 import { Tooltip } from "../../components/ui/Tooltip";

@@ -61,13 +61,19 @@ function sameLabelOrder(a: LabelledItem, b: LabelledItem): number {
   return b.lastAt.getTime() - a.lastAt.getTime();
 }
 
-/** The items in each label's group, every group present, each in its fixed order; ties by item id. */
+/**
+ * The items in each label's group, every group present, each in its fixed
+ * order; ties by item id. Grouped first, so the comparator only ever sees
+ * two items of one label.
+ */
 export function groupByLabel<E extends LabelledItem>(
   items: readonly E[],
 ): Record<Label, E[]> {
-  const sorted = items.toSorted(
-    (a, b) => sameLabelOrder(a, b) || a.itemId.localeCompare(b.itemId),
+  return byLabel((label) =>
+    items
+      .filter((i) => i.label.label === label)
+      .toSorted(
+        (a, b) => sameLabelOrder(a, b) || a.itemId.localeCompare(b.itemId),
+      ),
   );
-
-  return byLabel((label) => sorted.filter((i) => i.label.label === label));
 }

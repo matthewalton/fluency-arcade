@@ -30,7 +30,7 @@ describe("parseMemory", () => {
         }),
         [1, 2],
       ),
-      NO_FILTERS,
+      { ...NO_FILTERS, game: "typing" },
     );
   });
 

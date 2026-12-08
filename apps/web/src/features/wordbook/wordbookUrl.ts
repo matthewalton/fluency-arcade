@@ -5,7 +5,7 @@ import {
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import type { Shown } from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
-  LABEL_GAMES,
+  GAMES,
   NO_FILTERS,
   type WordbookFilters,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
@@ -86,7 +86,7 @@ export function readWordbookUrl(params: Params): WordbookPlace {
     filters: {
       ...NO_FILTERS,
       text: (first(params.q) ?? "").slice(0, WORDBOOK.searchMax),
-      game: pick(first(params.game), LABEL_GAMES, NO_FILTERS.game),
+      game: pick(first(params.game), GAMES, NO_FILTERS.game),
       tier: counting(first(params.tier)) ?? NO_FILTERS.tier,
     },
   };

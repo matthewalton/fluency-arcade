@@ -3,8 +3,8 @@ import {
   tierName,
 } from "@fluency-arcade/core/features/wordbook/filterNames";
 import {
+  GAMES,
   isFiltering,
-  LABEL_GAMES,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useTranslations } from "next-intl";
 
@@ -70,7 +70,7 @@ export function FilterFields({
       <Group
         label={t("wordbook.gameFilter")}
         cols={2}
-        options={LABEL_GAMES}
+        options={GAMES}
         value={filters.game}
         onChange={(game) => refine({ ...filters, game })}
         renderOption={(g) => gameName(g, t)}

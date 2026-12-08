@@ -398,8 +398,13 @@ a.way:hover {
   border-bottom: 3px solid var(--ink);
 }
 
-/* A group's header, which folds it: the meter, name, count, line and caret
-   on the label's colour. */
+.groupHeading {
+  margin: 0;
+  font: inherit;
+}
+
+/* A group's header, whose button folds it: the meter, name, count, line and
+   caret on the label's colour. */
 .groupHead {
   --focus-border: -6px;
   --focus-shadow: 0px;
@@ -407,15 +412,11 @@ a.way:hover {
   display: flex;
   gap: 10px;
   align-items: center;
+  width: 100%;
   min-height: calc(52px * var(--s));
   padding: 6px calc(24px * var(--s));
   color: var(--ink);
-  cursor: pointer;
-  list-style: none;
-}
-
-.groupHead::-webkit-details-marker {
-  display: none;
+  text-align: start;
 }
 
 .labelDue {
@@ -485,7 +486,7 @@ a.way:hover {
   border: 2px solid var(--ink);
 }
 
-.group[open] .groupHead .chevron svg {
+.groupHead[aria-expanded="true"] .chevron svg {
   transform: rotate(180deg);
 }
 

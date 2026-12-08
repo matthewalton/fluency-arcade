@@ -120,6 +120,38 @@ describe("groupByLabel", () => {
     assert.deepEqual(ids("solid"), ["solidNew", "solidOld"]);
   });
 
+  it("keeps each group's order among many mixed labels whose last answers run the other way", () => {
+    const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
+    const mixed = Array.from({ length: 300 }, (_, i) => {
+      const id = `i${String(i).padStart(3, "0")}`;
+      // Lower recall and sooner due come with older last answers here, against NEW's and SOLID's order.
+      const lastAt = day(300 - i);
+      const label: ItemLabel =
+        i % 3 === 0
+          ? { label: "due", recall: i / 300, missedAt: null }
+          : i % 3 === 1
+            ? { label: "learning", due: day(-i) }
+            : { label: "new", answers: 1 };
+
+      return { itemId: id, label, lastAt };
+    });
+    // A fixed shuffle, so the input order says nothing.
+    const shuffled = mixed.toSorted(
+      (a, b) =>
+        ((Number(a.itemId.slice(1)) * 7919) % 300) -
+        ((Number(b.itemId.slice(1)) * 7919) % 300),
+    );
+    const groups = groupByLabel(shuffled);
+    const ids = (label: keyof typeof groups) =>
+      groups[label].map((i) => i.itemId);
+    const of = (rest: number) =>
+      mixed.filter((_, i) => i % 3 === rest).map((i) => i.itemId);
+
+    assert.deepEqual(ids("due"), of(0));
+    assert.deepEqual(ids("learning"), of(1));
+    assert.deepEqual(ids("new"), of(2).toReversed());
+  });
+
   it("breaks ties by item id", () => {
     const groups = groupByLabel([
       item("b", { label: "new", answers: 1 }),

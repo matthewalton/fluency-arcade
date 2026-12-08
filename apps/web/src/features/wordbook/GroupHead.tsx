@@ -24,18 +24,21 @@ const METER: Record<Label, readonly (keyof typeof SQUARE)[]> = {
 };
 
 /**
- * What a label's group header shows, inside the Book's `<summary>` or the
- * skeleton's block: the meter, the name, the count, the label's line (wide
- * screens only) and the caret.
+ * What a label's group header shows, inside the Book's folding button or the
+ * skeleton's block, both in the group's `<h3>`: the meter, the name (`nameId`
+ * names the group), the count, the label's line (wide screens only) and the
+ * caret.
  */
 export function GroupHead({
   label,
   name,
+  nameId,
   line,
   count,
 }: {
   label: Label;
   name: string;
+  nameId?: string;
   line: string;
   count: ReactNode;
 }) {
@@ -46,7 +49,9 @@ export function GroupHead({
           <span key={i} className={SQUARE[square]} />
         ))}
       </span>
-      <h3 className={w.groupName}>{name}</h3>
+      <span id={nameId} className={w.groupName}>
+        {name}
+      </span>
       <span className={w.groupCount}>{count}</span>
       <span className={w.groupLine}>{line}</span>
       {chevron}

@@ -58,7 +58,7 @@ const expectCount = (
   label: "due" | "learning" | "new" | "solid",
   count: string,
 ) =>
-  expect(group(page, label).locator("summary")).toContainText(
+  expect(group(page, label).getByRole("heading")).toContainText(
     `${en.wordbook.labels[label]}${count}`,
   );
 

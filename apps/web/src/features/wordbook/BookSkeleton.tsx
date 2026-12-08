@@ -94,14 +94,16 @@ export async function BookSkeleton({ shell = false }: { shell?: boolean }) {
           <div className={w.groups}>
             {LABELS.map((label, i) => (
               <div key={label} className={w.group}>
-                <div className={`${w.groupHead} ${LABEL_CLASS[label]}`}>
-                  <GroupHead
-                    label={label}
-                    name={t(`wordbook.labels.${label}`)}
-                    line={t(`wordbook.labelLines.${label}`)}
-                    count={<span className={`${w.bar} ${w.barCount}`} />}
-                  />
-                </div>
+                <h3 className={w.groupHeading}>
+                  <span className={`${w.groupHead} ${LABEL_CLASS[label]}`}>
+                    <GroupHead
+                      label={label}
+                      name={t(`wordbook.labels.${label}`)}
+                      line={t(`wordbook.labelLines.${label}`)}
+                      count={<span className={`${w.bar} ${w.barCount}`} />}
+                    />
+                  </span>
+                </h3>
                 {i < WITH_ROWS && (
                   <ol className={w.list}>
                     {Array.from({ length: WORDBOOK.groupFirst }, (_, n) => (

@@ -1,7 +1,8 @@
 /**
- * The Wordbook's queries for each tab's list and counts. Not a cached screen read like the
- * rest of `data/`: only the server actions in `src/server/wordbook.ts` call
- * these, and `wordbookPage.ts` caches those (#248 moves the reads here properly).
+ * The Wordbook's queries for its entries and counts. Not a cached screen read
+ * like the rest of `data/`: `wordbookGroups.ts` calls these for the web page
+ * (cached in `wordbookPage.ts`) and the Anki export, and `wordbookRead.ts`
+ * for the mobile app's tabs.
  */
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import type {

@@ -1,6 +1,6 @@
 import {
+  GAMES,
   isFiltering,
-  LABEL_GAMES,
   NO_FILTERS,
   type WordbookFilters,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
@@ -39,7 +39,7 @@ export function parseMemory(
   return {
     ...NO_FILTERS,
     text: typeof r.text === "string" ? r.text : "",
-    game: pick(r.game, LABEL_GAMES, "all"),
+    game: pick(r.game, GAMES, "all"),
     tier: typeof r.tier === "number" && tiers.includes(r.tier) ? r.tier : "all",
   };
 }

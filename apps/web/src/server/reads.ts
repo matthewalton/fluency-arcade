@@ -3,7 +3,8 @@
 /*
  * The account reads a screen makes after the player acts, with no page
  * render to carry them: at a duel's start and game over, in the practice
- * chooser and after a versus match, and the word note game over's coach
+ * chooser, after a versus match and on the Wordbook's Anki export, and the
+ * word note game over's coach
  * adds (pack content, for guests too). Every first-render read lives in
  * `src/server/data/` and comes from the page's Suspense hole instead. Each of
  * these is a public endpoint, so it reads the session itself and returns
@@ -12,6 +13,8 @@
 
 import type { GameOverReads } from "@fluency-arcade/core/features/coach/gameOverReads";
 import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
+import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
 import type { DueCard } from "@fluency-arcade/core/game/fsrs/dueCards";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { z } from "zod";
@@ -24,6 +27,7 @@ import { readDailyStatus } from "../features/daily/server/data/daily";
 import { readDueCards } from "../features/study/server/data/due";
 import { readMissedLists } from "../features/study/server/data/missed";
 import { readVersusRecord } from "../features/versus/server/data/versusRecord";
+import { readWordbookGroups } from "../features/wordbook/server/wordbookGroups";
 import { currentUserId } from "./auth";
 import { PROMPT_KINDS } from "./schema";
 
@@ -113,4 +117,23 @@ export async function loadGameOverReads(
   itemIds: unknown,
 ): Promise<GameOverReads | null> {
   return readGameOverReads(await currentUserId(), packId, itemIds);
+}
+
+/**
+ * Every item in the signed-in account's Wordbook for one pack, in group
+ * order (`readWordbookGroups`), for the Anki export, which loads it only on
+ * tap. Null for a guest or a pack the server doesn't know.
+ */
+export async function loadWordbookAll(
+  packId: unknown,
+): Promise<GroupedEntry[] | null> {
+  const userId = await currentUserId();
+
+  if (!userId || !isPackId(packId)) {
+    return null;
+  }
+
+  const { groups } = await readWordbookGroups(userId, packId, "all");
+
+  return LABELS.flatMap((label) => groups[label]);
 }
