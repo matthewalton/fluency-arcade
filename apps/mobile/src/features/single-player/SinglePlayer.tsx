@@ -22,7 +22,7 @@ import { DirectionSwitch } from "./DirectionSwitch";
 import { MinigameCard, MinigameCardFallback } from "./MinigameCard";
 
 /**
- * The Single player area: BACK to the hub, the sound button and the area's
+ * The minigames area: BACK to the Single player doors page, the sound button and the area's
  * title strip, the
  * difficulty switch and Word Strike's direction switch, then the Gauntlet
  * card and a card for each minigame the pack can play, in the web app's order. It starts no duel
@@ -34,7 +34,11 @@ export function SinglePlayer({ packId }: { packId: string }) {
 
   return (
     <Screen>
-      <AreaHeader title={t("nav.single")} strip={colors.accent} />
+      <AreaHeader
+        title={t("nav.single")}
+        strip={colors.accent}
+        back="/single-player"
+      />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.setting}>
           <Text style={styles.settingLabel}>

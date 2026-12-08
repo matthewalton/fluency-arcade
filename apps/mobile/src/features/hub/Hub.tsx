@@ -83,7 +83,7 @@ export function Hub({ packId }: { packId: string }) {
           line={t("nav.singleLine")}
           edge={colors.accent}
           light
-          onPress={() => router.push("/play")}
+          onPress={() => router.push("/single-player")}
         />
         <MultiplayerCard signedIn={signedIn} />
         {signedIn && <DailyCard packId={packId} />}
