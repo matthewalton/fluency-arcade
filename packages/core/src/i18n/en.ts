@@ -918,6 +918,8 @@ export const en = {
         "Last {n, plural, one {answer} other {# answers}}, oldest first: {answers}",
       /** A right answer's dot, named by its time ("1.7s"). */
       dotRight: "right in {time}",
+      /** A dot's details, shown on a long press in the mobile app and read as its name: "21 NOV, Word Strike to Korean: right in 1.7s". */
+      dotDetail: "{day}, {way}: {answer}",
       keyRight: "right, higher is slower",
     },
     /** A direction, by the language answered in. */

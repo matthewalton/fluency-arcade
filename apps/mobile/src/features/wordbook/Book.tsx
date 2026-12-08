@@ -105,7 +105,6 @@ export function Book({
             pack={pack}
             groups={groups}
             at={book.at}
-            game={filters.game}
             groupRef={jump.groupRef}
             onMore={onMore}
           />

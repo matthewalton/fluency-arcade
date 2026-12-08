@@ -4,7 +4,6 @@ import {
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import type { ShownGroup } from "@fluency-arcade/core/features/wordbook/shownGroups";
 import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { GameFilter } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -26,15 +25,13 @@ export function Groups({
   pack,
   groups,
   at,
-  game,
   groupRef,
   onMore,
 }: {
   pack: LanguagePack;
   groups: Record<Label, ShownGroup<GroupedEntry>>;
-  /** When the labels were worked out, for the WHY line. */
+  /** When the labels were worked out, for the comes-back line. */
   at: Date;
-  game: GameFilter;
   /** Where a PROGRESS count jumps to: each group's view. */
   groupRef: GroupJump["groupRef"];
   onMore: (label: Label) => void;
@@ -58,7 +55,6 @@ export function Groups({
                 pack={pack}
                 entry={e}
                 at={at}
-                game={game}
                 open={open === e.itemId}
                 onToggle={() => {
                   setOpen(open === e.itemId ? null : e.itemId);

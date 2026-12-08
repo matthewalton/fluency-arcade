@@ -1,6 +1,5 @@
 import { labelMeta } from "@fluency-arcade/core/features/wordbook/labelText";
 import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { GameFilter } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { langText, targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -23,23 +22,21 @@ const TONE_INK = { good: colors.goodInk, bad: colors.badInk } as const;
 
 /**
  * One item of a label's group: its words and its label's stat. Tapping
- * opens it to show why it has the label and its stats; pressing down
- * already asks for them, so most opens show them at once.
+ * opens its word card; pressing down already asks for its stats, so most
+ * opens show them at once. An open row's stat moves under its words, as one
+ * line, as on the web's phone layout.
  */
 export function WordbookRow({
   pack,
   entry,
   at,
-  game,
   open,
   onToggle,
 }: {
   pack: LanguagePack;
   entry: GroupedEntry;
-  /** When the labels were worked out, for the WHY line. */
+  /** When the labels were worked out, for the comes-back line. */
   at: Date;
-  /** The Game filter, so the opened row's run is the one RUN filtered by. */
-  game: GameFilter;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -74,20 +71,34 @@ export function WordbookRow({
         onPress={onToggle}
         style={[styles.head, open && styles.headOpen]}
       >
-        <View style={styles.words}>
-          <LangText t={targetText(target, item)} style={styles.target} />
-          <LangText
-            t={langText(base, baseWord)}
-            numberOfLines={1}
-            style={styles.base}
-          />
+        <View style={styles.wordsAndLine}>
+          <View style={styles.words}>
+            <LangText t={targetText(target, item)} style={styles.target} />
+            <LangText
+              t={langText(base, baseWord)}
+              numberOfLines={1}
+              style={styles.base}
+            />
+          </View>
+          {open && (
+            <Text style={styles.metaLine}>
+              <Text
+                style={[styles.metaLineMain, tone && { color: TONE_INK[tone] }]}
+              >
+                {main}
+              </Text>
+              {` · ${sub}`}
+            </Text>
+          )}
         </View>
-        <View style={styles.meta}>
-          <Text style={[styles.metaMain, tone && { color: TONE_INK[tone] }]}>
-            {main}
-          </Text>
-          <Text style={styles.metaSub}>{sub}</Text>
-        </View>
+        {!open && (
+          <View style={styles.meta}>
+            <Text style={[styles.metaMain, tone && { color: TONE_INK[tone] }]}>
+              {main}
+            </Text>
+            <Text style={styles.metaSub}>{sub}</Text>
+          </View>
+        )}
         <View style={[styles.chevron, open && styles.chevronOpen]}>
           <PixelArt
             rows={open ? UP_ROWS : DOWN_ROWS}
@@ -96,9 +107,7 @@ export function WordbookRow({
           />
         </View>
       </Pressable>
-      {open && (
-        <WordbookDetails pack={pack} entry={entry} at={at} game={game} />
-      )}
+      {open && <WordbookDetails pack={pack} entry={entry} at={at} />}
     </View>
   );
 }
@@ -114,8 +123,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.board,
   },
   headOpen: { backgroundColor: colors.track },
+  wordsAndLine: { flex: 1, gap: 4, minWidth: 0 },
   words: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "baseline",
     gap: 12,
@@ -125,6 +134,13 @@ const styles = StyleSheet.create({
   base: { flexShrink: 1, fontSize: 15, color: colors.softInk },
   meta: { alignItems: "flex-end", gap: 4 },
   metaMain: { fontFamily: fonts.pixelBold, fontSize: 16, color: colors.ink },
+  metaLine: {
+    fontFamily: fonts.pixel,
+    fontSize: 13,
+    letterSpacing: 1,
+    color: colors.muted,
+  },
+  metaLineMain: { fontFamily: fonts.pixelBold },
   metaSub: {
     fontFamily: fonts.pixel,
     fontSize: 12,
