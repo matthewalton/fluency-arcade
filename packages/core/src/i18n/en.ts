@@ -197,7 +197,7 @@ export const en = {
     study: "STUDY",
     studyLine: "Wordbook",
     /** The mobile app hub's WORDBOOK card's line, and a guest's, whose card is muted. */
-    wordbookLine: "Missed and best words",
+    wordbookLine: "Focus and progress",
     wordbookGuestLine: "Sign in to keep one",
     leaderboard: "LEADERBOARD",
     /** A page's skeleton, for screen readers while the page loads. */
