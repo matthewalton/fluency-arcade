@@ -787,6 +787,83 @@ a.way:hover {
   color: var(--muted);
 }
 
+.givenItem {
+  font-size: calc(13px * var(--s));
+  color: var(--muted);
+}
+
+.givenItemText {
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  color: var(--ink);
+}
+
+/* HISTORY: the strip of latest answers, its first and last day under its ends. */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.squareRight,
+.squareWrong,
+.squareSlow {
+  display: block;
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+}
+
+.squareRight {
+  background: var(--player);
+}
+
+.squareWrong {
+  background: var(--wrong-ink);
+}
+
+.squareSlow {
+  background: var(--muted);
+}
+
+.stripDays {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 0;
+  font-size: calc(11px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.speed {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+}
+
+/* WHERE: the weak spot's line, and the line naming it. */
+.weakLine .kindName,
+.weakSpot {
+  color: var(--wrong-ink);
+}
+
+.weakSpot {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+}
+
 /* ---------- Messages: guest, empty, nothing in a tab ---------- */
 
 .message {

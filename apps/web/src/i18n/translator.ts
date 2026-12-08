@@ -17,7 +17,7 @@ const isMinigameId = (id: string): id is MinigameId =>
 
 /**
  * A minigame's name by its id, Wordbies' (whose best scores are kept under
- * `wordbies`), or the id itself for one that isn't a minigame (an id stored
+ * `wordbies`), the Arena's (whose duels are kept under `arena`), or the id itself for one that isn't a minigame (an id stored
  * before a rename, say).
  */
 export const modeName = (t: Translator, id: string): string =>
@@ -25,4 +25,6 @@ export const modeName = (t: Translator, id: string): string =>
     ? t(`modes.${id}`)
     : id === WORDBIES_ID
       ? t("wordbies.title")
-      : id;
+      : id === "arena"
+        ? t("arena.title")
+        : id;

@@ -1,6 +1,6 @@
 import type { Label } from "../features/wordbook/itemLabel.ts";
 import type { MinigameId } from "../game/minigames/shared/ids.ts";
-import type { PromptKind } from "../game/types.ts";
+import type { PromptKind, Reason } from "../game/types.ts";
 
 /**
  * The English interface text: the default interface language, and the shape
@@ -886,8 +886,37 @@ export const en = {
     seconds: "{n}s",
     none: "-",
     wrongAnswers: "YOUR WRONG ANSWERS",
+    /** The wrong answers' heading once one of them is another pack item's answer, named after it. */
+    mixedUpWith: "MIXED UP WITH",
+    thatsItem: "· that's",
     times: "×{n}",
     timesAria: "{n} times",
+    /** An opened row's HISTORY: its latest answers as squares, oldest first, with the days at both ends. */
+    history: "HISTORY",
+    historyAria:
+      "Last {n, plural, one {answer} other {# answers}}, oldest first",
+    /** A HISTORY square's name and tooltip: day, game, direction when the game has one, and outcome. */
+    square: "{day} · {game} · {outcome}",
+    squareWay: "{day} · {game} · {direction} · {outcome}",
+    /** A direction, by the language answered in. */
+    toLanguage: "to {language}",
+    outcomes: {
+      correct: "right",
+      wrong: "wrong",
+      timeout: "too slow",
+    } satisfies Record<Reason, string>,
+    /** The speed line under HISTORY: the latest right answers' average time against the ones before. */
+    speed: {
+      faster: "Getting faster: {before} → {now}",
+      slower: "Getting slower: {before} → {now}",
+      steady: "Steady at {now}",
+    },
+    /** An opened row's WHERE: right answers by game and direction, and the weak spot. */
+    where: "WHERE",
+    whereRight: "{right}/{total} right",
+    weakSpot: "Trips you up: {way}",
+    /** A game with its direction, "Word Strike to Korean". */
+    gameWay: "{game} {direction}",
     loading: "LOADING…",
     loadFailed: "The wordbook didn't load.",
     retry: "TRY AGAIN",
