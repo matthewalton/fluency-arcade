@@ -14,12 +14,15 @@
   --tag-pad-y: calc(5px * var(--s));
   --tag-pad-x: calc(12px * var(--s));
   --tag-edge: 4px;
+  --tag-lines: 1;
+  --tag-gap: calc(6px * var(--s));
 
-  /* One line of tag, edges and all: a tag level steps up by it and a small gap. */
+  /* The tallest tag, edges and all: a tag level steps up by it and a small gap. */
   --tag-height: calc(
-    var(--tag-font) * 1.15 + 2 * var(--tag-pad-y) + 2 * var(--tag-edge)
+    var(--tag-font) * 1.15 * var(--tag-lines) + 2 * var(--tag-pad-y) + 2 *
+      var(--tag-edge)
   );
-  --lift: calc(var(--tag-height) + 6px * var(--s));
+  --lift: calc(var(--tag-height) + var(--tag-gap));
 
   max-width: calc(1220px * var(--s));
   max-height: calc(900px * var(--s));
@@ -455,10 +458,34 @@
   .screen {
     --art: 2px;
     --stik-left: 8px;
-    --tag-max: calc(112px * var(--s));
     --tag-font: calc(15px * var(--s));
     --tag-pad-y: calc(3px * var(--s));
     --tag-pad-x: calc(7px * var(--s));
+
+    /*
+     * Wide enough for the longest meaning on two lines (it wraps, never
+     * cut), and still inside the scene over a Wordbie at Stik. Levels are
+     * spaced for two lines, with a gap that fits three in the short scene
+     * above the keyboard.
+     */
+    --tag-max: calc(200px * var(--s));
+    --tag-lines: 2;
+    --tag-gap: 2px;
+  }
+
+  /*
+   * A phone's scene can be too short for every level above the Wordbie, so
+   * the levels stack down from the scene top instead: the top level at most
+   * at the top, each lower one a lift under the one above. Its shadow falls
+   * below it, so the top tag can reach the scene's top edge.
+   */
+  .tag {
+    --tag-top: calc(100cqh - 14 * var(--art) - var(--tag-height));
+
+    bottom: min(
+      var(--tag-up),
+      var(--tag-top) - var(--levels-above, 0) * var(--lift)
+    );
   }
 
   .plusOne {
