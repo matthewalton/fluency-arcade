@@ -90,6 +90,7 @@ export function Wordbies({
               phase={phase}
               answerLang={lang}
               wrongKey={state.wrongKey}
+              answered={state.score + state.wrongKey}
               onAnswer={answer}
             />
           </>

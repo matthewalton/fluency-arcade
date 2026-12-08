@@ -2,6 +2,7 @@ import { RULES } from "@fluency-arcade/core/config/game";
 import {
   arrivesAt,
   walkedAtResume,
+  type Wordbie,
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
 import { type ReactNode, useState } from "react";
@@ -33,9 +34,11 @@ export function WordbiesScene({
   const [scene, setScene] = useState<SceneSize | null>(null);
   const paused = state.pausedAt !== null;
   const banded = state.bandUntil !== null;
-  const closest = state.walking
-    .toSorted((a, b) => arrivesAt(a) - arrivesAt(b))
-    .at(0);
+  // The first to arrive (Hermes has no `toSorted`, and the run's list stays as it is).
+  const closest = state.walking.reduce<Wordbie | undefined>(
+    (first, w) => (first && arrivesAt(first) <= arrivesAt(w) ? first : w),
+    undefined,
+  );
 
   return (
     <View

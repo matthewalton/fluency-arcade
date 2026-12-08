@@ -117,25 +117,18 @@ export function useWordbies(
 
   /**
    * An answer entered: it knocks out the closest Wordbie it is an accepted
-   * answer for, or is wrong. False while a wrong answer's stun locks the
-   * input, so the input keeps what was typed.
+   * answer for, or is wrong. The reducer ignores it while a wrong answer's
+   * stun locks the input, which then keeps what was typed.
    */
-  const answer = (given: string): boolean => {
-    const at = performance.now();
+  const answer = (given: string) => {
     const now = stateRef.current;
-
-    if (at < now.stunUntil) {
-      return false;
-    }
 
     dispatch({
       type: "answer",
       hit: wordbieHit(pack, now.walking, given),
       given,
-      at,
+      at: performance.now(),
     });
-
-    return true;
   };
 
   return { state, start, answer };

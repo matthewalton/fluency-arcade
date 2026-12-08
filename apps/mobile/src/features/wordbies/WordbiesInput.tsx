@@ -31,23 +31,30 @@ export function WordbiesInput({
   phase,
   answerLang,
   wrongKey,
+  answered,
   onAnswer,
 }: {
   phase: WordbiesPhase;
   answerLang: AnswerLang;
   /** Counts wrong answers: each one replays the shake and the lock. */
   wrongKey: number;
-  /** Sends an answer; false while the stun still locks the input. */
-  onAnswer: (given: string) => boolean;
+  /** Counts answers judged this run, right or wrong: each one empties the field. */
+  answered: number;
+  /** Sends an answer to be judged; one sent during a wrong answer's stun is ignored. */
+  onAnswer: (given: string) => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
   const shake = useShake(wrongKey, reduceMotion);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
-  // What is typed, and whether the last Enter was on the wrong keyboard;
-  // the countdown's typing is its own, cleared when the run starts.
-  const [typed, setTyped] = useState({ phase, text: "", caught: false });
-  const current = typed.phase === phase;
+  // What is typed for this entry, and whether its last Enter was on the
+  // wrong keyboard. Each judged answer (and GO, after the countdown's
+  // typing) starts a new entry, empty: the field's text is derived from it,
+  // as Word Strike's is from its prompt, so React always sends the empty
+  // text to the native field.
+  const entry = `${phase}:${answered}`;
+  const [typed, setTyped] = useState({ entry, text: "", caught: false });
+  const current = typed.entry === entry;
   const text = current ? typed.text : "";
   const caught = current && typed.caught;
   const { script, name: language, code, dir } = answerLang;
@@ -69,15 +76,14 @@ export function WordbiesInput({
       return;
     }
 
+    // Not judged: the field keeps the answer, with the switch-keyboard hint.
     if (isWrongScript(answer, script)) {
-      setTyped({ phase, text: answer, caught: true });
+      setTyped({ entry, text: answer, caught: true });
 
       return;
     }
 
-    if (onAnswer(answer)) {
-      setTyped({ phase, text: "", caught: false });
-    }
+    onAnswer(answer);
   };
 
   return (
@@ -91,15 +97,13 @@ export function WordbiesInput({
             accessibilityLabel={t("inputLabel")}
             accessibilityLanguage={code}
             value={text}
-            onChangeText={(next) => {
-              if (inGame) {
-                setTyped({
-                  phase,
-                  text: next,
-                  caught: caught && isWrongScript(next, script),
-                });
-              }
-            }}
+            onChangeText={(next) =>
+              setTyped({
+                entry,
+                text: next,
+                caught: caught && isWrongScript(next, script),
+              })
+            }
             // The keyboard's own text: a fast typist's Enter can land before the last letter is in state.
             onSubmitEditing={(e) => enter(e.nativeEvent.text)}
             // Enter sends the answer and the keyboard stays up for the next.
