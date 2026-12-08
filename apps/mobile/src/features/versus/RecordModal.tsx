@@ -152,17 +152,21 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fonts.pixelBold,
-    fontSize: 20,
+    fontSize: 24,
     letterSpacing: 2,
     color: colors.ink,
   },
+  // The web sheet's boxed ×: a square with the 4px ink edge.
   close: {
     alignItems: "center",
     justifyContent: "center",
-    width: 48,
-    height: 48,
+    width: 40,
+    height: 40,
+    margin: 12,
+    borderWidth: BORDER,
+    borderColor: colors.ink,
   },
-  closeMark: { fontFamily: fonts.pixelBold, fontSize: 28, color: colors.ink },
+  closeMark: { fontFamily: fonts.pixelBold, fontSize: 24, color: colors.ink },
   body: { gap: 10, paddingHorizontal: 16, paddingBottom: 32 },
   heading: {
     paddingTop: 16,
