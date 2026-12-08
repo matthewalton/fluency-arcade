@@ -6,8 +6,16 @@ import { type Card, cardOf, cardTimeline } from "../../game/fsrs/cardOf.ts";
 import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
 import { byLabel, type ItemLabel, itemLabel, type Label } from "./itemLabel.ts";
 
-/** An item with its label, and when it was last answered outside Typing race. */
-export type LabelledItem = { itemId: string; label: ItemLabel; lastAt: Date };
+/**
+ * An item with its label, when it was last answered outside Typing race, and
+ * when FSRS schedules its soonest card (`nextDue`, for the due forecast).
+ */
+export type LabelledItem = {
+  itemId: string;
+  label: ItemLabel;
+  lastAt: Date;
+  nextDue: Date;
+};
 
 const time = (d: Date | null) => d?.getTime() ?? -Infinity;
 
@@ -42,11 +50,16 @@ export function labelItems(
     (r) => r.itemId,
   );
 
-  return [...byItem].map(([itemId, answers]) => ({
-    itemId,
-    label: itemLabel(itemCards(answers, now), answers.length),
-    lastAt: new Date(Math.max(...answers.map((a) => a.at.getTime()))),
-  }));
+  return [...byItem].map(([itemId, answers]) => {
+    const cards = itemCards(answers, now);
+
+    return {
+      itemId,
+      label: itemLabel(cards, answers.length),
+      lastAt: new Date(Math.max(...answers.map((a) => a.at.getTime()))),
+      nextDue: new Date(Math.min(...cards.map((c) => c.due.getTime()))),
+    };
+  });
 }
 
 /**

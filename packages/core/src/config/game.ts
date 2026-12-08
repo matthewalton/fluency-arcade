@@ -294,6 +294,8 @@ export const WORDBOOK = {
   groupMore: 20,
   /** Days in one of PROGRESS's weeks and in the weak spot's week: rolling, ending now. */
   weekDays: 7,
+  /** Hours ahead PROGRESS's due tomorrow count looks: the next 24, whatever the time zone. */
+  tomorrowHours: 24,
   /** Weeks PROGRESS's charts draw at most, this week last. */
   chartWeeks: 6,
   /** Answers a prompt kind needs in the week to count for FOCUS TODAY's weak spot. */

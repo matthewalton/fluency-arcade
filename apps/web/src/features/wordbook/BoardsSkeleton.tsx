@@ -23,6 +23,7 @@ export async function BoardsSkeleton() {
       <section className={`${b.board} ${b.focus}`}>
         <div className={b.boardHead}>
           <h2 className={b.title}>{t("wordbook.focus.title")}</h2>
+          <span className={`${b.since} ${b.block} ${b.dueBlock}`} />
         </div>
         <div className={b.chips}>
           {CHIPS.map((width) => (
@@ -51,6 +52,11 @@ export async function BoardsSkeleton() {
                 {t(`wordbook.labels.${label}`)}
               </span>
               <span className={`${b.block} ${b.countBlock}`} />
+              {label === "due" && (
+                <span className={b.tomorrow}>
+                  <span className={`${b.block} ${b.tomorrowBlock}`} />
+                </span>
+              )}
             </span>
           ))}
         </div>

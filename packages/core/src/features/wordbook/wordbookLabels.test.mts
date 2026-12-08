@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { cardOf } from "../../game/fsrs/cardOf.ts";
 import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
 import type { PromptKind, Reason } from "../../game/types.ts";
 import type { ItemLabel } from "./itemLabel.ts";
@@ -34,6 +35,28 @@ const steady = (itemId: string, n: number): AnswerRow[] =>
   );
 
 describe("labelItems", () => {
+  it("gives each item the soonest due time among its cards", () => {
+    const toTarget = [row("w1", "2026-12-08T11:00:00Z")];
+    const toBase = [
+      row("w1", "2026-12-01T11:00:00Z", "correct", "toBase"),
+      row("w1", "2026-12-03T11:00:00Z", "correct", "toBase"),
+    ];
+    const item = labelItems([...toTarget, ...toBase], NOW).at(0);
+    const dues = [toTarget, toBase].map(
+      (rows) =>
+        cardOf(
+          rows.map((r) => ({ at: r.at, right: true })),
+          NOW,
+        ).due,
+    );
+
+    assert.ok(item);
+    assert.equal(
+      item.nextDue.getTime(),
+      Math.min(...dues.map((d) => d.getTime())),
+    );
+  });
+
   it("labels each item once, from its cards, with its last answer", () => {
     const items = labelItems(
       [
@@ -87,6 +110,7 @@ const item = (itemId: string, label: ItemLabel, lastIso = "2026-12-01") => ({
   itemId,
   label,
   lastAt: at(lastIso),
+  nextDue: at(lastIso),
 });
 
 describe("groupByLabel", () => {
@@ -138,7 +162,7 @@ describe("groupByLabel", () => {
             ? { label: "learning", due: day(-i) }
             : { label: "new", answers: 1 };
 
-      return { itemId: id, label, lastAt };
+      return { itemId: id, label, lastAt, nextDue: lastAt };
     });
     // A fixed shuffle, so the input order says nothing.
     const shuffled = mixed.toSorted(

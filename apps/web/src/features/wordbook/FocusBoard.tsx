@@ -28,12 +28,17 @@ import w from "./wordbook.module.css";
  * meters, the weak spot when there is one, and PRACTISE, which starts a
  * practice duel over exactly those items in their way. It needs
  * `PRACTICE_MIN_MISSED` items; with fewer it stays, disabled, its name
- * saying why. With nothing DUE or LEARNING: a line and PLAY.
+ * saying why. Its header counts the items and how many are DUE now (#603).
+ * With nothing DUE or LEARNING: a line and PLAY.
  */
 export function FocusBoard({
   focus,
   weak,
-}: Pick<WordbookBoards, "focus" | "weak">) {
+  due,
+}: Pick<WordbookBoards, "focus" | "weak"> & {
+  /** Items DUE now, following the search and filters; null while they load. */
+  due: number | null;
+}) {
   const t = useTranslations();
   const { pack } = useBook();
 
@@ -52,7 +57,7 @@ export function FocusBoard({
   const n = ids.length;
 
   return (
-    <FocusFrame count={t("wordbook.focus.count", { n })}>
+    <FocusFrame count={t("wordbook.focus.count", { n })} due={due}>
       <ul className={b.chips} aria-label={t("wordbook.focus.itemsLabel")}>
         {focus.items.map(({ itemId, label }) => {
           const item = findItem(pack, itemId);
@@ -111,12 +116,17 @@ export function FocusBoard({
   );
 }
 
-/** The board's frame and heading, with the item count when there are items. */
+/**
+ * The board's frame and heading, with the item count when there are items
+ * and the DUE count next to it, left out at 0 and a block while it loads.
+ */
 function FocusFrame({
   count,
+  due = 0,
   children,
 }: {
   count?: string;
+  due?: number | null;
   children: ReactNode;
 }) {
   const t = useTranslations();
@@ -129,6 +139,15 @@ function FocusFrame({
           {t("wordbook.focus.title")}
         </h2>
         {count && <span className={b.since}>{count}</span>}
+        {due === null ? (
+          <span className={`${b.block} ${b.dueBlock}`} />
+        ) : (
+          due > 0 && (
+            <span className={b.dueCount}>
+              {t("wordbook.focus.due", { n: due })}
+            </span>
+          )
+        )}
       </div>
       {children}
     </section>

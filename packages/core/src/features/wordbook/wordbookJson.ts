@@ -131,8 +131,11 @@ function groupedFromJson(v: unknown): GroupedEntry | null {
 
   const label = labelFromJson(v.label);
   const lastAt = dayOf(v.lastAt);
+  const nextDue = dayOf(v.nextDue);
 
-  return label && lastAt ? { ...entry, label, lastAt } : null;
+  return label && lastAt && nextDue
+    ? { ...entry, label, lastAt, nextDue }
+    : null;
 }
 
 /** Every item of `v` read by `read`; null when `v` isn't a list or one doesn't read. */
@@ -153,6 +156,7 @@ function groupsFromJson(v: unknown): WordbookGroups | null {
     !isRecord(v) ||
     !isRecord(v.counts) ||
     !isRecord(v.groups) ||
+    !isCount(v.tomorrow) ||
     typeof v.whole !== "boolean"
   ) {
     return null;
@@ -184,6 +188,7 @@ function groupsFromJson(v: unknown): WordbookGroups | null {
       new: counts.new,
       solid: counts.solid,
     },
+    tomorrow: v.tomorrow,
     groups: {
       due: groups.due,
       learning: groups.learning,

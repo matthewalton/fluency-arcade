@@ -21,13 +21,17 @@ import b from "./boards.module.css";
  * PROGRESS (board Wb52Progress): one count per label in the list's order,
  * each a link to its group while it has items, over the SOLID ITEMS and RIGHT ANSWERS charts.
  * In the account's first week, a line takes the charts' place. ALL PROGRESS
- * under them opens the Progress page (board Pg53Entry).
+ * under them opens the Progress page (board Pg53Entry). Under the DUE count,
+ * how many items come due tomorrow (#603).
  */
 export function ProgressBoard({
   counts,
+  tomorrow,
   weeks,
 }: {
   counts: Record<Label, number>;
+  /** Items coming due tomorrow, following the search and filters; null while they load. */
+  tomorrow: number | null;
   weeks: WordbookBoards["weeks"];
 }) {
   const t = useTranslations();
@@ -47,38 +51,14 @@ export function ProgressBoard({
         </span>
       </div>
       <div className={b.counts}>
-        {LABELS.map((label) => {
-          const name = t(`wordbook.labels.${label}`);
-
-          const inner = (
-            <>
-              <span className={b.countName}>
-                <LabelMeter label={label} />
-                {name}
-              </span>
-              <span className={b.countN}>{counts[label]}</span>
-            </>
-          );
-
-          // A label with no items has no group to jump to.
-          return counts[label] > 0 ? (
-            <a
-              key={label}
-              href={`#${groupAnchor(label)}`}
-              className={`${b.count} ${LABEL_CLASS[label]}`}
-              aria-label={t("wordbook.progress.countAria", {
-                n: counts[label],
-                label: name.toLowerCase(),
-              })}
-            >
-              {inner}
-            </a>
-          ) : (
-            <span key={label} className={`${b.count} ${LABEL_CLASS[label]}`}>
-              {inner}
-            </span>
-          );
-        })}
+        {LABELS.map((label) => (
+          <LabelCount
+            key={label}
+            label={label}
+            n={counts[label]}
+            tomorrow={tomorrow}
+          />
+        ))}
       </div>
       {firstWeek ? (
         <p className={`${b.text} ${b.muted}`}>
@@ -92,5 +72,62 @@ export function ProgressBoard({
         <ChevronIcon className={b.allProgressIcon} />
       </Link>
     </section>
+  );
+}
+
+/**
+ * One label's count, a link to its group while it has items. DUE's always
+ * keeps the line under it, so nothing moves: "+n TOMORROW", empty at 0, a
+ * block while `tomorrow` loads (null). Other labels leave `tomorrow` unused.
+ */
+function LabelCount({
+  label,
+  n,
+  tomorrow,
+}: {
+  label: Label;
+  n: number;
+  tomorrow: number | null;
+}) {
+  const t = useTranslations();
+  const name = t(`wordbook.labels.${label}`);
+  const className = `${b.count} ${LABEL_CLASS[label]}`;
+
+  const inner = (
+    <>
+      <span className={b.countName}>
+        <LabelMeter label={label} />
+        {name}
+      </span>
+      <span className={b.countN}>{n}</span>
+      {label === "due" && (
+        <span className={b.tomorrow}>
+          {tomorrow === null ? (
+            <span className={`${b.block} ${b.tomorrowBlock}`} />
+          ) : (
+            tomorrow > 0 && t("wordbook.progress.tomorrow", { n: tomorrow })
+          )}
+        </span>
+      )}
+    </>
+  );
+
+  // A label with no items has no group to jump to.
+  if (n === 0) {
+    return <span className={className}>{inner}</span>;
+  }
+
+  return (
+    <a
+      href={`#${groupAnchor(label)}`}
+      className={className}
+      aria-label={
+        label === "due" && tomorrow
+          ? t("wordbook.progress.dueTomorrowAria", { n, tomorrow })
+          : t("wordbook.progress.countAria", { n, label: name.toLowerCase() })
+      }
+    >
+      {inner}
+    </a>
   );
 }
