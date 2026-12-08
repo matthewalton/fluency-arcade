@@ -1,298 +1,1168 @@
 [
-  { "itemId": "suivre.to-follow", "note": "Je suis can mean I am (être) or I follow (suivre)." },
-  { "itemId": "tout.everything", "note": "Tout is everything; tous les jours means every day." },
-  { "itemId": "savoir.to-know", "note": "Savoir is knowing a fact or how to; a person or place takes connaître." },
-  { "itemId": "là.there", "note": "Là with an accent is there; la without one means \"the\" or \"her\"." },
-  { "itemId": "peu.little", "note": "Peu is little or few; peur, with an r, is fear." },
-  { "itemId": "la-chose.thing", "note": "La chose is the neutral word; in casual speech people say le truc." },
-  { "itemId": "bon.good", "note": "Bon describes a thing (good); bien describes how it's done (well)." },
-  { "itemId": "juste.fair", "note": "The opposite adds in-: injuste is unfair." },
-  { "itemId": "très.very", "note": "Très is very; trop is too much. Très chaud is very hot." },
-  { "itemId": "jamais.never", "note": "With ne it means never: je ne fume jamais, I never smoke." },
-  { "itemId": "même.same", "note": "Même also means even. For same: le même jour, the same day." },
-  { "itemId": "même.even", "note": "Même also means same. For even: même moi, even me." },
-  { "itemId": "maintenant.now", "note": "Main (hand) + tenant (holding): now, while it's in hand." },
-  { "itemId": "le-temps.time", "note": "One word for time and weather: quel temps fait-il ? asks about the weather." },
-  { "itemId": "toujours.always", "note": "Il est toujours là can mean he's always there or he's still there." },
-  { "itemId": "encore.again", "note": "Encore une fois is once again; pas encore is not yet." },
-  { "itemId": "devoir.to-have-to", "note": "Also a noun: les devoirs is homework." },
-  { "itemId": "la-fois.time", "note": "Fois counts times: une fois, once. La foi, without s, is faith." },
-  { "itemId": "la-foi.faith", "note": "La foi, without s, is faith; la fois is a time, as in une fois, once." },
-  { "itemId": "le-monde.world", "note": "Tout le monde, \"all the world\", means everybody." },
-  { "itemId": "sûr.sure", "note": "Sûr with the hat is sure or safe; sur without it means on." },
-  { "itemId": "trop.too", "note": "Trop is too much; très is very. Trop chaud is too hot." },
-  { "itemId": "la-personne.person", "note": "Careful: with ne, personne means nobody." },
-  { "itemId": "le-père.father", "note": "Le père (father) sounds like la paire, the pair." },
-  { "itemId": "croire.to-believe", "note": "Je crois (I believe) sounds like la croix, the cross." },
-  { "itemId": "venir.to-come", "note": "Venir de + verb means to have just: je viens de manger, I've just eaten." },
-  { "itemId": "l'année.year", "note": "L'an counts years (deux ans); l'année stresses the whole stretch." },
-  { "itemId": "la-mort.death", "note": "La mort is death; le mort is a dead man." },
-  { "itemId": "la-mère.mother", "note": "La mère (mother) sounds like la mer (sea) and le maire (mayor)." },
-  { "itemId": "le-soir.evening", "note": "Le soir is the time of day; la soirée is the whole evening or a party." },
-  { "itemId": "passer.to-pass", "note": "Passer un examen is to sit an exam; passing it is réussir." },
-  { "itemId": "prendre.to-take", "note": "Prendre takes hold of a thing; taking a person along is emmener." },
-  { "itemId": "le-jour.day", "note": "Le jour counts days and dates; la journée is the day as you live it." },
-  { "itemId": "le-nom.name", "note": "Le nom also means noun. For name: nom de famille, surname." },
-  { "itemId": "le-nom.noun", "note": "Le nom also means name; in grammar it is a noun." },
-  { "itemId": "l'argent.money", "note": "L'argent is both money and silver; gold is l'or." },
-  { "itemId": "la-raison.reason", "note": "Avoir raison, \"to have reason\", means to be right." },
-  { "itemId": "seul.alone", "note": "Un homme seul is a man alone; un seul homme is only one man." },
-  { "itemId": "l'air.air", "note": "Avoir l'air means to seem: tu as l'air triste, you look sad." },
-  { "itemId": "la-peur.fear", "note": "La peur has an r; peu, without it, means little." },
-  { "itemId": "le-fils.son", "note": "Le fils (son) is said \"feess\"; le fil (thread) is said \"feel\"." },
-  { "itemId": "le-fil.thread", "note": "Le fil is thread or wire; le fils, with an s, is son." },
-  { "itemId": "attendre.to-wait", "note": "False friend: attendre is to wait. To attend a class is assister à." },
-  { "itemId": "plaire.to-please", "note": "Ça me plaît, \"that pleases me\", is how you say you like it." },
-  { "itemId": "appeler.to-call", "note": "Je m'appelle, \"I call myself\", means my name is." },
-  { "itemId": "partir.to-leave", "note": "Partir is just to go away; quitter needs the place or person you leave." },
-  { "itemId": "vite.quickly", "note": "Mostly said of actions: cours vite ! A fast car is rapide." },
-  { "itemId": "la-chance.luck", "note": "Bonne chance ! is good luck; a chance as an opportunity is often une occasion." },
-  { "itemId": "grand.big", "note": "Grand is big or tall; gros is big in a fat or bulky way." },
-  { "itemId": "tard.late", "note": "Tard is late in the day; en retard is late for something." },
-  { "itemId": "connaître.to-know", "note": "Connaître is being familiar with a person or place; facts take savoir." },
-  { "itemId": "le-sens.sense", "note": "Sens unique, \"single direction\", is a one-way street." },
-  { "itemId": "la-porte.door", "note": "La porte is a door; le port is a harbour." },
-  { "itemId": "le-coup.blow", "note": "Le coup (blow) sounds like le cou (neck) and le coût (cost)." },
-  { "itemId": "comprendre.to-understand", "note": "Com + prendre (to take): to take something in, to understand." },
-  { "itemId": "entendre.to-hear", "note": "Entendre is just hearing; écouter is listening on purpose." },
-  { "itemId": "nouveau.new", "note": "Before a masculine singular vowel sound it is nouvel: le nouvel an, New Year." },
-  { "itemId": "le-sang.blood", "note": "Le sang (blood) sounds like cent (hundred) and sans (without)." },
-  { "itemId": "rester.to-stay", "note": "False friend: rester is to stay. To rest is se reposer." },
-  { "itemId": "la-partie.part", "note": "La partie, with e, is a part or a game; le parti is a political party." },
-  { "itemId": "l'histoire.story", "note": "One word for a story you tell and the history you study." },
-  { "itemId": "chercher.to-look-for", "note": "Chercher is looking for something; trouver is finding it." },
-  { "itemId": "l'œil.eye", "note": "The plural looks nothing like it: un œil, des yeux." },
-  { "itemId": "le-côté.side", "note": "Le côté is a side; la côte, with no accent on the e, is a coast or a rib." },
-  { "itemId": "le-point.point", "note": "Le point (dot) sounds like le poing, a fist." },
-  { "itemId": "la-main.hand", "note": "False friend: la main is a hand. Main, as in chief, is principal." },
-  { "itemId": "vieux.old", "note": "Before a masculine singular vowel sound it is vieil: un vieil homme, an old man." },
-  { "itemId": "demander.to-ask", "note": "False friend: demander is just to ask. To demand is exiger." },
-  { "itemId": "devant.in-front", "note": "Devant is in front; derrière is behind." },
-  { "itemId": "arrêter.to-stop", "note": "The police can arrêter you too: it also means to arrest." },
-  { "itemId": "la-chambre.bedroom", "note": "La chambre is mostly where you sleep; une pièce is any room of a home." },
-  { "itemId": "le-droit.right", "note": "Tout droit is straight ahead; la droite is the right-hand side." },
-  { "itemId": "le-parti.party", "note": "Le parti is political; a party with music is une fête." },
-  { "itemId": "le-compte.account", "note": "Le compte (account) sounds like le conte, a tale." },
-  { "itemId": "beau.beautiful", "note": "Before a masculine singular vowel sound it is bel: un bel homme, a handsome man." },
-  { "itemId": "la-fin.end", "note": "La fin (end) sounds like la faim (hunger)." },
-  { "itemId": "prêt.ready", "note": "Prêt (ready) sounds like près (near). Un prêt is also a loan." },
-  { "itemId": "jouer.to-play", "note": "Jouer à for games (au foot), jouer de for instruments (du piano)." },
-  { "itemId": "jeune.young", "note": "Jeune is young; le jeûne, with a hat on the u, is a fast." },
-  { "itemId": "le-médecin.doctor", "note": "Le médecin is the doctor; la médecine is the science." },
-  { "itemId": "le-chef.boss", "note": "Le chef is any leader or boss, not only the head cook." },
-  { "itemId": "vivre.to-live", "note": "Vivre is to be alive or live a life; habiter is to live somewhere." },
-  { "itemId": "regarder.to-look", "note": "Regarder is to look; garder, without re-, is to keep." },
-  { "itemId": "le-feu.fire", "note": "Le feu is also a traffic light. For fire: au feu ! means fire!" },
-  { "itemId": "le-feu.traffic-light", "note": "Le feu is also fire. On the road, un feu rouge is a red light." },
-  { "itemId": "la-journée.day", "note": "La journée is the day as you live it; le jour counts days and dates." },
+  {
+    "itemId": "suivre.to-follow",
+    "note": "Je suis can mean I am (être) or I follow (suivre)."
+  },
+  {
+    "itemId": "tout.everything",
+    "note": "Tout is everything; tous les jours means every day."
+  },
+  {
+    "itemId": "savoir.to-know",
+    "note": "Savoir is knowing a fact or how to; a person or place takes connaître."
+  },
+  {
+    "itemId": "là.there",
+    "note": "Là with an accent is there; la without one means \"the\" or \"her\"."
+  },
+  {
+    "itemId": "peu.little",
+    "note": "Peu is little or few; peur, with an r, is fear."
+  },
+  {
+    "itemId": "la-chose.thing",
+    "note": "La chose is the neutral word; in casual speech people say le truc."
+  },
+  {
+    "itemId": "bon.good",
+    "note": "Bon describes a thing (good); bien describes how it's done (well)."
+  },
+  {
+    "itemId": "juste.fair",
+    "note": "The opposite adds in-: injuste is unfair."
+  },
+  {
+    "itemId": "très.very",
+    "note": "Très is very; trop is too much. Très chaud is very hot."
+  },
+  {
+    "itemId": "jamais.never",
+    "note": "With ne it means never: je ne fume jamais, I never smoke."
+  },
+  {
+    "itemId": "même.same",
+    "note": "Même also means even. For same: le même jour, the same day."
+  },
+  {
+    "itemId": "même.even",
+    "note": "Même also means same. For even: même moi, even me."
+  },
+  {
+    "itemId": "maintenant.now",
+    "note": "Main (hand) + tenant (holding): now, while it's in hand."
+  },
+  {
+    "itemId": "le-temps.time",
+    "note": "One word for time and weather: quel temps fait-il ? asks about the weather."
+  },
+  {
+    "itemId": "toujours.always",
+    "note": "Il est toujours là can mean he's always there or he's still there."
+  },
+  {
+    "itemId": "encore.again",
+    "note": "Encore une fois is once again; pas encore is not yet."
+  },
+  {
+    "itemId": "devoir.to-have-to",
+    "note": "Also a noun: les devoirs is homework."
+  },
+  {
+    "itemId": "la-fois.time",
+    "note": "Fois counts times: une fois, once. La foi, without s, is faith."
+  },
+  {
+    "itemId": "la-foi.faith",
+    "note": "La foi, without s, is faith; la fois is a time, as in une fois, once."
+  },
+  {
+    "itemId": "le-monde.world",
+    "note": "Tout le monde, \"all the world\", means everybody."
+  },
+  {
+    "itemId": "sûr.sure",
+    "note": "Sûr with the hat is sure or safe; sur without it means on."
+  },
+  {
+    "itemId": "trop.too",
+    "note": "Trop is too much; très is very. Trop chaud is too hot."
+  },
+  {
+    "itemId": "la-personne.person",
+    "note": "Careful: with ne, personne means nobody."
+  },
+  {
+    "itemId": "le-père.father",
+    "note": "Le père (father) sounds like la paire, the pair."
+  },
+  {
+    "itemId": "croire.to-believe",
+    "note": "Je crois (I believe) sounds like la croix, the cross."
+  },
+  {
+    "itemId": "venir.to-come",
+    "note": "Venir de + verb means to have just: je viens de manger, I've just eaten."
+  },
+  {
+    "itemId": "l'année.year",
+    "note": "L'an counts years (deux ans); l'année stresses the whole stretch."
+  },
+  {
+    "itemId": "la-mort.death",
+    "note": "La mort is death; le mort is a dead man."
+  },
+  {
+    "itemId": "la-mère.mother",
+    "note": "La mère (mother) sounds like la mer (sea) and le maire (mayor)."
+  },
+  {
+    "itemId": "le-soir.evening",
+    "note": "Le soir is the time of day; la soirée is the whole evening or a party."
+  },
+  {
+    "itemId": "passer.to-pass",
+    "note": "Passer un examen is to sit an exam; passing it is réussir."
+  },
+  {
+    "itemId": "prendre.to-take",
+    "note": "Prendre takes hold of a thing; taking a person along is emmener."
+  },
+  {
+    "itemId": "le-jour.day",
+    "note": "Le jour counts days and dates; la journée is the day as you live it."
+  },
+  {
+    "itemId": "le-nom.name",
+    "note": "Le nom also means noun. For name: nom de famille, surname."
+  },
+  {
+    "itemId": "le-nom.noun",
+    "note": "Le nom also means name; in grammar it is a noun."
+  },
+  {
+    "itemId": "l'argent.money",
+    "note": "L'argent is both money and silver; gold is l'or."
+  },
+  {
+    "itemId": "la-raison.reason",
+    "note": "Avoir raison, \"to have reason\", means to be right."
+  },
+  {
+    "itemId": "seul.alone",
+    "note": "Un homme seul is a man alone; un seul homme is only one man."
+  },
+  {
+    "itemId": "l'air.air",
+    "note": "Avoir l'air means to seem: tu as l'air triste, you look sad."
+  },
+  {
+    "itemId": "la-peur.fear",
+    "note": "La peur has an r; peu, without it, means little."
+  },
+  {
+    "itemId": "le-fils.son",
+    "note": "Le fils (son) is said \"feess\"; le fil (thread) is said \"feel\"."
+  },
+  {
+    "itemId": "le-fil.thread",
+    "note": "Le fil is thread or wire; le fils, with an s, is son."
+  },
+  {
+    "itemId": "attendre.to-wait",
+    "note": "False friend: attendre is to wait. To attend a class is assister à."
+  },
+  {
+    "itemId": "plaire.to-please",
+    "note": "Ça me plaît, \"that pleases me\", is how you say you like it."
+  },
+  {
+    "itemId": "appeler.to-call",
+    "note": "Je m'appelle, \"I call myself\", means my name is."
+  },
+  {
+    "itemId": "partir.to-leave",
+    "note": "Partir is just to go away; quitter needs the place or person you leave."
+  },
+  {
+    "itemId": "vite.quickly",
+    "note": "Mostly said of actions: cours vite ! A fast car is rapide."
+  },
+  {
+    "itemId": "la-chance.luck",
+    "note": "Bonne chance ! is good luck; a chance as an opportunity is often une occasion."
+  },
+  {
+    "itemId": "grand.big",
+    "note": "Grand is big or tall; gros is big in a fat or bulky way."
+  },
+  {
+    "itemId": "tard.late",
+    "note": "Tard is late in the day; en retard is late for something."
+  },
+  {
+    "itemId": "connaître.to-know",
+    "note": "Connaître is being familiar with a person or place; facts take savoir."
+  },
+  {
+    "itemId": "le-sens.sense",
+    "note": "Sens unique, \"single direction\", is a one-way street."
+  },
+  {
+    "itemId": "la-porte.door",
+    "note": "La porte is a door; le port is a harbour."
+  },
+  {
+    "itemId": "le-coup.blow",
+    "note": "Le coup (blow) sounds like le cou (neck) and le coût (cost)."
+  },
+  {
+    "itemId": "comprendre.to-understand",
+    "note": "Com + prendre (to take): to take something in, to understand."
+  },
+  {
+    "itemId": "entendre.to-hear",
+    "note": "Entendre is just hearing; écouter is listening on purpose."
+  },
+  {
+    "itemId": "nouveau.new",
+    "note": "Before a masculine singular vowel sound it is nouvel: le nouvel an, New Year."
+  },
+  {
+    "itemId": "le-sang.blood",
+    "note": "Le sang (blood) sounds like cent (hundred) and sans (without)."
+  },
+  {
+    "itemId": "rester.to-stay",
+    "note": "False friend: rester is to stay. To rest is se reposer."
+  },
+  {
+    "itemId": "la-partie.part",
+    "note": "La partie, with e, is a part or a game; le parti is a political party."
+  },
+  {
+    "itemId": "l'histoire.story",
+    "note": "One word for a story you tell and the history you study."
+  },
+  {
+    "itemId": "chercher.to-look-for",
+    "note": "Chercher is looking for something; trouver is finding it."
+  },
+  {
+    "itemId": "l'œil.eye",
+    "note": "The plural looks nothing like it: un œil, des yeux."
+  },
+  {
+    "itemId": "le-côté.side",
+    "note": "Le côté is a side; la côte, with no accent on the e, is a coast or a rib."
+  },
+  {
+    "itemId": "le-point.point",
+    "note": "Le point (dot) sounds like le poing, a fist."
+  },
+  {
+    "itemId": "la-main.hand",
+    "note": "False friend: la main is a hand. Main, as in chief, is principal."
+  },
+  {
+    "itemId": "vieux.old",
+    "note": "Before a masculine singular vowel sound it is vieil: un vieil homme, an old man."
+  },
+  {
+    "itemId": "demander.to-ask",
+    "note": "False friend: demander is just to ask. To demand is exiger."
+  },
+  {
+    "itemId": "devant.in-front",
+    "note": "Devant is in front; derrière is behind."
+  },
+  {
+    "itemId": "arrêter.to-stop",
+    "note": "The police can arrêter you too: it also means to arrest."
+  },
+  {
+    "itemId": "la-chambre.bedroom",
+    "note": "La chambre is mostly where you sleep; une pièce is any room of a home."
+  },
+  {
+    "itemId": "le-droit.right",
+    "note": "Tout droit is straight ahead; la droite is the right-hand side."
+  },
+  {
+    "itemId": "le-parti.party",
+    "note": "Le parti is political; a party with music is une fête."
+  },
+  {
+    "itemId": "le-compte.account",
+    "note": "Le compte (account) sounds like le conte, a tale."
+  },
+  {
+    "itemId": "beau.beautiful",
+    "note": "Before a masculine singular vowel sound it is bel: un bel homme, a handsome man."
+  },
+  {
+    "itemId": "la-fin.end",
+    "note": "La fin (end) sounds like la faim (hunger)."
+  },
+  {
+    "itemId": "prêt.ready",
+    "note": "Prêt (ready) sounds like près (near). Un prêt is also a loan."
+  },
+  {
+    "itemId": "jouer.to-play",
+    "note": "Jouer à for games (au foot), jouer de for instruments (du piano)."
+  },
+  {
+    "itemId": "jeune.young",
+    "note": "Jeune is young; le jeûne, with a hat on the u, is a fast."
+  },
+  {
+    "itemId": "le-médecin.doctor",
+    "note": "Le médecin is the doctor; la médecine is the science."
+  },
+  {
+    "itemId": "le-chef.boss",
+    "note": "Le chef is any leader or boss, not only the head cook."
+  },
+  {
+    "itemId": "vivre.to-live",
+    "note": "Vivre is to be alive or live a life; habiter is to live somewhere."
+  },
+  {
+    "itemId": "regarder.to-look",
+    "note": "Regarder is to look; garder, without re-, is to keep."
+  },
+  {
+    "itemId": "le-feu.fire",
+    "note": "Le feu is also a traffic light. For fire: au feu ! means fire!"
+  },
+  {
+    "itemId": "le-feu.traffic-light",
+    "note": "Le feu is also fire. On the road, un feu rouge is a red light."
+  },
+  {
+    "itemId": "la-journée.day",
+    "note": "La journée is the day as you live it; le jour counts days and dates."
+  },
   { "itemId": "près.near", "note": "Près (near) sounds like prêt (ready)." },
-  { "itemId": "meilleur.better", "note": "Meilleur describes a thing; mieux describes how something is done." },
-  { "itemId": "derrière.behind", "note": "Derrière is behind; devant is in front." },
-  { "itemId": "les-parents.parents", "note": "Also means relatives; mes parents is usually mum and dad." },
-  { "itemId": "les-parents.relatives", "note": "Often means mum and dad, but des parents éloignés are distant relatives." },
-  { "itemId": "la-fête.party", "note": "A party with music; a political party is un parti." },
-  { "itemId": "génial.great", "note": "False friend: génial is brilliant, much stronger than genial." },
-  { "itemId": "le-garde.guard", "note": "Le garde is the person; la garde is the act of guarding." },
-  { "itemId": "le-cours.class", "note": "Le cours (class) sounds like la cour (yard) and court (short)." },
-  { "itemId": "bientôt.soon", "note": "Bien + tôt (early): soon. À bientôt, see you soon." },
-  { "itemId": "le-numéro.number", "note": "Un numéro labels a phone or bus; un chiffre is a single digit." },
-  { "itemId": "propre.clean", "note": "Ma propre chambre is my own room; ma chambre propre is my clean room." },
-  { "itemId": "la-tour.tower", "note": "La tour is a tower; le tour is a turn or a trip round, as in a race." },
-  { "itemId": "garder.to-keep", "note": "Garder is to keep; regarder, with re-, is to look." },
-  { "itemId": "le-lit.bed", "note": "Le lit (bed) looks like il lit, he reads." },
-  { "itemId": "lire.to-read", "note": "Il lit means he reads; le lit is a bed." },
-  { "itemId": "la-route.road", "note": "La route is the road you travel; a street in town is une rue." },
-  { "itemId": "inquiéter.to-worry", "note": "Often s'inquiéter: ne t'inquiète pas, don't worry." },
-  { "itemId": "inquiet.worried", "note": "Looks like quiet with in-: not at peace, so worried." },
-  { "itemId": "montrer.to-show", "note": "Montrer is to show; la montre is a watch." },
-  { "itemId": "le-verre.glass", "note": "Le verre (glass) sounds like vert (green) and vers (towards)." },
-  { "itemId": "le-doute.doubt", "note": "Careful: sans doute usually means probably, not for certain." },
-  { "itemId": "sauver.to-save", "note": "Sauver rescues people; saving money is économiser." },
-  { "itemId": "le-marché.market", "note": "Bon marché, \"a good deal\", means cheap." },
-  { "itemId": "marcher.to-walk", "note": "Ça marche: that works, often said to mean OK." },
-  { "itemId": "la-salle.room", "note": "La salle, with two l's, is a hall; sale, with one, means dirty." },
-  { "itemId": "gentil.kind", "note": "False friend: gentil means kind or nice, not gentle (doux)." },
-  { "itemId": "apprendre.to-learn", "note": "Both ways: apprendre à lire à un enfant is to teach a child to read." },
-  { "itemId": "le-chemin.path", "note": "Le chemin is a path; la cheminée is a chimney." },
-  { "itemId": "la-soirée.evening", "note": "Le soir is the time of day; la soirée is how you spend it, or a party." },
-  { "itemId": "le-livre.book", "note": "Le livre is a book; la livre is a pound." },
-  { "itemId": "boire.to-drink", "note": "Je bois means I drink; le bois is wood." },
-  { "itemId": "le-bois.wood", "note": "Le bois (wood) looks like je bois, I drink." },
-  { "itemId": "pauvre.poor", "note": "Un pauvre homme is a man to pity; un homme pauvre has no money." },
-  { "itemId": "devenir.to-become", "note": "Devenir is to become; devoir is to have to." },
-  { "itemId": "le-sort.fate", "note": "Le sort is fate or a spell; a sort, as in kind, is une sorte." },
-  { "itemId": "la-pièce.room", "note": "One word for a room, a coin and a play: une pièce de théâtre." },
-  { "itemId": "la-voix.voice", "note": "La voix (voice) sounds like la voie (way, track) and je vois (I see)." },
-  { "itemId": "le-maître.master", "note": "Le maître sounds like mettre (to put). Young pupils call a man teacher this." },
-  { "itemId": "la-rue.street", "note": "La rue is a street; la roue, with an o, is a wheel." },
-  { "itemId": "tirer.to-pull", "note": "On a door, tirez means pull and poussez means push." },
-  { "itemId": "les-cheveux.hair", "note": "Les cheveux, ending -eux, is hair; les chevaux, ending -aux, is horses." },
-  { "itemId": "le-patron.boss", "note": "Le patron employs people or owns the place; le chef is any leader." },
-  { "itemId": "l'avocat.lawyer", "note": "Lawyer and avocado share this word; the sentence tells you which." },
-  { "itemId": "le-bout.end", "note": "Le bout (tip) sounds like la boue, mud." },
-  { "itemId": "réussir.to-succeed", "note": "Réussir un examen is to pass it; passer un examen is only sitting it." },
-  { "itemId": "sale.dirty", "note": "Sale, with one l, is dirty; la salle, with two, is a room." },
-  { "itemId": "libre.free", "note": "Free to do as you like; free of charge is gratuit." },
-  { "itemId": "rappeler.to-call-back", "note": "Re + appeler (to call): call back, or call to mind." },
-  { "itemId": "l'hôtel.hotel", "note": "Careful: l'hôtel de ville is the town hall." },
-  { "itemId": "le-bateau.boat", "note": "Le bateau is a boat; le gâteau, with a g, is a cake." },
-  { "itemId": "la-faim.hunger", "note": "J'ai faim: I'm hungry. It sounds like la fin, the end." },
-  { "itemId": "la-balle.bullet", "note": "La balle is a bullet or a small ball; a football is un ballon." },
-  { "itemId": "voler.to-fly", "note": "Birds and thieves both voler: to fly and to steal." },
-  { "itemId": "la-lumière.light", "note": "Light you see by; light, as in not heavy, is léger." },
-  { "itemId": "la-montre.watch", "note": "La montre is a watch; montrer means to show." },
-  { "itemId": "le-coin.corner", "note": "False friend: un coin is a corner. A coin is une pièce." },
-  { "itemId": "aimer.to-love", "note": "Je t'aime is I love you; je t'aime bien is only I like you." },
-  { "itemId": "quitter.to-leave", "note": "Quitter needs an object (quitter Paris); just going away is partir." },
-  { "itemId": "le-but.goal", "note": "Un but is a goal, in football too; the English but is mais." },
-  { "itemId": "la-classe.class", "note": "La classe is the pupils or their room; a lesson is un cours." },
-  { "itemId": "la-tombe.grave", "note": "La tombe is a grave; tomber is to fall." },
-  { "itemId": "le-dossier.file", "note": "From le dos (back): a file, and also the back of a chair." },
-  { "itemId": "sembler.to-seem", "note": "Sembler is to seem; ressembler à is to look like someone." },
-  { "itemId": "ressembler.to-look-like", "note": "Ressembler à is to look like; sembler, without res-, is to seem." },
-  { "itemId": "poser.to-put-down", "note": "Poser une question is to ask a question: you put it down." },
-  { "itemId": "plutôt.rather", "note": "Plutôt is rather; plus tôt, as two words, is earlier." },
-  { "itemId": "surtout.especially", "note": "Sur (on) + tout (all): above all." },
-  { "itemId": "gauche.left", "note": "Left, and also clumsy, like the borrowed English word gauche." },
-  { "itemId": "l'âme.soul", "note": "L'âme (soul) has an m; l'âne, with an n, is a donkey." },
-  { "itemId": "le-déjeuner.lunch", "note": "Le déjeuner is lunch; add petit and it is breakfast." },
-  { "itemId": "monter.to-go-up", "note": "Monter dans le bus is to get on; the opposite is descendre." },
-  { "itemId": "emmener.to-take", "note": "Emmener takes a person along; carrying a thing away is emporter." },
-  { "itemId": "rire.to-laugh", "note": "Il rit (he laughs) sounds like le riz, rice." },
-  { "itemId": "le-cheval.horse", "note": "One cheval, two chevaux. Les cheveux, ending -eux, is hair." },
-  { "itemId": "le-journal.newspaper", "note": "From jour (day): a daily paper, or a diary." },
-  { "itemId": "le-peuple.people", "note": "Le peuple is a nation's people; les gens is people you meet." },
-  { "itemId": "blesser.to-hurt", "note": "False friend: blesser is to injure. To bless is bénir." },
-  { "itemId": "blessé.injured", "note": "False friend: blessé means injured, not blessed (béni)." },
-  { "itemId": "mentir.to-lie", "note": "Mentir is telling untruths; lying down is s'allonger." },
-  { "itemId": "la-mer.sea", "note": "La mer (sea) sounds like la mère (mother) and le maire (mayor)." },
-  { "itemId": "la-robe.dress", "note": "False friend: une robe is a dress; a bathrobe is un peignoir." },
-  { "itemId": "l'entrée.entrance", "note": "From entrer, to enter. On a French menu it is the starter." },
-  { "itemId": "enceinte.pregnant", "note": "Elle est enceinte: she's pregnant. Une enceinte is also a loudspeaker." },
-  { "itemId": "l'avenir.future", "note": "From à venir, \"to come\": what is to come." },
-  { "itemId": "la-banque.bank", "note": "La banque holds money; a river bank is la rive." },
-  { "itemId": "le-procès.trial", "note": "False friend: un procès is a trial; a process is un processus." },
-  { "itemId": "le-mur.wall", "note": "Le mur is a wall; mûr, with a hat on the u, means ripe." },
-  { "itemId": "le-baiser.kiss", "note": "Use the noun only: as a verb it is vulgar. To kiss is embrasser." },
-  { "itemId": "le-magasin.shop", "note": "False friend: un magasin is a shop; a magazine is un magazine." },
-  { "itemId": "le-souvenir.memory", "note": "From se souvenir, to remember: a memory, or a keepsake." },
-  { "itemId": "la-douleur.pain", "note": "La douleur is pain; la couleur, with a c, is colour." },
-  { "itemId": "fier.proud", "note": "False friend: fier means proud. Fear is la peur." },
-  { "itemId": "le-spectacle.show", "note": "A show you watch; spectacles you wear are des lunettes." },
-  { "itemId": "le-savon.soap", "note": "Le savon is soap; nous savons means we know." },
-  { "itemId": "la-chaussure.shoe", "note": "Des chaussures are shoes; des chaussettes are socks." },
-  { "itemId": "le-portable.mobile", "note": "Le portable also means a laptop; in daily talk it is often the phone." },
-  { "itemId": "le-portable.laptop", "note": "Le portable also means a mobile phone; ordinateur portable is clearer." },
-  { "itemId": "le-repas.meal", "note": "Le repas, with an a, is a meal; le repos, with an o, is rest." },
+  {
+    "itemId": "meilleur.better",
+    "note": "Meilleur describes a thing; mieux describes how something is done."
+  },
+  {
+    "itemId": "derrière.behind",
+    "note": "Derrière is behind; devant is in front."
+  },
+  {
+    "itemId": "les-parents.parents",
+    "note": "Also means relatives; mes parents is usually mum and dad."
+  },
+  {
+    "itemId": "les-parents.relatives",
+    "note": "Often means mum and dad, but des parents éloignés are distant relatives."
+  },
+  {
+    "itemId": "la-fête.party",
+    "note": "A party with music; a political party is un parti."
+  },
+  {
+    "itemId": "génial.great",
+    "note": "False friend: génial is brilliant, much stronger than genial."
+  },
+  {
+    "itemId": "le-garde.guard",
+    "note": "Le garde is the person; la garde is the act of guarding."
+  },
+  {
+    "itemId": "le-cours.class",
+    "note": "Le cours (class) sounds like la cour (yard) and court (short)."
+  },
+  {
+    "itemId": "bientôt.soon",
+    "note": "Bien + tôt (early): soon. À bientôt, see you soon."
+  },
+  {
+    "itemId": "le-numéro.number",
+    "note": "Un numéro labels a phone or bus; un chiffre is a single digit."
+  },
+  {
+    "itemId": "propre.clean",
+    "note": "Ma propre chambre is my own room; ma chambre propre is my clean room."
+  },
+  {
+    "itemId": "la-tour.tower",
+    "note": "La tour is a tower; le tour is a turn or a trip round, as in a race."
+  },
+  {
+    "itemId": "garder.to-keep",
+    "note": "Garder is to keep; regarder, with re-, is to look."
+  },
+  {
+    "itemId": "le-lit.bed",
+    "note": "Le lit (bed) looks like il lit, he reads."
+  },
+  {
+    "itemId": "lire.to-read",
+    "note": "Il lit means he reads; le lit is a bed."
+  },
+  {
+    "itemId": "la-route.road",
+    "note": "La route is the road you travel; a street in town is une rue."
+  },
+  {
+    "itemId": "inquiéter.to-worry",
+    "note": "Often s'inquiéter: ne t'inquiète pas, don't worry."
+  },
+  {
+    "itemId": "inquiet.worried",
+    "note": "Looks like quiet with in-: not at peace, so worried."
+  },
+  {
+    "itemId": "montrer.to-show",
+    "note": "Montrer is to show; la montre is a watch."
+  },
+  {
+    "itemId": "le-verre.glass",
+    "note": "Le verre (glass) sounds like vert (green) and vers (towards)."
+  },
+  {
+    "itemId": "le-doute.doubt",
+    "note": "Careful: sans doute usually means probably, not for certain."
+  },
+  {
+    "itemId": "sauver.to-save",
+    "note": "Sauver rescues people; saving money is économiser."
+  },
+  {
+    "itemId": "le-marché.market",
+    "note": "Bon marché, \"a good deal\", means cheap."
+  },
+  {
+    "itemId": "marcher.to-walk",
+    "note": "Ça marche: that works, often said to mean OK."
+  },
+  {
+    "itemId": "la-salle.room",
+    "note": "La salle, with two l's, is a hall; sale, with one, means dirty."
+  },
+  {
+    "itemId": "gentil.kind",
+    "note": "False friend: gentil means kind or nice, not gentle (doux)."
+  },
+  {
+    "itemId": "apprendre.to-learn",
+    "note": "Both ways: apprendre à lire à un enfant is to teach a child to read."
+  },
+  {
+    "itemId": "le-chemin.path",
+    "note": "Le chemin is a path; la cheminée is a chimney."
+  },
+  {
+    "itemId": "la-soirée.evening",
+    "note": "Le soir is the time of day; la soirée is how you spend it, or a party."
+  },
+  {
+    "itemId": "le-livre.book",
+    "note": "Le livre is a book; la livre is a pound."
+  },
+  {
+    "itemId": "boire.to-drink",
+    "note": "Je bois means I drink; le bois is wood."
+  },
+  {
+    "itemId": "le-bois.wood",
+    "note": "Le bois (wood) looks like je bois, I drink."
+  },
+  {
+    "itemId": "pauvre.poor",
+    "note": "Un pauvre homme is a man to pity; un homme pauvre has no money."
+  },
+  {
+    "itemId": "devenir.to-become",
+    "note": "Devenir is to become; devoir is to have to."
+  },
+  {
+    "itemId": "le-sort.fate",
+    "note": "Le sort is fate or a spell; a sort, as in kind, is une sorte."
+  },
+  {
+    "itemId": "la-pièce.room",
+    "note": "One word for a room, a coin and a play: une pièce de théâtre."
+  },
+  {
+    "itemId": "la-voix.voice",
+    "note": "La voix (voice) sounds like la voie (way, track) and je vois (I see)."
+  },
+  {
+    "itemId": "le-maître.master",
+    "note": "Le maître sounds like mettre (to put). Young pupils call a man teacher this."
+  },
+  {
+    "itemId": "la-rue.street",
+    "note": "La rue is a street; la roue, with an o, is a wheel."
+  },
+  {
+    "itemId": "tirer.to-pull",
+    "note": "On a door, tirez means pull and poussez means push."
+  },
+  {
+    "itemId": "les-cheveux.hair",
+    "note": "Les cheveux, ending -eux, is hair; les chevaux, ending -aux, is horses."
+  },
+  {
+    "itemId": "le-patron.boss",
+    "note": "Le patron employs people or owns the place; le chef is any leader."
+  },
+  {
+    "itemId": "l'avocat.lawyer",
+    "note": "Lawyer and avocado share this word; the sentence tells you which."
+  },
+  {
+    "itemId": "le-bout.end",
+    "note": "Le bout (tip) sounds like la boue, mud."
+  },
+  {
+    "itemId": "réussir.to-succeed",
+    "note": "Réussir un examen is to pass it; passer un examen is only sitting it."
+  },
+  {
+    "itemId": "sale.dirty",
+    "note": "Sale, with one l, is dirty; la salle, with two, is a room."
+  },
+  {
+    "itemId": "libre.free",
+    "note": "Free to do as you like; free of charge is gratuit."
+  },
+  {
+    "itemId": "rappeler.to-call-back",
+    "note": "Re + appeler (to call): call back, or call to mind."
+  },
+  {
+    "itemId": "l'hôtel.hotel",
+    "note": "Careful: l'hôtel de ville is the town hall."
+  },
+  {
+    "itemId": "le-bateau.boat",
+    "note": "Le bateau is a boat; le gâteau, with a g, is a cake."
+  },
+  {
+    "itemId": "la-faim.hunger",
+    "note": "J'ai faim: I'm hungry. It sounds like la fin, the end."
+  },
+  {
+    "itemId": "la-balle.bullet",
+    "note": "La balle is a bullet or a small ball; a football is un ballon."
+  },
+  {
+    "itemId": "voler.to-fly",
+    "note": "Birds and thieves both voler: to fly and to steal."
+  },
+  {
+    "itemId": "la-lumière.light",
+    "note": "Light you see by; light, as in not heavy, is léger."
+  },
+  {
+    "itemId": "la-montre.watch",
+    "note": "La montre is a watch; montrer means to show."
+  },
+  {
+    "itemId": "le-coin.corner",
+    "note": "False friend: un coin is a corner. A coin is une pièce."
+  },
+  {
+    "itemId": "aimer.to-love",
+    "note": "Je t'aime is I love you; je t'aime bien is only I like you."
+  },
+  {
+    "itemId": "quitter.to-leave",
+    "note": "Quitter needs an object (quitter Paris); just going away is partir."
+  },
+  {
+    "itemId": "le-but.goal",
+    "note": "Un but is a goal, in football too; the English but is mais."
+  },
+  {
+    "itemId": "la-classe.class",
+    "note": "La classe is the pupils or their room; a lesson is un cours."
+  },
+  {
+    "itemId": "la-tombe.grave",
+    "note": "La tombe is a grave; tomber is to fall."
+  },
+  {
+    "itemId": "le-dossier.file",
+    "note": "From le dos (back): a file, and also the back of a chair."
+  },
+  {
+    "itemId": "sembler.to-seem",
+    "note": "Sembler is to seem; ressembler à is to look like someone."
+  },
+  {
+    "itemId": "ressembler.to-look-like",
+    "note": "Ressembler à is to look like; sembler, without res-, is to seem."
+  },
+  {
+    "itemId": "poser.to-put-down",
+    "note": "Poser une question is to ask a question: you put it down."
+  },
+  {
+    "itemId": "plutôt.rather",
+    "note": "Plutôt is rather; plus tôt, as two words, is earlier."
+  },
+  {
+    "itemId": "surtout.especially",
+    "note": "Sur (on) + tout (all): above all."
+  },
+  {
+    "itemId": "gauche.left",
+    "note": "Left, and also clumsy, like the borrowed English word gauche."
+  },
+  {
+    "itemId": "l'âme.soul",
+    "note": "L'âme (soul) has an m; l'âne, with an n, is a donkey."
+  },
+  {
+    "itemId": "le-déjeuner.lunch",
+    "note": "Le déjeuner is lunch; add petit and it is breakfast."
+  },
+  {
+    "itemId": "monter.to-go-up",
+    "note": "Monter dans le bus is to get on; the opposite is descendre."
+  },
+  {
+    "itemId": "emmener.to-take",
+    "note": "Emmener takes a person along; carrying a thing away is emporter."
+  },
+  {
+    "itemId": "rire.to-laugh",
+    "note": "Il rit (he laughs) sounds like le riz, rice."
+  },
+  {
+    "itemId": "le-cheval.horse",
+    "note": "One cheval, two chevaux. Les cheveux, ending -eux, is hair."
+  },
+  {
+    "itemId": "le-journal.newspaper",
+    "note": "From jour (day): a daily paper, or a diary."
+  },
+  {
+    "itemId": "le-peuple.people",
+    "note": "Le peuple is a nation's people; les gens is people you meet."
+  },
+  {
+    "itemId": "blesser.to-hurt",
+    "note": "False friend: blesser is to injure. To bless is bénir."
+  },
+  {
+    "itemId": "blessé.injured",
+    "note": "False friend: blessé means injured, not blessed (béni)."
+  },
+  {
+    "itemId": "mentir.to-lie",
+    "note": "Mentir is telling untruths; lying down is s'allonger."
+  },
+  {
+    "itemId": "la-mer.sea",
+    "note": "La mer (sea) sounds like la mère (mother) and le maire (mayor)."
+  },
+  {
+    "itemId": "la-robe.dress",
+    "note": "False friend: une robe is a dress; a bathrobe is un peignoir."
+  },
+  {
+    "itemId": "l'entrée.entrance",
+    "note": "From entrer, to enter. On a French menu it is the starter."
+  },
+  {
+    "itemId": "enceinte.pregnant",
+    "note": "Elle est enceinte: she's pregnant. Une enceinte is also a loudspeaker."
+  },
+  {
+    "itemId": "l'avenir.future",
+    "note": "From à venir, \"to come\": what is to come."
+  },
+  {
+    "itemId": "la-banque.bank",
+    "note": "La banque holds money; a river bank is la rive."
+  },
+  {
+    "itemId": "le-procès.trial",
+    "note": "False friend: un procès is a trial; a process is un processus."
+  },
+  {
+    "itemId": "le-mur.wall",
+    "note": "Le mur is a wall; mûr, with a hat on the u, means ripe."
+  },
+  {
+    "itemId": "le-baiser.kiss",
+    "note": "Use the noun only: as a verb it is vulgar. To kiss is embrasser."
+  },
+  {
+    "itemId": "le-magasin.shop",
+    "note": "False friend: un magasin is a shop; a magazine is un magazine."
+  },
+  {
+    "itemId": "le-souvenir.memory",
+    "note": "From se souvenir, to remember: a memory, or a keepsake."
+  },
+  {
+    "itemId": "la-douleur.pain",
+    "note": "La douleur is pain; la couleur, with a c, is colour."
+  },
+  {
+    "itemId": "fier.proud",
+    "note": "False friend: fier means proud. Fear is la peur."
+  },
+  {
+    "itemId": "le-spectacle.show",
+    "note": "A show you watch; spectacles you wear are des lunettes."
+  },
+  {
+    "itemId": "le-savon.soap",
+    "note": "Le savon is soap; nous savons means we know."
+  },
+  {
+    "itemId": "la-chaussure.shoe",
+    "note": "Des chaussures are shoes; des chaussettes are socks."
+  },
+  {
+    "itemId": "le-portable.mobile",
+    "note": "Le portable also means a laptop; in daily talk it is often the phone."
+  },
+  {
+    "itemId": "le-portable.laptop",
+    "note": "Le portable also means a mobile phone; ordinateur portable is clearer."
+  },
+  {
+    "itemId": "le-repas.meal",
+    "note": "Le repas, with an a, is a meal; le repos, with an o, is rest."
+  },
   { "itemId": "la-jambe.leg", "note": "La jambe is a leg; le jambon is ham." },
-  { "itemId": "la-mémoire.memory", "note": "La mémoire is the ability; one thing you remember is un souvenir." },
-  { "itemId": "le-vent.wind", "note": "Le vent (wind) sounds like il vend, he sells." },
-  { "itemId": "la-taille.size", "note": "The numbers a tailor takes: size, height, waist." },
-  { "itemId": "descendre.to-go-down", "note": "Descendre du bus is to get off; the opposite is monter." },
-  { "itemId": "la-course.race", "note": "La course is a race; faire les courses is to do the shopping." },
-  { "itemId": "le-bonheur.happiness", "note": "Bon (good) + heur (an old word for luck): happiness." },
-  { "itemId": "manquer.to-miss", "note": "Tu me manques, \"you are missing to me\", means I miss you." },
-  { "itemId": "apporter.to-bring", "note": "Apporter brings a thing; bringing a person is amener." },
-  { "itemId": "pleurer.to-cry", "note": "Pleurer is to cry; pleuvoir, with a v, is to rain." },
-  { "itemId": "fermer.to-close", "note": "Fermer is to close; la ferme is a farm." },
-  { "itemId": "rater.to-miss", "note": "Rater is missing a train or a shot; missing a person is manquer." },
-  { "itemId": "le-lundi.monday", "note": "The moon's day, from la lune, like Monday." },
-  { "itemId": "le-mardi.tuesday", "note": "Mars's day. Mardi gras is \"fat Tuesday\"." },
-  { "itemId": "le-jeudi.thursday", "note": "Jupiter's day. Jeu on its own means game." },
-  { "itemId": "le-sol.ground", "note": "Le sol is the ground; le sel is salt." },
-  { "itemId": "l'étage.floor", "note": "A floor of a building; on stage is sur scène." },
-  { "itemId": "la-couleur.colour", "note": "La couleur is colour; la douleur, with a d, is pain." },
-  { "itemId": "le-poisson.fish", "note": "Poisson, with two s's, is fish; poison, with one, is poison." },
-  { "itemId": "le-doigt.finger", "note": "The silent g is the one you see in digit." },
-  { "itemId": "le-gâteau.cake", "note": "Le gâteau is a cake; le bateau, with a b, is a boat." },
-  { "itemId": "la-vitesse.speed", "note": "From vite, quickly. In a car it is also a gear." },
-  { "itemId": "le-pain.bread", "note": "False friend: le pain is bread. Pain that hurts is la douleur." },
-  { "itemId": "la-plage.beach", "note": "La plage is the beach; la page, without l, is a page." },
-  { "itemId": "le-poids.weight", "note": "Le poids (weight) sounds like le pois, a pea." },
-  { "itemId": "la-viande.meat", "note": "La viande is meat; food in general is la nourriture." },
-  { "itemId": "le-poulet.chicken", "note": "Le poulet is the chicken you eat; la poule is the hen that lays." },
-  { "itemId": "l'oreille.ear", "note": "L'oreille is an ear; l'oreiller, where you rest it, is a pillow." },
-  { "itemId": "la-pluie.rain", "note": "From the same family as pleuvoir, to rain." },
-  { "itemId": "la-chaise.chair", "note": "La chaise is a plain chair; a chair with arms is un fauteuil." },
-  { "itemId": "la-rivière.river", "note": "Une rivière flows into other water; one that reaches the sea is un fleuve." },
-  { "itemId": "présenter.to-introduce", "note": "Je te présente Marie: this is Marie." },
-  { "itemId": "embrasser.to-kiss", "note": "It can mean to embrace or hug, but in daily French it usually means to kiss." },
-  { "itemId": "réveiller.to-wake-up", "note": "Se réveiller is to wake up; le réveil is the alarm clock." },
-  { "itemId": "environ.about", "note": "Environ is about; les environs are the surroundings." },
-  { "itemId": "proche.close", "note": "Proche is near (un ami proche); prochain means next." },
-  { "itemId": "ancien.former", "note": "Un ancien élève is a former pupil; un bâtiment ancien is an old building." },
-  { "itemId": "malheureusement.unfortunately", "note": "Mal (badly) turns heureusement (luckily) around." },
-  { "itemId": "l'échec.failure", "note": "In the plural, les échecs is chess." },
-  { "itemId": "le-foot.football", "note": "Short for le football. A foot on your leg is un pied." },
-  { "itemId": "le-poison.poison", "note": "Poison has one s; with two, un poisson is a fish." },
-  { "itemId": "la-paire.pair", "note": "La paire (pair) sounds like le père, the father." },
-  { "itemId": "visiter.to-visit", "note": "Visiter is for places; visiting a person is rendre visite à." },
-  { "itemId": "la-poule.hen", "note": "La poule is the hen that lays; le poulet is the chicken you eat." },
-  { "itemId": "raisonnable.reasonable", "note": "From la raison, reason. It also covers sensible; French sensible doesn't." },
-  { "itemId": "sensible.sensitive", "note": "False friend: sensible means sensitive. Sensible is raisonnable." },
-  { "itemId": "le-magazine.magazine", "note": "Le magazine, with a z, is read; le magasin, with an s, is a shop." },
-  { "itemId": "le-stade.stadium", "note": "A sports stadium, or a stage in a process." },
+  {
+    "itemId": "la-mémoire.memory",
+    "note": "La mémoire is the ability; one thing you remember is un souvenir."
+  },
+  {
+    "itemId": "le-vent.wind",
+    "note": "Le vent (wind) sounds like il vend, he sells."
+  },
+  {
+    "itemId": "la-taille.size",
+    "note": "The numbers a tailor takes: size, height, waist."
+  },
+  {
+    "itemId": "descendre.to-go-down",
+    "note": "Descendre du bus is to get off; the opposite is monter."
+  },
+  {
+    "itemId": "la-course.race",
+    "note": "La course is a race; faire les courses is to do the shopping."
+  },
+  {
+    "itemId": "le-bonheur.happiness",
+    "note": "Bon (good) + heur (an old word for luck): happiness."
+  },
+  {
+    "itemId": "manquer.to-miss",
+    "note": "Tu me manques, \"you are missing to me\", means I miss you."
+  },
+  {
+    "itemId": "apporter.to-bring",
+    "note": "Apporter brings a thing; bringing a person is amener."
+  },
+  {
+    "itemId": "pleurer.to-cry",
+    "note": "Pleurer is to cry; pleuvoir, with a v, is to rain."
+  },
+  {
+    "itemId": "fermer.to-close",
+    "note": "Fermer is to close; la ferme is a farm."
+  },
+  {
+    "itemId": "rater.to-miss",
+    "note": "Rater is missing a train or a shot; missing a person is manquer."
+  },
+  {
+    "itemId": "le-lundi.monday",
+    "note": "The moon's day, from la lune, like Monday."
+  },
+  {
+    "itemId": "le-mardi.tuesday",
+    "note": "Mars's day. Mardi gras is \"fat Tuesday\"."
+  },
+  {
+    "itemId": "le-jeudi.thursday",
+    "note": "Jupiter's day. Jeu on its own means game."
+  },
+  {
+    "itemId": "le-sol.ground",
+    "note": "Le sol is the ground; le sel is salt."
+  },
+  {
+    "itemId": "l'étage.floor",
+    "note": "A floor of a building; on stage is sur scène."
+  },
+  {
+    "itemId": "la-couleur.colour",
+    "note": "La couleur is colour; la douleur, with a d, is pain."
+  },
+  {
+    "itemId": "le-poisson.fish",
+    "note": "Poisson, with two s's, is fish; poison, with one, is poison."
+  },
+  {
+    "itemId": "le-doigt.finger",
+    "note": "The silent g is the one you see in digit."
+  },
+  {
+    "itemId": "le-gâteau.cake",
+    "note": "Le gâteau is a cake; le bateau, with a b, is a boat."
+  },
+  {
+    "itemId": "la-vitesse.speed",
+    "note": "From vite, quickly. In a car it is also a gear."
+  },
+  {
+    "itemId": "le-pain.bread",
+    "note": "False friend: le pain is bread. Pain that hurts is la douleur."
+  },
+  {
+    "itemId": "la-plage.beach",
+    "note": "La plage is the beach; la page, without l, is a page."
+  },
+  {
+    "itemId": "le-poids.weight",
+    "note": "Le poids (weight) sounds like le pois, a pea."
+  },
+  {
+    "itemId": "la-viande.meat",
+    "note": "La viande is meat; food in general is la nourriture."
+  },
+  {
+    "itemId": "le-poulet.chicken",
+    "note": "Le poulet is the chicken you eat; la poule is the hen that lays."
+  },
+  {
+    "itemId": "l'oreille.ear",
+    "note": "L'oreille is an ear; l'oreiller, where you rest it, is a pillow."
+  },
+  {
+    "itemId": "la-pluie.rain",
+    "note": "From the same family as pleuvoir, to rain."
+  },
+  {
+    "itemId": "la-chaise.chair",
+    "note": "La chaise is a plain chair; a chair with arms is un fauteuil."
+  },
+  {
+    "itemId": "la-rivière.river",
+    "note": "Une rivière flows into other water; one that reaches the sea is un fleuve."
+  },
+  {
+    "itemId": "présenter.to-introduce",
+    "note": "Je te présente Marie: this is Marie."
+  },
+  {
+    "itemId": "embrasser.to-kiss",
+    "note": "It can mean to embrace or hug, but in daily French it usually means to kiss."
+  },
+  {
+    "itemId": "réveiller.to-wake-up",
+    "note": "Se réveiller is to wake up; le réveil is the alarm clock."
+  },
+  {
+    "itemId": "environ.about",
+    "note": "Environ is about; les environs are the surroundings."
+  },
+  {
+    "itemId": "proche.close",
+    "note": "Proche is near (un ami proche); prochain means next."
+  },
+  {
+    "itemId": "ancien.former",
+    "note": "Un ancien élève is a former pupil; un bâtiment ancien is an old building."
+  },
+  {
+    "itemId": "malheureusement.unfortunately",
+    "note": "Mal (badly) turns heureusement (luckily) around."
+  },
+  {
+    "itemId": "l'échec.failure",
+    "note": "In the plural, les échecs is chess."
+  },
+  {
+    "itemId": "le-foot.football",
+    "note": "Short for le football. A foot on your leg is un pied."
+  },
+  {
+    "itemId": "le-poison.poison",
+    "note": "Poison has one s; with two, un poisson is a fish."
+  },
+  {
+    "itemId": "la-paire.pair",
+    "note": "La paire (pair) sounds like le père, the father."
+  },
+  {
+    "itemId": "visiter.to-visit",
+    "note": "Visiter is for places; visiting a person is rendre visite à."
+  },
+  {
+    "itemId": "la-poule.hen",
+    "note": "La poule is the hen that lays; le poulet is the chicken you eat."
+  },
+  {
+    "itemId": "raisonnable.reasonable",
+    "note": "From la raison, reason. It also covers sensible; French sensible doesn't."
+  },
+  {
+    "itemId": "sensible.sensitive",
+    "note": "False friend: sensible means sensitive. Sensible is raisonnable."
+  },
+  {
+    "itemId": "le-magazine.magazine",
+    "note": "Le magazine, with a z, is read; le magasin, with an s, is a shop."
+  },
+  {
+    "itemId": "le-stade.stadium",
+    "note": "A sports stadium, or a stage in a process."
+  },
   { "itemId": "malheureux.unhappy", "note": "Mal (badly) + heureux (happy)." },
-  { "itemId": "le-taux.rate", "note": "Le taux (rate) sounds like tôt, early." },
-  { "itemId": "le-parfum.perfume", "note": "Perfume, and also the flavour you pick for an ice cream." },
-  { "itemId": "large.wide", "note": "False friend: large means wide. Large in size is grand." },
+  {
+    "itemId": "le-taux.rate",
+    "note": "Le taux (rate) sounds like tôt, early."
+  },
+  {
+    "itemId": "le-parfum.perfume",
+    "note": "Perfume, and also the flavour you pick for an ice cream."
+  },
+  {
+    "itemId": "large.wide",
+    "note": "False friend: large means wide. Large in size is grand."
+  },
   { "itemId": "enterrer.to-bury", "note": "En (in) + terre (earth): to bury." },
-  { "itemId": "guérir.to-heal", "note": "Guérir is to heal; la guerre is war." },
-  { "itemId": "le-portefeuille.wallet", "note": "Porte (carry) + feuille (sheet): it carries your paper money." },
-  { "itemId": "emprunter.to-borrow", "note": "Emprunter is to borrow; prêter is to lend." },
-  { "itemId": "livrer.to-deliver", "note": "Livrer is to deliver; le livre is a book." },
-  { "itemId": "renvoyer.to-send-back", "note": "Re + envoyer (to send): send back, or send someone packing." },
-  { "itemId": "pleuvoir.to-rain", "note": "Il pleut: it's raining. Pleurer, without the v, is to cry." },
-  { "itemId": "le-péché.sin", "note": "Le péché is sin; la pêche, with a hat, is a peach or fishing." },
-  { "itemId": "l'aile.wing", "note": "L'aile (wing) sounds like elle (she); l'ail is garlic." },
-  { "itemId": "le-petit-déjeuner.breakfast", "note": "Petit (little) + déjeuner (lunch): breakfast." },
-  { "itemId": "la-poubelle.bin", "note": "Named after Eugène Poubelle, who made Paris households use bins." },
-  { "itemId": "l'échelle.ladder", "note": "A ladder to climb, or the scale on a map." },
-  { "itemId": "le-mercredi.wednesday", "note": "Mercury's day, in the middle of the week." },
-  { "itemId": "la-cave.cellar", "note": "False friend: une cave is a cellar. A cave is une grotte." },
-  { "itemId": "la-pomme.apple", "note": "Une pomme de terre, \"apple of the earth\", is a potato." },
-  { "itemId": "la-hauteur.height", "note": "From haut, high. It sounds like l'auteur, the author." },
-  { "itemId": "le-fauteuil.armchair", "note": "A chair with arms; un fauteuil roulant is a wheelchair." },
-  { "itemId": "l'auteur.author", "note": "L'auteur (author) sounds like la hauteur, height." },
-  { "itemId": "la-barbe.beard", "note": "La barbe à papa, \"dad's beard\", is candyfloss." },
-  { "itemId": "la-lecture.reading", "note": "False friend: la lecture is reading; a lecture is une conférence." },
-  { "itemId": "le-caractère.character", "note": "Someone's temperament; a character in a story is un personnage." },
-  { "itemId": "le-dessin.drawing", "note": "Un dessin animé, a moving drawing, is a cartoon." },
-  { "itemId": "la-phrase.sentence", "note": "Une phrase is usually a whole sentence; a short phrase is une expression." },
+  {
+    "itemId": "guérir.to-heal",
+    "note": "Guérir is to heal; la guerre is war."
+  },
+  {
+    "itemId": "le-portefeuille.wallet",
+    "note": "Porte (carry) + feuille (sheet): it carries your paper money."
+  },
+  {
+    "itemId": "emprunter.to-borrow",
+    "note": "Emprunter is to borrow; prêter is to lend."
+  },
+  {
+    "itemId": "livrer.to-deliver",
+    "note": "Livrer is to deliver; le livre is a book."
+  },
+  {
+    "itemId": "renvoyer.to-send-back",
+    "note": "Re + envoyer (to send): send back, or send someone packing."
+  },
+  {
+    "itemId": "pleuvoir.to-rain",
+    "note": "Il pleut: it's raining. Pleurer, without the v, is to cry."
+  },
+  {
+    "itemId": "le-péché.sin",
+    "note": "Le péché is sin; la pêche, with a hat, is a peach or fishing."
+  },
+  {
+    "itemId": "l'aile.wing",
+    "note": "L'aile (wing) sounds like elle (she); l'ail is garlic."
+  },
+  {
+    "itemId": "le-petit-déjeuner.breakfast",
+    "note": "Petit (little) + déjeuner (lunch): breakfast."
+  },
+  {
+    "itemId": "la-poubelle.bin",
+    "note": "Named after Eugène Poubelle, who made Paris households use bins."
+  },
+  {
+    "itemId": "l'échelle.ladder",
+    "note": "A ladder to climb, or the scale on a map."
+  },
+  {
+    "itemId": "le-mercredi.wednesday",
+    "note": "Mercury's day, in the middle of the week."
+  },
+  {
+    "itemId": "la-cave.cellar",
+    "note": "False friend: une cave is a cellar. A cave is une grotte."
+  },
+  {
+    "itemId": "la-pomme.apple",
+    "note": "Une pomme de terre, \"apple of the earth\", is a potato."
+  },
+  {
+    "itemId": "la-hauteur.height",
+    "note": "From haut, high. It sounds like l'auteur, the author."
+  },
+  {
+    "itemId": "le-fauteuil.armchair",
+    "note": "A chair with arms; un fauteuil roulant is a wheelchair."
+  },
+  {
+    "itemId": "l'auteur.author",
+    "note": "L'auteur (author) sounds like la hauteur, height."
+  },
+  {
+    "itemId": "la-barbe.beard",
+    "note": "La barbe à papa, \"dad's beard\", is candyfloss."
+  },
+  {
+    "itemId": "la-lecture.reading",
+    "note": "False friend: la lecture is reading; a lecture is une conférence."
+  },
+  {
+    "itemId": "le-caractère.character",
+    "note": "Someone's temperament; a character in a story is un personnage."
+  },
+  {
+    "itemId": "le-dessin.drawing",
+    "note": "Un dessin animé, a moving drawing, is a cartoon."
+  },
+  {
+    "itemId": "la-phrase.sentence",
+    "note": "Une phrase is usually a whole sentence; a short phrase is une expression."
+  },
   { "itemId": "le-réveil.alarm-clock", "note": "From réveiller, to wake up." },
-  { "itemId": "le-riz.rice", "note": "Le riz (rice) sounds like il rit, he laughs." },
-  { "itemId": "la-veuve.widow", "note": "La veuve is a widow; a widower is un veuf." },
-  { "itemId": "le-sel.salt", "note": "Le sel is salt; le sol, with an o, is the ground." },
-  { "itemId": "le-four.oven", "note": "Le four is an oven; the number four is quatre." },
-  { "itemId": "la-boue.mud", "note": "La boue (mud) sounds like le bout, the tip or end." },
-  { "itemId": "la-roue.wheel", "note": "La roue is a wheel; la rue, without o, is a street." },
-  { "itemId": "la-feuille.leaf", "note": "A leaf on a tree, or a sheet of paper." },
-  { "itemId": "la-dinde.turkey", "note": "From d'Inde, \"from India\", once said of the bird." },
-  { "itemId": "le-pouce.thumb", "note": "A thumb, and the inch that is about its width." },
-  { "itemId": "ranger.to-tidy-up", "note": "From le rang, a row: put things back in their rows." },
-  { "itemId": "éteindre.to-turn-off", "note": "Éteindre turns a light off; allumer turns it on." },
-  { "itemId": "emporter.to-take-away", "note": "Emporter carries a thing, as in à emporter (takeaway); people use emmener." },
-  { "itemId": "louer.to-rent", "note": "Used by both sides of a rental. Its other meaning is to praise." },
-  { "itemId": "améliorer.to-improve", "note": "Has meilleur (better) inside: to make better." },
-  { "itemId": "déménager.to-move-house", "note": "Déménager is to move out; emménager is to move in." },
-  { "itemId": "rembourser.to-pay-back", "note": "From la bourse, a purse: to put money back in it." },
-  { "itemId": "allumer.to-turn-on", "note": "Allumer turns a light on; éteindre turns it off." },
-  { "itemId": "prêter.to-lend", "note": "Prêter is to lend; emprunter is to borrow." },
-  { "itemId": "gratuit.free-of-charge", "note": "Costs nothing; free to do as you like is libre." },
-  { "itemId": "autrefois.formerly", "note": "Autre (other) + fois (time): in other times." },
-  { "itemId": "léger.light-not-heavy", "note": "Light to carry; the light from a lamp is la lumière." },
+  {
+    "itemId": "le-riz.rice",
+    "note": "Le riz (rice) sounds like il rit, he laughs."
+  },
+  {
+    "itemId": "la-veuve.widow",
+    "note": "La veuve is a widow; a widower is un veuf."
+  },
+  {
+    "itemId": "le-sel.salt",
+    "note": "Le sel is salt; le sol, with an o, is the ground."
+  },
+  {
+    "itemId": "le-four.oven",
+    "note": "Le four is an oven; the number four is quatre."
+  },
+  {
+    "itemId": "la-boue.mud",
+    "note": "La boue (mud) sounds like le bout, the tip or end."
+  },
+  {
+    "itemId": "la-roue.wheel",
+    "note": "La roue is a wheel; la rue, without o, is a street."
+  },
+  {
+    "itemId": "la-feuille.leaf",
+    "note": "A leaf on a tree, or a sheet of paper."
+  },
+  {
+    "itemId": "la-dinde.turkey",
+    "note": "From d'Inde, \"from India\", once said of the bird."
+  },
+  {
+    "itemId": "le-pouce.thumb",
+    "note": "A thumb, and the inch that is about its width."
+  },
+  {
+    "itemId": "ranger.to-tidy-up",
+    "note": "From le rang, a row: put things back in their rows."
+  },
+  {
+    "itemId": "éteindre.to-turn-off",
+    "note": "Éteindre turns a light off; allumer turns it on."
+  },
+  {
+    "itemId": "emporter.to-take-away",
+    "note": "Emporter carries a thing, as in à emporter (takeaway); people use emmener."
+  },
+  {
+    "itemId": "louer.to-rent",
+    "note": "Used by both sides of a rental. Its other meaning is to praise."
+  },
+  {
+    "itemId": "améliorer.to-improve",
+    "note": "Has meilleur (better) inside: to make better."
+  },
+  {
+    "itemId": "déménager.to-move-house",
+    "note": "Déménager is to move out; emménager is to move in."
+  },
+  {
+    "itemId": "rembourser.to-pay-back",
+    "note": "From la bourse, a purse: to put money back in it."
+  },
+  {
+    "itemId": "allumer.to-turn-on",
+    "note": "Allumer turns a light on; éteindre turns it off."
+  },
+  {
+    "itemId": "prêter.to-lend",
+    "note": "Prêter is to lend; emprunter is to borrow."
+  },
+  {
+    "itemId": "gratuit.free-of-charge",
+    "note": "Costs nothing; free to do as you like is libre."
+  },
+  {
+    "itemId": "autrefois.formerly",
+    "note": "Autre (other) + fois (time): in other times."
+  },
+  {
+    "itemId": "léger.light-not-heavy",
+    "note": "Light to carry; the light from a lamp is la lumière."
+  },
   { "itemId": "sain.healthy", "note": "Sain et sauf means safe and sound." },
-  { "itemId": "le-poste.post", "note": "Le poste is a job or station; la poste is the post office." },
-  { "itemId": "aussi.also", "note": "Aussi means also, but at the start of a sentence it often means \"so\"." },
-  { "itemId": "depuis.since", "note": "French uses the present: j'habite ici depuis un an (I've lived here a year)." },
-  { "itemId": "avant.before", "note": "Avant is before in time; devant is in front of." },
-  { "itemId": "sous.under", "note": "Sous is under; sur is on. One letter flips the meaning." },
-  { "itemId": "sauf.except", "note": "Sain et sauf means safe and sound; on its own, sauf means except." },
-  { "itemId": "chaque.each", "note": "Chaque takes a singular noun; tous les jours is the plural way to say it." },
-  { "itemId": "la-gare.train-station", "note": "La gare is for trains; the métro has a station." },
-  { "itemId": "la-monnaie.change", "note": "A false friend: la monnaie is change or currency; money is l'argent." },
-  { "itemId": "la-bibliothèque.library", "note": "A library or bookcase; a bookshop is une librairie." },
-  { "itemId": "actuellement.currently", "note": "A false friend: it means currently, not actually (en fait)." },
-  { "itemId": "les-lunettes.glasses", "note": "Always plural; a drinking glass is un verre." },
-  { "itemId": "l-automne.autumn", "note": "The m is silent: it sounds like \"o-tonn\"." }
+  {
+    "itemId": "le-poste.post",
+    "note": "Le poste is a job or station; la poste is the post office."
+  },
+  {
+    "itemId": "aussi.also",
+    "note": "Aussi means also, but at the start of a sentence it often means \"so\"."
+  },
+  {
+    "itemId": "depuis.since",
+    "note": "French uses the present: j'habite ici depuis un an (I've lived here a year)."
+  },
+  {
+    "itemId": "avant.before",
+    "note": "Avant is before in time; devant is in front of."
+  },
+  {
+    "itemId": "sous.under",
+    "note": "Sous is under; sur is on. One letter flips the meaning."
+  },
+  {
+    "itemId": "sauf.except",
+    "note": "Sain et sauf means safe and sound; on its own, sauf means except."
+  },
+  {
+    "itemId": "chaque.each",
+    "note": "Chaque takes a singular noun; tous les jours is the plural way to say it."
+  },
+  {
+    "itemId": "la-gare.train-station",
+    "note": "La gare is for trains; the métro has a station."
+  },
+  {
+    "itemId": "la-monnaie.change",
+    "note": "A false friend: la monnaie is change or currency; money is l'argent."
+  },
+  {
+    "itemId": "la-bibliothèque.library",
+    "note": "A library or bookcase; a bookshop is une librairie."
+  },
+  {
+    "itemId": "actuellement.currently",
+    "note": "A false friend: it means currently, not actually (en fait)."
+  },
+  {
+    "itemId": "les-lunettes.glasses",
+    "note": "Always plural; a drinking glass is un verre."
+  },
+  {
+    "itemId": "l-automne.autumn",
+    "note": "The m is silent: it sounds like \"o-tonn\"."
+  }
 ]

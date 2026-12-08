@@ -29,9 +29,7 @@
   "flag": [
     {
       "fill": "#FBF7FC",
-      "rects": [
-        [0, 0, 24, 16]
-      ]
+      "rects": [[0, 0, 24, 16]]
     },
     {
       "fill": "#BC002D",
@@ -47,7 +45,18 @@
     }
   ],
   "fonts": {
-    "system": ["Hiragino Sans W6", "HiraginoSans-W6", "Hiragino Maru Gothic ProN W4", "HiraMaruProN-W4", "Yu Gothic Bold", "YuGothic-Bold", "Meiryo Bold", "Meiryo-Bold", "Noto Sans CJK JP Bold", "NotoSansCJKjp-Bold"]
+    "system": [
+      "Hiragino Sans W6",
+      "HiraginoSans-W6",
+      "Hiragino Maru Gothic ProN W4",
+      "HiraMaruProN-W4",
+      "Yu Gothic Bold",
+      "YuGothic-Bold",
+      "Meiryo Bold",
+      "Meiryo-Bold",
+      "Noto Sans CJK JP Bold",
+      "NotoSansCJKjp-Bold"
+    ]
   },
   "credits": [
     {

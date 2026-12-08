@@ -19,6 +19,12 @@ export const MINIGAME_PROMPT_KINDS = {
 
 export type MinigameId = keyof typeof MINIGAME_PROMPT_KINDS;
 
+/** Whether a value read from the server is a prompt kind: one some minigame asks. */
+export const isPromptKind = (v: unknown): v is PromptKind =>
+  Object.values(MINIGAME_PROMPT_KINDS).some((kinds) =>
+    kinds.some((kind) => kind === v),
+  );
+
 /** The minigames dealt in rounds under a fuse: every one but Typing race, which runs one clock for the whole run. */
 export type RoundMinigameId = Exclude<MinigameId, "typing-race">;
 

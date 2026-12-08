@@ -1,5 +1,5 @@
+import { isPromptKind } from "../../game/minigames/shared/ids.ts";
 import type { PromptKind } from "../../game/types.ts";
-import { isPromptKind } from "../wordbook/wordbookFilter.ts";
 
 /** The account's missed items (ids) per prompt kind; a kind is missing until it loads. */
 export type MissedLists = Partial<Record<PromptKind, string[]>>;

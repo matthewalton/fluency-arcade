@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { promptKindsOf } from "./ids.ts";
+import { isPromptKind, promptKindsOf } from "./ids.ts";
 
 describe("promptKindsOf", () => {
   it("asks Word Strike's one direction only", () => {
@@ -25,5 +25,24 @@ describe("promptKindsOf", () => {
     ]);
     assert.deepEqual(promptKindsOf("sentence-building", "toTarget"), ["gap"]);
     assert.deepEqual(promptKindsOf("listening", "toTarget"), ["toBase"]);
+  });
+});
+
+describe("isPromptKind", () => {
+  it("accepts every prompt kind and nothing else", () => {
+    for (const kind of [
+      "toTarget",
+      "toBase",
+      "gap",
+      "matchToTarget",
+      "matchToBase",
+      "typing",
+    ]) {
+      assert.equal(isPromptKind(kind), true);
+    }
+
+    for (const value of ["shouting", "", null, 3, ["gap"]]) {
+      assert.equal(isPromptKind(value), false);
+    }
   });
 });
