@@ -93,3 +93,25 @@ export function MenuItem({
     />
   );
 }
+
+/**
+ * A setting that is on or off (`menuitemcheckbox`), like the account menu's
+ * SOUND. Picking it leaves the menu open, so the player sees it change; it
+ * plays no click of its own (turning sound on beeps).
+ */
+export function MenuCheckboxItem({
+  className,
+  onSelect,
+  ...props
+}: ComponentProps<typeof Radix.CheckboxItem>) {
+  return (
+    <Radix.CheckboxItem
+      className={`${u.menuItem} ${className ?? ""}`}
+      onSelect={(e) => {
+        e.preventDefault();
+        onSelect?.(e);
+      }}
+      {...props}
+    />
+  );
+}

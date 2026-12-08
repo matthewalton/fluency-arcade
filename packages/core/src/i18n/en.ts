@@ -556,11 +556,17 @@ export const en = {
     buttonAria: "Sound effects",
     on: "Sound on",
     off: "Sound off",
+    /** The account menu's SOUND row and its ON / OFF switch. */
+    menu: "SOUND",
+    menuOn: "ON",
+    menuOff: "OFF",
   },
   account: {
     signIn: "SIGN IN",
-    /** The top bar's SIGN IN, which on a phone is a person icon alone. */
+    /** The top bar's SIGN IN from tablet up, and the guest menu's SIGN IN row on a phone. */
     signInAria: "Sign in",
+    /** A guest's top bar corner on a phone: one button opening SOUND, LANGUAGE and SIGN IN. */
+    guestMenuAria: "Menu: sound and sign in",
     panelTitle: "SIGN IN",
     panelBody:
       "Keep your best scores and word history on any device. You don't need an account to play.",

@@ -6,21 +6,37 @@
 
 /* ---------- Corner ---------- */
 
-/* SIGN IN and the account chip, as tall as the rest of the top bar. */
+/* SIGN IN and the account chip: from tablet up, cells of the corner's
+   frame beside the sound button (round 54, option B), so they draw no frame
+   of their own. */
 .signIn,
 .chip {
-  height: calc(44px * var(--s));
+  --focus-border: 0px;
+
+  height: 100%;
+  min-height: 0;
+  border: 0;
+}
+
+.signIn:hover:not(:disabled),
+.chip:hover:not(:disabled) {
+  background: #3b335a;
 }
 
 .signIn {
   font-size: calc(15px * var(--s));
 }
 
-/* Shown in place of the SIGN IN label on a phone. */
-.person {
+/* A guest's one corner button on a phone (person icon); from tablet up the
+   guest has SIGN IN instead. */
+.guestMenu {
   display: none;
-  width: calc(16px * var(--s));
-  height: calc(18px * var(--s));
+}
+
+.person {
+  display: block;
+  width: 16px;
+  height: 18px;
 }
 
 .chip {
@@ -146,7 +162,8 @@
   border: 4px solid #a31f3a;
 }
 
-.signOut {
+/* SIGN OUT, or a guest's SIGN IN, at the menu's end. */
+.menuButton {
   align-self: flex-start;
 }
 
@@ -440,6 +457,36 @@
   color: var(--ink);
 }
 
+/* SOUND's speaker: ink, with its waves in the darker teal that reads on the white row (board R54Kit). */
+.soundIcon {
+  --accent: var(--player-ink);
+
+  display: block;
+  flex: none;
+  width: calc(18.4px * var(--s));
+  height: calc(14.4px * var(--s));
+  color: var(--ink);
+}
+
+/* SOUND's OFF / ON switch: the word for the sound's state is filled teal. */
+.soundSwitch {
+  display: flex;
+  font-size: calc(10.4px * var(--s));
+  border: 3px solid var(--ink);
+}
+
+.soundSwitch > span {
+  padding: 2px 7px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.soundSwitch > .soundSwitchNow {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--player);
+}
+
 /* A long username stays on one line and is cut short; the row's label reads it whole. */
 .menuRowValue {
   min-width: 0;
@@ -460,8 +507,9 @@
 }
 
 /* A phone (breakpoint from src/config/layout.ts): the corner is one 44px
-   square, the person icon for a guest or the account's initial (board
-   LayoutSetSinglePhone); the label is the button's aria-label. */
+   square, the person icon for a guest or the account's initial, opening the
+   menu that holds SOUND (round 54, R54BHub); the label is the button's
+   aria-label. */
 @media (width < 600px) {
   /* The phone board's sizes (AcFinalMenuPhone), where --s is 1. */
   .menu {
@@ -507,21 +555,39 @@
     height: 20px;
   }
 
-  .signIn,
+  .soundIcon {
+    width: 23px;
+    height: 18px;
+  }
+
+  .soundSwitch {
+    font-size: 13px;
+  }
+
+  .signIn {
+    display: none;
+  }
+
+  /* The one button in its own 4px frame, lit yellow while its menu is open
+     (R54BHub). */
+  .guestMenu,
   .chip {
+    --focus-border: 4px;
+
     display: flex;
     align-items: center;
     justify-content: center;
     width: 44px;
     height: 44px;
     padding: 0;
+    border: 4px solid var(--line);
   }
 
-  .person {
-    display: block;
+  .guestMenu[data-state="open"],
+  .chip[data-state="open"] {
+    border-color: var(--accent);
   }
 
-  .signInLabel,
   .chipName,
   .caret {
     display: none;

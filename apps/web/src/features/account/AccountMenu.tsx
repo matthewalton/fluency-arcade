@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "../../components/ui/Button";
 import { MenuItem } from "../../components/ui/Menu";
+import { SoundMenuRow } from "../sound/SoundMenuRow";
 import { WordbookRow } from "../wordbook/WordbookRow";
 import { AccountInitial } from "./AccountInitial";
 import { AccountRow, DailyRow, LanguageRow, LeaderboardRow } from "./MenuRows";
@@ -11,7 +12,7 @@ import a from "./account.module.css";
 
 /**
  * The account menu's contents (round 47, AcFinalMenu): the account's name,
- * then shortcuts to the leaderboards, the Wordbook, the daily challenge, the
+ * the SOUND setting (round 54), then shortcuts to the leaderboards, the Wordbook, the daily challenge, the
  * language step and the account page, then SIGN OUT. Everything in it is
  * read with the page, so it is complete the moment it opens.
  */
@@ -42,6 +43,7 @@ export function AccountMenu({
         <AccountInitial name={name} large />
         <span className={a.menuName}>{name.toUpperCase()}</span>
       </div>
+      <SoundMenuRow />
       <LeaderboardRow />
       <WordbookRow missed={missed} href={wordbookHref} />
       {daily && <DailyRow status={daily} />}
@@ -60,7 +62,7 @@ export function AccountMenu({
           void onSignOut();
         }}
       >
-        <Button variant="outlined" className={a.signOut}>
+        <Button variant="outlined" className={a.menuButton}>
           {t("account.signOut")}
         </Button>
       </MenuItem>
