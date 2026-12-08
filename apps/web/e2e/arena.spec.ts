@@ -138,23 +138,27 @@ const acceptedFor = async (page: Page, a: Answers) =>
  * the sentence goes back first: a click that raced the last challenge's end
  * can land on this one's tile of the same word.
  */
-async function sentenceFor(page: Page, a: Answers) {
+async function sentenceFor(page: Page, a: Answers, signal: AbortSignal) {
   const placed = controls(page)
     .main.getByRole("group", { name: en.sentence.answerRow })
     .getByRole("button");
 
   while ((await placed.count()) > 0) {
-    await placed.first().click();
+    await placed.first().click({ signal });
   }
 
   return a.sentenceWords(
-    await prompt(page).innerText(),
+    await prompt(page).innerText({ signal }),
     await optionNames(controls(page).tiles.getByRole("button")),
   );
 }
 
 /** Places the tiles in `words`' order and presses CHECK. */
-async function build(page: Page, words: readonly string[]) {
+async function build(
+  page: Page,
+  words: readonly string[],
+  signal: AbortSignal,
+) {
   const { tiles, check } = controls(page);
 
   for (const word of words) {
@@ -163,10 +167,10 @@ async function build(page: Page, words: readonly string[]) {
       .getByRole("button")
       .filter({ hasText: new RegExp(`(^|\\d)${escapeRegExp(word)}$`) })
       .first()
-      .click();
+      .click({ signal });
   }
 
-  await check.click();
+  await check.click({ signal });
 }
 
 /** The board's tiles in one language: each tile carries its own `lang`. */
@@ -182,14 +186,17 @@ const boardTile = (page: Page, lang: string, text: string) =>
     .first();
 
 /** Answers the challenge on screen right, whatever its format, from the pack's own data. */
-async function answerRight(page: Page, a: Answers) {
+async function answerRight(page: Page, a: Answers, signal: AbortSignal) {
   const { input, tiles, board, listening, choices } = controls(page);
 
   if (await input.isVisible()) {
-    await input.fill(a.answersTo(await prompt(page).innerText())[0] ?? "");
-    await input.press("Enter");
+    await input.fill(
+      a.answersTo(await prompt(page).innerText({ signal }))[0] ?? "",
+      { signal },
+    );
+    await input.press("Enter", { signal });
   } else if (await tiles.isVisible()) {
-    await build(page, await sentenceFor(page, a));
+    await build(page, await sentenceFor(page, a, signal), signal);
   } else if (await board.isVisible()) {
     // Every pair on the board: the third one clears it.
     const words = await boardTiles(page, a.LANGS.target).allInnerTexts();
@@ -199,8 +206,8 @@ async function answerRight(page: Page, a: Answers) {
       const meaning = a.meaningsOf(word).find((m) => meanings.includes(m));
 
       if (meaning) {
-        await boardTile(page, a.LANGS.target, word).click();
-        await boardTile(page, a.LANGS.base, meaning).click();
+        await boardTile(page, a.LANGS.target, word).click({ signal });
+        await boardTile(page, a.LANGS.base, meaning).click({ signal });
       }
     }
   } else {
@@ -217,7 +224,7 @@ async function answerRight(page: Page, a: Answers) {
           names.findIndex((n) => accepted.includes(n)),
         ),
       )
-      .click();
+      .click({ signal });
   }
 }
 
@@ -226,15 +233,19 @@ async function answerRight(page: Page, a: Answers) {
  * pack's data says is not right. (This player has no voice, so is never
  * dealt Listening.)
  */
-async function answerWrong(page: Page, a: Answers) {
+async function answerWrong(page: Page, a: Answers, signal: AbortSignal) {
   const { input, tiles, board, choices } = controls(page);
 
   if (await input.isVisible()) {
-    await input.fill("zzzz");
-    await input.press("Enter");
+    await input.fill("zzzz", { signal });
+    await input.press("Enter", { signal });
   } else if (await tiles.isVisible()) {
     // The sentence back to front (3 words at least, so never the same).
-    await build(page, (await sentenceFor(page, a)).toReversed());
+    await build(
+      page,
+      (await sentenceFor(page, a, signal)).toReversed(),
+      signal,
+    );
   } else if (await board.isVisible()) {
     const word = (await boardTiles(page, a.LANGS.target).allInnerTexts()).at(0);
     const meanings = await boardTiles(page, a.LANGS.base).allInnerTexts();
@@ -245,8 +256,8 @@ async function answerWrong(page: Page, a: Answers) {
       return;
     }
 
-    await boardTile(page, a.LANGS.target, word).click();
-    await boardTile(page, a.LANGS.base, wrong).click();
+    await boardTile(page, a.LANGS.target, word).click({ signal });
+    await boardTile(page, a.LANGS.base, wrong).click({ signal });
   } else {
     const accepted = await acceptedFor(page, a);
     const names = await optionNames(choices);
@@ -258,57 +269,74 @@ async function answerWrong(page: Page, a: Answers) {
           names.findIndex((n) => !accepted.includes(n)),
         ),
       )
-      .click();
+      .click({ signal });
   }
 }
+
+/** An answer helper: its waiting actions take `signal`, so they stop once the challenge is decided. */
+type Answer = (page: Page, signal: AbortSignal) => Promise<void>;
 
 /**
  * Answers the live challenge on `page` with `answer` and waits for the
  * server to decide it. Fuses are the server's, in real time (ADR 0026), so
  * no clock is run down here.
  */
-async function answerOnce(page: Page, answer: (page: Page) => Promise<void>) {
+async function answerOnce(page: Page, answer: Answer) {
   const { main } = controls(page);
   const asked = await main.innerText();
   const before = await standing(page);
+  // The decision stops whatever the answer still waits on: a control of a
+  // challenge whose fuse ran out goes dead or is replaced, and a click on it
+  // would wait out the whole action timeout while the next challenges run
+  // out too (#627).
+  const decided = new AbortController();
 
-  try {
-    await answer(page);
-  } catch (error) {
-    // The challenge ended under the answer (its fuse, or the match): move on.
-    if (!(await over(page).isVisible()) && (await main.innerText()) === asked) {
-      throw error;
-    }
-  }
-
-  // Placed tiles change the page before the server decides, a slow answer
-  // skips its band and the incoming queue counts down: wait for the
-  // decision itself, which moves this player's hearts or charge.
-  await expect
-    .poll(
-      async () =>
-        (await over(page).isVisible()) || (await standing(page)) !== before,
-      { timeout: 60_000 },
-    )
-    .toBe(true);
+  await Promise.all([
+    (async () => {
+      try {
+        await answer(page, decided.signal);
+      } catch (error) {
+        // The challenge ended under the answer (its fuse, or the match): move on.
+        if (
+          !decided.signal.aborted &&
+          !(await over(page).isVisible()) &&
+          (await main.innerText()) === asked
+        ) {
+          throw error;
+        }
+      }
+    })(),
+    (async () => {
+      // Placed tiles change the page before the server decides, a slow
+      // answer skips its band and the incoming queue counts down: wait for
+      // the decision itself, which moves this player's hearts or charge.
+      await expect
+        .poll(
+          async () =>
+            (await over(page).isVisible()) || (await standing(page)) !== before,
+          { timeout: 60_000 },
+        )
+        .toBe(true);
+      decided.abort();
+    })(),
+  ]);
 }
 
 /**
  * Plays `page`'s challenges with `answer` until the match is over, or until
- * `until` shows before a challenge is answered.
+ * `until` says so when a challenge is live, before it is answered.
  */
 async function playToEnd(
   page: Page,
-  answer: (page: Page) => Promise<void>,
-  until?: Locator,
+  answer: Answer,
+  until?: () => Promise<boolean>,
 ) {
   const { live } = controls(page);
-  const ends = until ? over(page).or(until) : over(page);
 
   for (;;) {
-    await expect(live.or(ends).first()).toBeVisible({ timeout: 60_000 });
+    await expect(live.or(over(page)).first()).toBeVisible({ timeout: 60_000 });
 
-    if (await ends.first().isVisible()) {
+    if ((await over(page).isVisible()) || (await until?.())) {
       return;
     }
 
@@ -345,8 +373,8 @@ test("two players on different packs play a rated Arena match", async ({
   // A right answer breaks none of the rival's hearts (ADR 0026); each wrong
   // one breaks one of your own. Neither player waits on the other.
   await Promise.all([
-    playToEnd(page, (p) => answerRight(p, spanish)),
-    playToEnd(rival, (p) => answerWrong(p, korean)),
+    playToEnd(page, (p, signal) => answerRight(p, spanish, signal)),
+    playToEnd(rival, (p, signal) => answerWrong(p, korean, signal)),
   ]);
   await expect(ownHearts(rival, 0)).toBeVisible();
 
@@ -444,8 +472,9 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
     for (;;) {
       await playToEnd(
         rival,
-        (p) => answerRight(p, korean),
-        charged.or(queued).or(landed),
+        (p, signal) => answerRight(p, korean, signal),
+        async () =>
+          seen.landed || (await charged.or(queued).first().isVisible()),
       );
 
       const now: { state: "landed" | "over" | "play" | "save" | "wait" } = {
@@ -477,7 +506,7 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
         .not.toBe("wait");
 
       if (now.state === "save") {
-        await answerOnce(rival, (p) => answerRight(p, korean));
+        await answerOnce(rival, (p, signal) => answerRight(p, korean, signal));
       }
 
       if (now.state === "play" || now.state === "save") {
@@ -492,10 +521,10 @@ test("a right-answer streak sends an attack that waits in the rival's queue, the
   }
 
   await Promise.all([
-    playToEnd(page, (p) => answerRight(p, spanish)),
+    playToEnd(page, (p, signal) => answerRight(p, spanish, signal)),
     (async () => {
       await untilLanded();
-      await playToEnd(rival, (p) => answerWrong(p, korean));
+      await playToEnd(rival, (p, signal) => answerWrong(p, korean, signal));
     })(),
   ]);
 
