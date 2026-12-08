@@ -5,7 +5,7 @@
   grid-template-rows: calc(420px * var(--s));
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(36px * var(--s));
-  align-content: center;
+  align-content: safe center;
   align-self: center;
   width: 100%;
   max-width: calc(960px * var(--s));
