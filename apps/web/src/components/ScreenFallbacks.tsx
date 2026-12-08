@@ -51,7 +51,7 @@ export function AreaFallback({
       className={`${styles.page} ${screen === "single" ? n.singleScale : n.menuScale}`}
     >
       <div
-        className={`${n.screen} ${screen === "wordbook" ? n.wordbookFrame : ""}`}
+        className={`${n.screen} ${screen === "wordbook" || screen === "progress" ? n.wordbookFrame : ""}`}
       >
         <AreaBar screen={screen} />
         {children}

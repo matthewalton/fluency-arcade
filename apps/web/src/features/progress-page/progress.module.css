@@ -1,0 +1,511 @@
+/*
+ * The Progress page (round 53, option D, boards Pg53D, Pg53DChart and
+ * Pg53DCover): the pack and the window switch over four white chart cards
+ * on the grid, two by two on a desktop and tablet, stacked on a phone.
+ * Pixel rules: 4px borders, square corners, unblurred shadows, no motion.
+ * Breakpoints from src/config/layout.ts.
+ */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(22px * var(--s));
+
+  /* Room for the cards' shadows. */
+  padding: 0 8px 8px 0;
+}
+
+.skeleton {
+  display: contents;
+}
+
+/* ---------- The pack and the window switch ---------- */
+
+.head {
+  display: flex;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.pack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin: 0;
+  line-height: 16px;
+}
+
+.lang {
+  font-size: calc(16px * var(--s));
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.since {
+  font-size: calc(13px * var(--s));
+  color: var(--line);
+  letter-spacing: 1px;
+}
+
+.switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin-inline-start: auto;
+  background: var(--line);
+  border: 3px solid var(--line);
+}
+
+.switchLink,
+.switchOn {
+  --focus-shadow: 0px;
+  --focus-border: 0px;
+
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: calc(14px * var(--s));
+  color: var(--board);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--screen);
+}
+
+.switchOn {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--player);
+}
+
+/* ---------- Chart cards ---------- */
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(28px * var(--s));
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  margin: 0;
+  color: var(--ink);
+  background: var(--board);
+  border: var(--border);
+  box-shadow: 8px 8px 0 #000;
+}
+
+.cardHead {
+  display: flex;
+  flex-flow: column wrap;
+  gap: 6px 12px;
+  align-items: flex-start;
+  min-height: 24px;
+}
+
+.name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.solidMark {
+  display: flex;
+  gap: 2px;
+}
+
+.solidMark > span {
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.figures > :not(.value) {
+  line-height: 16px;
+}
+
+.change,
+.changeDown,
+.firstWeekTag,
+.second {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.change {
+  color: #1f7a6c;
+}
+
+.changeDown {
+  color: var(--wrong-ink);
+}
+
+.firstWeekTag {
+  color: var(--muted);
+}
+
+.second {
+  flex-basis: 100%;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 11px;
+  color: #4a4060;
+  letter-spacing: 1px;
+}
+
+.key > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.keyBar {
+  width: 8px;
+  height: 12px;
+  background: #9c8fb0;
+}
+
+.keyDot {
+  width: 7px;
+  height: 7px;
+  background: var(--wrong-ink);
+}
+
+.plot {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 0;
+  gap: 6px 8px;
+}
+
+.plotTwoAxes {
+  grid-template-columns: 40px minmax(0, 1fr) 36px;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 104px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.plot > .yAxis:first-child {
+  align-items: flex-end;
+}
+
+.bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 104px;
+  background-image: linear-gradient(var(--track) 2px, transparent 2px);
+  background-size: 100% 50%;
+  border-bottom: 3px solid var(--ink);
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.bar,
+.barSpeed,
+.barNow {
+  width: 100%;
+  background: var(--line);
+}
+
+.barSpeed {
+  background: #9c8fb0;
+}
+
+.barNow {
+  background: var(--player);
+}
+
+.dot {
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 -3px -3px;
+  background: var(--wrong-ink);
+  box-shadow: 0 0 0 1px var(--board);
+}
+
+.xAxis {
+  display: flex;
+  justify-content: space-between;
+  height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.firstWeek {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  padding: 8px 14px;
+  border: 3px dashed var(--line);
+}
+
+.firstWeek > p {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #4a4060;
+  text-align: center;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.meaning {
+  color: #4a4060;
+}
+
+/* ---------- PACK COVERAGE ---------- */
+
+.tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tierHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px 12px;
+  align-items: flex-start;
+  line-height: 16px;
+}
+
+.tierName {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.tierStat {
+  font-size: 12px;
+  color: #4a4060;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.tierBar {
+  display: flex;
+  height: 22px;
+  background: #fff;
+  border: 3px solid var(--ink);
+}
+
+.tierSolid {
+  background: var(--ink);
+}
+
+.tierSeen {
+  background: var(--player);
+}
+
+.swatchSolid,
+.swatchSeen,
+.swatchUnseen {
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+}
+
+.swatchSeen {
+  background: var(--player);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.swatchUnseen {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* ---------- Loading: flat blocks where the numbers and plots go ---------- */
+
+.block {
+  display: block;
+  background: var(--track);
+}
+
+.langBlock,
+.sinceBlock {
+  width: 160px;
+  height: 16px;
+  background: rgb(214 201 221 / 22%);
+}
+
+.langBlock {
+  width: 90px;
+}
+
+.figuresBlock {
+  width: 150px;
+  height: 24px;
+}
+
+.figuresBlockWide {
+  width: 220px;
+  height: 44px;
+}
+
+.plotBlock {
+  height: 104px;
+}
+
+.tierStatBlock {
+  width: 180px;
+  height: 16px;
+}
+
+.tierBarBlock {
+  height: 22px;
+}
+
+/* ---------- Tablet and up: two by two ---------- */
+
+@media (width >= 600px) {
+  .body {
+    gap: 22px;
+  }
+
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rowWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tierHead {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .tierStat,
+  .tierStatBlock {
+    margin-inline-start: auto;
+  }
+}
+
+/* ---------- Desktop: SPEED wider than PACK COVERAGE ---------- */
+
+@media (width >= 1200px) {
+  .rowWide {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .card {
+    padding: 18px 20px;
+  }
+
+  .cardHead {
+    flex-direction: row;
+    align-items: center;
+    min-height: 28px;
+  }
+
+  .figures {
+    margin-inline-start: auto;
+  }
+
+  .figuresBlock,
+  .figuresBlockWide {
+    height: 28px;
+    margin-inline-start: auto;
+  }
+
+  .value {
+    font-size: 28px;
+  }
+
+  .second {
+    flex-basis: auto;
+  }
+
+  .yAxis,
+  .bars {
+    height: 140px;
+  }
+
+  .firstWeek,
+  .plotBlock {
+    height: 140px;
+  }
+}
+
+/* ---------- Phone: stacked ---------- */
+
+@media (width < 600px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .switch {
+    margin-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing here moves. */
+}

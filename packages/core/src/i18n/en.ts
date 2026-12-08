@@ -799,6 +799,8 @@ export const en = {
       thisWeek: "THIS WEEK",
       firstWeekBody:
         "Your solid items and accuracy show week by week here once you have played for a week.",
+      /** The link to the Progress page. */
+      allProgress: "ALL PROGRESS",
     },
     /** The account menu's Wordbook row, which shows the missed count as a bare number. */
     missedRowAria: "Wordbook: {n} missed words",
@@ -964,6 +966,89 @@ export const en = {
     noBestTitle: "NOTHING YET",
     noBestBody:
       "Answer a word {n} times and your most accurate ones show up here.",
+  },
+  /** The Progress page (#596): one pack's charts over a window, opened from the Wordbook's PROGRESS. */
+  progressPage: {
+    pageTitle: "Progress",
+    title: "PROGRESS",
+    /** {date} is the account's first round in the pack. */
+    since: "PLAYING SINCE {date}",
+    firstWeekSince: "FIRST WEEK · SINCE {date}",
+    windowLabel: "Time window",
+    windows: { "4w": "4 WEEKS", "3m": "3 MONTHS", all: "ALL TIME" },
+    /** What one point of the charts is, in each window, read in captions and chart names. */
+    per: {
+      "4w": "each day for the last 4 weeks",
+      "3m": "each week for the last 3 months",
+      all: "each month since your first game",
+    },
+    /** The axis's newest end in each window. */
+    now: { "4w": "TODAY", "3m": "THIS WEEK", all: "THIS MONTH" },
+    /** A change over the window; {n} is items or points. */
+    change: {
+      "4w": "{n, number, ::sign-always} IN 4 WEEKS",
+      "3m": "{n, number, ::sign-always} IN 3 MONTHS",
+    },
+    secondsChange: {
+      "4w": "{n, number, ::sign-always .0}s IN 4 WEEKS",
+      "3m": "{n, number, ::sign-always .0}s IN 3 MONTHS",
+    },
+    pointsChange: "{n, number, ::sign-always}",
+    firstWeek: "FIRST WEEK",
+    count: "{n, number}",
+    percent: "{n}%",
+    seconds: "{n, number, ::.0}s",
+    /** SPEED's axis ends, in whole seconds. */
+    axisSeconds: "{n}s",
+    /** A figure with no answers behind it. */
+    none: "–",
+    /** A point with no answers, read out in a chart's name. */
+    noAnswers: "no answers",
+    tooSlow: "{n}% TOO SLOW",
+    solid: {
+      name: "SOLID ITEMS",
+      caption: "Solid items, {per}.",
+      meaning:
+        "An item is SOLID when every way you have answered it should stay with you for 3 weeks or more. Higher is better.",
+      aria: "Solid items, {per}, from {first} to {last}",
+    },
+    right: {
+      name: "RIGHT ANSWERS",
+      caption: "Share of your answers that were right, {per}.",
+      /** After the caption, in each window. */
+      gaps: {
+        "4w": "A day without play has no bar.",
+        "3m": "A week without play has no bar.",
+        all: "A month without play has no bar.",
+      },
+      meaning:
+        "Every game counts except Typing race; wrong or too slow is a miss. Higher is better.",
+      aria: "Share of right answers, {per}, from {first} to {last}",
+    },
+    speed: {
+      name: "SPEED",
+      timeKey: "AVERAGE TIME, SECONDS (LEFT)",
+      slowKey: "TOO SLOW, % OF ANSWERS (RIGHT)",
+      caption:
+        "Average time of your right answers (bars) and share of answers too slow (squares), {per}.",
+      meaning:
+        "Too slow: the fuse ran out before you answered. Lower is better for both.",
+      aria: "Average answer time, {per}, from {first} to {last}; too slow from {firstSlow} to {lastSlow}",
+    },
+    coverage: {
+      name: "PACK COVERAGE",
+      solidKey: "SOLID",
+      seenKey: "SEEN, NOT SOLID YET",
+      unseenKey: "NOT SEEN YET",
+      /** {seen} and {solid} are percents of the tier's {size} items. */
+      stat: "SEEN {seen}% · SOLID {solid}% · {size, number} ITEMS",
+      aria: "{tier}: {seen, number} of {size, number} items seen, {solid, number} solid",
+      caption: "How much of the {language} pack you have met, by difficulty.",
+      meaning:
+        "Seen: answered at least once outside Typing race. Solid: SOLID now. It doesn't follow the window.",
+    },
+    firstWeekChart: "This chart starts once you have played for a week.",
+    loading: "Loading your progress",
   },
   /** The public language page (`/learn/korean`). Counts and samples come from the pack. */
   learn: {
