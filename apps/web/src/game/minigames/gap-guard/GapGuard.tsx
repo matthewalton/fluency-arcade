@@ -2,7 +2,6 @@ import {
   buildGapRound,
   gapGuardRules,
   gapsByItem,
-  startGapPracticeDraw,
 } from "@fluency-arcade/core/game/minigames/gap-guard/gapGuardRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import type { Round } from "@fluency-arcade/core/game/types";
@@ -114,10 +113,6 @@ export const gapGuard: StripMinigame = {
 
     return missedItemIds.filter((id) => byItem.has(id));
   },
-  startPracticeDraw: (pack, _opts, itemIds) =>
-    startGapPracticeDraw(gapsByItem(askableGaps(pack)), itemIds, (gap) =>
-      buildRound(pack, gap, true),
-    ),
   Controls: ChoiceControls,
   Preview: GapGuardPreview,
   HowTo: GapGuardHowTo,

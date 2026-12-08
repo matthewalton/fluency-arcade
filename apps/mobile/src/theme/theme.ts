@@ -36,6 +36,8 @@ export const colors = {
   /** The dark grid's lines over the screen colour. */
   gridLine: "rgba(255, 255, 255, 0.05)",
   shadow: "#000",
+  /** A loading skeleton's stand-in for a number on a coloured tile: ink at 12% (the board's PROGRESS counts). */
+  skeletonInk: "rgba(42, 36, 64, 0.12)",
   /** The streak flame's orange (`daily.module.css`). */
   flame: "#ff8a3d",
   /** The Wordbook's second line of text on the board (also a leaderboard's labels and countdown, and LEADERBOARD on the Gauntlet card), and its good and bad stats (`wordbook.module.css`). */

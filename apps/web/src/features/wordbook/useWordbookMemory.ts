@@ -1,10 +1,8 @@
+import { FIRST_SHOWN } from "@fluency-arcade/core/features/wordbook/shownGroups";
 import { useSyncExternalStore } from "react";
 
 import { parseMemory, storedMemory } from "@/features/wordbook/wordbookMemory";
-import {
-  FIRST_SHOWN,
-  type WordbookPlace,
-} from "@/features/wordbook/wordbookUrl";
+import { type WordbookPlace } from "@/features/wordbook/wordbookUrl";
 
 const onStorage = (changed: () => void) => {
   window.addEventListener("storage", changed);

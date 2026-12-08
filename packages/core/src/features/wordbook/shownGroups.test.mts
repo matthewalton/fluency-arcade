@@ -7,10 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { NO_FILTERS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
-
-import { shownGroups } from "./shownGroups.ts";
-import { FIRST_SHOWN } from "./wordbookUrl.ts";
+import { FIRST_SHOWN, shownGroups } from "./shownGroups.ts";
+import { NO_FILTERS } from "./wordbookFilter.ts";
 
 const entry = (itemId: string) => ({
   itemId,

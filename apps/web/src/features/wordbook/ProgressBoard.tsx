@@ -4,6 +4,7 @@ import {
   type Label,
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -12,7 +13,6 @@ import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { progressHref } from "../progress-page/progressUrl";
 import { LABEL_CLASS, LabelMeter } from "./GroupHead";
 import { ProgressCharts } from "./ProgressCharts";
-import type { WordbookBoards } from "./server/wordbookBoards";
 import { groupAnchor } from "./wordbookUrl";
 
 import b from "./boards.module.css";

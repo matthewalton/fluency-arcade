@@ -1,7 +1,4 @@
-import {
-  multipleChoiceRules,
-  startChoicePracticeDraw,
-} from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
+import { multipleChoiceRules } from "@fluency-arcade/core/game/minigames/multiple-choice/multipleChoiceRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 import { practiceWords } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import { useTranslations } from "next-intl";
@@ -96,8 +93,6 @@ export const multipleChoice: StripMinigame = {
   hasContent: HAS_CONTENT["multiple-choice"],
   practiceItems: (pack, missedItemIds) =>
     practiceWords(pack, missedItemIds).map((w) => w.id),
-  startPracticeDraw: (pack, _opts, itemIds) =>
-    startChoicePracticeDraw(pack, itemIds),
   Controls: ChoiceControls,
   Preview: MultipleChoicePreview,
   HowTo: MultipleChoiceHowTo,

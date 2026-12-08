@@ -1,16 +1,15 @@
-import { WORDBOOK } from "@fluency-arcade/core/config/game";
-import {
-  byLabel,
-  type Label,
-  LABELS,
-} from "@fluency-arcade/core/features/wordbook/itemLabel";
-import type { Shown } from "@fluency-arcade/core/features/wordbook/wordbook";
+import { WORDBOOK } from "../../config/game.ts";
+import { byLabel, type Label, LABELS } from "./itemLabel.ts";
+import type { Shown } from "./wordbook.ts";
 import {
   filterEntries,
   isFiltering,
   type ItemFacts,
   type WordbookFilters,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+} from "./wordbookFilter.ts";
+
+/** Each group's first rows, before SHOW 20 MORE. */
+export const FIRST_SHOWN: Shown = byLabel(() => WORDBOOK.groupFirst);
 
 /** What one label's group shows. */
 export type ShownGroup<E> = {

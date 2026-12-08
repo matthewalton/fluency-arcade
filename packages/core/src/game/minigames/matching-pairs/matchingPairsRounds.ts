@@ -26,6 +26,7 @@ import {
   targetText,
 } from "../../types.ts";
 import { sameAnswer } from "../shared/sameAnswer.ts";
+import { practiceWords } from "../word-strike/wordStrikeRounds.ts";
 
 /**
  * A word as a pair: the base word is the dark tile and its target form the
@@ -186,4 +187,7 @@ export const matchingPairsRules: RoundRules = {
     boardRound(pack, sampleBoard(pack, matchPool(pack, opts))),
   startDraw: (pack, opts) => startMatchDraw(pack, matchPool(pack, opts)),
   pickRound,
+  /** Boards of the missed words only; a board is smaller when fewer than six were missed. */
+  startPracticeDraw: (pack, _opts, itemIds) =>
+    startMatchDraw(pack, practiceWords(pack, itemIds)),
 };

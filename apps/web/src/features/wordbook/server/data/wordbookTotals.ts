@@ -1,19 +1,14 @@
 /**
  * The Wordbook's queries for its entries and counts. Not a cached screen read
  * like the rest of `data/`: `wordbookGroups.ts` calls these for the web page
- * (cached in `wordbookPage.ts`) and the Anki export, and `wordbookRead.ts`
- * for the mobile app's tabs.
+ * (cached in `wordbookPage.ts`), the mobile app's route (`wordbookRead.ts`)
+ * and the Anki export.
  */
-import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import type {
   WordbookEntry,
   WordbookKind,
 } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type {
-  WordbookOrder,
-  WordbookTab,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
-import { asc, desc, type SQL, sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { getDb } from "../../../../server/db";
@@ -26,7 +21,6 @@ import "server-only";
 const right = sql<number>`sum(${itemStat.right})::int`;
 const misses = sql<number>`sum(${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const timeouts = sql<number>`sum(${itemStat.timeouts})::int`;
-const answered = sql<number>`sum(${itemStat.right} + ${itemStat.wrong} + ${itemStat.timeouts})::int`;
 const firstSeenAt = sql`min(${itemStat.firstSeenAt})`.mapWith(
   itemStat.firstSeenAt,
 );
@@ -63,8 +57,8 @@ const kinds = sql<WordbookKind[]>`json_agg(json_build_object(
 
 /**
  * An item's mean answer time over its whole round log (answered rounds only:
- * avg skips nulls). The SLOWEST order, its rows and the opened row's AVERAGE
- * all read this, so one item shows one number.
+ * avg skips nulls). The rows and the opened row's AVERAGE both read this, so
+ * one item shows one number.
  */
 export const averageOf = (
   userId: string,
@@ -75,52 +69,17 @@ export const averageOf = (
   where ${roundResult.userId} = ${userId} and ${roundResult.packId} = ${packId} and ${roundResult.itemId} = ${itemId}
 )`;
 
-/** Which items a tab lists. */
-const inTab: Record<WordbookTab, SQL> = {
-  missed: sql`${misses} > 0`,
-  best: sql`${answered} >= ${WORDBOOK.bestMinAnswers}`,
-};
-
-/** A tab's order; the item id last, so pages never overlap or skip an item. */
-function orderOf(
-  tab: WordbookTab,
-  order: WordbookOrder,
-  averageMs: SQL,
-): SQL[] {
-  const by =
-    tab === "best"
-      ? [sql`${right}::float8 / ${answered} desc`, desc(answered)]
-      : {
-          newest: [desc(lastMissedAt)],
-          oldest: [asc(lastMissedAt)],
-          most: [desc(misses), desc(lastMissedAt)],
-          slowest: [sql`${averageMs} desc nulls last`],
-          tooSlow: [desc(timeouts), desc(lastMissedAt)],
-        }[order];
-
-  return [...by, asc(itemStat.itemId)];
-}
-
 /** An item's rows in `PROMPT_KINDS` order, as the wordbook shows them. */
 const inKindOrder = (kinds: WordbookKind[]) =>
   [...kinds].sort(
     (a, b) => PROMPT_KINDS.indexOf(a.kind) - PROMPT_KINDS.indexOf(b.kind),
   );
 
-/** Which tab of whose Wordbook, in which order. */
-type TabRead = {
-  userId: string;
-  packId: string;
-  /** The pack's item ids (`loadItemIds`). */
-  ids: Set<string>;
-  tab: WordbookTab;
-  order: WordbookOrder;
-};
-
-/** Every item's totals for an account in one pack, grouped by item in the database, for a query to narrow. */
+/** Every item's totals for an account in one pack, grouped by item in the database. */
 function entriesQuery(userId: string, packId: string, ids: Set<string>) {
   const averageMs = averageOf(userId, packId, sql`${itemStat.itemId}`);
-  const query = getDb()
+
+  return getDb()
     .select({
       itemId: itemStat.itemId,
       right,
@@ -133,10 +92,7 @@ function entriesQuery(userId: string, packId: string, ids: Set<string>) {
     })
     .from(itemStat)
     .where(mine(userId, packId, ids))
-    .groupBy(itemStat.itemId)
-    .$dynamic();
-
-  return { query, averageMs };
+    .groupBy(itemStat.itemId);
 }
 
 /** Every item an account has been asked in one pack (`ids`, `loadItemIds`), in no order: the Wordbook's list labels and groups them. */
@@ -145,51 +101,7 @@ export async function loadEntries(
   packId: string,
   ids: Set<string>,
 ): Promise<WordbookEntry[]> {
-  const rows = await entriesQuery(userId, packId, ids).query;
+  const rows = await entriesQuery(userId, packId, ids);
 
   return rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
-}
-
-/**
- * One tab's items in its order (the mobile app's MISSED and BEST), grouped,
- * filtered and sorted in the database: page `page` of `WORDBOOK.pageSize`
- * items, or with no page the whole list.
- */
-export async function loadTabEntries(
-  { userId, packId, ids, tab, order }: TabRead,
-  page?: number,
-): Promise<WordbookEntry[]> {
-  const { query: all, averageMs } = entriesQuery(userId, packId, ids);
-  const query = all
-    .having(inTab[tab])
-    .orderBy(...orderOf(tab, order, averageMs));
-  const size = WORDBOOK.pageSize;
-  const rows = await (page === undefined
-    ? query
-    : query.limit(size).offset((page - 1) * size));
-
-  return rows.map((r) => ({ ...r, kinds: inKindOrder(r.kinds) }));
-}
-
-/** How many items the account has been asked, missed, and answered enough for BEST. */
-export async function countItems(
-  userId: string,
-  packId: string,
-  ids: Set<string>,
-) {
-  const totals = getDb()
-    .select({ misses: misses.as("misses"), answered: answered.as("answered") })
-    .from(itemStat)
-    .where(mine(userId, packId, ids))
-    .groupBy(itemStat.itemId)
-    .as("totals");
-  const [counts] = await getDb()
-    .select({
-      seen: sql<number>`count(*)::int`,
-      missed: sql<number>`(count(*) filter (where ${totals.misses} > 0))::int`,
-      best: sql<number>`(count(*) filter (where ${totals.answered} >= ${WORDBOOK.bestMinAnswers}))::int`,
-    })
-    .from(totals);
-
-  return counts;
 }

@@ -1,10 +1,16 @@
 import { DIRECTIONS } from "../../config/game.ts";
 import type { Direction, PromptKind, Reason } from "../../game/types.ts";
+import { byLabel, type ItemLabel } from "./itemLabel.ts";
+import type { ProgressWeek } from "./progressWeeks.ts";
+import { FOCUS_KINDS, type FocusKind, type WeakSpot } from "./weakSpot.ts";
 import type { Where, WhereLine } from "./whereLines.ts";
 import type {
-  Wordbook,
+  AppWordbook,
+  GroupedEntry,
+  WordbookBoards,
   WordbookDetail,
   WordbookEntry,
+  WordbookGroups,
   WordbookKind,
   WrongAnswer,
 } from "./wordbook.ts";
@@ -87,69 +93,147 @@ function entryFromJson(v: unknown): WordbookEntry | null {
   };
 }
 
-/** The Wordbook list route's answer, a tab's entries; null when it doesn't read. */
-export function entriesFromJson(v: unknown): WordbookEntry[] | null {
+/** A row's label, its days back as dates; null when it doesn't read. */
+function labelFromJson(v: unknown): ItemLabel | null {
+  if (!isRecord(v)) {
+    return null;
+  }
+
+  switch (v.label) {
+    case "due": {
+      const missedAt = dayOf(v.missedAt);
+
+      return isCount(v.recall) && (v.missedAt === null || missedAt)
+        ? { label: "due", recall: v.recall, missedAt }
+        : null;
+    }
+
+    case "learning": {
+      const due = dayOf(v.due);
+
+      return due ? { label: "learning", due } : null;
+    }
+
+    case "new":
+      return isCount(v.answers) ? { label: "new", answers: v.answers } : null;
+    case "solid":
+      return isCount(v.stability)
+        ? { label: "solid", stability: v.stability }
+        : null;
+    default:
+      return null;
+  }
+}
+
+function groupedFromJson(v: unknown): GroupedEntry | null {
+  const entry = entryFromJson(v);
+
+  if (!entry || !isRecord(v)) {
+    return null;
+  }
+
+  const label = labelFromJson(v.label);
+  const lastAt = dayOf(v.lastAt);
+
+  return label && lastAt ? { ...entry, label, lastAt } : null;
+}
+
+/** Every item of `v` read by `read`; null when `v` isn't a list or one doesn't read. */
+function listFromJson<T>(v: unknown, read: (item: unknown) => T | null) {
   if (!Array.isArray(v)) {
     return null;
   }
 
-  const entries = v.map(entryFromJson);
+  const items = v.map(read);
 
-  return entries.some((e) => e === null)
-    ? null
-    : entries.filter((e) => e !== null);
+  return items.some((i) => i === null) ? null : items.filter((i) => i !== null);
 }
 
-/** The Wordbook page route's answer, a page with the counts; null when it doesn't read. */
-export function wordbookFromJson(v: unknown): Wordbook | null {
+const countOf = (v: unknown) => (isCount(v) ? v : null);
+
+function groupsFromJson(v: unknown): WordbookGroups | null {
   if (
     !isRecord(v) ||
-    !isCount(v.seen) ||
-    !isCount(v.missedCount) ||
-    !isCount(v.bestCount) ||
-    !isCount(v.page) ||
-    !isCount(v.pageCount)
+    !isRecord(v.counts) ||
+    !isRecord(v.groups) ||
+    typeof v.whole !== "boolean"
   ) {
     return null;
   }
 
-  const entries = entriesFromJson(v.entries);
-  const list = v.list === null ? null : entriesFromJson(v.list);
+  const { counts: c, groups: g } = v;
+  const counts = byLabel((label) => countOf(c[label]));
+  const groups = byLabel((label) => listFromJson(g[label], groupedFromJson));
+  const at = dayOf(v.at);
 
-  if (!entries || (v.list !== null && !list)) {
+  if (
+    !at ||
+    counts.due === null ||
+    counts.learning === null ||
+    counts.new === null ||
+    counts.solid === null ||
+    !groups.due ||
+    !groups.learning ||
+    !groups.new ||
+    !groups.solid
+  ) {
     return null;
   }
 
   return {
-    seen: v.seen,
-    missedCount: v.missedCount,
-    bestCount: v.bestCount,
-    page: v.page,
-    pageCount: v.pageCount,
-    entries,
-    list,
+    counts: {
+      due: counts.due,
+      learning: counts.learning,
+      new: counts.new,
+      solid: counts.solid,
+    },
+    groups: {
+      due: groups.due,
+      learning: groups.learning,
+      new: groups.new,
+      solid: groups.solid,
+    },
+    whole: v.whole,
+    at,
   };
 }
 
-/**
- * The entries of the pages loaded so far, in order, each item once: an item
- * that moved onto the next page between two reads (a game played meanwhile)
- * shows where it was first read.
- */
-export function joinPages(pages: readonly Wordbook[]): WordbookEntry[] {
-  const seen = new Set<string>();
+const isFocusKind = (v: unknown): v is FocusKind =>
+  FOCUS_KINDS.some((k) => k === v);
 
-  return pages
-    .flatMap((p) => p.entries)
-    .filter((e) => {
-      if (seen.has(e.itemId)) {
-        return false;
-      }
+const isWeek = (v: unknown): v is ProgressWeek =>
+  isRecord(v) && isCount(v.solid) && (v.right === null || isCount(v.right));
 
-      seen.add(e.itemId);
+const isWeak = (v: unknown): v is WeakSpot =>
+  isRecord(v) && isFocusKind(v.kind) && isCount(v.right) && isCount(v.rest);
 
-      return true;
-    });
+const isFocusItem = (v: unknown) =>
+  isRecord(v) &&
+  typeof v.itemId === "string" &&
+  (v.label === "due" || v.label === "learning");
+
+const isFocus = (v: unknown): v is NonNullable<WordbookBoards["focus"]> =>
+  isRecord(v) &&
+  isFocusKind(v.kind) &&
+  Array.isArray(v.items) &&
+  v.items.every(isFocusItem);
+
+const isBoards = (v: unknown): v is WordbookBoards =>
+  isRecord(v) &&
+  Array.isArray(v.weeks) &&
+  v.weeks.every(isWeek) &&
+  (v.weak === null || isWeak(v.weak)) &&
+  (v.focus === null || isFocus(v.focus));
+
+/** The mobile app's Wordbook route's answer, the groups' days back as dates; null when it doesn't read. */
+export function appWordbookFromJson(v: unknown): AppWordbook | null {
+  if (!isRecord(v) || !isBoards(v.boards)) {
+    return null;
+  }
+
+  const book = groupsFromJson(v.book);
+
+  return book && { book, boards: v.boards };
 }
 
 const REASONS = [

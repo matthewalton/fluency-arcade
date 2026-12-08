@@ -13,7 +13,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { DEFAULT_PACK_ID, WORDBOOK } from "@fluency-arcade/core/config/game";
+import { DEFAULT_PACK_ID } from "@fluency-arcade/core/config/game";
 import { missRun } from "@fluency-arcade/core/features/wordbook/wordbookRun";
 import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type {
@@ -456,18 +456,6 @@ const value = encodeURIComponent(`${token}.${signature}`);
 const missed = new Set(
   stats.filter((t) => t.wrong + t.timeouts > 0).map((t) => t.itemId),
 ).size;
-const answers = new Map<string, number>();
-
-for (const t of stats) {
-  answers.set(
-    t.itemId,
-    (answers.get(t.itemId) ?? 0) + t.right + t.wrong + t.timeouts,
-  );
-}
-
-const best = [...answers.values()].filter(
-  (n) => n >= WORDBOOK.bestMinAnswers,
-).length;
 // Each item's longest run, so the Wordbook's RUN filter and counts can be checked against it.
 const logs = new Map<string, Reason[]>();
 
@@ -488,7 +476,7 @@ for (const [key, log] of logs) {
 const onRun = (n: number) =>
   [...longest.values()].filter((run) => run >= n).length;
 
-console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed and ${best} BEST items in ${DEFAULT_PACK_ID}; ${onRun(2)} on a run of 2+, ${onRun(3)} of 3+.
+console.log(`✓ ${NAME} (${EMAIL}): ${duels.length} duels, ${played.length} rounds, ${missed} missed items in ${DEFAULT_PACK_ID}; ${onRun(2)} on a run of 2+, ${onRun(3)} of 3+.
 
 Set this cookie for localhost in the demo browser (it lasts ${SESSION_DAYS} days):
   ${COOKIE}=${value}`);

@@ -41,6 +41,9 @@ export function Hud({ state }: { state: DuelState }) {
         )}
         <View style={styles.scoreBox}>
           {daily && <Text style={styles.best}>{t("daily.tag")}</Text>}
+          {state.practice && (
+            <Text style={styles.best}>{t("practice.tag")}</Text>
+          )}
           {state.best != null && (
             <Text style={styles.best}>
               {t("best", { score: padScore(state.best) })}

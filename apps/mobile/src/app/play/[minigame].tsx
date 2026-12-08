@@ -1,3 +1,5 @@
+import { DIRECTIONS } from "@fluency-arcade/core/config/game";
+import type { Direction } from "@fluency-arcade/core/game/types";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Suspense, use } from "react";
@@ -13,9 +15,14 @@ import {
 } from "@/game/minigames/mobileMinigames";
 import { RaceScreen } from "@/game/minigames/typing-race/RaceScreen";
 
-/** The minigame in the route, in the chosen language and settings: a solo duel, or Typing race's run. */
+/**
+ * The minigame in the route, in the chosen language and settings: a solo
+ * duel, or Typing race's run. With `practice` (item ids, space-separated:
+ * ids have no spaces), the Wordbook's practice duel of those items, in
+ * `direction` when it names one.
+ */
 export default function Play() {
-  const { minigame } = useLocalSearchParams();
+  const { minigame, practice, direction } = useLocalSearchParams();
   const { packId } = useSettings();
 
   // No language chosen yet, or a minigame the app doesn't have: back to the first screen.
@@ -25,7 +32,16 @@ export default function Play() {
 
   return (
     <Suspense fallback={<Screen>{null}</Screen>}>
-      <PlayDuel packId={packId} minigameId={minigame} />
+      <PlayDuel
+        packId={packId}
+        minigameId={minigame}
+        practice={
+          typeof practice === "string"
+            ? practice.split(" ").filter(Boolean)
+            : null
+        }
+        way={DIRECTIONS.find((d) => d === direction) ?? null}
+      />
     </Suspense>
   );
 }
@@ -34,9 +50,15 @@ export default function Play() {
 function PlayDuel({
   packId,
   minigameId,
+  practice,
+  way,
 }: {
   packId: string;
   minigameId: MobileMinigameId;
+  /** A practice duel's items; null for a duel of the whole pool. */
+  practice: string[] | null;
+  /** A practice duel's direction, over the remembered one. */
+  way: Direction | null;
 }) {
   const router = useRouter();
   const { difficulty, direction } = useSettings();
@@ -67,9 +89,10 @@ function PlayDuel({
       pack={pack}
       minigameId={minigameId}
       difficulty={difficulty}
-      direction={direction}
+      direction={way ?? direction}
       onBack={onBack}
       onOpenSignIn={onOpenSignIn}
+      practice={practice}
     />
   );
 }

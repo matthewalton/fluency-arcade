@@ -41,6 +41,7 @@ const over = {
   newBest: false,
   best: 500,
   dailyTotal: null,
+  practice: false,
 } as const;
 
 describe("duelSave", () => {
@@ -95,5 +96,17 @@ describe("duelSave", () => {
       duelSave({ ...over, best: null, dailyTotal: 3, rounds: ROUNDS }),
       { readFirst: [], offerBest: false },
     );
+  });
+
+  it("offers no best for a practice duel, which keeps none, but still reads its misses first", () => {
+    const save = duelSave({
+      ...over,
+      best: null,
+      practice: true,
+      rounds: ROUNDS,
+    });
+
+    assert.equal(save.offerBest, false);
+    assert.deepEqual(save.readFirst, ["perro.dog", "pez.fish"]);
   });
 });

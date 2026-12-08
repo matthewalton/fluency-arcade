@@ -10,12 +10,18 @@ import { missedIds } from "../coach/gameOverTip.ts";
  * possible best: a new best, or any score while the account's best is
  * unknown (the server keeps the higher). A duel left before game over is
  * only sent, and so is a daily challenge, which keeps no best score and ends
- * with no coach.
+ * with no coach. A practice duel keeps no best score either.
  */
 export function duelSave(
   state: Pick<
     DuelState,
-    "phase" | "score" | "newBest" | "best" | "rounds" | "dailyTotal"
+    | "phase"
+    | "score"
+    | "newBest"
+    | "best"
+    | "rounds"
+    | "dailyTotal"
+    | "practice"
   >,
 ): { readFirst: string[]; offerBest: boolean } {
   if (state.phase !== "gameOver" || state.dailyTotal != null) {
@@ -29,6 +35,9 @@ export function duelSave(
         right: r.reason === "correct",
       })),
     ),
-    offerBest: state.score > 0 && (state.newBest || state.best == null),
+    offerBest:
+      !state.practice &&
+      state.score > 0 &&
+      (state.newBest || state.best == null),
   };
 }
