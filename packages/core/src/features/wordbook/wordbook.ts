@@ -1,6 +1,9 @@
 import type { PromptKind } from "../../game/types.ts";
 import type { Label } from "./itemLabel.ts";
+import type { Where } from "./whereLines.ts";
+import type { GameFilter } from "./wordbookFilter.ts";
 import type { LabelledItem } from "./wordbookLabels.ts";
+import type { ItemHistory } from "./wordHistory.ts";
 
 /** One item's totals for one prompt kind, and its run there. */
 export type WordbookKind = {
@@ -59,6 +62,10 @@ export type WordbookDetail = {
   averageMs: number | null;
   /** Distinct wrong answers, most often given first. */
   wrongAnswers: WrongAnswer[];
+  /** HISTORY for each Game filter, so changing the filter needs no new read. */
+  history: Record<GameFilter, ItemHistory>;
+  /** WHERE, across every game whatever the Game filter. */
+  where: Where;
 };
 
 /** One item in the Wordbook's list: its item stats, with its label and when it was last answered. */

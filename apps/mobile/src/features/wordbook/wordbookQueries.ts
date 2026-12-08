@@ -9,8 +9,8 @@ import type {
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import {
   entriesFromJson,
-  isWordStats,
   wordbookFromJson,
+  wordStatsFromJson,
 } from "@fluency-arcade/core/features/wordbook/wordbookJson";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
@@ -81,12 +81,12 @@ export const wordStatsQuery = (packId: string, itemId: string) =>
       const response = await api(
         `/api/packs/${encodeURIComponent(packId)}/words/${encodeURIComponent(itemId)}/stats`,
       );
-      const body: unknown = await response.json();
+      const stats = wordStatsFromJson(await response.json());
 
-      if (!isWordStats(body)) {
+      if (!stats) {
         throw new Error("Not word stats");
       }
 
-      return body;
+      return stats;
     },
   });
