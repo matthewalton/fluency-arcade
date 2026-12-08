@@ -1,8 +1,9 @@
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
+import { modeName } from "@fluency-arcade/core/game/modeName";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 
-import { modeName, type Translator } from "@/i18n/translator";
+import type { Translator } from "@/i18n/translator";
 
 import { Skeleton } from "../../components/Skeleton";
 import {

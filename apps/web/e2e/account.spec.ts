@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 
 import * as schema from "../src/server/schema";
 import { PACK } from "./fixtures/guest";
+import { expectHydrated } from "./fixtures/hydration";
 import { PLAYER_NAME, signIn, test, testDb } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 
@@ -23,8 +24,12 @@ const signInButton = (page: Page) =>
     .getByRole("button", { name: en.account.signInAria, exact: true })
     .or(page.getByRole("button", { name: en.account.guestMenuAria }));
 
-/** Opens sign-in from the top bar; on a phone, through the corner's menu. */
+/**
+ * Opens sign-in from the top bar; on a phone, through the corner's menu,
+ * whose button opens nothing until the page has hydrated.
+ */
 async function openSignIn(page: Page, isMobile: boolean) {
+  await expectHydrated(signInButton(page));
   await signInButton(page).click();
 
   if (isMobile) {

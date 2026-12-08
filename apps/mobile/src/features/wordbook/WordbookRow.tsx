@@ -1,6 +1,5 @@
 import { labelMeta } from "@fluency-arcade/core/features/wordbook/labelText";
 import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { GameFilter } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { langText, targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -23,23 +22,21 @@ const TONE_INK = { good: colors.goodInk, bad: colors.badInk } as const;
 
 /**
  * One item of a label's group: its words and its label's stat. Tapping
- * opens it to show why it has the label and its stats; pressing down
- * already asks for them, so most opens show them at once.
+ * opens its word card; pressing down already asks for its stats, so most
+ * opens show them at once. An open row's stat moves under its words, as one
+ * line, as on the web's phone layout.
  */
 export function WordbookRow({
   pack,
   entry,
   at,
-  game,
   open,
   onToggle,
 }: {
   pack: LanguagePack;
   entry: GroupedEntry;
-  /** When the labels were worked out, for the WHY line. */
+  /** When the labels were worked out, for the comes-back line. */
   at: Date;
-  /** The Game filter, so the opened row's run is the one RUN filtered by. */
-  game: GameFilter;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -53,7 +50,7 @@ export function WordbookRow({
 
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
-  const { main, sub, tone } = labelMeta(entry.label, entry, t);
+  const meta = labelMeta(entry.label, entry, t);
   // Pressing down asks for the stats before the tap opens the row.
   const prefetch = async () => {
     try {
@@ -74,20 +71,21 @@ export function WordbookRow({
         onPress={onToggle}
         style={[styles.head, open && styles.headOpen]}
       >
-        <View style={styles.words}>
-          <LangText t={targetText(target, item)} style={styles.target} />
-          <LangText
-            t={langText(base, baseWord)}
-            numberOfLines={1}
-            style={styles.base}
-          />
+        <View style={styles.wordsAndLine}>
+          <View style={[styles.words, open && styles.wordsOpen]}>
+            <LangText
+              t={targetText(target, item)}
+              style={[styles.target, open && styles.targetOpen]}
+            />
+            <LangText
+              t={langText(base, baseWord)}
+              numberOfLines={open ? 2 : 1}
+              style={styles.base}
+            />
+          </View>
+          {open && <RowMeta {...meta} line />}
         </View>
-        <View style={styles.meta}>
-          <Text style={[styles.metaMain, tone && { color: TONE_INK[tone] }]}>
-            {main}
-          </Text>
-          <Text style={styles.metaSub}>{sub}</Text>
-        </View>
+        {!open && <RowMeta {...meta} />}
         <View style={[styles.chevron, open && styles.chevronOpen]}>
           <PixelArt
             rows={open ? UP_ROWS : DOWN_ROWS}
@@ -96,9 +94,29 @@ export function WordbookRow({
           />
         </View>
       </Pressable>
-      {open && (
-        <WordbookDetails pack={pack} entry={entry} at={at} game={game} />
-      )}
+      {open && <WordbookDetails pack={pack} entry={entry} at={at} />}
+    </View>
+  );
+}
+
+/** The row's label stat and the line under it, or, as one line under an open row's words, both. */
+function RowMeta({
+  main,
+  sub,
+  tone,
+  line = false,
+}: ReturnType<typeof labelMeta> & { line?: boolean }) {
+  const ink = tone && { color: TONE_INK[tone] };
+
+  return line ? (
+    <Text style={styles.metaLine}>
+      <Text style={[styles.metaLineMain, ink]}>{main}</Text>
+      {` · ${sub}`}
+    </Text>
+  ) : (
+    <View style={styles.meta}>
+      <Text style={[styles.metaMain, ink]}>{main}</Text>
+      <Text style={styles.metaSub}>{sub}</Text>
     </View>
   );
 }
@@ -114,17 +132,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.board,
   },
   headOpen: { backgroundColor: colors.track },
+  wordsAndLine: { flex: 1, gap: 4, minWidth: 0 },
   words: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "baseline",
     gap: 12,
     minWidth: 0,
   },
+  // Open, the word stacks over its meaning (two lines at most), as on round 55's app board.
+  wordsOpen: { flexDirection: "column", alignItems: "flex-start", gap: 4 },
   target: { flexShrink: 0, fontSize: 20, color: colors.ink },
+  targetOpen: { fontSize: 24 },
   base: { flexShrink: 1, fontSize: 15, color: colors.softInk },
   meta: { alignItems: "flex-end", gap: 4 },
   metaMain: { fontFamily: fonts.pixelBold, fontSize: 16, color: colors.ink },
+  metaLine: {
+    fontFamily: fonts.pixel,
+    fontSize: 13,
+    letterSpacing: 1,
+    color: colors.muted,
+  },
+  metaLineMain: { fontFamily: fonts.pixelBold },
   metaSub: {
     fontFamily: fonts.pixel,
     fontSize: 12,

@@ -2,11 +2,11 @@
 
 import { missedMost } from "@fluency-arcade/core/features/gauntlet/gauntlet";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
+import { modeName } from "@fluency-arcade/core/game/modeName";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import { INTERFACE_DIR } from "@/i18n/interfaceLang";
-import { modeName } from "@/i18n/translator";
 
 import { BookIcon } from "../../components/icons/BookIcon";
 import { Button } from "../../components/ui/Button";

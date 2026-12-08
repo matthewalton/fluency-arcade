@@ -4,13 +4,12 @@ import {
   typicalMs,
 } from "@fluency-arcade/core/features/wordbook/gameRows";
 import { secondsText } from "@fluency-arcade/core/features/wordbook/rowText";
+import { gameWayText } from "@fluency-arcade/core/features/wordbook/wayText";
 import type { HistorySquare } from "@fluency-arcade/core/features/wordbook/wordHistory";
 import { dayDateText } from "@fluency-arcade/core/lib/dayText";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-
-import { gameWayText } from "./wayText";
 
 import c from "./wordCard.module.css";
 
@@ -58,7 +57,7 @@ export function ByGame({
               className={`${c.game} ${g.weak ? c.weak : ""}`}
             >
               <span className={c.gameName}>
-                <span className={c.way}>{gameWayText(t, pack, g)}</span>
+                <span className={c.way}>{gameWayText(t, pack.meta, g)}</span>
                 <span className={c.count}>
                   {t(
                     g.weak

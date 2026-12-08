@@ -13,7 +13,6 @@ import type {
   WordbookEntry,
   WordbookGroups,
   WordbookKind,
-  WrongAnswer,
 } from "./wordbook.ts";
 import type { HistorySquare } from "./wordHistory.ts";
 
@@ -249,12 +248,6 @@ const isReason = (v: unknown): v is Reason => REASONS.some((r) => r === v);
 const isDirection = (v: unknown): v is Direction | null =>
   v === null || DIRECTIONS.some((d) => d === v);
 
-const isWrongAnswer = (a: unknown): a is WrongAnswer =>
-  isRecord(a) &&
-  typeof a.given === "string" &&
-  isPromptKind(a.kind) &&
-  isCount(a.count);
-
 function squareFromJson(v: unknown): HistorySquare | null {
   const at = isRecord(v) ? dayOf(v.at) : null;
 
@@ -313,9 +306,6 @@ export function wordStatsFromJson(v: unknown): WordbookDetail | null {
     !games ||
     !firstSeenAt ||
     !isCount(v.rightInARow) ||
-    !(v.averageMs === null || isCount(v.averageMs)) ||
-    !Array.isArray(v.wrongAnswers) ||
-    !v.wrongAnswers.every(isWrongAnswer) ||
     !(v.recall === null || isCount(v.recall)) ||
     !isCount(v.right) ||
     !isCount(v.total)
@@ -325,8 +315,6 @@ export function wordStatsFromJson(v: unknown): WordbookDetail | null {
 
   return {
     rightInARow: v.rightInARow,
-    averageMs: v.averageMs,
-    wrongAnswers: v.wrongAnswers,
     recall: v.recall,
     right: v.right,
     total: v.total,

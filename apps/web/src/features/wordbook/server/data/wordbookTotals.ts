@@ -62,11 +62,9 @@ const kinds = sql<WordbookKind[]>`json_agg(json_build_object(
  * avg skips nulls). The rows and the opened row's AVERAGE both read this, so
  * one item shows one number.
  */
-export const averageOf = (
-  userId: string,
-  packId: string,
-  itemId: SQL | string,
-) => sql<number | null>`(
+const averageOf = (userId: string, packId: string, itemId: SQL | string) => sql<
+  number | null
+>`(
   select avg(${roundResult.answerMs})::float8 from ${roundResult}
   where ${roundResult.userId} = ${userId} and ${roundResult.packId} = ${packId} and ${roundResult.itemId} = ${itemId}
 )`;

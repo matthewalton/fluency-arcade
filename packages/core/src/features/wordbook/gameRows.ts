@@ -41,7 +41,9 @@ export function typicalMs(strip: readonly HistorySquare[]): number | null {
     .flatMap((s) =>
       s.outcome === "correct" && s.answerMs !== null ? [s.answerMs] : [],
     )
-    .toSorted((a, b) => a - b);
+    // `flatMap` makes a new array, so `sort` leaves the strip alone (React
+    // Native's Hermes has no `toSorted`).
+    .sort((a, b) => a - b);
   const mid = Math.floor(times.length / 2);
   const upper = times.at(mid);
 

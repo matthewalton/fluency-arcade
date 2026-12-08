@@ -8,6 +8,3 @@ export const secondsText = (ms: number | null, t: RowCopy) =>
   ms == null
     ? t("wordbook.none")
     : t("wordbook.seconds", { n: (ms / 1000).toFixed(1) });
-
-export const percent = (right: number, total: number) =>
-  Math.round((100 * right) / Math.max(total, 1));

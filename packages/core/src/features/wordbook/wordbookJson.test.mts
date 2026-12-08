@@ -186,8 +186,6 @@ const SQUARE = {
 };
 const stats = (more: Record<string, unknown> = {}) => ({
   rightInARow: 2,
-  averageMs: 1800,
-  wrongAnswers: [{ given: "gata", kind: "toBase", count: 1 }],
   recall: 0.52,
   right: 9,
   total: 14,
@@ -229,10 +227,9 @@ describe("wordStatsFromJson", () => {
     assert.equal(read.games.at(1)?.weak, true);
   });
 
-  it("takes stats with no average, recall, times or games", () => {
+  it("takes stats with no recall, times or games", () => {
     const read = wordStatsFromJson(
       stats({
-        averageMs: null,
         recall: null,
         games: [
           {
@@ -247,8 +244,7 @@ describe("wordStatsFromJson", () => {
       }),
     );
 
-    assert.equal(read?.averageMs, null);
-    assert.equal(read.recall, null);
+    assert.equal(read?.recall, null);
     assert.equal(read.games.at(0)?.strip.at(0)?.answerMs, null);
     assert.deepEqual(wordStatsFromJson(stats({ games: [] }))?.games, []);
   });
@@ -263,8 +259,6 @@ describe("wordStatsFromJson", () => {
       "stats",
       {},
       stats({ rightInARow: "2" }),
-      stats({ averageMs: "fast" }),
-      stats({ wrongAnswers: [{ given: 1 }] }),
       stats({ recall: "half" }),
       stats({ right: null }),
       stats({ firstSeenAt: "not a day" }),
