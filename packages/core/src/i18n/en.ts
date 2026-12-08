@@ -242,7 +242,9 @@ export const en = {
     waveBarAria: "{n} of {max} Wordbies in this wave knocked out",
     /** Beside the input while a wrong answer locks it. */
     locked: "LOCKED",
+    /** The button beside the input that sends the answer, as Enter does; its name for screen readers. */
     enterKey: "ENTER ↵",
+    enterAria: "Send answer",
     result: "SCORE {score} · WAVE {wave}",
     gotThrough: "GOT THROUGH · {n}",
     /** The scene, for screen readers: the words walking at Stik, closest first. */

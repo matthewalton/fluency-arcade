@@ -337,13 +337,16 @@
   }
 }
 
+/* The outlined Button at the input's height, in the board's muted line colours (Wd53ADeskPlay). */
 .enterKey {
+  --btn-ink: var(--muted);
+  --btn-edge: var(--line);
+
   flex: none;
-  padding: calc(5px * var(--s)) calc(8px * var(--s));
-  font-size: calc(13px * var(--s));
-  color: var(--muted);
-  letter-spacing: calc(1px * var(--s));
-  border: 3px solid var(--line);
+  align-self: stretch;
+  padding: 0 calc(18px * var(--s));
+  font-size: calc(18px * var(--s));
+  letter-spacing: calc(2px * var(--s));
 }
 
 /* 3 · 2 · 1 over the night scene: light text with the night's pixel shadow, as the +1 has. */

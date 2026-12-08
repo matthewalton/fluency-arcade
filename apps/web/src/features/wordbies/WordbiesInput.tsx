@@ -4,15 +4,42 @@ import { isWrongScript } from "@fluency-arcade/core/lib/script";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/Button";
 import { TextInput } from "@/components/ui/TextInput";
 
 import styles from "../duel/game.module.css";
 import k from "../duel/keyboard.module.css";
 import w from "./wordbies.module.css";
 
+/** ENTER beside the input: sends the answer as the Enter key does, and leaves focus in the input so typing carries on. */
+function EnterButton({
+  disabled,
+  onPress,
+}: {
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const t = useTranslations();
+
+  return (
+    <Button
+      variant="outlined"
+      className={w.enterKey}
+      aria-label={t("wordbies.enterAria")}
+      disabled={disabled}
+      onMouseDown={(e) => {
+        e.preventDefault();
+      }}
+      onClick={onPress}
+    >
+      {t("wordbies.enterKey")}
+    </Button>
+  );
+}
+
 /**
- * The one answer input under the scene (round 53, `Wd53ADeskWrong`): Enter
- * sends what is typed and clears it. A wrong answer shakes it and locks it
+ * The one answer input under the scene (round 53, `Wd53ADeskWrong`): Enter,
+ * or the ENTER button beside it, sends what is typed and clears it. A wrong answer shakes it and locks it
  * for the stun, with LOCKED beside it; an answer on the wrong keyboard is
  * caught as in Word Strike, with the switch-keyboard hint, and isn't sent.
  */
@@ -94,9 +121,7 @@ export function WordbiesInput({
             {t("wordbies.locked")}
           </span>
         )}
-        <span className={w.enterKey} aria-hidden="true">
-          {t("wordbies.enterKey")}
-        </span>
+        <EnterButton disabled={phase !== "playing"} onPress={enter} />
       </div>
       {caught && (
         <p id={hintId} className={k.hint} role="status">
