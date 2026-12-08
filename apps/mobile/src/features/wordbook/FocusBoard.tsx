@@ -5,20 +5,29 @@ import {
 } from "@fluency-arcade/core/features/wordbook/focusKindName";
 import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { wayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
-import { targetText } from "@fluency-arcade/core/game/types";
-import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { LangText } from "@/components/LangText";
-import { colors } from "@/theme/theme";
+import { PixelArt } from "@/components/ui/PixelArt";
+import { PixelButton } from "@/components/ui/PixelButton";
+import { colors, pixelShadow } from "@/theme/theme";
 
 import { boardStyles } from "./boardStyles";
-import { GoldAction } from "./GoldAction";
-import { LabelMeter } from "./LabelMeter";
+import { FocusChips } from "./FocusChips";
+
+/** PRACTISE's 4 × 7 play mark, the web's. */
+const PLAY_ROWS = [
+  "1000",
+  "1100",
+  "1110",
+  "1111",
+  "1110",
+  "1100",
+  "1000",
+] as const;
 
 /**
  * FOCUS TODAY (board Wb52Focus, box): the focus items with their label
@@ -39,9 +48,11 @@ export function FocusBoard({
     return (
       <FocusFrame>
         <Text style={boardStyles.text}>{t("wordbook.focus.nothing")}</Text>
-        <GoldAction
+        <PixelButton
           label={t("wordbook.play")}
           onPress={() => router.push("/play")}
+          style={styles.action}
+          labelStyle={styles.actionLabel}
         />
       </FocusFrame>
     );
@@ -72,9 +83,11 @@ export function FocusBoard({
           </Text>
         </View>
       )}
-      <GoldAction
+      <PixelButton
         label={t("wordbook.focus.practise")}
-        icon
+        icon={<PixelArt rows={PLAY_ROWS} px={2} color={colors.ink} />}
+        style={styles.action}
+        labelStyle={styles.actionLabel}
         disabled={n < PRACTICE_MIN_MISSED}
         accessibilityLabel={
           n < PRACTICE_MIN_MISSED
@@ -96,45 +109,6 @@ export function FocusBoard({
         }
       />
     </FocusFrame>
-  );
-}
-
-/** The focus items, each with its label's meter (read as its label) and its word. */
-function FocusChips({
-  pack,
-  items,
-}: {
-  pack: LanguagePack;
-  items: NonNullable<WordbookBoards["focus"]>["items"];
-}) {
-  const t = useTranslations();
-
-  return (
-    <View
-      accessibilityLabel={t("wordbook.focus.itemsLabel")}
-      style={styles.chips}
-    >
-      {items.map(({ itemId, label }) => {
-        const item = findItem(pack, itemId);
-
-        return (
-          item && (
-            <View
-              key={itemId}
-              accessible
-              accessibilityLabel={t(`wordbook.labels.${label}`)}
-              style={styles.chip}
-            >
-              <LabelMeter label={label} size={7} />
-              <LangText
-                t={targetText(pack.meta.target, item)}
-                style={styles.chipWord}
-              />
-            </View>
-          )
-        );
-      })}
-    </View>
   );
 }
 
@@ -162,19 +136,14 @@ function FocusFrame({
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 40,
-    paddingLeft: 8,
-    paddingRight: 10,
-    paddingVertical: 2,
-    backgroundColor: colors.white,
-    borderWidth: 3,
-    borderColor: colors.ink,
-  },
-  chipWord: { fontSize: 18, color: colors.ink },
   weak: { gap: 2 },
+  // The board's smaller gold action: 44 high, ink shadow.
+  action: {
+    alignSelf: "flex-start",
+    height: 44,
+    paddingHorizontal: 22,
+    paddingVertical: 0,
+    boxShadow: pixelShadow(4, colors.ink),
+  },
+  actionLabel: { fontSize: 16 },
 });

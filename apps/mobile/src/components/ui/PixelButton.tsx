@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Pressable,
   type StyleProp,
@@ -13,10 +14,12 @@ import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 /**
  * The app's button: a hard-edged pixel block with an offset shadow.
  * `primary` is the gold action; `quiet` is an outlined control on the dark
- * grid, such as BACK. A press clicks (ADR 0016), unless it is `silent`.
+ * grid, such as BACK. An `icon` goes before the label, such as PRACTISE's
+ * play mark. A press clicks (ADR 0016), unless it is `silent`.
  */
 export function PixelButton({
   label,
+  icon,
   onPress,
   variant = "primary",
   disabled = false,
@@ -26,6 +29,7 @@ export function PixelButton({
   labelStyle,
 }: {
   label: string;
+  icon?: ReactNode;
   onPress: () => void;
   variant?: "primary" | "quiet";
   disabled?: boolean;
@@ -58,6 +62,7 @@ export function PixelButton({
         style,
       ]}
     >
+      {icon}
       <Text
         style={[
           styles.label,
@@ -73,6 +78,8 @@ export function PixelButton({
 
 const styles = StyleSheet.create({
   button: {
+    flexDirection: "row",
+    gap: 10,
     alignItems: "center",
     justifyContent: "center",
     minHeight: 44,
