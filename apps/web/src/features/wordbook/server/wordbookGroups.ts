@@ -7,6 +7,7 @@ import {
   groupByLabel,
   labelItems,
 } from "@fluency-arcade/core/features/wordbook/wordbookLabels";
+import type { AnswerRow } from "@fluency-arcade/core/game/fsrs/dueCards";
 
 import { readAnswerRows } from "@/features/study/server/data/due";
 
@@ -20,17 +21,19 @@ import "server-only";
  * outside Typing race, labelled from its round log on read and grouped, with
  * its item stats. Each group is cut to its `shown` count, or with "all" sent
  * whole. Items the pack doesn't know are left out. The caller has read the
- * session and checked the pack.
+ * session and checked the pack; `answers` is its round log in the pack when the
+ * caller has already started that read.
  */
 export async function readWordbookGroups(
   userId: string,
   packId: string,
   shown: Shown | "all",
+  answers: Promise<AnswerRow[]> = readAnswerRows(userId, packId),
 ): Promise<WordbookGroups> {
   const ids = await loadItemIds(packId);
   const [entries, rows] = await Promise.all([
     loadEntries(userId, packId, ids),
-    readAnswerRows(userId, packId),
+    answers,
   ]);
   const at = new Date();
   const stats = new Map(entries.map((e) => [e.itemId, e]));
