@@ -1,15 +1,19 @@
 "use client";
 
 import { RULES } from "@fluency-arcade/core/config/game";
+import {
+  type TapPose,
+  tapReaction,
+} from "@fluency-arcade/core/features/coach/stikTap";
 import { type CSSProperties, useEffect, useState } from "react";
 
-import { type StikPose, tapReaction } from "@/features/coach/stik";
+import type { StikPose } from "@/features/coach/stik";
 
 import styles from "./stik.module.css";
 
 /** A tap's reaction (#626): `from` is the placement's pose it was tapped over. */
 interface Tap {
-  pose: StikPose;
+  pose: TapPose;
   from: StikPose;
   /** Counts taps, so each one restarts its reaction. */
   n: number;
