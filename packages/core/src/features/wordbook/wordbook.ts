@@ -1,5 +1,8 @@
 import type { PromptKind } from "../../game/types.ts";
+import type { FocusPick } from "./focusItems.ts";
 import type { Label } from "./itemLabel.ts";
+import type { ProgressWeek } from "./progressWeeks.ts";
+import type { WeakSpot } from "./weakSpot.ts";
 import type { Where } from "./whereLines.ts";
 import type { GameFilter } from "./wordbookFilter.ts";
 import type { LabelledItem } from "./wordbookLabels.ts";
@@ -85,3 +88,22 @@ export type WordbookGroups = {
   /** When the labels were worked out, which their WHY lines count from. */
   at: Date;
 };
+
+/** A focus item and its label, for its meter. */
+type FocusItem = {
+  itemId: string;
+  label: Extract<Label, "due" | "learning">;
+};
+
+/** What FOCUS TODAY and PROGRESS show over the Wordbook's list, besides the label counts the list has. */
+export type WordbookBoards = {
+  /** PROGRESS's weeks, oldest first; one in the account's first week. */
+  weeks: ProgressWeek[];
+  /** Null when no prompt kind stands out this week. */
+  weak: WeakSpot | null;
+  /** Null with nothing DUE or LEARNING. */
+  focus: (Omit<FocusPick, "itemIds"> & { items: FocusItem[] }) | null;
+};
+
+/** The mobile app's Wordbook in one pack: every item, grouped by label (`whole`), with FOCUS TODAY and PROGRESS. */
+export type AppWordbook = { book: WordbookGroups; boards: WordbookBoards };

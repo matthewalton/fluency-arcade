@@ -1,8 +1,8 @@
 import type { Label } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 
 import { FocusBoard } from "./FocusBoard";
 import { ProgressBoard } from "./ProgressBoard";
-import type { WordbookBoards } from "./server/wordbookBoards";
 
 import b from "./boards.module.css";
 

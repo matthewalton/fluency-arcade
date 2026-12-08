@@ -5,6 +5,7 @@ import {
   focusKindName,
   focusPractice,
 } from "@fluency-arcade/core/features/wordbook/focusKindName";
+import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import Link from "next/link";
@@ -16,7 +17,6 @@ import { startPractice } from "@/features/study/practiceLink";
 import { LangSpan } from "../../components/LangSpan";
 import { Button } from "../../components/ui/Button";
 import { LabelMeter } from "./GroupHead";
-import type { WordbookBoards } from "./server/wordbookBoards";
 import { useBook } from "./useBook";
 import { playIcon } from "./WordbookIcons";
 
