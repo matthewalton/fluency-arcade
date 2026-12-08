@@ -4,8 +4,18 @@ import { useTranslations } from "use-intl";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
-/** 3, 2, 1, GO in the board's middle, as every game counts down. */
-export function Countdown({ count }: { count: number }) {
+/**
+ * 3, 2, 1, GO in the board's middle, as every game counts down. `light`
+ * draws the numbers over a dark scene (Wordbies' night): light, with the
+ * night's pixel shadow.
+ */
+export function Countdown({
+  count,
+  light = false,
+}: {
+  count: number;
+  light?: boolean;
+}) {
   const t = useTranslations();
   const counting = count > 0 ? String(count) : t("countdownGo");
 
@@ -14,7 +24,7 @@ export function Countdown({ count }: { count: number }) {
   return (
     <Text
       accessibilityLiveRegion="assertive"
-      style={count > 0 ? styles.count : styles.go}
+      style={count > 0 ? [styles.count, light && styles.countLight] : styles.go}
     >
       {counting}
     </Text>
@@ -27,6 +37,12 @@ const styles = StyleSheet.create({
     fontSize: 110,
     lineHeight: 116,
     color: colors.ink,
+  },
+  countLight: {
+    color: colors.board,
+    textShadowColor: colors.night,
+    textShadowOffset: { width: 6, height: 6 },
+    textShadowRadius: 0,
   },
   go: {
     paddingHorizontal: 28,

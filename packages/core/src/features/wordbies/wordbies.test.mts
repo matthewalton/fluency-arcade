@@ -327,3 +327,25 @@ describe("an account's best", () => {
     assert.equal(wordbiesBest({ "word-strike": 40 }), 0);
   });
 });
+
+describe("loadBest", () => {
+  it("takes the account's best once it is read: a run under it is no new best", () => {
+    const state = play(
+      { type: "loadBest", best: 2 },
+      ...started,
+      { type: "spawn", round: round("a"), at: 0 },
+      { type: "answer", hit: 1, given: "a!", at: 100 },
+      { type: "spawn", round: round("b"), at: 100 },
+      { type: "spawn", round: round("c"), at: 100 },
+      { type: "spawn", round: round("d"), at: 100 },
+      { type: "clock", at: 100 + WORDBIES.walkMs },
+    );
+
+    assert.equal(state.best, 2);
+    assert.equal(state.newBest, false);
+  });
+
+  it("keeps a guest's best null", () => {
+    assert.equal(play({ type: "loadBest", best: null }).best, null);
+  });
+});

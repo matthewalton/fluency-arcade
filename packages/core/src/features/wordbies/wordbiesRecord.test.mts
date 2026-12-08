@@ -15,7 +15,12 @@ import {
   wordbiesReducer,
   type WordbiesState,
 } from "./wordbies.ts";
-import { gotThrough, knockedOut, wordbiesRecord } from "./wordbiesRecord.ts";
+import {
+  gotThrough,
+  knockedOut,
+  wordbiesOffersBest,
+  wordbiesRecord,
+} from "./wordbiesRecord.ts";
 import { wordbiesSounds } from "./wordbiesSounds.ts";
 
 const round = (id: string): Round => ({
@@ -155,5 +160,39 @@ describe("wordbiesSounds", () => {
 
     assert.equal(again.count, RULES.countdownFrom);
     assert.deepEqual(wordbiesSounds(over, again), ["count"]);
+  });
+});
+
+describe("wordbiesOffersBest", () => {
+  const over = (best: number | null, score: number): WordbiesState => ({
+    ...initialWordbies(best),
+    phase: "gameOver",
+    score,
+    best: best != null && score > best ? score : best,
+    newBest: best != null && score > best,
+  });
+
+  it("offers a finished run's new best", () => {
+    assert.equal(wordbiesOffersBest(over(3, 5)), true);
+  });
+
+  it("offers any score while the account's best is unknown", () => {
+    assert.equal(wordbiesOffersBest(over(null, 4)), true);
+  });
+
+  it("offers no score that isn't a new best, and no score of 0", () => {
+    assert.equal(wordbiesOffersBest(over(5, 4)), false);
+    assert.equal(wordbiesOffersBest(over(null, 0)), false);
+  });
+
+  it("offers nothing for a run left before game over", () => {
+    assert.equal(
+      wordbiesOffersBest({
+        ...initialWordbies(null),
+        phase: "playing",
+        score: 6,
+      }),
+      false,
+    );
   });
 });

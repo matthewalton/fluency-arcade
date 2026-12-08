@@ -45,6 +45,8 @@ export const colors = {
   /** The versus record on the dark grid: a lost match's text, and each recent match's edge (`area.module.css`). */
   recordLost: "#ff8fa3",
   recordEdge: "#4e4670",
+  /** The night sky behind the Wordbies graveyard, and the ink of its paper tags (`--night`). */
+  night: "#14101f",
 } as const;
 
 /**

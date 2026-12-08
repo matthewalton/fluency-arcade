@@ -103,6 +103,8 @@ export interface WordbiesState {
 }
 
 export type WordbiesAction =
+  /** The account's best, once read (the app reads it after the run is on screen); null for a guest. */
+  | { type: "loadBest"; best: number | null }
   /** START, or play again after game over. */
   | { type: "countdown" }
   | { type: "tick" }
@@ -213,7 +215,9 @@ function ended(state: WordbiesState): WordbiesState {
 function arrive(state: WordbiesState, at: number): WordbiesState {
   const arrived = state.walking
     .filter((w) => arrivesAt(w) <= at)
-    .toSorted((a, b) => arrivesAt(a) - arrivesAt(b))
+    // `filter` makes a new array, so `sort` leaves the run's list alone
+    // (React Native's Hermes has no `toSorted`).
+    .sort((a, b) => arrivesAt(a) - arrivesAt(b))
     .slice(0, state.hearts);
 
   if (arrived.length === 0) {
@@ -323,6 +327,8 @@ export function wordbiesReducer(
   action: WordbiesAction,
 ): WordbiesState {
   switch (action.type) {
+    case "loadBest":
+      return { ...state, best: action.best };
     case "countdown":
       return { ...initialWordbies(state.best), phase: "countdown" };
     case "tick":

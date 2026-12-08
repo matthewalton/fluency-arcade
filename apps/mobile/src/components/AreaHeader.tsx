@@ -21,7 +21,7 @@ export function AreaHeader({
   title: string;
   strip: string;
   shadow?: string;
-  back?: "/" | "/multiplayer" | "/versus";
+  back?: "/" | "/single-player" | "/multiplayer" | "/versus";
   onBack?: () => void;
 }) {
   const t = useTranslations();
