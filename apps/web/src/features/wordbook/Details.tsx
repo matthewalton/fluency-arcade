@@ -7,7 +7,7 @@ import type {
   GroupedEntry,
   WordbookDetail,
 } from "@fluency-arcade/core/features/wordbook/wordbook";
-import { dateText } from "@fluency-arcade/core/lib/dayText";
+import { dayDateText } from "@fluency-arcade/core/lib/dayText";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -66,12 +66,12 @@ export function Details({
     },
     {
       label: t("wordbook.firstSeen"),
-      value: dateText(entry.firstSeenAt, lang, t),
+      value: dayDateText(entry.firstSeenAt, lang, t),
       unit: "",
     },
     {
       label: t("wordbook.card.lastPlayed"),
-      value: dateText(entry.lastAt, lang, t),
+      value: dayDateText(entry.lastAt, lang, t),
       unit: "",
     },
   ];

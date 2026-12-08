@@ -5,7 +5,7 @@ import {
 } from "@fluency-arcade/core/features/wordbook/gameRows";
 import { secondsText } from "@fluency-arcade/core/features/wordbook/rowText";
 import type { HistorySquare } from "@fluency-arcade/core/features/wordbook/wordHistory";
-import { dateText } from "@fluency-arcade/core/lib/dayText";
+import { dayDateText } from "@fluency-arcade/core/lib/dayText";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
@@ -42,9 +42,9 @@ export function ByGame({
           <span>{t("wordbook.card.byGame")}</span>
           {shown > 0 && (
             <span className={c.span} aria-hidden="true">
-              <span>{dateText(new Date(Math.min(...times)), lang, t)}</span>
+              <span>{dayDateText(new Date(Math.min(...times)), lang, t)}</span>
               <span>{t("wordbook.card.lastAnswers", { n: shown })}</span>
-              <span>{dateText(new Date(Math.max(...times)), lang, t)}</span>
+              <span>{dayDateText(new Date(Math.max(...times)), lang, t)}</span>
             </span>
           )}
           <span className={c.typicalHead} aria-hidden="true">

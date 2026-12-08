@@ -43,3 +43,22 @@ export function dateText(d: Date, lang: string, t: DayCopy): string {
     .format(d)
     .toUpperCase();
 }
+
+/**
+ * TODAY, or the day before the short month ("21 NOV") whatever the interface
+ * language `lang` puts first: the Wordbook card's dates read day first.
+ */
+export function dayDateText(d: Date, lang: string, t: DayCopy): string {
+  if (daysSince(d) === 0) {
+    return t("days.today");
+  }
+
+  const parts = new Intl.DateTimeFormat(lang, {
+    day: "numeric",
+    month: "short",
+  }).formatToParts(d);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+
+  return `${part("day")} ${part("month")}`.toUpperCase();
+}
