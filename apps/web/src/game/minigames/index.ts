@@ -1,6 +1,5 @@
 import {
-  MINIGAME_PROMPT_KINDS,
-  promptKindFor,
+  promptKindsOf,
   type RoundVersusMinigameId,
 } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction, PromptKind } from "@fluency-arcade/core/game/types";
@@ -49,19 +48,6 @@ export function minigamesFor(pack: LanguagePack): AnyMinigame[] {
 }
 
 /**
- * The prompt kinds a duel of this minigame asks, so the missed items it works
- * in come from them: its one direction's kind, or every kind it may ask.
- */
-export function promptKindsOf(
-  minigame: AnyMinigame,
-  direction: Direction,
-): readonly PromptKind[] {
-  return minigame.usesDirection
-    ? [promptKindFor(minigame.id, direction)]
-    : MINIGAME_PROMPT_KINDS[minigame.id];
-}
-
-/**
  * The missed items a practice duel of this minigame asks, from the account's
  * missed lists; null for a guest or while the list loads.
  */
@@ -71,7 +57,7 @@ export function practicePool(
   missed: Partial<Record<PromptKind, readonly string[]>> | null,
   direction: Direction,
 ): string[] | null {
-  const lists = promptKindsOf(minigame, direction).map(
+  const lists = promptKindsOf(minigame.id, direction).map(
     (kind) => missed?.[kind],
   );
 
