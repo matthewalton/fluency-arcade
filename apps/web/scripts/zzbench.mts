@@ -16,3 +16,7 @@ async function bench(label: string, pooled: boolean, parallel: number) {
   console.log(`${label}: ${(ms / 40).toFixed(1)} ms per query (x${parallel} parallel), ${s1 - s0} new Postgres sessions for ${40 * parallel} queries`);
 }
 for (const p of [1, 8]) { await bench("unpooled", false, p); await bench("pooled  ", true, p); }
+neonConfig.fetchFunction = undefined;
+await sql.transaction([sql`set local scram_iterations = 1`, sql`alter role postgres password 'postgres'`]);
+console.log("scram_iterations = 1 now");
+for (const p of [1, 8]) { await bench("unpooled", false, p); await bench("pooled  ", true, p); }
