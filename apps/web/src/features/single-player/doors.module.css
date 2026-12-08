@@ -118,7 +118,7 @@
   letter-spacing: calc(2px * var(--s));
 }
 
-/* The MINIGAMES window: the dark grid with a night floor for Stik, and three game cards standing on it. */
+/* The MINIGAMES window: the dark grid with a night floor, and three game cards standing in its middle. */
 .sceneGames {
   background-color: var(--screen);
   background-image:
@@ -138,11 +138,12 @@
 
 .cards {
   position: absolute;
-  right: calc(14px * var(--s));
+  inset-inline: 0;
   bottom: 26px;
   display: flex;
   gap: calc(10px * var(--s));
   align-items: flex-end;
+  justify-content: center;
 }
 
 .card {
@@ -202,7 +203,6 @@
   }
 
   .cards {
-    right: 8px;
     gap: 6px;
   }
 
