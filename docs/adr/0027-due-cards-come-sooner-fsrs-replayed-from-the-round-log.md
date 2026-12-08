@@ -8,11 +8,11 @@ Supersedes the draw-order part of ADR 0010 (#598, 2026-12-07). "Last missed" bro
 
 **Due.** A card is **due** when its recall chance is under 90% or its last answer was a miss. The second part keeps "missed words come back soon": a word missed this morning still comes early this afternoon, while FSRS's own learning step would wait only minutes.
 
-**Draw order.** Wherever an account's missed items were worked in early, its due cards are instead, with ADR 0010's rules: one in each block of three rounds at a random place, no repeats, difficulty still applies, a Word Strike card is due if any word on it is. That is every solo duel on the web, the Gauntlet, and Arena's 1-in-4 personal share (ADR 0026). Due cards come lowest recall chance first (a missed card counts as lowest), ties by most recently missed, then item id, so a short duel reaches the most at-risk words first. Play again reads the due cards again once the last duel is in word history.
+**Draw order.** Wherever an account's missed items were worked in early, its due cards are instead, with ADR 0010's rules: one in each block of three rounds at a random place, no repeats, difficulty still applies, a Word Strike card is due if any word on it is. That is every solo duel on the web, the Gauntlet, and Arena's 1-in-4 personal share (ADR 0026). Due cards come lowest recall chance first (a missed card counts as lowest), ties by most recently missed, then item id, so a short duel reaches the most at-risk words first. Play again reads the due cards again once the last duel is in word history. The mobile app's solo duels do the same for an account (#610), reading the due cards through `GET /api/packs/[packId]/due` and the comebacks' missed lists through `GET /api/packs/[packId]/missed`.
 
 **Where it is worked out.** On the server, on read, from `round_result` (indexed on account, pack and item): no table, column or migration. Storing card state is a later choice if the read gets slow.
 
-**Unchanged.** Guests (plain shuffle), Versus and the daily challenge (shared deals), scoring, comebacks (still the last-missed list), practice duels (missed items until #599), Typing race (its `typing` answers make no cards, so it keeps working in missed items), the Wordbook (until #590, which groups it by labels from these cards, ADR 0028) and item stats. The mobile app's solo duels stay a plain shuffle until #610.
+**Unchanged.** Guests (plain shuffle), Versus and the daily challenge (shared deals), scoring, comebacks (still the last-missed list), practice duels (missed items until #599), Typing race (its `typing` answers make no cards, so it keeps working in missed items), the Wordbook (until #590, which groups it by labels from these cards, ADR 0028) and item stats.
 
 ## Considered options
 

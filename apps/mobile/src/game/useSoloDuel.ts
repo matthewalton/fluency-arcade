@@ -26,6 +26,10 @@ import { useRoundClock } from "./useRoundClock";
  * duel of exactly those items (FOCUS TODAY's), any tier, keeping no best
  * score: all of them the first time, then on START AGAIN those not answered
  * right since, until every one has been, then all again (as the web's).
+ * `account` is what a signed-in account's duel of the whole pool reads, each
+ * undefined for a guest and until (or unless) it is read: `due`, the due
+ * items the draw works in early (ADR 0027), and `missed`, the items last
+ * missed, which a right answer turns into a comeback.
  */
 export function useSoloDuel(
   pack: LanguagePack,
@@ -34,7 +38,9 @@ export function useSoloDuel(
   best: number | null,
   daily: { day: string } | null = null,
   practice: readonly string[] | null = null,
+  account: { due?: readonly string[]; missed?: readonly string[] } = {},
 ) {
+  const { due, missed } = account;
   // Opens on the ready screen; START runs the countdown, then the first round.
   // A practice duel counts its items as missed until each is answered right.
   const [state, dispatch] = useReducer(duelReducer, undefined, () => ({
@@ -53,6 +59,20 @@ export function useSoloDuel(
     dispatch({ type: "loadBest", best });
   }, [best]);
 
+  // Due items read after the first round are worked in from then on.
+  useEffect(() => {
+    if (due?.length) {
+      drawRef.current?.workIn(due);
+    }
+  }, [due]);
+
+  // The items last missed, once read (again after a saved duel): the reducer scores comebacks against them.
+  useEffect(() => {
+    if (missed) {
+      dispatch({ type: "loadLastMissed", itemIds: [...missed] });
+    }
+  }, [missed]);
+
   /** A practice duel's draw: its items still missed, or all of them again. */
   const practiceDraw = (items: readonly string[]) => {
     const left = keepOnly(items, state.lastMissed ?? []);
@@ -60,11 +80,22 @@ export function useSoloDuel(
     return rules.startPracticeDraw?.(pack, opts, left.length ? left : items);
   };
 
+  /** A duel of the whole pool's draw, with the due items worked in early. */
+  const poolDraw = () => {
+    const draw = rules.startDraw(pack, opts);
+
+    if (due?.length) {
+      draw.workIn(due);
+    }
+
+    return draw;
+  };
+
   // GO: a fresh draw order and the first round.
   const begin = () => {
     const draw = daily
       ? dailyDraw(pack, daily.day)
-      : ((practice && practiceDraw(practice)) ?? rules.startDraw(pack, opts));
+      : ((practice && practiceDraw(practice)) ?? poolDraw());
 
     drawRef.current = draw;
     dispatch({ type: "start", round: draw.next(), at: performance.now() });

@@ -173,6 +173,8 @@ The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/an
 | `POST /api/duels` | Records a finished or abandoned duel: the duel, its round log and item stats | `recordDuel` |
 | `PUT /api/packs/[packId]/bests/[minigameId]` | Saves `{ score }` as the account's best, keeping the higher | `saveAccountBest` |
 | `GET /api/packs/[packId]/bests/[minigameId]` | The account's best in that minigame | (the web reads it with the page) |
+| `GET /api/packs/[packId]/due` | The account's due cards in the pack, most at risk first, which a solo duel works in early | `loadDueCards` |
+| `GET /api/packs/[packId]/missed?kind=…` | The account's missed items for each prompt kind asked for, for a solo duel's comebacks | `loadMissedLists` |
 | `GET /api/packs/[packId]/game-over?item=…` | Game over's reads: miss totals and word notes for the items one game missed | `loadGameOverReads` |
 | `GET /api/packs/[packId]/daily` | Where the account stands today in the pack's daily challenge: the day, the streak, whether it is done. A daily run itself is recorded by `POST /api/duels`, with its `daily.day` | `loadDaily` |
 | `POST /api/gauntlet` | Saves a finished Gauntlet run (a run sent twice is kept once), then expires the web's cached runs | `saveGauntletRun` |

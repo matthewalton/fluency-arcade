@@ -1,6 +1,5 @@
 import type { BestRuns } from "@fluency-arcade/core/features/gauntlet/bestRuns";
-
-import type { MissedLists } from "@/features/study/missedLists";
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 
 import { MenuAccountCorner } from "../account/AccountCorner";
 import { AreaBar } from "../hub/AreaBar";

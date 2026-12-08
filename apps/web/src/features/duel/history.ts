@@ -1,6 +1,7 @@
 import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
 import { roundsByGame } from "@fluency-arcade/core/features/gauntlet/gauntlet";
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { DueCard } from "@fluency-arcade/core/game/fsrs/dueCards";
 import type {
@@ -14,7 +15,6 @@ import { recordDuel } from "@/server/history";
 import { loadDaily, loadDueCards, loadMissedLists } from "@/server/reads";
 
 import { recordsDuel } from "../account/progress";
-import type { MissedLists } from "../study/missedLists";
 
 /** A random v4 uuid; crypto.randomUUID needs a secure context, which a LAN address isn't. */
 export function newDuelId(): string {

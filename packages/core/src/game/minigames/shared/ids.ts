@@ -123,6 +123,18 @@ export const duelDirection = (
   FIXED_DIRECTION_MINIGAMES.includes(minigame) ? direction : null;
 
 /**
+ * The prompt kinds a duel of this minigame asks, so the missed and due items
+ * it works in come from them: its one direction's kind, or every kind it may ask.
+ */
+export const promptKindsOf = (
+  minigame: MinigameId,
+  direction: Direction,
+): readonly PromptKind[] =>
+  FIXED_DIRECTION_MINIGAMES.includes(minigame)
+    ? [promptKindFor(minigame, direction)]
+    : MINIGAME_PROMPT_KINDS[minigame];
+
+/**
  * A duel's direction as the server keeps it. Matching pairs had a direction
  * until #323, and a tab still on an older bundle sends one: its rounds are
  * either match kind, so the duel is kept with no direction, like a new one.

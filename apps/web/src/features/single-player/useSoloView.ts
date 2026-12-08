@@ -1,3 +1,4 @@
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import { practiceWayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -6,7 +7,6 @@ import { useLayoutEffect, useReducer, useState } from "react";
 
 import { takeShownMinigame } from "@/features/single-player/minigameLink";
 import { soloView } from "@/features/single-player/soloView";
-import type { MissedLists } from "@/features/study/missedLists";
 import { takePractice } from "@/features/study/practiceLink";
 import { getMinigame, MINIGAMES, practicePool } from "@/game/minigames";
 
