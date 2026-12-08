@@ -10,10 +10,11 @@ import { TopBar } from "../../components/TopBar";
 import n from "../../components/nav.module.css";
 
 type Area = "singlePlayer" | "single" | "versus" | "multiplayer" | "arena";
-/** A screen under the shared top bar: an area or a doors page (`singlePlayer` is the Single player doors page, `single` the minigames area it opens), the Wordbook (the hub's Study card), the leaderboards, the account page, or a legal page (Credits among them). */
+/** A screen under the shared top bar: an area or a doors page (`singlePlayer` is the Single player doors page, `single` the minigames area it opens), the Wordbook (the hub's Study card) and its Progress page, the leaderboards, the account page, or a legal page (Credits among them). */
 export type BarScreen =
   | Area
   | "wordbook"
+  | "progress"
   | "leaderboard"
   | "account"
   | "privacy"
@@ -29,6 +30,7 @@ function screens(t: Translator) {
     multiplayer: { name: t("nav.multiplayer"), strip: n.areaMultiplayer },
     arena: { name: t("nav.arena"), strip: n.areaMultiplayer },
     wordbook: { name: t("wordbook.title"), strip: n.areaStudy },
+    progress: { name: t("progressPage.title"), strip: n.areaStudy },
     leaderboard: {
       name: t("nav.leaderboard"),
       strip: n.areaLeaderboard,
@@ -60,7 +62,7 @@ function screens(t: Translator) {
  * the screen's title strip in its colour beside it, the sound button and
  * the account. BACK goes to the hub, or to the doors page that opens the
  * screen: Single player's for the minigames area, Multiplayer's for Versus
- * and Arena. Escape goes back too, unless a
+ * and Arena, the Wordbook for its Progress page. Escape goes back too, unless a
  * menu or dialog is open (it closes that instead) or the player is typing
  * (a room code, say).
  */
@@ -79,7 +81,9 @@ export async function AreaBar({
       ? "/multiplayer"
       : screen === "single"
         ? "/single-player"
-        : "/";
+        : screen === "progress"
+          ? "/wordbook"
+          : "/";
 
   return (
     <TopBar
