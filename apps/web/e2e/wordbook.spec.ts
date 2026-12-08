@@ -124,8 +124,10 @@ test("search and filters count the matches in each group", async ({ page }) => {
 });
 
 test("a word opened to why it is DUE, then its stats", async ({ page }) => {
-  // An old tab and page in the URL open the Wordbook all the same.
-  await openWordbook(page, "/wordbook?tab=best&page=2&order=most");
+  // An old tab and page in the URL open the Wordbook all the same. Every
+  // DUE row shows: the missed words tie, so any of them may sort past the
+  // group's first rows.
+  await openWordbook(page, "/wordbook?tab=best&page=2&order=most&due=25");
 
   const word = wordRow(page, MISSED[0].target);
 
