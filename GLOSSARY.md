@@ -242,6 +242,10 @@ _Avoid_: Retrievability, strength
 A card whose recall chance is under 90%, or whose last answer was a miss. An account's due cards are worked in early in its solo duels, about one round in three, lowest recall chance first (a missed card counts as lowest), and make up Arena's 1-in-4 personal share (ADR 0027).
 _Avoid_: Overdue, scheduled
 
+**Due tomorrow**:
+An item not DUE now whose soonest card FSRS schedules within the next 24 hours (no time zones). PROGRESS shows how many under its DUE count as "+12 TOMORROW", and FOCUS TODAY's header shows how many are DUE now as "14 DUE"; both follow the Wordbook's search and filters and are left out at 0 (#603).
+_Avoid_: Upcoming, due soon
+
 **FSRS**:
 Free Spaced Repetition Scheduler, the algorithm Anki uses, through the `ts-fsrs` library with its default parameters and 90% desired retention: a right answer is Good, a miss is Again, and every answer is a review (ADR 0027).
 
