@@ -74,7 +74,10 @@ export function Stik({
       }
       data-pose={shown}
       aria-hidden="true"
-      onClick={() => {
+      onClick={(e) => {
+        // Stik inside a link (the WORDBIES door) plays, not follows it.
+        e.preventDefault();
+        e.stopPropagation();
         setTap({
           pose: tapReaction(tap?.pose ?? null),
           from: pose,

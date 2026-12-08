@@ -62,3 +62,15 @@ test("a click on Stik mid-duel keeps the answer box's focus, and a right answer'
   await expect(band(page, en.correct)).toBeVisible();
   await expect(stik(page)).toHaveAttribute("data-pose", "right");
 });
+
+test("a click on Stik in the WORDBIES door plays a reaction and stays on the page", async ({
+  page,
+}) => {
+  await page.goto("/single-player");
+  const doorStik = stik(page);
+
+  await expectHydrated(doorStik);
+  await doorStik.click();
+  await expect(doorStik).toHaveAttribute("data-pose", REACTION);
+  await expect(page).toHaveURL("/single-player");
+});
