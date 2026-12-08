@@ -123,6 +123,53 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
 });
 
 /**
+ * The first two Wordbies' word tags, top and bottom on the page, read in one
+ * go since they walk; the scene's top and bottom come first.
+ */
+const wordbieTags = (page: Page) =>
+  page.getByRole("list", { name: en.wordbies.sceneAria }).evaluate((scene) => {
+    const box = (el: Element | null) => {
+      const r = el?.getBoundingClientRect();
+
+      return r ? { top: r.top, bottom: r.bottom } : null;
+    };
+
+    return [
+      box(scene),
+      ...[...scene.children]
+        .slice(0, 2)
+        .map((walker) => box(walker.firstElementChild)),
+    ];
+  });
+
+test("Wordbies' close word tags stay apart and in the scene above the phone keyboard", async ({
+  page,
+}) => {
+  await page.goto("/wordbies");
+  await page.getByRole("button", { name: en.start }).click();
+  // PACK's one-time keyboard tip comes first.
+  await page.getByRole("button", { name: en.keyboardTip.done }).click();
+  await moveViewport(page, KEYBOARD_UP);
+
+  // The second sets off close behind the first, so its tag takes the next level.
+  await expect
+    .poll(async () => {
+      const [scene, first, second] = await wordbieTags(page);
+
+      return (
+        scene != null &&
+        first != null &&
+        second != null &&
+        (first.bottom <= second.top || second.bottom <= first.top) &&
+        [first, second].every(
+          (tag) => tag.top >= scene.top && tag.bottom <= scene.bottom,
+        )
+      );
+    })
+    .toBe(true);
+});
+
+/**
  * Waits for the carousel to stop sliding to `card`: no transform transition
  * left on the card or the track around it. It slides in steps
  * (steps() in CSS), so Playwright can take it as still between two steps and

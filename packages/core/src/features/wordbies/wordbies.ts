@@ -6,6 +6,7 @@
  */
 import { RULES, WORDBIES, WORDBIES_ID } from "../../config/game.ts";
 import type { PlayedRound, Round } from "../../game/types.ts";
+import { tagLevelAt } from "./wordbiesTags.ts";
 
 /** One wave: how many Wordbies it sends, how long each walks to Stik, and the time between two setting off. */
 export interface Wave {
@@ -38,6 +39,8 @@ export interface Wordbie {
   round: Round;
   spawnAt: number;
   walkMs: number;
+  /** How many tag heights its word tag sits above the lowest, so it doesn't cover a close neighbour's (`tagLevelAt`). */
+  tagLevel: number;
 }
 
 /** An account's Wordbies best in a pack, from its best scores there; 0 before its first run. */
@@ -331,7 +334,10 @@ export function wordbiesReducer(
         startedAt: action.at,
         nextSpawnAt: action.at,
       };
-    case "spawn":
+
+    case "spawn": {
+      const { walkMs } = waveOf(state.wave);
+
       return {
         ...state,
         sent: state.sent + 1,
@@ -343,10 +349,13 @@ export function wordbiesReducer(
             id: state.nextId,
             round: action.round,
             spawnAt: action.at,
-            walkMs: waveOf(state.wave).walkMs,
+            walkMs,
+            tagLevel: tagLevelAt(state.walking, action.at, walkMs),
           },
         ],
       };
+    }
+
     case "clock":
       return live(state) ? clock(state, action.at) : state;
     case "answer":

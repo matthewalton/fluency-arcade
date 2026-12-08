@@ -1,6 +1,6 @@
 /**
  * Unit tests for what a Wordbies run sends to word history and lists as GOT
- * THROUGH, and for the sounds it plays.
+ * THROUGH and KNOCKED OUT, and for the sounds it plays.
  *
  *   pnpm test
  */
@@ -15,7 +15,7 @@ import {
   wordbiesReducer,
   type WordbiesState,
 } from "./wordbies.ts";
-import { gotThrough, wordbiesRecord } from "./wordbiesRecord.ts";
+import { gotThrough, knockedOut, wordbiesRecord } from "./wordbiesRecord.ts";
 import { wordbiesSounds } from "./wordbiesSounds.ts";
 
 const round = (id: string): Round => ({
@@ -75,6 +75,27 @@ describe("gotThrough", () => {
     assert.deepEqual(
       gotThrough(run).map((m) => m.round.itemId),
       ["night"],
+    );
+  });
+});
+
+describe("knockedOut", () => {
+  it("lists the words the player knocked out, in the order they did", () => {
+    const more = wordbiesReducer(run, {
+      type: "spawn",
+      round: round("grave"),
+      at: 15_000,
+    });
+    const both = wordbiesReducer(more, {
+      type: "answer",
+      hit: 3,
+      given: "grave!",
+      at: 16_000,
+    });
+
+    assert.deepEqual(
+      knockedOut(both).map((r) => r.round.itemId),
+      ["moon", "grave"],
     );
   });
 });

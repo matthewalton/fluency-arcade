@@ -34,13 +34,11 @@ function Walker({
     "--walked": `${walked}ms`,
     "--walk": `${wordbie.walkMs}ms`,
     "--steps": Math.round(wordbie.walkMs / WALK_FRAME_MS),
+    "--level": wordbie.tagLevel,
   } as CSSProperties;
 
   return (
-    <li
-      className={`${w.walker} ${wordbie.id % 2 ? w.lifted : ""} ${closest ? w.closest : ""}`}
-      style={style}
-    >
+    <li className={`${w.walker} ${closest ? w.closest : ""}`} style={style}>
       <LangSpan t={wordbie.round.prompt} className={w.tag} />
       <span className={w.wordbie} aria-hidden="true" />
     </li>
@@ -52,14 +50,11 @@ function Knockout({ fallen }: { fallen: Fallen }) {
   const { wordbie, at } = fallen;
   const style = {
     "--x": 1 - Math.min(1, (at - wordbie.spawnAt) / wordbie.walkMs),
+    "--level": wordbie.tagLevel,
   } as CSSProperties;
 
   return (
-    <li
-      className={`${w.walker} ${w.fallen} ${wordbie.id % 2 ? w.lifted : ""}`}
-      style={style}
-      aria-hidden="true"
-    >
+    <li className={`${w.walker} ${w.fallen}`} style={style} aria-hidden="true">
       <LangSpan t={wordbie.round.reveal} className={`${w.tag} ${w.tagHit}`} />
       <span className={w.plusOne}>+1</span>
       <span className={`${w.wordbie} ${w.knockout}`} />

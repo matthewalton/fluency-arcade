@@ -250,6 +250,8 @@ export const en = {
     enterAria: "Send answer",
     result: "SCORE {score} · WAVE {wave}",
     gotThrough: "GOT THROUGH · {n}",
+    /** Game over's folded list of the words the player knocked out this run. */
+    knockedOut: "KNOCKED OUT · {n}",
     /** The scene, for screen readers: the words walking at Stik, closest first. */
     sceneAria: "Wordbies walking at Stik",
   },
