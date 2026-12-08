@@ -20,6 +20,10 @@ import { test } from "./fixtures/versus";
 // or the match did): a click gives up rather than wait out the whole test.
 test.use({ actionTimeout: 15_000 });
 
+// FIND OPPONENT pairs any two accounts searching: this file's tests, run at
+// once, could pair a player with the other test's rival (#627).
+test.describe.configure({ mode: "default" });
+
 /** This player's own hearts in the Arena HUD, showing `n` left. */
 const ownHearts = (page: Page, n: number) =>
   page.getByRole("img", {
