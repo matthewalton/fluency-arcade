@@ -184,7 +184,7 @@ export function practiceWords(
 }
 
 /** A practice duel deals the missed words themselves, each its own round. */
-export function startPracticeDraw(
+function startPracticeDraw(
   pack: LanguagePack,
   opts: MinigameOptions,
   itemIds: readonly string[],

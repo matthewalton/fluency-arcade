@@ -33,27 +33,6 @@ export type WordbookEntry = {
   averageMs: number | null;
 };
 
-/** One page of one Wordbook tab, with the counts the whole Wordbook shows. */
-export type Wordbook = {
-  /** Items the account has been asked at all. */
-  seen: number;
-  /** Every item missed at least once. */
-  missedCount: number;
-  /** Every item answered at least `WORDBOOK.bestMinAnswers` times. */
-  bestCount: number;
-  /** The page returned: the one asked for, or the last page if that was past the end. */
-  page: number;
-  pageCount: number;
-  /** Up to `WORDBOOK.pageSize` items, in the tab's order; empty when `list` is sent instead. */
-  entries: WordbookEntry[];
-  /**
-   * The tab's whole list, in its order, when it was asked for (while the
-   * search or a filter is on, which the browser applies, by its own clock);
-   * null when only a page was.
-   */
-  list: WordbookEntry[] | null;
-};
-
 /** One distinct wrong answer to an item: what was given, in which prompt kind, and how often. */
 export type WrongAnswer = { given: string; kind: PromptKind; count: number };
 
