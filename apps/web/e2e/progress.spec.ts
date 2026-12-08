@@ -55,10 +55,8 @@ test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
   await expect(wrongAnswer(page, "zzzz")).toBeVisible();
 });
 
-// Opened at the Wordbook, and the countdown run down with the clock: on a
-// CI phone the hub, the Wordbook and the duel's countdown in real time took
-// the whole 30s, so the test ran out on GO! (#631). STUDY to the Wordbook is
-// in wordbookCache.spec.ts.
+// The countdown is run down with the clock, never waited out (#631). STUDY to
+// the Wordbook is in wordbookCache.spec.ts.
 test("the Wordbook practises the missed words", async ({ page, signedIn }) => {
   const { meta } = getPackShell(PACK);
   const missed = WORDS.slice(0, PRACTICE_MIN_MISSED);
