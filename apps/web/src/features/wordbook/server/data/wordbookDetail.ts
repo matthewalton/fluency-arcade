@@ -11,12 +11,10 @@ import { rightRun } from "@fluency-arcade/core/features/wordbook/wordbookRun";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { and, desc, eq } from "drizzle-orm";
 
-import { wrongAnswers } from "@/features/study/wrongAnswers";
-
 import { getDb } from "../../../../server/db";
 import { duel, itemStat, roundResult } from "../../../../server/schema";
 import { loadItemIds } from "./wordbookItems";
-import { averageOf, firstSeenAt, misses, right } from "./wordbookTotals";
+import { firstSeenAt, misses, right } from "./wordbookTotals";
 
 import "server-only";
 
@@ -57,7 +55,6 @@ async function loadItemDetail(
       .limit(WORDBOOK.roundsRead),
     getDb()
       .select({
-        averageMs: averageOf(userId, packId, itemId),
         right,
         misses,
         firstSeenAt,
@@ -80,8 +77,6 @@ async function loadItemDetail(
 
   return {
     rightInARow: rightRun(rounds.map((r) => r.outcome)),
-    averageMs: item.averageMs,
-    wrongAnswers: wrongAnswers(rounds, WORDBOOK.wrongAnswersShown),
     recall: itemRecall(
       rounds.map((r) => ({ promptKind: r.kind, outcome: r.outcome, at: r.at })),
       new Date(),

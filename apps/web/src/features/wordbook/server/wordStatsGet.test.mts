@@ -14,8 +14,6 @@ import { wordStatsGet } from "./wordStatsGet.ts";
 
 const DETAIL: WordbookDetail = {
   rightInARow: 3,
-  averageMs: 2400,
-  wrongAnswers: [{ given: "gata", kind: "toBase", count: 2 }],
   recall: 0.52,
   right: 9,
   total: 14,

@@ -31,17 +31,10 @@ export type WordbookEntry = {
   averageMs: number | null;
 };
 
-/** One distinct wrong answer to an item: what was given, in which prompt kind, and how often. */
-export type WrongAnswer = { given: string; kind: PromptKind; count: number };
-
 /** What the round log adds when a wordbook row opens. */
 export type WordbookDetail = {
   /** Right answers in a row, newest first, across prompt kinds: the STREAK. */
   rightInARow: number;
-  /** Mean time to answer over every round, timeouts left out; null if never answered. */
-  averageMs: number | null;
-  /** Distinct wrong answers, most often given first. */
-  wrongAnswers: WrongAnswer[];
   /** The chance it is answered right now, 0 to 1 (`itemRecall`); null for an item only typed in Typing race. */
   recall: number | null;
   /** Right answers and all answers, all time. */

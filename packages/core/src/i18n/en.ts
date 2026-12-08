@@ -1,6 +1,6 @@
 import type { Label } from "../features/wordbook/itemLabel.ts";
 import type { MinigameId } from "../game/minigames/shared/ids.ts";
-import type { PromptKind, Reason } from "../game/types.ts";
+import type { Reason } from "../game/types.ts";
 
 /**
  * The English interface text: the default interface language, and the shape
@@ -862,8 +862,6 @@ export const en = {
     recallMeta: "{n}% RECALL",
     seenMeta: "{n, plural, one {SEEN ONCE} other {SEEN # TIMES}}",
     lastSeen: "LAST SEEN {when}",
-    /** An opened row's WHY line: the label's name, then the reason for it. */
-    whyLabel: "WHY {label}",
     why: {
       dueRecall: "{n}% chance you remember it now.",
       dueMissed: "Missed on {at, date, ::dMMM}.",
@@ -876,27 +874,9 @@ export const en = {
       learning: "Due again in {n, plural, one {# day} other {# days}}.",
     },
     rightOf: "{right} OF {total} RIGHT",
-    byPrompt: "BY PROMPT",
-    promptKinds: {
-      toTarget: "Type it in {language}",
-      toBase: "Type it in {language}",
-      gap: "Gap sentences",
-      matchToTarget: "Pair with {language}",
-      matchToBase: "Pair with {language}",
-      typing: "Typing race",
-    } satisfies Record<PromptKind, string>,
-    meterAria: "{n}% right",
-    rightInARow: "RIGHT IN A ROW",
-    /** An opened row's run: its longest misses in a row in one prompt kind of the chosen game. */
-    missedInARow: "MISSED IN A ROW",
-    tooSlow: "TOO SLOW",
-    averageAnswer: "AVERAGE ANSWER",
     firstSeen: "FIRST SEEN",
     seconds: "{n}s",
     none: "-",
-    wrongAnswers: "YOUR WRONG ANSWERS",
-    times: "×{n}",
-    timesAria: "{n} times",
     /** An opened row's word card (round 55, M3 · final): the recall chance, four facts and BY GAME. */
     card: {
       howWell: "HOW WELL YOU KNOW IT",
