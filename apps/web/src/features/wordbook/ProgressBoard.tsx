@@ -56,7 +56,7 @@ export function ProgressBoard({
             key={label}
             label={label}
             n={counts[label]}
-            tomorrow={label === "due" ? tomorrow : undefined}
+            tomorrow={tomorrow}
           />
         ))}
       </div>
@@ -76,9 +76,9 @@ export function ProgressBoard({
 }
 
 /**
- * One label's count, a link to its group while it has items. DUE's
- * (`tomorrow` given) always keeps the line under it, so nothing moves:
- * "+n TOMORROW", empty at 0, a block while it loads.
+ * One label's count, a link to its group while it has items. DUE's always
+ * keeps the line under it, so nothing moves: "+n TOMORROW", empty at 0, a
+ * block while `tomorrow` loads (null). Other labels leave `tomorrow` unused.
  */
 function LabelCount({
   label,
@@ -87,7 +87,7 @@ function LabelCount({
 }: {
   label: Label;
   n: number;
-  tomorrow?: number | null;
+  tomorrow: number | null;
 }) {
   const t = useTranslations();
   const name = t(`wordbook.labels.${label}`);
@@ -100,7 +100,7 @@ function LabelCount({
         {name}
       </span>
       <span className={b.countN}>{n}</span>
-      {tomorrow !== undefined && (
+      {label === "due" && (
         <span className={b.tomorrow}>
           {tomorrow === null ? (
             <span className={`${b.block} ${b.tomorrowBlock}`} />
@@ -122,7 +122,7 @@ function LabelCount({
       href={`#${groupAnchor(label)}`}
       className={className}
       aria-label={
-        tomorrow
+        label === "due" && tomorrow
           ? t("wordbook.progress.dueTomorrowAria", { n, tomorrow })
           : t("wordbook.progress.countAria", { n, label: name.toLowerCase() })
       }
