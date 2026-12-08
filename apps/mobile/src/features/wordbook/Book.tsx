@@ -4,12 +4,14 @@ import {
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import { shownGroups } from "@fluency-arcade/core/features/wordbook/shownGroups";
+import type { AppWordbook } from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
   NO_FILTERS,
   packTiers,
   type WordbookFilters,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { loadPack } from "@fluency-arcade/core/packs/index";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
 import { use } from "react";
 import { useTranslations } from "use-intl";
@@ -19,6 +21,7 @@ import { Groups } from "./Groups";
 import { Empty, LoadFailed, Message } from "./Messages";
 import { Panel } from "./Panel";
 import { ProgressBoard } from "./ProgressBoard";
+import type { GroupJump } from "./useGroupJump";
 import type { WordbookPlace } from "./Wordbook";
 import { wordbookQuery } from "./wordbookQueries";
 import { WordbookSkeleton } from "./WordbookSkeleton";
@@ -34,11 +37,13 @@ import { WordbookTools } from "./WordbookTools";
 export function Book({
   packId,
   place,
+  jump,
   onFilters,
   onMore,
 }: {
   packId: string;
   place: WordbookPlace;
+  jump: GroupJump;
   onFilters: (filters: WordbookFilters) => void;
   onMore: (label: Label) => void;
 }) {
@@ -56,13 +61,8 @@ export function Book({
     );
   }
 
-  const { book, boards } = data;
-  const top = (
-    <>
-      <FocusBoard pack={pack} focus={boards.focus} weak={boards.weak} />
-      <ProgressBoard counts={book.counts} weeks={boards.weeks} />
-    </>
-  );
+  const { book } = data;
+  const top = <Boards pack={pack} data={data} onJump={jump.jump} />;
 
   if (LABELS.every((label) => book.counts[label] === 0)) {
     return (
@@ -106,10 +106,33 @@ export function Book({
             groups={groups}
             at={book.at}
             game={filters.game}
+            groupRef={jump.groupRef}
             onMore={onMore}
           />
         )}
       </Panel>
+    </>
+  );
+}
+
+/** FOCUS TODAY over PROGRESS, whose counts jump to their groups. */
+function Boards({
+  pack,
+  data: { book, boards },
+  onJump,
+}: {
+  pack: LanguagePack;
+  data: AppWordbook;
+  onJump: (label: Label) => void;
+}) {
+  return (
+    <>
+      <FocusBoard pack={pack} focus={boards.focus} weak={boards.weak} />
+      <ProgressBoard
+        counts={book.counts}
+        weeks={boards.weeks}
+        onJump={onJump}
+      />
     </>
   );
 }

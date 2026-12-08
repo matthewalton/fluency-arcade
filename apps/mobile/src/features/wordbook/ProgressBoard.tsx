@@ -3,7 +3,7 @@ import {
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { colors, fonts } from "@/theme/theme";
@@ -14,16 +14,19 @@ import { ProgressCharts } from "./ProgressCharts";
 
 /**
  * PROGRESS (board Wb52Progress, narrow): one count per label in the list's
- * order, two to a row, over the SOLID ITEMS and RIGHT ANSWERS charts. In the
+ * order, two to a row, each scrolling to its group (one with no items has
+ * none), over the SOLID ITEMS and RIGHT ANSWERS charts. In the
  * account's first week, a line takes the charts' place.
  */
 export function ProgressBoard({
   counts,
   weeks,
+  onJump,
 }: {
   /** The list's label counts. */
   counts: Record<Label, number>;
   weeks: WordbookBoards["weeks"];
+  onJump: (label: Label) => void;
 }) {
   const t = useTranslations();
   const firstWeek = weeks.length <= 1;
@@ -41,21 +44,39 @@ export function ProgressBoard({
         </Text>
       </View>
       <View style={styles.counts}>
-        {LABELS.map((label) => (
-          <View
-            key={label}
-            accessible
-            style={[styles.count, { backgroundColor: LABEL_COLOR[label] }]}
-          >
-            <View style={styles.countName}>
-              <LabelMeter label={label} size={6} />
-              <Text style={styles.countLabel}>
-                {t(`wordbook.labels.${label}`)}
-              </Text>
+        {LABELS.map((label) => {
+          const name = t(`wordbook.labels.${label}`);
+          const style = [styles.count, { backgroundColor: LABEL_COLOR[label] }];
+          const inner = (
+            <>
+              <View style={styles.countName}>
+                <LabelMeter label={label} size={6} />
+                <Text style={styles.countLabel}>{name}</Text>
+              </View>
+              <Text style={styles.countN}>{counts[label]}</Text>
+            </>
+          );
+
+          // A label with no items has no group to jump to.
+          return counts[label] > 0 ? (
+            <Pressable
+              key={label}
+              accessibilityRole="button"
+              accessibilityLabel={t("wordbook.progress.countAria", {
+                n: counts[label],
+                label: name.toLowerCase(),
+              })}
+              onPress={() => onJump(label)}
+              style={({ pressed }) => [style, pressed && styles.pressed]}
+            >
+              {inner}
+            </Pressable>
+          ) : (
+            <View key={label} accessible style={style}>
+              {inner}
             </View>
-            <Text style={styles.countN}>{counts[label]}</Text>
-          </View>
-        ))}
+          );
+        })}
       </View>
       {firstWeek ? (
         <Text style={[boardStyles.text, styles.muted]}>
@@ -81,6 +102,8 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.ink,
   },
+  // Pressed in, as a button.
+  pressed: { transform: [{ translateX: 2 }, { translateY: 2 }] },
   countName: { flexDirection: "row", alignItems: "center", gap: 6 },
   countLabel: {
     fontFamily: fonts.pixel,

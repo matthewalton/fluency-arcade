@@ -14,6 +14,7 @@ import { PixelArt } from "@/components/ui/PixelArt";
 import { colors, fonts } from "@/theme/theme";
 
 import { LABEL_COLOR, LabelMeter } from "./LabelMeter";
+import type { GroupJump } from "./useGroupJump";
 import { DOWN_ROWS, UP_ROWS, WordbookRow } from "./WordbookRow";
 
 /**
@@ -26,6 +27,7 @@ export function Groups({
   groups,
   at,
   game,
+  groupRef,
   onMore,
 }: {
   pack: LanguagePack;
@@ -33,6 +35,8 @@ export function Groups({
   /** When the labels were worked out, for the WHY line. */
   at: Date;
   game: GameFilter;
+  /** Where a PROGRESS count jumps to: each group's view. */
+  groupRef: GroupJump["groupRef"];
   onMore: (label: Label) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -45,6 +49,7 @@ export function Groups({
             key={label}
             label={label}
             group={groups[label]}
+            viewRef={groupRef(label)}
             onMore={() => onMore(label)}
           >
             {groups[label].rows.map((e) => (
@@ -74,33 +79,35 @@ export function Groups({
 function Group({
   label,
   group,
+  viewRef,
   onMore,
   children,
 }: {
   label: Label;
   group: ShownGroup<GroupedEntry>;
+  viewRef: ReturnType<GroupJump["groupRef"]>;
   onMore: () => void;
   children: React.ReactNode;
 }) {
   const t = useTranslations();
   const [unfolded, setUnfolded] = useState(true);
+  const name = t(`wordbook.labels.${label}`);
   const count =
     group.matched === null
       ? String(group.total)
       : t("wordbook.filteredCount", { n: group.matched, total: group.total });
 
   return (
-    <View style={styles.group}>
+    <View ref={viewRef} style={styles.group}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={`${name}, ${count}`}
         accessibilityState={{ expanded: unfolded }}
         onPress={() => setUnfolded(!unfolded)}
         style={[styles.head, { backgroundColor: LABEL_COLOR[label] }]}
       >
         <LabelMeter label={label} size={8} />
-        <Text accessibilityRole="header" style={styles.name}>
-          {t(`wordbook.labels.${label}`)}
-        </Text>
+        <Text style={styles.name}>{name}</Text>
         <Text style={styles.count}>{count}</Text>
         <View style={styles.chevron}>
           <PixelArt

@@ -15,6 +15,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import { Book } from "./Book";
+import { useGroupJump } from "./useGroupJump";
 import { WordbookSkeleton } from "./WordbookSkeleton";
 
 /** What the list shows: how many rows each label's group shows, and the search and filters. */
@@ -28,47 +29,49 @@ const START: WordbookPlace = { shown: FIRST_SHOWN, filters: NO_FILTERS };
  * then FOCUS TODAY, PROGRESS and the white panel with the search, FILTER and
  * the items grouped by label, all in one scroll. Until the pack's words and
  * the account's Wordbook are here, a skeleton in that layout. Changing the
- * search or a filter shows each group's first rows again.
+ * search or a filter shows each group's first rows again. A PROGRESS count
+ * scrolls to its group.
  */
 export function Wordbook({ packId }: { packId: string }) {
   const t = useTranslations();
   const router = useRouter();
   const [place, setPlace] = useState(START);
+  const { scroll, content, groupRef, jump } = useGroupJump();
 
   return (
     <Screen>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.page}
-      >
-        <View style={styles.bar}>
-          <PixelButton
-            variant="quiet"
-            label="<"
-            accessibilityLabel={t("nav.backAria")}
-            onPress={() => router.dismissTo("/")}
-            style={styles.back}
-          />
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled">
+        <View ref={content} style={styles.page}>
+          <View style={styles.bar}>
+            <PixelButton
+              variant="quiet"
+              label="<"
+              accessibilityLabel={t("nav.backAria")}
+              onPress={() => router.dismissTo("/")}
+              style={styles.back}
+            />
+          </View>
+          <Text accessibilityRole="header" style={styles.title}>
+            {t("wordbook.title")}
+          </Text>
+          <Suspense fallback={<WordbookSkeleton />}>
+            <Book
+              packId={packId}
+              place={place}
+              jump={{ groupRef, jump }}
+              onFilters={(filters) => setPlace({ shown: FIRST_SHOWN, filters })}
+              onMore={(label) =>
+                setPlace({
+                  ...place,
+                  shown: {
+                    ...place.shown,
+                    [label]: place.shown[label] + WORDBOOK.groupMore,
+                  },
+                })
+              }
+            />
+          </Suspense>
         </View>
-        <Text accessibilityRole="header" style={styles.title}>
-          {t("wordbook.title")}
-        </Text>
-        <Suspense fallback={<WordbookSkeleton />}>
-          <Book
-            packId={packId}
-            place={place}
-            onFilters={(filters) => setPlace({ shown: FIRST_SHOWN, filters })}
-            onMore={(label) =>
-              setPlace({
-                ...place,
-                shown: {
-                  ...place.shown,
-                  [label]: place.shown[label] + WORDBOOK.groupMore,
-                },
-              })
-            }
-          />
-        </Suspense>
       </ScrollView>
     </Screen>
   );
