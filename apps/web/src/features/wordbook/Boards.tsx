@@ -1,3 +1,4 @@
+import type { DueForecast } from "@fluency-arcade/core/features/wordbook/dueForecast";
 import type { Label } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 
@@ -13,16 +14,27 @@ import b from "./boards.module.css";
  */
 export function Boards({
   counts,
+  forecast,
   boards,
 }: {
   /** The list's label counts. */
   counts: Record<Label, number>;
+  /** DUE now and due tomorrow, following the search and filters; null while they load. */
+  forecast: DueForecast | null;
   boards: WordbookBoards;
 }) {
   return (
     <div className={b.band}>
-      <FocusBoard focus={boards.focus} weak={boards.weak} />
-      <ProgressBoard counts={counts} weeks={boards.weeks} />
+      <FocusBoard
+        focus={boards.focus}
+        weak={boards.weak}
+        due={forecast?.due ?? null}
+      />
+      <ProgressBoard
+        counts={counts}
+        tomorrow={forecast?.tomorrow ?? null}
+        weeks={boards.weeks}
+      />
     </div>
   );
 }

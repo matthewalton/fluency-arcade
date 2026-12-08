@@ -1,10 +1,17 @@
 "use client";
 
+import {
+  type DueForecast,
+  dueForecast,
+} from "@fluency-arcade/core/features/wordbook/dueForecast";
 import { itemFacts } from "@fluency-arcade/core/features/wordbook/itemFacts";
 import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import { shownGroups } from "@fluency-arcade/core/features/wordbook/shownGroups";
-import type { WordbookGroups } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type {
+  GroupedEntry,
+  WordbookBoards,
+  WordbookGroups,
+} from "@fluency-arcade/core/features/wordbook/wordbook";
 import { isFiltering } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,6 +27,24 @@ import { WordbookLink } from "./WordbookLink";
 import w from "./wordbook.module.css";
 
 /**
+ * The due counts the boards show: every item's from the server, or the
+ * matches' while the search or a filter is on; null while every item is
+ * still on its way to filter.
+ */
+function forecastOf(
+  book: WordbookGroups,
+  matches: GroupedEntry[] | "loading" | null,
+): DueForecast | null {
+  if (matches === "loading") {
+    return null;
+  }
+
+  return matches
+    ? dueForecast(matches, book.at)
+    : { due: book.counts.due, tomorrow: book.tomorrow };
+}
+
+/**
  * No words yet: the boards (FOCUS TODAY's PLAY among them) over the empty
  * list, which has its own PLAY only when the boards didn't load.
  */
@@ -32,7 +57,13 @@ function NoWords({
 }) {
   return (
     <>
-      {boards && <Boards counts={book.counts} boards={boards} />}
+      {boards && (
+        <Boards
+          counts={book.counts}
+          forecast={forecastOf(book, null)}
+          boards={boards}
+        />
+      )}
       <div className={w.panel}>
         <Empty play={!boards} />
       </div>
@@ -105,7 +136,13 @@ export function Book({
 
   return (
     <>
-      {boards && <Boards counts={book.counts} boards={boards} />}
+      {boards && (
+        <Boards
+          counts={book.counts}
+          forecast={forecastOf(book, matches)}
+          boards={boards}
+        />
+      )}
       <div className={w.panel}>
         <ListHead nav={nav} matches={matches} />
         {found?.length === 0 ? (

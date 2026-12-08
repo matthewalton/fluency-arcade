@@ -761,6 +761,8 @@ export const en = {
     focus: {
       title: "FOCUS TODAY",
       count: "{n, plural, one {# ITEM} other {# ITEMS}}",
+      /** Next to the item count: the items DUE now. */
+      due: "{n, number} DUE",
       itemsLabel: "Items to practise",
       weakTitle: "WEAK SPOT",
       /** {kind} is a prompt kind as players see it (`kinds`, or "Korean to English"); {right} and {rest} are whole percents. */
@@ -782,6 +784,10 @@ export const en = {
       firstWeek: "FIRST WEEK",
       /** A label count's name; {label} is the label in lower case. */
       countAria: "{n} {label}: show them",
+      /** Under the DUE count: items not due now that come due within 24 hours. */
+      tomorrow: "+{n, number} TOMORROW",
+      /** The DUE count's name when items come due tomorrow. */
+      dueTomorrowAria: "{n} due, {tomorrow} more tomorrow: show them",
       solid: "SOLID ITEMS",
       right: "RIGHT ANSWERS",
       percent: "{n}%",

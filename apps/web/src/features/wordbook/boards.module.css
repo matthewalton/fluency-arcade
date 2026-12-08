@@ -52,6 +52,13 @@
   letter-spacing: 1px;
 }
 
+/* FOCUS TODAY's DUE count, next to the item count in its type. */
+.dueCount {
+  font-size: calc(13px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
 /* Sentences: the weak spot, the new account's line, the first week's line. */
 .text {
   margin: 0;
@@ -153,6 +160,15 @@
   font-size: calc(28px * var(--s));
   font-weight: 700;
   line-height: 1;
+}
+
+/* PROGRESS's due tomorrow line, under the DUE count; its height kept when empty. */
+.tomorrow {
+  min-height: calc(12px * var(--s));
+  font-size: calc(12px * var(--s));
+  line-height: 1;
+  color: var(--muted);
+  letter-spacing: 1px;
 }
 
 .charts {
@@ -260,6 +276,16 @@
   width: 44px;
   height: calc(28px * var(--s));
   background: rgb(42 36 64 / 12%);
+}
+
+.dueBlock {
+  width: 52px;
+  height: calc(13px * var(--s));
+}
+
+.tomorrowBlock {
+  width: 88px;
+  height: calc(12px * var(--s));
 }
 
 .valueBlock {
