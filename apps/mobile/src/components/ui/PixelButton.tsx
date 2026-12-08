@@ -57,6 +57,7 @@ export function PixelButton({
       style={({ pressed }) => [
         styles.button,
         styles[variant],
+        icon !== undefined && styles.withIcon,
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,
@@ -78,8 +79,6 @@ export function PixelButton({
 
 const styles = StyleSheet.create({
   button: {
-    flexDirection: "row",
-    gap: 10,
     alignItems: "center",
     justifyContent: "center",
     minHeight: 44,
@@ -93,6 +92,8 @@ const styles = StyleSheet.create({
     boxShadow: pixelShadow(4),
   },
   quiet: { borderColor: colors.line },
+  // The icon before the label, on one line.
+  withIcon: { flexDirection: "row", gap: 10 },
   // Pressed in: the block moves onto its shadow.
   pressed: { transform: [{ translateX: 2 }, { translateY: 2 }] },
   disabled: { opacity: 0.55 },
