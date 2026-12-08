@@ -1,6 +1,7 @@
 import {
   isFiltering,
   NO_FILTERS,
+  type WordbookFilters,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import {
   Modal,
@@ -16,29 +17,24 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import { FilterFields } from "./FilterFields";
-import type { WordbookPlace } from "./Wordbook";
 
 /**
- * ORDER AND FILTERS, the web's phone dialog: MISSED's ORDER (`showOrder`),
- * the Game and Difficulty filters, MISSED's When and Run, and CLEAR FILTERS
- * while anything narrows the list. Each choice applies at once; × or the
+ * The filters, the web's phone dialog: the Game and Difficulty filters, and
+ * CLEAR FILTERS while anything narrows the list. Each choice applies at once; × or the
  * device's back closes it.
  */
 export function FilterDialog({
-  place,
-  onPlace,
+  filters,
+  onFilters,
   tiers,
-  showOrder,
   onClose,
 }: {
-  place: WordbookPlace;
-  onPlace: (place: WordbookPlace) => void;
+  filters: WordbookFilters;
+  onFilters: (filters: WordbookFilters) => void;
   tiers: readonly number[];
-  showOrder: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations();
-  const { filters } = place;
 
   return (
     <Modal transparent animationType="none" onRequestClose={onClose}>
@@ -46,7 +42,7 @@ export function FilterDialog({
         <View style={styles.dialog} accessibilityViewIsModal>
           <View style={styles.head}>
             <Text accessibilityRole="header" style={styles.title}>
-              {t("wordbook.filtersTitle")}
+              {t("wordbook.filterTitle")}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -59,17 +55,16 @@ export function FilterDialog({
           </View>
           <ScrollView contentContainerStyle={styles.body}>
             <FilterFields
-              place={place}
-              onPlace={onPlace}
+              filters={filters}
+              onFilters={onFilters}
               tiers={tiers}
-              showOrder={showOrder}
             />
             {isFiltering(filters) && (
               <PixelButton
                 variant="quiet"
                 label={t("wordbook.clearFilters")}
                 onPress={() => {
-                  onPlace({ ...place, filters: NO_FILTERS });
+                  onFilters(NO_FILTERS);
                   onClose();
                 }}
                 style={styles.clear}

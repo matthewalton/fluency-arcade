@@ -1,10 +1,6 @@
-import { rowMeta } from "@fluency-arcade/core/features/wordbook/rowText";
-import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type {
-  GameFilter,
-  WordbookOrder,
-  WordbookTab,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import { labelMeta } from "@fluency-arcade/core/features/wordbook/labelText";
+import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { GameFilter } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { langText, targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -19,30 +15,29 @@ import { colors, fonts } from "@/theme/theme";
 import { WordbookDetails } from "./WordbookDetails";
 import { wordStatsQuery } from "./wordbookQueries";
 
-/** The row's 7 × 4 chevron, the web's: down while shut, up while open. */
-const DOWN_ROWS = ["1000001", "0100010", "0010100", "0001000"] as const;
-const UP_ROWS = ["0001000", "0010100", "0100010", "1000001"] as const;
+/** The 7 × 4 chevron of a row and a group's header, the web's: down while shut, up while open. */
+export const DOWN_ROWS = ["1000001", "0100010", "0010100", "0001000"] as const;
+export const UP_ROWS = ["0001000", "0010100", "0100010", "1000001"] as const;
 
 const TONE_INK = { good: colors.goodInk, bad: colors.badInk } as const;
 
 /**
- * One item of a tab's list: its words and the stat the list sorts by.
- * Tapping opens it to show its stats; pressing down already asks for them,
- * so most opens show them at once.
+ * One item of a label's group: its words and its label's stat. Tapping
+ * opens it to show why it has the label and its stats; pressing down
+ * already asks for them, so most opens show them at once.
  */
 export function WordbookRow({
   pack,
   entry,
-  tab,
-  order,
+  at,
   game,
   open,
   onToggle,
 }: {
   pack: LanguagePack;
-  entry: WordbookEntry;
-  tab: WordbookTab;
-  order: WordbookOrder;
+  entry: GroupedEntry;
+  /** When the labels were worked out, for the WHY line. */
+  at: Date;
   /** The Game filter, so the opened row's run is the one RUN filtered by. */
   game: GameFilter;
   open: boolean;
@@ -58,7 +53,7 @@ export function WordbookRow({
 
   const { target, base } = pack.meta;
   const baseWord = item.kind === "word" ? item.base[0] : item.base;
-  const { main, sub, tone } = rowMeta(entry, tab, order, t);
+  const { main, sub, tone } = labelMeta(entry.label, entry, t);
   // Pressing down asks for the stats before the tap opens the row.
   const prefetch = async () => {
     try {
@@ -101,7 +96,9 @@ export function WordbookRow({
           />
         </View>
       </Pressable>
-      {open && <WordbookDetails pack={pack} entry={entry} game={game} />}
+      {open && (
+        <WordbookDetails pack={pack} entry={entry} at={at} game={game} />
+      )}
     </View>
   );
 }

@@ -202,4 +202,6 @@ export const multipleChoiceRules: RoundRules = {
   sampleRound: (pack) =>
     buildChoiceRound(pack, askableWords(pack)[0], "toTarget", false),
   startDraw: startChoiceDraw,
+  startPracticeDraw: (pack, _opts, itemIds) =>
+    startChoicePracticeDraw(pack, itemIds),
 };

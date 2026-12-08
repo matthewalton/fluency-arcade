@@ -2,6 +2,7 @@ import {
   dailyDraw,
   dailyWords,
 } from "@fluency-arcade/core/features/daily/daily";
+import { keepOnly } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { answered } from "@fluency-arcade/core/game/answer";
 import { duelReducer, initialDuel } from "@fluency-arcade/core/game/duel";
 import type {
@@ -21,7 +22,10 @@ import { useRoundClock } from "./useRoundClock";
  * (`useRoundClock`), and plays its sound effects. Every rule is core's.
  * `best` is the account's best score in this minigame, null for a guest and
  * until it loads. `daily` makes it the daily challenge: the set of that UTC
- * day, in order, ending after its last item.
+ * day, in order, ending after its last item. `practice` makes it a practice
+ * duel of exactly those items (FOCUS TODAY's), any tier, keeping no best
+ * score: all of them the first time, then on START AGAIN those not answered
+ * right since, until every one has been, then all again (as the web's).
  */
 export function useSoloDuel(
   pack: LanguagePack,
@@ -29,14 +33,18 @@ export function useSoloDuel(
   opts: MinigameOptions,
   best: number | null,
   daily: { day: string } | null = null,
+  practice: readonly string[] | null = null,
 ) {
   // Opens on the ready screen; START runs the countdown, then the first round.
-  const [state, dispatch] = useReducer(duelReducer, undefined, () =>
-    initialDuel(rules.sampleRound(pack, opts), {
+  // A practice duel counts its items as missed until each is answered right.
+  const [state, dispatch] = useReducer(duelReducer, undefined, () => ({
+    ...initialDuel(rules.sampleRound(pack, opts), {
       minigame: rules.id,
       dailyTotal: daily && dailyWords(pack, daily.day).length,
+      practice: practice != null,
     }),
-  );
+    lastMissed: practice && [...practice],
+  }));
   // The duel's draw order; each duel, START AGAIN included, starts a fresh one.
   const drawRef = useRef<RoundDraw | null>(null);
 
@@ -45,11 +53,18 @@ export function useSoloDuel(
     dispatch({ type: "loadBest", best });
   }, [best]);
 
+  /** A practice duel's draw: its items still missed, or all of them again. */
+  const practiceDraw = (items: readonly string[]) => {
+    const left = keepOnly(items, state.lastMissed ?? []);
+
+    return rules.startPracticeDraw?.(pack, opts, left.length ? left : items);
+  };
+
   // GO: a fresh draw order and the first round.
   const begin = () => {
     const draw = daily
       ? dailyDraw(pack, daily.day)
-      : rules.startDraw(pack, opts);
+      : ((practice && practiceDraw(practice)) ?? rules.startDraw(pack, opts));
 
     drawRef.current = draw;
     dispatch({ type: "start", round: draw.next(), at: performance.now() });

@@ -11,7 +11,6 @@ import type {
   Outcome,
   Phase,
   Round,
-  RoundDraw,
   RoundRules,
 } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -78,11 +77,11 @@ export type Minigame =
 export type StripMinigame = MinigameRules & Practised & StripView;
 
 /**
- * How a minigame deals a practice duel of an account's missed items, or
- * neither for one practice doesn't offer (Listening, for now).
+ * Which missed items a minigame's practice duel can ask, or nothing for one
+ * practice doesn't offer (Listening, for now). Its draw is its core rules'
+ * `startPracticeDraw`.
  */
-type PracticeRules =
-  Practised | { practiceItems?: never; startPracticeDraw?: never };
+type PracticeRules = Practised | { practiceItems?: never };
 
 interface Practised {
   /** The missed items (ids) this minigame can ask, any tier: a practice duel's pool. */
@@ -90,15 +89,6 @@ interface Practised {
     pack: LanguagePack,
     missedItemIds: readonly string[],
   ) => string[];
-  /**
-   * Starts a practice duel's draw order: only these items (from
-   * `practiceItems`), any tier, shuffled with no repeat until all are dealt.
-   */
-  startPracticeDraw: (
-    pack: LanguagePack,
-    opts: MinigameOptions,
-    itemIds: readonly string[],
-  ) => RoundDraw;
 }
 
 /** What every minigame has, whatever it plays: its card, settings and how-to. */

@@ -1,7 +1,6 @@
 import {
   sentenceBuildingRules,
   sentencesByItem,
-  startSentencePracticeDraw,
 } from "@fluency-arcade/core/game/minigames/sentence-building/sentenceBuildingRounds";
 import { HAS_CONTENT } from "@fluency-arcade/core/game/minigames/shared/content";
 
@@ -22,8 +21,6 @@ export const sentenceBuilding: Minigame = {
 
     return missedItemIds.filter((id) => byItem.has(id));
   },
-  startPracticeDraw: (pack, _opts, itemIds) =>
-    startSentencePracticeDraw(pack, itemIds),
   PlayArea: SentencePlayArea,
   Preview: SentenceBuildingPreview,
   HowTo: SentenceBuildingHowTo,

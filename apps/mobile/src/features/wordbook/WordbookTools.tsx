@@ -1,5 +1,8 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
-import { filtersOn } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
+import {
+  filtersOn,
+  type WordbookFilters,
+} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -9,7 +12,6 @@ import { usePlaySound } from "@/features/sound/usePlaySound";
 import { colors, fonts } from "@/theme/theme";
 
 import { FilterDialog } from "./FilterDialog";
-import type { WordbookPlace } from "./Wordbook";
 
 /** The search box's 8 × 8 magnifier, the web's. */
 const SEARCH_ROWS = [
@@ -37,24 +39,22 @@ const FUNNEL_ROWS = [
 
 /**
  * The row at the top of the panel, as on the web's phone layout: the search
- * box, and FILTER, which counts the filters that are on and opens ORDER AND
- * FILTERS.
+ * box, and FILTER, which counts the filters that are on and opens the
+ * filters.
  */
 export function WordbookTools({
-  place,
-  onPlace,
+  filters,
+  onFilters,
   tiers,
-  showOrder,
 }: {
-  place: WordbookPlace;
-  onPlace: (place: WordbookPlace) => void;
+  filters: WordbookFilters;
+  onFilters: (filters: WordbookFilters) => void;
+  /** The pack's tiers, the Difficulty filter's choices. */
   tiers: readonly number[];
-  showOrder: boolean;
 }) {
   const t = useTranslations();
   const playSound = usePlaySound();
   const [open, setOpen] = useState(false);
-  const { filters } = place;
   const on = filtersOn(filters);
 
   return (
@@ -68,9 +68,7 @@ export function WordbookTools({
           spellCheck={false}
           maxLength={WORDBOOK.searchMax}
           value={filters.text}
-          onChangeText={(text) =>
-            onPlace({ ...place, filters: { ...filters, text } })
-          }
+          onChangeText={(text) => onFilters({ ...filters, text })}
           style={styles.searchInput}
         />
       </View>
@@ -91,10 +89,9 @@ export function WordbookTools({
       </Pressable>
       {open && (
         <FilterDialog
-          place={place}
-          onPlace={onPlace}
+          filters={filters}
+          onFilters={onFilters}
           tiers={tiers}
-          showOrder={showOrder}
           onClose={() => setOpen(false)}
         />
       )}
