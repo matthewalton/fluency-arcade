@@ -8,12 +8,13 @@ import {
 import { type ReactNode, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
+import { Stik } from "@/features/coach/Stik";
+import { ART } from "@/lib/pixelSteps";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { colors } from "@/theme/theme";
 
 import graveyard from "../../../assets/brand/wordbies/graveyard.png";
-import { StikSprite } from "./Sprite";
-import { ART, GROUND, STIK_LEFT } from "./wordbiesLayout";
+import { GROUND, STIK_LEFT } from "./wordbiesLayout";
 import { Knockout, type SceneSize, Walker } from "./WordbiesWalkers";
 
 /**
@@ -55,7 +56,7 @@ export function WordbiesScene({
         importantForAccessibility="no"
         style={styles.graveyard}
       />
-      <StikSprite
+      <Stik
         key={banded ? `wave-${state.wave}` : `hurt-${state.hurtKey}`}
         pose={banded ? "right" : state.hurtKey > 0 ? "miss" : "idle"}
         reactMs={RULES.hitPauseMs}

@@ -1,4 +1,3 @@
-import { RULES } from "@fluency-arcade/core/config/game";
 import type { WordbiesState } from "@fluency-arcade/core/features/wordbies/wordbies";
 import { langText } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -7,14 +6,16 @@ import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { Stik } from "@/features/coach/Stik";
 import { ScoreRow } from "@/features/duel/ScoreRow";
+import { ART } from "@/lib/pixelSteps";
 import { useAnnounce } from "@/lib/useAnnounce";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { colors, fonts } from "@/theme/theme";
 
 import graveyard from "../../../assets/brand/wordbies/graveyard.png";
-import { StikSprite, WordbieSprite } from "./Sprite";
-import { ART, GROUND, STIK_LEFT } from "./wordbiesLayout";
+import { WordbieSprite } from "./Sprite";
+import { GROUND, STIK_LEFT } from "./wordbiesLayout";
 import { WordbiesReview } from "./WordbiesReview";
 
 /** A score as the four digits the game shows (0031). */
@@ -53,12 +54,7 @@ export function WordbiesGameOver({
     <>
       <View style={styles.strip}>
         <Image source={graveyard} style={styles.graveyard} />
-        <StikSprite
-          pose="miss"
-          reactMs={RULES.hitPauseMs}
-          still={reduceMotion}
-          style={styles.stik}
-        />
+        <Stik pose="miss" still={reduceMotion} style={styles.stik} />
         {Array.from({ length: MOB }, (_, i) => (
           <WordbieSprite
             key={i}

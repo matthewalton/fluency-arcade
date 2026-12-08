@@ -8,13 +8,12 @@ import { useEffect, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 
 import { LangText } from "@/components/LangText";
+import { LINEAR, stepRange } from "@/lib/pixelSteps";
 import { colors, fonts } from "@/theme/theme";
 
 import { WordbieSprite } from "./Sprite";
 import {
   GROUND,
-  LINEAR,
-  stepRange,
   STOP,
   TAG,
   tagBottom,
