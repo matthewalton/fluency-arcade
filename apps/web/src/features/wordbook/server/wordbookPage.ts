@@ -1,7 +1,9 @@
-import type { WordbookQuery } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { Shown } from "@fluency-arcade/core/features/wordbook/wordbook";
+import { isPackId } from "@fluency-arcade/core/packs/index";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { loadWordbook } from "./wordbook";
+import { currentUserId } from "../../../server/auth";
+import { readWordbookGroups } from "./wordbookGroups";
 
 import "server-only";
 
@@ -9,20 +11,21 @@ import "server-only";
 export const WORDBOOK_TAG = "wordbook";
 
 /**
- * One page of the signed-in account's Wordbook (or with `whole`, a tab's
- * whole list), for the `/wordbook` page.
+ * The signed-in account's Wordbook in one pack, each group cut to its
+ * `shown` count (or with "all", whole), for the `/wordbook` page. Null for a
+ * guest or a pack the server doesn't know.
  * Private: it reads the session, so it is never kept in a shared server cache,
  * only by this browser's router for a few minutes. Updating `WORDBOOK_TAG` from
  * a server action (a duel recorded) clears the browser's copy.
  */
-export async function loadWordbookPage(
-  packId: string,
-  query: WordbookQuery,
-  whole: boolean,
-) {
+export async function loadWordbookGroups(packId: string, shown: Shown | "all") {
   "use cache: private";
   cacheLife("minutes");
   cacheTag(WORDBOOK_TAG);
 
-  return loadWordbook(packId, query, whole);
+  const userId = await currentUserId();
+
+  return userId && isPackId(packId)
+    ? readWordbookGroups(userId, packId, shown)
+    : null;
 }

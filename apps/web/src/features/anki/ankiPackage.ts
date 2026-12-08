@@ -5,7 +5,6 @@
  * from genanki, are in `ankiCollection.ts`; field text is in `ankiFields.ts`.
  */
 import { GAME_NAME } from "@fluency-arcade/core/config/game";
-import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import {
   GAP_MARKER,
   type LanguagePack,
@@ -70,7 +69,7 @@ const CLOZE_FRONT =
   "<div class=text>{{cloze:Text}}</div><div class=translation>{{Translation}}</div>";
 
 /**
- * The `.apkg` bytes for a Wordbook tab's entries: item cards on the
+ * The `.apkg` bytes for the Wordbook's entries: item cards on the
  * `<game name>` note type and gap cards on `<game name> Cloze`, in the deck
  * `<game name>::<target language>`. `SQL` is an initialised sql.js, brought
  * by the caller so the browser and the tests each load their own.
@@ -78,13 +77,12 @@ const CLOZE_FRONT =
 export async function buildApkg(
   pack: LanguagePack,
   entries: readonly ExportEntry[],
-  tab: WordbookTab,
   now: Date,
   SQL: SqlJsStatic,
   /** The interface text, for the note type's and the deck's names. */
   t: Translator,
 ): Promise<Uint8Array> {
-  const { items, gaps } = ankiCards(pack, entries, tab);
+  const { items, gaps } = ankiCards(pack, entries);
   const ms = now.getTime();
   const secs = Math.floor(ms / 1000);
   const deckId = ankiDeckId(pack);
@@ -140,7 +138,7 @@ export async function buildApkg(
     [deckId]: {
       id: deckId,
       name: ankiDeckName(pack),
-      desc: t(`wordbook.ankiDeckDesc.${tab}`, {
+      desc: t("wordbook.ankiDeckDesc", {
         game: GAME_NAME,
         date: localDate(now),
       }),

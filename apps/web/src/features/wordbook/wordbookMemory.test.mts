@@ -1,5 +1,5 @@
 /**
- * Unit tests for what the Wordbook remembers per language and tab.
+ * Unit tests for what the Wordbook remembers per language.
  *
  *   pnpm test
  */
@@ -8,50 +8,39 @@ import { describe, it } from "node:test";
 
 import { NO_FILTERS } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 
-import { NO_MEMORY, parseMemory } from "./wordbookMemory.ts";
-
-const stored = {
-  text: "ca",
-  game: "gap",
-  tier: 2,
-  when: "7",
-  run: "3",
-  order: "slowest",
-};
-const raw = JSON.stringify(stored);
+import { parseMemory } from "./wordbookMemory.ts";
 
 describe("parseMemory", () => {
-  it("restores what MISSED stored", () => {
-    assert.deepEqual(parseMemory(raw, "missed", [1, 2]), {
-      filters: { text: "ca", game: "gap", tier: 2, when: "7", run: "3" },
-      order: "slowest",
-    });
-  });
-
-  it("ignores When, RUN and ORDER on BEST", () => {
-    assert.deepEqual(parseMemory(raw, "best", [1, 2]), {
-      filters: { ...NO_FILTERS, text: "ca", game: "gap", tier: 2 },
-      order: "newest",
-    });
-  });
-
-  it("falls back to unset for nothing, junk, and values out of range", () => {
-    assert.deepEqual(parseMemory(null, "missed", [1]), NO_MEMORY);
-    assert.deepEqual(parseMemory("{nope", "missed", [1]), NO_MEMORY);
-    assert.deepEqual(parseMemory("7", "missed", [1]), NO_MEMORY);
-    const odd = parseMemory(
-      JSON.stringify({
-        text: 5,
-        game: "x",
-        tier: 9,
-        when: "90",
-        run: "4",
-        order: "random",
-      }),
-      "missed",
-      [1, 2],
+  it("restores the search and filters", () => {
+    assert.deepEqual(
+      parseMemory(JSON.stringify({ text: "ca", game: "gap", tier: 2 }), [1, 2]),
+      { ...NO_FILTERS, text: "ca", game: "gap", tier: 2 },
     );
+  });
 
-    assert.deepEqual(odd, NO_MEMORY);
+  it("drops what an old tab stored that the Wordbook no longer has", () => {
+    assert.deepEqual(
+      parseMemory(
+        JSON.stringify({
+          text: "",
+          game: "typing",
+          when: "7",
+          run: "3",
+          order: "most",
+        }),
+        [1, 2],
+      ),
+      { ...NO_FILTERS, game: "typing" },
+    );
+  });
+
+  it("drops a tier the pack doesn't have", () => {
+    assert.equal(parseMemory(JSON.stringify({ tier: 9 }), [1, 2]).tier, "all");
+  });
+
+  it("starts fresh on nothing stored or something unreadable", () => {
+    assert.deepEqual(parseMemory(null, [1]), NO_FILTERS);
+    assert.deepEqual(parseMemory("{oops", [1]), NO_FILTERS);
+    assert.deepEqual(parseMemory("3", [1]), NO_FILTERS);
   });
 });

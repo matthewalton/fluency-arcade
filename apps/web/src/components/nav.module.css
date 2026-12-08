@@ -55,15 +55,7 @@
   }
 }
 
-/* The Wordbook's frame is the screen's height, so the page stays put and its
-   list scrolls inside (wordbook.module.css). A window too short for its
-   floor scrolls instead of clipping. */
-.screen.wordbookFrame {
-  height: 100dvh;
-  min-height: 0;
-}
-
-/* The Wordbook's frame on a desktop, wide enough for its tools column (board WbTidyC2Desk). */
+/* The Wordbook's frame on a desktop, as wide as its groups' board (board Wb52List). */
 @media (width >= 1200px) {
   .wordbookFrame {
     --frame-max: 1064px;
@@ -85,14 +77,6 @@
     gap: 12px;
     padding-top: 12px;
     padding-bottom: 16px;
-  }
-}
-
-/* Phone and tablet portrait: below this floor the Wordbook's page scrolls,
-   rather than its panel squeezing the list away (#382). */
-@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
-  .screen.wordbookFrame {
-    min-height: calc(600px * var(--s));
   }
 }
 

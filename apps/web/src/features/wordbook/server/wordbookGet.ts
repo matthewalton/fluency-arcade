@@ -9,8 +9,8 @@ const PRIVATE = { "Cache-Control": "private, no-store" };
 type CurrentUserId = () => Promise<string | null>;
 
 /**
- * The Wordbook page route's GET, for the mobile app, which can't call the
- * web's `loadWordbook` server action: one page of a tab (`?tab=&order=&page=`)
+ * The Wordbook page route's GET, for the mobile app's MISSED and BEST tabs
+ * (until #600): one page of a tab (`?tab=&order=&page=`)
  * with the Wordbook's counts. The session and the read are passed in so it
  * can be tested without a database (`route.ts` passes the real ones). 401
  * for a guest, who has no Wordbook (ADR 0008), 404 for an unknown pack or a
@@ -50,9 +50,8 @@ export function wordbookGet(deps: {
 }
 
 /**
- * The Wordbook list route's GET, for the mobile app, which can't call the
- * web's `loadWordbookList` server action: a tab's whole list
- * (`?tab=&order=`), which the app searches and filters. Tested like
+ * The Wordbook list route's GET, for the mobile app's MISSED and BEST tabs:
+ * a tab's whole list (`?tab=&order=`), which the app searches and filters. Tested like
  * `wordbookGet`, with the same 401 and 404.
  */
 export function wordbookListGet(deps: {

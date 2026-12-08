@@ -1,5 +1,6 @@
 import type { PromptKind } from "../../game/types.ts";
-import type { WordbookOrder, WordbookTab } from "./wordbookFilter.ts";
+import type { Label } from "./itemLabel.ts";
+import type { LabelledItem } from "./wordbookLabels.ts";
 
 /** One item's totals for one prompt kind, and its run there. */
 export type WordbookKind = {
@@ -60,9 +61,20 @@ export type WordbookDetail = {
   wrongAnswers: WrongAnswer[];
 };
 
-/** Which page of a Wordbook tab to load, in which order. */
-export type WordbookQuery = {
-  tab: WordbookTab;
-  order: WordbookOrder;
-  page: number;
+/** One item in the Wordbook's list: its item stats, with its label and when it was last answered. */
+export type GroupedEntry = WordbookEntry & LabelledItem;
+
+/** How many rows each label's group shows. */
+export type Shown = Record<Label, number>;
+
+/** The signed-in account's Wordbook in one pack: every item it has answered, grouped by label. */
+export type WordbookGroups = {
+  /** Every item in each label's group. */
+  counts: Record<Label, number>;
+  /** Each group's first rows in its order, as many as it shows; with `whole`, every one. */
+  groups: Record<Label, GroupedEntry[]>;
+  /** Whether `groups` holds every item (sent while the search or a filter is on, which the browser applies). */
+  whole: boolean;
+  /** When the labels were worked out, which their WHY lines count from. */
+  at: Date;
 };

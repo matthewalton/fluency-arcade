@@ -1,23 +1,36 @@
+import type { Label } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 
 import { expectHydrated } from "./hydration";
 import { escapeRegExp } from "./text";
 
-/** The open Wordbook tab's rows, one per word. */
-export const wordRows = (page: Page) =>
-  page.getByRole("tabpanel").getByRole("list").first().getByRole("listitem");
+/** The Wordbook's `<main>`, never the hub's, which can stay in the page hidden (#468). */
+const wordbook = (page: Page) =>
+  page.getByRole("main").filter({
+    has: page.getByRole("searchbox", { name: en.wordbook.search }),
+  });
+
+/** A label's group, named by its label. */
+export const group = (page: Page, label: Label) =>
+  wordbook(page).getByRole("group", {
+    name: en.wordbook.labels[label],
+    exact: true,
+  });
+
+/** A label's group's rows, one per word. */
+export const groupRows = (page: Page, label: Label) =>
+  group(page, label).getByRole("list").first().getByRole("listitem");
 
 /** A word's row, by how it starts: the target-language word, then its meaning; or any of several starts. */
 export const wordRow = (page: Page, start: string | string[]) =>
-  page.getByRole("tabpanel").getByRole("button", {
+  wordbook(page).getByRole("button", {
     name: new RegExp(`^(?:${[start].flat().map(escapeRegExp).join("|")}) `),
   });
 
 /** One of the opened row's wrong answers. */
 export const wrongAnswer = (page: Page, given: string) =>
-  page
-    .getByRole("tabpanel")
+  wordbook(page)
     .getByRole("listitem")
     .filter({ hasText: new RegExp(`^${escapeRegExp(given)}`) });
 
@@ -27,16 +40,11 @@ export const wrongAnswer = (page: Page, given: string) =>
  * hidden, in the page (#468).
  */
 export const practiseButton = (page: Page) =>
-  page
-    .getByRole("main")
-    .filter({
-      has: page.getByRole("tablist", { name: en.wordbook.tabsLabel }),
-    })
-    .getByRole("button", { name: en.practice.button });
+  wordbook(page).getByRole("button", { name: en.practice.button });
 
 /**
  * Opens the Wordbook and waits until PRACTISE MISSED WORDS has hydrated, so
- * the order and filters take a change. The player has missed words.
+ * the search and filters take a change. The player has missed words.
  */
 export async function openWordbook(page: Page, path = "/wordbook") {
   await page.goto(path);

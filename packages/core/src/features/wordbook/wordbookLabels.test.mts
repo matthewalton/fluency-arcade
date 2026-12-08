@@ -1,0 +1,175 @@
+/**
+ * Unit tests for labelling an account's items from its round log and
+ * grouping them in the Wordbook's order (#590).
+ *
+ *   pnpm test
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
+import type { PromptKind, Reason } from "../../game/types.ts";
+import type { ItemLabel } from "./itemLabel.ts";
+import { groupByLabel, labelItems } from "./wordbookLabels.ts";
+
+const at = (iso: string) => new Date(iso);
+const NOW = at("2026-12-08T12:00:00Z");
+
+const row = (
+  itemId: string,
+  iso: string,
+  outcome: Reason = "correct",
+  promptKind: PromptKind = "toTarget",
+): AnswerRow => ({ itemId, promptKind, outcome, at: at(iso) });
+
+/** Right `n` times, an hour apart, the last an hour ago. */
+const steady = (itemId: string, n: number): AnswerRow[] =>
+  Array.from({ length: n }, (_, i) =>
+    row(itemId, new Date(NOW.getTime() - (n - i) * 3_600_000).toISOString()),
+  );
+
+describe("labelItems", () => {
+  it("labels each item once, from its cards, with its last answer", () => {
+    const items = labelItems(
+      [
+        row("w1", "2026-12-08T11:00:00Z", "wrong"),
+        row("w1", "2026-12-08T10:00:00Z"),
+        row("w2", "2026-12-08T11:30:00Z"),
+      ],
+      NOW,
+    );
+
+    assert.deepEqual(
+      items.map((i) => [i.itemId, i.label.label, i.lastAt.toISOString()]),
+      [
+        ["w1", "due", "2026-12-08T11:00:00.000Z"],
+        ["w2", "new", "2026-12-08T11:30:00.000Z"],
+      ],
+    );
+  });
+
+  it("ignores Typing race: an item only typed is left out, and typing never makes one due", () => {
+    const items = labelItems(
+      [
+        row("typed", "2026-12-08T11:00:00Z", "wrong", "typing"),
+        row("w1", "2026-12-08T11:00:00Z", "wrong", "typing"),
+        row("w1", "2026-12-08T10:00:00Z"),
+      ],
+      NOW,
+    );
+
+    assert.deepEqual(
+      items.map((i) => [i.itemId, i.label.label]),
+      [["w1", "new"]],
+    );
+  });
+
+  it("counts answers across prompt kinds for NEW", () => {
+    const items = labelItems(
+      [
+        ...steady("w1", 2),
+        row("w1", "2026-12-08T11:00:00Z", "correct", "toBase"),
+      ],
+      NOW,
+    );
+
+    assert.notEqual(items[0].label.label, "new");
+  });
+});
+
+/** A labelled item for grouping. */
+const item = (itemId: string, label: ItemLabel, lastIso = "2026-12-01") => ({
+  itemId,
+  label,
+  lastAt: at(lastIso),
+});
+
+describe("groupByLabel", () => {
+  it("puts each item in its label's group, in each group's order", () => {
+    const groups = groupByLabel([
+      item("solidOld", { label: "solid", stability: 30 }, "2026-11-01"),
+      item("dueLow", { label: "due", recall: 0.5, missedAt: null }),
+      item("learnLate", { label: "learning", due: at("2026-12-20") }),
+      item("newOld", { label: "new", answers: 1 }, "2026-11-30"),
+      item("dueMissedOld", {
+        label: "due",
+        recall: 0.95,
+        missedAt: at("2026-12-01"),
+      }),
+      item("dueHigh", { label: "due", recall: 0.8, missedAt: null }),
+      item("solidNew", { label: "solid", stability: 30 }, "2026-12-05"),
+      item("newNew", { label: "new", answers: 2 }, "2026-12-07"),
+      item("dueMissedNew", {
+        label: "due",
+        recall: 0.99,
+        missedAt: at("2026-12-07"),
+      }),
+      item("learnSoon", { label: "learning", due: at("2026-12-09") }),
+    ]);
+    const ids = (label: keyof typeof groups) =>
+      groups[label].map((i) => i.itemId);
+
+    assert.deepEqual(ids("due"), [
+      "dueMissedNew",
+      "dueMissedOld",
+      "dueLow",
+      "dueHigh",
+    ]);
+    assert.deepEqual(ids("learning"), ["learnSoon", "learnLate"]);
+    assert.deepEqual(ids("new"), ["newNew", "newOld"]);
+    assert.deepEqual(ids("solid"), ["solidNew", "solidOld"]);
+  });
+
+  it("keeps each group's order among many mixed labels whose last answers run the other way", () => {
+    const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
+    const mixed = Array.from({ length: 300 }, (_, i) => {
+      const id = `i${String(i).padStart(3, "0")}`;
+      // Lower recall and sooner due come with older last answers here, against NEW's and SOLID's order.
+      const lastAt = day(300 - i);
+      const label: ItemLabel =
+        i % 3 === 0
+          ? { label: "due", recall: i / 300, missedAt: null }
+          : i % 3 === 1
+            ? { label: "learning", due: day(-i) }
+            : { label: "new", answers: 1 };
+
+      return { itemId: id, label, lastAt };
+    });
+    // A fixed shuffle, so the input order says nothing.
+    const shuffled = mixed.toSorted(
+      (a, b) =>
+        ((Number(a.itemId.slice(1)) * 7919) % 300) -
+        ((Number(b.itemId.slice(1)) * 7919) % 300),
+    );
+    const groups = groupByLabel(shuffled);
+    const ids = (label: keyof typeof groups) =>
+      groups[label].map((i) => i.itemId);
+    const of = (rest: number) =>
+      mixed.filter((_, i) => i % 3 === rest).map((i) => i.itemId);
+
+    assert.deepEqual(ids("due"), of(0));
+    assert.deepEqual(ids("learning"), of(1));
+    assert.deepEqual(ids("new"), of(2).toReversed());
+  });
+
+  it("breaks ties by item id", () => {
+    const groups = groupByLabel([
+      item("b", { label: "new", answers: 1 }),
+      item("a", { label: "new", answers: 1 }),
+    ]);
+
+    assert.deepEqual(
+      groups.new.map((i) => i.itemId),
+      ["a", "b"],
+    );
+  });
+
+  it("keeps every group, empty ones too", () => {
+    assert.deepEqual(groupByLabel([]), {
+      due: [],
+      learning: [],
+      new: [],
+      solid: [],
+    });
+  });
+});

@@ -11,7 +11,7 @@ import { readChosenPack } from "@/features/language/server/chosenPack";
 import { loadChosenMissedLists } from "@/features/study/server/data/missed";
 import { Book } from "@/features/wordbook/Book";
 import { BookSkeleton } from "@/features/wordbook/BookSkeleton";
-import { loadWordbookPage } from "@/features/wordbook/server/wordbookPage";
+import { loadWordbookGroups } from "@/features/wordbook/server/wordbookPage";
 import { WordbookScreen } from "@/features/wordbook/WordbookScreen";
 import { readWordbookUrl } from "@/features/wordbook/wordbookUrl";
 
@@ -28,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * The Wordbook: the shell is static, its top bar over the book's skeleton;
  * the top bar and frame stream in once the chosen pack and the account are
- * read (ADR 0018), and the page the URL names streams in behind them, so the
- * router caches and prefetches pages by URL. `WordbookScreen`'s skeleton
+ * read (ADR 0018), and the groups the URL names stream in behind them, so
+ * the router caches and prefetches them by URL. `WordbookScreen`'s skeleton
  * holds its place until then.
  */
 export default function WordbookPage({ searchParams }: PageProps<"/wordbook">) {
@@ -54,27 +54,26 @@ async function Page({
   searchParams,
 }: Pick<PageProps<"/wordbook">, "searchParams">) {
   const loaded = readWordbookUrl(await searchParams);
-  const { query } = loaded;
   // Before a language is chosen the Wordbook, like the top bar, shows the default pack.
   const packId = shownPackId(await readChosenPack());
-  // While the search or a filter is on, the browser filters the tab's whole
-  // list (by its own clock, for When) and pages the matches itself.
+  // While the search or a filter is on, the browser filters every item and
+  // cuts each group to its shown rows itself.
   const whole = isFiltering(loaded.filters);
   // Null for a failed read (a guest never sees the Book), as are the summary
   // and the missed lists, read with the page so PRACTISE MISSED WORDS is
   // settled in the first render.
   const [book, summary, missed] = await Promise.all([
-    readBook(packId, whole ? { ...query, page: 1 } : query, whole),
+    readBook(packId, whole ? "all" : loaded.shown),
     readSummary(packId),
     readMissed(),
   ]);
 
-  return <Book loaded={loaded} book={book} summary={summary} missed={missed} />;
+  return <Book book={book} summary={summary} missed={missed} />;
 }
 
-async function readBook(...args: Parameters<typeof loadWordbookPage>) {
+async function readBook(...args: Parameters<typeof loadWordbookGroups>) {
   try {
-    return await loadWordbookPage(...args);
+    return await loadWordbookGroups(...args);
   } catch (error) {
     // The Book shows the load-failed line and RETRY; the cause goes to the server log.
     console.error(error);

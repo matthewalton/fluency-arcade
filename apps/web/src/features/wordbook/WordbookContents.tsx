@@ -10,8 +10,8 @@ import { BookContext } from "./useBook";
 import w from "./wordbook.module.css";
 
 /**
- * The Wordbook (boards LayoutSetWordbook*): an account's word history one
- * item at a time, in MISSED and BEST tabs over one panel. For an account it
+ * The Wordbook (board Wb52List): an account's word history one item at a
+ * time, grouped by label in one panel. For an account it
  * suspends until the pack's words have loaded (`WordbookScreen` shows the
  * skeleton meanwhile); a guest is asked to sign in at once.
  */
