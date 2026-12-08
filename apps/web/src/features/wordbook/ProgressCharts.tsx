@@ -1,16 +1,16 @@
 import type { ProgressWeek } from "@fluency-arcade/core/features/wordbook/progressWeeks";
 import { useTranslations } from "next-intl";
 
+import { countHeights, shareHeights } from "./barHeights";
+
 import b from "./boards.module.css";
 
-/** One chart's bars, oldest week first: each value as a share of the tallest (0 to 1). */
+/** One chart's bars, oldest week first, each 0 to 1 of the chart's height. */
 function Bars({
-  values,
-  max,
+  heights,
   label,
 }: {
-  values: readonly number[];
-  max: number;
+  heights: readonly number[];
   label: string;
 }) {
   const t = useTranslations();
@@ -18,17 +18,17 @@ function Bars({
   return (
     <>
       <div role="img" aria-label={label} className={b.bars}>
-        {values.map((v, i) => (
+        {heights.map((h, i) => (
           <span
             // Fixed while shown: one bar per week, oldest first.
             key={i}
-            className={i === values.length - 1 ? b.barNow : b.bar}
-            style={{ height: `${String(max > 0 ? (100 * v) / max : 0)}%` }}
+            className={i === heights.length - 1 ? b.barNow : b.bar}
+            style={{ height: `${String(100 * h)}%` }}
           />
         ))}
       </div>
       <div className={b.axis} aria-hidden="true">
-        <span>{t("wordbook.progress.weeksAgo", { n: values.length })}</span>
+        <span>{t("wordbook.progress.weeksAgo", { n: heights.length })}</span>
         <span>{t("wordbook.progress.thisWeek")}</span>
       </div>
     </>
@@ -89,8 +89,7 @@ export function ProgressCharts({ weeks }: { weeks: ProgressWeek[] }) {
           change={solid[last] - solid[before]}
         />
         <Bars
-          values={solid}
-          max={Math.max(...solid)}
+          heights={countHeights(solid)}
           label={t("wordbook.progress.solidAria", {
             first: solid[first],
             last: solid[last],
@@ -109,8 +108,7 @@ export function ProgressCharts({ weeks }: { weeks: ProgressWeek[] }) {
           }
         />
         <Bars
-          values={points.map((p) => p ?? 0)}
-          max={100}
+          heights={shareHeights(points)}
           label={t("wordbook.progress.rightAria", {
             first: pct(points[first], t("wordbook.progress.noAnswers")),
             last: pct(pointsNow, t("wordbook.progress.noAnswers")),
