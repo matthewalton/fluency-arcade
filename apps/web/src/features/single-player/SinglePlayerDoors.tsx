@@ -37,13 +37,12 @@ async function WordbiesScene({ best }: { best: number | null | undefined }) {
   );
 }
 
-/** The MINIGAMES door's window, the size of WORDBIES': Stik on the dark grid beside three minigames' cards, each with its game icon and name. */
+/** The MINIGAMES door's window, the size of WORDBIES': three minigames' cards on the dark grid, each with its game icon and name. */
 async function MinigamesScene() {
   const t = await getTranslations();
 
   return (
     <span className={`${d.scene} ${d.sceneGames}`} aria-hidden="true">
-      <Stik pose="idle" className={d.stik} />
       <span className={d.cards}>
         {SCENE_GAMES.map((game) => (
           <span key={game} className={d.card}>
