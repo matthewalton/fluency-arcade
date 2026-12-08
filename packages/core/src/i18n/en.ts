@@ -194,7 +194,7 @@ export const en = {
     multiplayer: "MULTIPLAYER",
     multiplayerLine: "Versus · Arena",
     /** The mobile app hub's MULTIPLAYER line, while its Multiplayer page has only Versus. */
-    multiplayerAppLine: "Race a friend",
+    multiplayerAppLine: "Play a friend",
     arena: "ARENA",
     /** The MULTIPLAYER and DAILY cards' line for a guest, whose card is locked. */
     guestLine: "Sign in to play",

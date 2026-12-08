@@ -12,6 +12,46 @@ import { HeartRow } from "@/components/ui/HeartRow";
 import { useBlink } from "@/lib/useBlink";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
+/** A seated player's card: theirs in their colour, on the board's white as on the web. */
+function SeatCard({
+  seatLabel,
+  name,
+  state,
+  rival,
+}: {
+  seatLabel: string;
+  name: string;
+  state: string;
+  rival: boolean;
+}) {
+  const t = useTranslations();
+  const ink = rival ? styles.rivalInk : styles.youInk;
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${seatLabel}. ${name}. ${state}`}
+      style={[styles.card, rival ? styles.rival : styles.you]}
+    >
+      <Text style={[styles.seat, ink]}>{seatLabel}</Text>
+      <Text numberOfLines={1} style={styles.name}>
+        {name}
+      </Text>
+      <HeartRow
+        count={RULES.startHearts}
+        max={RULES.startHearts}
+        color={rival ? colors.rival : colors.player}
+        label={t("heartsAria", {
+          who: name,
+          n: RULES.startHearts,
+          max: RULES.startHearts,
+        })}
+      />
+      <Text style={[styles.state, ink]}>{state}</Text>
+    </View>
+  );
+}
+
 /** The two player cards: you, and the rival's once they join (an empty, blinking card until then). */
 export function FaceOff({
   snapshot,
@@ -24,56 +64,26 @@ export function FaceOff({
   const rival = otherSeat(seat);
   const joined = snapshot.players[rival] != null;
   const seatNumber = (s: Seat) => t("versus.player", { n: s === "p1" ? 1 : 2 });
-  const rivalName = seatName(snapshot, rival, t);
   const blinkOn = useBlink(!joined);
 
   return (
     <View style={styles.faceOff}>
-      <View
-        accessible
-        accessibilityLabel={`${seatNumber(seat)}. ${t("you")}. ${t("versus.ready")}`}
-        style={[styles.card, styles.you]}
-      >
-        <Text style={styles.seat}>{seatNumber(seat)}</Text>
-        <Text numberOfLines={1} style={styles.name}>
-          {t("you")}
-        </Text>
-        <HeartRow
-          count={RULES.startHearts}
-          max={RULES.startHearts}
-          label={t("heartsAria", {
-            who: t("you"),
-            n: RULES.startHearts,
-            max: RULES.startHearts,
-          })}
-        />
-        <Text style={styles.state}>{t("versus.ready")}</Text>
-      </View>
+      <SeatCard
+        seatLabel={seatNumber(seat)}
+        name={t("you")}
+        state={t("versus.ready")}
+        rival={false}
+      />
       <Text style={styles.vs} accessibilityElementsHidden>
         {t("versus.vs")}
       </Text>
       {joined ? (
-        <View
-          accessible
-          accessibilityLabel={`${seatNumber(rival)}. ${rivalName}. ${t("versus.joined")}`}
-          style={[styles.card, styles.rival]}
-        >
-          <Text style={[styles.seat, styles.ink]}>{seatNumber(rival)}</Text>
-          <Text numberOfLines={1} style={[styles.name, styles.ink]}>
-            {rivalName}
-          </Text>
-          <HeartRow
-            count={RULES.startHearts}
-            max={RULES.startHearts}
-            color={colors.rival}
-            label={t("heartsAria", {
-              who: rivalName,
-              n: RULES.startHearts,
-              max: RULES.startHearts,
-            })}
-          />
-          <Text style={[styles.state, styles.ink]}>{t("versus.joined")}</Text>
-        </View>
+        <SeatCard
+          seatLabel={seatNumber(rival)}
+          name={seatName(snapshot, rival, t)}
+          state={t("versus.joined")}
+          rival
+        />
       ) : (
         <View
           accessible
@@ -105,7 +115,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: BORDER,
   },
-  you: { borderColor: colors.player, boxShadow: pixelShadow(8, colors.player) },
+  // Both seated cards are the board's white, as on the web.
+  you: {
+    backgroundColor: colors.board,
+    borderColor: colors.player,
+    boxShadow: pixelShadow(8, colors.player),
+  },
   rival: {
     backgroundColor: colors.board,
     borderColor: colors.rival,
@@ -116,23 +131,24 @@ const styles = StyleSheet.create({
     fontFamily: fonts.pixelBold,
     fontSize: 14,
     letterSpacing: 3,
-    color: colors.board,
+    color: colors.ink,
   },
   name: {
     maxWidth: "100%",
     fontFamily: fonts.pixelBold,
     fontSize: 34,
     letterSpacing: 3,
-    color: colors.board,
+    color: colors.ink,
   },
   emptyName: { fontSize: 26, color: colors.line },
   state: {
     fontFamily: fonts.pixel,
     fontSize: 14,
     letterSpacing: 2,
-    color: colors.board,
+    color: colors.ink,
   },
-  ink: { color: colors.ink },
+  youInk: { color: colors.playerInk },
+  rivalInk: { color: colors.rivalInk },
   dim: { color: colors.line },
   hidden: { opacity: 0 },
   vs: {
