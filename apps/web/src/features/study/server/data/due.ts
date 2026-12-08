@@ -1,5 +1,5 @@
+import type { TimedAnswerRow } from "@fluency-arcade/core/features/progress-page/progressSeries";
 import {
-  type AnswerRow,
   type DueCard,
   dueCards,
 } from "@fluency-arcade/core/game/fsrs/dueCards";
@@ -12,17 +12,19 @@ import "server-only";
 
 /**
  * An account's whole round log in one pack outside Typing race, which cards
- * (#598) and the Wordbook's labels (#590) are worked out from on read.
+ * (#598), the Wordbook's labels (#590) and the Progress page (#596) are
+ * worked out from on read.
  */
 export function readAnswerRows(
   userId: string,
   packId: string,
-): Promise<AnswerRow[]> {
+): Promise<TimedAnswerRow[]> {
   return getDb()
     .select({
       itemId: roundResult.itemId,
       promptKind: roundResult.promptKind,
       outcome: roundResult.outcome,
+      answerMs: roundResult.answerMs,
       at: roundResult.at,
     })
     .from(roundResult)
