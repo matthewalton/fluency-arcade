@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 
 import type { StikReaction } from "@/features/coach/stik";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { Button } from "../../components/ui/Button";
 import { Stik } from "../coach/Stik.tsx";
 import { SoundButton } from "../sound/SoundButton";
@@ -33,7 +34,8 @@ export function DuelModeBar({
         aria-label={t("menuAria")}
         onClick={onMenu}
       >
-        &lt; {t("nav.back")}
+        <ChevronIcon className={styles.backChevron} />
+        {t("nav.back")}
       </Button>
       {/* Stik stands on the board's top edge, in a slot that keeps its room
           in the bar; at game over Stik leaves it for the coach row. */}

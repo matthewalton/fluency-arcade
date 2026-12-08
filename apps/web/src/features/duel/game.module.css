@@ -105,23 +105,41 @@
   height: max(44px, calc(38px * var(--s)));
 }
 
-/* BACK: a 44px tap target at least. */
+/* BACK and the sound button are frameless glyphs (round 54, option A's
+   R54ADuel): a lilac pixel glyph on the dark grid, no 4px box; hover turns
+   it yellow, and keyboard focus keeps the pixel corners. */
+
+/* BACK: the lilac `<` and the word, a 44px tap target at least. */
 .modeButton {
+  --focus-border: 0px;
+
   display: flex;
+  gap: calc(8px * var(--s));
   align-items: center;
   align-self: stretch;
-  padding: 0 calc(12px * var(--s));
+  padding: 0 calc(6px * var(--s));
   font-size: calc(16px * var(--s));
   color: var(--board);
-  border: 4px solid var(--line);
+  border: 0;
 }
 
-.modeButton:hover {
-  border-color: var(--accent);
+.backChevron {
+  flex: none;
+  width: calc(8px * var(--s));
+  height: calc(14px * var(--s));
+  color: var(--line);
 }
 
-/* The sound button at the bar's end, as tall as BACK and as wide. */
+.modeButton:hover,
+.modeButton:hover .backChevron {
+  color: var(--accent);
+}
+
+/* The sound button at the bar's end, as tall as BACK and as wide: the
+   speaker in lilac, its waves yellow. */
 .modeSound {
+  --focus-border: 0px;
+
   align-self: stretch;
   width: auto;
   min-width: max(44px, calc(38px * var(--s)));
@@ -129,6 +147,12 @@
   padding: 0 calc(6px * var(--s));
   margin-inline-start: auto;
   font-size: calc(16px * var(--s));
+  color: var(--line);
+  border: 0;
+}
+
+.modeSound:hover:not(:disabled) {
+  color: var(--accent);
 }
 
 /* Stik's slot in a solo duel's bar, before the sound button (design round
@@ -951,7 +975,7 @@
     flex: none;
     align-self: center;
     height: 44px;
-    padding: 0 10px;
+    padding: 0 6px;
     font-size: 13px;
   }
 

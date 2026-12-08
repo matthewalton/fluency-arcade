@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { ChevronIcon } from "./icons/ChevronIcon";
 import { buttonClass } from "./ui/Button";
 
 import styles from "../features/duel/game.module.css";
@@ -24,7 +25,8 @@ export function MenuLink({
       aria-label={t("menuAria")}
       onClick={onLeave}
     >
-      &lt; {t("nav.back")}
+      <ChevronIcon className={styles.backChevron} />
+      {t("nav.back")}
     </Link>
   );
 }

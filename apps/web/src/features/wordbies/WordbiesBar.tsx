@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import { ChevronIcon } from "../../components/icons/ChevronIcon";
 import { Button } from "../../components/ui/Button";
 import { SoundButton } from "../sound/SoundButton";
 
@@ -16,7 +17,8 @@ export function WordbiesBar({ onMenu }: { onMenu: () => void }) {
         aria-label={t("wordbies.backAria")}
         onClick={onMenu}
       >
-        &lt; {t("nav.back")}
+        <ChevronIcon className={styles.backChevron} />
+        {t("nav.back")}
       </Button>
       <SoundButton className={styles.modeSound} />
     </div>
