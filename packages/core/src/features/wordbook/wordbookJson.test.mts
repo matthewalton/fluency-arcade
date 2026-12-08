@@ -8,9 +8,9 @@ import { describe, it } from "node:test";
 
 import {
   entriesFromJson,
-  isWordStats,
   joinPages,
   wordbookFromJson,
+  wordStatsFromJson,
 } from "./wordbookJson.ts";
 
 const entry = (itemId: string) => ({
@@ -110,32 +110,83 @@ describe("joinPages", () => {
   });
 });
 
-describe("isWordStats", () => {
-  it("takes the route's stats, with or without an average", () => {
-    assert.equal(
-      isWordStats({
-        rightInARow: 2,
-        averageMs: 1800,
-        wrongAnswers: [{ given: "gata", kind: "toBase", count: 1 }],
-      }),
-      true,
+const noHistory = { strip: [], speed: null };
+const stats = (more: Record<string, unknown> = {}) => ({
+  rightInARow: 2,
+  averageMs: 1800,
+  wrongAnswers: [{ given: "gata", kind: "toBase", count: 1 }],
+  history: {
+    all: {
+      strip: [
+        {
+          at: "2026-12-04T10:00:00.000Z",
+          minigame: "word-strike",
+          direction: "toBase",
+          outcome: "wrong",
+        },
+      ],
+      speed: { trend: "faster", beforeMs: 2100, nowMs: 1600 },
+    },
+    "word-strike": noHistory,
+    gap: noHistory,
+    match: noHistory,
+    typing: noHistory,
+  },
+  where: {
+    lines: [
+      { minigame: "word-strike", direction: "toBase", right: 8, total: 10 },
+      { minigame: "gap-guard", direction: null, right: 1, total: 4 },
+    ],
+    weak: { minigame: "gap-guard", direction: null, right: 1, total: 4 },
+  },
+  ...more,
+});
+
+describe("wordStatsFromJson", () => {
+  it("reads the route's stats, the strip's days back as dates", () => {
+    const read = wordStatsFromJson(stats());
+
+    assert.ok(read);
+    assert.equal(read.rightInARow, 2);
+    assert.deepEqual(
+      read.history.all.strip.at(0)?.at,
+      new Date("2026-12-04T10:00:00.000Z"),
     );
-    assert.equal(
-      isWordStats({ rightInARow: 0, averageMs: null, wrongAnswers: [] }),
-      true,
+    assert.equal(read.history.all.speed?.trend, "faster");
+    assert.equal(read.where.lines.length, 2);
+    assert.equal(read.where.weak?.minigame, "gap-guard");
+  });
+
+  it("takes stats with no average, speed line or weak spot", () => {
+    const read = wordStatsFromJson(
+      stats({ averageMs: null, where: { lines: [], weak: null } }),
     );
+
+    assert.equal(read?.averageMs, null);
+    assert.equal(read.where.weak, null);
   });
 
   it("refuses anything else", () => {
+    const strip = (square: Record<string, unknown>) =>
+      stats({
+        history: { ...stats().history, all: { strip: [square], speed: null } },
+      });
+    const square = stats().history.all.strip[0];
+
     for (const v of [
       null,
       "stats",
       {},
-      { rightInARow: "2", averageMs: null, wrongAnswers: [] },
-      { rightInARow: 2, averageMs: "fast", wrongAnswers: [] },
-      { rightInARow: 2, averageMs: null, wrongAnswers: [{ given: 1 }] },
+      stats({ rightInARow: "2" }),
+      stats({ averageMs: "fast" }),
+      stats({ wrongAnswers: [{ given: 1 }] }),
+      stats({ history: { all: noHistory } }),
+      strip({ ...square, at: "not a day" }),
+      strip({ ...square, minigame: 7 }),
+      strip({ ...square, outcome: "maybe" }),
+      stats({ where: { lines: [{ minigame: "gap-guard" }], weak: null } }),
     ]) {
-      assert.equal(isWordStats(v), false);
+      assert.equal(wordStatsFromJson(v), null);
     }
   });
 });

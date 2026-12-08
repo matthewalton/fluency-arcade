@@ -1,11 +1,15 @@
-import type { PromptKind } from "../../game/types.ts";
+import { DIRECTIONS } from "../../config/game.ts";
+import type { Direction, PromptKind, Reason } from "../../game/types.ts";
+import type { Where, WhereLine } from "./whereLines.ts";
 import type {
   Wordbook,
   WordbookDetail,
   WordbookEntry,
   WordbookKind,
+  WrongAnswer,
 } from "./wordbook.ts";
 import { MISSED_KINDS } from "./wordbookFilter.ts";
+import type { HistorySquare, ItemHistory, SpeedTrend } from "./wordHistory.ts";
 
 /*
  * The mobile app reads the Wordbook routes' JSON with these guards rather
@@ -148,23 +152,113 @@ export function joinPages(pages: readonly Wordbook[]): WordbookEntry[] {
     });
 }
 
-/**
- * Whether the word stats route's JSON is an opened row's stats. A wrong
- * prompt kind only picks the language a wrong answer is shown in, so its
- * value isn't checked.
- */
-export function isWordStats(v: unknown): v is WordbookDetail {
-  return (
-    isRecord(v) &&
-    isCount(v.rightInARow) &&
-    (v.averageMs === null || isCount(v.averageMs)) &&
-    Array.isArray(v.wrongAnswers) &&
-    v.wrongAnswers.every(
-      (a) =>
-        isRecord(a) &&
-        typeof a.given === "string" &&
-        typeof a.kind === "string" &&
-        isCount(a.count),
-    )
-  );
+const REASONS = [
+  "correct",
+  "wrong",
+  "timeout",
+] as const satisfies readonly Reason[];
+
+const isReason = (v: unknown): v is Reason => REASONS.some((r) => r === v);
+
+const isDirection = (v: unknown): v is Direction | null =>
+  v === null || DIRECTIONS.some((d) => d === v);
+
+const isWrongAnswer = (a: unknown): a is WrongAnswer =>
+  isRecord(a) &&
+  typeof a.given === "string" &&
+  isPromptKind(a.kind) &&
+  isCount(a.count);
+
+function squareFromJson(v: unknown): HistorySquare | null {
+  const at = isRecord(v) ? dayOf(v.at) : null;
+
+  if (
+    !isRecord(v) ||
+    !at ||
+    typeof v.minigame !== "string" ||
+    !isDirection(v.direction) ||
+    !isReason(v.outcome)
+  ) {
+    return null;
+  }
+
+  return {
+    at,
+    minigame: v.minigame,
+    direction: v.direction,
+    outcome: v.outcome,
+  };
+}
+
+const isSpeed = (v: unknown): v is SpeedTrend =>
+  isRecord(v) &&
+  (v.trend === "faster" || v.trend === "slower" || v.trend === "steady") &&
+  isCount(v.beforeMs) &&
+  isCount(v.nowMs);
+
+function historyFromJson(v: unknown): ItemHistory | null {
+  if (
+    !isRecord(v) ||
+    !Array.isArray(v.strip) ||
+    !(v.speed === null || isSpeed(v.speed))
+  ) {
+    return null;
+  }
+
+  const strip = v.strip.map(squareFromJson);
+
+  return strip.some((s) => s === null)
+    ? null
+    : { strip: strip.filter((s) => s !== null), speed: v.speed };
+}
+
+const isWhereLine = (v: unknown): v is WhereLine =>
+  isRecord(v) &&
+  typeof v.minigame === "string" &&
+  isDirection(v.direction) &&
+  isCount(v.right) &&
+  isCount(v.total);
+
+const isWhere = (v: unknown): v is Where =>
+  isRecord(v) &&
+  Array.isArray(v.lines) &&
+  v.lines.every(isWhereLine) &&
+  (v.weak === null || isWhereLine(v.weak));
+
+/** The word stats route's answer, an opened row's stats, its strip's days back as dates; null when it doesn't read. */
+export function wordStatsFromJson(v: unknown): WordbookDetail | null {
+  if (
+    !isRecord(v) ||
+    !isRecord(v.history) ||
+    !isCount(v.rightInARow) ||
+    !(v.averageMs === null || isCount(v.averageMs)) ||
+    !Array.isArray(v.wrongAnswers) ||
+    !v.wrongAnswers.every(isWrongAnswer) ||
+    !isWhere(v.where)
+  ) {
+    return null;
+  }
+
+  const h = v.history;
+  const history = {
+    all: historyFromJson(h.all),
+    "word-strike": historyFromJson(h["word-strike"]),
+    gap: historyFromJson(h.gap),
+    match: historyFromJson(h.match),
+    typing: historyFromJson(h.typing),
+  };
+  const { all, gap, match, typing } = history;
+  const wordStrike = history["word-strike"];
+
+  if (!all || !wordStrike || !gap || !match || !typing) {
+    return null;
+  }
+
+  return {
+    rightInARow: v.rightInARow,
+    averageMs: v.averageMs,
+    wrongAnswers: v.wrongAnswers,
+    history: { all, "word-strike": wordStrike, gap, match, typing },
+    where: v.where,
+  };
 }

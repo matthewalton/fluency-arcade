@@ -4,23 +4,26 @@
  * serves it, and TanStack Query keeps it in the browser.
  */
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import { whereLines } from "@fluency-arcade/core/features/wordbook/whereLines";
 import type { WordbookDetail } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { rightRun } from "@fluency-arcade/core/features/wordbook/wordbookRun";
+import { historyByGame } from "@fluency-arcade/core/features/wordbook/wordHistory";
 import { isPackId } from "@fluency-arcade/core/packs/index";
 import { and, desc, eq } from "drizzle-orm";
 
 import { wrongAnswers } from "@/features/study/wrongAnswers";
 
 import { getDb } from "../../../../server/db";
-import { itemStat, roundResult } from "../../../../server/schema";
+import { duel, itemStat, roundResult } from "../../../../server/schema";
 import { loadItemIds } from "./wordbookItems";
 import { averageOf } from "./wordbookTotals";
 
 import "server-only";
 
 /**
- * One item's details from the account's round log: its right answers in a
- * row, average answer time and the wrong answers given. The caller checks
+ * One item's details from the account's round log, each round with its
+ * duel's game and direction: its right answers in a row, average answer
+ * time, wrong answers given, HISTORY and WHERE. The caller checks
  * the account, pack and item first.
  */
 async function loadItemDetail(
@@ -32,11 +35,16 @@ async function loadItemDetail(
   const [rounds, stats] = await Promise.all([
     getDb()
       .select({
+        at: roundResult.at,
+        minigame: duel.minigameId,
+        direction: duel.direction,
         kind: roundResult.promptKind,
         outcome: roundResult.outcome,
+        answerMs: roundResult.answerMs,
         given: roundResult.given,
       })
       .from(roundResult)
+      .innerJoin(duel, eq(duel.id, roundResult.duelId))
       .where(
         and(
           eq(roundResult.userId, userId),
@@ -63,6 +71,8 @@ async function loadItemDetail(
     rightInARow: rightRun(rounds.map((r) => r.outcome)),
     averageMs: stats.at(0)?.averageMs ?? null,
     wrongAnswers: wrongAnswers(rounds, WORDBOOK.wrongAnswersShown),
+    history: historyByGame(rounds),
+    where: whereLines(rounds),
   };
 }
 

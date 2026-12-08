@@ -1,3 +1,4 @@
+import { ARENA_ID } from "@fluency-arcade/core/config/game";
 import type { Seat } from "@fluency-arcade/core/features/versus/versus";
 import { BOARD_SEPARATOR } from "@fluency-arcade/core/features/versus/versusPairs";
 import type { PromptKind, Reason } from "@fluency-arcade/core/game/types";
@@ -108,7 +109,7 @@ export function arenaHistoryWrites(
         userId,
         packId,
         // Arena mixes every format; it never counts as a best score.
-        minigameId: "arena",
+        minigameId: ARENA_ID,
         direction: null,
         mode: "arena",
         score: 0,

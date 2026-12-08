@@ -16,6 +16,14 @@ const DETAIL: WordbookDetail = {
   rightInARow: 3,
   averageMs: 2400,
   wrongAnswers: [{ given: "gata", kind: "toBase", count: 2 }],
+  history: {
+    all: { strip: [], speed: null },
+    "word-strike": { strip: [], speed: null },
+    gap: { strip: [], speed: null },
+    match: { strip: [], speed: null },
+    typing: { strip: [], speed: null },
+  },
+  where: { lines: [], weak: null },
 };
 
 const ctx = (packId: string, itemId: string) => ({

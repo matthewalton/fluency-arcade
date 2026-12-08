@@ -80,11 +80,13 @@ if (!secret) {
 console.log(`Writing the demo account to the dev database at ${host}`);
 
 // Words 16 on: 70 more missed items (the first 40 answered often enough for BEST), then 10
-// always right, so with the first 16 words MISSED and BEST each have 4 pages at 20 items a page.
+// always right, so with the first 16 words MISSED and BEST each have 4 pages at 20 items a page;
+// then 3 answered right twice on the last day, which stay NEW.
 const BULK_START = 16;
 const BEST_MISSED_END = 56;
 const MISSED_END = 86;
 const BULK_END = 96;
+const NEW_END = 99;
 
 type Round = {
   itemId: string;
@@ -100,7 +102,7 @@ const { meta, matching } = pack;
 const words = askableWords(pack);
 const gaps = askableGaps(pack);
 
-if (words.length < BULK_END) {
+if (words.length < NEW_END) {
   fail(`${DEFAULT_PACK_ID} has too few words for the demo history.`);
 }
 
@@ -273,6 +275,18 @@ if (RUNS_ONLY) {
       });
     }
 
+    // Matching pairs: words 0–3 paired right, quicker each day, so an opened
+    // row's HISTORY has a speed line and WHERE more than one game.
+    duels.push({
+      day: d,
+      minigameId: "matching-pairs",
+      direction: null,
+      rounds: [0, 1, 2, 3].map((i): Round => ({
+        ...right(i, "toTarget", [3200, 2800, 1800, 1300][d] ?? 2000),
+        promptKind: "matchToTarget",
+      })),
+    });
+
     // Enough more history for several Wordbook pages: one more duel each way a day.
     const bulkTarget: Round[] = [];
     const bulkBase: Round[] = [];
@@ -310,6 +324,15 @@ if (RUNS_ONLY) {
         if (d % 2 === 0) {
           bulkBase.push(right(i, "toBase", 1600 + 20 * (i % 30)));
         }
+      }
+    }
+
+    // Words BULK_END on, on the last day: right once each way, so NEW has a
+    // few items with a short HISTORY.
+    if (d === DAYS - 1) {
+      for (let i = BULK_END; i < NEW_END; i++) {
+        bulkTarget.push(right(i, "toTarget", 2500));
+        bulkBase.push(right(i, "toBase", 2200));
       }
     }
 

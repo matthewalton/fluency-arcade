@@ -1,8 +1,5 @@
 import { whyText } from "@fluency-arcade/core/features/wordbook/labelText";
-import {
-  percent,
-  secondsText,
-} from "@fluency-arcade/core/features/wordbook/rowText";
+import { secondsText } from "@fluency-arcade/core/features/wordbook/rowText";
 import type {
   GroupedEntry,
   WordbookDetail,
@@ -12,7 +9,7 @@ import {
   type GameFilter,
   longestRun,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
-import { langText, type PromptKind } from "@fluency-arcade/core/game/types";
+import type { PromptKind } from "@fluency-arcade/core/game/types";
 import { dateText } from "@fluency-arcade/core/lib/dayText";
 import type {
   LanguageInfo,
@@ -20,19 +17,21 @@ import type {
 } from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 
-import { LangSpan } from "../../components/LangSpan";
+import { History } from "./History";
+import { Meter } from "./Meter";
+import { MixedUp } from "./MixedUp";
 import { useRevealOpen } from "./useRevealOpen";
+import { Where } from "./Where";
 
 import w from "./wordbook.module.css";
-
-const METER_SQUARES = 5;
 
 /** The language a prompt kind's answer is given in. */
 type LanguageOf = (kind: PromptKind) => LanguageInfo;
 
 /**
  * An opened row: the WHY line for its label, then its stats: right answers
- * by prompt kind, the item's stats, and the wrong answers given. It opens once the round log's part (`detail`) has
+ * by prompt kind, the item's stats, then HISTORY (following the Game filter),
+ * WHERE and the wrong answers given. It opens once the round log's part (`detail`) has
  * arrived or failed, so it opens at its final height and never grows.
  */
 export function Details({
@@ -102,8 +101,19 @@ export function Details({
           ))}
         </dl>
 
-        {ready && ready.wrongAnswers.length > 0 && (
-          <WrongAnswers detail={ready} languageOf={languageOf} />
+        {ready && (
+          <>
+            <History pack={pack} history={ready.history[game]} />
+            <Where pack={pack} where={ready.where} />
+            {ready.wrongAnswers.length > 0 && (
+              <MixedUp
+                pack={pack}
+                itemId={entry.itemId}
+                wrongAnswers={ready.wrongAnswers}
+                languageOf={languageOf}
+              />
+            )}
+          </>
         )}
       </div>
     </div>
@@ -126,9 +136,6 @@ function ByPrompt({
       <ul className={w.kinds}>
         {entry.kinds.map((k) => {
           const total = k.right + k.wrong + k.timeouts;
-          const filled = Math.round(
-            (METER_SQUARES * k.right) / Math.max(total, 1),
-          );
 
           return (
             <li key={k.kind} className={w.kind}>
@@ -137,61 +144,13 @@ function ByPrompt({
                   language: languageOf(k.kind).name,
                 })}
               </span>
-              <span
-                className={w.meter}
-                role="img"
-                aria-label={t("wordbook.meterAria", {
-                  n: percent(k.right, total),
-                })}
-              >
-                {Array.from({ length: METER_SQUARES }, (_, i) => (
-                  <span
-                    key={i}
-                    className={i < filled ? w.meterOn : w.meterOff}
-                  />
-                ))}
-              </span>
+              <Meter right={k.right} total={total} />
               <span className={w.kindCount}>
                 {t("wordbook.rightOf", { right: k.right, total })}
               </span>
             </li>
           );
         })}
-      </ul>
-    </section>
-  );
-}
-
-/** The wrong answers given, most often first. */
-function WrongAnswers({
-  detail,
-  languageOf,
-}: {
-  detail: WordbookDetail;
-  languageOf: LanguageOf;
-}) {
-  const t = useTranslations();
-
-  return (
-    <section className={w.section}>
-      <h3 className={w.sectionLabel}>{t("wordbook.wrongAnswers")}</h3>
-      <ul className={w.givens}>
-        {detail.wrongAnswers.map((g) => (
-          <li key={`${g.kind}:${g.given}`} className={w.given}>
-            <LangSpan
-              t={langText(languageOf(g.kind), g.given)}
-              className={w.givenText}
-            />
-            {g.count > 1 && (
-              <span
-                className={w.givenCount}
-                aria-label={t("wordbook.timesAria", { n: g.count })}
-              >
-                {t("wordbook.times", { n: g.count })}
-              </span>
-            )}
-          </li>
-        ))}
       </ul>
     </section>
   );

@@ -1,4 +1,4 @@
-import { WORDBIES_ID } from "@fluency-arcade/core/config/game";
+import { ARENA_ID, WORDBIES_ID } from "@fluency-arcade/core/config/game";
 import {
   MINIGAME_PROMPT_KINDS,
   type MinigameId,
@@ -17,12 +17,14 @@ const isMinigameId = (id: string): id is MinigameId =>
 
 /**
  * A minigame's name by its id, Wordbies' (whose best scores are kept under
- * `wordbies`), or the id itself for one that isn't a minigame (an id stored
- * before a rename, say).
+ * `wordbies`), the Arena's (whose duels are kept under `arena`), or the id
+ * itself for one that isn't a minigame (an id stored before a rename, say).
  */
 export const modeName = (t: Translator, id: string): string =>
   isMinigameId(id)
     ? t(`modes.${id}`)
     : id === WORDBIES_ID
       ? t("wordbies.title")
-      : id;
+      : id === ARENA_ID
+        ? t("arena.title")
+        : id;
