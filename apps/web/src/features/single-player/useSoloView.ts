@@ -1,4 +1,3 @@
-import { narrowMissed } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { practiceWayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -15,7 +14,8 @@ import { GAUNTLET_ID } from "./soloCards";
 
 /**
  * The solo screen's view (menu or duel) and the ways to change it: play a
- * minigame, go back to the menu, or land on a Wordbook practice link or
+ * minigame, go back to the menu, or land on a practice link (FOCUS TODAY's
+ * PRACTISE or the hub tip's chooser) or
  * a hub tip's minigame.
  * `direction` is the saved way a practice link falls back to; `missed` is
  * the account's missed items, read with the page, that a practice deals.
@@ -73,16 +73,10 @@ export function useSoloView(
       minigameId: minigame.id,
       practice: {
         direction: way,
-        // The Wordbook's filtered items, when it was filtered.
-        itemIds:
-          (missed &&
-            practicePool(
-              minigame,
-              pack,
-              narrowMissed(missed, taken.itemIds),
-              way,
-            )) ??
-          [],
+        // The Wordbook's focus items exactly, or every missed item of this way.
+        itemIds: taken.itemIds
+          ? (minigame.practiceItems?.(pack, taken.itemIds) ?? [])
+          : ((missed && practicePool(minigame, pack, missed, way)) ?? []),
       },
     });
   }, [pack, direction, missed]);

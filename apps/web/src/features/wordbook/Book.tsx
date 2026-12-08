@@ -7,32 +7,35 @@ import { isFiltering } from "@fluency-arcade/core/features/wordbook/wordbookFilt
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import type { WeekTip } from "@/features/coach/weekSummary";
-import type { MissedLists } from "@/features/study/missedLists";
 import { shownGroups } from "@/features/wordbook/shownGroups";
 
+import { Boards } from "./Boards";
 import { Groups } from "./Groups";
 import { ListHead } from "./ListHead";
 import { Empty, LoadFailed, Message } from "./Messages";
+import type { WordbookBoards } from "./server/wordbookBoards";
 import { useBook } from "./useBook";
 import { useWordbookNav, type WordbookNav } from "./useWordbookNav";
-import { WordbookCoach } from "./WordbookCoach";
 import { WordbookLink } from "./WordbookLink";
 
 import w from "./wordbook.module.css";
 
 /**
- * No words yet: Stik's welcome, when the summary loaded, has the one PLAY.
- * It is the welcome even if the summary saw rounds the Wordbook doesn't list.
+ * No words yet: the boards (FOCUS TODAY's PLAY among them) over the empty
+ * list, which has its own PLAY only when the boards didn't load.
  */
-function NoWords({ summary }: { summary: WeekTip | null }) {
+function NoWords({
+  book,
+  boards,
+}: {
+  book: WordbookGroups;
+  boards: WordbookBoards | null;
+}) {
   return (
     <>
-      {summary && (
-        <WordbookCoach tip={{ kind: "welcome" }} missed={null} only={null} />
-      )}
+      {boards && <Boards counts={book.counts} boards={boards} />}
       <div className={w.panel}>
-        <Empty play={!summary} />
+        <Empty play={!boards} />
       </div>
     </>
   );
@@ -60,7 +63,7 @@ function NoMatches({ nav }: { nav: WordbookNav }) {
 
 /**
  * One account's Wordbook in one pack, as the URL names it (`wordbookHref`),
- * streamed in from the server: Stik's weekly summary over one panel, the
+ * streamed in from the server: FOCUS TODAY and PROGRESS over one panel, the
  * search, FILTER and the Anki export over the items grouped by label. Every
  * change is the URL (`useWordbookNav`); the rows are the server's, or the
  * browser's matches of every item through the search and filters
@@ -68,15 +71,12 @@ function NoMatches({ nav }: { nav: WordbookNav }) {
  */
 export function Book({
   book,
-  summary,
-  missed,
+  boards,
 }: {
   /** Null for a failed read. */
   book: WordbookGroups | null;
-  /** Stik's weekly summary; null for a failed read. */
-  summary: WeekTip | null;
-  /** The account's missed items, for practice; null for a failed read. */
-  missed: MissedLists | null;
+  /** FOCUS TODAY and PROGRESS; null for a failed read, which leaves them out. */
+  boards: WordbookBoards | null;
 }) {
   const { pack } = useBook();
   const router = useRouter();
@@ -91,7 +91,7 @@ export function Book({
   }
 
   if (LABELS.every((label) => book.counts[label] === 0)) {
-    return <NoWords summary={summary} />;
+    return <NoWords book={book} boards={boards} />;
   }
 
   const { filters, shown } = nav.asked;
@@ -100,19 +100,13 @@ export function Book({
     shown,
     facts: itemFacts(pack),
   });
-  // Every match, for practice and the export: null when not filtering,
+  // Every match, for the export: null when not filtering,
   // "loading" until every item has arrived to filter.
   const matches = isFiltering(filters) && !nav.listed ? "loading" : found;
 
   return (
     <>
-      {summary && (
-        <WordbookCoach
-          tip={summary}
-          missed={missed}
-          only={Array.isArray(matches) ? matches.map((e) => e.itemId) : matches}
-        />
-      )}
+      {boards && <Boards counts={book.counts} boards={boards} />}
       <div className={w.panel}>
         <ListHead nav={nav} matches={matches} />
         {found?.length === 0 ? (

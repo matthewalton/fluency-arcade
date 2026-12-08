@@ -28,12 +28,6 @@
   height: calc(84px * var(--s));
 }
 
-/* The Wordbook's weekly summary (round 33, option A, spoken) says two sentences. */
-.week {
-  height: calc(108px * var(--s));
-  margin-bottom: calc(6px * var(--s));
-}
-
 .stik {
   --stik-px: max(1px, round(down, calc(2px * var(--s)), 1px));
 
@@ -229,7 +223,7 @@
  * beside the button, so the button goes under the text, as on a phone.
  */
 @media (600px <= width < 1000px) {
-  .coach:not(.week) {
+  .coach {
     height: calc(176px * var(--s));
   }
 
@@ -241,18 +235,18 @@
     height: calc(84px * var(--s));
   }
 
-  .coach:not(.week) .content {
+  .coach .content {
     flex-direction: column;
     gap: calc(12px * var(--s));
     align-items: stretch;
     justify-content: center;
   }
 
-  .coach:not(.week) .text {
+  .coach .text {
     flex: none;
   }
 
-  .coach:not(.week) .action {
+  .coach .action {
     align-self: flex-end;
   }
 }
@@ -354,11 +348,6 @@
 
     margin-inline-end: var(--strip-shadow);
     box-shadow: var(--strip-shadow) var(--strip-shadow) 0 var(--line);
-  }
-
-  /* The Wordbook's strip keeps its gap above the tabs clear of its shadow. */
-  .coach.week.strip {
-    margin-bottom: calc(16px * var(--s));
   }
 
   .coach.strip .stik {

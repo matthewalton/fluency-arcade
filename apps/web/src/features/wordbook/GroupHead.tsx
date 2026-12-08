@@ -23,6 +23,17 @@ const METER: Record<Label, readonly (keyof typeof SQUARE)[]> = {
   solid: ["on", "on", "on"],
 };
 
+/** A label's three squares, as its group header, its PROGRESS count and its focus items show them. */
+export function LabelMeter({ label }: { label: Label }) {
+  return (
+    <span className={w.labelMeter} aria-hidden="true">
+      {METER[label].map((square, i) => (
+        <span key={i} className={SQUARE[square]} />
+      ))}
+    </span>
+  );
+}
+
 /**
  * What a label's group header shows, inside the Book's folding button or the
  * skeleton's block, both in the group's `<h3>`: the meter, the name (`nameId`
@@ -44,11 +55,7 @@ export function GroupHead({
 }) {
   return (
     <>
-      <span className={w.labelMeter} aria-hidden="true">
-        {METER[label].map((square, i) => (
-          <span key={i} className={SQUARE[square]} />
-        ))}
-      </span>
+      <LabelMeter label={label} />
       <span id={nameId} className={w.groupName}>
         {name}
       </span>

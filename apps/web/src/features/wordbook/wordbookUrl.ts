@@ -1,6 +1,7 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import {
   byLabel,
+  type Label,
   LABELS,
 } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import type { Shown } from "@fluency-arcade/core/features/wordbook/wordbook";
@@ -24,6 +25,9 @@ export type WordbookPlace = {
 
 /** Each group's first rows, before SHOW 20 MORE. */
 export const FIRST_SHOWN: Shown = byLabel(() => WORDBOOK.groupFirst);
+
+/** The id of a label's group, which PROGRESS's counts jump to as `#` links. */
+export const groupAnchor = (label: Label) => `group-${label}`;
 
 type Params = Record<string, string | string[] | undefined>;
 

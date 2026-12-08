@@ -13,7 +13,6 @@ import {
   isFiltering,
   type ItemFacts,
   longestRun,
-  narrowMissed,
   NO_FILTERS,
   packTiers,
 } from "./wordbookFilter.ts";
@@ -162,25 +161,6 @@ describe("isFiltering", () => {
     assert.equal(isFiltering({ ...NO_FILTERS, tier: 2 }), true);
     assert.equal(isFiltering({ ...NO_FILTERS, when: "30" }), true);
     assert.equal(isFiltering({ ...NO_FILTERS, run: "2" }), true);
-  });
-});
-
-describe("narrowMissed", () => {
-  const missed = { toTarget: ["a", "b", "c"], gap: ["b", "d"] };
-
-  it("keeps only the filtered items in each kind, and leaves unloaded kinds unloaded", () => {
-    assert.deepEqual(narrowMissed(missed, ["b", "c", "z"]), {
-      toTarget: ["b", "c"],
-      gap: ["b"],
-    });
-  });
-
-  it("gives every list back when nothing is filtered", () => {
-    assert.equal(narrowMissed(missed, null), missed);
-  });
-
-  it("empties every list when the filter matches nothing", () => {
-    assert.deepEqual(narrowMissed(missed, []), { toTarget: [], gap: [] });
   });
 });
 

@@ -184,29 +184,3 @@ export const MISSED_KINDS = [
   "matchToBase",
   "typing",
 ] as const satisfies readonly PromptKind[];
-
-/**
- * Missed lists (item ids per prompt kind) cut to the items in `only`, so a
- * filtered Wordbook counts and draws only what it shows. Null `only` keeps
- * every list as it is.
- */
-export function narrowMissed(
-  missed: Partial<Record<PromptKind, string[]>>,
-  only: readonly string[] | null,
-): Partial<Record<PromptKind, string[]>> {
-  if (!only) {
-    return missed;
-  }
-
-  const narrowed: Partial<Record<PromptKind, string[]>> = {};
-
-  for (const kind of MISSED_KINDS) {
-    const ids = missed[kind];
-
-    if (ids) {
-      narrowed[kind] = keepOnly(ids, only);
-    }
-  }
-
-  return narrowed;
-}

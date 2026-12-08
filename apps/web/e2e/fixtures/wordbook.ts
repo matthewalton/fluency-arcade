@@ -1,9 +1,9 @@
 import type { Label } from "@fluency-arcade/core/features/wordbook/itemLabel";
 import { en } from "@fluency-arcade/core/i18n/en";
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { expectHydrated } from "./hydration";
-import { escapeRegExp } from "./text";
+import { escapeRegExp, t } from "./text";
 
 /** The Wordbook's `<main>`, never the hub's, which can stay in the page hidden (#468). */
 const wordbook = (page: Page) =>
@@ -34,20 +34,24 @@ export const wrongAnswer = (page: Page, given: string) =>
     .getByRole("listitem")
     .filter({ hasText: new RegExp(`^${escapeRegExp(given)}`) });
 
-/**
- * The Wordbook's PRACTISE MISSED WORDS, never the hub coach's button of the
- * same name: right after STUDY the hub is still on screen, then it is kept,
- * hidden, in the page (#468).
- */
-export const practiseButton = (page: Page) =>
-  wordbook(page).getByRole("button", { name: en.practice.button });
+/** FOCUS TODAY's PRACTISE, enabled, over `n` focus items. */
+export const focusPractise = (page: Page, n: number) =>
+  wordbook(page).getByRole("link", {
+    name: t("wordbook.focus.practiseAria", { n }),
+  });
 
 /**
- * Opens the Wordbook and waits until PRACTISE MISSED WORDS has hydrated, so
- * the search and filters take a change. The player has missed words.
+ * Waits until the Wordbook's list has hydrated, so the search, filters and
+ * boards take a tap. The player has words.
  */
+export async function wordbookReady(page: Page) {
+  await expectHydrated(
+    wordbook(page).getByRole("searchbox", { name: en.wordbook.search }),
+  );
+}
+
+/** Opens the Wordbook and waits until it has hydrated. The player has words. */
 export async function openWordbook(page: Page, path = "/wordbook") {
   await page.goto(path);
-  await expect(practiseButton(page)).toBeEnabled();
-  await expectHydrated(practiseButton(page));
+  await wordbookReady(page);
 }

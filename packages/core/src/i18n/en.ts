@@ -78,11 +78,6 @@ export const en = {
       "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
     waysLabel: "Which words to practise",
     tooFew: "Miss {n} to practise",
-    /** The disabled button's name while the filters match no missed items. */
-    filteredNone: "PRACTISE MISSED WORDS: no words match the filters",
-    /** The disabled button's name while a Wordbook filter leaves too few items in every way. */
-    filteredTooFew:
-      "PRACTISE MISSED WORDS: the filtered words are fewer than {n} in every way",
     wayAria: "{way}: {n} missed",
     directionWay: "{from} to {to}",
     tag: "PRACTICE",
@@ -413,19 +408,6 @@ export const en = {
     overGeneral: "Every round you play is saved in your Wordbook.",
     overGuestMissed:
       "{word} got away this time. Sign in and I'll keep it in your practice list.",
-    /**
-     * The Wordbook's weekly summary: {missed} is the item missed most this
-     * week, {improved} the one with the biggest drop in misses, {n} the streak.
-     */
-    weekBoth:
-      "This week {missed} tripped you up most, but you've got {improved} down.",
-    weekMissed: "This week {missed} tripped you up most.",
-    weekImproved: "This week you've got {improved} down.",
-    weekCleanImproved: "No misses this week, and you've got {improved} down.",
-    weekClean: "No misses this week: nice work!",
-    weekQuiet: "No rounds yet this week, so let's play!",
-    weekStreak: "{n} days on your streak!",
-    weekStreakOne: "Day 1 of your streak!",
   },
   /** The error page, when a page or an action fails (offline, or the server broke). */
   error: {
@@ -769,6 +751,49 @@ export const en = {
   wordbook: {
     title: "WORDBOOK",
     pageTitle: "Wordbook",
+    /** FOCUS TODAY, over the list (board Wb52Focus): the focus items, the weak spot and PRACTISE. */
+    focus: {
+      title: "FOCUS TODAY",
+      count: "{n, plural, one {# ITEM} other {# ITEMS}}",
+      itemsLabel: "Items to practise",
+      weakTitle: "WEAK SPOT",
+      /** {kind} is a prompt kind as players see it (`kinds`, or "Korean to English"); {right} and {rest} are whole percents. */
+      weakLine:
+        "{kind}: {right}% right this week, against {rest}% for your other prompts.",
+      kinds: { gap: "Gap sentences", matching: "Matching pairs" },
+      practise: "PRACTISE",
+      practiseAria: "Practise these {n} items",
+      /** The disabled PRACTISE's name: a practice duel needs {n} items. */
+      practiseTooFew:
+        "PRACTISE needs {n} items to practise, and there {count, plural, one {is #} other {are #}}",
+      nothing:
+        "Nothing to practise yet. Play a few games and the items worth practising show up here each day.",
+    },
+    /** PROGRESS, over the list (board Wb52Progress): the label counts and two weekly charts. */
+    progress: {
+      title: "PROGRESS",
+      weeks: "LAST {n} WEEKS",
+      firstWeek: "FIRST WEEK",
+      /** A label count's name; {label} is the label in lower case. */
+      countAria: "{n} {label}: show them",
+      solid: "SOLID ITEMS",
+      right: "RIGHT ANSWERS",
+      percent: "{n}%",
+      /** This week's value when it had no answers. */
+      none: "–",
+      change: "{n, number, ::sign-always} THIS WEEK",
+      /** {first} and {last} are the oldest and newest weeks' values, {weeks} how many weeks are drawn. */
+      solidAria:
+        "Solid items by week, from {first} {weeks} weeks ago to {last} this week",
+      rightAria:
+        "Share of right answers by week, from {first} {weeks} weeks ago to {last} this week",
+      /** A week with no answers, read out in `rightAria`. */
+      noAnswers: "no answers",
+      weeksAgo: "{n} WEEKS AGO",
+      thisWeek: "THIS WEEK",
+      firstWeekBody:
+        "Your solid items and accuracy show week by week here once you have played for a week.",
+    },
     /** The account menu's Wordbook row, which shows the missed count as a bare number. */
     missedRowAria: "Wordbook: {n} missed words",
     missedRowAriaOne: "Wordbook: 1 missed word",
