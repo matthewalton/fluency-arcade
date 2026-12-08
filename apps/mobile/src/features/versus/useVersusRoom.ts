@@ -278,6 +278,13 @@ export function useVersusRoom(code: string) {
     void send();
   };
 
+  // The room's screen going away by any way out (BACK, MENU, the swipe back,
+  // Android's back button) leaves the room, so an open room someone walked
+  // away from isn't matched; leaving twice is safe.
+  const leaveFromEffect = useEffectEvent(leave);
+
+  useEffect(() => () => leaveFromEffect(), []);
+
   return {
     state,
     now: () => Date.now() + offsetRef.current,
