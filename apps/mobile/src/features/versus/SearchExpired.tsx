@@ -11,7 +11,7 @@ import type { SearchSettings } from "./useVersusRoom";
 /** An open room nobody joined has expired, as the web's: "Nobody turned up", SEARCH AGAIN with the same settings, and BACK to the Versus page. */
 export function SearchExpired({ search }: { search: SearchSettings }) {
   const t = useTranslations();
-  const { busy, error, find } = useRoomActions(search);
+  const { busy, error, find } = useRoomActions(search, true);
 
   return (
     <>

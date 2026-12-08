@@ -16,7 +16,11 @@ import { createRoom, findOpponent, joinRoom } from "./versusApi";
  * also on SEARCH AGAIN), as the web's `useRoomActions`: each takes a seat
  * and opens the room, or says why it couldn't.
  */
-export function useRoomActions(choice: RoomChoice & { packId: string }) {
+export function useRoomActions(
+  choice: RoomChoice & { packId: string },
+  /** Open the room in place of this screen (SEARCH AGAIN, over an expired room) rather than on top of it. */
+  replace = false,
+) {
   const t = useTranslations();
   const router = useRouter();
   const [{ busy, error }, dispatch] = useReducer(roomActionsReducer, START);
@@ -24,7 +28,13 @@ export function useRoomActions(choice: RoomChoice & { packId: string }) {
   const go = (code: string, token: string) => {
     keepSeat(code, token);
     dispatch({ type: "left" });
-    router.push({ pathname: "/versus/[code]", params: { code } });
+    const to = { pathname: "/versus/[code]", params: { code } } as const;
+
+    if (replace) {
+      router.replace(to);
+    } else {
+      router.push(to);
+    }
   };
 
   /** FIND OPPONENT or CREATE ROOM: both take a seat with the room settings. */
