@@ -19,18 +19,21 @@ const due = (itemId: string, recall: number): LabelledItem => ({
   itemId,
   label: { label: "due", recall, missedAt: null },
   lastAt: NOW,
+  nextDue: NOW,
 });
 
 const learning = (itemId: string, dueIso: string): LabelledItem => ({
   itemId,
   label: { label: "learning", due: new Date(dueIso) },
   lastAt: NOW,
+  nextDue: NOW,
 });
 
 const other = (itemId: string, label: "new" | "solid"): LabelledItem => ({
   itemId,
   label: label === "new" ? { label, answers: 1 } : { label, stability: 30 },
   lastAt: NOW,
+  nextDue: NOW,
 });
 
 const row = (

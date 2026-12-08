@@ -60,6 +60,8 @@ export type Shown = Record<Label, number>;
 export type WordbookGroups = {
   /** Every item in each label's group. */
   counts: Record<Label, number>;
+  /** Every item not DUE now that comes due by this time tomorrow (`dueForecast`). */
+  tomorrow: number;
   /** Each group's first rows in its order, as many as it shows; with `whole`, every one. */
   groups: Record<Label, GroupedEntry[]>;
   /** Whether `groups` holds every item (sent while the search or a filter is on, which the browser applies). */

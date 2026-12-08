@@ -22,10 +22,12 @@ const grouped = (itemId: string, label: unknown) => ({
   ...entry(itemId),
   label,
   lastAt: "2026-12-07T10:00:00.000Z",
+  nextDue: "2026-12-09T08:00:00.000Z",
 });
 const answer = (over: Record<string, unknown> = {}) => ({
   book: {
     counts: { due: 1, learning: 1, new: 1, solid: 1 },
+    tomorrow: 2,
     groups: {
       due: [
         grouped("d1", {
@@ -68,11 +70,13 @@ describe("appWordbookFromJson", () => {
     assert.deepEqual(read.book.at, new Date("2026-12-08T10:00:00.000Z"));
     assert.equal(read.book.whole, true);
     assert.equal(read.book.counts.solid, 1);
+    assert.equal(read.book.tomorrow, 2);
 
     const due = read.book.groups.due.at(0);
 
     assert.ok(due);
     assert.deepEqual(due.lastAt, new Date("2026-12-07T10:00:00.000Z"));
+    assert.deepEqual(due.nextDue, new Date("2026-12-09T08:00:00.000Z"));
     assert.deepEqual(due.firstSeenAt, new Date("2026-12-01T10:00:00.000Z"));
     assert.deepEqual(due.label, {
       label: "due",
@@ -132,6 +136,25 @@ describe("appWordbookFromJson", () => {
     );
     assert.equal(
       appWordbookFromJson({ ...base, book: { ...base.book, at: "soon" } }),
+      null,
+    );
+    assert.equal(
+      appWordbookFromJson({ ...base, book: { ...base.book, tomorrow: "2" } }),
+      null,
+    );
+    assert.equal(
+      appWordbookFromJson({
+        ...base,
+        book: {
+          ...base.book,
+          groups: {
+            ...base.book.groups,
+            new: [
+              { ...grouped("n1", { label: "new", answers: 2 }), nextDue: 1 },
+            ],
+          },
+        },
+      }),
       null,
     );
     assert.equal(

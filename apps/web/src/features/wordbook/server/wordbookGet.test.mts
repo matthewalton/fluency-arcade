@@ -15,6 +15,7 @@ import { wordbookGet } from "./wordbookGet.ts";
 const WORDBOOK: AppWordbook = {
   book: {
     counts: { due: 1, learning: 0, new: 0, solid: 0 },
+    tomorrow: 0,
     groups: {
       due: [
         {
@@ -30,6 +31,7 @@ const WORDBOOK: AppWordbook = {
           averageMs: 2400,
           label: { label: "due", recall: 0.5, missedAt: null },
           lastAt: new Date("2026-12-06T10:00:00Z"),
+          nextDue: new Date("2026-12-06T10:10:00Z"),
         },
       ],
       learning: [],
