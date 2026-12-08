@@ -158,8 +158,8 @@ The first run makes the native projects in `apps/mobile/ios` and `apps/mobile/an
 | `POST /api/gauntlet` | Saves a finished Gauntlet run (a run sent twice is kept once), then expires the web's cached runs | `saveGauntletRun` |
 | `GET /api/packs/[packId]/gauntlet` | The account's best Gauntlet run per mode | `loadGauntletBests` |
 | `GET /api/packs/[packId]/leaderboards` | The pack's Gauntlet leaderboards, each mode's THIS WEEK and ALL TIME with the viewer's own row | `loadLeaderboards` |
-| `GET /api/packs/[packId]/wordbook?tab=…&order=…&page=…` | One page of a Wordbook tab, with the Wordbook's counts | `loadWordbook` |
-| `GET /api/packs/[packId]/wordbook/list?tab=…&order=…` | A tab's whole list, which the app searches and filters with core's rules | `loadWordbookList` |
+| `GET /api/packs/[packId]/wordbook?tab=…&order=…&page=…` | One page of a Wordbook tab, with the Wordbook's counts | (the web's Wordbook groups items by label instead, #590; the app's follows in #600) |
+| `GET /api/packs/[packId]/wordbook/list?tab=…&order=…` | A tab's whole list, which the app searches and filters with core's rules | (as above) |
 | `GET /api/packs/[packId]/words/[itemId]/stats` | An opened Wordbook row's stats (the web's own route) | (the web fetches it too) |
 
 Every route but the leaderboards answers 401 to a guest; the leaderboards give a guest the sign-in row. The server's address is `EXPO_PUBLIC_API_URL`: `apps/mobile/.env.development` points it at the local web app (`http://localhost:3000`, so run `pnpm dev` too), and without it the app uses `https://www.fluencyarcade.com`. The Android emulator reaches the Mac's `localhost` after `adb reverse tcp:3000 tcp:3000`. To run signed in without a real account, make the dev database's Demo Player (`pnpm db:demo-account`) and put the value of the cookie it prints in `apps/mobile/.env.development.local` as `EXPO_PUBLIC_DEV_SESSION=<value>`: a development build then starts signed in as Demo Player.

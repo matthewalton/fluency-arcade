@@ -12,7 +12,7 @@ Supersedes the draw-order part of ADR 0010 (#598, 2026-12-07). "Last missed" bro
 
 **Where it is worked out.** On the server, on read, from `round_result` (indexed on account, pack and item): no table, column or migration. Storing card state is a later choice if the read gets slow.
 
-**Unchanged.** Guests (plain shuffle), Versus and the daily challenge (shared deals), scoring, comebacks (still the last-missed list), practice duels (missed items until #599), Typing race (its `typing` answers make no cards, so it keeps working in missed items), the Wordbook (until #590) and item stats. The mobile app's solo duels stay a plain shuffle until #610.
+**Unchanged.** Guests (plain shuffle), Versus and the daily challenge (shared deals), scoring, comebacks (still the last-missed list), practice duels (missed items until #599), Typing race (its `typing` answers make no cards, so it keeps working in missed items), the Wordbook (until #590, which groups it by labels from these cards, ADR 0028) and item stats. The mobile app's solo duels stay a plain shuffle until #610.
 
 ## Considered options
 

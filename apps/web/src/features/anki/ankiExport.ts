@@ -1,6 +1,5 @@
 import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import type { WordbookEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
-import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
@@ -44,14 +43,10 @@ export function localDate(d: Date): string {
 }
 
 /**
- * Whether an entry gets gap cards: on MISSED, an item missed in Gap Guard; on
- * BEST, any item with Gap Guard history (an entry lists only the prompt kinds
- * it was asked in).
+ * Whether an entry gets gap cards: any item with Gap Guard history (an entry
+ * lists only the prompt kinds it was asked in).
  */
-const getsGapCards = (e: ExportEntry, tab: WordbookTab) =>
-  e.kinds.some(
-    (k) => k.kind === "gap" && (tab === "best" || k.wrong + k.timeouts > 0),
-  );
+const getsGapCards = (e: ExportEntry) => e.kinds.some((k) => k.kind === "gap");
 
 /**
  * An answer Anki can't cloze: `::` or `{{` would end the cloze marker early,
@@ -61,15 +56,15 @@ const unclozable = (answer: string) => /::|\{\{|\}\}|\}$/.test(answer);
 
 /**
  * The Anki export's cards, as plain text: one item card per entry of a
- * Wordbook tab the pack knows, in the given order, then a gap card for each
+ * the Wordbook the pack knows, in the given order, then a gap card for each
  * non-retired gap sentence testing an item that gets them (`getsGapCards`).
  * Each guid is built from the item or prompt id, which never changes (ADR
- * 0007), so importing a later export, from either tab, updates the same notes.
+ * 0007), so importing a later export updates the same notes, earlier ones
+ * from the MISSED and BEST tabs included.
  */
 export function ankiCards(
   pack: LanguagePack,
   entries: readonly ExportEntry[],
-  tab: WordbookTab,
 ): { items: ItemCard[]; gaps: GapCard[] } {
   const packId = pack.meta.id;
   const guid = (id: string) => `wd:${packId}:${id}`;
@@ -97,7 +92,7 @@ export function ankiCards(
       tags: tagsFor(item.tier),
     });
 
-    if (!getsGapCards(entry, tab)) {
+    if (!getsGapCards(entry)) {
       continue;
     }
 
@@ -124,6 +119,6 @@ export function ankiCards(
 export const ankiDeckName = (pack: LanguagePack) =>
   `${GAME_NAME}::${pack.meta.target.name}`;
 
-/** `fluency-arcade-<pack id>-<tab>-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
-export const ankiFileName = (pack: LanguagePack, tab: WordbookTab, now: Date) =>
-  `${gameSlug}-${pack.meta.id}-${tab}-${localDate(now)}.apkg`;
+/** `fluency-arcade-<pack id>-wordbook-<YYYY-MM-DD>.apkg`, dated in the player's local time. */
+export const ankiFileName = (pack: LanguagePack, now: Date) =>
+  `${gameSlug}-${pack.meta.id}-wordbook-${localDate(now)}.apkg`;

@@ -1,25 +1,29 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
-import type { WordbookQuery } from "@fluency-arcade/core/features/wordbook/wordbook";
 import {
-  GAMES,
+  byLabel,
+  LABELS,
+} from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { Shown } from "@fluency-arcade/core/features/wordbook/wordbook";
+import {
+  LABEL_GAMES,
   NO_FILTERS,
-  ORDERS,
-  RUNS,
-  WHENS,
-  WORDBOOK_TABS,
   type WordbookFilters,
 } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 
 /**
- * What a Wordbook URL names: the page of a tab the server loads, and the
- * search and filters the browser applies. The language pack is not in it: the
- * server reads the chosen one from its cookie (ADR 0011). Nor is an open row:
- * opening one is the browser's alone (`useWordbookNav`).
+ * What a Wordbook URL names: how many rows each label's group shows, which
+ * the server loads, and the search and filters the browser applies. The
+ * language pack is not in it: the server reads the chosen one from its
+ * cookie (ADR 0011). Nor is an open row: opening one is the browser's alone
+ * (`useWordbookNav`).
  */
 export type WordbookPlace = {
-  query: WordbookQuery;
+  shown: Shown;
   filters: WordbookFilters;
 };
+
+/** Each group's first rows, before SHOW 20 MORE. */
+export const FIRST_SHOWN: Shown = byLabel(() => WORDBOOK.groupFirst);
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -40,15 +44,12 @@ const counting = (v: string | undefined): number | undefined => {
 };
 
 /**
- * The Wordbook's URL for one place: `/wordbook?tab=best&order=most&page=2&q=gato&tier=2`,
- * leaving out MISSED, NEWEST, page 1 and every filter that is unset. It is a
- * URL so the router's own cache and prefetch serve pages already seen or
- * about to be asked for, and Back and reload keep them.
+ * The Wordbook's URL for one place: `/wordbook?learning=25&q=gato&tier=2`,
+ * leaving out each group at its first rows and every filter that is unset.
+ * It is a URL so the router's own cache and prefetch serve what was already
+ * seen, and Back and reload keep it.
  */
-export function wordbookHref({
-  query: { tab, order, page },
-  filters,
-}: WordbookPlace): string {
+export function wordbookHref({ shown, filters }: WordbookPlace): string {
   const params = new URLSearchParams();
   const set = (key: string, value: string, unset: string) => {
     if (value !== unset) {
@@ -56,44 +57,37 @@ export function wordbookHref({
     }
   };
 
-  set("tab", tab, "missed");
-  set("order", order, "newest");
-  set("page", String(page), "1");
+  for (const label of LABELS) {
+    set(label, String(shown[label]), String(WORDBOOK.groupFirst));
+  }
+
   set("q", filters.text, NO_FILTERS.text);
   set("game", filters.game, NO_FILTERS.game);
   set("tier", String(filters.tier), String(NO_FILTERS.tier));
-  set("when", filters.when, NO_FILTERS.when);
-  set("run", filters.run, NO_FILTERS.run);
 
   const search = params.toString();
 
   return search ? `/wordbook?${search}` : "/wordbook";
 }
 
-/** The search and filters a URL names; When and RUN are MISSED only. */
-function readFilters(params: Params, missed: boolean): WordbookFilters {
-  return {
-    text: (first(params.q) ?? "").slice(0, WORDBOOK.searchMax),
-    game: pick(first(params.game), GAMES, NO_FILTERS.game),
-    tier: counting(first(params.tier)) ?? NO_FILTERS.tier,
-    when: missed ? pick(first(params.when), WHENS, NO_FILTERS.when) : "all",
-    run: missed ? pick(first(params.run), RUNS, NO_FILTERS.run) : "any",
-  };
-}
-
 /**
- * Reads a Wordbook URL's search params; anything missing or unknown falls
- * back to MISSED, NEWEST, page 1 and no filters.
+ * Reads a Wordbook URL's search params; anything missing or unknown (old
+ * tabs, pages and ORDER among them) falls back to each group's first rows
+ * and no filters.
  */
 export function readWordbookUrl(params: Params): WordbookPlace {
-  const tab = pick(first(params.tab), WORDBOOK_TABS, "missed");
-
   return {
-    query: {
-      tab,
-      order: pick(first(params.order), ORDERS, "newest"),
-      page: counting(first(params.page)) ?? 1,
+    shown: byLabel((label) =>
+      Math.max(
+        WORDBOOK.groupFirst,
+        counting(first(params[label])) ?? WORDBOOK.groupFirst,
+      ),
+    ),
+    filters: {
+      ...NO_FILTERS,
+      text: (first(params.q) ?? "").slice(0, WORDBOOK.searchMax),
+      game: pick(first(params.game), LABEL_GAMES, NO_FILTERS.game),
+      tier: counting(first(params.tier)) ?? NO_FILTERS.tier,
     },
-    filters: readFilters(params, tab === "missed"),
   };
 }

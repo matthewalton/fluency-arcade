@@ -77,7 +77,7 @@ async function weekStats(userId: string, packId: string): Promise<WeekStats> {
 /**
  * Stik's weekly summary on the Wordbook, from the signed-in account's stats
  * in this pack; null for a guest, who gets no coach (ADR 0008). Cached like
- * the Wordbook's page (`loadWordbookPage`), and updated with the tags of the
+ * the Wordbook's page (`loadWordbookGroups`), and updated with the tags of the
  * stats it reads (a duel or a daily run).
  */
 export async function loadWeekSummary(packId: string): Promise<WeekTip | null> {

@@ -1,39 +1,27 @@
 "use server";
 
-import type {
-  Wordbook,
-  WordbookEntry,
-} from "@fluency-arcade/core/features/wordbook/wordbook";
+import { LABELS } from "@fluency-arcade/core/features/wordbook/itemLabel";
+import type { GroupedEntry } from "@fluency-arcade/core/features/wordbook/wordbook";
+import { isPackId } from "@fluency-arcade/core/packs/index";
 
 import { currentUserId } from "../../../server/auth";
-import { readWordbook, readWordbookList } from "./wordbookRead";
+import { readWordbookGroups } from "./wordbookGroups";
 
 /**
- * One page of the signed-in account's wordbook for one pack (`readWordbook`),
- * or with `whole`, the tab's whole list. Null for a guest or a query the
- * server can't read.
+ * Every item in the signed-in account's Wordbook for one pack, in group
+ * order (`readWordbookGroups`), for the Anki export, which loads it only on
+ * tap. Null for a guest or a pack the server doesn't know.
  */
-export async function loadWordbook(
+export async function loadWordbookAll(
   packId: unknown,
-  query: unknown,
-  whole: unknown = false,
-): Promise<Wordbook | null> {
+): Promise<GroupedEntry[] | null> {
   const userId = await currentUserId();
 
-  return userId ? readWordbook(userId, packId, query, whole) : null;
-}
+  if (!userId || !isPackId(packId)) {
+    return null;
+  }
 
-/**
- * Every item of one tab for the signed-in account in one pack, in the tab's
- * order, unpaged (`readWordbookList`), for the Wordbook's search, filters and
- * Anki export. Null for a guest or a query the server can't read.
- */
-export async function loadWordbookList(
-  packId: unknown,
-  tab: unknown,
-  order: unknown,
-): Promise<WordbookEntry[] | null> {
-  const userId = await currentUserId();
+  const { groups } = await readWordbookGroups(userId, packId, "all");
 
-  return userId ? readWordbookList(userId, packId, tab, order) : null;
+  return LABELS.flatMap((label) => groups[label]);
 }

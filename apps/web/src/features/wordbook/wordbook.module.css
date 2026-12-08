@@ -1,19 +1,16 @@
 /*
- * The wordbook page: MISSED and BEST tabs of word rows that open one at a
- * time. Same pixel rules as the rest: 4px borders, square corners, unblurred
- * offset shadows, no smooth motion.
+ * The wordbook page: every item the account has answered, grouped by label
+ * (DUE, LEARNING, NEW, SOLID; board Wb52List), in word rows that open one at
+ * a time. Same pixel rules as the rest: 4px borders, square corners,
+ * unblurred offset shadows, no smooth motion.
  */
 
-/* The Wordbook under the top bar (board LayoutSetWordbook*): the tabs, then
-   one light panel edged in the Study card's teal. The frame caps its width
-   and is the screen's height (nav.module.css): everything down to the list
-   gives up `min-height: 0` so only the list scrolls. Breakpoints from
+/* The Wordbook under the top bar: one light panel edged in the Study card's
+   teal, as tall as its groups; the page scrolls. Breakpoints from
    src/config/layout.ts (600px). */
 .body {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-height: 0;
 
   /* Room for the panel's shadow. */
   padding: 0 10px 10px 0;
@@ -23,18 +20,15 @@
   --focus-shadow: calc(8px * var(--s));
 
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-height: 0;
   color: var(--ink);
   background: var(--board);
   border: 4px solid var(--player);
   box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) 0 var(--player);
 }
 
-/* ---------- The skeleton while a page loads ---------- */
+/* ---------- The skeleton while the Wordbook loads ---------- */
 
-/* Box-less, so Stik's strip and the book under it lay out as the Book's do. */
 .skeleton {
   display: contents;
 }
@@ -64,92 +58,42 @@
 }
 
 /* A tab's count, on the dark grid. */
+
+/* A group's count, in its coloured header. */
 .barCount {
   width: 2ch;
   height: 0.8em;
-  background: var(--line);
-  opacity: 0.35;
+  background: rgb(42 36 64 / 12%);
 }
 
-/* ---------- Tabs and order ---------- */
+/* ---------- Search, FILTER and the Anki export (board Wb52List) ---------- */
 
-/* Holds the tabs and the panel under them. */
-.book {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: calc(16px * var(--s));
-  min-height: 0;
-}
-
-/* MISSED and BEST: two halves of one line box on the dark grid, the shown one teal. */
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  border: 4px solid var(--line);
-}
-
-.tab {
-  --focus-border: 0px;
-
-  min-height: calc(48px * var(--s));
-  font-size: calc(16px * var(--s));
-  color: var(--board);
-  background: transparent;
-  border: 0;
-}
-
-.tab[data-state="active"] {
-  color: var(--ink);
-  background: var(--player);
-  box-shadow: none;
-}
-
-.tabCount {
-  font-weight: 400;
-}
-
-/* ---------- Search, order and filters (board WbTidyC2*) ---------- */
-
-/* Every tool is one height, in the panel and in the phone's dialog (which
-   opens outside it). */
-.page,
+/* Every tool is one height, in the row and in the filters dialog (which
+   opens outside the panel). */
+.listHead,
 .filterDialog {
   --tool-h: calc(40px * var(--s));
 }
 
-/* A tab's panel: the tools column on the left, the list filling the rest.
-   Its floor keeps a few rows in sight; a shorter window scrolls the page. */
-.page {
-  display: grid;
-  flex: 1;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: calc(288px * var(--s)) minmax(0, 1fr);
-  min-height: calc(260px * var(--s));
+/* The search, FILTER and the Anki icon in one row over the groups. */
+.listHead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: calc(16px * var(--s)) calc(24px * var(--s));
 }
 
-.side {
+.tools {
   display: flex;
-  flex-direction: column;
-  gap: calc(18px * var(--s));
-  padding: calc(20px * var(--s));
-  overflow-y: auto;
-  background: var(--track);
-  border-right: 3px solid var(--line);
-}
-
-.sideFields {
-  display: flex;
-  flex-direction: column;
-  gap: calc(18px * var(--s));
-}
-
-.main {
-  display: flex;
-  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
   min-width: 0;
-  min-height: 0;
+}
+
+.searchField {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* The search box, with a pixel magnifier inside its left edge. */
@@ -169,39 +113,19 @@
   border-radius: 0;
 }
 
-/* A labelled tool: its capital label over the control. */
-.field,
-.order {
+/* A labelled filter: its capital label over the toggles. */
+.field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.fieldLabel,
-.orderLabel {
+.fieldLabel {
   font-size: calc(13px * var(--s));
   color: var(--ink);
   letter-spacing: 3px;
 }
 
-/* A select like the search box: square edges, 3px ink border, with a pixel chevron. */
-.orderSelect {
-  height: var(--tool-h);
-  padding: 0 calc(34px * var(--s)) 0 12px;
-  font: inherit;
-  font-size: calc(15px * var(--s));
-  color: var(--ink);
-  letter-spacing: 1px;
-  appearance: none;
-  cursor: pointer;
-  background: var(--board)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1H3V3H2V2H1V1H0z' fill='%232a2440'/%3E%3C/svg%3E")
-    no-repeat right 12px center / 14px 8px;
-  border: 3px solid var(--ink);
-  border-radius: 0;
-}
-
-/* A filter group's toggles, joined in rows with thin ink seams; the chosen one teal. */
 .toggleGrid {
   display: grid;
   gap: 3px;
@@ -253,9 +177,22 @@
   border: 3px solid var(--ink);
 }
 
-/* FILTER: the phone's way into the dialog; yellow with a count while filters are on. */
+/* FILTER opens the dialog: yellow with a count while filters are on. Wide
+   enough for the count, so the search keeps its width as filters change. */
 .filterOpen {
-  display: none;
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(136px * var(--s));
+  height: var(--tool-h);
+  padding: 0 12px;
+  font-size: calc(14px * var(--s));
+  color: var(--ink);
+  letter-spacing: 1px;
+  background: var(--board);
+  border: 3px solid var(--ink);
 }
 
 .filterOn {
@@ -312,13 +249,8 @@
 /* ---------- The line above the list ---------- */
 
 /* PRACTISE (or the BEST line) on the left, the Anki icon on the right. */
-.listHead {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: calc(36px * var(--s));
-  padding: calc(14px * var(--s)) calc(24px * var(--s)) 0;
-}
+
+/* ---------- The line under the row ---------- */
 
 .intro {
   margin: 0;
@@ -328,16 +260,15 @@
   color: #4a4060;
 }
 
-/* The Anki export: a small square icon button at the line's end. */
+/* The Anki export: a small square icon button at the row's end. */
 .export {
   --focus-border: 3px;
 
   display: grid;
   flex: none;
   place-items: center;
-  width: calc(36px * var(--s));
-  height: calc(36px * var(--s));
-  margin-inline-start: auto;
+  width: var(--tool-h);
+  height: var(--tool-h);
   color: var(--ink);
   background: var(--board);
   border: 3px solid var(--ink);
@@ -361,14 +292,13 @@
   cursor: progress;
 }
 
-/* The export's failure line, under the line. */
+/* The export's failure line, under the row. */
 .intro.exportError {
-  padding: calc(8px * var(--s)) calc(24px * var(--s)) 0;
+  padding: 0 calc(24px * var(--s)) calc(12px * var(--s));
   font-size: calc(15px * var(--s));
 }
 
 /* ---------- Practise missed words ---------- */
-
 .chooser {
   width: min(calc(560px * var(--s)), calc(100% - 32px));
 }
@@ -451,22 +381,125 @@ a.way:hover {
 /* ---------- Rows ---------- */
 
 /* The rows run edge to edge in the panel, a line between each. They scroll
-   in this box, as tall as the rows up to the room left above the pager. */
-.list {
+   in this box, as tall as the rows up to the room left above the pager. */ /* ---------- The groups (board Wb52List) ---------- */
+
+.groups {
   display: flex;
-  flex: 0 1 auto;
   flex-direction: column;
-  min-height: 0;
-  padding: 0;
-  margin: calc(10px * var(--s)) 0 0;
-  overflow-y: auto;
-  list-style: none;
-  border-top: 3px solid var(--track);
+  border-top: 3px solid var(--ink);
 }
 
-/* The rows of the page you left, while the next page loads. */
-.list.busy,
-.book:has([data-pending]) .list {
+/* The groups the player left, while a search or filter loads. */
+.groups.busy {
+  opacity: 0.5;
+}
+
+.group {
+  border-bottom: 3px solid var(--ink);
+}
+
+/* A group's header, which folds it: the meter, name, count, line and caret
+   on the label's colour. */
+.groupHead {
+  --focus-border: -6px;
+  --focus-shadow: 0px;
+
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: calc(52px * var(--s));
+  padding: 6px calc(24px * var(--s));
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.groupHead::-webkit-details-marker {
+  display: none;
+}
+
+.labelDue {
+  background: #ffc7d0;
+}
+
+.labelLearning {
+  background: #fff1b8;
+}
+
+.labelNew {
+  background: var(--track);
+}
+
+.labelSolid {
+  background: #b8eee5;
+}
+
+/* The label's three squares: full, red for DUE's warning, or empty. */
+.labelMeter {
+  display: flex;
+  gap: 2px;
+}
+
+.squareOn,
+.squareWarn,
+.squareOff {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.squareOn {
+  background: var(--ink);
+}
+
+.squareWarn {
+  background: #b8203f;
+}
+
+.squareOff {
+  background: #fff;
+}
+
+.groupName {
+  margin: 0;
+  font-size: calc(16px * var(--s));
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.groupCount {
+  font-size: calc(16px * var(--s));
+  letter-spacing: 1px;
+}
+
+.groupLine {
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
+  color: #4a4060;
+}
+
+/* The caret at the header's end, turned up while the group is open. */
+.groupHead .chevron {
+  margin-inline-start: auto;
+  background: var(--board);
+  border: 2px solid var(--ink);
+}
+
+.group[open] .groupHead .chevron svg {
+  transform: rotate(180deg);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 3px solid var(--ink);
+}
+
+/* A group's rows while SHOW 20 MORE loads. */
+.group:has([data-pending]) .list {
   opacity: 0.5;
 }
 
@@ -474,45 +507,41 @@ a.way:hover {
   border-top: 3px solid var(--track);
 }
 
-/* The page row under the list: <, the page as "2 / 7", and >. */
-.pager {
-  display: flex;
-  gap: calc(16px * var(--s));
-  align-items: center;
-  justify-content: center;
-  padding: calc(14px * var(--s)) calc(24px * var(--s));
+/* SHOW 20 MORE, under a group's rows. */
+.more {
+  padding: 10px calc(24px * var(--s)) 12px;
   border-top: 3px solid var(--track);
 }
 
-.pager .pageButton {
-  justify-content: center;
-  width: 48px;
-  padding: 0;
-  font-size: calc(22px * var(--s));
+.moreLink {
+  --focus-border: 3px;
+
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(36px * var(--s));
+  padding: 0 12px;
+  font-size: calc(13px * var(--s));
+  color: var(--ink);
+  letter-spacing: 2px;
+  background: transparent;
+  border: 3px solid var(--ink);
+}
+
+/* An opened row's WHY line, over its stats. */
+.why {
+  margin: calc(8px * var(--s)) 0 0;
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  line-height: 1.4;
+}
+
+.whyLabel {
+  font-family: var(--font-pixel), sans-serif;
+  font-size: calc(13px * var(--s));
   font-weight: 700;
+  letter-spacing: 2px;
 }
 
-/* At either end: dimmed, but still focusable (aria-disabled). */
-.pageButton[aria-disabled="true"] {
-  cursor: default;
-  opacity: 0.35;
-}
-
-.pagerBusy .pageButton,
-.book:has([data-pending]) .pageButton {
-  cursor: progress;
-}
-
-/* Wide enough for "10 / 10", so the arrows stay put as the page changes. */
-.pageNumber {
-  min-width: 7ch;
-  font-size: calc(18px * var(--s));
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  letter-spacing: 1px;
-}
-
-/* Its focus corners sit just inside the row: the list's scroll box would clip them outside. */
 .head {
   --focus-border: -12px;
   --focus-shadow: 0px;
@@ -522,8 +551,8 @@ a.way:hover {
   gap: calc(10px * var(--s)) calc(16px * var(--s));
   align-items: center;
   width: 100%;
-  min-height: calc(58px * var(--s));
-  padding: calc(6px * var(--s)) calc(16px * var(--s));
+  min-height: calc(62px * var(--s));
+  padding: calc(8px * var(--s)) calc(24px * var(--s));
   color: var(--ink);
   text-align: start;
   background: var(--board);
@@ -533,30 +562,28 @@ a.way:hover {
   background: var(--track);
 }
 
-/* The target word, then its base-language meaning on the same line. */
+/* The target word, then its base-language meaning, wrapping under it when long. */
 .words {
   display: flex;
-  gap: calc(14px * var(--s));
+  flex-wrap: wrap;
+  gap: 2px calc(14px * var(--s));
   align-items: baseline;
   min-width: 0;
 }
 
 .target {
-  flex: none;
   font-family: var(--font-words);
-  font-size: calc(22px * var(--s));
+  font-size: calc(24px * var(--s));
   line-height: 1.2;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .base {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-family: var(--font-words);
   font-size: calc(15px * var(--s));
+  line-height: 1.3;
   color: #4a4060;
-  white-space: nowrap;
 }
 
 .meta {
@@ -634,7 +661,7 @@ a.way:hover {
   flex-direction: column;
   gap: calc(14px * var(--s));
   min-height: 0;
-  padding: calc(4px * var(--s)) calc(16px * var(--s)) calc(16px * var(--s));
+  padding: calc(4px * var(--s)) calc(24px * var(--s)) calc(16px * var(--s));
   background: var(--track);
 }
 
@@ -832,90 +859,7 @@ a.way:hover {
 /* ---------- Phone and tablet portrait: one row of tools ---------- */
 
 /* Breakpoints from src/config/layout.ts. The side column folds to the search
-   and FILTER, which opens the rest in a dialog. */
-@media (width < 600px), (600px <= width < 1200px) and (orientation: portrait) {
-  /* No floor of its own: the frame's floor (nav.module.css) scrolls the page
-     instead, so the pager always stays inside the panel. Positions the Anki
-     export. */
-  .page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .main {
-    flex: 1;
-  }
-
-  .side {
-    flex-direction: row;
-    gap: 8px;
-
-    /* Room at the end for the Anki export (below). */
-    padding: calc(16px * var(--s)) calc(16px * var(--s) + var(--tool-h) + 8px) 0
-      calc(16px * var(--s));
-
-    /* One short row here: no scroll box to clip its focus corners. */
-    overflow: visible;
-    background: none;
-    border: 0;
-  }
-
-  .sideFields {
-    display: none;
-  }
-
-  .search {
-    flex: 1 1 auto;
-  }
-
-  /* Wide enough for the count, so the search keeps its width as filters change. */
-  .filterOpen {
-    display: inline-flex;
-    flex: none;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    min-width: calc(136px * var(--s));
-    height: var(--tool-h);
-    padding: 0 12px;
-    font-size: calc(14px * var(--s));
-    color: var(--ink);
-    letter-spacing: 1px;
-    border: 3px solid var(--ink);
-  }
-
-  .filterOpen:not(.filterOn) {
-    background: var(--board);
-  }
-
-  /* The Anki export joins the search and FILTER row, at its end: the line
-     above the list keeps only the BEST line, and is gone on MISSED. */
-  .export {
-    position: absolute;
-    inset-inline-end: calc(16px * var(--s));
-    top: calc(16px * var(--s));
-    width: var(--tool-h);
-    height: var(--tool-h);
-  }
-
-  .listHead {
-    flex: none;
-    min-height: 0;
-    padding: 0;
-  }
-
-  .listHead:has(.intro) {
-    padding: calc(16px * var(--s)) calc(16px * var(--s)) 0;
-  }
-
-  .intro.exportError {
-    padding-inline: calc(16px * var(--s));
-  }
-}
-
-/* ---------- Phone ---------- */
+   and FILTER, which opens the rest in a dialog. */ /* ---------- Phone ---------- */
 
 @media (width < 600px) {
   .body {
@@ -928,22 +872,53 @@ a.way:hover {
     box-shadow: 8px 8px 0 var(--player);
   }
 
+  .listHead {
+    padding: 14px 16px;
+  }
+
+  .intro.exportError {
+    padding-inline: 16px;
+  }
+
+  .groupHead {
+    min-height: 48px;
+    padding: 6px 16px;
+  }
+
+  .groupName,
+  .groupCount {
+    font-size: 14px;
+  }
+
+  /* No room for the label's line beside its name. */
+  .groupLine {
+    display: none;
+  }
+
   .head {
     gap: 12px;
-    min-height: 52px;
-    padding: 6px 12px;
+    min-height: 58px;
+    padding: 8px 16px;
   }
 
   .target {
-    font-size: 20px;
+    font-size: 21px;
+  }
+
+  .base {
+    font-size: 14px;
   }
 
   .metaMain {
-    font-size: 16px;
+    font-size: 13px;
+  }
+
+  .more {
+    padding-inline: 16px;
   }
 
   .details {
-    padding: 4px 12px 12px;
+    padding: 4px 16px 12px;
   }
 
   .kind {
@@ -961,43 +936,6 @@ a.way:hover {
 
   .messageTitle {
     font-size: 26px;
-  }
-
-  /* Tighter gaps and shorter tabs, so the list gets most of the screen (#382). */
-  .book {
-    gap: 12px;
-  }
-
-  .tab {
-    min-height: 40px;
-  }
-
-  .side {
-    padding-top: 12px;
-  }
-
-  .export {
-    top: 12px;
-  }
-
-  .list {
-    margin-top: 8px;
-  }
-
-  /* A slimmer page row: the same controls, smaller. */
-  .pager {
-    gap: 12px;
-    padding: 4px 16px;
-  }
-
-  .pager .pageButton {
-    width: 40px;
-    min-height: 32px;
-    font-size: 18px;
-  }
-
-  .pageNumber {
-    font-size: 16px;
   }
 }
 

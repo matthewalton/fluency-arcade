@@ -1,3 +1,4 @@
+import type { Label } from "../features/wordbook/itemLabel.ts";
 import type { MinigameId } from "../game/minigames/shared/ids.ts";
 import type { PromptKind } from "../game/types.ts";
 
@@ -758,32 +759,66 @@ export const en = {
     /** The When filter's choices after ALL; they also name the window for screen readers. */
     when7: "7 DAYS",
     when30: "30 DAYS",
-    /** The phone's button that opens the order and filters dialog; the count of filters on follows it. */
+    /** The button that opens the filters dialog; the count of filters on follows it. */
     filterButton: "FILTER",
     /** FILTER's name for screen readers while filters are on. */
     filterOn: "FILTER: {n} on",
+    /** The mobile app's ORDER and filters dialog. */
     filtersTitle: "ORDER AND FILTERS",
-    /** The side column (or the phone's dialog) holding the search, ORDER and filters. */
-    toolsLabel: "Search, order and filters",
+    /** The web's filters dialog: Game and Difficulty. */
+    filterTitle: "FILTERS",
+    /** The row holding the search and FILTER, named for screen readers. */
+    toolsLabel: "Search and filters",
     filterAll: "ALL",
-    /** The tab count while filtered: how many match, of how many in all. */
+    /** A tab's or label group's count while filtered: how many match, of how many in all. */
     filteredCount: "{n}/{total}",
     noMatchesTitle: "NO MATCHES",
     noMatchesBody: "No word fits these filters.",
     clearFilters: "CLEAR FILTERS",
-    /** The icon button that downloads a Wordbook tab as an Anki deck (.apkg): its name and tooltip. */
+    /** The icon button that downloads the Wordbook as an Anki deck (.apkg): its name and tooltip. */
     ankiExport: "Export to Anki",
     /** The export button's name while the deck is being made. */
     ankiExporting: "Exporting to Anki…",
-    /** The disabled export button's name while the filters match no items on the tab. */
+    /** The disabled export button's name while the filters match no items. */
     ankiExportNone: "Export to Anki: no words match the filters",
     ankiExportError:
       "Couldn't make the Anki deck. Check your connection and try again.",
     /** Inside the exported deck: the cloze note type's name, and the deck's description in Anki. */
     ankiClozeType: "{game} Cloze",
-    ankiDeckDesc: {
-      missed: "Missed words from {game}, exported {date}.",
-      best: "Best words from {game}, exported {date}.",
+    ankiDeckDesc: "Words from the {game} Wordbook, exported {date}.",
+    /** The labels spaced repetition gives each item (#590), as group headers. */
+    labels: {
+      due: "DUE",
+      learning: "LEARNING",
+      new: "NEW",
+      solid: "SOLID",
+    } satisfies Record<Label, string>,
+    /** The line after each label's header, on wide screens. */
+    labelLines: {
+      due: "Time to see it again",
+      learning: "Getting there",
+      new: "Barely seen",
+      solid: "Right reliably",
+    } satisfies Record<Label, string>,
+    /** Under a group's first rows; {n} is how many it adds, up to 20. */
+    showMore: "SHOW {n} MORE",
+    /** A row's stat, by its label: a missed DUE item, any other DUE item's recall chance, a NEW item's answers. */
+    missedMeta: "MISSED",
+    recallMeta: "{n}% RECALL",
+    seenMeta: "{n, plural, one {SEEN ONCE} other {SEEN # TIMES}}",
+    lastSeen: "LAST SEEN {when}",
+    /** An opened row's WHY line: the label's name, then the reason for it. */
+    whyLabel: "WHY {label}",
+    why: {
+      dueRecall: "{n}% chance you remember it now.",
+      dueMissed: "Missed on {at, date, ::dMMM}.",
+      new: "Answered {n, plural, one {once} other {# times}} so far.",
+      solidDays: "Should stay with you about {n} days.",
+      solidWeeks:
+        "Should stay with you about {n, plural, one {a week} other {# weeks}}.",
+      solidMonths:
+        "Should stay with you about {n, plural, one {a month} other {# months}}.",
+      learning: "Due again in {n, plural, one {# day} other {# days}}.",
     },
     bestIntro:
       "Your most accurate words, once you have answered them {n} times or more.",
@@ -829,13 +864,6 @@ export const en = {
     noBestTitle: "NOTHING YET",
     noBestBody:
       "Answer a word {n} times and your most accurate ones show up here.",
-    /** The page row under MISSED and BEST: arrow buttons and the page, named by aria labels only. */
-    previous: "<",
-    next: ">",
-    previousPage: "Previous page",
-    nextPage: "Next page",
-    pageNumber: "{page} / {count}",
-    pageAria: "Page {page} of {count}",
   },
   /** The public language page (`/learn/korean`). Counts and samples come from the pack. */
   learn: {

@@ -1,168 +1,143 @@
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import { en } from "@fluency-arcade/core/i18n/en";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { right, seedHistory, WORDS, wrong, wrongGap } from "./fixtures/history";
+import {
+  GAP,
+  right,
+  seedHistory,
+  WORDS,
+  wrong,
+  wrongGap,
+} from "./fixtures/history";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 import {
+  group,
+  groupRows,
   openWordbook,
   wordRow,
-  wordRows,
   wrongAnswer,
 } from "./fixtures/wordbook";
 
 /**
- * The Wordbook on a test player's seeded word history: its tabs, pages,
- * order, filters and search, and a word opened to its stats.
+ * The Wordbook on a test player's seeded word history: every item grouped
+ * by its label, SHOW 20 MORE, the search and filters, and a word opened to
+ * why it has its label and its stats.
  */
 
-/** Missed once each, newest last: more than a page of them. */
-const MISSED_ONCE = WORDS.slice(1, 26);
-/** Missed twice, longest ago: last under NEWEST, first under MOST MISSED. */
-const MISSED_TWICE = WORDS[0];
-/** Right every time, often enough for BEST. */
-const KNOWN = WORDS[40];
-const MISSED_COUNT = MISSED_ONCE.length + 2;
-
-/**
- * Sets the order and filters: in the side column on a desktop, in the
- * ORDER AND FILTERS dialog behind FILTER on a phone. Then waits until the list
- * has loaded what was asked for, so the next change doesn't land mid-load.
- */
-async function withFilters(
-  page: Page,
-  set: (tools: Locator) => Promise<unknown>,
-) {
-  const side = page.getByRole("complementary", {
-    name: en.wordbook.toolsLabel,
-  });
-  const list = page.getByRole("tabpanel").getByRole("list").first();
-
-  if (
-    await side.getByRole("combobox", { name: en.wordbook.order }).isVisible()
-  ) {
-    await set(side);
-  } else {
-    const dialog = page.getByRole("dialog", {
-      name: en.wordbook.filtersTitle,
-    });
-
-    // FILTER, or FILTER with the count of filters on.
-    await side
-      .getByRole("button", {
-        name: new RegExp(`^${en.wordbook.filterButton}`),
-      })
-      .click();
-    await set(dialog);
-    await dialog.getByRole("button", { name: en.title.close }).click();
-    await expect(dialog).toBeHidden();
-  }
-
-  await expect(list).not.toHaveAttribute("aria-busy", "true");
-}
+/** Missed once each, a day ago: DUE, more than a group's first rows. */
+const MISSED = WORDS.slice(1, 8);
+/** Right four times today: LEARNING. */
+const LEARNING = WORDS[20];
+/** Right once today: NEW. */
+const NEW = WORDS[21];
+/** Right over two months, the last a day ago: SOLID. */
+const SOLID = WORDS[22];
+/** Every DUE item: the missed words and the gap sentence's item. */
+const DUE_COUNT = new Set([...MISSED.map((w) => w.id), GAP.tests]).size;
 
 test.beforeEach(async ({ signedIn }) => {
   await seedHistory(signedIn.id, [
-    { daysAgo: 3, rounds: [wrong(MISSED_TWICE, "el perro"), right(KNOWN)] },
+    ...[60, 55, 40].map((daysAgo) => ({ daysAgo, rounds: [right(SOLID)] })),
     {
-      daysAgo: 2,
-      rounds: [
-        wrong(MISSED_TWICE),
-        ...Array.from({ length: 4 }, () => right(KNOWN)),
-      ],
+      daysAgo: 1,
+      rounds: [right(SOLID), ...MISSED.map((w) => wrong(w, "el perro"))],
     },
-    { daysAgo: 1, rounds: MISSED_ONCE.map((w) => wrong(w)) },
     { daysAgo: 1, minigameId: "gap-guard", rounds: [wrongGap()] },
+    {
+      daysAgo: 0,
+      rounds: [...Array.from({ length: 4 }, () => right(LEARNING)), right(NEW)],
+    },
   ]);
 });
 
-test("tabs and pages", async ({ page }) => {
+/** A group's header names its label and its count. */
+const expectCount = (
+  page: Page,
+  label: "due" | "learning" | "new" | "solid",
+  count: string,
+) =>
+  expect(group(page, label).locator("summary")).toContainText(
+    `${en.wordbook.labels[label]}${count}`,
+  );
+
+test("every item in its label's group, and SHOW MORE", async ({ page }) => {
   await openWordbook(page);
-  await expect(
-    page.getByRole("tab", { name: `${en.wordbook.missed} ${MISSED_COUNT}` }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(wordRows(page)).toHaveCount(WORDBOOK.pageSize);
-  await expect(
-    page.getByRole("status", {
-      name: t("wordbook.pageAria", { page: 1, count: 2 }),
-    }),
-  ).toBeVisible();
-
-  await page.getByRole("link", { name: en.wordbook.nextPage }).click();
-  await expect(
-    page.getByRole("status", {
-      name: t("wordbook.pageAria", { page: 2, count: 2 }),
-    }),
-  ).toBeVisible();
-  await expect(wordRows(page)).toHaveCount(MISSED_COUNT - WORDBOOK.pageSize);
-  await expect(wordRow(page, MISSED_TWICE.target)).toBeVisible();
-
-  await page.getByRole("tab", { name: `${en.wordbook.best} 1` }).click();
-  await expect(wordRows(page)).toHaveCount(1);
-  await expect(wordRow(page, KNOWN.target)).toBeVisible();
-});
-
-test("order, filters and search", async ({ page, isMobile }) => {
-  test.slow(
-    isMobile,
-    "An order, three filters and a search, each a list load: past 30s on a CI phone",
-  );
-  await openWordbook(page);
-  await expect(wordRows(page).first()).not.toContainText(MISSED_TWICE.target);
-
-  await withFilters(page, (tools) =>
-    tools
-      .getByRole("combobox", { name: en.wordbook.order })
-      .selectOption({ label: en.wordbook.mostMissed }),
-  );
-  await expect(wordRows(page).first()).toContainText(MISSED_TWICE.target);
-  await expect(wordRows(page).first()).toContainText(
-    t("wordbook.misses", { n: 2 }),
-  );
-
-  await withFilters(page, (tools) =>
-    tools
-      .getByRole("radiogroup", { name: en.wordbook.gameFilter })
-      .getByRole("radio", { name: en.modes["gap-guard"].toUpperCase() })
-      .check(),
-  );
-  await expect(
-    page.getByRole("tab", {
-      name: `${en.wordbook.missed} ${t("wordbook.filteredCount", { n: 1, total: MISSED_COUNT })}`,
-    }),
-  ).toBeVisible();
-  await expect(wordRows(page)).toHaveCount(1);
-  await expect(wordRows(page).first()).toContainText(t("wordbook.oneMiss"));
-
-  await withFilters(page, (tools) =>
-    tools
-      .getByRole("radiogroup", { name: en.wordbook.gameFilter })
-      .getByRole("radio", { name: en.wordbook.filterAll })
-      .check(),
-  );
-  await expect(wordRows(page)).toHaveCount(WORDBOOK.pageSize);
+  await expectCount(page, "due", String(DUE_COUNT));
+  await expectCount(page, "learning", "1");
+  await expectCount(page, "new", "1");
+  await expectCount(page, "solid", "1");
+  await expect(groupRows(page, "due")).toHaveCount(WORDBOOK.groupFirst);
+  await expect(groupRows(page, "learning")).toContainText([LEARNING.target]);
+  await expect(groupRows(page, "new")).toContainText([NEW.target]);
+  await expect(groupRows(page, "solid")).toContainText([SOLID.target]);
 
   await page
-    .getByRole("searchbox", { name: en.wordbook.search })
-    .fill(MISSED_TWICE.base[0]);
-  await expect(wordRows(page)).toHaveCount(1);
-  await expect(wordRow(page, MISSED_TWICE.target)).toBeVisible();
+    .getByRole("link", {
+      name: t("wordbook.showMore", { n: DUE_COUNT - WORDBOOK.groupFirst }),
+    })
+    .click();
+  await expect(page).toHaveURL(
+    `/wordbook?due=${String(WORDBOOK.groupFirst + WORDBOOK.groupMore)}`,
+  );
+  await expect(groupRows(page, "due")).toHaveCount(DUE_COUNT);
 });
 
-test("a word opened to its stats", async ({ page }) => {
-  await openWordbook(page, "/wordbook?page=2");
+test("search and filters count the matches in each group", async ({ page }) => {
+  await openWordbook(page);
+  await page
+    .getByRole("searchbox", { name: en.wordbook.search })
+    .fill(LEARNING.base[0]);
+  await expectCount(
+    page,
+    "learning",
+    t("wordbook.filteredCount", { n: 1, total: 1 }),
+  );
+  await expect(group(page, "due")).toBeHidden();
+  await expect(group(page, "solid")).toBeHidden();
 
-  const word = wordRow(page, MISSED_TWICE.target);
+  await page.getByRole("searchbox", { name: en.wordbook.search }).fill("");
+  await page
+    .getByRole("button", { name: new RegExp(`^${en.wordbook.filterButton}`) })
+    .click();
+
+  const dialog = page.getByRole("dialog", { name: en.wordbook.filterTitle });
+
+  await dialog
+    .getByRole("radiogroup", { name: en.wordbook.gameFilter })
+    .getByRole("radio", { name: en.modes["gap-guard"].toUpperCase() })
+    .check();
+  await dialog.getByRole("button", { name: en.title.close }).click();
+  await expectCount(
+    page,
+    "due",
+    t("wordbook.filteredCount", { n: 1, total: DUE_COUNT }),
+  );
+  await expect(group(page, "learning")).toBeHidden();
+
+  await page.getByRole("searchbox", { name: en.wordbook.search }).fill("zzzz");
+  await expect(page.getByText(en.wordbook.noMatchesTitle)).toBeVisible();
+  await page.getByRole("link", { name: en.wordbook.clearFilters }).click();
+  await expect(page).toHaveURL("/wordbook");
+  await expectCount(page, "due", String(DUE_COUNT));
+});
+
+test("a word opened to why it is DUE, then its stats", async ({ page }) => {
+  // An old tab and page in the URL open the Wordbook all the same.
+  await openWordbook(page, "/wordbook?tab=best&page=2&order=most");
+
+  const word = wordRow(page, MISSED[0].target);
 
   await word.click();
   await expect(word).toHaveAttribute("aria-expanded", "true");
-
-  const details = page.getByRole("tabpanel");
-
   await expect(
-    details.getByText(t("wordbook.rightOf", { right: 0, total: 2 })),
+    group(page, "due").getByText(
+      t("wordbook.whyLabel", { label: en.wordbook.labels.due }),
+    ),
+  ).toBeVisible();
+  await expect(
+    group(page, "due").getByText(t("wordbook.rightOf", { right: 0, total: 1 })),
   ).toBeVisible();
   await expect(wrongAnswer(page, "el perro")).toBeVisible();
-  await expect(wrongAnswer(page, "zzzz")).toBeVisible();
 });

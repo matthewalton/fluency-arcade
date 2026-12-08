@@ -8,7 +8,7 @@ import { playPressSound } from "@/features/sound/sound";
 import { buttonClass } from "../../components/ui/Button";
 
 /** Marks a Wordbook link whose page is loading, so the list dims (`.book:has([data-pending])`). */
-export function LinkPending() {
+function LinkPending() {
   const { pending } = useLinkStatus();
 
   return pending ? <span data-pending hidden /> : null;

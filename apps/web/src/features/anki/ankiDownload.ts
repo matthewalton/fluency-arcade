@@ -1,4 +1,3 @@
-import type { WordbookTab } from "@fluency-arcade/core/features/wordbook/wordbookFilter";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import type { SqlJsStatic } from "sql.js";
 
@@ -60,7 +59,6 @@ async function fetchWasm(): Promise<ArrayBuffer> {
 export async function exportAnkiDeck(
   pack: LanguagePack,
   entries: readonly ExportEntry[],
-  tab: WordbookTab,
   now: Date,
   t: Translator,
 ) {
@@ -68,13 +66,13 @@ export async function exportAnkiDeck(
     import("./ankiPackage.ts"),
     loadSql(),
   ]);
-  const bytes = await buildApkg(pack, entries, tab, now, SQL, t);
+  const bytes = await buildApkg(pack, entries, now, SQL, t);
   // Copied into a plain ArrayBuffer, which is what a Blob takes.
   const blob = new Blob([new Uint8Array(bytes)], {
     type: "application/octet-stream",
   });
 
-  download({ fileName: ankiFileName(pack, tab, now), blob });
+  download({ fileName: ankiFileName(pack, now), blob });
 }
 
 /** Saves a file through the browser's own download. */
