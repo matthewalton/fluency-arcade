@@ -11,23 +11,31 @@ import { ProgressView } from "./ProgressView";
 import styles from "../duel/game.module.css";
 import p from "./progress.module.css";
 
-/** The breakdown table while it loads: every name, head and caption in place, the figures flat blocks. */
+/**
+ * The breakdown table while it loads: every name, head and caption in
+ * place, the figures flat blocks. Under the page's shell skeleton, which
+ * has the one status line, `status` is false.
+ */
 export async function BreakdownSkeleton({
   window,
   by,
   pack,
+  status = true,
 }: {
   window: ProgressWindow;
   by: Breakdown;
   pack: PackShell;
+  status?: boolean;
 }) {
   const t = await getTranslations();
 
   return (
     <>
-      <p className={styles.srOnly} role="status">
-        {t("progressPage.loading")}
-      </p>
+      {status && (
+        <p className={styles.srOnly} role="status">
+          {t("progressPage.loading")}
+        </p>
+      )}
       <div className={p.skeleton} inert>
         <BreakdownTable window={window} by={by} pack={pack} rows={null} />
       </div>
@@ -78,6 +86,7 @@ export async function ProgressSkeleton({
         window={window}
         by={by}
         pack={getPackShell(shownPackId(null))}
+        status={false}
       />
     </main>
   ) : (

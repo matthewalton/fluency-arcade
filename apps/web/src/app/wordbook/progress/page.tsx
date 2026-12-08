@@ -105,7 +105,7 @@ async function Charts({
   window: ProgressWindow;
   by: Breakdown;
 }) {
-  const progress = await readProgress(packId, window);
+  const progress = await orFailed(loadProgress(packId, window));
 
   if (progress === "failed") {
     return <ProgressFailed />;
@@ -135,7 +135,11 @@ async function Table({
   window: ProgressWindow;
   by: Breakdown;
 }) {
-  const rows = await readBreakdown(packId, window, by);
+  const rows = await orFailed(loadBreakdown(packId, window, by));
+
+  if (rows === "failed") {
+    return <ProgressFailed />;
+  }
 
   // Null for a guest, who is asked to sign in instead.
   return (
@@ -143,22 +147,11 @@ async function Table({
   );
 }
 
-async function readBreakdown(...args: Parameters<typeof loadBreakdown>) {
+/** A page read, or "failed" when it throws: the part shows the load-failed line and RETRY, and the cause goes to the server log. */
+async function orFailed<T>(read: Promise<T>) {
   try {
-    return await loadBreakdown(...args);
+    return await read;
   } catch (error) {
-    // The charts above show the load-failed line and RETRY; the cause goes to the server log.
-    console.error(error);
-
-    return null;
-  }
-}
-
-async function readProgress(...args: Parameters<typeof loadProgress>) {
-  try {
-    return await loadProgress(...args);
-  } catch (error) {
-    // The page shows the load-failed line and RETRY; the cause goes to the server log.
     console.error(error);
 
     return "failed" as const;
