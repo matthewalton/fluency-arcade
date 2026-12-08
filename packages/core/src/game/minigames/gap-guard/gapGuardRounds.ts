@@ -116,4 +116,8 @@ export const gapGuardRules: RoundRules = {
     startGapDraw(gapPool(pack, opts.difficulty), (gap) =>
       buildGapRound(pack, gap, shuffle(gap.options)),
     ),
+  startPracticeDraw: (pack, _opts, itemIds) =>
+    startGapPracticeDraw(gapsByItem(askableGaps(pack)), itemIds, (gap) =>
+      buildGapRound(pack, gap, shuffle(gap.options)),
+    ),
 };

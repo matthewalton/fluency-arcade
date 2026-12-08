@@ -200,4 +200,14 @@ export interface RoundRules {
   startDraw: (pack: LanguagePack, opts: MinigameOptions) => RoundDraw;
   /** The round for the item the player chose, when the minigame lets them choose (Matching pairs). */
   pickRound?: (round: Round, itemId: string) => Round;
+  /**
+   * Starts a practice duel's draw order: only these items, any tier,
+   * shuffled with no repeat until all are dealt. Missing for a minigame
+   * practice doesn't offer (Listening, for now).
+   */
+  startPracticeDraw?: (
+    pack: LanguagePack,
+    opts: MinigameOptions,
+    itemIds: readonly string[],
+  ) => RoundDraw;
 }

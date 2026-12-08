@@ -397,4 +397,6 @@ export const sentenceBuildingRules: RoundRules = {
   id: "sentence-building",
   sampleRound: (pack) => sampleSentenceRound(pack),
   startDraw: startSentenceDraw,
+  startPracticeDraw: (pack, _opts, itemIds) =>
+    startSentencePracticeDraw(pack, itemIds),
 };

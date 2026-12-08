@@ -202,4 +202,5 @@ export const wordStrikeRules: RoundRules = {
   id: "word-strike",
   sampleRound: (pack, opts) => buildRound(pack, opts, askableWords(pack)[0]),
   startDraw,
+  startPracticeDraw,
 };
