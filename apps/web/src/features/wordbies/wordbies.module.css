@@ -128,9 +128,10 @@
 /*
  * The word on a white paper tag above the Wordbie. A tag close to a
  * neighbour's sits `--level` tag heights higher, so they don't cover each
- * other. On a scene too short for that level (a phone with the keyboard up)
- * it steps as far down over its own Wordbie instead, so it stays in the
- * scene and still clear of its neighbour's tag.
+ * other. On a scene too short for that level (a short tablet window) it
+ * steps as far down over its own Wordbie instead, so it stays in the scene
+ * and still clear of its neighbour's tag. Phones stack their levels down
+ * from the scene top instead (see the phone rule below).
  */
 .tag {
   --tag-base: calc(40 * var(--art) + 6px);
