@@ -34,7 +34,9 @@ export function WordbiesOverlay({
       {phase === "countdown" && (
         <span
           key={count}
-          className={count > 0 ? styles.countNumber : styles.countGo}
+          className={
+            count > 0 ? `${styles.countNumber} ${w.countLight}` : styles.countGo
+          }
         >
           {count > 0 ? count : t("countdownGo")}
         </span>

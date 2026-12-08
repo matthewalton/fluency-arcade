@@ -170,16 +170,20 @@
   }
 }
 
-/* START, the countdown and the WAVE band, over the scene; OR PRESS ENTER in the light line colour, to read on the night sky. */
+/* START, the countdown and the WAVE band, over the scene. */
 .overlay {
-  --muted: var(--line);
-
   position: absolute;
   inset: 0;
   z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* OR PRESS ENTER under START: light, with the night's pixel shadow, to read over a pale gravestone. */
+.overlay > div > span {
+  color: var(--board);
+  text-shadow: calc(2px * var(--s)) calc(2px * var(--s)) 0 var(--night);
 }
 
 .overlay:empty {
@@ -340,6 +344,12 @@
   color: var(--muted);
   letter-spacing: calc(1px * var(--s));
   border: 3px solid var(--line);
+}
+
+/* 3 · 2 · 1 over the night scene: light text with the night's pixel shadow, as the +1 has. */
+.countLight {
+  color: var(--board);
+  text-shadow: calc(6px * var(--s)) calc(6px * var(--s)) 0 var(--night);
 }
 
 /* ---------- Game over ---------- */
