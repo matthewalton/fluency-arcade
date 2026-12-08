@@ -28,7 +28,11 @@ export function progressWeeks(
     return [];
   }
 
-  const first = Math.min(...counted.map((r) => r.at.getTime()));
+  // A loop, not Math.min(...rows): a long round log is too many arguments.
+  const first = counted.reduce(
+    (low, r) => Math.min(low, r.at.getTime()),
+    Infinity,
+  );
   const weeks = Math.min(
     WORDBOOK.chartWeeks,
     Math.floor((now.getTime() - first) / WEEK_MS) + 1,
