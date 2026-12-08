@@ -24,7 +24,9 @@ import { useSaveDuel } from "./useSaveGame";
 /**
  * One duel: the ready screen, the rounds and game over, in the duel frame. A
  * signed-in account's duel counts in its word history and best scores; a
- * guest's keeps nothing.
+ * guest's keeps nothing. A practice duel (`practice`, FOCUS TODAY's items)
+ * still counts in word history, but has no best score: PRACTICE takes its
+ * place.
  */
 export function Duel({
   pack,
@@ -33,6 +35,7 @@ export function Duel({
   direction,
   onBack,
   onOpenSignIn,
+  practice = null,
 }: {
   pack: LanguagePack;
   minigameId: MobileRoundMinigameId;
@@ -41,19 +44,23 @@ export function Duel({
   direction: Direction;
   onBack: () => void;
   onOpenSignIn: () => void;
+  /** The items a practice duel asks; null for a duel of the whole pool. */
+  practice?: readonly string[] | null;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
   const packId = pack.meta.id;
   const signedIn = useSignedIn();
   const { data: best = null } = useQuery(
-    bestQuery(packId, minigameId, signedIn),
+    bestQuery(packId, minigameId, signedIn && !practice),
   );
   const { state, fuseLit, start, submit, spoken } = useSoloDuel(
     pack,
     MINIGAME_RULES[minigameId],
     { direction, difficulty },
     best,
+    null,
+    practice,
   );
 
   useSaveDuel(
