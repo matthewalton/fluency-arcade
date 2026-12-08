@@ -67,7 +67,7 @@ The click, toggle, open and close sounds of the shared controls: a button press 
 _Avoid_: SFX, button sounds
 
 **Sound button**:
-The speaker button that turns sound effects and UI sounds on or off: first in the top bar's corner, and at the end of the duel's and the versus room's bar beside BACK.
+The speaker button that turns sound effects and UI sounds on or off: in the top bar's corner from tablet up, and at the end of every game bar (the duel's, the versus room's), drawn there as a frameless lilac glyph. On a phone the top bar has none: the account menu's SOUND row switches the same setting.
 _Avoid_: Mute button, volume
 
 **Best score**:
@@ -297,7 +297,7 @@ The hub's STUDY card ("Wordbook"): it opens the Wordbook directly. The Study are
 _Avoid_: Study area, Study page, review area
 
 **Top bar**:
-The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the sound button and the account corner on the right. The account corner is SIGN IN or the account chip with the name; on a phone it is one square button, a person icon for a guest or the account's initial.
+The row on top of the hub, the area screens and the Wordbook: the brand, or BACK and an area's (or the Wordbook's) title strip, on the left; the corner on the right. From tablet up the corner is the sound button and SIGN IN (or the account chip with the name) in one frame; on a phone it is one square button, a person icon for a guest or the account's initial, opening a menu that holds SOUND (a guest's: SOUND, LANGUAGE, SIGN IN).
 
 **Active card**:
 The minigame card in the Single player area that Enter or PLAY will start: its preview, name, description and PLAY, nothing else. On a desktop it is the one chosen in the side column and fills the rest of the screen; on a phone or tablet it is the middle card of a carousel, with the other minigames peeking dark at its sides, their names written down the edge. ← →, the number keys, a swipe or a tap on a peeking card choose another.
