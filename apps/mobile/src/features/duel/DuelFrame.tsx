@@ -9,15 +9,18 @@ import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 /**
  * The frame every game plays in: BACK to the Single player area and the
  * sound button in the bar above the board, and the game's name on a plate set into the board's top edge. The
- * board shrinks to stay above the keyboard.
+ * board shrinks to stay above the keyboard. `backLabel` names where BACK
+ * goes for screen readers, the menu unless told.
  */
 export function DuelFrame({
   name,
   onBack,
+  backLabel,
   children,
 }: {
   name: string;
   onBack: () => void;
+  backLabel?: string;
   children: ReactNode;
 }) {
   const t = useTranslations();
@@ -28,7 +31,7 @@ export function DuelFrame({
         <PixelButton
           variant="quiet"
           label={`< ${t("nav.back")}`}
-          accessibilityLabel={t("menuAria")}
+          accessibilityLabel={backLabel ?? t("menuAria")}
           onPress={onBack}
           style={styles.back}
         />

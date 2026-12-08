@@ -1,9 +1,15 @@
+import { WORDBIES_ID } from "@fluency-arcade/core/config/game";
 import {
   type GameOverReads,
   isGameOverReads,
 } from "@fluency-arcade/core/features/coach/gameOverReads";
 import { duelRecordOf } from "@fluency-arcade/core/features/duel/duelRecord";
 import { duelSave } from "@fluency-arcade/core/features/duel/duelSave";
+import type { WordbiesState } from "@fluency-arcade/core/features/wordbies/wordbies";
+import {
+  wordbiesOffersBest,
+  wordbiesRecord,
+} from "@fluency-arcade/core/features/wordbies/wordbiesRecord";
 import type { DuelState } from "@fluency-arcade/core/game/duel";
 import type { MinigameId } from "@fluency-arcade/core/game/minigames/shared/ids";
 import {
@@ -135,7 +141,7 @@ type GameSave = {
  */
 async function saveGame(
   queryClient: QueryClient,
-  meta: DuelMeta,
+  meta: Pick<DuelMeta, "packId" | "daily"> & { minigameId: string },
   game: GameSave,
 ): Promise<boolean> {
   const { readFirst, offerBest, score } = game;
@@ -203,11 +209,36 @@ export const saveRace = (
 ) =>
   saveGame(
     queryClient,
-    { packId, minigameId: "typing-race", direction: null },
+    { packId, minigameId: "typing-race" },
     {
       ...raceSave(state),
       startedAt: state.startedAt,
       score: raceScore(state).wpm,
       record: raceRecord(randomUUID(), packId, state, endedAt),
+    },
+  );
+
+/**
+ * A signed-in account's finished or abandoned Wordbies run: its rounds as a
+ * Word Strike duel in its direction (`wordbiesRecord`), and its score as
+ * the best under Wordbies' own id when it may be one. No coach reads first:
+ * Wordbies' game over has none.
+ */
+export const saveWordbies = (
+  queryClient: QueryClient,
+  packId: string,
+  direction: Direction,
+  state: WordbiesState,
+  endedAt: number,
+) =>
+  saveGame(
+    queryClient,
+    { packId, minigameId: WORDBIES_ID },
+    {
+      startedAt: state.startedAt,
+      score: state.score,
+      readFirst: [],
+      offerBest: wordbiesOffersBest(state),
+      record: wordbiesRecord(randomUUID(), packId, direction, state, endedAt),
     },
   );
