@@ -6,12 +6,12 @@ const PRIVATE = { "Cache-Control": "private, no-store" };
 /**
  * The word stats route's GET, with the session and round log reads passed in
  * so it can be tested without a database (`route.ts` passes the real ones).
- * 200 with the opened row's stats, 401 for a guest, 404 for an unknown pack
- * or an item that isn't in it.
+ * 200 with the opened row's stats, 401 for a guest, 404 for an unknown pack,
+ * an item that isn't in it or one the account never answered.
  */
 export function wordStatsGet(read: {
   currentUserId: () => Promise<string | null>;
-  /** Null for an unknown pack or item; it checks both. */
+  /** Null for an unknown pack or item, which it checks, or an item never answered. */
   loadWordbookItem: (
     userId: string,
     packId: unknown,

@@ -1,157 +1,138 @@
-import { whyText } from "@fluency-arcade/core/features/wordbook/labelText";
-import { secondsText } from "@fluency-arcade/core/features/wordbook/rowText";
+import { WORDBOOK } from "@fluency-arcade/core/config/game";
+import {
+  recallPercent,
+  whyText,
+} from "@fluency-arcade/core/features/wordbook/labelText";
 import type {
   GroupedEntry,
   WordbookDetail,
-  WordbookEntry,
 } from "@fluency-arcade/core/features/wordbook/wordbook";
-import {
-  type GameFilter,
-  longestRun,
-} from "@fluency-arcade/core/features/wordbook/wordbookFilter";
-import type { PromptKind } from "@fluency-arcade/core/game/types";
 import { dateText } from "@fluency-arcade/core/lib/dayText";
-import type {
-  LanguageInfo,
-  LanguagePack,
-} from "@fluency-arcade/core/packs/types";
+import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useLocale, useTranslations } from "next-intl";
 
-import { History } from "./History";
-import { Meter } from "./Meter";
-import { MixedUp } from "./MixedUp";
+import { ByGame } from "./ByGame";
 import { useRevealOpen } from "./useRevealOpen";
-import { Where } from "./Where";
+import { clockIcon } from "./WordbookIcons";
 
 import w from "./wordbook.module.css";
+import c from "./wordCard.module.css";
 
-/** The language a prompt kind's answer is given in. */
-type LanguageOf = (kind: PromptKind) => LanguageInfo;
+const TAG_CLASS = {
+  due: c.tagDue,
+  learning: c.tagLearning,
+  new: c.tagNew,
+  solid: c.tagSolid,
+} as const;
 
 /**
- * An opened row: the WHY line for its label, then its stats: right answers
- * by prompt kind, the item's stats, then HISTORY (following the Game filter),
- * WHERE and the wrong answers given. It opens once the round log's part (`detail`) has
- * arrived or failed, so it opens at its final height and never grows.
+ * An opened row (round 55, M3 · final): a white card in the row's lavender
+ * frame with its label, the chance it is answered right today and when it
+ * comes back, four facts, then BY GAME. It opens once the round log's part
+ * (`detail`) has arrived or failed, so it opens at its final height and never
+ * grows.
  */
 export function Details({
   id,
   pack,
   entry,
   at,
-  game,
   detail,
 }: {
   id: string;
   pack: LanguagePack;
   entry: GroupedEntry;
-  /** When the labels were worked out, which the WHY line counts from. */
+  /** When the labels were worked out, which the comes-back line counts from. */
   at: Date;
-  game: GameFilter;
   detail: WordbookDetail | "failed";
 }) {
   const t = useTranslations();
   const lang = useLocale();
-
   const reveal = useRevealOpen();
-  const { target, base } = pack.meta;
-  const languageOf: LanguageOf = (kind) =>
-    kind === "toBase" || kind === "matchToBase" ? base : target;
   const ready = detail === "failed" ? null : detail;
 
-  const stats: { label: string; value: string }[] = [
+  // RIGHT, FIRST SEEN and LAST PLAYED are the row's own item stats, so they
+  // show even when the round log's part failed.
+  const facts = [
     {
-      label: t("wordbook.missedInARow"),
-      value: String(longestRun(entry.kinds, game)),
+      label: t("wordbook.card.right"),
+      value: String(entry.right),
+      unit: t("wordbook.card.rightOf", { total: entry.right + entry.misses }),
     },
     {
-      label: t("wordbook.rightInARow"),
+      label: t("wordbook.card.streak"),
       value: ready ? String(ready.rightInARow) : t("wordbook.none"),
-    },
-    { label: t("wordbook.tooSlow"), value: String(entry.timeouts) },
-    {
-      label: t("wordbook.averageAnswer"),
-      value: ready ? secondsText(ready.averageMs, t) : t("wordbook.none"),
+      unit: ready ? t("wordbook.card.inARow") : "",
     },
     {
       label: t("wordbook.firstSeen"),
       value: dateText(entry.firstSeenAt, lang, t),
+      unit: "",
+    },
+    {
+      label: t("wordbook.card.lastPlayed"),
+      value: dateText(entry.lastAt, lang, t),
+      unit: "",
     },
   ];
 
   return (
     <div ref={reveal} className={w.drawer}>
       <div id={id} className={w.details}>
-        <p className={w.why}>
-          <span className={w.whyLabel}>
-            {t("wordbook.whyLabel", {
-              label: t(`wordbook.labels.${entry.label.label}`),
-            })}
-          </span>{" "}
-          {whyText(entry.label, at, t)}
-        </p>
-        <ByPrompt entry={entry} languageOf={languageOf} />
-
-        <dl className={w.stats}>
-          {stats.map((st) => (
-            <div key={st.label} className={w.stat}>
-              <dt className={w.statLabel}>{st.label}</dt>
-              <dd className={w.statValue}>{st.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {ready && (
-          <>
-            <History pack={pack} history={ready.history[game]} />
-            <Where pack={pack} where={ready.where} />
-            {ready.wrongAnswers.length > 0 && (
-              <MixedUp
-                pack={pack}
-                itemId={entry.itemId}
-                wrongAnswers={ready.wrongAnswers}
-                languageOf={languageOf}
-              />
-            )}
-          </>
-        )}
+        <div className={c.card}>
+          <div className={c.top}>
+            <Lead entry={entry} at={at} recall={ready?.recall ?? null} />
+            <dl className={c.facts}>
+              {facts.map((f) => (
+                <div key={f.label} className={c.fact}>
+                  <dt className={c.factLabel}>{f.label}</dt>
+                  <dd className={c.factValue}>
+                    <span className={c.value}>{f.value}</span>
+                    {f.unit && <span className={c.unit}>{f.unit}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          {ready && ready.games.length > 0 && (
+            <ByGame pack={pack} games={ready.games} />
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-/** Right answers out of all for each prompt kind the item was asked in, with a meter. */
-function ByPrompt({
+/** The label's tag, the chance the item is answered right today, and when it comes back. */
+function Lead({
   entry,
-  languageOf,
+  at,
+  recall,
 }: {
-  entry: WordbookEntry;
-  languageOf: LanguageOf;
+  entry: GroupedEntry;
+  at: Date;
+  /** Null until the round log's part reads, or for an item with no card. */
+  recall: number | null;
 }) {
   const t = useTranslations();
+  const low = recall !== null && recall < WORDBOOK.recallLowUnder;
 
   return (
-    <section className={w.section}>
-      <h3 className={w.sectionLabel}>{t("wordbook.byPrompt")}</h3>
-      <ul className={w.kinds}>
-        {entry.kinds.map((k) => {
-          const total = k.right + k.wrong + k.timeouts;
-
-          return (
-            <li key={k.kind} className={w.kind}>
-              <span className={w.kindName}>
-                {t(`wordbook.promptKinds.${k.kind}`, {
-                  language: languageOf(k.kind).name,
-                })}
-              </span>
-              <Meter right={k.right} total={total} />
-              <span className={w.kindCount}>
-                {t("wordbook.rightOf", { right: k.right, total })}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <div className={c.lead}>
+      <span className={`${c.tag} ${TAG_CLASS[entry.label.label]}`}>
+        {t(`wordbook.labels.${entry.label.label}`)}
+      </span>
+      <span className={c.howWell}>{t("wordbook.card.howWell")}</span>
+      <span className={`${c.hero} ${low ? c.low : ""}`}>
+        {recall === null
+          ? t("wordbook.none")
+          : t("wordbook.card.percent", { n: recallPercent(recall) })}
+      </span>
+      <span className={c.chance}>{t("wordbook.card.chance")}</span>
+      <p className={c.back}>
+        {clockIcon}
+        <span>{whyText(entry.label, at, t)}</span>
+      </p>
+    </div>
   );
 }

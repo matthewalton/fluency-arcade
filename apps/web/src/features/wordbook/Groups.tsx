@@ -124,7 +124,6 @@ function Group({
               pack={pack}
               entry={e}
               at={at}
-              game={nav.asked.filters.game}
               open={nav.open === e.itemId}
               onToggle={() => {
                 nav.toggle(e.itemId);

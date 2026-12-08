@@ -1,9 +1,9 @@
 import { DIRECTIONS } from "../../config/game.ts";
 import type { Direction, PromptKind, Reason } from "../../game/types.ts";
+import type { GameRow } from "./gameRows.ts";
 import { byLabel, type ItemLabel } from "./itemLabel.ts";
 import type { ProgressWeek } from "./progressWeeks.ts";
 import { FOCUS_KINDS, type FocusKind, type WeakSpot } from "./weakSpot.ts";
-import type { Where, WhereLine } from "./whereLines.ts";
 import type {
   AppWordbook,
   GroupedEntry,
@@ -15,7 +15,7 @@ import type {
   WrongAnswer,
 } from "./wordbook.ts";
 import { MISSED_KINDS } from "./wordbookFilter.ts";
-import type { HistorySquare, ItemHistory, SpeedTrend } from "./wordHistory.ts";
+import type { HistorySquare } from "./wordHistory.ts";
 
 /*
  * The mobile app reads the Wordbook routes' JSON with these guards rather
@@ -261,7 +261,8 @@ function squareFromJson(v: unknown): HistorySquare | null {
     !at ||
     typeof v.minigame !== "string" ||
     !isDirection(v.direction) ||
-    !isReason(v.outcome)
+    !isReason(v.outcome) ||
+    !(v.answerMs === null || isCount(v.answerMs))
   ) {
     return null;
   }
@@ -271,70 +272,52 @@ function squareFromJson(v: unknown): HistorySquare | null {
     minigame: v.minigame,
     direction: v.direction,
     outcome: v.outcome,
+    answerMs: v.answerMs,
   };
 }
 
-const isSpeed = (v: unknown): v is SpeedTrend =>
-  isRecord(v) &&
-  (v.trend === "faster" || v.trend === "slower" || v.trend === "steady") &&
-  isCount(v.beforeMs) &&
-  isCount(v.nowMs);
+function gameFromJson(v: unknown): GameRow | null {
+  const strip = isRecord(v) ? listFromJson(v.strip, squareFromJson) : null;
 
-function historyFromJson(v: unknown): ItemHistory | null {
   if (
     !isRecord(v) ||
-    !Array.isArray(v.strip) ||
-    !(v.speed === null || isSpeed(v.speed))
+    !strip ||
+    typeof v.minigame !== "string" ||
+    !isDirection(v.direction) ||
+    !isCount(v.right) ||
+    !isCount(v.total) ||
+    typeof v.weak !== "boolean"
   ) {
     return null;
   }
 
-  const strip = v.strip.map(squareFromJson);
-
-  return strip.some((s) => s === null)
-    ? null
-    : { strip: strip.filter((s) => s !== null), speed: v.speed };
+  return {
+    minigame: v.minigame,
+    direction: v.direction,
+    right: v.right,
+    total: v.total,
+    weak: v.weak,
+    strip,
+  };
 }
 
-const isWhereLine = (v: unknown): v is WhereLine =>
-  isRecord(v) &&
-  typeof v.minigame === "string" &&
-  isDirection(v.direction) &&
-  isCount(v.right) &&
-  isCount(v.total);
-
-const isWhere = (v: unknown): v is Where =>
-  isRecord(v) &&
-  Array.isArray(v.lines) &&
-  v.lines.every(isWhereLine) &&
-  (v.weak === null || isWhereLine(v.weak));
-
-/** The word stats route's answer, an opened row's stats, its strip's days back as dates; null when it doesn't read. */
+/** The word stats route's answer, an opened row's stats, its days back as dates; null when it doesn't read. */
 export function wordStatsFromJson(v: unknown): WordbookDetail | null {
+  const games = isRecord(v) ? listFromJson(v.games, gameFromJson) : null;
+  const firstSeenAt = isRecord(v) ? dayOf(v.firstSeenAt) : null;
+
   if (
     !isRecord(v) ||
-    !isRecord(v.history) ||
+    !games ||
+    !firstSeenAt ||
     !isCount(v.rightInARow) ||
     !(v.averageMs === null || isCount(v.averageMs)) ||
     !Array.isArray(v.wrongAnswers) ||
     !v.wrongAnswers.every(isWrongAnswer) ||
-    !isWhere(v.where)
+    !(v.recall === null || isCount(v.recall)) ||
+    !isCount(v.right) ||
+    !isCount(v.total)
   ) {
-    return null;
-  }
-
-  const h = v.history;
-  const history = {
-    all: historyFromJson(h.all),
-    "word-strike": historyFromJson(h["word-strike"]),
-    gap: historyFromJson(h.gap),
-    match: historyFromJson(h.match),
-    typing: historyFromJson(h.typing),
-  };
-  const { all, gap, match, typing } = history;
-  const wordStrike = history["word-strike"];
-
-  if (!all || !wordStrike || !gap || !match || !typing) {
     return null;
   }
 
@@ -342,7 +325,10 @@ export function wordStatsFromJson(v: unknown): WordbookDetail | null {
     rightInARow: v.rightInARow,
     averageMs: v.averageMs,
     wrongAnswers: v.wrongAnswers,
-    history: { all, "word-strike": wordStrike, gap, match, typing },
-    where: v.where,
+    recall: v.recall,
+    right: v.right,
+    total: v.total,
+    firstSeenAt,
+    games,
   };
 }

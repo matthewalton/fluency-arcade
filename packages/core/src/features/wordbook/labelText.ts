@@ -20,7 +20,7 @@ type LabelCopy = (
 const DAY_MS = 86_400_000;
 
 /** A recall chance (0 to 1) as a whole percent. */
-const recallPercent = (recall: number) => Math.round(recall * 100);
+export const recallPercent = (recall: number) => Math.round(recall * 100);
 
 /** How long a SOLID item should stay with the player: days under two weeks, weeks under two months, else months. */
 function stayText(days: number, t: LabelCopy): string {
