@@ -273,6 +273,18 @@ if (RUNS_ONLY) {
       });
     }
 
+    // Matching pairs: words 0–3 paired right, quicker each day, so an opened
+    // row's HISTORY has a speed line and WHERE more than one game.
+    duels.push({
+      day: d,
+      minigameId: "matching-pairs",
+      direction: null,
+      rounds: [0, 1, 2, 3].map((i): Round => ({
+        ...right(i, "toTarget", [3200, 2800, 1800, 1300][d] ?? 2000),
+        promptKind: "matchToTarget",
+      })),
+    });
+
     // Enough more history for several Wordbook pages: one more duel each way a day.
     const bulkTarget: Round[] = [];
     const bulkBase: Round[] = [];
