@@ -271,5 +271,18 @@
   { "itemId": "el-timbre.doorbell", "note": "The bell you press at a door; a church bell is la campana." },
   { "itemId": "el-idioma.language", "note": "Masculine despite the -a: el idioma. La lengua also means a language." },
   { "itemId": "el-ordenador.computer", "note": "el ordenador in Spain; la computadora in much of Latin America." },
-  { "itemId": "el-jugo.juice", "note": "el jugo in Latin America; el zumo in Spain." }
+  { "itemId": "el-jugo.juice", "note": "el jugo in Latin America; el zumo in Spain." },
+  { "itemId": "embarazada.pregnant", "note": "Not embarrassed: embarazada means pregnant. Embarrassed is avergonzado." },
+  { "itemId": "la-librería.bookshop", "note": "False friend: la librería sells books; a library is la biblioteca." },
+  { "itemId": "la-carpeta.folder", "note": "Not a carpet: la carpeta is a folder; a carpet is la alfombra." },
+  { "itemId": "la-fábrica.factory", "note": "Not fabric: la fábrica is a factory; fabric is la tela." },
+  { "itemId": "sensible.sensitive", "note": "False friend: sensible means sensitive; sensible in English is sensato." },
+  { "itemId": "soportar.to-put-up-with", "note": "Not to support someone: that is apoyar. No lo soporto: I can't stand him." },
+  { "itemId": "el-resfriado.cold", "note": "The illness; estar constipado means to have a cold, not constipation." },
+  { "itemId": "el-paraguas.umbrella", "note": "Ends in -s even for one: el paraguas, los paraguas. Para + aguas: stops water." },
+  { "itemId": "la-sal.salt", "note": "Feminine: la sal." },
+  { "itemId": "el-pescado.fish", "note": "Fish to eat; a live fish in the water is el pez." },
+  { "itemId": "prestar.to-lend", "note": "To lend; to borrow is pedir prestado." },
+  { "itemId": "ahorrar.to-save", "note": "Saving money or time; rescuing is salvar, saving a file is guardar." },
+  { "itemId": "el-recuerdo.souvenir", "note": "A souvenir or one memory; la memoria is the ability to remember." }
 ]
