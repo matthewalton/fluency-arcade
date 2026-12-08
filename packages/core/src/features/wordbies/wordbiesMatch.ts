@@ -32,7 +32,9 @@ export function wordbieHit(
         round.answerLang.code,
       ),
     )
-    .toSorted((a, b) => arrivesAt(a) - arrivesAt(b));
+    // `filter` makes a new array, so `sort` leaves the run's list alone
+    // (React Native's Hermes has no `toSorted`).
+    .sort((a, b) => arrivesAt(a) - arrivesAt(b));
 
   return hits.at(0)?.id ?? null;
 }

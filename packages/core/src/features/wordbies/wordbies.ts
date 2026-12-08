@@ -215,7 +215,9 @@ function ended(state: WordbiesState): WordbiesState {
 function arrive(state: WordbiesState, at: number): WordbiesState {
   const arrived = state.walking
     .filter((w) => arrivesAt(w) <= at)
-    .toSorted((a, b) => arrivesAt(a) - arrivesAt(b))
+    // `filter` makes a new array, so `sort` leaves the run's list alone
+    // (React Native's Hermes has no `toSorted`).
+    .sort((a, b) => arrivesAt(a) - arrivesAt(b))
     .slice(0, state.hearts);
 
   if (arrived.length === 0) {
