@@ -18,15 +18,6 @@ function connect() {
   // Only the browser tests' local database; Neon's cloud keeps its own endpoint.
   if (local) {
     neonConfig.fetchEndpoint = local;
-
-    // The local proxy reuses its Postgres connections only when asked, so fewer queries open a new one (#627).
-    neonConfig.fetchFunction = (input: string, init: RequestInit) => {
-      const headers = new Headers(init.headers);
-
-      headers.set("Neon-Pool-Opt-In", "true");
-
-      return fetch(input, { ...init, headers });
-    };
   }
 
   return drizzle(neon(url), { schema });
