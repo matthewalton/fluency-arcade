@@ -1,9 +1,9 @@
 /**
- * A Wordbies run as word history keeps it, and its GOT THROUGH list. Plain
- * functions, the same in every app; relative imports keep it loadable by
- * `node --test`.
+ * A Wordbies run as word history keeps it, and its GOT THROUGH and KNOCKED
+ * OUT lists. Plain functions, the same in every app; relative imports keep
+ * it loadable by `node --test`.
  */
-import type { Direction, Miss } from "../../game/types.ts";
+import type { Direction, Miss, PlayedRound } from "../../game/types.ts";
 import { duelRecordOf } from "../duel/duelRecord.ts";
 import type { WordbiesState } from "./wordbies.ts";
 
@@ -36,3 +36,7 @@ export function wordbiesRecord(
 /** The words that reached Stik, in the order they did: game over's GOT THROUGH. */
 export const gotThrough = (state: WordbiesState): Miss[] =>
   state.rounds.filter((r): r is Miss => r.reason === "timeout");
+
+/** The words the player knocked out, in the order they did: game over's KNOCKED OUT. */
+export const knockedOut = (state: WordbiesState): PlayedRound[] =>
+  state.rounds.filter((r) => r.reason === "correct");

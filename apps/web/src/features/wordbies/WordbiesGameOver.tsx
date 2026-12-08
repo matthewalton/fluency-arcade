@@ -1,14 +1,17 @@
 import type { WordbiesState } from "@fluency-arcade/core/features/wordbies/wordbies";
-import { gotThrough } from "@fluency-arcade/core/features/wordbies/wordbiesRecord";
-import type { Miss } from "@fluency-arcade/core/game/types";
+import {
+  gotThrough,
+  knockedOut,
+} from "@fluency-arcade/core/features/wordbies/wordbiesRecord";
+import type { PlayedRound } from "@fluency-arcade/core/game/types";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useId } from "react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 
 import { LangSpan } from "../../components/LangSpan";
 import { Stik } from "../coach/Stik.tsx";
 import { GameOverPanel } from "../duel/GameOverPanel";
-import { TickIcon } from "../duel/ReviewIcons";
+import { CrossIcon, TickIcon } from "../duel/ReviewIcons";
 
 import o from "../duel/gameOver.module.css";
 import w from "./wordbies.module.css";
@@ -19,8 +22,38 @@ const padScore = (score: number) => String(score).padStart(4, "0");
 /** The Wordbies at the top of game over, at Stik, who winces. */
 const MOB = 3;
 
-/** The words that reached Stik, each with its answer, in the shipped review list's rows. */
-function GotThrough({ misses }: { misses: Miss[] }) {
+/** Words, each with its answer beside `mark`, in the shipped review list's rows. */
+function WordRows({
+  rounds,
+  mark,
+}: {
+  rounds: PlayedRound[];
+  mark: ReactNode;
+}) {
+  return (
+    <ol className={o.list}>
+      {/* Index keys: the list is fixed at game over. */}
+      {rounds.map(({ round }, i) => (
+        <li key={i} className={o.row}>
+          <LangSpan t={round.prompt} className={o.asked} />
+          <span className={`${o.line} ${o.answer}`}>
+            {mark}
+            <LangSpan t={round.reveal} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The words that reached Stik, each beside the miss mark, then the ones knocked out, folded away. */
+function Review({
+  misses,
+  knocked,
+}: {
+  misses: PlayedRound[];
+  knocked: PlayedRound[];
+}) {
   const t = useTranslations();
   const headingId = useId();
 
@@ -29,17 +62,15 @@ function GotThrough({ misses }: { misses: Miss[] }) {
       <h2 id={headingId} className={o.heading}>
         {t("wordbies.gotThrough", { n: misses.length })}
       </h2>
-      <ol className={o.list}>
-        {misses.map(({ round }, i) => (
-          <li key={i} className={o.row}>
-            <LangSpan t={round.prompt} className={o.asked} />
-            <span className={`${o.line} ${o.answer}`}>
-              <TickIcon />
-              <LangSpan t={round.reveal} />
-            </span>
-          </li>
-        ))}
-      </ol>
+      <WordRows rounds={misses} mark={<CrossIcon />} />
+      {knocked.length > 0 && (
+        <details className={w.knockedOut}>
+          <summary className={`${o.heading} ${w.knockedOutHeading}`}>
+            {t("wordbies.knockedOut", { n: knocked.length })}
+          </summary>
+          <WordRows rounds={knocked} mark={<TickIcon />} />
+        </details>
+      )}
     </section>
   );
 }
@@ -47,7 +78,7 @@ function GotThrough({ misses }: { misses: Miss[] }) {
 /**
  * A Wordbies run's game over (round 53, `Wd53ADeskOver`): Stik wincing with
  * Wordbies at the door, then the shipped solo game over with the wave
- * reached and GOT THROUGH, and START to play again.
+ * reached, GOT THROUGH and KNOCKED OUT, and START to play again.
  */
 export function WordbiesGameOver({
   state,
@@ -61,6 +92,7 @@ export function WordbiesGameOver({
   const t = useTranslations();
 
   const misses = gotThrough(state);
+  const knocked = knockedOut(state);
 
   return (
     <>
@@ -88,7 +120,9 @@ export function WordbiesGameOver({
             {state.newBest && <span className={o.newBest}>{t("newBest")}</span>}
           </>
         }
-        review={misses.length > 0 && <GotThrough misses={misses} />}
+        review={
+          misses.length > 0 && <Review misses={misses} knocked={knocked} />
+        }
       />
     </>
   );

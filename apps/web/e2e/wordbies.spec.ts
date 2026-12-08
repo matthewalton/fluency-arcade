@@ -22,7 +22,7 @@ async function toDoors(page: Page) {
 const walkers = (page: Page) =>
   page.getByRole("list", { name: en.wordbies.sceneAria }).getByRole("listitem");
 
-test("Doors to Wordbies: a knockout, then game over with what got through", async ({
+test("Doors to Wordbies: a knockout, then game over with what got through and what was knocked out", async ({
   page,
 }) => {
   await toDoors(page);
@@ -39,8 +39,9 @@ test("Doors to Wordbies: a knockout, then game over with what got through", asyn
 
   await fastForwardTo(page, first);
   const input = page.getByRole("textbox", { name: en.inputLabel });
+  const prompt = await first.innerText();
 
-  await input.fill(targetFor(await first.innerText()));
+  await input.fill(targetFor(prompt));
   await input.press("Enter");
   await expect(page.getByLabel(`${en.score} 1`)).toBeVisible();
   await expect(input).toHaveValue("");
@@ -59,6 +60,18 @@ test("Doors to Wordbies: a knockout, then game over with what got through", asyn
   await expect(gameOver(page)).toContainText(
     t("wordbies.result", { score: "0001", wave: 1 }),
   );
+
+  // KNOCKED OUT is folded under GOT THROUGH until the player opens it.
+  const row = gameOver(page)
+    .getByRole("group")
+    .getByRole("listitem")
+    .filter({ hasText: prompt });
+
+  await expect(row).toBeHidden();
+  await gameOver(page)
+    .getByText(t("wordbies.knockedOut", { n: 1 }))
+    .click();
+  await expect(row).toBeVisible();
 });
 
 test("MINIGAMES opens the minigames area, whose BACK returns to the doors", async ({
