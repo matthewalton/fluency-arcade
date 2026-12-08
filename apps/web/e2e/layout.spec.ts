@@ -150,27 +150,37 @@ test("A duel stays put when Safari bounces with no keyboard", async ({
   expect((await modeBar.boundingBox())?.y).toBe(before);
 });
 
+/** The longest meaning in the packs (ja-en): it wraps to two lines on a phone (#658). */
+const LONGEST_MEANING = "thanks for the food (before eating)";
+
 /**
  * The first two Wordbies' word tags, top and bottom on the page, read in one
- * go since they walk; the scene's top and bottom come first.
+ * go since they walk; the scene's top and bottom come first. Both are given
+ * the longest meaning first, so the tags are as tall as they get.
  */
 const wordbieTags = (page: Page) =>
-  page.getByRole("list", { name: en.wordbies.sceneAria }).evaluate((scene) => {
-    const box = (el: Element | null) => {
-      const r = el?.getBoundingClientRect();
+  page
+    .getByRole("list", { name: en.wordbies.sceneAria })
+    .evaluate((scene, meaning) => {
+      const box = (el: Element | null) => {
+        const r = el?.getBoundingClientRect();
 
-      return r ? { top: r.top, bottom: r.bottom } : null;
-    };
-
-    return [
-      box(scene),
-      ...[...scene.children]
+        return r ? { top: r.top, bottom: r.bottom } : null;
+      };
+      const tags = [...scene.children]
         .slice(0, 2)
-        .map((walker) => box(walker.firstElementChild)),
-    ];
-  });
+        .map((walker) => walker.firstElementChild);
 
-test("Wordbies' close word tags stay apart and in the scene above the phone keyboard", async ({
+      tags.forEach((tag) => {
+        if (tag) {
+          tag.textContent = meaning;
+        }
+      });
+
+      return [box(scene), ...tags.map(box)];
+    }, LONGEST_MEANING);
+
+test("Wordbies' close word tags stay apart and in the scene above the phone keyboard, long meanings too", async ({
   page,
 }) => {
   await page.goto("/wordbies");

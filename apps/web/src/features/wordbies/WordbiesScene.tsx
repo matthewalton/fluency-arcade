@@ -1,3 +1,4 @@
+import { WORDBIES } from "@fluency-arcade/core/config/game";
 import {
   arrivesAt,
   type Fallen,
@@ -35,6 +36,7 @@ function Walker({
     "--walk": `${wordbie.walkMs}ms`,
     "--steps": Math.round(wordbie.walkMs / WALK_FRAME_MS),
     "--level": wordbie.tagLevel,
+    "--levels-above": WORDBIES.tagLevels - 1 - wordbie.tagLevel,
   } as CSSProperties;
 
   return (
@@ -51,6 +53,7 @@ function Knockout({ fallen }: { fallen: Fallen }) {
   const style = {
     "--x": 1 - Math.min(1, (at - wordbie.spawnAt) / wordbie.walkMs),
     "--level": wordbie.tagLevel,
+    "--levels-above": WORDBIES.tagLevels - 1 - wordbie.tagLevel,
   } as CSSProperties;
 
   return (
