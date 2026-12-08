@@ -9,6 +9,7 @@ import {
   type DueCard,
   dueIdsOf,
 } from "@fluency-arcade/core/game/fsrs/dueCards";
+import { promptKindsOf } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type {
   MinigameOptions,
   RoundDraw,
@@ -25,7 +26,6 @@ import {
   sendDuel,
 } from "@/features/duel/history";
 import { WORD_STATS_KEY } from "@/features/wordbook/wordStats";
-import { promptKindsOf } from "@/game/minigames";
 
 import type { Minigame } from "./types";
 import { useRoundClock } from "./useRoundClock";
@@ -90,7 +90,7 @@ export function useDuel(
 
   /** Keeps the due items read, and works them into the draw under way. */
   const workInDue = (cards: DueCard[] | null) => {
-    const ids = cards && dueIdsOf(cards, promptKindsOf(minigame, direction));
+    const ids = cards && dueIdsOf(cards, promptKindsOf(minigame.id, direction));
 
     dueRef.current = ids;
 
@@ -131,7 +131,7 @@ export function useDuel(
     const load = async () => {
       const lists = await loadMissedOrOffline(
         pack.meta.id,
-        promptKindsOf(minigame, direction),
+        promptKindsOf(minigame.id, direction),
       );
 
       // Offline (undefined): no comebacks this time.

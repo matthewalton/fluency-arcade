@@ -1,4 +1,5 @@
-import type { PromptKind } from "@fluency-arcade/core/game/types";
+import type { PromptKind } from "../../game/types.ts";
+import { isPromptKind } from "../wordbook/wordbookFilter.ts";
 
 /** The account's missed items (ids) per prompt kind; a kind is missing until it loads. */
 export type MissedLists = Partial<Record<PromptKind, string[]>>;
@@ -18,3 +19,15 @@ export function missedListsOf(
 
   return lists;
 }
+
+/** Whether a value read from the server is missed lists: a list of item ids per prompt kind. */
+export const isMissedLists = (value: unknown): value is MissedLists =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  Object.entries(value).every(
+    ([kind, ids]) =>
+      isPromptKind(kind) &&
+      Array.isArray(ids) &&
+      ids.every((id) => typeof id === "string"),
+  );

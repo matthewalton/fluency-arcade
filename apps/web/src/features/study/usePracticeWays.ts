@@ -1,6 +1,6 @@
+import type { MissedLists } from "@fluency-arcade/core/features/study/missedLists";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
-import type { MissedLists } from "@/features/study/missedLists";
 import { type PracticeWay, practiceWays } from "@/features/study/practiceWays";
 import { useLastMissed } from "@/features/study/useLastMissed";
 

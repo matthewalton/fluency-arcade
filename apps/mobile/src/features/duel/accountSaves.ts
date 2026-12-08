@@ -136,7 +136,8 @@ type GameSave = {
  * Send a signed-in account's finished or abandoned game to its word history,
  * in one write (ADR 0008), and a finished one's score as its best when it may
  * be one (the server keeps the higher). A daily challenge's status is read
- * again once its run is in, so its streak is the new one. Never rejects:
+ * again once its run is in, so its streak is the new one, and the account's
+ * due cards and missed lists once the game is kept. Never rejects:
  * answers whether the game was sent.
  */
 async function saveGame(
@@ -177,6 +178,10 @@ async function saveGame(
         (best) => Math.max(best ?? 0, score),
       );
     }
+
+    // A solo duel's START AGAIN draws from the due cards and comebacks as this game left them.
+    await queryClient.invalidateQueries({ queryKey: ["due", meta.packId] });
+    await queryClient.invalidateQueries({ queryKey: ["missed", meta.packId] });
 
     return true;
   } catch {

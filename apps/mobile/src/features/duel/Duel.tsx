@@ -1,4 +1,7 @@
-import { duelDirection } from "@fluency-arcade/core/game/minigames/shared/ids";
+import {
+  duelDirection,
+  promptKindsOf,
+} from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +19,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { bestQuery } from "./accountSaves";
 import { DuelBoard } from "./DuelBoard";
 import { DuelFrame } from "./DuelFrame";
+import { dueQuery, missedQuery } from "./duelReads";
 import { GameOverPanel } from "./GameOverPanel";
 import { Hud } from "./Hud";
 import { HurtFlash } from "./HurtFlash";
@@ -54,6 +58,11 @@ export function Duel({
   const { data: best = null } = useQuery(
     bestQuery(packId, minigameId, signedIn && !practice),
   );
+  // A practice duel deals only its items, already counted as missed.
+  const kinds = promptKindsOf(minigameId, direction);
+  const reads = signedIn && !practice;
+  const { data: due } = useQuery(dueQuery(packId, kinds, reads));
+  const { data: missed } = useQuery(missedQuery(packId, kinds, reads));
   const { state, fuseLit, start, submit, spoken } = useSoloDuel(
     pack,
     MINIGAME_RULES[minigameId],
@@ -61,6 +70,7 @@ export function Duel({
     best,
     null,
     practice,
+    { due, missed },
   );
 
   useSaveDuel(

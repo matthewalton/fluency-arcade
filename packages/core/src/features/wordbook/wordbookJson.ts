@@ -1,5 +1,5 @@
 import { DIRECTIONS } from "../../config/game.ts";
-import type { Direction, PromptKind, Reason } from "../../game/types.ts";
+import type { Direction, Reason } from "../../game/types.ts";
 import type { GameRow } from "./gameRows.ts";
 import { byLabel, type ItemLabel } from "./itemLabel.ts";
 import type { ProgressWeek } from "./progressWeeks.ts";
@@ -14,7 +14,7 @@ import type {
   WordbookKind,
   WrongAnswer,
 } from "./wordbook.ts";
-import { MISSED_KINDS } from "./wordbookFilter.ts";
+import { isPromptKind } from "./wordbookFilter.ts";
 import type { HistorySquare } from "./wordHistory.ts";
 
 /*
@@ -27,9 +27,6 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null;
 
 const isCount = (v: unknown): v is number => typeof v === "number";
-
-const isPromptKind = (v: unknown): v is PromptKind =>
-  MISSED_KINDS.some((k) => k === v);
 
 /** A day sent as an ISO string, as a date; null for anything else. */
 function dayOf(v: unknown): Date | null {
