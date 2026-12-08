@@ -376,8 +376,9 @@ describe("a Multiple choice room", () => {
     const each = getPack(meta.id);
 
     it(`${meta.id}: four options, one right, never two with the same meaning`, () => {
+      // Every word shown by that text: homographs ("el cuarto") look the same.
       const byText = (round: ReturnType<typeof roomRound>, text: string) =>
-        askableWords(each).find((w) =>
+        askableWords(each).filter((w) =>
           round.promptKind === "toTarget"
             ? w.target === text
             : w.base[0] === text,
@@ -400,12 +401,14 @@ describe("a Multiple choice room", () => {
           [round.reveal.text],
         );
 
-        const optionWords = options.map((o) => byText(round, o));
+        const optionWords = options.map((o) =>
+          o === round.reveal.text ? [w] : byText(round, o),
+        );
 
         for (const [i, a] of optionWords.entries()) {
           for (const b of optionWords.slice(i + 1)) {
             assert.ok(
-              a && b && !sameAnswer(each, a, b),
+              a.some((x) => b.some((y) => !sameAnswer(each, x, y))),
               `${w.id}: same meaning`,
             );
           }
