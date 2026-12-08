@@ -9,9 +9,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import graveyard from "../../../assets/brand/wordbies/graveyard.png";
-
-/** A score as the four digits the game shows (0042). */
-const padScore = (score: number) => String(score).padStart(4, "0");
+import { bestPlate } from "./doors";
 
 /** The ground both windows stand on, from their bottom edge. */
 const GROUND = 26;
@@ -27,6 +25,7 @@ const SCENE_GAMES = [
 export function WordbiesWindow({ best }: { best: number | undefined }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
+  const plate = bestPlate(best);
 
   return (
     <View style={[styles.window, styles.night]}>
@@ -48,9 +47,9 @@ export function WordbiesWindow({ best }: { best: number | undefined }) {
         </View>
         <WordbieSprite still={reduceMotion} />
       </View>
-      {best !== undefined && (
+      {plate != null && (
         <View style={styles.best}>
-          <Text style={styles.bestNum}>{padScore(best)}</Text>
+          <Text style={styles.bestNum}>{plate}</Text>
           <Text style={styles.bestLabel}>{t("singlePlayer.best")}</Text>
         </View>
       )}

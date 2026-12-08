@@ -12,6 +12,7 @@ import { useSignedIn } from "@/features/account/authClient";
 import { bestQuery } from "@/features/duel/accountSaves";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
+import { DOORS } from "./doors";
 import { MinigamesWindow, WordbiesWindow } from "./DoorWindows";
 
 /** The door's 3 × 5 chevron after its action. */
@@ -84,22 +85,23 @@ export function SinglePlayerDoors({ packId }: { packId: string }) {
         style={styles.scroll}
         contentContainerStyle={styles.doors}
       >
-        <Door
-          window={<WordbiesWindow best={best} />}
-          name={t("wordbies.name")}
-          line={t("singlePlayer.wordbiesLine")}
-          action={t("singlePlayer.wordbiesAction")}
-          light={false}
-          onPress={() => router.push("/wordbies")}
-        />
-        <Door
-          window={<MinigamesWindow />}
-          name={t("singlePlayer.minigames")}
-          line={t("singlePlayer.minigamesLine")}
-          action={t("singlePlayer.minigamesAction")}
-          light
-          onPress={() => router.push("/play")}
-        />
+        {DOORS.map((door) => (
+          <Door
+            key={door.id}
+            window={
+              door.id === "wordbies" ? (
+                <WordbiesWindow best={best} />
+              ) : (
+                <MinigamesWindow />
+              )
+            }
+            name={t(door.name)}
+            line={t(door.line)}
+            action={t(door.action)}
+            light={door.light}
+            onPress={() => router.push(door.route)}
+          />
+        ))}
       </ScrollView>
     </Screen>
   );
