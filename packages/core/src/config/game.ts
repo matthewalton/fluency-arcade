@@ -113,6 +113,9 @@ export function fuseForStage(game: RoundMinigameId, stage: number): number {
 /** Wordbies' id where an account keeps a best score per pack, beside the minigames' ids. */
 export const WORDBIES_ID = "wordbies";
 
+/** The minigame id an Arena match's duels are kept under in word history. */
+export const ARENA_ID = "arena";
+
 /**
  * Wordbies runs (#595): endless waves of Wordbies walking at Stik. Each wave
  * sends more of them, walking faster and arriving closer together, down to a
