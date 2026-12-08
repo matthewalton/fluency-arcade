@@ -10,7 +10,12 @@ import { describe, it } from "node:test";
 import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
 import type { PromptKind, Reason } from "../../game/types.ts";
 import type { ItemLabel } from "./itemLabel.ts";
-import { groupByLabel, itemRecall, labelItems } from "./wordbookLabels.ts";
+import {
+  groupByLabel,
+  itemRecall,
+  labelItems,
+  labelTimeline,
+} from "./wordbookLabels.ts";
 
 const at = (iso: string) => new Date(iso);
 const NOW = at("2026-12-08T12:00:00Z");
@@ -200,5 +205,39 @@ describe("itemRecall", () => {
       itemRecall([row("w1", "2026-12-08T11:00:00Z", "correct", "typing")], NOW),
       null,
     );
+  });
+});
+
+describe("labelTimeline", () => {
+  const rows = [
+    row("s", "2026-10-01T10:00:00Z"),
+    row("s", "2026-10-06T10:00:00Z"),
+    row("s", "2026-11-01T10:00:00Z", "correct", "toBase"),
+    row("s", "2026-11-02T10:00:00Z", "wrong", "toBase"),
+    row("w", "2026-11-20T10:00:00Z", "wrong"),
+    row("t", "2026-11-21T10:00:00Z", "correct", "typing"),
+  ];
+
+  it("labels each item at any moment from its answers up to then, as labelItems does", () => {
+    const labelsAt = labelTimeline(rows);
+
+    for (const iso of [
+      "2026-09-30T00:00:00Z",
+      "2026-10-20T00:00:00Z",
+      "2026-11-03T00:00:00Z",
+      "2026-12-08T12:00:00Z",
+    ]) {
+      const t = at(iso);
+
+      assert.deepEqual(
+        labelsAt(t),
+        new Map(
+          labelItems(
+            rows.filter((r) => r.at <= t),
+            t,
+          ).map((i) => [i.itemId, i.label.label]),
+        ),
+      );
+    }
   });
 });

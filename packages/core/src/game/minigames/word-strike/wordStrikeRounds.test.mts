@@ -19,6 +19,8 @@ import {
 
 const ja = await loadPack("ja-en");
 const zh = await loadPack("zh-en");
+const es = await loadPack("es-en");
+const fr = await loadPack("fr-en");
 
 const word = (
   id: string,
@@ -52,6 +54,21 @@ describe("readings in accepted answers", () => {
   it("never joins words that only share a reading", () => {
     assert.deepEqual(acceptedBases(pack, bridge), ["bridge"]);
     assert.deepEqual(acceptedBases(pack, chopsticks), ["chopsticks"]);
+  });
+});
+
+describe("synonyms of a clarified meaning", () => {
+  it("accepts either word for a clarified prompt", () => {
+    for (const [packed, prompt, targets] of [
+      [es, "rock (stone)", ["la piedra", "la roca"]],
+      [fr, "close (near)", ["près", "proche"]],
+    ] as const) {
+      const accepted = acceptedTargets(packed, prompt);
+
+      for (const target of targets) {
+        assert.ok(accepted.includes(target), `${prompt}: ${target}`);
+      }
+    }
   });
 });
 

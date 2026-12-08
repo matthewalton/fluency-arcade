@@ -13,6 +13,9 @@ export interface AnswerRow {
   at: Date;
 }
 
+/** A round with how long it took (null on a timeout), for the Progress page's SPEED (#596). */
+export type TimedAnswerRow = AnswerRow & { answerMs: number | null };
+
 /** A due card, with its recall chance now. */
 export interface DueCard {
   itemId: string;

@@ -4,7 +4,7 @@
  * The only place that calls `ts-fsrs`; the draw order, the Wordbook's labels
  * and the due forecast all build on `cardOf`.
  */
-import { createEmptyCard, fsrs, Rating } from "ts-fsrs";
+import { type Card as FsrsCard, createEmptyCard, fsrs, Rating } from "ts-fsrs";
 
 /** The recall chance FSRS schedules for: a card below it is due. */
 const DESIRED_RECALL = 0.9;
@@ -31,38 +31,79 @@ export interface Card {
 
 const scheduler = fsrs({ request_retention: DESIRED_RECALL });
 
+/** The card just after one answer, with what `Card` reads from the answers up to it. */
+type Step = {
+  at: number;
+  card: FsrsCard;
+  right: boolean;
+  lastMissedAt: Date | null;
+};
+
 /**
- * The card after `answers` (at least one), as of `now`: each answer is a
- * review at its own time, oldest first, same-day ones included; right is
- * Good and a miss is Again.
+ * Each answer as a review at its own time, oldest first, same-day ones
+ * included; right is Good and a miss is Again. One step per answer.
  */
-export function cardOf(answers: readonly CardAnswer[], now: Date): Card {
+function replay(answers: readonly CardAnswer[]): Step[] {
   const sorted = answers.toSorted((a, b) => a.at.getTime() - b.at.getTime());
   const first = sorted.at(0);
-  const last = sorted.at(-1);
 
-  if (!first || !last) {
-    throw new Error("cardOf needs at least one answer");
+  if (!first) {
+    return [];
   }
 
   let card = createEmptyCard(first.at);
+  let lastMissedAt: Date | null = null;
 
-  for (const answer of sorted) {
+  return sorted.map((answer) => {
     card = scheduler.next(
       card,
       answer.at,
       answer.right ? Rating.Good : Rating.Again,
     ).card;
+    lastMissedAt = answer.right ? lastMissedAt : answer.at;
+
+    return {
+      at: answer.at.getTime(),
+      card,
+      right: answer.right,
+      lastMissedAt,
+    };
+  });
+}
+
+const cardAfter = (step: Step, now: Date): Card => ({
+  recall: scheduler.get_retrievability(step.card, now, false),
+  stability: step.card.stability,
+  due: step.card.due,
+  lastRight: step.right,
+  lastMissedAt: step.lastMissedAt,
+});
+
+/** The card after `answers` (at least one), as of `now`. */
+export function cardOf(answers: readonly CardAnswer[], now: Date): Card {
+  const last = replay(answers).at(-1);
+
+  if (!last) {
+    throw new Error("cardOf needs at least one answer");
   }
 
-  const lastMissedAt = sorted.findLast((a) => !a.right)?.at ?? null;
+  return cardAfter(last, now);
+}
 
-  return {
-    recall: scheduler.get_retrievability(card, now, false),
-    stability: card.stability,
-    due: card.due,
-    lastRight: last.right,
-    lastMissedAt,
+/**
+ * The card at any moment, from the answers up to it (null before the
+ * first): `answers` go through FSRS once, so the Progress page (#596) reads
+ * a card at every point of a chart without replaying them each time.
+ */
+export function cardTimeline(
+  answers: readonly CardAnswer[],
+): (now: Date) => Card | null {
+  const steps = replay(answers);
+
+  return (now) => {
+    const step = steps.findLast((s) => s.at <= now.getTime());
+
+    return step ? cardAfter(step, now) : null;
   };
 }
 

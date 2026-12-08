@@ -2,7 +2,7 @@
  * An account's items in one pack, labelled from its round log on read (#590)
  * and grouped in the Wordbook's order. Nothing is stored.
  */
-import { type Card, cardOf } from "../../game/fsrs/cardOf.ts";
+import { type Card, cardOf, cardTimeline } from "../../game/fsrs/cardOf.ts";
 import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
 import { byLabel, type ItemLabel, itemLabel, type Label } from "./itemLabel.ts";
 
@@ -60,6 +60,48 @@ export function itemRecall(
   const cards = itemCards(answers, now);
 
   return cards.length > 0 ? Math.min(...cards.map((c) => c.recall)) : null;
+}
+
+/**
+ * Every item's label at any moment, from the answers up to it: each card
+ * goes through FSRS once (`cardTimeline`), so the Progress page (#596)
+ * reads the labels at every point of a chart in one pass over the round
+ * log. Typing race answers never count; an item not yet answered then has
+ * no label.
+ */
+export function labelTimeline(
+  rows: readonly AnswerRow[],
+): (at: Date) => Map<string, Label> {
+  const byItem = [
+    ...Map.groupBy(
+      rows.filter((r) => r.promptKind !== "typing"),
+      (r) => r.itemId,
+    ),
+  ].map(([itemId, answers]) => ({
+    itemId,
+    times: answers.map((a) => a.at.getTime()),
+    cards: [...Map.groupBy(answers, (a) => a.promptKind).values()].map((kind) =>
+      cardTimeline(
+        kind.map((a) => ({ at: a.at, right: a.outcome === "correct" })),
+      ),
+    ),
+  }));
+
+  return (at) =>
+    new Map(
+      byItem.flatMap(({ itemId, times, cards }) => {
+        const answers = times.filter((t) => t <= at.getTime()).length;
+        const now = cards.flatMap((cardAt): Card[] => {
+          const card = cardAt(at);
+
+          return card ? [card] : [];
+        });
+
+        return answers > 0
+          ? [[itemId, itemLabel(now, answers).label] as const]
+          : [];
+      }),
+    );
 }
 
 /** How two items of one label sort; 0 when they tie. */

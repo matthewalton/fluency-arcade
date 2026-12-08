@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import esEn from "../packs/es-en/matching.json" with { type: "json" };
+import esWords from "../packs/es-en/words.json" with { type: "json" };
 import frEn from "../packs/fr-en/matching.json" with { type: "json" };
 import jaEn from "../packs/ja-en/matching.json" with { type: "json" };
 import jaWords from "../packs/ja-en/words.json" with { type: "json" };
@@ -264,6 +265,17 @@ describe("clarifiers", () => {
 
     for (const given of ["evening", "evening (dusk)"]) {
       assert.ok(accepts(ja, "en", yugata.base, given), given);
+    }
+  });
+
+  it("accepts a Spanish word's plain meaning, clarifier and all", () => {
+    const lagrima = esWords.find((w) => w.id === "la-lágrima.tear");
+
+    assert.ok(lagrima);
+    assert.equal(lagrima.base[0], "tear (crying)");
+
+    for (const given of ["tear", "tear (crying)", "teardrop"]) {
+      assert.ok(accepts(es, "en", lagrima.base, given), given);
     }
   });
 
