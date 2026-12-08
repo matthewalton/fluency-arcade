@@ -478,7 +478,7 @@
   { "id": "el-oeste.west", "kind": "word", "target": "el oeste", "base": ["west"], "tier": 2 },
   { "id": "el-mercado.market", "kind": "word", "target": "el mercado", "base": ["market", "marketplace"], "tier": 2 },
   { "id": "el-cerdo.pig", "kind": "word", "target": "el cerdo", "targetAlt": ["el puerco"], "base": ["pig"], "tier": 2 },
-  { "id": "la-piedra.stone", "kind": "word", "target": "la piedra", "base": ["stone", "rock"], "tier": 2 },
+  { "id": "la-piedra.stone", "kind": "word", "target": "la piedra", "base": ["stone", "rock", "rock (stone)"], "tier": 2 },
   { "id": "el-ángel.angel", "kind": "word", "target": "el ángel", "base": ["angel"], "tier": 2 },
   { "id": "el-jardín.garden", "kind": "word", "target": "el jardín", "base": ["garden", "yard"], "tier": 2 },
   { "id": "la-medicina.medicine", "kind": "word", "target": "la medicina", "base": ["medicine", "medication"], "tier": 2 },

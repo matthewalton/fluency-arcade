@@ -187,7 +187,7 @@
   { "id": "le-feu.traffic-light", "kind": "word", "target": "le feu", "base": ["traffic light", "stoplight"], "tier": 1 },
   { "id": "la-journée.day", "kind": "word", "target": "la journée", "base": ["day (daytime, the whole day)"], "tier": 1 },
   { "id": "le-téléphone.phone", "kind": "word", "target": "le téléphone", "base": ["phone", "telephone"], "tier": 1 },
-  { "id": "près.near", "kind": "word", "target": "près", "base": ["near", "close", "nearby", "close by"], "tier": 1 },
+  { "id": "près.near", "kind": "word", "target": "près", "base": ["near", "close", "nearby", "close by", "close (near)"], "tier": 1 },
   { "id": "meilleur.better", "kind": "word", "target": "meilleur", "targetAlt": ["meilleure"], "base": ["better", "best"], "tier": 1 },
   { "id": "l'équipe.team", "kind": "word", "target": "l'équipe", "base": ["team", "crew", "squad"], "tier": 1 },
   { "id": "manger.to-eat", "kind": "word", "target": "manger", "base": ["to eat"], "tier": 1 },
