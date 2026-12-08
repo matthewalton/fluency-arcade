@@ -25,7 +25,9 @@ export async function SolidChart({ window, series }: Props) {
   const t = await getTranslations();
   const per = t(`progressPage.per.${window}`);
   const change = series?.solidChange ?? null;
-  const plot = await trendPlot(window, series, per, solidPlot);
+  const plot = series
+    ? await trendPlot(window, series, per, solidPlot)
+    : "loading";
 
   return (
     <TrendCard
@@ -67,7 +69,9 @@ export async function RightChart({ window, series }: Props) {
   const per = t(`progressPage.per.${window}`);
   const now = points(series?.window.right ?? null);
   const then = points(series?.before?.right ?? null);
-  const plot = await trendPlot(window, series, per, rightPlot);
+  const plot = series
+    ? await trendPlot(window, series, per, rightPlot)
+    : "loading";
 
   return (
     <TrendCard

@@ -87,7 +87,9 @@ async function SpeedFigures({
 export async function SpeedChart({ window, series }: Props) {
   const t = await getTranslations();
   const per = t(`progressPage.per.${window}`);
-  const plot = await trendPlot(window, series, per, speedPlot);
+  const plot = series
+    ? await trendPlot(window, series, per, speedPlot)
+    : "loading";
 
   return (
     <TrendCard

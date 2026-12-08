@@ -114,22 +114,18 @@ export async function speedPlot(
 }
 
 /**
- * A trend chart's plot for `window`: "loading" while `series` loads (null),
- * "firstWeek" in its first week, else `build`'s plot over the dates under
- * it. `per` names the points in its aria label.
+ * A trend chart's plot for `window`: "firstWeek" in its first week, else
+ * `build`'s plot over the dates under it. `per` names the points in its
+ * aria label.
  */
 export async function trendPlot(
   window: ProgressWindow,
-  series: ProgressSeries | null,
+  series: ProgressSeries,
   per: string,
   build: (s: ProgressSeries, frame: Frame, per: string) => Promise<BuiltPlot>,
 ) {
   const t = await getTranslations();
   const lang = await getLocale();
-
-  if (!series) {
-    return "loading" as const;
-  }
 
   if (series.firstWeek) {
     return "firstWeek" as const;

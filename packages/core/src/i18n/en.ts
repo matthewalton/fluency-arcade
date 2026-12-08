@@ -1020,6 +1020,55 @@ export const en = {
       meaning:
         "Seen: answered at least once outside Typing race. Solid: SOLID now. It doesn't follow the window.",
     },
+    /** The breakdown table under the charts (#605, board Pg53DTable). */
+    breakdown: {
+      name: "BREAKDOWN",
+      switchLabel: "Break down by",
+      by: { game: "GAME", difficulty: "DIFFICULTY", prompt: "PROMPT" },
+      /** {window} is `windowText`'s; {per} is `per`'s. */
+      caption:
+        "Solid items now, with the change this week; right answers (and their change this week) and speed over {window}. Each small chart is solid items, {per}. Open a row for its charts with captions.",
+      windowText: {
+        "4w": "the last 4 weeks",
+        "3m": "the last 3 months",
+        all: "all time",
+      },
+      solidHead: "SOLID",
+      rightLabel: "RIGHT",
+      rightHead: "RIGHT · {window}",
+      speedHead: "SPEED · {window}",
+      sparkHead: {
+        "4w": "SOLID, EACH DAY",
+        "3m": "SOLID, EACH WEEK",
+        all: "SOLID, EACH MONTH",
+      },
+      /** A change this week; the dash before a row's second week. */
+      change: "{n, select, 0 {±0} other {{n, number, ::sign-always}}}",
+      noChange: "—",
+      changeAria: "{change} this week",
+      slow: "{n}% SLOW",
+      notPlayed: "NOT PLAYED YET",
+      /** A row's name in its charts' captions: {name} is a game, a difficulty or a prompt kind. */
+      inGame: "in {name}",
+      inDifficulty: "in {name} items",
+      inPrompt: "in {name} prompts",
+      /** {per} is `per`'s, after `inGame` and the like. */
+      per: "{where}, {per}",
+      ends: "{first} → {last}",
+      solidCaption: "Solid items {where}, {per}.",
+      rightCaption: "Share of answers right {where}, {per}.",
+      speedCaption:
+        "Average time of right answers (bars) and share too slow (squares) {where}, {per}.",
+      firstWeek: "Starts after your first week.",
+      foot: {
+        game: "Typing race isn't counted: typing a word you can see isn't remembering it. Daily, practice, Gauntlet, versus and Arena rounds count under their game, and an item counts in every game it was played in.",
+        difficulty:
+          "Difficulty is the item's tier, as the Wordbook's Difficulty filter names it.",
+        /** {listening} is the target to base prompt kind, "Korean to English". */
+        prompt:
+          "Listening counts under {listening}; Sentence building under gap sentences. A prompt row counts SOLID cards: one item can be solid one way and not another.",
+      },
+    },
     firstWeekChart: "This chart starts once you have played for a week.",
     loading: "Loading your progress",
   },

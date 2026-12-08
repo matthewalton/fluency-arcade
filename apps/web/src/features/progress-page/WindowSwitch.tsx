@@ -1,3 +1,4 @@
+import type { Breakdown } from "@fluency-arcade/core/features/progress-page/breakdown";
 import {
   type ProgressWindow,
   WINDOWS,
@@ -11,9 +12,16 @@ import p from "./progress.module.css";
 
 /**
  * The window switch (board Pg53D): 4 WEEKS, 3 MONTHS, ALL TIME, each a link
- * to its URL so the server renders it and Back and reload keep it.
+ * to its URL so the server renders it and Back and reload keep it; it
+ * keeps the breakdown table's switch.
  */
-export async function WindowSwitch({ window }: { window: ProgressWindow }) {
+export async function WindowSwitch({
+  window,
+  by,
+}: {
+  window: ProgressWindow;
+  by: Breakdown;
+}) {
   const t = await getTranslations();
 
   return (
@@ -21,7 +29,7 @@ export async function WindowSwitch({ window }: { window: ProgressWindow }) {
       {WINDOWS.map((w) => (
         <Link
           key={w}
-          href={progressHref(w)}
+          href={progressHref(w, by)}
           scroll={false}
           aria-current={w === window ? "page" : undefined}
           className={w === window ? p.switchOn : p.switchLink}

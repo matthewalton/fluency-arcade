@@ -29,7 +29,7 @@ export const BREAKDOWNS = ["game", "difficulty", "prompt"] as const;
 export type Breakdown = (typeof BREAKDOWNS)[number];
 
 /** The GAME rows, in the Single player area's order; Typing race never counts. */
-export const BREAKDOWN_GAMES = [
+const BREAKDOWN_GAMES = [
   "word-strike",
   "gap-guard",
   "multiple-choice",
@@ -37,6 +37,7 @@ export const BREAKDOWN_GAMES = [
   "sentence-building",
   "matching-pairs",
 ] as const satisfies readonly RoundMinigameId[];
+
 type BreakdownGame = (typeof BREAKDOWN_GAMES)[number];
 
 /** Which row: a game, a difficulty (the item's tier) or a prompt kind as players see it. */
