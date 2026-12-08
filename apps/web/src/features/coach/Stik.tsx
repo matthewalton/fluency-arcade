@@ -1,9 +1,24 @@
-import { RULES } from "@fluency-arcade/core/config/game";
-import type { CSSProperties } from "react";
+"use client";
 
-import type { StikPose } from "@/features/coach/stik";
+import { RULES } from "@fluency-arcade/core/config/game";
+import { type CSSProperties, useEffect, useState } from "react";
+
+import { type StikPose, tapReaction } from "@/features/coach/stik";
 
 import styles from "./stik.module.css";
+
+/** A tap's reaction (#626): `from` is the placement's pose it was tapped over. */
+interface Tap {
+  pose: StikPose;
+  from: StikPose;
+  /** Counts taps, so each one restarts its reaction. */
+  n: number;
+  ended: boolean;
+}
+
+/** Right and miss play once and then idle, so after a tap Stik idles. */
+const settled = (pose: StikPose): StikPose =>
+  pose === "right" || pose === "miss" ? "idle" : pose;
 
 /**
  * Stik, the joystick character: idles, or plays a reaction once and goes back to
@@ -11,6 +26,8 @@ import styles from "./stik.module.css";
  * the event (an outcome's `fxKey`) so the same reaction twice plays twice.
  * A one-off reaction plays over `reactMs`, its feedback band's length (the
  * pause after a right answer unless told).
+ * A click or tap plays a random reaction (#626); the placement's own pose
+ * changing (a game's reaction, the fuse) replaces it at once.
  * The placement sizes it by setting `--stik-px`, the size of one art pixel.
  */
 export function Stik({
@@ -22,15 +39,50 @@ export function Stik({
   reactMs?: number;
   className?: string;
 }) {
+  const [tap, setTap] = useState<Tap | null>(null);
+  const tapped = tap !== null && tap.from === pose;
+  const tapping = tapped && !tap.ended;
+  const shown = tapping ? tap.pose : tapped ? settled(pose) : pose;
+
+  useEffect(() => {
+    if (!tap || tap.ended) {
+      return;
+    }
+
+    const id = setTimeout(() => {
+      setTap({ ...tap, ended: true });
+    }, RULES.hitPauseMs);
+
+    return () => {
+      clearTimeout(id);
+    };
+  }, [tap]);
+
   return (
+    // A mouse and touch easter egg only: Stik stays out of the tab order and
+    // hidden from screen readers. Pressing it never takes focus, so the answer
+    // box keeps it (and a phone keeps its keyboard open).
     <span
-      className={
-        className
-          ? `${styles.stik} ${styles[pose]} ${className}`
-          : `${styles.stik} ${styles[pose]}`
+      key={tap?.n ?? 0}
+      className={`${styles.stik} ${styles[shown]} ${className ?? ""}`}
+      style={
+        {
+          "--stik-react": `${tapping ? RULES.hitPauseMs : reactMs}ms`,
+        } as CSSProperties
       }
-      style={{ "--stik-react": `${reactMs}ms` } as CSSProperties}
+      data-pose={shown}
       aria-hidden="true"
+      onPointerDown={() => {
+        setTap({
+          pose: tapReaction(tap?.pose ?? null),
+          from: pose,
+          n: (tap?.n ?? 0) + 1,
+          ended: false,
+        });
+      }}
+      onMouseDown={(e) => {
+        e.preventDefault();
+      }}
     />
   );
 }
