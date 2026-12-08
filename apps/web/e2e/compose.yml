@@ -10,6 +10,8 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: main
+      # The proxy hashes the password for every query, slowly: one round instead of 4096 makes a query ~10x faster (#627).
+      POSTGRES_INITDB_ARGS: "-c scram_iterations=1"
     ports:
       - "5432:5432"
     healthcheck:
