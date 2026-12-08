@@ -49,6 +49,7 @@ const walker = (target: string, spawnAt: number, walkMs = 10_000): Wordbie => ({
   round: roundOf(target),
   spawnAt,
   walkMs,
+  tagLevel: 0,
 });
 
 /** A draw that deals these rounds in order, then the last one forever. */

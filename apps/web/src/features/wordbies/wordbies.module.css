@@ -11,9 +11,15 @@
   --stop: calc(var(--stik-left) + 30 * var(--art));
   --tag-max: calc(250px * var(--s));
   --tag-font: calc(22px * var(--s));
-  --tag-pad: calc(5px * var(--s)) calc(12px * var(--s));
+  --tag-pad-y: calc(5px * var(--s));
+  --tag-pad-x: calc(12px * var(--s));
   --tag-edge: 4px;
-  --lift: 0px;
+
+  /* One line of tag, edges and all: a tag level steps up by it and a small gap. */
+  --tag-height: calc(
+    var(--tag-font) * 1.15 + 2 * var(--tag-pad-y) + 2 * var(--tag-edge)
+  );
+  --lift: calc(var(--tag-height) + 6px);
 
   max-width: calc(1220px * var(--s));
   max-height: calc(900px * var(--s));
@@ -30,7 +36,9 @@
   position: relative;
   flex: 0 1 calc(120 * var(--art));
   min-height: calc(60 * var(--art));
-  container-type: inline-size;
+
+  /* Its size comes from the board, never its content: tags read its height. */
+  container-type: size;
   overflow: hidden;
   image-rendering: pixelated;
   background: var(--night) url("/brand/wordbies/graveyard.png") no-repeat left
@@ -114,16 +122,23 @@
   }
 }
 
-/* The word on a white paper tag above the Wordbie; every other one a level higher on a narrow scene, so neighbours' tags don't cover each other. */
+/*
+ * The word on a white paper tag above the Wordbie. A tag close to a
+ * neighbour's sits `--level` tag heights higher, so they don't
+ * cover each other, but never above the scene's top.
+ */
 .tag {
   position: absolute;
-  bottom: calc(40 * var(--art) + 6px);
+  bottom: min(
+    calc(40 * var(--art) + 6px + var(--level, 0) * var(--lift)),
+    calc(100cqh - 14 * var(--art) - var(--tag-height) - 4px)
+  );
   left: 50%;
   z-index: 2;
   box-sizing: border-box;
   width: max-content;
   max-width: var(--tag-max);
-  padding: var(--tag-pad);
+  padding: var(--tag-pad-y) var(--tag-pad-x);
   font-family: var(--font-words);
   font-size: var(--tag-font);
   line-height: 1.15;
@@ -133,10 +148,6 @@
   border: var(--tag-edge) solid var(--night);
   box-shadow: 4px 4px 0 var(--night);
   transform: translateX(-50%);
-}
-
-.lifted .tag {
-  bottom: calc(40 * var(--art) + 6px + var(--lift));
 }
 
 /* The closest to Stik: its tag edged red and on top. */
@@ -388,6 +399,20 @@
   animation-delay: calc(var(--i) * -200ms);
 }
 
+/* KNOCKED OUT, under GOT THROUGH: folded until the player opens it. */
+.knockedOut {
+  margin-block-start: calc(14px * var(--s));
+}
+
+.knockedOutHeading {
+  padding-block: 4px;
+  cursor: pointer;
+}
+
+.knockedOutHeading::marker {
+  color: var(--player-ink);
+}
+
 /* ---------- Smaller screens ---------- */
 
 @media (width < 1200px) {
@@ -396,9 +421,9 @@
     --stik-left: 16px;
     --tag-max: calc(174px * var(--s));
     --tag-font: calc(19px * var(--s));
-    --tag-pad: calc(4px * var(--s)) calc(10px * var(--s));
+    --tag-pad-y: calc(4px * var(--s));
+    --tag-pad-x: calc(10px * var(--s));
     --tag-edge: 3px;
-    --lift: 60px;
   }
 
   .bandTitle {
@@ -420,8 +445,8 @@
     --stik-left: 8px;
     --tag-max: calc(112px * var(--s));
     --tag-font: calc(15px * var(--s));
-    --tag-pad: calc(3px * var(--s)) calc(7px * var(--s));
-    --lift: 80px;
+    --tag-pad-y: calc(3px * var(--s));
+    --tag-pad-x: calc(7px * var(--s));
   }
 
   .plusOne {

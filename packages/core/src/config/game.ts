@@ -133,6 +133,10 @@ export const WORDBIES = {
   spawnFloorMs: 1_200,
   /** Wordbies on screen at once; the next waits for one to go. */
   maxOnScreen: 5,
+  /** Two Wordbies closer than this share of the walk are close enough for their word tags to meet. */
+  tagNear: 0.35,
+  /** The heights a word tag can sit at: on its Wordbie, then one tag higher each level. */
+  tagLevels: 3,
   /** How long a wrong answer locks the input. */
   stunMs: 500,
   /** How long the WAVE band shows before the next wave sets off. */
