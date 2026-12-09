@@ -57,6 +57,7 @@ export function ArenaDuel({
         code={null}
         leave={view.over ? () => {} : calls.leave}
         back="/multiplayer"
+        backLabel={view.over ? undefined : t("arena.leaveAria")}
       />
       <div className={a.stage}>
         <div

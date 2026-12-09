@@ -11,10 +11,13 @@ import v from "../features/versus/versus.module.css";
 export function MenuLink({
   onLeave,
   href = "/",
+  label,
 }: {
   onLeave?: () => void;
   /** Where BACK goes: the hub, unless the screen came from another page. */
   href?: string;
+  /** What screen readers hear, when BACK does more than go back (Arena mid-match loses it). */
+  label?: string;
 }) {
   const t = useTranslations();
 
@@ -22,7 +25,7 @@ export function MenuLink({
     <Link
       href={href}
       className={buttonClass(`${styles.modeButton} ${v.menuLink}`)}
-      aria-label={t("menuAria")}
+      aria-label={label ?? t("menuAria")}
       onClick={onLeave}
     >
       <ChevronIcon className={styles.backChevron} />
