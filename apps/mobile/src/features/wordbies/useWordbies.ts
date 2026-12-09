@@ -5,7 +5,6 @@ import {
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
 import { wordbiesSounds } from "@fluency-arcade/core/features/wordbies/wordbiesSounds";
-import { wordStrikeRules } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import type {
   Difficulty,
   Direction,
@@ -18,7 +17,7 @@ import { AppState } from "react-native";
 import { usePlaySound } from "@/features/sound/usePlaySound";
 
 import { runPauseAction } from "./wordbiesLayout";
-import { answerAction, beatActions } from "./wordbiesRun";
+import { answerAction, beatActions, wordbiesDraw } from "./wordbiesRun";
 
 /** The run clock's beat: how often Wordbies are checked for arriving and the next one for setting off. */
 const CLOCK_MS = 50;
@@ -28,13 +27,16 @@ const CLOCK_MS = 50;
  * wires core's pure reducer to the countdown, the run clock, Word Strike's
  * draw and the app going to the background, which pauses the run. Each run,
  * play again included, deals a fresh draw. `best` is the account's best in
- * this pack, read before the run mounts; null for a guest.
+ * this pack, read before the run mounts; null for a guest. `missed` is the
+ * account's missed items this way, worked in early (ADR 0010); undefined for
+ * a guest, offline or while it is read.
  */
 export function useWordbies(
   pack: LanguagePack,
   difficulty: Difficulty,
   direction: Direction,
   best: number | null,
+  missed: readonly string[] | undefined,
 ) {
   const [state, dispatch] = useReducer(wordbiesReducer, best, initialWordbies);
   // The run as the clock and answers last saw it, between renders.
@@ -48,12 +50,16 @@ export function useWordbies(
 
   useWordbiesSounds(state);
 
+  // Missed items read after GO are worked in from then on.
+  useEffect(() => {
+    if (missed?.length) {
+      drawRef.current?.workIn(missed);
+    }
+  }, [missed]);
+
   // GO: a fresh draw. Only the countdown's timeout calls it.
   const begin = useEffectEvent(() => {
-    drawRef.current = wordStrikeRules.startDraw(pack, {
-      direction,
-      difficulty,
-    });
+    drawRef.current = wordbiesDraw(pack, { direction, difficulty }, missed);
     dispatch({ type: "start", at: performance.now() });
   });
 

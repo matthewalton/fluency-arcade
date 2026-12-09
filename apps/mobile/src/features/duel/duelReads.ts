@@ -42,7 +42,8 @@ export const dueQuery = (
 
 /**
  * The items the signed-in account last missed in a solo duel's prompt kinds,
- * each once: a right answer to one scores a comeback. Skipped for a guest,
+ * each once: a right answer to one scores a comeback, and a Wordbies run
+ * works them in early. Skipped for a guest,
  * who has none (ADR 0008). Read again once a finished game is saved.
  * Offline or a failed read leaves it without data: no comebacks this time.
  */

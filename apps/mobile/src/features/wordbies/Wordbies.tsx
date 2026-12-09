@@ -4,12 +4,14 @@ import {
   type Direction,
 } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { useSignedIn } from "@/features/account/authClient";
 import { saveWordbies } from "@/features/duel/accountSaves";
 import { DuelFrame } from "@/features/duel/DuelFrame";
+import { missedQuery } from "@/features/duel/duelReads";
 import { HurtFlash } from "@/features/duel/HurtFlash";
 import { useSaveGame } from "@/features/duel/useSaveGame";
 import { useReduceMotion } from "@/lib/useReduceMotion";
@@ -26,8 +28,9 @@ import { WordbiesScene } from "./WordbiesScene";
  * in the bar, then WORDBIES on the plate, the HUD and wave bar, the
  * graveyard and the answer input on the board, or game over in their place.
  * A signed-in account's run keeps its best score and word history; a
- * guest's keeps nothing. `best` is the account's best in this pack, read
- * before the run mounts; null for a guest.
+ * guest's keeps nothing, and its missed items this way come in early,
+ * read again once a run is saved. `best` is the account's best in this
+ * pack, read before the run mounts; null for a guest.
  */
 export function Wordbies({
   pack,
@@ -46,11 +49,13 @@ export function Wordbies({
   const reduceMotion = useReduceMotion();
   const packId = pack.meta.id;
   const signedIn = useSignedIn();
+  const { data: missed } = useQuery(missedQuery(packId, [direction], signedIn));
   const { state, start, answer } = useWordbies(
     pack,
     difficulty,
     direction,
     best,
+    missed,
   );
   const { phase, hurtKey } = state;
   const lang = answerLang(
