@@ -133,8 +133,9 @@ test("Wordbies: letters fill in from half the walk, a knockout then scores 0, an
   const next = walkers(page).first();
   const missed = scene(page).getByText(targetFor(await promptOf(next)));
 
-  await fastForwardTo(page, missed);
-  await expect(hearts(page, WORDBIES.hearts - 1)).toBeVisible();
+  // Up to the heart breaking, which comes with the miss tag: fast-forwarding a second at a time to the tag itself can step over its 1.5 s.
+  await fastForwardTo(page, hearts(page, WORDBIES.hearts - 1));
+  await expect(missed).toBeVisible();
   await page.clock.fastForward(WORDBIES.missTagMs);
   await expect(missed).toBeHidden();
 });
