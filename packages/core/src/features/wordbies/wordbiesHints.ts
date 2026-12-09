@@ -6,13 +6,25 @@
 import { WORDBIES } from "../../config/game.ts";
 import type { Wordbie } from "./wordbies.ts";
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+/** Hermes, the mobile app's engine, has no `Intl.Segmenter`. */
+const segmenter =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
 
 /** A letter (or digit) the tag can hide; spaces and punctuation always show. */
 const isLetter = (grapheme: string) => /[\p{L}\p{N}]/u.test(grapheme);
 
-const graphemes = (text: string) =>
-  Array.from(segmenter.segment(text), (s) => s.segment);
+/**
+ * `text`'s letters, by grapheme with `seg`, or by code point without one:
+ * Hangul syllables, kana, hanzi and precomposed accented letters are one
+ * code point each, so only a separate combining mark comes out on its own.
+ */
+export const graphemes = (
+  text: string,
+  seg: Intl.Segmenter | null = segmenter,
+): string[] =>
+  seg ? Array.from(seg.segment(text), (s) => s.segment) : Array.from(text);
 
 /**
  * How many of a Wordbie's answer letters (`round.reveal`, counted by
