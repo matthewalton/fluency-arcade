@@ -32,7 +32,7 @@ const CLOCK_MS = 50;
  * wires core's pure reducer to the countdown, the run clock, Word Strike's
  * draw and the app going to the background, which pauses the run. Each run,
  * play again included, deals a fresh draw. `best` is the account's best in
- * this pack, null for a guest and until it loads.
+ * this pack, read before the run mounts; null for a guest.
  */
 export function useWordbies(
   pack: LanguagePack,
@@ -49,11 +49,6 @@ export function useWordbies(
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
-
-  // The account's best, once read: the reducer marks a new best against it.
-  useEffect(() => {
-    dispatch({ type: "loadBest", best });
-  }, [best]);
 
   useWordbiesSounds(state);
 

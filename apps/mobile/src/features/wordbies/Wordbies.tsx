@@ -1,16 +1,14 @@
-import { WORDBIES_ID } from "@fluency-arcade/core/config/game";
 import {
   answerLang,
   type Difficulty,
   type Direction,
 } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { useSignedIn } from "@/features/account/authClient";
-import { bestQuery, saveWordbies } from "@/features/duel/accountSaves";
+import { saveWordbies } from "@/features/duel/accountSaves";
 import { DuelFrame } from "@/features/duel/DuelFrame";
 import { HurtFlash } from "@/features/duel/HurtFlash";
 import { useSaveGame } from "@/features/duel/useSaveGame";
@@ -28,26 +26,26 @@ import { WordbiesScene } from "./WordbiesScene";
  * in the bar, then WORDBIES on the plate, the HUD and wave bar, the
  * graveyard and the answer input on the board, or game over in their place.
  * A signed-in account's run keeps its best score and word history; a
- * guest's keeps nothing.
+ * guest's keeps nothing. `best` is the account's best in this pack, read
+ * before the run mounts; null for a guest.
  */
 export function Wordbies({
   pack,
   difficulty,
   direction,
+  best,
   onBack,
 }: {
   pack: LanguagePack;
   difficulty: Difficulty;
   direction: Direction;
+  best: number | null;
   onBack: () => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
   const packId = pack.meta.id;
   const signedIn = useSignedIn();
-  const { data: best = null } = useQuery(
-    bestQuery(packId, WORDBIES_ID, signedIn),
-  );
   const { state, start, answer } = useWordbies(
     pack,
     difficulty,
