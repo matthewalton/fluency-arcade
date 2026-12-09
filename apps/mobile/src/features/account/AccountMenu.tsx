@@ -1,3 +1,4 @@
+import { langText } from "@fluency-arcade/core/game/types";
 import { getPackShell } from "@fluency-arcade/core/packs/index";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -5,6 +6,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { LangText } from "@/components/LangText";
 import { colors, fonts } from "@/theme/theme";
 
 import { AccountInitial } from "./AccountInitial";
@@ -118,13 +120,11 @@ function LanguageRow({
       <Text style={[menuStyles.rowName, menuStyles.grow]}>
         {t("account.menu.language")}
       </Text>
-      <Text
-        accessibilityLanguage={target.code}
+      <LangText
+        t={langText(target, target.nativeName)}
         numberOfLines={1}
-        style={[styles.language, { writingDirection: target.dir }]}
-      >
-        {target.nativeName}
-      </Text>
+        style={styles.language}
+      />
     </Pressable>
   );
 }
@@ -151,7 +151,6 @@ const styles = StyleSheet.create({
   dot: { width: 12, height: 12, backgroundColor: colors.accent },
   language: {
     flexShrink: 1,
-    fontFamily: fonts.words,
     fontSize: 15,
     color: colors.muted,
   },
