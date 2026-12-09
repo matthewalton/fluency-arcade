@@ -19,7 +19,8 @@ type Ranked = TroubleWord & { share: number; lastMiss: number };
 
 /** One item's answers, as its trouble word reads them. */
 function tally(itemId: string, answers: readonly AnswerRow[]): Ranked {
-  const inOrder = answers.toSorted((a, b) => a.at.getTime() - b.at.getTime());
+  // React Native's Hermes has no `toSorted` or `Map.groupBy`: copies and loops instead.
+  const inOrder = [...answers].sort((a, b) => a.at.getTime() - b.at.getTime());
   const right = inOrder.filter((a) => a.outcome === "correct").length;
   const lastRight = inOrder.findLastIndex((a) => a.outcome === "correct");
   const misses = inOrder.filter((a) => a.outcome !== "correct");
@@ -41,23 +42,34 @@ function tally(itemId: string, answers: readonly AnswerRow[]): Ranked {
  * first, then the latest miss, then item id.
  */
 export function troubleWords(rows: readonly AnswerRow[]): TroubleWord[] {
-  const byItem = Map.groupBy(
-    rows.filter((r) => r.promptKind !== "typing"),
-    (r) => r.itemId,
-  );
+  const byItem = new Map<string, AnswerRow[]>();
 
-  return [...byItem]
+  for (const row of rows) {
+    if (row.promptKind !== "typing") {
+      const answers = byItem.get(row.itemId);
+
+      if (answers) {
+        answers.push(row);
+      } else {
+        byItem.set(row.itemId, [row]);
+      }
+    }
+  }
+
+  const ranked = [...byItem]
     .map(([itemId, answers]) => tally(itemId, answers))
     .filter(
       (t) =>
         t.total >= WORDBOOK.troubleAnswers && t.share <= WORDBOOK.troubleRight,
     )
-    .toSorted(
+    .sort(
       (a, b) =>
         a.share - b.share ||
         b.lastMiss - a.lastMiss ||
         a.itemId.localeCompare(b.itemId),
-    )
+    );
+
+  return ranked
     .slice(0, WORDBOOK.troubleWords)
     .map(({ itemId, right, total, missedLast }) => ({
       itemId,

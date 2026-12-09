@@ -99,21 +99,22 @@ export function dueItems(
 ): DueItem[] {
   const missKinds = lastMissKinds(rows);
 
-  return items
-    .flatMap((i) =>
-      i.label.label === "due"
-        ? [
-            {
-              itemId: i.itemId,
-              recall: i.label.recall,
-              missKind: missKinds.get(i.itemId) ?? null,
-            },
-          ]
-        : [],
-    )
-    .toSorted(
-      (a, b) => a.recall - b.recall || a.itemId.localeCompare(b.itemId),
-    );
+  return (
+    items
+      .flatMap((i) =>
+        i.label.label === "due"
+          ? [
+              {
+                itemId: i.itemId,
+                recall: i.label.recall,
+                missKind: missKinds.get(i.itemId) ?? null,
+              },
+            ]
+          : [],
+      )
+      // A fresh array from flatMap, so sorting it in place is safe (Hermes has no `toSorted`).
+      .sort((a, b) => a.recall - b.recall || a.itemId.localeCompare(b.itemId))
+  );
 }
 
 /** What PRACTISE asks of `due` (in its order): up to `WORDBOOK.duePracticeMax`, in the way most were last missed in. */
