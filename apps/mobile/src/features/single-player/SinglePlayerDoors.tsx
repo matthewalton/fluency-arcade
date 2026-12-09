@@ -8,7 +8,6 @@ import { useTranslations } from "use-intl";
 import { AreaHeader } from "@/components/AreaHeader";
 import { Screen } from "@/components/Screen";
 import { PixelArt } from "@/components/ui/PixelArt";
-import { useSignedIn } from "@/features/account/authClient";
 import { bestQuery } from "@/features/duel/accountSaves";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -73,9 +72,8 @@ function Door({
 export function SinglePlayerDoors({ packId }: { packId: string }) {
   const t = useTranslations();
   const router = useRouter();
-  const signedIn = useSignedIn();
-  // Undefined for a guest, who has no best, and until it loads: no plate.
-  const { data: best } = useQuery(bestQuery(packId, WORDBIES_ID, signedIn));
+  // Undefined until it loads: no plate.
+  const { data: best } = useQuery(bestQuery(packId, WORDBIES_ID));
 
   return (
     <Screen>

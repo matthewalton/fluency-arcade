@@ -196,9 +196,8 @@ export const en = {
     guestLine: "Sign in to play",
     study: "STUDY",
     studyLine: "Wordbook",
-    /** The mobile app hub's WORDBOOK card's line, and a guest's, whose card is muted. */
+    /** The mobile app hub's WORDBOOK card's line. */
     wordbookLine: "Focus and progress",
-    wordbookGuestLine: "Sign in to keep one",
     leaderboard: "LEADERBOARD",
     /** A page's skeleton, for screen readers while the page loads. */
     loading: "LOADING…",

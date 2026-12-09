@@ -23,6 +23,6 @@ export const DOORS = [
   },
 ] as const;
 
-/** WORDBIES' best plate: an account's best as four digits, or none for a guest and until it loads. */
+/** WORDBIES' best plate: the account's best as four digits, or none until it loads. */
 export const bestPlate = (best: number | null | undefined): string | null =>
   best == null ? null : padScore(best);

@@ -6,26 +6,10 @@ import { colors } from "@/theme/theme";
 
 import { BookArt } from "./BookArt";
 
-/**
- * The hub's WORDBOOK card, the last one: it opens the account's Wordbook.
- * A guest keeps no word history (ADR 0008), so a guest's card is muted and
- * opens nothing, as the web's locked cards are.
- */
-export function WordbookCard({ signedIn }: { signedIn: boolean }) {
+/** The hub's WORDBOOK card, the last one: it opens the account's Wordbook. */
+export function WordbookCard() {
   const t = useTranslations();
   const router = useRouter();
-
-  if (!signedIn) {
-    return (
-      <HubCard
-        icon={<BookArt px={6} color={colors.muted} />}
-        name={t("wordbook.title")}
-        line={t("nav.wordbookGuestLine")}
-        edge={colors.muted}
-        dim
-      />
-    );
-  }
 
   return (
     <HubCard

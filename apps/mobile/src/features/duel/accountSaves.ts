@@ -43,33 +43,27 @@ const bestPath = (packId: string, minigameId: string) =>
   `/api/packs/${encodeURIComponent(packId)}/bests/${encodeURIComponent(minigameId)}`;
 
 /**
- * The signed-in account's best score in one minigame of a pack, 0 with none
- * yet, as it was when the app first asked. Skipped for a guest, who has no best (ADR 0008).
+ * The account's best score in one minigame of a pack, 0 with none yet, as
+ * it was when the app first asked.
  */
-export const bestQuery = (
-  packId: string,
-  minigameId: string,
-  signedIn: boolean,
-) =>
+export const bestQuery = (packId: string, minigameId: string) =>
   queryOptions({
     queryKey: ["best", packId, minigameId],
-    queryFn: signedIn
-      ? async (): Promise<number> => {
-          const response = await api(bestPath(packId, minigameId));
-          const body: unknown = await response.json();
+    queryFn: async (): Promise<number> => {
+      const response = await api(bestPath(packId, minigameId));
+      const body: unknown = await response.json();
 
-          if (
-            body === null ||
-            typeof body !== "object" ||
-            !("best" in body) ||
-            typeof body.best !== "number"
-          ) {
-            throw new Error("Not a best score");
-          }
+      if (
+        body === null ||
+        typeof body !== "object" ||
+        !("best" in body) ||
+        typeof body.best !== "number"
+      ) {
+        throw new Error("Not a best score");
+      }
 
-          return body.best;
-        }
-      : skipToken,
+      return body.best;
+    },
     // Read once: the app raises it itself when it saves a new best, so an
     // older read never replaces a best just saved. Signing out clears it.
     staleTime: Infinity,
@@ -89,7 +83,7 @@ const NO_READS: GameOverReads = { totals: null, notes: {} };
  * word notes of the items it missed, in one read. `saveDuel` waits for it
  * before it sends the game, so the totals never include the game; never read
  * again (no stale time, no retry) for the same reason. An empty `missed`
- * skips it: a game with no miss, or a guest's.
+ * skips it: a game with no miss, or one not kept (a Gauntlet run's).
  */
 export const gameOverReadsQuery = (
   packId: string,
@@ -135,7 +129,7 @@ type GameSave = {
 };
 
 /**
- * Send a signed-in account's finished or abandoned game to its word history,
+ * Send the account's finished or abandoned game to its word history,
  * in one write (ADR 0008), and a finished one's score as its best when it may
  * be one (the server keeps the higher). A daily challenge's status is read
  * again once its run is in, so its streak is the new one, and the account's
@@ -164,7 +158,7 @@ async function saveGame(
 
     if (meta.daily) {
       await queryClient.invalidateQueries({
-        queryKey: dailyQuery(meta.packId, true).queryKey,
+        queryKey: dailyQuery(meta.packId).queryKey,
       });
     }
 
@@ -175,9 +169,8 @@ async function saveGame(
         method: "PUT",
         body: JSON.stringify({ score }),
       });
-      queryClient.setQueryData(
-        bestQuery(packId, minigameId, true).queryKey,
-        (best) => Math.max(best ?? 0, score),
+      queryClient.setQueryData(bestQuery(packId, minigameId).queryKey, (best) =>
+        Math.max(best ?? 0, score),
       );
     }
 
@@ -190,7 +183,7 @@ async function saveGame(
   }
 }
 
-/** A signed-in account's finished or abandoned solo duel, sent as `saveGame` says. */
+/** The account's finished or abandoned solo duel, sent as `saveGame` says. */
 export const saveDuel = (
   queryClient: QueryClient,
   meta: DuelMeta,
@@ -205,7 +198,7 @@ export const saveDuel = (
     record: duelRecordOf(randomUUID(), meta, state, endedAt),
   });
 
-/** A signed-in account's finished or abandoned Typing race run, scored by its WPM. */
+/** The account's finished or abandoned Typing race run, scored by its WPM. */
 export const saveRace = (
   queryClient: QueryClient,
   packId: string,
@@ -224,7 +217,7 @@ export const saveRace = (
   );
 
 /**
- * A signed-in account's finished or abandoned Wordbies run: its rounds as a
+ * The account's finished or abandoned Wordbies run: its rounds as a
  * Word Strike duel in its direction (`wordbiesRecord`), and its score as
  * the best under Wordbies' own id when it may be one. No coach reads first:
  * Wordbies' game over has none.

@@ -17,15 +17,15 @@ import { SoundMenuRow } from "./SoundMenuRow";
 /**
  * The hub corner's menu (round 54, option B, R54BApp): the account's name,
  * SOUND with its OFF / ON switch, LANGUAGE with the chosen language, then
- * SIGN OUT, or for a guest (`name` null) SIGN IN. SOUND leaves the menu
- * open so the player sees the switch change; the other rows close it.
+ * SIGN OUT. SOUND leaves the menu open so the player sees the switch
+ * change; LANGUAGE closes it, and signing out lands on sign-in.
  */
 export function AccountMenu({
   name,
   packId,
   onClose,
 }: {
-  name: string | null;
+  name: string;
   packId: string;
   onClose: () => void;
 }) {
@@ -34,9 +34,9 @@ export function AccountMenu({
   const queryClient = useQueryClient();
   const [signOutFailed, setSignOutFailed] = useState(false);
 
-  const go = (to: "/language" | "/sign-in") => {
+  const openLanguage = () => {
     onClose();
-    router.push(to);
+    router.push("/language");
   };
 
   const signOut = async () => {
@@ -47,7 +47,8 @@ export function AccountMenu({
       setSignOutFailed(error != null);
 
       if (!error) {
-        // Nothing the account read stays in the app.
+        // Nothing the account read stays in the app. The protected routes
+        // open sign-in and drop the hub from the back stack.
         queryClient.clear();
         onClose();
       }
@@ -59,41 +60,28 @@ export function AccountMenu({
 
   return (
     <>
-      {name != null && (
-        <View style={styles.head}>
-          <AccountInitial name={name} />
-          <Text numberOfLines={1} style={styles.name}>
-            {name.toUpperCase()}
-          </Text>
-        </View>
-      )}
+      <View style={styles.head}>
+        <AccountInitial name={name} />
+        <Text numberOfLines={1} style={styles.name}>
+          {name.toUpperCase()}
+        </Text>
+      </View>
       <SoundMenuRow />
-      <LanguageRow packId={packId} onPress={() => go("/language")} />
+      <LanguageRow packId={packId} onPress={openLanguage} />
       {signOutFailed && (
         <Text accessibilityRole="alert" style={styles.error}>
           {t("account.signOutFailed")}
         </Text>
       )}
-      {name == null ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("account.signInAria")}
-          onPress={() => go("/sign-in")}
-          style={[menuStyles.row, styles.last]}
-        >
-          <Text style={menuStyles.rowName}>{t("account.signIn")}</Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void signOut()}
-          style={[menuStyles.row, styles.last]}
-        >
-          <Text style={[menuStyles.rowName, styles.signOut]}>
-            {t("account.signOut")}
-          </Text>
-        </Pressable>
-      )}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void signOut()}
+        style={[menuStyles.row, styles.last]}
+      >
+        <Text style={[menuStyles.rowName, styles.signOut]}>
+          {t("account.signOut")}
+        </Text>
+      </Pressable>
     </>
   );
 }

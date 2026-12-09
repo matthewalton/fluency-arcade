@@ -11,7 +11,7 @@ import type { RaceText } from "@fluency-arcade/core/game/minigames/typing-race/r
 import type { Difficulty, Direction } from "@fluency-arcade/core/game/types";
 import { listPacks } from "@fluency-arcade/core/packs/index";
 
-/** What the device remembers for a guest: the language, the game settings and sound, nothing else. */
+/** What the device remembers: the language, the game settings and sound, nothing else. */
 export interface StoredSettings {
   /** The chosen language pack; null until one is chosen, which shows the language step. */
   packId: string | null;

@@ -7,15 +7,17 @@ import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import { rowStyles } from "./rowStyles";
 
-/** The viewer's own row under the top 10: their rank and best, START GAUNTLET with no run yet, or SIGN IN for a guest; an empty row until read. */
+/**
+ * The account's own row under the top 10: its rank and best, or START
+ * GAUNTLET with no run yet; an empty row until read. The server's sign-in
+ * row is for the web's guests: the app has none (ADR 0008).
+ */
 export function PinnedRow({
   you,
   onPlay,
-  onOpenSignIn,
 }: {
   you: YourRow | undefined;
   onPlay: () => void;
-  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
 
@@ -29,37 +31,21 @@ export function PinnedRow({
         you?.kind === "ranked" && styles.youRanked,
       ]}
     >
-      {you && (
+      {you != null && you.kind !== "signIn" && (
         <>
           <Text style={rowStyles.rank}>
             {you.kind === "ranked" ? you.rank : t("leaderboard.noRank")}
           </Text>
-          <Text
-            numberOfLines={1}
-            style={[
-              rowStyles.name,
-              styles.youName,
-              you.kind === "signIn" && styles.youGuest,
-            ]}
-          >
-            {you.kind === "signIn" ? t("leaderboard.you") : you.username}
+          <Text numberOfLines={1} style={[rowStyles.name, styles.youName]}>
+            {you.username}
           </Text>
-          {you.kind === "ranked" && (
+          {you.kind === "ranked" ? (
             <Text style={rowStyles.score}>{you.rounds}</Text>
-          )}
-          {you.kind === "start" && (
+          ) : (
             <PixelButton
               label={t("leaderboard.start")}
               onPress={onPlay}
               style={rowStyles.button}
-              labelStyle={rowStyles.buttonLabel}
-            />
-          )}
-          {you.kind === "signIn" && (
-            <PixelButton
-              label={t("leaderboard.signIn")}
-              onPress={onOpenSignIn}
-              style={[rowStyles.button, styles.signIn]}
               labelStyle={rowStyles.buttonLabel}
             />
           )}
@@ -70,7 +56,7 @@ export function PinnedRow({
 }
 
 const styles = StyleSheet.create({
-  // The viewer's row: quiet grey with no run (or a guest), teal once ranked.
+  // The account's row: quiet grey with no run, teal once ranked.
   you: {
     height: 44,
     marginRight: 4,
@@ -81,7 +67,4 @@ const styles = StyleSheet.create({
   },
   youRanked: { backgroundColor: colors.player },
   youName: { fontFamily: fonts.pixelBold },
-  youGuest: { color: colors.softInk },
-  // SIGN IN is a white box on the grey row.
-  signIn: { backgroundColor: colors.board, boxShadow: "none" },
 });

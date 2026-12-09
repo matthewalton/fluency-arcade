@@ -26,7 +26,7 @@ export function DailyCard({ packId }: { packId: string }) {
   const t = useTranslations();
   const router = useRouter();
   const deviceNow = useClock();
-  const { data, refetch } = useQuery(dailyQuery(packId, true));
+  const { data, refetch } = useQuery(dailyQuery(packId));
   const status = data?.status;
   // The server's clock, not the phone's: the day changes when the server says so.
   const now = new Date(deviceNow + (data?.ahead ?? 0));
