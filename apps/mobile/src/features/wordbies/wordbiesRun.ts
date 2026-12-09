@@ -23,8 +23,8 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 
 /**
  * A run's draw at GO: Word Strike's, with the account's missed items this
- * way worked in early (ADR 0010), as on the web. None (a guest, offline, or
- * not read yet) deals a plain shuffle.
+ * way worked in early (ADR 0010), as on the web. None (offline, or not read
+ * yet) deals a plain shuffle.
  */
 export function wordbiesDraw(
   pack: LanguagePack,

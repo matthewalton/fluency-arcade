@@ -7,11 +7,7 @@ import {
   isLeaderboards,
   type Leaderboards,
 } from "@fluency-arcade/core/features/leaderboard/leaderboard";
-import {
-  type QueryClient,
-  queryOptions,
-  skipToken,
-} from "@tanstack/react-query";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 
 import { api } from "@/features/account/api";
@@ -19,36 +15,32 @@ import { api } from "@/features/account/api";
 const packPath = (packId: string) => `/api/packs/${encodeURIComponent(packId)}`;
 
 /**
- * The signed-in account's best Gauntlet run per mode in a pack, 0 where it
- * has none. Read again when the app comes back to the front, so a run saved
- * on the web shows here; a run saved here raises it at once. Skipped for a
- * guest, who has no best run (ADR 0008).
+ * The account's best Gauntlet run per mode in a pack, 0 where it has none.
+ * Read again when the app comes back to the front, so a run saved on the
+ * web shows here; a run saved here raises it at once.
  */
-export const gauntletBestsQuery = (packId: string, signedIn: boolean) =>
+export const gauntletBestsQuery = (packId: string) =>
   queryOptions({
     queryKey: ["gauntletBests", packId],
-    queryFn: signedIn
-      ? async (): Promise<BestRuns> => {
-          const response = await api(`${packPath(packId)}/gauntlet`);
-          const body: unknown = await response.json();
+    queryFn: async (): Promise<BestRuns> => {
+      const response = await api(`${packPath(packId)}/gauntlet`);
+      const body: unknown = await response.json();
 
-          if (!isBestRuns(body)) {
-            throw new Error("Not best runs");
-          }
+      if (!isBestRuns(body)) {
+        throw new Error("Not best runs");
+      }
 
-          return body;
-        }
-      : skipToken,
+      return body;
+    },
   });
 
 /**
- * Every Gauntlet leaderboard of a pack, with the viewer's own row: the
- * sign-in row for a guest, so it is kept apart for a guest and an account.
- * Read again when the app comes back to the front and after a run saved here.
+ * Every Gauntlet leaderboard of a pack, with the account's own row. Read
+ * again when the app comes back to the front and after a run saved here.
  */
-export const leaderboardsQuery = (packId: string, signedIn: boolean) =>
+export const leaderboardsQuery = (packId: string) =>
   queryOptions({
-    queryKey: ["leaderboards", packId, signedIn],
+    queryKey: ["leaderboards", packId],
     queryFn: async (): Promise<Leaderboards> => {
       const response = await api(`${packPath(packId)}/leaderboards`);
       const body: unknown = await response.json();
@@ -62,7 +54,7 @@ export const leaderboardsQuery = (packId: string, signedIn: boolean) =>
   });
 
 /**
- * Save a signed-in account's finished Gauntlet run (ADR 0008), the same
+ * Save the account's finished Gauntlet run (ADR 0008), the same
  * write as the web's: its best in the mode shows at once, and the pack's
  * leaderboards are read again. Never rejects.
  */
@@ -77,7 +69,7 @@ export async function saveRun(
       body: JSON.stringify({ id: randomUUID(), ...run }),
     });
     queryClient.setQueryData(
-      gauntletBestsQuery(run.packId, true).queryKey,
+      gauntletBestsQuery(run.packId).queryKey,
       (bests) =>
         bests && {
           ...bests,

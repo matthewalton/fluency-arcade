@@ -44,7 +44,6 @@ function PlayGauntlet({ packId }: { packId: string }) {
       games={games}
       mode={gauntletMode}
       onBack={() => router.dismissTo("/play")}
-      onOpenSignIn={() => router.push("/sign-in")}
       onOpenLeaderboard={() => router.push("/leaderboard")}
     />
   );

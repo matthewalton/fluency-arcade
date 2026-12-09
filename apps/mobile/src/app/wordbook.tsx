@@ -1,16 +1,14 @@
 import { Redirect } from "expo-router";
 
-import { useSignedIn } from "@/features/account/authClient";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { Wordbook } from "@/features/wordbook/Wordbook";
 
-/** The signed-in account's Wordbook in the chosen language. */
+/** The account's Wordbook in the chosen language. */
 export default function WordbookPage() {
   const { packId } = useSettings();
-  const signedIn = useSignedIn();
 
-  // No language chosen yet, or a guest, who keeps no Wordbook: back to the first screen.
-  if (packId == null || !signedIn) {
+  // No language chosen yet: back to the first screen, which asks for one.
+  if (packId == null) {
     return <Redirect href="/" />;
   }
 

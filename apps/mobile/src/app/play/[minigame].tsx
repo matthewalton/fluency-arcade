@@ -63,7 +63,6 @@ function PlayDuel({
   const router = useRouter();
   const { difficulty, direction } = useSettings();
   const onBack = () => router.dismissTo("/play");
-  const onOpenSignIn = () => router.push("/sign-in");
   const pack = use(loadPack(packId));
   const speaks = useSpeaks(pack.meta.target.code);
 
@@ -74,14 +73,7 @@ function PlayDuel({
   }
 
   if (minigameId === "typing-race") {
-    return (
-      <RaceScreen
-        pack={pack}
-        difficulty={difficulty}
-        onBack={onBack}
-        onOpenSignIn={onOpenSignIn}
-      />
-    );
+    return <RaceScreen pack={pack} difficulty={difficulty} onBack={onBack} />;
   }
 
   return (
@@ -91,7 +83,6 @@ function PlayDuel({
       difficulty={difficulty}
       direction={way ?? direction}
       onBack={onBack}
-      onOpenSignIn={onOpenSignIn}
       practice={practice}
     />
   );

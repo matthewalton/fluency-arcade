@@ -27,16 +27,15 @@ const OPTS = { direction: GAUNTLET.direction, difficulty: "easy" } as const;
  * A Gauntlet run on this device: core's duel reducer and run draw on the
  * shared round clock, a random minigame each round from `games` (fixed for
  * the screen's life), each round's start band, its sound effects, and at
- * game over the run saved to a signed-in account (ADR 0008). Every rule is
- * core's. `best` is the account's best run in this mode, null for a guest
- * and until it is read. Its rounds don't reach word history yet.
+ * game over the run saved to the account (ADR 0008). Every rule is
+ * core's. `best` is the account's best run in this mode, null until it is
+ * read. Its rounds don't reach word history yet.
  */
 export function useGauntlet(
   pack: LanguagePack,
   games: readonly MobileRoundMinigameId[],
   mode: GauntletMode,
   best: number | null,
-  signedIn: boolean,
 ) {
   const [runGames] = useState(games);
   const firstGame = runGames.at(0) ?? "word-strike";
@@ -58,7 +57,7 @@ export function useGauntlet(
 
   // A run is saved once, at game over only, as on the web: one left mid-run isn't.
   const save = useEffectEvent(() => {
-    if (!signedIn || unsaved.current !== state.startedAt) {
+    if (unsaved.current !== state.startedAt) {
       return;
     }
 

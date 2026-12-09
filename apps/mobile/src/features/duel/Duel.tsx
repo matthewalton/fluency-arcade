@@ -8,7 +8,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
-import { useSignedIn } from "@/features/account/authClient";
 import {
   MINIGAME_RULES,
   type MobileRoundMinigameId,
@@ -26,9 +25,8 @@ import { HurtFlash } from "./HurtFlash";
 import { useSaveDuel } from "./useSaveGame";
 
 /**
- * One duel: the ready screen, the rounds and game over, in the duel frame. A
- * signed-in account's duel counts in its word history and best scores; a
- * guest's keeps nothing. A practice duel (`practice`, FOCUS TODAY's items)
+ * One duel: the ready screen, the rounds and game over, in the duel frame.
+ * It counts in the account's word history and best scores. A practice duel (`practice`, FOCUS TODAY's items)
  * still counts in word history, but has no best score: PRACTICE takes its
  * place.
  */
@@ -38,7 +36,6 @@ export function Duel({
   difficulty,
   direction,
   onBack,
-  onOpenSignIn,
   practice = null,
 }: {
   pack: LanguagePack;
@@ -47,22 +44,21 @@ export function Duel({
   /** Word Strike's; the other minigames ask their own way round. */
   direction: Direction;
   onBack: () => void;
-  onOpenSignIn: () => void;
   /** The items a practice duel asks; null for a duel of the whole pool. */
   practice?: readonly string[] | null;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
   const packId = pack.meta.id;
-  const signedIn = useSignedIn();
-  const { data: best = null } = useQuery(
-    bestQuery(packId, minigameId, signedIn && !practice),
-  );
-  // A practice duel deals only its items, already counted as missed.
+  // A practice duel has no best, and deals only its items, already counted as missed.
+  const enabled = !practice;
+  const { data: best = null } = useQuery({
+    ...bestQuery(packId, minigameId),
+    enabled,
+  });
   const kinds = promptKindsOf(minigameId, direction);
-  const reads = signedIn && !practice;
-  const { data: due } = useQuery(dueQuery(packId, kinds, reads));
-  const { data: missed } = useQuery(missedQuery(packId, kinds, reads));
+  const { data: due } = useQuery({ ...dueQuery(packId, kinds), enabled });
+  const { data: missed } = useQuery({ ...missedQuery(packId, kinds), enabled });
   const { state, fuseLit, start, submit, spoken } = useSoloDuel(
     pack,
     MINIGAME_RULES[minigameId],
@@ -74,7 +70,6 @@ export function Duel({
   );
 
   useSaveDuel(
-    signedIn,
     { packId, minigameId, direction: duelDirection(minigameId, direction) },
     state,
   );
@@ -84,13 +79,7 @@ export function Duel({
       <DuelFrame name={t(`modes.${minigameId}`)} onBack={onBack}>
         <Hud state={state} />
         {state.phase === "gameOver" ? (
-          <GameOverPanel
-            state={state}
-            pack={pack}
-            signedIn={signedIn}
-            onStart={start}
-            onOpenSignIn={onOpenSignIn}
-          />
+          <GameOverPanel state={state} pack={pack} onStart={start} />
         ) : (
           <DuelBoard
             state={state}

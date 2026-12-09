@@ -9,18 +9,16 @@ import { Redirect, useRouter } from "expo-router";
 import { Suspense, use, useState } from "react";
 
 import { Screen } from "@/components/Screen";
-import { useSignedIn } from "@/features/account/authClient";
 import { DailyDuel } from "@/features/daily/DailyDuel";
 import { dailyQuery } from "@/features/daily/dailyStatus";
 import { useSettings } from "@/features/settings/SettingsProvider";
 
-/** The daily challenge in the chosen language, for a signed-in account. */
+/** The daily challenge in the chosen language. */
 export default function Daily() {
   const { packId } = useSettings();
-  const signedIn = useSignedIn();
 
-  // No language chosen yet, or a guest, who has no daily challenge: back to the first screen.
-  if (packId == null || !signedIn) {
+  // No language chosen yet: back to the first screen, which asks for one.
+  if (packId == null) {
     return <Redirect href="/" />;
   }
 
@@ -34,9 +32,7 @@ export default function Daily() {
 /** Waits for the pack's words and the account's daily status, read on arrival: a status kept from before may be out of date (a daily finished on the web). */
 function DailyGate({ packId }: { packId: string }) {
   const pack = use(loadPack(packId));
-  const { data, isError, isFetchedAfterMount } = useQuery(
-    dailyQuery(packId, true),
-  );
+  const { data, isError, isFetchedAfterMount } = useQuery(dailyQuery(packId));
 
   if (!data || !isFetchedAfterMount) {
     // Offline: no day to play, so back to the hub.

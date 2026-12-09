@@ -20,14 +20,14 @@ import { useRoundClock } from "./useRoundClock";
 /**
  * A solo duel: wires core's pure reducer to this device's round clock
  * (`useRoundClock`), and plays its sound effects. Every rule is core's.
- * `best` is the account's best score in this minigame, null for a guest and
- * until it loads. `daily` makes it the daily challenge: the set of that UTC
+ * `best` is the account's best score in this minigame, null until it loads
+ * (and for a practice duel). `daily` makes it the daily challenge: the set of that UTC
  * day, in order, ending after its last item. `practice` makes it a practice
  * duel of exactly those items (FOCUS TODAY's), any tier, keeping no best
  * score: all of them the first time, then on START AGAIN those not answered
  * right since, until every one has been, then all again (as the web's).
- * `account` is what a signed-in account's duel of the whole pool reads, each
- * undefined for a guest and until (or unless) it is read: `due`, the due
+ * `account` is what the account's duel of the whole pool reads, each
+ * undefined until (or unless) it is read: `due`, the due
  * items the draw works in early (ADR 0027), and `missed`, the items last
  * missed, which a right answer turns into a comeback.
  */

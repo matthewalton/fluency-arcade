@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
-import { useSignedIn } from "@/features/account/authClient";
 import { DuelBoard } from "@/features/duel/DuelBoard";
 import { DuelFrame } from "@/features/duel/DuelFrame";
 import { GameOverPanel } from "@/features/duel/GameOverPanel";
@@ -20,15 +19,14 @@ import { useGauntlet } from "./useGauntlet";
 /**
  * One Gauntlet run, as on the web: the ready screen, a random minigame each
  * round behind its start band, played as on its own solo screen, and game
- * over with the rounds survived and LEADERBOARD. A signed-in account's run
- * is saved at game over, against its best run in the mode; a guest's isn't.
+ * over with the rounds survived and LEADERBOARD. The run is saved to the
+ * account at game over, against its best run in the mode.
  */
 export function Gauntlet({
   pack,
   games,
   mode,
   onBack,
-  onOpenSignIn,
   onOpenLeaderboard,
 }: {
   pack: LanguagePack;
@@ -36,19 +34,16 @@ export function Gauntlet({
   games: readonly MobileRoundMinigameId[];
   mode: GauntletMode;
   onBack: () => void;
-  onOpenSignIn: () => void;
   onOpenLeaderboard: () => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
-  const signedIn = useSignedIn();
-  const { data: bests } = useQuery(gauntletBestsQuery(pack.meta.id, signedIn));
+  const { data: bests } = useQuery(gauntletBestsQuery(pack.meta.id));
   const { state, minigameId, fuseLit, start, submit, spoken } = useGauntlet(
     pack,
     games,
     mode,
     bests?.[mode] ?? null,
-    signedIn,
   );
   const run = state.gauntlet;
 
@@ -60,9 +55,7 @@ export function Gauntlet({
           <GameOverPanel
             state={state}
             pack={pack}
-            signedIn={signedIn}
             onStart={start}
-            onOpenSignIn={onOpenSignIn}
             link={{ label: t("nav.leaderboard"), onPress: onOpenLeaderboard }}
             kept={false}
             result={{

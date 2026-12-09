@@ -1,6 +1,6 @@
 import { SignIn } from "@/features/account/SignIn";
 
-/** Sign-in, opened from the hub or from a guest's game over. */
+/** Sign-in: where a signed-out player lands, and all they can reach. */
 export default function SignInScreen() {
   return <SignIn />;
 }

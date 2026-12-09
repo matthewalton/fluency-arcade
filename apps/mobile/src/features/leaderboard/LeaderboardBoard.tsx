@@ -26,14 +26,12 @@ export function LeaderboardBoard({
   board,
   language,
   onPlay,
-  onOpenSignIn,
 }: {
   /** Undefined until read. */
   board: Board | undefined;
   /** The pack's language name, heading the board. */
   language: LangTextValue;
   onPlay: () => void;
-  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
 
@@ -91,7 +89,7 @@ export function LeaderboardBoard({
       >
         ···
       </Text>
-      <PinnedRow you={board?.you} onPlay={onPlay} onOpenSignIn={onOpenSignIn} />
+      <PinnedRow you={board?.you} onPlay={onPlay} />
     </View>
   );
 }

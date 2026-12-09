@@ -27,9 +27,9 @@ const CLOCK_MS = 50;
  * wires core's pure reducer to the countdown, the run clock, Word Strike's
  * draw and the app going to the background, which pauses the run. Each run,
  * play again included, deals a fresh draw. `best` is the account's best in
- * this pack, read before the run mounts; null for a guest. `missed` is the
- * account's missed items this way, worked in early (ADR 0010); undefined for
- * a guest, offline or while it is read.
+ * this pack, read before the run mounts; null when that read failed.
+ * `missed` is the account's missed items this way, worked in early (ADR
+ * 0010); undefined offline or while it is read.
  */
 export function useWordbies(
   pack: LanguagePack,

@@ -18,24 +18,19 @@ import { ScoreRow } from "./ScoreRow";
 /**
  * Game over, in the board's place: the score (with NEW BEST for an account
  * that beat its best, or a practice duel's PRACTICE), the pack's game-over phrase, START AGAIN and any link under it, Stik's
- * tip, then every round lost as one list to review. A guest has no best
- * score, and Stik asks them to sign in.
+ * tip, then every round lost as one list to review.
  */
 export function GameOverPanel({
   state,
   pack,
-  signedIn,
   onStart,
-  onOpenSignIn,
   result,
   link,
   kept = true,
 }: {
   state: DuelState;
   pack: LanguagePack;
-  signedIn: boolean;
   onStart: () => void;
-  onOpenSignIn: () => void;
   /** A Gauntlet run's result in place of the score: the rounds survived, and its mode as a tag beside them. */
   result?: { score: string; tag: string };
   /** A plain link under START AGAIN: a Gauntlet run's LEADERBOARD. */
@@ -87,9 +82,7 @@ export function GameOverPanel({
           newBest: state.newBest,
         }}
         pack={pack}
-        signedIn={signedIn}
         kept={kept}
-        onOpenSignIn={onOpenSignIn}
       />
       {misses.length > 0 && <ReviewList misses={misses} />}
     </ScrollView>

@@ -22,3 +22,7 @@ An account's best scores, daily streak and missed items are read on the server w
 ## Update: versus rounds count, written by the server (#425)
 
 Rounds played in a versus room count in each account seat's word history. The server writes them as each write on a round lands (an answer, a pair on a board, a Typing race's finished words, the deadline), never the browser, because a room's rounds are deleted on a rematch and the server already judges them; each conditional write lands once, so each round is recorded once. Each match is one `duel` row per account, scored 0 so versus never counts as a best score. `duel` carries a `mode` (`solo`, `versus`, `bot`; rows from before are `solo`), so the round log can tell them apart. A guest seat keeps nothing.
+
+## Update: the mobile app has no guests (#659)
+
+The mobile app requires signing in before play: a signed-out player sees only the sign-in screen, with no way back to guest play, so the app has no guest paths at all (no muted cards, no sign-in tip or row, no reads or saves skipped for a guest). A guest who keeps nothing gets little from an app, while an account's Wordbook, stats and spaced repetition follow it across devices. The app gates its screens with Expo Router's protected routes on Better Auth's session, so signing out, or a session that expires, lands on sign-in with the signed-in screens gone from the back stack. The web keeps guest play as above.

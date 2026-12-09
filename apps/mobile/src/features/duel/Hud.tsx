@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     color: colors.playerInk,
   },
   scoreBox: { alignItems: "flex-end", marginLeft: "auto" },
-  // The account's best score, over the score; a guest has none.
+  // The account's best score, over the score, once read.
   best: {
     fontFamily: fonts.pixel,
     fontSize: 13,

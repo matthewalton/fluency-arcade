@@ -3,7 +3,7 @@ import {
   type DailyStatus,
   isDailyStatus,
 } from "@fluency-arcade/core/features/daily/daily";
-import { queryOptions, skipToken } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "@/features/account/api";
 
@@ -11,30 +11,27 @@ import { api } from "@/features/account/api";
 export type DailyRead = { status: DailyStatus; ahead: number };
 
 /**
- * Where the signed-in account stands today in the pack's daily challenge:
+ * Where the account stands today in the pack's daily challenge:
  * the day's set to play, its streak and whether today's is done. Read again
  * whenever a screen asks, so a daily played on the web shows here; a daily
- * run recorded here reads it again too. Skipped for a guest, who has no
- * daily challenge (ADR 0008).
+ * run recorded here reads it again too.
  */
-export const dailyQuery = (packId: string, signedIn: boolean) =>
+export const dailyQuery = (packId: string) =>
   queryOptions({
     queryKey: ["daily", packId],
-    queryFn: signedIn
-      ? async (): Promise<DailyRead> => {
-          const response = await api(
-            `/api/packs/${encodeURIComponent(packId)}/daily`,
-          );
-          const body: unknown = await response.json();
+    queryFn: async (): Promise<DailyRead> => {
+      const response = await api(
+        `/api/packs/${encodeURIComponent(packId)}/daily`,
+      );
+      const body: unknown = await response.json();
 
-          if (!isDailyStatus(body)) {
-            throw new Error("Not a daily status");
-          }
+      if (!isDailyStatus(body)) {
+        throw new Error("Not a daily status");
+      }
 
-          return {
-            status: body,
-            ahead: clockAhead(response.headers.get("Date"), Date.now()),
-          };
-        }
-      : skipToken,
+      return {
+        status: body,
+        ahead: clockAhead(response.headers.get("Date"), Date.now()),
+      };
+    },
   });

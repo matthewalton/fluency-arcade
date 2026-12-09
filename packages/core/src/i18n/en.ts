@@ -196,9 +196,8 @@ export const en = {
     guestLine: "Sign in to play",
     study: "STUDY",
     studyLine: "Wordbook",
-    /** The mobile app hub's WORDBOOK card's line, and a guest's, whose card is muted. */
+    /** The mobile app hub's WORDBOOK card's line. */
     wordbookLine: "Focus and progress",
-    wordbookGuestLine: "Sign in to keep one",
     leaderboard: "LEADERBOARD",
     /** A page's skeleton, for screen readers while the page loads. */
     loading: "LOADING…",
@@ -554,6 +553,8 @@ export const en = {
     panelTitle: "SIGN IN",
     panelBody:
       "Keep your best scores and word history on any device. You don't need an account to play.",
+    /** The mobile app's sign-in body: the app has no guests (ADR 0008), so it never says play needs no account. */
+    appPanelBody: "Keep your best scores and word history on any device.",
     continueWith: "CONTINUE WITH {provider}",
     providers: { google: "Google", github: "GitHub", discord: "Discord" },
     keepGuest: "KEEP PLAYING AS A GUEST",

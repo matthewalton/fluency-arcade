@@ -48,8 +48,3 @@ export const authClient = createAuthClient({
     }),
   ],
 });
-
-/** Whether a signed-in account is playing; false for a guest and until the stored session is read. */
-export function useSignedIn(): boolean {
-  return authClient.useSession().data != null;
-}

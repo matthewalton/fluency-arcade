@@ -12,7 +12,6 @@ import { useTranslations } from "use-intl";
 import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
-import { useSignedIn } from "@/features/account/authClient";
 import { leaderboardsQuery } from "@/features/gauntlet/gauntletReads";
 import { SoundButton } from "@/features/sound/SoundButton";
 import { useClock } from "@/lib/useClock";
@@ -31,11 +30,10 @@ import { PeriodTabs } from "./PeriodTabs";
 export function Leaderboard({ packId }: { packId: string }) {
   const t = useTranslations();
   const router = useRouter();
-  const signedIn = useSignedIn();
   const params = useLocalSearchParams<{ mode?: string }>();
   const mode: GauntletMode = params.mode === "ultra" ? "ultra" : "normal";
   const [period, setPeriod] = useState<Period>("week");
-  const { data, dataUpdatedAt } = useQuery(leaderboardsQuery(packId, signedIn));
+  const { data, dataUpdatedAt } = useQuery(leaderboardsQuery(packId));
   const deviceNow = useClock();
   // The server's clock, moved on by the time since it was read: the week resets when the server says so. The device's clock until it is read (and offline).
   const now = data ? data.now + (deviceNow - dataUpdatedAt) : deviceNow;
@@ -73,7 +71,6 @@ export function Leaderboard({ packId }: { packId: string }) {
             board={data?.boards[mode][period]}
             language={langText(target, target.nativeName)}
             onPlay={playGauntlet}
-            onOpenSignIn={() => router.push("/sign-in")}
           />
         </View>
         <PixelButton
