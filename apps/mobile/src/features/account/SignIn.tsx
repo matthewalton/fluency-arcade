@@ -78,7 +78,7 @@ export function SignIn() {
         <Text accessibilityRole="header" style={styles.title}>
           {t("account.panelTitle")}
         </Text>
-        <Text style={styles.body}>{t("account.panelBody")}</Text>
+        <Text style={styles.body}>{t("account.appPanelBody")}</Text>
         <View style={styles.providers}>
           {PROVIDERS.map((p) => (
             <PixelButton
