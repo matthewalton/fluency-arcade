@@ -22,20 +22,16 @@ import { RaceReview } from "./RaceReview";
  * A run's game over, in the board's place: TIME'S UP with the WPM and
  * accuracy (with NEW BEST for an account that beat its best), the words
  * typed and the account's best, START AGAIN, Stik's tip, then the mistyped
- * words to review. A guest has no best, and Stik asks them to sign in.
+ * words to review.
  */
 export function RaceGameOver({
   state,
   pack,
-  signedIn,
   onStart,
-  onOpenSignIn,
 }: {
   state: RaceState;
   pack: LanguagePack;
-  signedIn: boolean;
   onStart: () => void;
-  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const { wpm, accuracy, finished } = raceScore(state);
@@ -77,8 +73,6 @@ export function RaceGameOver({
           newBest: state.newBest,
         }}
         pack={pack}
-        signedIn={signedIn}
-        onOpenSignIn={onOpenSignIn}
       />
       {misses.length > 0 && <RaceReview misses={misses} pack={pack} />}
     </ScrollView>

@@ -10,7 +10,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { LangText } from "@/components/LangText";
-import { PixelButton } from "@/components/ui/PixelButton";
 import { gameOverReadsQuery } from "@/features/duel/accountSaves";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
@@ -20,40 +19,34 @@ import { Stik } from "./Stik";
 /**
  * Stik's coach row at game over, one framed panel as on the web: one tip about the game just played, under
  * the result, as on the web. An account's tip names a word it missed (again)
- * or cheers a new best; a guest's asks to sign in. Laid out at the tip's own
+ * or cheers a new best. Laid out at the tip's own
  * size before the account's misses arrive, so the review list never moves.
  */
 export function GameOverCoach({
   game,
   pack,
-  signedIn,
   kept = true,
-  onOpenSignIn,
 }: {
   /** The game just played (a duel or a Typing race run): when it started, each round's item and whether it was right, and whether it beat the best. */
   game: Omit<GameOverGame, "daily"> & { startedAt: number };
   pack: LanguagePack;
-  signedIn: boolean;
-  /** Whether the game reaches the account's word history. A Gauntlet run's rounds don't yet (only the run is saved), so every player gets a guest's tip. */
+  /** Whether the game reaches the account's word history. A Gauntlet run's rounds don't yet (only the run is saved), so its tip comes from the run alone, as core's guest tip does. */
   kept?: boolean;
-  onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
   const { startedAt, rounds, newBest } = game;
-  const keeps = signedIn && kept;
-  // A guest's tip comes from this game alone (ADR 0008): nothing is read.
-  const missed = keeps ? missedIds(rounds) : [];
+  // A game not kept is read from this game alone: nothing is read.
+  const missed = kept ? missedIds(rounds) : [];
   const { data } = useQuery(
     gameOverReadsQuery(pack.meta.id, missed, startedAt),
   );
   const known = missed.length === 0 || data !== undefined;
   // Until the misses are in, the tip they will most likely give (a word missed for the first time) holds the row's size.
-  const totals = keeps ? (data?.totals ?? {}) : null;
+  const totals = kept ? (data?.totals ?? {}) : null;
   const tip = gameOverTip({ rounds, newBest, daily: null }, totals);
   const note = "itemId" in tip ? (data?.notes[tip.itemId] ?? null) : null;
   const line = lineFor(tip, pack, startedAt, note, t);
-  const guest = tip.kind === "guest" || tip.kind === "guestMissed";
 
   return (
     <View style={styles.row}>
@@ -78,14 +71,6 @@ export function GameOverCoach({
             ),
           )}
         </Text>
-        {guest && !signedIn && (
-          <PixelButton
-            label={t("coach.signIn")}
-            onPress={onOpenSignIn}
-            style={styles.action}
-            labelStyle={styles.actionLabel}
-          />
-        )}
       </View>
     </View>
   );
@@ -105,11 +90,9 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     boxShadow: pixelShadow(6, colors.line),
   },
-  bubble: { flex: 1, gap: 10 },
+  bubble: { flex: 1 },
   unseen: { opacity: 0 },
   text: { fontFamily: fonts.words, fontSize: 16, color: colors.ink },
   missed: { color: colors.wrongInk },
   good: { color: colors.playerInk },
-  action: { alignSelf: "flex-start", minHeight: 40, marginBottom: 4 },
-  actionLabel: { fontSize: 16 },
 });

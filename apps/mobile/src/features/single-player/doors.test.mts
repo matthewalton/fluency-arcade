@@ -58,7 +58,7 @@ describe("DOORS", () => {
 });
 
 describe("bestPlate", () => {
-  it("shows no plate for a guest or before the best loads", () => {
+  it("shows no plate before the best loads", () => {
     assert.equal(bestPlate(undefined), null);
     assert.equal(bestPlate(null), null);
   });

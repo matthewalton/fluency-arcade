@@ -9,7 +9,7 @@ import { colors, fonts } from "@/theme/theme";
 /**
  * Top of a Gauntlet run's board, as on the web (round 38, option A): your
  * hearts, BEST and the ROUND, and under them the ladder toward the next
- * difficulty. A guest has no best run to show.
+ * difficulty.
  */
 export function GauntletHud({ state }: { state: DuelState }) {
   const t = useTranslations();

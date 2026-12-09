@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     color: colors.ink,
   },
-  // The account's best score; a guest has none.
+  // The account's best score, once read.
   best: {
     fontFamily: fonts.pixel,
     fontSize: 13,

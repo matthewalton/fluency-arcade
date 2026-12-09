@@ -2,17 +2,15 @@ import { getPackShell, loadPack } from "@fluency-arcade/core/packs/index";
 import { Redirect } from "expo-router";
 import { Suspense, use } from "react";
 
-import { useSignedIn } from "@/features/account/authClient";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { VersusArea } from "@/features/versus/VersusArea";
 
-/** The Versus page in the chosen language, for a signed-in account. */
+/** The Versus page in the chosen language. */
 export default function VersusPage() {
   const { packId } = useSettings();
-  const signedIn = useSignedIn();
 
-  // No language chosen yet, or a guest, who can't play Versus (#519): back to the first screen.
-  if (packId == null || !signedIn) {
+  // No language chosen yet: back to the first screen, which asks for one.
+  if (packId == null) {
     return <Redirect href="/" />;
   }
 

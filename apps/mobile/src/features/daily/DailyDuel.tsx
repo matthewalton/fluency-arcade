@@ -46,7 +46,6 @@ export function DailyDuel({
     daily,
   );
   const sent = useSaveDuel(
-    true,
     {
       packId,
       minigameId: wordStrikeRules.id,
@@ -56,7 +55,7 @@ export function DailyDuel({
     state,
   );
   // Read again once the run is in (`saveDuel`), so this is the streak after it.
-  const { data, isError } = useQuery(dailyQuery(packId, true));
+  const { data, isError } = useQuery(dailyQuery(packId));
   const load =
     sent === undefined
       ? undefined

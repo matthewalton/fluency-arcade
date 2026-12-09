@@ -17,15 +17,13 @@ import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 
-import { useSignedIn } from "@/features/account/authClient";
 import { bestQuery, saveRace } from "@/features/duel/accountSaves";
 import { useSaveGame } from "@/features/duel/useSaveGame";
 
 /**
  * A Typing race run: wires core's pure reducer to this device's timers (the
- * countdown and the run's one clock), to the text's draw order, and for a
- * signed-in account to its best WPM and word history (ADR 0008); a guest's
- * run keeps nothing. Each run, START AGAIN included, deals a fresh draw.
+ * countdown and the run's one clock), to the text's draw order, and to the
+ * account's best WPM and word history (ADR 0008). Each run, START AGAIN included, deals a fresh draw.
  */
 export function useRace(
   pack: LanguagePack,
@@ -38,11 +36,8 @@ export function useRace(
   const drawRef = useRef<RaceDraw | null>(null);
   const { phase, count, startedAt } = state;
   const packId = pack.meta.id;
-  const signedIn = useSignedIn();
-  // Null for a guest and until it loads.
-  const { data: best = null } = useQuery(
-    bestQuery(packId, "typing-race", signedIn),
-  );
+  // Null until it loads.
+  const { data: best = null } = useQuery(bestQuery(packId, "typing-race"));
 
   // The account's best, once read: the reducer marks a new best against it.
   useEffect(() => {
@@ -50,7 +45,6 @@ export function useRace(
   }, [best]);
 
   useSaveGame(
-    signedIn,
     {
       startedAt,
       played: raceRounds(state).length > 0,
@@ -135,5 +129,5 @@ export function useRace(
   /** Enter finishes the word typed so far, as Space does. */
   const enter = () => dispatch({ type: "enter", at: performance.now() });
 
-  return { state, signedIn, secondsLeft, start, type, enter };
+  return { state, secondsLeft, start, type, enter };
 }

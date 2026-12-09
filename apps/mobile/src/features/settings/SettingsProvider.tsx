@@ -20,7 +20,7 @@ const SettingsContext = createContext<Settings | null>(null);
 /** Read once as the app opens; the provider suspends until it has arrived. */
 const stored = readSettings();
 
-/** The guest's settings for every screen, remembered on the device as they change. */
+/** The player's settings for every screen, remembered on the device as they change. */
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(use(stored));
 
