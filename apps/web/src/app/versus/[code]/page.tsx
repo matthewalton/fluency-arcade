@@ -11,7 +11,11 @@ import { RoomFallback } from "@/features/versus/RoomFallback";
 import { VersusScreen } from "@/features/versus/VersusScreen";
 import { getCurrentUser } from "@/server/data/user";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/versus/[code]">): Promise<Metadata> {
+  // A 404 here too, so its tab says the page wasn't found rather than Versus.
+  roomFrom((await params).code);
   const t = await getTranslations();
 
   return {
@@ -32,13 +36,7 @@ export default function VersusPage({ params }: PageProps<"/versus/[code]">) {
 }
 
 async function Room({ params }: Pick<PageProps<"/versus/[code]">, "params">) {
-  const { code } = await params;
-  const room = cleanCode(decodeURIComponent(code));
-
-  // Too short to be a room code, as the old bot game's `/versus/bot` is (#525): not a page.
-  if (!isRoomCode(room)) {
-    notFound();
-  }
+  const room = roomFrom((await params).code);
 
   // Keyed by the code: FIND OPPONENT can move a waiter to another room, which starts fresh.
   return (
@@ -63,4 +61,16 @@ async function GuestToHub() {
   }
 
   return null;
+}
+
+/** The room a URL's code names; a 404 for none. */
+function roomFrom(code: string) {
+  const room = cleanCode(decodeURIComponent(code));
+
+  // Too short to be a room code, as the old bot game's `/versus/bot` is (#525): not a page.
+  if (!isRoomCode(room)) {
+    notFound();
+  }
+
+  return room;
 }
