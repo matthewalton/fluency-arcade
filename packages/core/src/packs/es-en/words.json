@@ -3008,7 +3008,7 @@
     "id": "la-espalda.back",
     "kind": "word",
     "target": "la espalda",
-    "base": ["back"],
+    "base": ["back (body)"],
     "tier": 2
   },
   {
@@ -4256,7 +4256,7 @@
     "id": "mentir.to-lie",
     "kind": "word",
     "target": "mentir",
-    "base": ["to lie", "to tell a lie", "to tell lies"],
+    "base": ["to lie (tell lies)", "to tell a lie", "to tell lies"],
     "tier": 2
   },
   {

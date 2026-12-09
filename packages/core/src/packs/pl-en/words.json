@@ -1972,7 +1972,7 @@
     "kind": "word",
     "target": "dostawać",
     "targetAlt": ["dostać"],
-    "base": ["to get", "to receive"],
+    "base": ["to get (receive)", "to receive"],
     "tier": 1
   },
   {
@@ -3684,7 +3684,7 @@
     "kind": "word",
     "target": "ratować",
     "targetAlt": ["uratować"],
-    "base": ["to save", "to rescue"],
+    "base": ["to save (to rescue)", "to rescue"],
     "tier": 2
   },
   {
@@ -4168,7 +4168,7 @@
     "kind": "word",
     "target": "zimny",
     "targetAlt": ["zimna"],
-    "base": ["cold"],
+    "base": ["cold (not warm)"],
     "tier": 2
   },
   {
@@ -4998,7 +4998,7 @@
     "id": "biegać.to-run",
     "kind": "word",
     "target": "biegać",
-    "base": ["to run", "to jog"],
+    "base": ["to run (on foot)", "to jog"],
     "tier": 2
   },
   {
