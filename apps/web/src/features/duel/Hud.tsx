@@ -1,14 +1,11 @@
 import { RULES } from "@fluency-arcade/core/config/game";
-import type { DuelState } from "@fluency-arcade/core/game/duel";
+import { type DuelState, padScore } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 import { DailyProgress } from "../daily/DailySquares";
 
 import styles from "./game.module.css";
-
-/** A score as the four digits the game shows (0110). */
-const padScore = (score: number) => String(score).padStart(4, "0");
 
 /** Your hearts, the heart that just broke breaking. */
 function YourHearts({ state }: { state: DuelState }) {
