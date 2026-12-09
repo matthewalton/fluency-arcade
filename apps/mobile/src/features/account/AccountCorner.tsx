@@ -33,15 +33,13 @@ const DROP = 10;
  */
 export function AccountCorner({ packId }: { packId: string }) {
   const t = useTranslations();
-  const { data, isPending } = authClient.useSession();
+  // No wait for the session check: it can hang offline, and SOUND and
+  // LANGUAGE need no server. Until a stored session is read the corner is
+  // a guest's, the same size, so nothing jumps.
+  const { data } = authClient.useSession();
   const button = useRef<ComponentRef<typeof View>>(null);
   // Where the menu opens, measured from the button; null while closed.
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
-
-  // The stored session isn't read yet: the corner keeps its size, so nothing jumps.
-  if (isPending) {
-    return <View style={styles.button} />;
-  }
 
   const name = data ? (data.user.username ?? data.user.name) : null;
 
