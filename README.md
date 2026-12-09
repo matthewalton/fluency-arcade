@@ -105,7 +105,7 @@ Write a module that implements `Minigame` (`src/game/types.ts`): its rounds file
 
 ## Accounts
 
-Postgres (Neon, through the Vercel Marketplace) with Drizzle, and Better Auth for OAuth sign-in with Google, GitHub and Discord. Decisions are in ADR 0006.
+Postgres (Neon, through the Vercel Marketplace) with Drizzle, and Better Auth for OAuth sign-in with Google, GitHub, Discord and Apple. Decisions are in ADR 0006.
 
 **Databases**: prod is the main branch of the Neon project; local development and every agent use its `dev` branch, one shared by all worktrees. `.env.local` holds dev values only, and prod values live only in Vercel's Production environment. On dev you, and agents, may run migrations and write test data, accounts included. `pnpm db:reset:dev` prints how to reset dev from prod (Neon's "Reset from parent"), which replaces its schema and data with prod's. `pnpm db:demo-account` makes Demo Player, a fake account with word history for demos, on dev only (`docs/agents/orca-bot.md`, Demo recording).
 
@@ -117,7 +117,26 @@ Postgres (Neon, through the Vercel Marketplace) with Drizzle, and Better Auth fo
 
 In Vercel, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and the GitHub id and secret have different values for Production and Development. Google and Discord use one app for both. `OPERATOR_NAME` and `OPERATOR_EMAIL` must be set for Production; they're read at build time, so a change needs a redeploy.
 
-**OAuth apps**: each provider needs the callback `<BETTER_AUTH_URL>/api/auth/callback/<google|github|discord>`, once for `http://localhost:3000` and once for production. GitHub allows one callback per app, so make a dev app and a production app.
+**OAuth apps**: each provider needs the callback `<BETTER_AUTH_URL>/api/auth/callback/<google|github|discord|apple>`, once for `http://localhost:3000` and once for production. GitHub allows one callback per app, so make a dev app and a production app. Apple accepts only HTTPS return URLs, so it is set up for production only; without its keys the Apple button doesn't show.
+
+**Sign in with Apple** (needs the Apple Developer Program, $99 a year):
+
+1. At [developer.apple.com/account](https://developer.apple.com/account) → Certificates, Identifiers & Profiles → Identifiers, add an **App ID** (type App, any description, bundle id `com.fluencyarcade.app`, the mobile app's, so the store release can use it too) with **Sign in with Apple** ticked. Note the **Team ID** shown at the top right of the page.
+2. Add a **Services ID** (Identifiers → + → Services IDs), for example `com.fluencyarcade.web`: this is `APPLE_CLIENT_ID`. Tick **Sign in with Apple** → Configure: primary App ID the one from step 1, domain `www.fluencyarcade.com`, return URL `https://www.fluencyarcade.com/api/auth/callback/apple`.
+3. Keys → +, name it, tick **Sign in with Apple** → Configure → the App ID from step 1, register, and download the `.p8` file (only once). Note its **Key ID**.
+4. Make the client secret, a JWT signed with the key that Apple accepts for at most 6 months:
+
+   ```sh
+   TEAM_ID=… KEY_ID=… CLIENT_ID=com.fluencyarcade.web KEY_FILE=AuthKey_….p8 node -e '
+   const { createPrivateKey, sign } = require("node:crypto");
+   const e = process.env, now = Math.floor(Date.now() / 1000);
+   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+   const data = b64({ alg: "ES256", kid: e.KEY_ID }) + "." + b64({ iss: e.TEAM_ID, iat: now, exp: now + 180 * 86400, aud: "https://appleid.apple.com", sub: e.CLIENT_ID });
+   const key = createPrivateKey(require("node:fs").readFileSync(e.KEY_FILE));
+   console.log(data + "." + sign("sha256", Buffer.from(data), { key, dsaEncoding: "ieee-p1363" }).toString("base64url"));'
+   ```
+
+5. In Vercel's Production environment, set `APPLE_CLIENT_ID` to the Services ID and `APPLE_CLIENT_SECRET` to the printed JWT, then redeploy. Repeat step 4 and 5 before the 6 months run out, or Apple sign-in stops working; keep the `.p8` file somewhere safe for that.
 
 **Schema changes** (ADR 0014): edit `src/server/schema.ts`, run `pnpm db:generate` and commit the new file in `drizzle/`, then `pnpm db:migrate` to apply it to dev. Never edit a migration that is already on `main`; add a new one.
 
