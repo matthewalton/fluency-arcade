@@ -5,11 +5,12 @@
  * `node --test`.
  */
 
+// eslint-disable-next-line no-restricted-properties -- guarded below: Hermes has none, so it falls back to code points.
+const Segmenter = Intl.Segmenter;
+
 const segmenter =
-  // eslint-disable-next-line no-restricted-properties -- guarded: falls back to code points when Hermes lacks it.
-  typeof Intl.Segmenter === "function"
-    ? // eslint-disable-next-line no-restricted-properties -- only reached where it exists.
-      new Intl.Segmenter(undefined, { granularity: "grapheme" })
+  typeof Segmenter === "function"
+    ? new Segmenter(undefined, { granularity: "grapheme" })
     : null;
 
 /**
