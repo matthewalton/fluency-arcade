@@ -10,8 +10,8 @@ export type ProviderId = (typeof PROVIDERS)[number];
 const SHOWN_WHEN_SET_UP: readonly ProviderId[] = ["apple"];
 
 /**
- * The providers the sign-in panel, the app's sign-in screen and the account
- * page show, in order, given the ones set up on the server.
+ * The providers the web's sign-in panel and account page show, in order,
+ * given the ones set up on the server.
  */
 export function shownProviders(setUp: readonly ProviderId[]): ProviderId[] {
   return PROVIDERS.filter(
