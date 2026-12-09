@@ -307,16 +307,16 @@ export const en = {
     /** The band when your charge sends an attack. */
     sent: "{attack} SENT",
     sentLine: {
-      rush: "{rival} gets a shorter fuse",
+      rush: "{rival} gets less time",
       spike: "{rival} gets a harder word",
     },
     /** The band after a right answer that cancelled an incoming attack. */
     blocked: "CORRECT · {attack} BLOCKED",
     /** The band over a challenge an attack landed on: the attacks' names, then what they did. */
     landed: {
-      rush: "A shorter fuse",
+      rush: "Less time",
       spike: "A harder word",
-      both: "A harder word, a shorter fuse",
+      both: "A harder word, less time",
     },
   },
   /** The Gauntlet leaderboards (`/leaderboard`): best runs per language and mode, this week and all time. */
@@ -495,9 +495,9 @@ export const en = {
       steps: [
         "Tap a word, or a meaning",
         "Tap the tile it pairs with",
-        "Clear the board before the fuse runs out. A wrong pair or no time breaks a heart",
+        "Clear the board before time runs out. A wrong pair or no time breaks a heart",
       ],
-      rule: "One fuse burns for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
+      rule: "The time is for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
     },
     "typing-race": {
       description:
@@ -517,7 +517,7 @@ export const en = {
         "Pick its meaning, or press 1, 2, 3 or 4",
         "A right answer fills the stage bar. Wrong or too slow breaks a heart",
       ],
-      rule: "Press REPLAY or Space to hear the word again. The fuse starts once it has been spoken.",
+      rule: "Press REPLAY or Space to hear the word again. Your time starts once it has been spoken.",
     },
   } satisfies Record<
     MinigameId,
@@ -1008,7 +1008,7 @@ export const en = {
       caption:
         "Average time of your right answers (bars) and share of answers too slow (squares), {per}.",
       meaning:
-        "Too slow: the fuse ran out before you answered. Lower is better for both.",
+        "Too slow: time ran out before you answered. Lower is better for both.",
       aria: "Average answer time, {per}, from {first} to {last}; too slow from {firstSlow} to {lastSlow}",
     },
     coverage: {
