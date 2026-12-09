@@ -284,7 +284,7 @@ export const en = {
     rivalWantsRematch: "{rival} WANTS A REMATCH",
     findAnother: "FIND ANOTHER",
     /** BACK mid-match, for screen readers: leaving loses the match. */
-    leaveAria: "Leave the match (you lose it)",
+    leaveAria: "Back: leave the match (you lose it)",
     /** A player whose account has no name. */
     nameless: "PLAYER",
     missing: "MATCH NOT FOUND",
