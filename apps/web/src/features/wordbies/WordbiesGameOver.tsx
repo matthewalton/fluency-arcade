@@ -3,6 +3,7 @@ import {
   gotThrough,
   knockedOut,
 } from "@fluency-arcade/core/features/wordbies/wordbiesRecord";
+import { padScore } from "@fluency-arcade/core/game/duel";
 import type { PlayedRound } from "@fluency-arcade/core/game/types";
 import type { PackShell } from "@fluency-arcade/core/packs/types";
 import { useTranslations } from "next-intl";
@@ -15,9 +16,6 @@ import { CrossIcon, TickIcon } from "../duel/ReviewIcons";
 
 import o from "../duel/gameOver.module.css";
 import w from "./wordbies.module.css";
-
-/** A score as the four digits the game shows (0031). */
-const padScore = (score: number) => String(score).padStart(4, "0");
 
 /** The Wordbies at the top of game over, at Stik, who winces. */
 const MOB = 3;

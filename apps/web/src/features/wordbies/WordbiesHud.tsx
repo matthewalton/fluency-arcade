@@ -3,15 +3,13 @@ import {
   waveOf,
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
+import { padScore } from "@fluency-arcade/core/game/duel";
 import { useTranslations } from "next-intl";
 
 import { HeartRow } from "../../components/ui/PixelHeart";
 
 import styles from "../duel/game.module.css";
 import w from "./wordbies.module.css";
-
-/** A score as the four digits the game shows (0110). */
-const padScore = (score: number) => String(score).padStart(4, "0");
 
 /** Top of the Wordbies board: your hearts, the wave and an account's best over the score, then the wave bar. */
 export function WordbiesHud({ state }: { state: WordbiesState }) {
