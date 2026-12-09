@@ -2,7 +2,7 @@
 
 import { WORDBOOK } from "@fluency-arcade/core/config/game";
 import type { TroubleWord } from "@fluency-arcade/core/features/wordbook/troubleWords";
-import { langText } from "@fluency-arcade/core/game/types";
+import { langText, mainMeaning } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -56,7 +56,6 @@ function TroubleRow({
   }
 
   const { target, base } = pack.meta;
-  const meaning = item.kind === "word" ? item.base[0] : item.base;
 
   return (
     <li className={b.troubleRow}>
@@ -65,7 +64,10 @@ function TroubleRow({
           t={langText(target, item.target)}
           className={b.troubleTarget}
         />
-        <LangSpan t={langText(base, meaning)} className={b.troubleMeaning} />
+        <LangSpan
+          t={langText(base, mainMeaning(item))}
+          className={b.troubleMeaning}
+        />
       </span>
       <span className={b.troubleStat}>
         <span className={b.troubleRight}>

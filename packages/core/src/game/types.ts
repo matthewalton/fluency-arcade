@@ -29,6 +29,10 @@ export function targetText(info: LanguageInfo, item: Item): LangText {
     : t;
 }
 
+/** An item's main meaning in the base language: a word's first meaning, a grammar item's only one. */
+export const mainMeaning = (item: Item): string =>
+  item.kind === "word" ? item.base[0] : item.base;
+
 /** The language a round is answered in: its attributes, its name, and its script and keyboard names (for the keyboard tip). */
 export type AnswerLang = Pick<
   LanguageInfo,
