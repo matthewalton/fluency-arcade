@@ -15,6 +15,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { APP_LINE } from "./appLine";
+import { leaveOnExit } from "./leaveOnExit";
 import { keepSeat, seatToken } from "./roomSeats";
 import * as calls from "./versusApi";
 
@@ -278,12 +279,10 @@ export function useVersusRoom(code: string) {
     void send();
   };
 
-  // The room's screen going away by any way out (BACK, MENU, the swipe back,
-  // Android's back button) leaves the room, so an open room someone walked
-  // away from isn't matched; leaving twice is safe.
+  // An open room someone walked away from isn't matched; leaving twice is safe.
   const leaveFromEffect = useEffectEvent(leave);
 
-  useEffect(() => () => leaveFromEffect(), []);
+  useEffect(() => leaveOnExit(leaveFromEffect), []);
 
   return {
     state,
@@ -294,7 +293,6 @@ export function useVersusRoom(code: string) {
     sendWords: (from: number, words: readonly string[]) =>
       move((token) => calls.sendRaceWords(code, token, from, words)),
     rematch: () => move((token) => calls.requestRematch(code, token)),
-    leave,
   };
 }
 

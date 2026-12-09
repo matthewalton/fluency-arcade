@@ -28,12 +28,10 @@ export function VersusWaiting({
   snapshot,
   seat,
   pack,
-  onLeave,
 }: {
   snapshot: RoomSnapshot;
   seat: Seat;
   pack: PackShell;
-  onLeave: () => void;
 }) {
   const t = useTranslations();
   const playSound = usePlaySound();
@@ -52,12 +50,7 @@ export function VersusWaiting({
 
   return (
     <>
-      <AreaHeader
-        title={t("nav.versus")}
-        strip={colors.rival}
-        back="/versus"
-        onBack={onLeave}
-      />
+      <AreaHeader title={t("nav.versus")} strip={colors.rival} back="/versus" />
       <ScrollView contentContainerStyle={styles.room}>
         <FaceOff snapshot={snapshot} seat={seat} />
         {joined ? (
@@ -65,12 +58,7 @@ export function VersusWaiting({
             {t("versus.getReady")}
           </Text>
         ) : snapshot.open ? (
-          <SearchingRow
-            onCancel={() => {
-              onLeave();
-              router.dismissTo("/versus");
-            }}
-          />
+          <SearchingRow onCancel={() => router.dismissTo("/versus")} />
         ) : (
           <RoomCodeRow code={snapshot.code} />
         )}
