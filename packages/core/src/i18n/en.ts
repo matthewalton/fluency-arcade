@@ -764,8 +764,6 @@ export const en = {
     focus: {
       title: "FOCUS TODAY",
       count: "{n, plural, one {# ITEM} other {# ITEMS}}",
-      /** Next to the item count: the items DUE now. */
-      due: "{n, number} DUE",
       itemsLabel: "Items to practise",
       weakTitle: "WEAK SPOT",
       /** {kind} is a prompt kind as players see it (`kinds`, or "Korean to English"); {right} and {rest} are whole percents. */
@@ -779,6 +777,26 @@ export const en = {
         "PRACTISE needs {n} items to practise, and there {count, plural, one {is #} other {are #}}",
       nothing:
         "Nothing to practise yet. Play a few games and the items worth practising show up here each day.",
+      /** DUE TODAY (board Wb56F): one button over the DUE items. */
+      dueTitle: "DUE TODAY",
+      /** {n} is the DUE count, following the search and filters. */
+      practiseDue: "PRACTISE {n, number} DUE",
+      /** Under PRACTISE N DUE: {min} whole minutes, {tomorrow} the items due tomorrow (left out at 0). */
+      dueMeta:
+        "ABOUT {min, number} MIN{tomorrow, plural, =0 {} other { · +# TOMORROW}}",
+      practiseDueAria:
+        "Practise {n, plural, one {# due item} other {# due items}}, about {min, plural, one {# minute} other {# minutes}}.{tomorrow, plural, =0 {} one { # more is due tomorrow.} other { # more are due tomorrow.}}",
+      /** The disabled block's line: {n} items practice can ask, under the {need} it needs. */
+      dueOff:
+        "{n, plural, =0 {Nothing due right now.} other {# due, practice needs {need}.}}{tomorrow, plural, =0 {} other { +# tomorrow.}}",
+      dueOffAria:
+        "PRACTISE: {n, plural, =0 {nothing is due right now} other {# due, and practice needs {need}}}.{tomorrow, plural, =0 {} one { # more is due tomorrow.} other { # more are due tomorrow.}}",
+      /** TROUBLE WORDS: the items the account keeps missing, over all time. */
+      troubleTitle: "TROUBLE WORDS · ALL TIME",
+      troubleRight: "{right, number} OF {total, number} RIGHT",
+      /** Its latest {n} answers (2 or more) were misses. */
+      troubleMissed: "MISSED THE LAST {n, number}",
+      noTrouble: "No trouble words yet. Words you keep missing show up here.",
     },
     /** PROGRESS, over the list (board Wb52Progress): the label counts and two weekly charts. */
     progress: {

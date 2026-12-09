@@ -13,7 +13,7 @@ import {
 } from "./fixtures/duel";
 import { seedHistory, WORDS, wrong } from "./fixtures/history";
 import { test } from "./fixtures/signedIn";
-import { focusPractise, openWordbook, wordRow } from "./fixtures/wordbook";
+import { duePractise, openWordbook, wordRow } from "./fixtures/wordbook";
 
 test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
   test.slow(
@@ -49,7 +49,7 @@ test("a game's misses go into the Wordbook", async ({ page, isMobile }) => {
 
 // The countdown is run down with the clock, never waited out (#631). STUDY to
 // the Wordbook is in wordbookCache.spec.ts.
-test("FOCUS TODAY's PRACTISE practises exactly the focus items", async ({
+test("FOCUS TODAY's PRACTISE practises the DUE items", async ({
   page,
   signedIn,
 }) => {
@@ -59,7 +59,7 @@ test("FOCUS TODAY's PRACTISE practises exactly the focus items", async ({
     { daysAgo: 1, rounds: missed.map((w) => wrong(w)) },
   ]);
   await openWordbook(page);
-  await focusPractise(page, missed.length).click();
+  await duePractise(page, missed.length).click();
   await page.getByRole("button", { name: en.start }).click();
 
   await expect(page.getByText(en.practice.tag)).toBeVisible();

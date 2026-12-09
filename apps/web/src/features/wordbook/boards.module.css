@@ -52,14 +52,7 @@
   letter-spacing: 1px;
 }
 
-/* FOCUS TODAY's DUE count, next to the item count in its type. */
-.dueCount {
-  font-size: calc(13px * var(--s));
-  color: var(--muted);
-  letter-spacing: 1px;
-}
-
-/* Sentences: the weak spot, the new account's line, the first week's line. */
+/* Sentences: the new account's line, the first week's line. */
 .text {
   margin: 0;
   font-family: var(--font-words);
@@ -89,41 +82,159 @@
   opacity: 0.5;
 }
 
-/* ---------- FOCUS TODAY ---------- */
+/* ---------- FOCUS TODAY (round 56, option F) ---------- */
 
-.chips {
+.part {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* DUE TODAY keeps one height in every state: its heading, PRACTISE and its shadow. */
+.due {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: calc(102px * var(--s));
+}
+
+.partTitle {
+  margin: 0;
+  font-weight: 400;
+}
+
+.practise,
+.dueOff {
+  gap: 14px;
+  min-height: calc(76px * var(--s));
+  padding: 0 18px;
+  text-align: start;
+}
+
+.practiseText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.practiseName {
+  font-size: calc(18px * var(--s));
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.practiseMeta {
+  font-size: calc(13px * var(--s));
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+/* PRACTISE with too few items: a dashed block, not a button to press. */
+.dueOff {
+  --focus-shadow: 0px;
+
+  display: flex;
+  align-items: center;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: not-allowed;
+  background: var(--track);
+  border: 4px dashed var(--muted);
+}
+
+.dueOff .practiseName {
+  color: var(--muted);
+}
+
+.dueOffLine {
+  font-family: var(--font-words);
+  font-size: calc(16px * var(--s));
+  letter-spacing: 0;
+}
+
+/* Five rows tall whatever it holds, so nothing jumps. */
+.troubleBox {
+  display: flex;
+  flex-direction: column;
+  height: calc(5 * 48px * var(--s) + 14px);
+  background: #fff;
+  border: 3px solid var(--ink);
+}
+
+.troubleList {
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
-.chip {
+.troubleRow {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   align-items: center;
-  min-width: 0;
-  min-height: 40px;
-  padding: 2px 10px 2px 8px;
-  background: #fff;
-  border: 3px solid var(--ink);
+  height: calc(48px * var(--s));
+  padding: 0 12px;
+  border-bottom: 2px solid var(--track);
 }
 
-.chipWord {
-  min-width: 0;
-  font-family: var(--font-words);
-  font-size: calc(20px * var(--s));
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+/* The fifth row sits on the box's own border. */
+.troubleRow:nth-child(5) {
+  border-bottom: 0;
 }
 
-.weak {
+.troubleWord {
   display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.troubleTarget,
+.troubleMeaning {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-words);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.troubleTarget {
+  font-size: calc(18px * var(--s));
+}
+
+.troubleMeaning {
+  font-size: calc(14px * var(--s));
+  color: var(--muted);
+}
+
+.troubleStat {
+  display: flex;
+  flex: none;
   flex-direction: column;
   gap: 2px;
-  margin: 0;
+  align-items: flex-end;
+}
+
+.troubleRight {
+  font-size: calc(13px * var(--s));
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.troubleMissed {
+  font-size: calc(11px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.noTrouble {
+  padding: 0 18px;
+  margin: auto 0;
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
+  line-height: 1.4;
+  color: #4a4060;
+  text-align: center;
 }
 
 /* ---------- PROGRESS ---------- */
@@ -265,7 +376,7 @@
   transform: scaleX(-1);
 }
 
-/* ---------- Loading: flat blocks where the numbers, bars and chips go ---------- */
+/* ---------- Loading: flat blocks where the numbers, bars and trouble words go ---------- */
 
 .block {
   display: block;
@@ -276,11 +387,6 @@
   width: 44px;
   height: calc(28px * var(--s));
   background: rgb(42 36 64 / 12%);
-}
-
-.dueBlock {
-  width: 52px;
-  height: calc(13px * var(--s));
 }
 
 .tomorrowBlock {
@@ -297,18 +403,26 @@
   height: calc(74px * var(--s));
 }
 
-.chipBlock {
-  height: 40px;
+/* PRACTISE and its shadow. */
+.dueBlock {
+  height: calc(80px * var(--s));
 }
 
-.lineBlock {
-  width: 78%;
-  height: 18px;
+.wordBlock {
+  max-width: 40%;
+  height: calc(18px * var(--s));
 }
 
-.actionBlock {
-  width: 152px;
-  height: 48px;
+.meaningBlock {
+  max-width: 80%;
+  height: calc(13px * var(--s));
+  margin-top: 4px;
+}
+
+.statBlock {
+  flex: none;
+  width: 90px;
+  height: calc(13px * var(--s));
 }
 
 /* ---------- Desktop: side by side, PROGRESS on the left ---------- */
@@ -385,10 +499,6 @@
 
   .chartBlock {
     height: 58px;
-  }
-
-  .chipWord {
-    font-size: 18px;
   }
 }
 

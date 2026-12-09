@@ -3,7 +3,7 @@ import {
   focusKindName,
   focusPractice,
 } from "@fluency-arcade/core/features/wordbook/focusKindName";
-import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { AppBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { wayOf } from "@fluency-arcade/core/game/minigames/shared/ids";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { useRouter } from "expo-router";
@@ -40,7 +40,7 @@ export function FocusBoard({
   pack,
   focus,
   weak,
-}: Pick<WordbookBoards, "focus" | "weak"> & { pack: LanguagePack }) {
+}: Pick<AppBoards, "focus" | "weak"> & { pack: LanguagePack }) {
   const t = useTranslations();
   const router = useRouter();
 

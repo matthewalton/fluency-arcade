@@ -61,6 +61,7 @@ function NoWords({
         <Boards
           counts={book.counts}
           forecast={forecastOf(book, null)}
+          matches={null}
           boards={boards}
         />
       )}
@@ -140,6 +141,7 @@ export function Book({
         <Boards
           counts={book.counts}
           forecast={forecastOf(book, matches)}
+          matches={matches === "loading" ? null : matches}
           boards={boards}
         />
       )}
