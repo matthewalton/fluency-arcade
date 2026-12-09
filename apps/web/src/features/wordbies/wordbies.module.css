@@ -17,10 +17,13 @@
   --tag-lines: 1;
   --tag-gap: calc(6px * var(--s));
 
+  /* The answer line a tag fills in under its prompt from half its walk: a little smaller, set solid. */
+  --hint-line: calc(var(--tag-font) * 0.9);
+
   /* The tallest tag, edges and all: a tag level steps up by it and a small gap. */
   --tag-height: calc(
-    var(--tag-font) * 1.15 * var(--tag-lines) + 2 * var(--tag-pad-y) + 2 *
-      var(--tag-edge)
+    var(--tag-font) * 1.15 * var(--tag-lines) + var(--hint-line) + 2 *
+      var(--tag-pad-y) + 2 * var(--tag-edge)
   );
   --lift: calc(var(--tag-height) + var(--tag-gap));
 
@@ -177,6 +180,44 @@
 
 .tagHit {
   background: var(--player);
+}
+
+/* The answer filling in under the prompt, a `_` for each letter still hidden, spaced so they read one by one. */
+.hint {
+  display: block;
+  font-size: 0.9em;
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+
+/* Reached Stik: its answer on a red tag (game over's miss colour), then it fades. */
+.missed {
+  z-index: 4;
+  animation: missFade var(--miss-tag) steps(1, end) forwards;
+}
+
+/* It stands still at Stik: one frame of its walk, held. */
+.missed .wordbie {
+  animation: none;
+}
+
+@keyframes missFade {
+  70% {
+    opacity: 0.6;
+  }
+
+  85% {
+    opacity: 0.3;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.tagMiss {
+  color: var(--board);
+  background: var(--wrong-ink);
 }
 
 .plusOne {
@@ -467,10 +508,12 @@
      * Wide enough for the longest meaning on two lines (it wraps, never
      * cut), and still inside the scene over a Wordbie at Stik. Levels are
      * spaced for two lines, with a gap that fits three in the short scene
-     * above the keyboard.
+     * above the keyboard: a one-line meaning and its answer line fit, but a
+     * two-line meaning's answer line reaches into the level above (#663).
      */
     --tag-max: calc(200px * var(--s));
     --tag-lines: 2;
+    --hint-line: 0px;
     --tag-gap: 2px;
   }
 
@@ -526,6 +569,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wordbie,
   .knockout,
+  .missed,
   .plusOne,
   .wrong,
   .wrongAgain,
