@@ -32,6 +32,9 @@ void SplashScreen.preventAutoHideAsync();
 /** Keeps what the app reads of the account (its best score, game over's reads, its daily status). */
 const queryClient = new QueryClient();
 
+/** A screen with a game running: no swipe back. */
+const GAME = { gestureEnabled: false };
+
 /** Hides the splash screen once the first screen is drawn. */
 function Ready() {
   useEffect(() => {
@@ -51,6 +54,11 @@ function Ready() {
  * authentication guide does: only the splash waits for the first read of
  * the stored session, so a later read (the app back in front) never
  * redraws the screens.
+ *
+ * Every way back (the on-screen BACK, the swipe from the left edge,
+ * Android's back button) pops one screen. Screens with a game running turn
+ * the swipe off, so a stray swipe can't quit it; BACK and Android's back
+ * button still leave.
  */
 function Screens() {
   const { data, isPending } = authClient.useSession();
@@ -71,14 +79,14 @@ function Screens() {
           <Stack.Screen name="language" />
           <Stack.Screen name="single-player" />
           <Stack.Screen name="play/index" />
-          <Stack.Screen name="play/[minigame]" />
-          <Stack.Screen name="wordbies" />
-          <Stack.Screen name="gauntlet" />
+          <Stack.Screen name="play/[minigame]" options={GAME} />
+          <Stack.Screen name="wordbies" options={GAME} />
+          <Stack.Screen name="gauntlet" options={GAME} />
           <Stack.Screen name="leaderboard" />
-          <Stack.Screen name="daily" />
+          <Stack.Screen name="daily" options={GAME} />
           <Stack.Screen name="multiplayer" />
           <Stack.Screen name="versus/index" />
-          <Stack.Screen name="versus/[code]" />
+          <Stack.Screen name="versus/[code]" options={GAME} />
           <Stack.Screen name="wordbook" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
