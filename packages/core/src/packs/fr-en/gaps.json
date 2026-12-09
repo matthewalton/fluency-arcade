@@ -3686,5 +3686,142 @@
     "answer": "est",
     "options": ["est", "a", "es"],
     "orders": ["Avant la fin du film elle est partie."]
+  },
+  {
+    "id": "gap.soup-hot-today",
+    "kind": "gap",
+    "tests": "grammar.definite-article",
+    "sentence": "___ soupe est chaude.",
+    "translation": "The soup is hot.",
+    "answer": "La",
+    "options": ["La", "Le", "Les"]
+  },
+  {
+    "id": "gap.rabbit-eats-carrot",
+    "kind": "gap",
+    "tests": "grammar.definite-article",
+    "sentence": "___ lapin mange une carotte.",
+    "translation": "The rabbit is eating a carrot.",
+    "answer": "Le",
+    "options": ["Le", "La", "Les"]
+  },
+  {
+    "id": "gap.umbrella-in-bag",
+    "kind": "gap",
+    "tests": "grammar.indefinite-article",
+    "sentence": "J'ai ___ parapluie dans mon sac.",
+    "translation": "I have an umbrella in my bag.",
+    "answer": "un",
+    "options": ["un", "une", "des"]
+  },
+  {
+    "id": "gap.strawberry-eat-dessert",
+    "kind": "gap",
+    "tests": "grammar.indefinite-article",
+    "sentence": "Elle mange ___ fraise.",
+    "translation": "She is eating a strawberry.",
+    "answer": "une",
+    "options": ["une", "un", "des"]
+  },
+  {
+    "id": "gap.socks-wet",
+    "kind": "gap",
+    "tests": "grammar.adjective-agreement",
+    "sentence": "Les chaussettes sont ___.",
+    "translation": "The socks are wet.",
+    "answer": "mouillées",
+    "options": ["mouillées", "mouillé", "mouillés"]
+  },
+  {
+    "id": "gap.my-neighbour-very-kind",
+    "kind": "gap",
+    "tests": "grammar.possessive",
+    "sentence": "___ voisin est très gentil.",
+    "translation": "My neighbour is very kind.",
+    "answer": "Mon",
+    "options": ["Mon", "Ma", "Mes"]
+  },
+  {
+    "id": "gap.coat-too-big",
+    "kind": "gap",
+    "tests": "grammar.demonstrative",
+    "sentence": "___ manteau est trop grand.",
+    "translation": "This coat is too big.",
+    "answer": "Ce",
+    "options": ["Ce", "Cette", "Ces"]
+  },
+  {
+    "id": "gap.jam-on-bread",
+    "kind": "gap",
+    "tests": "grammar.partitive",
+    "sentence": "Je voudrais ___ confiture.",
+    "translation": "I would like some jam.",
+    "answer": "de la",
+    "options": ["de la", "du", "de l'"]
+  },
+  {
+    "id": "gap.postman-talks-neighbour",
+    "kind": "gap",
+    "tests": "grammar.contraction",
+    "sentence": "Le facteur parle ___ voisin.",
+    "translation": "The postman is talking to the neighbour.",
+    "answer": "au",
+    "options": ["au", "aux", "à la"]
+  },
+  {
+    "id": "gap.umbrella-behind-door",
+    "kind": "gap",
+    "tests": "grammar.preposition",
+    "sentence": "Le parapluie est ___ la porte.",
+    "translation": "The umbrella is behind the door.",
+    "answer": "derrière",
+    "options": ["derrière", "devant", "sur"]
+  },
+  {
+    "id": "gap.do-not-like-spiders",
+    "kind": "gap",
+    "tests": "grammar.negation",
+    "sentence": "Je n'aime ___ les araignées.",
+    "translation": "I don't like spiders.",
+    "answer": "pas",
+    "options": ["pas", "ne", "non"]
+  },
+  {
+    "id": "gap.fox-hides-field",
+    "kind": "gap",
+    "tests": "grammar.reflexive",
+    "sentence": "Le renard ___ cache dans le champ.",
+    "translation": "The fox hides in the field.",
+    "answer": "se",
+    "options": ["se", "me", "nous"],
+    "orders": ["Dans le champ le renard se cache."]
+  },
+  {
+    "id": "gap.postman-gives-letter",
+    "kind": "gap",
+    "tests": "grammar.present-er",
+    "sentence": "Le facteur ___ une lettre à ma voisine.",
+    "translation": "The postman gives a letter to my neighbour.",
+    "answer": "donne",
+    "options": ["donne", "donnes", "donnons"]
+  },
+  {
+    "id": "gap.going-to-rain-umbrella",
+    "kind": "gap",
+    "tests": "grammar.going-to",
+    "sentence": "Il ___ pleuvoir, prends ton parapluie.",
+    "translation": "It is going to rain, take your umbrella.",
+    "answer": "va",
+    "options": ["va", "vas", "vont"]
+  },
+  {
+    "id": "gap.ate-salad-yesterday",
+    "kind": "gap",
+    "tests": "grammar.passe-compose",
+    "sentence": "Hier nous ___ mangé une salade.",
+    "translation": "Yesterday we ate a salad.",
+    "answer": "avons",
+    "options": ["avons", "sommes", "ai"],
+    "orders": ["Nous avons mangé une salade hier."]
   }
 ]

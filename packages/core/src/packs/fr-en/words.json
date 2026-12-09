@@ -7408,5 +7408,216 @@
     "target": "le genou",
     "base": ["knee"],
     "tier": 3
+  },
+  {
+    "id": "la-fourchette.fork",
+    "kind": "word",
+    "target": "la fourchette",
+    "base": ["fork"],
+    "tier": 1
+  },
+  {
+    "id": "la-cuillère.spoon",
+    "kind": "word",
+    "target": "la cuillère",
+    "base": ["spoon"],
+    "tier": 1
+  },
+  {
+    "id": "le-manteau.coat",
+    "kind": "word",
+    "target": "le manteau",
+    "base": ["coat"],
+    "tier": 1
+  },
+  {
+    "id": "la-soupe.soup",
+    "kind": "word",
+    "target": "la soupe",
+    "base": ["soup"],
+    "tier": 1
+  },
+  {
+    "id": "la-salade.salad",
+    "kind": "word",
+    "target": "la salade",
+    "base": ["salad"],
+    "tier": 1
+  },
+  {
+    "id": "la-fraise.strawberry",
+    "kind": "word",
+    "target": "la fraise",
+    "base": ["strawberry"],
+    "tier": 1
+  },
+  {
+    "id": "le-lapin.rabbit",
+    "kind": "word",
+    "target": "le lapin",
+    "base": ["rabbit"],
+    "tier": 1
+  },
+  {
+    "id": "la-vache.cow",
+    "kind": "word",
+    "target": "la vache",
+    "base": ["cow"],
+    "tier": 1
+  },
+  {
+    "id": "le-toit.roof",
+    "kind": "word",
+    "target": "le toit",
+    "base": ["roof"],
+    "tier": 1
+  },
+  {
+    "id": "la-chaussette.sock",
+    "kind": "word",
+    "target": "la chaussette",
+    "base": ["sock"],
+    "tier": 1
+  },
+  {
+    "id": "le-parapluie.umbrella",
+    "kind": "word",
+    "target": "le parapluie",
+    "base": ["umbrella"],
+    "tier": 2
+  },
+  {
+    "id": "le-voisin.neighbour",
+    "kind": "word",
+    "target": "le voisin",
+    "base": ["neighbour", "neighbor"],
+    "tier": 2
+  },
+  {
+    "id": "le-facteur.postman",
+    "kind": "word",
+    "target": "le facteur",
+    "base": ["postman", "mail carrier"],
+    "tier": 2
+  },
+  {
+    "id": "l-orage.storm",
+    "kind": "word",
+    "target": "l'orage",
+    "base": ["storm", "thunderstorm"],
+    "tier": 2
+  },
+  {
+    "id": "le-pont.bridge",
+    "kind": "word",
+    "target": "le pont",
+    "base": ["bridge"],
+    "tier": 2
+  },
+  {
+    "id": "le-champ.field",
+    "kind": "word",
+    "target": "le champ",
+    "base": ["field (of crops)", "farmland"],
+    "tier": 2
+  },
+  {
+    "id": "le-citron.lemon",
+    "kind": "word",
+    "target": "le citron",
+    "base": ["lemon"],
+    "tier": 2
+  },
+  {
+    "id": "le-raisin.grape",
+    "kind": "word",
+    "target": "le raisin",
+    "base": ["grape"],
+    "tier": 2
+  },
+  {
+    "id": "le-jambon.ham",
+    "kind": "word",
+    "target": "le jambon",
+    "base": ["ham"],
+    "tier": 2
+  },
+  {
+    "id": "la-confiture.jam",
+    "kind": "word",
+    "target": "la confiture",
+    "base": ["jam"],
+    "tier": 2
+  },
+  {
+    "id": "rêver.to-dream",
+    "kind": "word",
+    "target": "rêver",
+    "base": ["to dream (sleep or wish)"],
+    "tier": 2
+  },
+  {
+    "id": "doucement.gently",
+    "kind": "word",
+    "target": "doucement",
+    "base": ["gently", "softly"],
+    "tier": 2
+  },
+  {
+    "id": "mouillé.wet",
+    "kind": "word",
+    "target": "mouillé",
+    "targetAlt": ["mouillée"],
+    "base": ["wet"],
+    "tier": 2
+  },
+  {
+    "id": "la-pêche.peach",
+    "kind": "word",
+    "target": "la pêche",
+    "base": ["peach"],
+    "tier": 2
+  },
+  {
+    "id": "le-brouillard.fog",
+    "kind": "word",
+    "target": "le brouillard",
+    "base": ["fog"],
+    "tier": 2
+  },
+  {
+    "id": "le-coude.elbow",
+    "kind": "word",
+    "target": "le coude",
+    "base": ["elbow"],
+    "tier": 3
+  },
+  {
+    "id": "le-sourcil.eyebrow",
+    "kind": "word",
+    "target": "le sourcil",
+    "base": ["eyebrow"],
+    "tier": 3
+  },
+  {
+    "id": "la-cheville.ankle",
+    "kind": "word",
+    "target": "la cheville",
+    "base": ["ankle"],
+    "tier": 3
+  },
+  {
+    "id": "l-araignée.spider",
+    "kind": "word",
+    "target": "l'araignée",
+    "base": ["spider"],
+    "tier": 3
+  },
+  {
+    "id": "le-renard.fox",
+    "kind": "word",
+    "target": "le renard",
+    "base": ["fox"],
+    "tier": 3
   }
 ]
