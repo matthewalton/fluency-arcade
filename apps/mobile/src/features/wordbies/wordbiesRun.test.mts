@@ -16,10 +16,12 @@ import {
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
 import { wordStrikeRules } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
+import type { RoundDraw } from "@fluency-arcade/core/game/types";
+import { MISSED_EVERY } from "@fluency-arcade/core/lib/random";
 import { loadPack } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack, WordItem } from "@fluency-arcade/core/packs/types";
 
-import { answerAction, beatActions } from "./wordbiesRun.ts";
+import { answerAction, beatActions, wordbiesDraw } from "./wordbiesRun.ts";
 
 const word = (target: string, base: string[]): WordItem => ({
   kind: "word",
@@ -124,5 +126,41 @@ describe("answerAction", () => {
     assert.equal(after.walking.length, 1);
     assert.equal(after.wrongKey, 1);
     assert.equal(after.stunUntil, 500 + WORDBIES.stunMs);
+  });
+});
+
+describe("wordbiesDraw", () => {
+  const opts = { direction: "toBase", difficulty: "easy" } as const;
+  const firstItems = (draw: RoundDraw, n: number) =>
+    Array.from({ length: n }, () => draw.next().itemId);
+
+  it("works the account's missed items in early, one in each block of rounds", async () => {
+    const full = await loadPack("es-en");
+    // Easy deals tier 1 only.
+    const missed = full.words
+      .filter((w) => w.tier === 1)
+      .slice(-2)
+      .map((w) => w.id);
+    const first = firstItems(
+      wordbiesDraw(full, opts, missed),
+      MISSED_EVERY * 2,
+    );
+
+    assert.deepEqual(
+      first.filter((id) => missed.includes(id)).sort(),
+      [...missed].sort(),
+    );
+    assert.equal(
+      first.slice(0, MISSED_EVERY).filter((id) => missed.includes(id)).length,
+      1,
+    );
+  });
+
+  it("deals a plain shuffle with no missed items, or before they are read", () => {
+    for (const missed of [[], undefined]) {
+      const first = firstItems(wordbiesDraw(pack, opts, missed), 4);
+
+      assert.deepEqual([...first].sort(), pack.words.map((w) => w.id).sort());
+    }
   });
 });
