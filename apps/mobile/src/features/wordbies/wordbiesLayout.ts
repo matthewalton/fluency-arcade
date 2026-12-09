@@ -3,7 +3,7 @@
  * phone sizes (`wordbies.module.css` under 600px). Plain values and
  * functions with no React; loadable by `node --test`.
  */
-import { graphemes } from "@fluency-arcade/core/features/wordbies/wordbiesHints";
+import { graphemes } from "@fluency-arcade/core/lib/graphemes";
 import type { AppStateStatus } from "react-native";
 
 import { ART } from "../../lib/pixelSteps.ts";

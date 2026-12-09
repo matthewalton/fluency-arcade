@@ -4,15 +4,14 @@
  * Pure, so the tests share it.
  */
 
+import { graphemes } from "../lib/graphemes.ts";
 import type { Item, WordNote } from "./types.ts";
 
 /** A note's most characters, so it fits the coach bubble's reserved box. */
 const NOTE_MAX = 90;
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
 /** Characters as the reader sees them (a letter and its accent are one). */
-const length = (s: string) => [...segmenter.segment(s.trim())].length;
+const length = (s: string) => graphemes(s.trim()).length;
 
 /**
  * What is wrong with a pack's notes: each names a word item of the pack, at
