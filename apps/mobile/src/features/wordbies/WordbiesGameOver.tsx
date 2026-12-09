@@ -1,4 +1,5 @@
 import type { WordbiesState } from "@fluency-arcade/core/features/wordbies/wordbies";
+import { padScore } from "@fluency-arcade/core/game/duel";
 import { langText } from "@fluency-arcade/core/game/types";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -17,9 +18,6 @@ import graveyard from "../../../assets/brand/wordbies/graveyard.png";
 import { WordbieSprite } from "./Sprite";
 import { GROUND, STIK_LEFT } from "./wordbiesLayout";
 import { WordbiesReview } from "./WordbiesReview";
-
-/** A score as the four digits the game shows (0031). */
-const padScore = (score: number) => String(score).padStart(4, "0");
 
 /** The Wordbies at the top of game over, at Stik, who winces. */
 const MOB = 3;

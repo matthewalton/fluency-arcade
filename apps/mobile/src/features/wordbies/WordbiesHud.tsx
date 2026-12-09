@@ -3,14 +3,12 @@ import {
   waveOf,
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
+import { padScore } from "@fluency-arcade/core/game/duel";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { HeartRow } from "@/components/ui/HeartRow";
 import { colors, fonts } from "@/theme/theme";
-
-/** A score as the four digits the game shows (0110). */
-const padScore = (score: number) => String(score).padStart(4, "0");
 
 /** Top of the Wordbies board (`Wd53AApp`): your hearts, the wave and an account's best over the score, then the wave bar. */
 export function WordbiesHud({ state }: { state: WordbiesState }) {

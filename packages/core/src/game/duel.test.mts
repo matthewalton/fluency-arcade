@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { duelReducer, type DuelState, initialDuel } from "./duel.ts";
+import { duelReducer, type DuelState, initialDuel, padScore } from "./duel.ts";
 import type { Round } from "./types.ts";
 
 const lang = { lang: "xx", dir: "ltr" as const };
@@ -302,5 +302,13 @@ describe("resolve in Arena", () => {
 
     assert.equal(state.hearts.you, 0);
     assert.equal(state.outcome?.gameOver, true);
+  });
+});
+
+describe("padScore", () => {
+  it("shows a score as four digits, as the HUD and best plates do", () => {
+    assert.equal(padScore(0), "0000");
+    assert.equal(padScore(42), "0042");
+    assert.equal(padScore(12_345), "12345");
   });
 });
