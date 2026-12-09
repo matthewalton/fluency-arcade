@@ -39,7 +39,11 @@ export function Leaderboard({ packId }: { packId: string }) {
   // The server's clock, moved on by the time since it was read: the week resets when the server says so. The device's clock until it is read (and offline).
   const now = data ? data.now + (deviceNow - dataUpdatedAt) : deviceNow;
   const target = getPackShell(packId).meta.target;
-  const playGauntlet = () => router.dismissTo("/play");
+  // The Gauntlet opens on top of the minigames page, whichever way the board was reached.
+  const playGauntlet = () => {
+    router.dismissTo("/play");
+    router.push("/gauntlet");
+  };
 
   return (
     <Screen>
