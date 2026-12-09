@@ -6,6 +6,7 @@
  */
 import { RULES, WORDBIES, WORDBIES_ID } from "../../config/game.ts";
 import type { PlayedRound, Round } from "../../game/types.ts";
+import { knockoutPoints } from "./wordbiesHints.ts";
 import { tagLevelAt } from "./wordbiesTags.ts";
 
 /** One wave: how many Wordbies it sends, how long each walks to Stik, and the time between two setting off. */
@@ -57,6 +58,9 @@ export interface Fallen {
   at: number;
 }
 
+/** A Wordbie that just reached Stik (`at`), held there while its answer shows on a red tag. */
+export type Reached = Fallen;
+
 /**
  * "idle" is the ready screen with START; "countdown" runs 3, 2, 1, GO; a run
  * plays until the hearts run out.
@@ -82,12 +86,15 @@ export interface WordbiesState {
   pausedAt: number | null;
   /** When the run last came back from a pause; null if it never paused. */
   resumedAt: number | null;
-  /** One point for each Wordbie knocked out. */
+  /** One point for each Wordbie knocked out before its tag showed a letter (`knockoutPoints`). */
   score: number;
   /** When the run's first moment of play was, on the run clock. */
   startedAt: number;
   walking: Wordbie[];
   fallen: Fallen[];
+  reached: Reached[];
+  /** The run clock's last beat: the word tags show their letters as of it. */
+  clockAt: number;
   /** A wrong answer locks the input until this time. */
   stunUntil: number;
   /** Each round as word history keeps it: a knockout is right, a Wordbie that reached Stik too slow. */
@@ -147,6 +154,8 @@ export function initialWordbies(best: number | null = null): WordbiesState {
     startedAt: 0,
     walking: [],
     fallen: [],
+    reached: [],
+    clockAt: 0,
     stunUntil: 0,
     rounds: [],
     nextId: 1,
@@ -226,6 +235,10 @@ function arrive(state: WordbiesState, at: number): WordbiesState {
     ...state,
     hearts: state.hearts - arrived.length,
     walking: state.walking.filter((w) => !arrived.includes(w)),
+    reached: [
+      ...state.reached,
+      ...arrived.map((wordbie) => ({ wordbie, at: arrivesAt(wordbie) })),
+    ],
     rounds: [
       ...state.rounds,
       ...arrived.map((w) => ({
@@ -262,7 +275,7 @@ function answer(
   return waveCleared(
     {
       ...state,
-      score: state.score + 1,
+      score: state.score + knockoutPoints(wordbie, at),
       knocked: state.knocked + 1,
       walking: state.walking.filter((w) => w !== wordbie),
       fallen: [...state.fallen, { wordbie, at }],
@@ -282,7 +295,7 @@ function answer(
   );
 }
 
-/** The clock at `at`: knockouts whose frames are over are cleared, and Wordbies whose walk is over reach Stik. */
+/** The clock at `at`: knockouts whose frames are over and miss tags whose time is up are cleared, and Wordbies whose walk is over reach Stik. */
 function clock(state: WordbiesState, at: number): WordbiesState {
   const bandOver = state.bandUntil !== null && at >= state.bandUntil;
 
@@ -290,7 +303,9 @@ function clock(state: WordbiesState, at: number): WordbiesState {
     arrive(
       {
         ...state,
+        clockAt: at,
         fallen: state.fallen.filter((f) => at - f.at < WORDBIES.knockoutMs),
+        reached: state.reached.filter((r) => at - r.at < WORDBIES.missTagMs),
         bandUntil: bandOver ? null : state.bandUntil,
       },
       at,
@@ -316,7 +331,9 @@ function resume(state: WordbiesState, at: number): WordbiesState {
     stunUntil: state.stunUntil + d,
     bandUntil: state.bandUntil === null ? null : state.bandUntil + d,
     walking: state.walking.map((w) => ({ ...w, spawnAt: w.spawnAt + d })),
+    clockAt: state.clockAt + d,
     fallen: state.fallen.map((f) => ({ ...f, at: f.at + d })),
+    reached: state.reached.map((r) => ({ ...r, at: r.at + d })),
   };
 }
 
@@ -334,6 +351,7 @@ export function wordbiesReducer(
         ...state,
         phase: "playing",
         startedAt: action.at,
+        clockAt: action.at,
         nextSpawnAt: action.at,
       };
 

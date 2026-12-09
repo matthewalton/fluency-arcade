@@ -146,6 +146,10 @@ export const WORDBIES = {
   waveBandMs: 1_800,
   /** A knockout's frames on the sprite sheet: hit flash, stagger, crumble, pages, dust. */
   knockoutMs: 600,
+  /** The share of its walk before a Wordbie's tag shows the first letter of its answer (#663). */
+  hintFrom: 0.5,
+  /** How long a Wordbie that reached Stik stays there with its answer on a red tag. */
+  missTagMs: 1_500,
 } as const;
 
 /** Versus rules (ADR 0012). Hearts and the fuse's step are the solo ones. */

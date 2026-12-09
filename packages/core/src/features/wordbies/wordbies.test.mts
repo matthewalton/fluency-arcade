@@ -72,6 +72,27 @@ describe("Wordbies reaching Stik", () => {
     assert.equal(s.rounds[0]?.atMs, 14_000);
   });
 
+  it("holds it where it reached Stik while its miss tag shows, then clears it", () => {
+    const reached = [
+      ...started,
+      { type: "spawn", round: round("night"), at: 0 },
+      { type: "clock", at: 14_050 },
+    ] satisfies WordbiesAction[];
+
+    assert.deepEqual(
+      play(...reached).reached.map((r) => [r.wordbie.round.itemId, r.at]),
+      [["night", 14_000]],
+    );
+    assert.equal(
+      play(...reached, { type: "clock", at: 15_499 }).reached.length,
+      1,
+    );
+    assert.equal(
+      play(...reached, { type: "clock", at: 15_500 }).reached.length,
+      0,
+    );
+  });
+
   it("is still walking just before its walk is over", () => {
     const s = play(
       ...started,
@@ -171,6 +192,31 @@ describe("answering", () => {
 
     assert.equal(play(...hit, { type: "clock", at: 5_599 }).fallen.length, 1);
     assert.equal(play(...hit, { type: "clock", at: 5_600 }).fallen.length, 0);
+  });
+
+  it("scores 0 for a knockout once its tag shows a letter, still saving the heart", () => {
+    // night is halfway through its 14 s walk at 7 s: its first letter shows.
+    const s = play(
+      ...two,
+      { type: "answer", hit: 1, given: "night!", at: 7_000 },
+      { type: "clock", at: 14_000 },
+    );
+
+    assert.equal(s.score, 0);
+    assert.equal(s.knocked, 1);
+    assert.equal(s.hearts, WORDBIES.hearts);
+    assert.equal(s.rounds[0]?.reason, "correct");
+  });
+
+  it("scores 1 for a knockout just before its first letter shows", () => {
+    const s = play(...two, {
+      type: "answer",
+      hit: 1,
+      given: "night!",
+      at: 6_999,
+    });
+
+    assert.equal(s.score, 1);
   });
 });
 
@@ -310,6 +356,40 @@ describe("pausing while the tab is hidden", () => {
     assert.equal(resumed.resumedAt, 9_000);
     assert.equal(walkedAtResume(resumed, walker), 5_000);
     assert.equal(walkedAtResume(play(...paused), walker), 0);
+  });
+
+  it("holds a miss tag through the pause, clearing it once its time is up after", () => {
+    const reached = [
+      ...started,
+      { type: "spawn", round: round("night"), at: 0 },
+      { type: "clock", at: 14_000 },
+      { type: "pause", at: 14_500 },
+      { type: "clock", at: 30_000 },
+      { type: "resume", at: 20_500 },
+    ] satisfies WordbiesAction[];
+
+    assert.equal(play(...reached).reached.length, 1);
+    assert.equal(
+      play(...reached, { type: "clock", at: 21_499 }).reached.length,
+      1,
+    );
+    assert.equal(
+      play(...reached, { type: "clock", at: 21_500 }).reached.length,
+      0,
+    );
+  });
+
+  it("keeps the run clock's last beat for the tags' letters, moved on by the pause", () => {
+    const beat = play(...started, { type: "clock", at: 4_000 });
+
+    assert.equal(beat.clockAt, 4_000);
+    assert.equal(
+      wordbiesReducer(wordbiesReducer(beat, { type: "pause", at: 4_020 }), {
+        type: "resume",
+        at: 9_020,
+      }).clockAt,
+      9_000,
+    );
   });
 
   it("takes no answers while paused", () => {
