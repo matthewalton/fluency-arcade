@@ -1120,7 +1120,7 @@ export const en = {
     homeDescription:
       "{game} is a free pixel-art duel for vocabulary practice in {languages}. Right answers break the rival's hearts. No sign-up needed.",
     playDescription:
-      "Duel the CPU rival in {wordStrike} (type the translation) or {gapGuard} (pick the missing piece), at {difficulties} difficulty levels.",
+      "Duel the CPU rival in {count} minigames, {wordStrike} and {gapGuard} among them, or run the {gauntlet}, at {difficulties} difficulty levels.",
     privacyDescription:
       "What {game} keeps about you, why, who processes it, and how to delete your account and its data.",
     learnTitle: "Learn {language} vocabulary with arcade word games",
