@@ -15,12 +15,12 @@ import { colors } from "@/theme/theme";
 
 import graveyard from "../../../assets/brand/wordbies/graveyard.png";
 import { GROUND, STIK_LEFT } from "./wordbiesLayout";
-import { Knockout, type SceneSize, Walker } from "./WordbiesWalkers";
+import { Knockout, Miss, type SceneSize, Walker } from "./WordbiesWalkers";
 
 /**
  * The graveyard (round 53, option A): Stik at the left, the Wordbies walking
- * in from the right with their words on paper tags and the ones just
- * knocked out. `overlay` sits over it: START, the countdown or the WAVE
+ * in from the right with their words on paper tags, the ones just
+ * knocked out and the ones that just reached Stik. `overlay` sits over it: START, the countdown or the WAVE
  * band. Everything stops while the run is paused. It takes the board's
  * room left over, so with the keyboard up it shrinks and stays in view.
  */
@@ -73,10 +73,19 @@ export function WordbiesScene({
               still={reduceMotion || paused}
             />
           ))}
+          {state.reached.map((r) => (
+            <Miss
+              key={`miss-${r.wordbie.id}`}
+              reached={r}
+              scene={scene}
+              still={reduceMotion || paused}
+            />
+          ))}
           {state.walking.map((b) => (
             <Walker
               key={`${b.id}-${state.resumedAt ?? 0}`}
               wordbie={b}
+              at={state.clockAt}
               walked={walkedAtResume(state, b)}
               scene={scene}
               closest={b === closest}

@@ -1,7 +1,8 @@
 /**
  * Unit tests for the letters a Wordbie's tag fills in as it nears Stik: none
  * for the first half of its walk, then one at a time, evenly, never the
- * whole word.
+ * whole word. An engine with no `Intl.Segmenter` (the mobile app's Hermes)
+ * splits by code point instead.
  *
  *   pnpm test
  */
@@ -10,7 +11,12 @@ import { describe, it } from "node:test";
 
 import type { Round } from "../../game/types.ts";
 import type { Wordbie } from "./wordbies.ts";
-import { hintLetters, knockoutPoints, maskedAnswer } from "./wordbiesHints.ts";
+import {
+  graphemes,
+  hintLetters,
+  knockoutPoints,
+  maskedAnswer,
+} from "./wordbiesHints.ts";
 
 /** A Wordbie carrying `answer`, setting off at 0 ms on a 10 s walk. */
 const wordbie = (answer: string): Wordbie => {
@@ -92,5 +98,17 @@ describe("knockoutPoints", () => {
 
   it("scores 0 once a letter shows", () => {
     assert.equal(knockoutPoints(wordbie("apple"), 5_000), 0);
+  });
+});
+
+describe("graphemes", () => {
+  it("splits by grapheme where Intl.Segmenter exists", () => {
+    assert.deepEqual(graphemes("e\u0301té"), ["e\u0301", "t", "é"]);
+  });
+
+  it("splits by code point with no Intl.Segmenter, as in Hermes", () => {
+    assert.deepEqual(graphemes("한국어", null), ["한", "국", "어"]);
+    assert.deepEqual(graphemes("妹妹", null), ["妹", "妹"]);
+    assert.deepEqual(graphemes("café", null), ["c", "a", "f", "é"]);
   });
 });

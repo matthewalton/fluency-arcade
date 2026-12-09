@@ -2,7 +2,7 @@ import { WORDBIES } from "@fluency-arcade/core/config/game";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { targetFor } from "./fixtures/answers";
+import { answersTo, targetFor } from "./fixtures/answers";
 import { fastForwardTo, gameOver, hearts } from "./fixtures/duel";
 import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
@@ -28,6 +28,12 @@ const walkers = (page: Page) => scene(page).getByRole("listitem");
 /** A walking Wordbie's prompt: its tag's first line, above any letters filled in. */
 const promptOf = async (walker: Locator) =>
   (await walker.innerText()).split("\n")[0] ?? "";
+
+/** Text matching any of `texts`. */
+const anyOf = (texts: readonly string[]) =>
+  new RegExp(
+    texts.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+  );
 
 /** START from /wordbies, as a guest. */
 async function startRun(page: Page) {
@@ -131,10 +137,12 @@ test("Wordbies: letters fill in from half the walk, a knockout then scores 0, an
 
   // The next one reaches Stik: a heart breaks and its answer shows on its tag, then goes.
   const next = walkers(page).first();
-  const missed = scene(page).getByText(targetFor(await promptOf(next)));
+  // Its tag shows the round's answer, which may be any word the meaning accepts (a synonym), not only the first.
+  const missed = scene(page).getByText(anyOf(answersTo(await promptOf(next))));
 
-  await fastForwardTo(page, missed);
-  await expect(hearts(page, WORDBIES.hearts - 1)).toBeVisible();
+  // Up to the heart breaking, which comes with the miss tag: fast-forwarding a second at a time to the tag itself can step over its 1.5 s.
+  await fastForwardTo(page, hearts(page, WORDBIES.hearts - 1));
+  await expect(missed).toBeVisible();
   await page.clock.fastForward(WORDBIES.missTagMs);
   await expect(missed).toBeHidden();
 });

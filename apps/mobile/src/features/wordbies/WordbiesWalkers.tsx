@@ -1,62 +1,45 @@
 import { WORDBIES } from "@fluency-arcade/core/config/game";
 import type {
   Fallen,
+  Reached,
   Wordbie,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
-import type { LangText as LangTextValue } from "@fluency-arcade/core/game/types";
+import { knockoutPoints } from "@fluency-arcade/core/features/wordbies/wordbiesHints";
 import { useEffect, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 
-import { LangText } from "@/components/LangText";
 import { LINEAR, stepRange } from "@/lib/pixelSteps";
+import { useSpriteClock } from "@/lib/useSpriteClock";
 import { colors, fonts } from "@/theme/theme";
 
 import { WordbieSprite } from "./Sprite";
 import {
   GROUND,
   STOP,
-  TAG,
   tagBottom,
   walkSteps,
   WORDBIE_SIZE,
 } from "./wordbiesLayout";
+import { hintAt, Tag } from "./WordbieTag";
 
 /** The scene's size once laid out: a walk crosses its width, tags read its height. */
 export type SceneSize = { width: number; height: number };
 
-/** A Wordbie's word on its paper tag, centred over it at `bottom`: edged red on the one closest to Stik, teal once knocked out. */
-function Tag({
-  t,
-  bottom,
-  tone,
-}: {
-  t: LangTextValue;
-  bottom: number;
-  tone: "plain" | "closest" | "hit";
-}) {
-  return (
-    <View pointerEvents="none" style={[styles.tagSlot, { bottom }]}>
-      <View
-        style={[
-          styles.tag,
-          tone === "closest" && styles.tagClosest,
-          tone === "hit" && styles.tagHit,
-        ]}
-      >
-        <LangText t={t} style={styles.tagText} />
-      </View>
-    </View>
-  );
-}
+/** Where a held Wordbie stands: its walk's share still to go at `at`, across the scene. */
+const heldX = (wordbie: Wordbie, at: number, scene: SceneSize) =>
+  (scene.width - STOP) *
+  (1 - Math.min(1, (at - wordbie.spawnAt) / wordbie.walkMs));
 
 /**
  * A Wordbie walking at Stik: from the scene's right edge to Stik over its
  * walk time, one step a walk frame, started `walked` ms in. It stops where
  * it is while the run is paused, and is remounted when the run comes back,
- * so its walk always matches the run clock.
+ * so its walk always matches the run clock. From half its walk its tag fills
+ * in its answer as of `at`, the run clock's last beat.
  */
 export function Walker({
   wordbie,
+  at,
   walked,
   scene,
   closest,
@@ -64,6 +47,7 @@ export function Walker({
   still,
 }: {
   wordbie: Wordbie;
+  at: number;
   walked: number;
   scene: SceneSize;
   closest: boolean;
@@ -104,6 +88,7 @@ export function Walker({
     >
       <Tag
         t={wordbie.round.prompt}
+        hint={hintAt(wordbie, at)}
         bottom={tagBottom(wordbie.tagLevel, scene.height)}
         tone={closest ? "closest" : "plain"}
       />
@@ -112,9 +97,9 @@ export function Walker({
   );
 }
 
-/** A Wordbie just knocked out, held where it stood: its answer on a teal tag, +1 rising, and its knockout frames. */
+/** A Wordbie just knocked out, held where it stood: its answer on a teal tag, its points rising (+0 once letters showed), and its knockout frames. */
 export function Knockout({
-  fallen,
+  fallen: { wordbie, at },
   scene,
   still,
 }: {
@@ -122,28 +107,11 @@ export function Knockout({
   scene: SceneSize;
   still: boolean;
 }) {
-  const { wordbie, at } = fallen;
-  const left = 1 - Math.min(1, (at - wordbie.spawnAt) / wordbie.walkMs);
-  const [rise] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    if (still) {
-      return;
-    }
-
-    const up = Animated.timing(rise, {
-      toValue: 1,
-      duration: WORDBIES.knockoutMs,
-      easing: LINEAR,
-      useNativeDriver: true,
-    });
-
-    up.start();
-
-    return () => up.stop();
-  }, [rise, still]);
-
-  const translateY = rise.interpolate(stepRange(5, 0, -30));
+  const translateY = useSpriteClock({
+    ms: WORDBIES.knockoutMs,
+    still,
+    once: true,
+  }).interpolate(stepRange(5, 0, -30));
 
   return (
     <View
@@ -151,7 +119,7 @@ export function Knockout({
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.walker,
-        { transform: [{ translateX: (scene.width - STOP) * left }] },
+        { transform: [{ translateX: heldX(wordbie, at, scene) }] },
       ]}
     >
       <Tag
@@ -160,10 +128,50 @@ export function Knockout({
         tone="hit"
       />
       <Animated.Text style={[styles.plusOne, { transform: [{ translateY }] }]}>
-        +1
+        +{knockoutPoints(wordbie, at)}
       </Animated.Text>
       <WordbieSprite knockoutMs={WORDBIES.knockoutMs} still={still} />
     </View>
+  );
+}
+
+/** A Wordbie that just reached Stik, held where it reached him: its answer on a red tag, then it fades. */
+export function Miss({
+  reached: { wordbie, at },
+  scene,
+  still,
+}: {
+  reached: Reached;
+  scene: SceneSize;
+  still: boolean;
+}) {
+  // The web's fade: whole for most of the time, then two steps down.
+  const opacity = useSpriteClock({
+    ms: WORDBIES.missTagMs,
+    still,
+    once: true,
+  }).interpolate({
+    inputRange: [0, 0.7, 0.7, 0.85, 0.85, 1],
+    outputRange: [1, 1, 0.6, 0.6, 0.3, 0.3],
+  });
+
+  return (
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        styles.walker,
+        styles.missed,
+        { opacity, transform: [{ translateX: heldX(wordbie, at, scene) }] },
+      ]}
+    >
+      <Tag
+        t={wordbie.round.reveal}
+        bottom={tagBottom(wordbie.tagLevel, scene.height)}
+        tone="miss"
+      />
+      <WordbieSprite still />
+    </Animated.View>
   );
 }
 
@@ -177,29 +185,8 @@ const styles = StyleSheet.create({
   },
   // The closest to Stik: its tag on top.
   closest: { zIndex: 3 },
-  // As wide as the widest tag, centred on the Wordbie, so the tag centres in it.
-  tagSlot: {
-    position: "absolute",
-    left: (WORDBIE_SIZE.width - TAG.maxWidth) / 2,
-    width: TAG.maxWidth,
-    alignItems: "center",
-  },
-  tag: {
-    paddingHorizontal: TAG.padX,
-    paddingVertical: TAG.padY,
-    backgroundColor: colors.board,
-    borderWidth: TAG.edge,
-    borderColor: colors.night,
-    boxShadow: `4px 4px 0 ${colors.night}`,
-  },
-  tagClosest: { borderColor: colors.rivalInk },
-  tagHit: { backgroundColor: colors.player },
-  tagText: {
-    fontSize: TAG.font,
-    lineHeight: Math.round(TAG.font * 1.15),
-    color: colors.ink,
-    textAlign: "center",
-  },
+  // Over the walkers, so the answer reads.
+  missed: { zIndex: 4 },
   plusOne: {
     position: "absolute",
     bottom: WORDBIE_SIZE.height + 44,
