@@ -7,6 +7,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { DIFFICULTIES } from "@fluency-arcade/core/config/game";
+import { MINIGAME_PROMPT_KINDS } from "@fluency-arcade/core/game/minigames/shared/ids";
 import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { createTranslator } from "next-intl";
 
@@ -57,6 +59,16 @@ describe("seoCopy", () => {
     assert.match(copy.descriptions["/"], /^Glyph Fight /);
     assert.match(copy.cardAlt, /^Glyph Fight: /);
     assert.doesNotMatch(JSON.stringify(copy), /Word Duel/);
+  });
+
+  it("gives the Single player area's minigame count and names the Gauntlet", () => {
+    const copy = seoCopy("Pixel Quiz", languages, intl);
+    const count = Object.keys(MINIGAME_PROMPT_KINDS).length;
+
+    assert.equal(
+      copy.descriptions["/play"],
+      `Duel the CPU rival in ${count} minigames, Word Strike and Gap Guard among them, or run the Gauntlet, at ${DIFFICULTIES.length} difficulty levels.`,
+    );
   });
 
   it("keeps every description to 150 characters or less, and each one different", () => {
