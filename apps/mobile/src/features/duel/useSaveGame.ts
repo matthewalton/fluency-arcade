@@ -6,12 +6,12 @@ import { type DuelMeta, saveDuel } from "./accountSaves";
 
 /**
  * Sends a signed-in account's solo game (a duel, a Typing race run or a
- * Wordbies run) to the
- * server once, at game over or when the player leaves it mid-game (ADR 0008),
- * through `save` (`saveDuel`, `saveRace` or `saveWordbies`). A guest's game, and one with no
- * round played, sends nothing. Answers whether the game on screen was sent:
- * undefined until its send has finished (and for a game never sent), false
- * when it failed (offline).
+ * Wordbies run) to the server once, at game over or when the player leaves
+ * it mid-game (ADR 0008), through `save` (`saveDuel`, `saveRace` or
+ * `saveWordbies`). A guest's game, and one with no round played, sends
+ * nothing. Answers whether the game on screen was sent: undefined until its
+ * send has finished (and for a game never sent), false when it failed
+ * (offline).
  */
 export function useSaveGame(
   signedIn: boolean,
