@@ -3,7 +3,6 @@
 import {
   canUnlink,
   type ProviderId,
-  PROVIDERS,
 } from "@fluency-arcade/core/features/account/providers";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -12,6 +11,7 @@ import type { LinkResult } from "@/features/account/useAccount";
 import type { Translator } from "@/i18n/translator";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
+import { useScreenAccount } from "../../components/ScreenAccount";
 import { Button } from "../../components/ui/Button";
 import { LinkedTick } from "./LinkedTick";
 import { type UnlinkFailed, useMethodActions } from "./useMethodActions";
@@ -61,6 +61,7 @@ export function SignInMethods({
   onLink: (provider: ProviderId) => Promise<boolean>;
 }) {
   const t = useTranslations();
+  const { shownProviders } = useScreenAccount();
 
   const { busy, unlinkFailed, link, unlink } = useMethodActions(onLink);
   const headingId = useId();
@@ -73,7 +74,7 @@ export function SignInMethods({
         {t("account.signInMethods")}
       </h2>
       <ul className={p.methods}>
-        {PROVIDERS.map((provider) => {
+        {shownProviders.map((provider) => {
           const providerName = t(`account.providers.${provider}`);
           const isLinked = linked.includes(provider);
 

@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 
-import { PROVIDERS } from "@fluency-arcade/core/features/account/providers";
+import {
+  type ProviderId,
+  PROVIDERS,
+} from "@fluency-arcade/core/features/account/providers";
 import { utcDay } from "@fluency-arcade/core/features/daily/daily";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
@@ -69,16 +72,19 @@ test("signing out returns to the guest view, with the providers to sign in again
 
   // The providers are listed, never clicked: no test reaches a real provider.
   const dialog = page.getByRole("dialog", { name: en.account.panelTitle });
-
-  for (const provider of PROVIDERS) {
-    await expect(
-      dialog.getByRole("button", {
-        name: t("account.continueWith", {
-          provider: en.account.providers[provider],
-        }),
+  const providerButton = (provider: ProviderId) =>
+    dialog.getByRole("button", {
+      name: t("account.continueWith", {
+        provider: en.account.providers[provider],
       }),
-    ).toBeVisible();
+    });
+
+  for (const provider of PROVIDERS.filter((id) => id !== "apple")) {
+    await expect(providerButton(provider)).toBeVisible();
   }
+
+  // The tests run without Apple's keys, so no Apple button that would fail.
+  await expect(providerButton("apple")).toBeHidden();
 });
 
 test("deleting the account removes it", async ({
@@ -193,6 +199,12 @@ test("a sign-in method unlinks, and the last one can't be", async ({
     });
 
   await expect(unlink("google")).toBeVisible();
+  // Apple isn't set up in the tests, so it isn't offered as a method.
+  await expect(
+    page.getByRole("button", {
+      name: t("account.linkAria", { provider: en.account.providers.apple }),
+    }),
+  ).toBeHidden();
   await unlink("github").click();
   await expect(
     page.getByRole("button", {

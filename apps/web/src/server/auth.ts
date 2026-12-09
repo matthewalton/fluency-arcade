@@ -1,8 +1,5 @@
 import { expo } from "@better-auth/expo";
-import {
-  type ProviderId,
-  PROVIDERS,
-} from "@fluency-arcade/core/features/account/providers";
+import { PROVIDERS } from "@fluency-arcade/core/features/account/providers";
 import * as Sentry from "@sentry/nextjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -12,35 +9,15 @@ import { giveUsername } from "../features/account/server/usernameStore";
 import { clearSeatNames } from "../features/versus/server/versusRoom";
 import { getDb } from "./db";
 import * as schema from "./schema";
+import { socialProviders } from "./socialProviders";
 
 import "server-only";
 
 /** The mobile app's deep link scheme (`scheme` in `apps/mobile/app.json`). */
 const APP_SCHEME = "fluencyarcade://";
 
-const ENV_PREFIX: Record<ProviderId, string> = {
-  google: "GOOGLE",
-  github: "GITHUB",
-  discord: "DISCORD",
-};
-
-/** Providers whose client id and secret are set; the rest are left out. */
-function socialProviders() {
-  const out: Partial<
-    Record<ProviderId, { clientId: string; clientSecret: string }>
-  > = {};
-
-  for (const id of PROVIDERS) {
-    const clientId = process.env[`${ENV_PREFIX[id]}_CLIENT_ID`];
-    const clientSecret = process.env[`${ENV_PREFIX[id]}_CLIENT_SECRET`];
-
-    if (clientId && clientSecret) {
-      out[id] = { clientId, clientSecret };
-    }
-  }
-
-  return out;
-}
+/** Where Apple's sign-in page posts back from. */
+const APPLE_ORIGIN = "https://appleid.apple.com";
 
 function create() {
   return betterAuth({
@@ -51,7 +28,9 @@ function create() {
     // scheme, and the app sends the same session cookie from its secure
     // store (ADR 0006). The OAuth callback stays this server's.
     plugins: [expo()],
-    trustedOrigins: [APP_SCHEME],
+    // Apple returns to the callback with a form POST from its own origin
+    // (`form_post`), which Better Auth refuses unless that origin is trusted.
+    trustedOrigins: [APP_SCHEME, APPLE_ORIGIN],
     // Session reads trust a signed copy of the session in a cookie for up to
     // 5 minutes instead of asking the database each time, so a revoked
     // session can last that long on a device (#238).

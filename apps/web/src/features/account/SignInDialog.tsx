@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  type ProviderId,
-  PROVIDERS,
-} from "@fluency-arcade/core/features/account/providers";
+import type { ProviderId } from "@fluency-arcade/core/features/account/providers";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -11,13 +8,14 @@ import { useRef, useState } from "react";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
+import { useScreenAccount } from "../../components/ScreenAccount";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
 
 import a from "./account.module.css";
 
 /**
- * Sign-in panel: one button per OAuth provider, the consent line, and a way
+ * Sign-in panel: one button per shown OAuth provider, the consent line, and a way
  * back to guest play. Focus starts on the first provider; ↑ ↓ move along them.
  */
 export function SignInDialog({
@@ -28,6 +26,7 @@ export function SignInDialog({
   onSignIn: (provider: ProviderId) => Promise<boolean>;
 }) {
   const t = useTranslations();
+  const { shownProviders: shown } = useScreenAccount();
 
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [failed, setFailed] = useState(false);
@@ -64,7 +63,7 @@ export function SignInDialog({
     >
       <p className={a.body}>{t("account.panelBody")}</p>
       <div ref={providers} className={a.providers}>
-        {PROVIDERS.map((p, i) => (
+        {shown.map((p, i) => (
           <Button
             key={p}
             ref={i === 0 ? first : undefined}

@@ -556,7 +556,12 @@ export const en = {
     /** The mobile app's sign-in body: the app has no guests (ADR 0008), so it never says play needs no account. */
     appPanelBody: "Keep your best scores and word history on any device.",
     continueWith: "CONTINUE WITH {provider}",
-    providers: { google: "Google", github: "GitHub", discord: "Discord" },
+    providers: {
+      google: "Google",
+      github: "GitHub",
+      discord: "Discord",
+      apple: "Apple",
+    },
     keepGuest: "KEEP PLAYING AS A GUEST",
     signInFailed: "Sign-in didn't start. Try again, or pick another option.",
     accountAria: "Account: {name}",

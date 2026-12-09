@@ -1,8 +1,8 @@
-import { PROVIDERS } from "@fluency-arcade/core/features/account/providers";
 import { getTranslations } from "next-intl/server";
 
 import { ProviderMark } from "../../components/icons/ProviderMark";
 import { Bar, Skeleton } from "../../components/Skeleton";
+import { readShownProviders } from "../../server/socialProviders";
 
 import p from "./accountPage.module.css";
 
@@ -30,7 +30,7 @@ export async function AccountSkeleton() {
           <div className={p.section}>
             <span className={p.label}>{t("account.signInMethods")}</span>
             <ul className={p.methods}>
-              {PROVIDERS.map((provider) => (
+              {readShownProviders().map((provider) => (
                 <li key={provider} className={p.method}>
                   <ProviderMark provider={provider} className={p.mark} />
                   <span className={p.methodName}>
