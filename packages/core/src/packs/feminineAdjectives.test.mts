@@ -112,6 +112,7 @@ const FR: Record<string, string> = {
   généreux: "généreuse",
   mortel: "mortelle",
   gris: "grise",
+  mouillé: "mouillée",
 };
 
 /** Polish feminines end in -a: -y and -ki/-gi drop their last letter for it, any other -i adds it. */

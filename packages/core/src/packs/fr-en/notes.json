@@ -1164,5 +1164,41 @@
   {
     "itemId": "l-automne.autumn",
     "note": "The m is silent: it sounds like \"o-tonn\"."
+  },
+  {
+    "itemId": "la-chaussette.sock",
+    "note": "A sock is une chaussette; a shoe is une chaussure."
+  },
+  {
+    "itemId": "le-raisin.grape",
+    "note": "A false friend: un raisin is a grape; raisins are des raisins secs."
+  },
+  {
+    "itemId": "le-citron.lemon",
+    "note": "A lemon is un citron; a lime is un citron vert."
+  },
+  {
+    "itemId": "la-pêche.peach",
+    "note": "La pêche is a peach and also fishing; péché, with an accent on the e, is sin."
+  },
+  {
+    "itemId": "le-toit.roof",
+    "note": "Le toit is the roof; toi is you."
+  },
+  {
+    "itemId": "le-coude.elbow",
+    "note": "Le coude is the elbow; le cou is the neck."
+  },
+  {
+    "itemId": "le-facteur.postman",
+    "note": "A false friend: le facteur is the postman, not a factor."
+  },
+  {
+    "itemId": "le-voisin.neighbour",
+    "note": "Masculine le voisin, feminine la voisine; the s sounds like z."
+  },
+  {
+    "itemId": "rêver.to-dream",
+    "note": "Rêver is dreaming, in sleep or of a wish; un rêve is a dream."
   }
 ]
