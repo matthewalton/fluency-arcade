@@ -42,25 +42,23 @@ function Ready() {
 }
 
 /**
- * The screens, once the stored session is read: a signed-out player reaches
+ * The screens: a signed-out player reaches
  * only sign-in, and a signed-in one every other screen (ADR 0008: the app
  * has no guests). Expo Router's protected routes send a player to the
  * screens they may see as the session changes, and drop the others from the
  * back stack, so signing out can't go back to the hub. A new screen goes in
- * the signed-in list.
+ * the signed-in list. The stack is always drawn, as Expo Router's
+ * authentication guide does: only the splash waits for the first read of
+ * the stored session, so a later read (the app back in front) never
+ * redraws the screens.
  */
 function Screens() {
   const { data, isPending } = authClient.useSession();
-
-  if (isPending) {
-    return null;
-  }
-
   const signedIn = data != null;
 
   return (
     <>
-      <Ready />
+      {!isPending && <Ready />}
       <Stack
         screenOptions={{
           headerShown: false,
