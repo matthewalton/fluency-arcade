@@ -67,6 +67,8 @@ test("the daily, played to the end through misses, is kept for the account", asy
   ).toBeVisible();
   await expect(done).toContainText(t("daily.day", { n: 1 }));
   await expect(done.getByRole("listitem")).toHaveCount(3);
+  // Its BACK is named for where it goes, not "< BACK", and has focus.
+  await expect(done.getByRole("button", { name: en.menuAria })).toBeFocused();
 
   // Reopening it goes back to the hub, where the card shows it done.
   await page.goto("/daily");
