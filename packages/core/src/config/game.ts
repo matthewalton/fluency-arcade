@@ -302,6 +302,20 @@ export const WORDBOOK = {
   focusWeakGap: 10,
   /** Most focus items FOCUS TODAY picks: as many as a practice duel needs. */
   focusItems: PRACTICE_MIN_MISSED,
+  /** Most DUE items FOCUS TODAY's PRACTISE asks at once, lowest recall chance first. */
+  duePracticeMax: 20,
+  /** Days of right answers the average answer time behind ABOUT N MIN reads. */
+  answerTimeDays: 30,
+  /** The answer time ABOUT N MIN assumes with no right answers in those days. */
+  answerTimeMs: 5_000,
+  /** Answers (Typing race aside) an item needs before it can be a trouble word. */
+  troubleAnswers: 4,
+  /** The highest share right, 0 to 1, a trouble word has. */
+  troubleRight: 0.5,
+  /** Most trouble words FOCUS TODAY lists. */
+  troubleWords: 5,
+  /** Misses in a row, ending at the latest answer, before a trouble word says MISSED THE LAST N. */
+  troubleMissedLast: 2,
   /** Latest answers an opened row's BY GAME dot charts show, across its games. */
   historyAnswers: 20,
   /** The answer times at the bottom and top of a BY GAME dot chart; quicker and slower answers sit at its edges. */

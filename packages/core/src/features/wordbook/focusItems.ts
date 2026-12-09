@@ -5,11 +5,17 @@
  */
 import { WORDBOOK } from "../../config/game.ts";
 import type { AnswerRow } from "../../game/fsrs/dueCards.ts";
-import { FOCUS_KINDS, type FocusKind, focusKindOf } from "./weakSpot.ts";
+import {
+  type Askable,
+  lastMissKinds,
+  pickWay,
+  type PracticePick,
+} from "./dueToday.ts";
+import { type FocusKind, focusKindOf } from "./weakSpot.ts";
 import type { LabelledItem } from "./wordbookLabels.ts";
 
 /** The focus items, in practice order, and the way their practice duel asks them. */
-export type FocusPick = { kind: FocusKind; itemIds: string[] };
+export type FocusPick = PracticePick;
 
 /** DUE first, the lowest recall chance first; then LEARNING, the soonest due first; ties by item id. */
 function ranked(items: readonly LabelledItem[]): string[] {
@@ -29,31 +35,6 @@ function ranked(items: readonly LabelledItem[]): string[] {
   return [...sorted(due), ...sorted(learning)];
 }
 
-/** Each item's kind of its latest miss (Typing race aside); items never missed are absent. */
-function lastMissKinds(rows: readonly AnswerRow[]): Map<string, FocusKind> {
-  const latest = new Map<string, AnswerRow>();
-
-  for (const row of rows) {
-    const seen = latest.get(row.itemId);
-
-    if (
-      row.outcome !== "correct" &&
-      focusKindOf(row.promptKind) &&
-      (!seen || row.at > seen.at)
-    ) {
-      latest.set(row.itemId, row);
-    }
-  }
-
-  return new Map(
-    [...latest].flatMap(([itemId, row]) => {
-      const kind = focusKindOf(row.promptKind);
-
-      return kind ? [[itemId, kind] as const] : [];
-    }),
-  );
-}
-
 /**
  * The focus items among `items` (labelled from `rows`): up to
  * `WORDBOOK.focusItems` DUE then LEARNING items that `askable` says the
@@ -71,8 +52,7 @@ export function focusItems({
   items: readonly LabelledItem[];
   rows: readonly AnswerRow[];
   weak: FocusKind | null;
-  /** The ids among these that a practice duel in this way can ask. */
-  askable: (kind: FocusKind, ids: readonly string[]) => readonly string[];
+  askable: Askable;
 }): FocusPick | null {
   const candidates = ranked(items);
 
@@ -103,20 +83,11 @@ export function focusItems({
   }
 
   const missedIn = lastMissKinds(rows);
-  const scored = FOCUS_KINDS.map((kind) => {
-    const pick = pickIn(kind, candidates);
 
-    return {
-      pick,
-      missed: pick.itemIds.filter((id) => missedIn.get(id) === kind).length,
-    };
-  });
-
-  return scored.reduce((best, s) =>
-    s.missed > best.missed ||
-    (s.missed === best.missed &&
-      s.pick.itemIds.length > best.pick.itemIds.length)
-      ? s
-      : best,
-  ).pick;
+  return pickWay(
+    candidates,
+    (id) => missedIn.get(id),
+    askable,
+    WORDBOOK.focusItems,
+  );
 }
