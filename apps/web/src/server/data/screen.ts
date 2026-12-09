@@ -1,3 +1,4 @@
+import type { ProviderId } from "@fluency-arcade/core/features/account/providers";
 import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -7,6 +8,7 @@ import { loadDailyStatus } from "../../features/daily/server/data/daily";
 import { readChosenPack } from "../../features/language/server/chosenPack";
 import { readMissedCount } from "../../features/wordbook/server/data/wordbookItems";
 import { WORDBOOK_TAG } from "../../features/wordbook/server/wordbookPage";
+import { readShownProviders } from "../socialProviders";
 import { loadBests } from "./bests";
 import { type AccountUser, getCurrentUser } from "./user";
 
@@ -22,6 +24,8 @@ export type ScreenAccount = {
   missedCount: number | null;
   /** Today's daily challenge in the chosen pack, for the account menu's DAILY row; null for a guest. */
   daily: DailyStatus | null;
+  /** The sign-in providers shown on the sign-in panel and the account page's methods, in order. */
+  providers: ProviderId[];
 };
 
 /** What a page's Suspense hole reads for its screen: the chosen pack and the account. */
@@ -29,13 +33,6 @@ export type Screen = {
   /** The pack the `wd-pack` cookie names; null before a language is chosen (ADR 0011). */
   packId: string | null;
   account: ScreenAccount;
-};
-
-const GUEST: ScreenAccount = {
-  user: null,
-  bests: null,
-  missedCount: null,
-  daily: null,
 };
 
 /** `readMissedCount`, private and updated with the Wordbook when a duel is recorded. */
@@ -54,8 +51,19 @@ export async function loadScreen(): Promise<Screen> {
     getCurrentUser(),
   ]);
 
+  const providers = readShownProviders();
+
   if (!user) {
-    return { packId, account: GUEST };
+    return {
+      packId,
+      account: {
+        user: null,
+        bests: null,
+        missedCount: null,
+        daily: null,
+        providers,
+      },
+    };
   }
 
   const shown = shownPackId(packId);
@@ -65,5 +73,5 @@ export async function loadScreen(): Promise<Screen> {
     loadDailyStatus(user.id, shown),
   ]);
 
-  return { packId, account: { user, bests, missedCount, daily } };
+  return { packId, account: { user, bests, missedCount, daily, providers } };
 }
