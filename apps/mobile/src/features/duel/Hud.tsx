@@ -1,14 +1,11 @@
 import { RULES } from "@fluency-arcade/core/config/game";
-import type { DuelState } from "@fluency-arcade/core/game/duel";
+import { type DuelState, padScore } from "@fluency-arcade/core/game/duel";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { HeartRow } from "@/components/ui/HeartRow";
 import { DailyProgress } from "@/features/daily/DailySquares";
 import { colors, fonts } from "@/theme/theme";
-
-/** A score as the four digits the game shows (0110). */
-const padScore = (score: number) => String(score).padStart(4, "0");
 
 /** Top of the board: your hearts, the score, and stage progress underneath (a daily challenge's squares instead). */
 export function Hud({ state }: { state: DuelState }) {

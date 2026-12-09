@@ -125,6 +125,9 @@ export type DuelAction =
       game?: RoundMinigameId;
     };
 
+/** A score as the HUD and the best plates show it: four digits, zero-padded. */
+export const padScore = (score: number) => String(score).padStart(4, "0");
+
 /** The rounds the player lost, for the review list at game over. */
 export function missesOf(rounds: PlayedRound[]): Miss[] {
   return rounds.filter((r): r is Miss => r.reason !== "correct");
