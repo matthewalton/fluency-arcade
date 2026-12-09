@@ -5,9 +5,10 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { type DuelMeta, saveDuel } from "./accountSaves";
 
 /**
- * Sends a signed-in account's solo game (a duel or a Typing race run) to the
+ * Sends a signed-in account's solo game (a duel, a Typing race run or a
+ * Wordbies run) to the
  * server once, at game over or when the player leaves it mid-game (ADR 0008),
- * through `save` (`saveDuel` or `saveRace`). A guest's game, and one with no
+ * through `save` (`saveDuel`, `saveRace` or `saveWordbies`). A guest's game, and one with no
  * round played, sends nothing. Answers whether the game on screen was sent:
  * undefined until its send has finished (and for a game never sent), false
  * when it failed (offline).
