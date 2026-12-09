@@ -1,6 +1,5 @@
 import type { PromptKind } from "../../game/types.ts";
-import type { DueItem } from "./dueToday.ts";
-import type { FocusPick } from "./focusItems.ts";
+import type { DueItem, PracticePick } from "./dueToday.ts";
 import type { GameRow } from "./gameRows.ts";
 import type { Label } from "./itemLabel.ts";
 import type { ProgressWeek } from "./progressWeeks.ts";
@@ -97,7 +96,7 @@ export type AppBoards = {
   /** Null when no prompt kind stands out this week. */
   weak: WeakSpot | null;
   /** Null with nothing DUE or LEARNING. */
-  focus: (Omit<FocusPick, "itemIds"> & { items: FocusItem[] }) | null;
+  focus: (Omit<PracticePick, "itemIds"> & { items: FocusItem[] }) | null;
 };
 
 export type AppWordbook = { book: WordbookGroups; boards: AppBoards };

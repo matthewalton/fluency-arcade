@@ -14,9 +14,6 @@ import {
 import { type FocusKind, focusKindOf } from "./weakSpot.ts";
 import type { LabelledItem } from "./wordbookLabels.ts";
 
-/** The focus items, in practice order, and the way their practice duel asks them. */
-export type FocusPick = PracticePick;
-
 /** DUE first, the lowest recall chance first; then LEARNING, the soonest due first; ties by item id. */
 function ranked(items: readonly LabelledItem[]): string[] {
   const due = items.flatMap((i) =>
@@ -53,14 +50,14 @@ export function focusItems({
   rows: readonly AnswerRow[];
   weak: FocusKind | null;
   askable: Askable;
-}): FocusPick | null {
+}): PracticePick | null {
   const candidates = ranked(items);
 
   if (candidates.length === 0) {
     return null;
   }
 
-  const pickIn = (kind: FocusKind, ids: readonly string[]): FocusPick => {
+  const pickIn = (kind: FocusKind, ids: readonly string[]): PracticePick => {
     const can = new Set(askable(kind, ids));
 
     return {
