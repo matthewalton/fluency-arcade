@@ -3688,7 +3688,7 @@
     "orders": ["Avant la fin du film elle est partie."]
   },
   {
-    "id": "gap.soup-hot-today",
+    "id": "gap.the-soup-is-hot",
     "kind": "gap",
     "tests": "grammar.definite-article",
     "sentence": "___ soupe est chaude.",
@@ -3715,7 +3715,7 @@
     "options": ["un", "une", "des"]
   },
   {
-    "id": "gap.strawberry-eat-dessert",
+    "id": "gap.she-eats-strawberry",
     "kind": "gap",
     "tests": "grammar.indefinite-article",
     "sentence": "Elle mange ___ fraise.",
@@ -3751,7 +3751,7 @@
     "options": ["Ce", "Cette", "Ces"]
   },
   {
-    "id": "gap.jam-on-bread",
+    "id": "gap.would-like-jam",
     "kind": "gap",
     "tests": "grammar.partitive",
     "sentence": "Je voudrais ___ confiture.",
