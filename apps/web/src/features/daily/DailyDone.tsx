@@ -39,6 +39,7 @@ export function DailyDone({
         <Button
           variant="outlined"
           className={styles.back}
+          aria-label={t("menuAria")}
           // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the next action at game over (docs/standards.md section 6).
           autoFocus
           onClick={onBack}
