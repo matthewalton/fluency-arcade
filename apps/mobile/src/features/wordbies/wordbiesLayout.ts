@@ -20,8 +20,22 @@ export const WORDBIE_SIZE = { width: 32 * ART, height: 40 * ART };
 /** A word tag's type and edges. */
 export const TAG = { font: 15, padY: 3, padX: 7, edge: 3, maxWidth: 112 };
 
-/** One line of tag, edges and all. */
-const TAG_HEIGHT = TAG.font * 1.15 + 2 * TAG.padY + 2 * TAG.edge;
+/**
+ * The answer line a tag fills in under its prompt from half its walk (#685):
+ * a little smaller, letters spaced so they read one by one, and always one
+ * line, its type shrinking for a long answer, so a tag never grows past it.
+ */
+export const HINT = {
+  font: Math.round(TAG.font * 0.9),
+  lineHeight: Math.round(TAG.font * 0.9) + 1,
+  spacing: 1.5,
+  lines: 1,
+  minScale: 0.5,
+};
+
+/** A tag with a one-line prompt and its answer line, edges and all. */
+const TAG_HEIGHT =
+  TAG.font * 1.15 + HINT.lineHeight + 2 * TAG.padY + 2 * TAG.edge;
 
 /** A tag at level 0 sits this far above its Wordbie's feet; each level lifts it one tag and a small gap. */
 export const TAG_BASE = WORDBIE_SIZE.height + 6;

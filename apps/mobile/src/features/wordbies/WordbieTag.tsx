@@ -1,0 +1,98 @@
+import type { Wordbie } from "@fluency-arcade/core/features/wordbies/wordbies";
+import {
+  hintLetters,
+  maskedAnswer,
+} from "@fluency-arcade/core/features/wordbies/wordbiesHints";
+import type { LangText as LangTextValue } from "@fluency-arcade/core/game/types";
+import { StyleSheet, View } from "react-native";
+
+import { LangText } from "@/components/LangText";
+import { colors } from "@/theme/theme";
+
+import { HINT, TAG, WORDBIE_SIZE } from "./wordbiesLayout";
+
+/**
+ * A Wordbie's word on its paper tag, centred over it at `bottom`: edged red
+ * on the one closest to Stik, teal once knocked out, red once it reached
+ * Stik. `hint` is the answer filling in under a walking Wordbie's word.
+ */
+export function Tag({
+  t,
+  hint,
+  bottom,
+  tone,
+}: {
+  t: LangTextValue;
+  hint?: LangTextValue | null;
+  bottom: number;
+  tone: "plain" | "closest" | "hit" | "miss";
+}) {
+  return (
+    <View pointerEvents="none" style={[styles.tagSlot, { bottom }]}>
+      <View
+        style={[
+          styles.tag,
+          tone === "closest" && styles.tagClosest,
+          tone === "hit" && styles.tagHit,
+          tone === "miss" && styles.tagMiss,
+        ]}
+      >
+        <LangText
+          t={t}
+          style={[styles.tagText, tone === "miss" && styles.tagTextMiss]}
+        />
+        {hint && (
+          <LangText
+            t={hint}
+            numberOfLines={HINT.lines}
+            adjustsFontSizeToFit
+            minimumFontScale={HINT.minScale}
+            style={[styles.tagText, styles.hint]}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** The answer a walking Wordbie's tag shows at `at`, a `_` for each letter still hidden; null before its first letter. */
+export function hintAt(wordbie: Wordbie, at: number): LangTextValue | null {
+  const shown = hintLetters(wordbie, at);
+  const { text, lang, dir } = wordbie.round.reveal;
+
+  return shown > 0 ? { text: maskedAnswer(text, shown), lang, dir } : null;
+}
+
+const styles = StyleSheet.create({
+  // As wide as the widest tag, centred on the Wordbie, so the tag centres in it.
+  tagSlot: {
+    position: "absolute",
+    left: (WORDBIE_SIZE.width - TAG.maxWidth) / 2,
+    width: TAG.maxWidth,
+    alignItems: "center",
+  },
+  tag: {
+    paddingHorizontal: TAG.padX,
+    paddingVertical: TAG.padY,
+    backgroundColor: colors.board,
+    borderWidth: TAG.edge,
+    borderColor: colors.night,
+    boxShadow: `4px 4px 0 ${colors.night}`,
+  },
+  tagClosest: { borderColor: colors.rivalInk },
+  tagHit: { backgroundColor: colors.player },
+  // Game over's miss colour.
+  tagMiss: { backgroundColor: colors.wrongInk },
+  tagTextMiss: { color: colors.board },
+  hint: {
+    fontSize: HINT.font,
+    lineHeight: HINT.lineHeight,
+    letterSpacing: HINT.spacing,
+  },
+  tagText: {
+    fontSize: TAG.font,
+    lineHeight: Math.round(TAG.font * 1.15),
+    color: colors.ink,
+    textAlign: "center",
+  },
+});

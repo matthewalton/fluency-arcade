@@ -1,6 +1,6 @@
 /**
  * Unit tests for how the app draws a Wordbies run: the walk's steps, how high a word tag sits in a scene the keyboard has made
- * short, and the app going to the background pausing the run.
+ * short, room for a tag's answer line (#685), and the app going to the background pausing the run.
  *
  *   pnpm test
  */
@@ -9,7 +9,10 @@ import { describe, it } from "node:test";
 
 import { ART } from "../../lib/pixelSteps.ts";
 import {
+  GROUND,
+  HINT,
   runPauseAction,
+  TAG,
   TAG_BASE,
   TAG_LIFT,
   tagBottom,
@@ -39,6 +42,29 @@ describe("tagBottom", () => {
     const short = TAG_BASE + TAG_LIFT;
 
     assert.equal(tagBottom(1, short), TAG_BASE - TAG_LIFT);
+  });
+
+  it("keeps the top level's tag inside the scene when it steps down", () => {
+    const top = tagBottom(2, TAG_BASE);
+
+    assert.ok(top < TAG_BASE);
+    assert.ok(GROUND + top >= 0);
+  });
+});
+
+describe("a tag with its answer line", () => {
+  // A one-line prompt over its answer line, edges and all.
+  const height =
+    TAG.font * 1.15 + HINT.lineHeight + 2 * TAG.padY + 2 * TAG.edge;
+
+  it("fits under the tag a level above", () => {
+    assert.ok(TAG_BASE + height < tagBottom(1, 400));
+    assert.ok(tagBottom(1, 400) + height < tagBottom(2, 400));
+  });
+
+  it("keeps a long masked answer on one line, shrinking it to fit the tag", () => {
+    assert.equal(HINT.lines, 1);
+    assert.ok(HINT.minScale > 0 && HINT.minScale < 1);
   });
 });
 
