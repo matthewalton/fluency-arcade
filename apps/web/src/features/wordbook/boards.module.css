@@ -176,6 +176,11 @@
   border-bottom: 2px solid var(--track);
 }
 
+/* The fifth row sits on the box's own border. */
+.troubleRow:nth-child(5) {
+  border-bottom: 0;
+}
+
 .troubleWord {
   display: flex;
   flex: 1 1 auto;
