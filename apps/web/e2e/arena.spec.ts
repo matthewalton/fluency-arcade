@@ -372,6 +372,11 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(controls(page).live).toBeVisible();
   await page.unroute(/\/api\/arena\/[0-9a-f-]{36}/);
 
+  // Mid-match, BACK tells screen readers that leaving loses the match.
+  const leaveLink = page.getByRole("link", { name: en.arena.leaveAria });
+
+  await expect(leaveLink).toBeVisible();
+
   // A right answer breaks none of the rival's hearts (ADR 0026); each wrong
   // one breaks one of your own. Neither player waits on the other.
   await Promise.all([
@@ -388,6 +393,12 @@ test("two players on different packs play a rated Arena match", async ({
   await expect(
     rival.getByRole("button", { name: en.arena.rematch }),
   ).toBeVisible();
+  // Once it's over, leaving costs nothing: BACK is plain again.
+  await expect(
+    page.getByRole("button", { name: en.arena.rematch }),
+  ).toBeVisible();
+  await expect(leaveLink).toBeHidden();
+  await expect(page.getByRole("link", { name: en.menuAria })).toBeVisible();
 
   // The winner's door shows the new rating.
   await page.goto("/multiplayer");
