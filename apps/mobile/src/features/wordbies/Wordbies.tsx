@@ -27,10 +27,10 @@ import { WordbiesScene } from "./WordbiesScene";
  * A Wordbies run in the duel frame (round 53, `Wd53AApp`): BACK and sound
  * in the bar, then WORDBIES on the plate, the HUD and wave bar, the
  * graveyard and the answer input on the board, or game over in their place.
- * A signed-in account's run keeps its best score and word history; a
- * guest's keeps nothing, and its missed items this way come in early,
- * read again once a run is saved. `best` is the account's best in this
- * pack, read before the run mounts; null for a guest.
+ * A signed-in account's run keeps its best score and word history, and its
+ * missed items this way come in early (read again once a run is saved); a
+ * guest's keeps nothing. `best` is the account's best in this pack, read
+ * before the run mounts; null for a guest.
  */
 export function Wordbies({
   pack,
