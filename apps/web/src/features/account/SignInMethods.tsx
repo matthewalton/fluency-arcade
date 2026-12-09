@@ -61,7 +61,7 @@ export function SignInMethods({
   onLink: (provider: ProviderId) => Promise<boolean>;
 }) {
   const t = useTranslations();
-  const { providers } = useScreenAccount();
+  const { shownProviders } = useScreenAccount();
 
   const { busy, unlinkFailed, link, unlink } = useMethodActions(onLink);
   const headingId = useId();
@@ -74,7 +74,7 @@ export function SignInMethods({
         {t("account.signInMethods")}
       </h2>
       <ul className={p.methods}>
-        {providers.map((provider) => {
+        {shownProviders.map((provider) => {
           const providerName = t(`account.providers.${provider}`);
           const isLinked = linked.includes(provider);
 

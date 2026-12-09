@@ -25,7 +25,7 @@ export type ScreenAccount = {
   /** Today's daily challenge in the chosen pack, for the account menu's DAILY row; null for a guest. */
   daily: DailyStatus | null;
   /** The sign-in providers shown on the sign-in panel and the account page's methods, in order. */
-  providers: ProviderId[];
+  shownProviders: ProviderId[];
 };
 
 /** What a page's Suspense hole reads for its screen: the chosen pack and the account. */
@@ -51,7 +51,7 @@ export async function loadScreen(): Promise<Screen> {
     getCurrentUser(),
   ]);
 
-  const providers = readShownProviders();
+  const shownProviders = readShownProviders();
 
   if (!user) {
     return {
@@ -61,7 +61,7 @@ export async function loadScreen(): Promise<Screen> {
         bests: null,
         missedCount: null,
         daily: null,
-        providers,
+        shownProviders,
       },
     };
   }
@@ -73,5 +73,8 @@ export async function loadScreen(): Promise<Screen> {
     loadDailyStatus(user.id, shown),
   ]);
 
-  return { packId, account: { user, bests, missedCount, daily, providers } };
+  return {
+    packId,
+    account: { user, bests, missedCount, daily, shownProviders },
+  };
 }

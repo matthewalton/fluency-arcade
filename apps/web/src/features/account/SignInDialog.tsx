@@ -26,7 +26,7 @@ export function SignInDialog({
   onSignIn: (provider: ProviderId) => Promise<boolean>;
 }) {
   const t = useTranslations();
-  const { providers: shown } = useScreenAccount();
+  const { shownProviders: shown } = useScreenAccount();
 
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [failed, setFailed] = useState(false);
