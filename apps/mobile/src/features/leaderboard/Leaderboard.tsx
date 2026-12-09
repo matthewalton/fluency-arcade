@@ -14,6 +14,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import { leaderboardsQuery } from "@/features/gauntlet/gauntletReads";
 import { SoundButton } from "@/features/sound/SoundButton";
+import { goBack } from "@/lib/goBack";
 import { useClock } from "@/lib/useClock";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -38,7 +39,11 @@ export function Leaderboard({ packId }: { packId: string }) {
   // The server's clock, moved on by the time since it was read: the week resets when the server says so. The device's clock until it is read (and offline).
   const now = data ? data.now + (deviceNow - dataUpdatedAt) : deviceNow;
   const target = getPackShell(packId).meta.target;
-  const playGauntlet = () => router.dismissTo("/play");
+  // The Gauntlet opens on top of the minigames page, whichever way the board was reached.
+  const playGauntlet = () => {
+    router.dismissTo("/play");
+    router.push("/gauntlet");
+  };
 
   return (
     <Screen>
@@ -47,7 +52,7 @@ export function Leaderboard({ packId }: { packId: string }) {
           variant="quiet"
           label="<"
           accessibilityLabel={t("nav.backAria")}
-          onPress={() => router.back()}
+          onPress={() => goBack(router, "/play")}
           style={styles.back}
         />
         <SoundButton />

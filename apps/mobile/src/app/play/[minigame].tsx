@@ -14,6 +14,7 @@ import {
   type MobileMinigameId,
 } from "@/game/minigames/mobileMinigames";
 import { RaceScreen } from "@/game/minigames/typing-race/RaceScreen";
+import { goBack } from "@/lib/goBack";
 
 /**
  * The minigame in the route, in the chosen language and settings: a solo
@@ -62,7 +63,7 @@ function PlayDuel({
 }) {
   const router = useRouter();
   const { difficulty, direction } = useSettings();
-  const onBack = () => router.dismissTo("/play");
+  const onBack = () => goBack(router, "/play");
   const pack = use(loadPack(packId));
   const speaks = useSpeaks(pack.meta.target.code);
 

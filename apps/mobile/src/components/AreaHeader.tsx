@@ -4,25 +4,25 @@ import { useTranslations } from "use-intl";
 
 import { PixelButton } from "@/components/ui/PixelButton";
 import { SoundButton } from "@/features/sound/SoundButton";
+import { goBack } from "@/lib/goBack";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 /**
  * An area's top: BACK and the sound button, then the area's title on a strip
  * in its colour (`strip`), with its shadow (`shadow`, black by default), on
- * its own row. BACK goes to `back`, the hub by default, after `onBack`.
+ * its own row. BACK goes to the screen the player came from, or to `back`
+ * (the hub by default) when the app opened straight onto this one.
  */
 export function AreaHeader({
   title,
   strip,
   shadow = colors.shadow,
   back = "/",
-  onBack,
 }: {
   title: string;
   strip: string;
   shadow?: string;
   back?: "/" | "/single-player" | "/multiplayer" | "/versus";
-  onBack?: () => void;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -34,10 +34,7 @@ export function AreaHeader({
           variant="quiet"
           label="<"
           accessibilityLabel={t("nav.backAria")}
-          onPress={() => {
-            onBack?.();
-            router.dismissTo(back);
-          }}
+          onPress={() => goBack(router, back)}
           style={styles.back}
         />
         <SoundButton />

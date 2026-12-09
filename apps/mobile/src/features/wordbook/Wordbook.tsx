@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
+import { goBack } from "@/lib/goBack";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import { Book } from "./Book";
@@ -47,7 +48,7 @@ export function Wordbook({ packId }: { packId: string }) {
               variant="quiet"
               label="<"
               accessibilityLabel={t("nav.backAria")}
-              onPress={() => router.dismissTo("/")}
+              onPress={() => goBack(router, "/")}
               style={styles.back}
             />
           </View>

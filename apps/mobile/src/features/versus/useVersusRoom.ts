@@ -294,7 +294,6 @@ export function useVersusRoom(code: string) {
     sendWords: (from: number, words: readonly string[]) =>
       move((token) => calls.sendRaceWords(code, token, from, words)),
     rematch: () => move((token) => calls.requestRematch(code, token)),
-    leave,
   };
 }
 

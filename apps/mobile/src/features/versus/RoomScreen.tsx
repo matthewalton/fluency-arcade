@@ -28,8 +28,8 @@ type Ready = Extract<VersusRoomState, { status: "ready" }>;
 /**
  * A versus room, as the web's /versus/<code> (ADR 0012): the waiting room,
  * then the countdown and the match, then game over and rematches. MENU
- * leaves the room for the hub; BACK in the waiting room leaves it for the
- * Versus page.
+ * leaves the room for the hub; BACK in the waiting room goes back to the
+ * screen it came from. Any way out leaves the room.
  */
 export function RoomScreen({ code }: { code: string }) {
   const t = useTranslations();
@@ -59,10 +59,8 @@ export function RoomScreen({ code }: { code: string }) {
     }
   }, [roomPackId]);
 
-  const menu = () => {
-    room.leave();
-    router.dismissTo("/");
-  };
+  // The room is left as its screen goes (`useVersusRoom`), whichever way out.
+  const menu = () => router.dismissTo("/");
 
   return (
     <Screen>
@@ -138,7 +136,6 @@ function RoomPhase({
         snapshot={state.snapshot}
         seat={state.seat}
         pack={getPackShell(packId)}
-        onLeave={room.leave}
       />
     );
   }

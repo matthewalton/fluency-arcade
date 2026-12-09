@@ -29,10 +29,14 @@ export function DailyDuel({
   pack,
   day,
   onBack,
+  onDone,
 }: {
   pack: LanguagePack;
   day: string;
+  /** BACK mid-run: the screen the player came from. */
   onBack: () => void;
+  /** BACK once the run is over: the hub, leaving the finished daily out of history. */
+  onDone: () => void;
 }) {
   const t = useTranslations();
   const reduceMotion = useReduceMotion();
@@ -61,12 +65,14 @@ export function DailyDuel({
       ? undefined
       : { status: sent && !isError ? (data?.status ?? null) : null };
 
+  const over = state.phase === "gameOver";
+
   return (
     <Screen>
-      <DuelFrame name={t("daily.tag")} onBack={onBack}>
+      <DuelFrame name={t("daily.tag")} onBack={over ? onDone : onBack}>
         <Hud state={state} />
-        {state.phase === "gameOver" ? (
-          <DailyDone state={state} load={load} onBack={onBack} />
+        {over ? (
+          <DailyDone state={state} load={load} onBack={onDone} />
         ) : (
           <>
             <PromptBoard
