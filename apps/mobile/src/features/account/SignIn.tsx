@@ -2,7 +2,6 @@ import {
   type ProviderId,
   PROVIDERS,
 } from "@fluency-arcade/core/features/account/providers";
-import { useRouter } from "expo-router";
 import { openBrowserAsync } from "expo-web-browser";
 import { type ReactNode, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -43,13 +42,13 @@ function Consent() {
 }
 
 /**
- * Sign-in: one button per OAuth provider, the same ones as the web's sign-in
- * panel, the consent line, and a way back to guest play. A provider's page
- * opens in the system browser sheet; signed in, the player is back on the hub.
+ * Sign-in, the only screen a signed-out player reaches (the app has no
+ * guests): one button per OAuth provider, the same ones as the web's sign-in
+ * panel, and the consent line. A provider's page opens in the system browser
+ * sheet; once the session is in, the protected routes open the first screen.
  */
 export function SignIn() {
   const t = useTranslations();
-  const router = useRouter();
   const [busy, setBusy] = useState<ProviderId | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -62,15 +61,8 @@ export function SignIn() {
         provider,
         callbackURL: "/",
       });
-      // Closing the browser sheet is no error: the player is still a guest.
-      const session = error ? null : await authClient.getSession();
 
-      if (session?.data) {
-        router.dismissTo("/");
-
-        return;
-      }
-
+      // Closing the browser sheet is no error: the player stays here.
       setFailed(error != null);
     } catch {
       // Offline, or the server can't be reached.
@@ -82,13 +74,6 @@ export function SignIn() {
 
   return (
     <Screen>
-      <PixelButton
-        variant="quiet"
-        label={`< ${t("nav.back")}`}
-        accessibilityLabel={t("nav.back")}
-        onPress={() => router.back()}
-        style={styles.back}
-      />
       <View style={styles.panel}>
         <Text accessibilityRole="header" style={styles.title}>
           {t("account.panelTitle")}
@@ -113,18 +98,12 @@ export function SignIn() {
           </Text>
         )}
         <Consent />
-        <PixelButton
-          variant="quiet"
-          label={t("account.keepGuest")}
-          onPress={() => router.back()}
-        />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  back: { alignSelf: "flex-start", paddingHorizontal: 12 },
   // Room for the buttons' shadows.
   panel: { gap: 18, paddingTop: 28, paddingRight: 8 },
   title: {
