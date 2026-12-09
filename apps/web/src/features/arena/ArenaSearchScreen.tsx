@@ -70,7 +70,7 @@ export function ArenaSearchScreen({ packId }: { packId: string }) {
   const reach = searchWindow(seconds * 1000);
 
   return (
-    <div className={a.searchWrap}>
+    <main className={a.searchWrap}>
       <section
         className={a.search}
         role="status"
@@ -123,6 +123,6 @@ export function ArenaSearchScreen({ packId }: { packId: string }) {
         </div>
         <SearchFoot failed={failed} retry={retry} />
       </section>
-    </div>
+    </main>
   );
 }

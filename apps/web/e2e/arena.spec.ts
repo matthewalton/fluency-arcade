@@ -56,12 +56,14 @@ const arenaDoor = (page: Page) =>
 /** Opens the Multiplayer page and presses FIND OPPONENT. */
 async function findOpponent(page: Page) {
   await page.goto("/multiplayer");
+  await expect(page.getByRole("main")).toBeVisible();
   const door = arenaDoor(page);
 
   await expectHydrated(door);
   await expect(door).toContainText(String(ARENA.startRating));
   await door.click();
   await expect(page).toHaveURL("/arena");
+  await expect(page.getByRole("main")).toBeVisible();
 }
 
 /** Every option's name, without the key number in front. */

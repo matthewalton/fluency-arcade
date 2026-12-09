@@ -10,6 +10,8 @@ import { AreaScreen } from "@/features/hub/AreaScreen";
 import { shownPackId } from "@/features/language/packCookie";
 import { loadScreen } from "@/server/data/screen";
 
+import n from "@/components/nav.module.css";
+
 /** Accounts only, so it is not indexed. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -20,10 +22,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The shell is static; the search starts once the chosen pack and the account are read. */
+/**
+ * The shell is static; the search starts once the chosen pack and the account
+ * are read. The fallback holds an empty main landmark, so the page has one
+ * while it loads.
+ */
 export default function ArenaPage() {
   return (
-    <Suspense fallback={<AreaFallback screen="arena" />}>
+    <Suspense
+      fallback={
+        <AreaFallback screen="arena">
+          <main className={n.hubMain} />
+        </AreaFallback>
+      }
+    >
       <Area />
     </Suspense>
   );
