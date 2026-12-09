@@ -12,6 +12,7 @@ import { Screen } from "@/components/Screen";
 import { DailyDuel } from "@/features/daily/DailyDuel";
 import { dailyQuery } from "@/features/daily/dailyStatus";
 import { useSettings } from "@/features/settings/SettingsProvider";
+import { goBack } from "@/lib/goBack";
 
 /** The daily challenge in the chosen language. */
 export default function Daily() {
@@ -64,6 +65,11 @@ function DailyRun({
   }
 
   return (
-    <DailyDuel pack={pack} day={day} onBack={() => router.dismissTo("/")} />
+    <DailyDuel
+      pack={pack}
+      day={day}
+      onBack={() => goBack(router, "/")}
+      onDone={() => router.dismissTo("/")}
+    />
   );
 }
