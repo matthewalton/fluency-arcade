@@ -1,4 +1,4 @@
-import type { WordbookBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
+import type { AppBoards } from "@fluency-arcade/core/features/wordbook/wordbook";
 import { targetText } from "@fluency-arcade/core/game/types";
 import { findItem } from "@fluency-arcade/core/packs/index";
 import type { LanguagePack } from "@fluency-arcade/core/packs/types";
@@ -16,7 +16,7 @@ export function FocusChips({
   items,
 }: {
   pack: LanguagePack;
-  items: NonNullable<WordbookBoards["focus"]>["items"];
+  items: NonNullable<AppBoards["focus"]>["items"];
 }) {
   const t = useTranslations();
 

@@ -6,9 +6,9 @@ import { byLabel, type ItemLabel } from "./itemLabel.ts";
 import type { ProgressWeek } from "./progressWeeks.ts";
 import { FOCUS_KINDS, type FocusKind, type WeakSpot } from "./weakSpot.ts";
 import type {
+  AppBoards,
   AppWordbook,
   GroupedEntry,
-  WordbookBoards,
   WordbookDetail,
   WordbookEntry,
   WordbookGroups,
@@ -213,13 +213,13 @@ const isFocusItem = (v: unknown) =>
   typeof v.itemId === "string" &&
   (v.label === "due" || v.label === "learning");
 
-const isFocus = (v: unknown): v is NonNullable<WordbookBoards["focus"]> =>
+const isFocus = (v: unknown): v is NonNullable<AppBoards["focus"]> =>
   isRecord(v) &&
   isFocusKind(v.kind) &&
   Array.isArray(v.items) &&
   v.items.every(isFocusItem);
 
-const isBoards = (v: unknown): v is WordbookBoards =>
+const isBoards = (v: unknown): v is AppBoards =>
   isRecord(v) &&
   Array.isArray(v.weeks) &&
   v.weeks.every(isWeek) &&

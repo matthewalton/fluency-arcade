@@ -2,23 +2,16 @@ import { PRACTICE_MIN_MISSED } from "@fluency-arcade/core/config/game";
 import { en } from "@fluency-arcade/core/i18n/en";
 import { expect, type Page } from "@playwright/test";
 
-import {
-  GAP,
-  right,
-  seedHistory,
-  WORDS,
-  wrong,
-  wrongGap,
-} from "./fixtures/history";
+import { right, seedHistory, WORDS, wrong } from "./fixtures/history";
 import { expectHydrated } from "./fixtures/hydration";
 import { test } from "./fixtures/signedIn";
 import { t } from "./fixtures/text";
 import { group, openWordbook } from "./fixtures/wordbook";
 
 /**
- * FOCUS TODAY and PROGRESS over the Wordbook's list (#599): a new account's
- * first week, the weak spot and its focus items, and PROGRESS's counts
- * jumping to their groups over its weekly charts.
+ * FOCUS TODAY and PROGRESS over the Wordbook's list (#599, #661): a new
+ * account's first week, the trouble words, DUE TODAY following the search,
+ * and PROGRESS's counts jumping to their groups over its weekly charts.
  */
 
 const focus = (page: Page) =>
@@ -41,43 +34,31 @@ test("a new account sees its first week and nothing to practise yet", async ({
   ).toHaveAttribute("href", "/play");
 });
 
-test("the weak spot picks its focus items, and PRACTISE waits for enough", async ({
+test("trouble words list the items the account keeps missing, over all time", async ({
   page,
   signedIn,
 }) => {
-  const others = WORDS.filter((w) => w.id !== GAP.tests).slice(0, 12);
+  const [trouble, fine] = [WORDS[5], WORDS[6]];
 
   await seedHistory(signedIn.id, [
-    { daysAgo: 1, rounds: others.map((w) => right(w)) },
-    {
-      daysAgo: 1,
-      minigameId: "gap-guard",
-      rounds: Array.from({ length: 10 }, () => wrongGap()),
-    },
+    { daysAgo: 20, rounds: [right(trouble), right(fine)] },
+    ...[3, 2, 1].map((daysAgo) => ({
+      daysAgo,
+      rounds: [wrong(trouble), right(fine)],
+    })),
   ]);
   await openWordbook(page);
 
-  await expect(focus(page)).toContainText(
-    t("wordbook.focus.weakLine", {
-      kind: en.wordbook.focus.kinds.gap,
-      right: 0,
-      rest: 100,
-    }),
+  const rows = focus(page)
+    .getByRole("group", { name: en.wordbook.focus.troubleTitle })
+    .getByRole("listitem");
+
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText(trouble.target);
+  await expect(rows).toContainText(
+    t("wordbook.focus.troubleRight", { right: 1, total: 4 }),
   );
-  await expect(focus(page)).toContainText(t("wordbook.focus.count", { n: 1 }));
-  await expect(
-    focus(page)
-      .getByRole("list", { name: en.wordbook.focus.itemsLabel })
-      .getByRole("listitem"),
-  ).toHaveCount(1);
-  await expect(
-    focus(page).getByRole("button", {
-      name: t("wordbook.focus.practiseTooFew", {
-        n: PRACTICE_MIN_MISSED,
-        count: 1,
-      }),
-    }),
-  ).toBeDisabled();
+  await expect(rows).toContainText(t("wordbook.focus.troubleMissed", { n: 3 }));
 });
 
 test("PROGRESS's counts jump to their groups, over its weekly charts", async ({
@@ -122,7 +103,7 @@ test("PROGRESS's counts jump to their groups, over its weekly charts", async ({
   await expect(group(page, "solid")).toBeInViewport();
 });
 
-test("FOCUS TODAY counts the DUE items and PROGRESS the ones due tomorrow, both following the search", async ({
+test("DUE TODAY counts the DUE items and PROGRESS the ones due tomorrow, both following the search", async ({
   page,
   signedIn,
 }) => {
@@ -138,17 +119,35 @@ test("FOCUS TODAY counts the DUE items and PROGRESS the ones due tomorrow, both 
   ]);
   await openWordbook(page);
 
-  const due = (n: number) =>
-    focus(page).getByText(t("wordbook.focus.due", { n }));
+  // Too few for a practice duel: the disabled block says why.
+  const dueOff = (n: number, tomorrow: number) =>
+    focus(page).getByRole("button", {
+      name: t("wordbook.focus.dueOffAria", {
+        n,
+        need: PRACTICE_MIN_MISSED,
+        tomorrow,
+      }),
+    });
   const dueTomorrow = (n: number) =>
     progress(page).getByText(t("wordbook.progress.tomorrow", { n }));
 
-  await expect(due(2)).toBeVisible();
+  await expect(dueOff(2, 1)).toBeDisabled();
+  await expect(dueOff(2, 1)).toContainText(
+    t("wordbook.focus.dueOff", {
+      n: 2,
+      need: PRACTICE_MIN_MISSED,
+      tomorrow: 1,
+    }),
+  );
   await expect(dueTomorrow(1)).toBeVisible();
   await expect(
     progress(page).getByRole("link", {
       name: t("wordbook.progress.dueTomorrowAria", { n: 2, tomorrow: 1 }),
     }),
+  ).toBeVisible();
+  // No item has been missed often enough to be a trouble word.
+  await expect(
+    focus(page).getByText(en.wordbook.focus.noTrouble),
   ).toBeVisible();
 
   const search = page.getByRole("searchbox", { name: en.wordbook.search });
@@ -156,9 +155,13 @@ test("FOCUS TODAY counts the DUE items and PROGRESS the ones due tomorrow, both 
   await expectHydrated(search);
   await search.fill("love");
   await expect(dueTomorrow(1)).toBeVisible();
-  await expect(focus(page)).not.toContainText(/\d+ DUE/);
+  await expect(dueOff(0, 1)).toBeVisible();
 
   await search.fill("brother");
-  await expect(due(1)).toBeVisible();
+  await expect(dueOff(1, 0)).toBeVisible();
   await expect(progress(page)).not.toContainText(/TOMORROW/);
+  // Trouble words ignore the search.
+  await expect(
+    focus(page).getByText(en.wordbook.focus.noTrouble),
+  ).toBeVisible();
 });

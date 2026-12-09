@@ -1,8 +1,10 @@
 import type { PromptKind } from "../../game/types.ts";
+import type { DueItem } from "./dueToday.ts";
 import type { FocusPick } from "./focusItems.ts";
 import type { GameRow } from "./gameRows.ts";
 import type { Label } from "./itemLabel.ts";
 import type { ProgressWeek } from "./progressWeeks.ts";
+import type { TroubleWord } from "./troubleWords.ts";
 import type { WeakSpot } from "./weakSpot.ts";
 import type { LabelledItem } from "./wordbookLabels.ts";
 
@@ -71,9 +73,26 @@ type FocusItem = {
   label: Extract<Label, "due" | "learning">;
 };
 
+/** FOCUS TODAY (#661): the DUE items PRACTISE picks from, the answer time ABOUT N MIN reads, and the trouble words. */
+export type FocusToday = {
+  /** Every DUE item, lowest recall chance first; the browser keeps the ones its search and filters match. */
+  due: DueItem[];
+  /** The account's average answer time (`answerTimeMs`). */
+  answerMs: number;
+  /** All time, every game and tier: they ignore the search and filters. */
+  trouble: TroubleWord[];
+};
+
 /** What FOCUS TODAY and PROGRESS show over the Wordbook's list, besides the label counts the list has. */
 export type WordbookBoards = {
   /** PROGRESS's weeks, oldest first; one in the account's first week. */
+  weeks: ProgressWeek[];
+  /** Null for a new account, with nothing answered outside Typing race. */
+  today: FocusToday | null;
+};
+
+/** The mobile app's FOCUS TODAY and PROGRESS: its focus items and weak spot, until it has due today and trouble words (#691). */
+export type AppBoards = {
   weeks: ProgressWeek[];
   /** Null when no prompt kind stands out this week. */
   weak: WeakSpot | null;
@@ -81,5 +100,4 @@ export type WordbookBoards = {
   focus: (Omit<FocusPick, "itemIds"> & { items: FocusItem[] }) | null;
 };
 
-/** The mobile app's Wordbook in one pack: every item, grouped by label (`whole`), with FOCUS TODAY and PROGRESS. */
-export type AppWordbook = { book: WordbookGroups; boards: WordbookBoards };
+export type AppWordbook = { book: WordbookGroups; boards: AppBoards };

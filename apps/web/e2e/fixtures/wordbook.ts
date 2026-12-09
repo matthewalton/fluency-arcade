@@ -39,10 +39,10 @@ export const answersChart = (page: Page, n: number, answers: RegExp) =>
     ),
   });
 
-/** FOCUS TODAY's PRACTISE, enabled, over `n` focus items. */
-export const focusPractise = (page: Page, n: number) =>
+/** FOCUS TODAY's PRACTISE N DUE, enabled, over `n` DUE items taking about `min` minutes, none due tomorrow. */
+export const duePractise = (page: Page, n: number, min = 1) =>
   wordbook(page).getByRole("link", {
-    name: t("wordbook.focus.practiseAria", { n }),
+    name: t("wordbook.focus.practiseDueAria", { n, min, tomorrow: 0 }),
   });
 
 /**
