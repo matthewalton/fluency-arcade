@@ -196,6 +196,11 @@
   animation: missFade var(--miss-tag) steps(1, end) forwards;
 }
 
+/* It stands still at Stik: one frame of its walk, held. */
+.missed .wordbie {
+  animation: none;
+}
+
 @keyframes missFade {
   70% {
     opacity: 0.6;
