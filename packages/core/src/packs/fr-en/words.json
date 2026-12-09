@@ -1962,7 +1962,7 @@
     "id": "sauver.to-save",
     "kind": "word",
     "target": "sauver",
-    "base": ["to save", "to rescue"],
+    "base": ["to save (to rescue)", "to rescue"],
     "tier": 1
   },
   {
@@ -2524,7 +2524,7 @@
     "id": "le-dos.back",
     "kind": "word",
     "target": "le dos",
-    "base": ["back"],
+    "base": ["back (body)"],
     "tier": 1
   },
   {
@@ -2993,7 +2993,7 @@
     "kind": "word",
     "target": "froid",
     "targetAlt": ["froide"],
-    "base": ["cold"],
+    "base": ["cold (not warm)"],
     "tier": 1
   },
   {
@@ -3774,7 +3774,7 @@
     "id": "mentir.to-lie",
     "kind": "word",
     "target": "mentir",
-    "base": ["to lie", "to tell a lie"],
+    "base": ["to lie (tell lies)", "to tell a lie"],
     "tier": 2
   },
   {
