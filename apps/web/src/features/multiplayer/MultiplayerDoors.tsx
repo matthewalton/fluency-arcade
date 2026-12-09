@@ -20,48 +20,53 @@ export async function MultiplayerDoors({ rating }: { rating?: number | null }) {
   const t = await getTranslations();
 
   return (
-    <ArrowNav className={doors.doors} aria-label={t("multiplayer.modesLabel")}>
-      <Door
-        href="/versus"
-        className={m.doorVersus}
-        icon={
-          <svg
-            viewBox="0 0 7 6"
-            className={doors.doorIcon}
-            shapeRendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path fill="currentColor" d={HEART_PATH} />
-          </svg>
-        }
-        name={t("nav.versus")}
-        line={t("multiplayer.versusLine")}
-        action={t("multiplayer.versusAction")}
-      />
-      <Door
-        href="/arena"
-        className={m.doorArena}
-        icon={
-          <svg
-            viewBox="0 0 8 8"
-            className={doors.doorIcon}
-            shapeRendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path fill="currentColor" d={SWORD_PATHS[0]} />
-            <path className={n.cardIconSecond} d={SWORD_PATHS[1]} />
-          </svg>
-        }
-        name={t("nav.arena")}
-        line={t("multiplayer.arenaLine")}
-        action={t("multiplayer.arenaAction")}
-        plate={
-          <span className={m.plate}>
-            <span className={m.plateNum}>{rating ?? " "}</span>
-            <span className={m.plateLabel}>{t("multiplayer.rating")}</span>
-          </span>
-        }
-      />
-    </ArrowNav>
+    <main className={n.hubMain}>
+      <ArrowNav
+        className={doors.doors}
+        aria-label={t("multiplayer.modesLabel")}
+      >
+        <Door
+          href="/versus"
+          className={m.doorVersus}
+          icon={
+            <svg
+              viewBox="0 0 7 6"
+              className={doors.doorIcon}
+              shapeRendering="crispEdges"
+              aria-hidden="true"
+            >
+              <path fill="currentColor" d={HEART_PATH} />
+            </svg>
+          }
+          name={t("nav.versus")}
+          line={t("multiplayer.versusLine")}
+          action={t("multiplayer.versusAction")}
+        />
+        <Door
+          href="/arena"
+          className={m.doorArena}
+          icon={
+            <svg
+              viewBox="0 0 8 8"
+              className={doors.doorIcon}
+              shapeRendering="crispEdges"
+              aria-hidden="true"
+            >
+              <path fill="currentColor" d={SWORD_PATHS[0]} />
+              <path className={n.cardIconSecond} d={SWORD_PATHS[1]} />
+            </svg>
+          }
+          name={t("nav.arena")}
+          line={t("multiplayer.arenaLine")}
+          action={t("multiplayer.arenaAction")}
+          plate={
+            <span className={m.plate}>
+              <span className={m.plateNum}>{rating ?? " "}</span>
+              <span className={m.plateLabel}>{t("multiplayer.rating")}</span>
+            </span>
+          }
+        />
+      </ArrowNav>
+    </main>
   );
 }
