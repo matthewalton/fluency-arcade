@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { canUnlink, linkedProviders } from "./providers.ts";
+import { canUnlink, linkedProviders, shownProviders } from "./providers.ts";
 
 describe("linkedProviders", () => {
   it("keeps the offered providers, in the sign-in panel's order", () => {
@@ -42,5 +42,28 @@ describe("canUnlink", () => {
 
   it("offers no UNLINK on a method that isn't linked", () => {
     assert.equal(canUnlink(["google", "github"], "discord"), false);
+  });
+});
+
+describe("shownProviders", () => {
+  it("shows Apple last once it is set up on the server", () => {
+    assert.deepEqual(shownProviders(["apple", "google"]), [
+      "google",
+      "github",
+      "discord",
+      "apple",
+    ]);
+  });
+
+  it("leaves Apple out when it isn't set up, so no button fails", () => {
+    assert.deepEqual(shownProviders(["google", "github", "discord"]), [
+      "google",
+      "github",
+      "discord",
+    ]);
+  });
+
+  it("keeps the other providers whether or not they are set up", () => {
+    assert.deepEqual(shownProviders([]), ["google", "github", "discord"]);
   });
 });
