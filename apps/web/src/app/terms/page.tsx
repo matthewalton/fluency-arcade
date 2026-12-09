@@ -48,9 +48,9 @@ async function PlayingTerms({ mail }: { mail: ReactNode }) {
       <h2>Accounts</h2>
       <p>
         An account is optional and keeps your scores and word history. You sign
-        in with Google, GitHub or Discord; we never see your password there.
-        Keep access to that sign-in account safe, since anyone who has it can
-        use your {GAME_NAME} account. What we keep and why is in the{" "}
+        in with Google, GitHub, Discord or Apple; we never see your password
+        there. Keep access to that sign-in account safe, since anyone who has it
+        can use your {GAME_NAME} account. What we keep and why is in the{" "}
         <Link href="/privacy">{t("legal.privacyTitle")}</Link>.
       </p>
 

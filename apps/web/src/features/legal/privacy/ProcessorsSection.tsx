@@ -35,7 +35,8 @@ export function ProcessorsSection() {
       <p>
         These providers may process data outside the United Kingdom, under the
         safeguards UK law requires for such transfers. When you sign in, you
-        also use Google, GitHub or Discord under their own privacy policies.
+        also use Google, GitHub, Discord or Apple under their own privacy
+        policies.
       </p>
     </>
   );

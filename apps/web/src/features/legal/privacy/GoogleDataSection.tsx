@@ -3,7 +3,7 @@ import { GAME_NAME } from "@fluency-arcade/core/config/game";
 const GOOGLE_USER_DATA_POLICY =
   "https://developers.google.com/terms/api-services-user-data-policy";
 
-/** The Limited Use disclosure Google's OAuth review asks for, plus GitHub and Discord. */
+/** The Limited Use disclosure Google's OAuth review asks for, plus GitHub, Discord and Apple. */
 export function GoogleDataSection() {
   return (
     <>
@@ -30,8 +30,11 @@ export function GoogleDataSection() {
       </p>
       <p>
         GitHub sign-in asks for your public profile and email addresses; Discord
-        sign-in asks for your username and email address. Both are used in the
-        same way, and only for the same purposes.
+        sign-in asks for your username and email address. Apple sign-in asks for
+        your name, which Apple sends only the first time you sign in, and your
+        email address, or a relay address from Apple if you choose to hide your
+        email. All three are used in the same way, and only for the same
+        purposes.
       </p>
     </>
   );
