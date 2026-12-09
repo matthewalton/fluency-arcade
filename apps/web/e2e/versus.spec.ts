@@ -169,7 +169,9 @@ test("a player takes another player's open room with FIND OPPONENT, and the win 
 test("Versus is people only: no PLAYER | BOT switch, and no bot game page (#525)", async ({
   page,
 }) => {
-  await openVersus(page);
+  // Straight to the Versus area: a client navigation from the hub could still
+  // be settling when the next goto starts, which WebKit reports as interrupted.
+  await page.goto("/versus");
   await expect(
     page.getByRole("button", { name: en.versus.findButton }),
   ).toBeVisible();
