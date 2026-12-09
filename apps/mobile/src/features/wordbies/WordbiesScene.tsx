@@ -70,7 +70,7 @@ export function WordbiesScene({
               key={`ko-${f.wordbie.id}`}
               fallen={f}
               scene={scene}
-              still={reduceMotion}
+              still={reduceMotion || paused}
             />
           ))}
           {state.walking.map((b) => (
