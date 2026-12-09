@@ -8,6 +8,7 @@ import { Gauntlet } from "@/features/gauntlet/Gauntlet";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { useSpeaks } from "@/game/minigames/listening/useDeviceVoices";
 import { roundMinigamesFor } from "@/game/minigames/mobileMinigames";
+import { goBack } from "@/lib/goBack";
 
 /** A Gauntlet run in the chosen language and mode. */
 export default function GauntletRoute() {
@@ -43,7 +44,7 @@ function PlayGauntlet({ packId }: { packId: string }) {
       pack={pack}
       games={games}
       mode={gauntletMode}
-      onBack={() => router.dismissTo("/play")}
+      onBack={() => goBack(router, "/play")}
       onOpenLeaderboard={() => router.push("/leaderboard")}
     />
   );

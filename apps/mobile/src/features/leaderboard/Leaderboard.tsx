@@ -14,6 +14,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import { leaderboardsQuery } from "@/features/gauntlet/gauntletReads";
 import { SoundButton } from "@/features/sound/SoundButton";
+import { goBack } from "@/lib/goBack";
 import { useClock } from "@/lib/useClock";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
@@ -47,7 +48,7 @@ export function Leaderboard({ packId }: { packId: string }) {
           variant="quiet"
           label="<"
           accessibilityLabel={t("nav.backAria")}
-          onPress={() => router.back()}
+          onPress={() => goBack(router, "/play")}
           style={styles.back}
         />
         <SoundButton />

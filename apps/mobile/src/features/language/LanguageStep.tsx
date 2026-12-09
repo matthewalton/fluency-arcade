@@ -15,6 +15,7 @@ import { useTranslations } from "use-intl";
 import { Screen } from "@/components/Screen";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { useSettings } from "@/features/settings/SettingsProvider";
+import { goBack } from "@/lib/goBack";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
 import logo from "../../../assets/brand/logo.png";
@@ -61,7 +62,7 @@ export function LanguageStep({ withBack = false }: { withBack?: boolean }) {
           variant="quiet"
           label="<"
           accessibilityLabel={t("nav.backAria")}
-          onPress={() => router.dismissTo("/")}
+          onPress={() => goBack(router, "/")}
           style={styles.back}
         />
       )}

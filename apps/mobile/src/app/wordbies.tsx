@@ -8,6 +8,7 @@ import { Screen } from "@/components/Screen";
 import { bestQuery } from "@/features/duel/accountSaves";
 import { useSettings } from "@/features/settings/SettingsProvider";
 import { Wordbies } from "@/features/wordbies/Wordbies";
+import { goBack } from "@/lib/goBack";
 
 /** A Wordbies run in the chosen language, at the Single player area's difficulty and Word Strike's direction. */
 export default function WordbiesPage() {
@@ -49,7 +50,7 @@ function WordbiesRun({ packId }: { packId: string }) {
       difficulty={difficulty}
       direction={direction}
       best={best}
-      onBack={() => router.dismissTo("/single-player")}
+      onBack={() => goBack(router, "/single-player")}
     />
   );
 }
