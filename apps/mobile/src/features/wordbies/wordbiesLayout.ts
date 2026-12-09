@@ -3,6 +3,7 @@
  * phone sizes (`wordbies.module.css` under 600px). Plain values and
  * functions with no React; loadable by `node --test`.
  */
+import { graphemes } from "@fluency-arcade/core/features/wordbies/wordbiesHints";
 import type { AppStateStatus } from "react-native";
 
 import { ART } from "../../lib/pixelSteps.ts";
@@ -22,16 +23,42 @@ export const TAG = { font: 15, padY: 3, padX: 7, edge: 3, maxWidth: 112 };
 
 /**
  * The answer line a tag fills in under its prompt from half its walk (#685):
- * a little smaller, letters spaced so they read one by one, and always one
- * line, its type shrinking for a long answer, so a tag never grows past it.
+ * a little smaller, letters spaced (`spacing`, in ems) so they read one by
+ * one, and always one line, so a tag never grows past it: a long answer gets
+ * smaller type (`hintFont`), never below `minFont`.
  */
 export const HINT = {
   font: Math.round(TAG.font * 0.9),
+  minFont: 8,
   lineHeight: Math.round(TAG.font * 0.9) + 1,
-  spacing: 1.5,
-  lines: 1,
-  minScale: 0.5,
+  spacing: 0.1,
 };
+
+/** The tag's room for a line, inside its padding and edges. */
+const TAG_ROOM = TAG.maxWidth - 2 * (TAG.padX + TAG.edge);
+
+/**
+ * A letter's width in ems, from the words font (Jua): Latin letters and `_`
+ * are about half an em, Hangul 0.87, and kana and hanzi, drawn by the
+ * system's fallback font, a whole em. Rounded up so the estimate is wide.
+ */
+const ems = (grapheme: string) =>
+  /\p{Script=Hangul}/u.test(grapheme)
+    ? 0.9
+    : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(grapheme)
+      ? 1
+      : 0.55;
+
+/** How wide `masked` draws at `font`, its letter spacing included. */
+export const hintWidth = (masked: string, font: number) =>
+  graphemes(masked).reduce((w, g) => w + (ems(g) + HINT.spacing) * font, 0);
+
+/** The type size `masked` fits the tag's line at: the full size, or smaller for a long answer. */
+export const hintFont = (masked: string) =>
+  Math.max(
+    HINT.minFont,
+    Math.min(HINT.font, Math.floor(TAG_ROOM / hintWidth(masked, 1))),
+  );
 
 /** A tag with a one-line prompt and its answer line, edges and all. */
 const TAG_HEIGHT =

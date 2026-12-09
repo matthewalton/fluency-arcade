@@ -9,7 +9,7 @@ import { StyleSheet, View } from "react-native";
 import { LangText } from "@/components/LangText";
 import { colors } from "@/theme/theme";
 
-import { HINT, TAG, WORDBIE_SIZE } from "./wordbiesLayout";
+import { HINT, hintFont, TAG, WORDBIE_SIZE } from "./wordbiesLayout";
 
 /**
  * A Wordbie's word on its paper tag, centred over it at `bottom`: edged red
@@ -27,6 +27,8 @@ export function Tag({
   bottom: number;
   tone: "plain" | "closest" | "hit" | "miss";
 }) {
+  const font = hint ? hintFont(hint.text) : HINT.font;
+
   return (
     <View pointerEvents="none" style={[styles.tagSlot, { bottom }]}>
       <View
@@ -44,10 +46,12 @@ export function Tag({
         {hint && (
           <LangText
             t={hint}
-            numberOfLines={HINT.lines}
-            adjustsFontSizeToFit
-            minimumFontScale={HINT.minScale}
-            style={[styles.tagText, styles.hint]}
+            numberOfLines={1}
+            style={[
+              styles.tagText,
+              styles.hint,
+              { fontSize: font, letterSpacing: HINT.spacing * font },
+            ]}
           />
         )}
       </View>
@@ -84,11 +88,7 @@ const styles = StyleSheet.create({
   // Game over's miss colour.
   tagMiss: { backgroundColor: colors.wrongInk },
   tagTextMiss: { color: colors.board },
-  hint: {
-    fontSize: HINT.font,
-    lineHeight: HINT.lineHeight,
-    letterSpacing: HINT.spacing,
-  },
+  hint: { lineHeight: HINT.lineHeight },
   tagText: {
     fontSize: TAG.font,
     lineHeight: Math.round(TAG.font * 1.15),

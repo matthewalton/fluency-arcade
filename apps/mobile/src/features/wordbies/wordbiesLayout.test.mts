@@ -7,10 +7,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { maskedAnswer } from "@fluency-arcade/core/features/wordbies/wordbiesHints";
+
 import { ART } from "../../lib/pixelSteps.ts";
 import {
   GROUND,
   HINT,
+  hintFont,
+  hintWidth,
   runPauseAction,
   TAG,
   TAG_BASE,
@@ -62,9 +66,36 @@ describe("a tag with its answer line", () => {
     assert.ok(tagBottom(1, 400) + height < tagBottom(2, 400));
   });
 
-  it("keeps a long masked answer on one line, shrinking it to fit the tag", () => {
-    assert.equal(HINT.lines, 1);
-    assert.ok(HINT.minScale > 0 && HINT.minScale < 1);
+  // The longest answers in the packs, by width.
+  const long = [
+    "le petit-déjeuner",
+    "el fin de semana",
+    "dowiadywać się",
+    "모자 (머리에 쓰는 것)",
+    "おやすみなさい",
+    "公共汽车",
+  ];
+  // The tag's room inside its padding and edges.
+  const room = TAG.maxWidth - 2 * (TAG.padX + TAG.edge);
+
+  it("fits the longest masked answers on one line inside the tag, still readable", () => {
+    for (const answer of long) {
+      for (const shown of [1, 4, 99]) {
+        const masked = maskedAnswer(answer, shown);
+        const font = hintFont(masked);
+
+        assert.ok(hintWidth(masked, font) <= room, masked);
+        assert.ok(font >= HINT.minFont, masked);
+      }
+    }
+  });
+
+  it("keeps a short answer at the full size", () => {
+    assert.equal(hintFont(maskedAnswer("서다", 1)), HINT.font);
+  });
+
+  it("is never bigger than the full size", () => {
+    assert.ok(hintFont("_") <= HINT.font);
   });
 });
 
