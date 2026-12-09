@@ -418,6 +418,8 @@ export const en = {
   notFound: {
     title: "404",
     body: "This page could not be found.",
+    /** The browser tab's title; the screen itself says `title`. */
+    pageTitle: "Page not found",
   },
   /** The Versus area at `/versus`; its room parts share `versus` below. */
   versusArea: {

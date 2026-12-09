@@ -177,6 +177,9 @@ test("Versus is people only: no PLAYER | BOT switch, and no bot game page (#525)
 
   await page.goto("/versus/bot");
   await expect(page.getByText(en.notFound.body)).toBeVisible();
+  await expect(page).toHaveTitle(
+    new RegExp(`^${escapeRegExp(en.notFound.pageTitle)}`),
+  );
 });
 
 /** The waiting room's code, read from its letters. */
