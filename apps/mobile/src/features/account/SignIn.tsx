@@ -43,9 +43,11 @@ function Consent() {
 
 /**
  * Sign-in, the only screen a signed-out player reaches (the app has no
- * guests): one button per OAuth provider, the same ones as the web's sign-in
- * panel, and the consent line. A provider's page opens in the system browser
- * sheet; once the session is in, the protected routes open the first screen.
+ * guests): one button per OAuth provider and the consent line. Apple shows
+ * here even where the web hides it (`shownProviders`), since the app reaches
+ * only the production server, which has Apple set up (#660). A provider's
+ * page opens in the system browser sheet; once the session is in, the
+ * protected routes open the first screen.
  */
 export function SignIn() {
   const t = useTranslations();
