@@ -507,11 +507,13 @@
     /*
      * Wide enough for the longest meaning on two lines (it wraps, never
      * cut), and still inside the scene over a Wordbie at Stik. Levels are
-     * spaced for two lines and the answer line, with a gap that fits three
-     * in the short scene above the keyboard.
+     * spaced for two lines, with a gap that fits three in the short scene
+     * above the keyboard: a one-line meaning and its answer line fit, but a
+     * two-line meaning's answer line reaches into the level above (#663).
      */
     --tag-max: calc(200px * var(--s));
     --tag-lines: 2;
+    --hint-line: 0px;
     --tag-gap: 2px;
   }
 
