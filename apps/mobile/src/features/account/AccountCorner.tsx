@@ -19,14 +19,10 @@ const DROP = 10;
  */
 export function AccountCorner({ packId }: { packId: string }) {
   const t = useTranslations();
-  // Only a signed-in player reaches the hub (the protected routes), so the
-  // session is in; it is gone only in the moment signing out takes.
   const { data } = authClient.useSession();
   const button = useRef<ComponentRef<typeof View>>(null);
   // Where the menu opens, measured from the button; null while closed.
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
-
-  const name = data ? (data.user.username ?? data.user.name) : "";
 
   const open = () => {
     button.current?.measureInWindow((x, y, width, height) => {
@@ -37,6 +33,14 @@ export function AccountCorner({ packId }: { packId: string }) {
   const close = () => {
     setAt(null);
   };
+
+  // Only a signed-in player reaches the hub (the protected routes); the
+  // session is gone only in the moment signing out takes.
+  if (data == null) {
+    return null;
+  }
+
+  const name = data.user.username ?? data.user.name;
 
   return (
     <>
