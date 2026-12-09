@@ -1,14 +1,9 @@
 import { RULES } from "@fluency-arcade/core/config/game";
 import {
   initialWordbies,
-  spawnDue,
   wordbiesReducer,
   type WordbiesState,
 } from "@fluency-arcade/core/features/wordbies/wordbies";
-import {
-  dealWordbie,
-  wordbieHit,
-} from "@fluency-arcade/core/features/wordbies/wordbiesMatch";
 import { wordbiesSounds } from "@fluency-arcade/core/features/wordbies/wordbiesSounds";
 import { wordStrikeRules } from "@fluency-arcade/core/game/minigames/word-strike/wordStrikeRounds";
 import type {
@@ -23,6 +18,7 @@ import { AppState } from "react-native";
 import { usePlaySound } from "@/features/sound/usePlaySound";
 
 import { runPauseAction } from "./wordbiesLayout";
+import { answerAction, beatActions } from "./wordbiesRun";
 
 /** The run clock's beat: how often Wordbies are checked for arriving and the next one for setting off. */
 const CLOCK_MS = 50;
@@ -74,20 +70,15 @@ export function useWordbies(
     return () => clearTimeout(t);
   }, [phase, count]);
 
-  // The run clock: arrivals, then the next Wordbie when one is due, dealt
-  // so that no two on screen share an answer.
+  // The run clock: arrivals, then the next Wordbie when one is due.
   const beat = useEffectEvent(() => {
-    const at = performance.now();
-    const draw = drawRef.current;
-
-    dispatch({ type: "clock", at });
-
-    if (draw && spawnDue(stateRef.current, at)) {
-      const round = dealWordbie(pack, draw, stateRef.current.walking);
-
-      if (round) {
-        dispatch({ type: "spawn", round, at });
-      }
+    for (const action of beatActions(
+      stateRef.current,
+      performance.now(),
+      pack,
+      drawRef.current,
+    )) {
+      dispatch(action);
     }
   });
 
@@ -110,21 +101,9 @@ export function useWordbies(
   /** START on the ready screen, or play again after game over. */
   const start = () => dispatch({ type: "countdown" });
 
-  /**
-   * An answer entered: it knocks out the closest Wordbie it is an accepted
-   * answer for, or is wrong. The reducer ignores it while a wrong answer's
-   * stun locks the input, which then keeps what was typed.
-   */
-  const answer = (given: string) => {
-    const now = stateRef.current;
-
-    dispatch({
-      type: "answer",
-      hit: wordbieHit(pack, now.walking, given),
-      given,
-      at: performance.now(),
-    });
-  };
+  /** An answer entered; the input keeps what was typed while a wrong answer's stun locks it. */
+  const answer = (given: string) =>
+    dispatch(answerAction(stateRef.current, pack, given, performance.now()));
 
   return { state, start, answer };
 }
