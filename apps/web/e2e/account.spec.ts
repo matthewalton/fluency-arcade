@@ -38,6 +38,7 @@ async function openSignIn(page: Page, isMobile: boolean) {
 }
 
 async function openAccountMenu(page: Page) {
+  await expectHydrated(accountChip(page));
   await accountChip(page).click();
 
   return page.getByRole("menu");
@@ -87,7 +88,13 @@ test("deleting the account removes it", async ({
   signedIn,
 }) => {
   await page.goto("/account");
-  await page.getByRole("button", { name: en.account.delete.button }).click();
+
+  const deleteButton = page.getByRole("button", {
+    name: en.account.delete.button,
+  });
+
+  await expectHydrated(deleteButton);
+  await deleteButton.click();
   await page
     .getByRole("dialog", { name: en.account.delete.title })
     .getByRole("button", { name: en.account.delete.confirm })
