@@ -14,7 +14,9 @@
   --tag-pad-y: calc(5px * var(--s));
   --tag-pad-x: calc(12px * var(--s));
   --tag-edge: 4px;
-  --tag-lines: 1;
+
+  /* The prompt's line and the answer line it fills in from half its walk. */
+  --tag-lines: 2;
   --tag-gap: calc(6px * var(--s));
 
   /* The tallest tag, edges and all: a tag level steps up by it and a small gap. */
@@ -177,6 +179,37 @@
 
 .tagHit {
   background: var(--player);
+}
+
+/* The answer filling in under the prompt, a `_` for each letter still hidden, spaced so they read one by one. */
+.hint {
+  display: block;
+  letter-spacing: 0.12em;
+}
+
+/* Reached Stik: its answer on a red tag (game over's miss colour), then it fades. */
+.missed {
+  z-index: 4;
+  animation: missFade var(--miss-tag) steps(1, end) forwards;
+}
+
+@keyframes missFade {
+  70% {
+    opacity: 0.6;
+  }
+
+  85% {
+    opacity: 0.3;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.tagMiss {
+  color: var(--board);
+  background: var(--wrong-ink);
 }
 
 .plusOne {
@@ -466,8 +499,8 @@
     /*
      * Wide enough for the longest meaning on two lines (it wraps, never
      * cut), and still inside the scene over a Wordbie at Stik. Levels are
-     * spaced for two lines, with a gap that fits three in the short scene
-     * above the keyboard.
+     * spaced for two lines (a one-line meaning and its answer line), with a
+     * gap that fits three in the short scene above the keyboard.
      */
     --tag-max: calc(200px * var(--s));
     --tag-lines: 2;
@@ -526,6 +559,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wordbie,
   .knockout,
+  .missed,
   .plusOne,
   .wrong,
   .wrongAgain,
