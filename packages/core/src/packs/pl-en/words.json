@@ -7305,70 +7305,71 @@
     "kind": "word",
     "target": "łyżka",
     "base": ["spoon"],
-    "tier": 1
+    "tier": 3
   },
   {
     "id": "talerz.plate",
     "kind": "word",
     "target": "talerz",
     "base": ["plate"],
-    "tier": 1
+    "tier": 3
   },
   {
     "id": "masło.butter",
     "kind": "word",
     "target": "masło",
     "base": ["butter"],
-    "tier": 1
+    "tier": 3
   },
   {
     "id": "sól.salt",
     "kind": "word",
     "target": "sól",
     "base": ["salt"],
-    "tier": 1
+    "tier": 3
   },
   {
     "id": "myć.to-wash",
     "kind": "word",
     "target": "myć",
+    "targetAlt": ["umyć"],
     "base": ["to wash"],
-    "tier": 1
+    "tier": 3
   },
   {
     "id": "widelec.fork",
     "kind": "word",
     "target": "widelec",
     "base": ["fork"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "szklanka.glass-for-drinking",
     "kind": "word",
     "target": "szklanka",
     "base": ["glass (for drinking)"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "walizka.suitcase",
     "kind": "word",
     "target": "walizka",
     "base": ["suitcase"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "paszport.passport",
     "kind": "word",
     "target": "paszport",
     "base": ["passport"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "przystanek.stop-bus-or-tram",
     "kind": "word",
     "target": "przystanek",
     "base": ["stop (bus or tram)", "bus stop"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "rachunek.bill-to-pay",
@@ -7382,35 +7383,38 @@
     "kind": "word",
     "target": "apteka",
     "base": ["pharmacy", "chemist's"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "sprzątać.to-tidy-up",
     "kind": "word",
     "target": "sprzątać",
+    "targetAlt": ["posprzątać"],
     "base": ["to tidy up", "to clean"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "gubić.to-lose-an-item",
     "kind": "word",
     "target": "gubić",
+    "targetAlt": ["zgubić"],
     "base": ["to lose (an item)"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "spóźniać-się.to-be-late",
     "kind": "word",
     "target": "spóźniać się",
+    "targetAlt": ["spóźnić się"],
     "base": ["to be late"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "cebula.onion",
     "kind": "word",
     "target": "cebula",
     "base": ["onion"],
-    "tier": 2
+    "tier": 3
   },
   {
     "id": "kubek.mug",
@@ -7465,6 +7469,7 @@
     "id": "zmywać.to-wash-up",
     "kind": "word",
     "target": "zmywać",
+    "targetAlt": ["pozmywać", "zmyć"],
     "base": ["to wash up", "to wash the dishes"],
     "tier": 3
   },
@@ -7472,6 +7477,7 @@
     "id": "kroić.to-cut-with-a-knife",
     "kind": "word",
     "target": "kroić",
+    "targetAlt": ["pokroić"],
     "base": ["to cut (with a knife)", "to slice"],
     "tier": 3
   },
@@ -7479,6 +7485,7 @@
     "id": "przegrywać.to-lose-a-game",
     "kind": "word",
     "target": "przegrywać",
+    "targetAlt": ["przegrać"],
     "base": ["to lose (a game)"],
     "tier": 3
   },
@@ -7507,6 +7514,7 @@
     "id": "przymierzać.to-try-on",
     "kind": "word",
     "target": "przymierzać",
+    "targetAlt": ["przymierzyć"],
     "base": ["to try on"],
     "tier": 3
   }

@@ -4125,7 +4125,7 @@
     "translation": "I eat soup with a spoon.",
     "answer": "łyżką",
     "options": ["łyżką", "łyżka", "łyżkę"],
-    "orders": ["Zupę jem łyżką."]
+    "orders": ["Zupę jem łyżką.", "Jem łyżką zupę."]
   },
   {
     "id": "gap.don-t-have-fork",
@@ -4210,7 +4210,7 @@
     "translation": "I'm going to the pharmacy for medicine.",
     "answer": "apteki",
     "options": ["apteki", "apteka", "aptece"],
-    "orders": ["Po lekarstwo idę do apteki."]
+    "orders": ["Po lekarstwo idę do apteki.", "Do apteki idę po lekarstwo."]
   },
   {
     "id": "gap.have-high-fever",
@@ -4268,6 +4268,6 @@
     "translation": "We're taking the lift to the third floor.",
     "answer": "windą",
     "options": ["windą", "winda", "windę"],
-    "orders": ["Na trzecie piętro jedziemy windą."]
+    "orders": ["Na trzecie piętro jedziemy windą.", "Windą jedziemy na trzecie piętro."]
   }
 ]
