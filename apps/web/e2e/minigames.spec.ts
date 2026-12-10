@@ -45,10 +45,14 @@ test("Word Strike", async ({ page }) => {
   const go = page.getByRole("button", { name: en.go });
 
   await startDuel(page, en.modes["word-strike"]);
+  await expect(page.getByRole("img", { name: `${en.score} 0` })).toBeVisible();
   await expect(go).toBeEnabled();
   await input.fill(targetFor(await prompt(page).innerText()));
   await go.click();
   await expect(band(page, en.correct)).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: new RegExp(`^${en.score} [1-9]\\d*$`) }),
+  ).toBeVisible();
 
   await expect(go).toBeEnabled();
   await input.fill("zzzz");

@@ -15,6 +15,9 @@ for (const pack of listPacks()) {
     await expect(
       page.getByRole("heading", { level: 1, name: pack.target.nativeName }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: /^\d+ words$/ }).first(),
+    ).toBeVisible();
     const choice = page.waitForResponse(
       async (r) =>
         (await r.headerValue("set-cookie"))?.includes(

@@ -43,7 +43,11 @@ export function WordbiesHud({ state }: { state: WordbiesState }) {
               <span>{t("best", { score: padScore(best) })}</span>
             )}
           </span>
-          <span className={styles.score} aria-label={`${t("score")} ${score}`}>
+          <span
+            className={styles.score}
+            role="img"
+            aria-label={`${t("score")} ${score}`}
+          >
             {padScore(score)}
           </span>
         </div>

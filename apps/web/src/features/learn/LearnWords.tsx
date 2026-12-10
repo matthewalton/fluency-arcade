@@ -46,6 +46,7 @@ export async function LearnWords({
                 </h3>
                 <span
                   className={l.tierCount}
+                  role="img"
                   aria-label={t("learn.wordsCount", { n: count })}
                 >
                   {count}
