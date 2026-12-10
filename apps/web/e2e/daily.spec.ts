@@ -13,6 +13,17 @@ const doneCard = (page: Page) =>
     new RegExp(`^${t("daily.next", { streak: en.daily.streakOne, time: "" })}`),
   );
 
+/** The same line as screen readers hear it, with the time spelled out. */
+const doneCardSpoken = (page: Page) =>
+  page.getByText(
+    new RegExp(
+      `^${t("daily.nextAria", { streak: en.daily.streakOne, time: "" })}`.replace(
+        /\.$/,
+        "",
+      ),
+    ),
+  );
+
 test("the daily, played to the end through misses, is kept for the account", async ({
   page,
   context,
@@ -74,6 +85,9 @@ test("the daily, played to the end through misses, is kept for the account", asy
   await page.goto("/daily");
   await expect(page).toHaveURL("/");
   await expect(doneCard(page)).toBeVisible();
+  // Screen readers skip the short line and hear it spelled out instead.
+  await expect(doneCard(page)).toHaveAttribute("aria-hidden", "true");
+  await expect(doneCardSpoken(page)).toBeAttached();
 
   // Another session of the same player sees it done too.
   await context.clearCookies({ name: /better-auth/ });
