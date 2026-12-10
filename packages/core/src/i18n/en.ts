@@ -363,6 +363,8 @@ export const en = {
     streak: "{n} days",
     /** Today's daily is done: the streak, then the wait for the next one. `{time}` is whole hours, like "5h", or minutes under an hour. */
     next: "{streak} · next in {time}",
+    /** `next` as screen readers hear it. `{time}` is spelled out, like "5 hours" or "12 minutes". */
+    nextAria: "Streak: {streak}. Next daily in {time}.",
     hours: "{h}h",
     minutes: "{m}m",
     /** The squares under the HUD: how many of the day's items were asked so far. */
