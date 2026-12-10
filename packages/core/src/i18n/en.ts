@@ -562,10 +562,46 @@ export const en = {
       discord: "Discord",
       apple: "Apple",
     },
+    /** The email and password part, under the providers (#699). */
+    email: {
+      or: "or",
+      email: "EMAIL",
+      password: "PASSWORD",
+      newPassword: "NEW PASSWORD",
+      /** Email and password inside a sentence, as a sign-in method. */
+      methodName: "Email",
+      /** The panel's title in each state; SIGN IN is `panelTitle`. */
+      titles: {
+        signUp: "CREATE ACCOUNT",
+        forgot: "FORGOT PASSWORD?",
+        reset: "CHOOSE A NEW PASSWORD",
+      },
+      signIn: "SIGN IN",
+      createAccount: "CREATE ACCOUNT",
+      forgot: "FORGOT PASSWORD?",
+      sendLink: "SEND LINK",
+      save: "SAVE",
+      /** The line under the form after a request (`EmailNotice`). */
+      notices: {
+        checkEmail: "Check your email: we've sent a link to confirm it.",
+        linkSent: "If that email has an account, we've sent a link.",
+        passwordSaved: "Password saved. Sign in with it.",
+        wrong: "That email and password don't match.",
+        confirmFirst:
+          "Confirm your email first: we've sent the link again. Check your email.",
+        tooShort: "Use at least 8 characters.",
+        tooLong: "That password is too long.",
+        badEmail: "That isn't an email address.",
+        linkExpired: "That link has run out. Send a new one.",
+        failed: "That didn't work. Try again.",
+      },
+    },
     keepGuest: "KEEP PLAYING AS A GUEST",
     signInFailed: "Sign-in didn't start. Try again, or pick another option.",
     accountAria: "Account: {name}",
     signInMethods: "SIGN-IN METHODS",
+    /** The account page's email and password row; the address is shown beside it. */
+    emailMethod: "EMAIL",
     linked: "LINKED",
     link: "LINK",
     linkAria: "Link {provider}",
@@ -653,6 +689,22 @@ export const en = {
     heartsAria: "Hearts left: you {mine}, rival {theirs}",
     rivalLeft: "RIVAL LEFT",
     youLeft: "YOU LEFT",
+  },
+  /** The emails the server sends (plain text, English only, ADR 0023). */
+  emails: {
+    confirm: {
+      subject: "Confirm your email for {game}",
+      body: "Open this link to confirm your email and sign in to {game}:\n\n{link}\n\nIf you didn't make an account, you can ignore this email.",
+    },
+    reset: {
+      subject: "Choose a new {game} password",
+      body: "Open this link to choose a new password for {game}:\n\n{link}\n\nIf you didn't ask for one, you can ignore this email.",
+    },
+    /** Someone made an account with an email that already has one (Better Auth tells only its owner). */
+    existing: {
+      subject: "You already have a {game} account",
+      body: "Someone, maybe you, tried to make a {game} account with this email, but it already has one. Sign in the way you did before, or use FORGOT PASSWORD? on the sign-in panel to add a password:\n\n{link}\n\nIf it wasn't you, you can ignore this email.",
+    },
   },
   versus: {
     createTitle: "CREATE A ROOM",

@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { giveUsername } from "../features/account/server/usernameStore";
 import { clearSeatNames } from "../features/versus/server/versusRoom";
 import { getDb } from "./db";
+import { sendConfirmEmail, sendExistingEmail, sendResetEmail } from "./email";
 import * as schema from "./schema";
 import { socialProviders } from "./socialProviders";
 
@@ -23,6 +24,25 @@ function create() {
   return betterAuth({
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     socialProviders: socialProviders(),
+    // Email and password (#699): the email must be confirmed before the
+    // first sign-in, so nobody can claim someone else's email and then be
+    // joined to their Google account. Signing in before confirming sends the
+    // link again. A sign-up with an email that has an account answers like
+    // any other (nobody learns which emails have one) and tells its owner
+    // instead. A reset adds a password to an account that has none.
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      sendResetPassword: sendResetEmail,
+      onExistingUserSignUp: sendExistingEmail,
+    },
+    // The confirm link signs in and returns to the callback page (the hub).
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: sendConfirmEmail,
+    },
     // The mobile app signs in through Better Auth's Expo plugin: the provider's
     // page opens in the system browser sheet and comes back to the app's
     // scheme, and the app sends the same session cookie from its secure

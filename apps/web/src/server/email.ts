@@ -1,0 +1,68 @@
+import { GAME_NAME } from "@fluency-arcade/core/config/game";
+import { getTranslations } from "next-intl/server";
+import { Resend } from "resend";
+
+import { siteUrl } from "@/config/site";
+import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
+
+import "server-only";
+
+/** The address the emails come from; its domain is set up on Resend (README: Accounts). */
+const FROM = `${GAME_NAME} <hello@fluencyarcade.com>`;
+
+/** The emails the server sends, each a key of `emails` in the interface text. */
+type EmailKind = "confirm" | "reset" | "existing";
+
+/**
+ * Sends one short, plain email with one link, through Resend. With no
+ * `RESEND_API_KEY` (local, CI, demos) it logs the link instead, so tests
+ * and demos never send real email.
+ */
+async function sendEmail(kind: EmailKind, to: string, link: string) {
+  const key = process.env.RESEND_API_KEY;
+
+  if (!key) {
+    console.warn(
+      `Email not sent (no RESEND_API_KEY): ${kind} for ${to}: ${link}`,
+    );
+
+    return;
+  }
+
+  const t = await getTranslations({
+    locale: DEFAULT_INTERFACE_LANG,
+    namespace: "emails",
+  });
+  const { error } = await new Resend(key).emails.send({
+    from: FROM,
+    to,
+    subject: t(`${kind}.subject`, { game: GAME_NAME }),
+    text: t(`${kind}.body`, { game: GAME_NAME, link }),
+  });
+
+  if (error) {
+    throw new Error(`Resend refused the ${kind} email: ${error.message}`);
+  }
+}
+
+/** The confirm-your-email link, sent at sign-up and again on signing in before confirming. */
+export const sendConfirmEmail = ({
+  user,
+  url,
+}: {
+  user: { email: string };
+  url: string;
+}) => sendEmail("confirm", user.email, url);
+
+/** FORGOT PASSWORD?'s link, which opens the hub's CHOOSE A NEW PASSWORD. */
+export const sendResetEmail = ({
+  user,
+  url,
+}: {
+  user: { email: string };
+  url: string;
+}) => sendEmail("reset", user.email, url);
+
+/** Told to an email's owner when someone tries to make a second account with it; links to the site. */
+export const sendExistingEmail = ({ user }: { user: { email: string } }) =>
+  sendEmail("existing", user.email, siteUrl().href);
