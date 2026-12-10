@@ -10,7 +10,7 @@ import { test } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 import { testDb } from "./fixtures/signedIn";
 import { openSignIn } from "./fixtures/signInPanel";
-import { t } from "./fixtures/text";
+import { escapeRegExp, t } from "./fixtures/text";
 
 const PASSWORD = "first-pass-1";
 const NEW_PASSWORD = "second-pass-2";
@@ -20,9 +20,16 @@ const text = en.account.email;
 /** The sign-in panel, in whichever state it shows. */
 const panel = (page: Page) => page.getByRole("dialog");
 
-/** The account chip of an account named `name`. */
-const accountChip = (page: Page, name: string) =>
-  page.getByRole("button", { name: t("account.accountAria", { name }) });
+/**
+ * The top bar's account chip, signed in as anyone: it is named after the
+ * username, made from the account's name and digits.
+ */
+const accountChip = (page: Page) =>
+  page.getByRole("button", {
+    name: new RegExp(
+      `^${escapeRegExp(t("account.accountAria", { name: "" }))}`,
+    ),
+  });
 
 /** Fills the panel's email form (no password field when `password` is null) and presses its main button. */
 async function sendForm(
@@ -45,11 +52,11 @@ async function sendForm(
   await panel(page).getByRole("button", { name: button, exact: true }).click();
 }
 
-async function signOut(page: Page, name: string) {
-  await expectHydrated(accountChip(page, name));
-  await accountChip(page, name).click();
+async function signOut(page: Page) {
+  await expectHydrated(accountChip(page));
+  await accountChip(page).click();
   await page.getByRole("menuitem", { name: en.account.signOut }).click();
-  await expect(accountChip(page, name)).toBeHidden();
+  await expect(accountChip(page)).toBeHidden();
 }
 
 test("a guest makes an account with email and password, confirms it and signs in", async ({
@@ -76,16 +83,21 @@ test("a guest makes an account with email and password, confirms it and signs in
   // The confirm link signs in and lands on the hub.
   await page.goto(await confirmLink(email));
   await expect(page).toHaveURL("/");
-  await expect(accountChip(page, EMAIL_ACCOUNT_NAME)).toBeVisible();
+  // The username is made from the generic account name, never the email.
+  await expect(accountChip(page)).toHaveAccessibleName(
+    new RegExp(
+      `^${escapeRegExp(t("account.accountAria", { name: EMAIL_ACCOUNT_NAME }))}\\d+$`,
+    ),
+  );
 
-  await signOut(page, EMAIL_ACCOUNT_NAME);
+  await signOut(page);
   await openSignIn(page, isMobile);
   await sendForm(page, text.signIn, email, "not-the-password");
   await expect(panel(page).getByText(text.notices.wrong)).toBeVisible();
 
   // The email is kept after a wrong password.
   await sendForm(page, text.signIn, null, PASSWORD);
-  await expect(accountChip(page, EMAIL_ACCOUNT_NAME)).toBeVisible();
+  await expect(accountChip(page)).toBeVisible();
   await expect(panel(page)).toBeHidden();
 });
 
@@ -130,7 +142,7 @@ test("FORGOT PASSWORD? adds a password to an account made with a provider", asyn
   await expect(panel(page).getByText(text.notices.passwordSaved)).toBeVisible();
 
   await sendForm(page, text.signIn, email, NEW_PASSWORD);
-  await expect(accountChip(page, name)).toBeVisible();
+  await expect(accountChip(page)).toBeVisible();
 
   // The account page lists the new EMAIL method beside the account's email.
   await page.goto("/account");
