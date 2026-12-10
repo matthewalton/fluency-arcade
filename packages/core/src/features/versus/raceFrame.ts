@@ -43,7 +43,7 @@ export function raceFrame(
     action: now >= deadline ? { type: "timeUp" } : null,
     secondsLeft: Math.max(
       0,
-      Math.min(RACE.runMs, Math.ceil((deadline - now) / 1000)),
+      Math.min(RACE.runMs / 1000, Math.ceil((deadline - now) / 1000)),
     ),
     running: true,
   };

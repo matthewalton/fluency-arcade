@@ -59,6 +59,14 @@ describe("raceFrame", () => {
     });
   });
 
+  it("never counts more than the race's seconds, even just before the start", () => {
+    assert.equal(
+      raceFrame({ phase: "playing", count: 0 }, { ...race, now: START - 500 })
+        .secondsLeft,
+      RACE.runMs / 1000,
+    );
+  });
+
   it("is time up at the deadline", () => {
     assert.deepEqual(
       raceFrame(
