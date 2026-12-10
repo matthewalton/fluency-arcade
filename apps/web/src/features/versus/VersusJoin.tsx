@@ -1,6 +1,5 @@
 "use client";
 
-import { VERSUS } from "@fluency-arcade/core/config/game";
 import { cleanCode } from "@fluency-arcade/core/features/versus/versus";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -47,7 +46,6 @@ export function VersusJoin({
             clearError();
           }}
           placeholder={t("versus.codePlaceholder")}
-          maxLength={VERSUS.codeLength}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="characters"

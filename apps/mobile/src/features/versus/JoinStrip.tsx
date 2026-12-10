@@ -1,4 +1,3 @@
-import { VERSUS } from "@fluency-arcade/core/config/game";
 import { cleanCode } from "@fluency-arcade/core/features/versus/versus";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
@@ -35,7 +34,6 @@ export function JoinStrip({
         }}
         placeholder={t("versus.codePlaceholder")}
         placeholderTextColor="#8a7fa6"
-        maxLength={VERSUS.codeLength}
         autoCapitalize="characters"
         autoComplete="off"
         autoCorrect={false}
