@@ -2,7 +2,7 @@ import { GAME_NAME } from "@fluency-arcade/core/config/game";
 import { getTranslations } from "next-intl/server";
 import { Resend } from "resend";
 
-import { siteUrl } from "@/config/site";
+import { isProductionSite, siteUrl } from "@/config/site";
 import { DEFAULT_INTERFACE_LANG } from "@/i18n/interfaceLang";
 
 import "server-only";
@@ -15,11 +15,17 @@ type EmailKind = "confirm" | "reset" | "existing";
 
 /**
  * Sends one short, plain email with one link, through Resend. With no
- * `RESEND_API_KEY` (local, CI, demos) it logs the link instead, so tests
- * and demos never send real email.
+ * `RESEND_API_KEY` (local, CI, demos, previews) it logs the link instead,
+ * so tests and demos never send real email. The production deployment
+ * without a key throws instead, naming neither the link nor the address:
+ * the player sees it didn't work rather than waiting for an email.
  */
 async function sendEmail(kind: EmailKind, to: string, link: string) {
   const key = process.env.RESEND_API_KEY;
+
+  if (!key && isProductionSite()) {
+    throw new Error(`RESEND_API_KEY isn't set, so no ${kind} email was sent.`);
+  }
 
   if (!key) {
     console.warn(

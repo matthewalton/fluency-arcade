@@ -138,7 +138,7 @@ In Vercel, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and the GitHub id and secret 
 
 5. In Vercel's Production environment, set `APPLE_CLIENT_ID` to the Services ID and `APPLE_CLIENT_SECRET` to the printed JWT, then redeploy. Repeat step 4 and 5 before the 6 months run out, or Apple sign-in stops working; keep the `.p8` file somewhere safe for that.
 
-**Email and password**: the confirm and reset emails go out through [Resend](https://resend.com) from `hello@fluencyarcade.com`. Without `RESEND_API_KEY` (local, CI, demos and previews) the server logs each email's link instead (`Email not sent (no RESEND_API_KEY): …` in the server's output): open that link to confirm an email or reset a password. To send real email in production:
+**Email and password**: the confirm and reset emails go out through [Resend](https://resend.com) from `hello@fluencyarcade.com`. Without `RESEND_API_KEY` (local, CI, demos and previews) the server logs each email's link instead (`Email not sent (no RESEND_API_KEY): …` in the server's output): open that link to confirm an email or reset a password. The production deployment never logs links: without the key, sign-up and FORGOT PASSWORD? say they didn't work. To send real email in production:
 
 1. Make a Resend account (the free tier sends 3,000 emails a month, 100 a day) and add the domain `fluencyarcade.com`. Add the DNS records it gives at 123reg; they don't touch the existing hello@ forwarding.
 2. Once Resend shows the domain verified, make an API key with sending access and set it as `RESEND_API_KEY` in Vercel's Production environment, then redeploy.
