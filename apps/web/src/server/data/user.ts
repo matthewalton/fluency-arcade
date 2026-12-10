@@ -1,6 +1,6 @@
 import {
-  linkedProviders,
-  type ProviderId,
+  linkedMethods,
+  type SignInMethod,
 } from "@fluency-arcade/core/features/account/providers";
 import * as Sentry from "@sentry/nextjs";
 import { eq } from "drizzle-orm";
@@ -21,8 +21,10 @@ export type AccountUser = {
   name: string;
   /** The account's username, shown on the account page (#364). */
   username: string;
-  /** The sign-in methods linked to the account, in the sign-in panel's order. */
-  providers: ProviderId[];
+  /** The sign-in methods linked to the account, in the sign-in panel's order, email and password last. */
+  methods: SignInMethod[];
+  /** The account's email, shown on the account page's EMAIL method. */
+  email: string;
 };
 
 /** Updated when the player changes their username. */
@@ -48,7 +50,7 @@ async function readCurrentUser(): Promise<AccountUser | null> {
     return null;
   }
 
-  const { id, name } = session.user;
+  const { id, name, email } = session.user;
   const db = getDb();
   const [rows, users] = await Promise.all([
     db
@@ -62,7 +64,8 @@ async function readCurrentUser(): Promise<AccountUser | null> {
     id,
     name,
     username: users.at(0)?.username ?? (await giveUsername(id, name)),
-    providers: linkedProviders(rows.map((r) => r.providerId)),
+    methods: linkedMethods(rows.map((r) => r.providerId)),
+    email,
   };
 }
 

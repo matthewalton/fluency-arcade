@@ -3,6 +3,7 @@
 import {
   canUnlink,
   type ProviderId,
+  type SignInMethod,
 } from "@fluency-arcade/core/features/account/providers";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
@@ -13,11 +14,19 @@ import type { Translator } from "@/i18n/translator";
 import { ProviderMark } from "../../components/icons/ProviderMark";
 import { useScreenAccount } from "../../components/ScreenAccount";
 import { Button } from "../../components/ui/Button";
+import { EmailMethodRow } from "./EmailMethodRow";
 import { LinkedTick } from "./LinkedTick";
+import { UnlinkButton } from "./UnlinkButton";
 import { type UnlinkFailed, useMethodActions } from "./useMethodActions";
 
 import a from "./account.module.css";
 import p from "./accountPage.module.css";
+
+/** A sign-in method's name inside a sentence. */
+const methodName = (t: Translator, method: SignInMethod) =>
+  method === "credential"
+    ? t("account.email.methodName")
+    : t(`account.providers.${method}`);
 
 /** The line under the methods when the last unlink, or the link just returned from, didn't work. */
 function failureLine(
@@ -30,7 +39,7 @@ function failureLine(
       unlinkFailed.failure === "signInAgain"
         ? "account.unlinkSignInAgain"
         : "account.unlinkFailed",
-      { provider: t(`account.providers.${unlinkFailed.provider}`) },
+      { provider: methodName(t, unlinkFailed.method) },
     );
   }
 
@@ -47,16 +56,19 @@ function failureLine(
 /**
  * The account page's SIGN-IN METHODS: each provider, LINKED with UNLINK
  * (left out on the last one, so the account keeps a way in), or with LINK,
- * which sends the browser to the provider. A link or unlink that didn't work
- * says so on one line.
+ * which sends the browser to the provider, then EMAIL once the account has
+ * a password. A link or unlink that didn't work says so on one line.
  */
 export function SignInMethods({
   linked,
+  email,
   linkResult,
   onLink,
 }: {
   /** The account's linked sign-in methods, from the session. */
-  linked: ProviderId[];
+  linked: SignInMethod[];
+  /** The account's email, shown on EMAIL. */
+  email: string;
   linkResult: LinkResult | null;
   onLink: (provider: ProviderId) => Promise<boolean>;
 }) {
@@ -89,17 +101,12 @@ export function SignInMethods({
                 </span>
               )}
               {canUnlink(linked, provider) && (
-                <Button
-                  className={p.unlink}
+                <UnlinkButton
+                  name={providerName}
+                  busy={busy === provider}
                   disabled={busy != null}
-                  aria-busy={busy === provider || undefined}
-                  aria-label={t("account.unlinkAria", {
-                    provider: providerName,
-                  })}
                   onClick={() => void unlink(provider)}
-                >
-                  {t("account.unlink")}
-                </Button>
+                />
               )}
               {!isLinked && (
                 <Button
@@ -117,6 +124,14 @@ export function SignInMethods({
             </li>
           );
         })}
+        {linked.includes("credential") && (
+          <EmailMethodRow
+            email={email}
+            linked={linked}
+            busy={busy}
+            onUnlink={() => void unlink("credential")}
+          />
+        )}
       </ul>
       {failure && (
         <p className={a.linkError} role="alert">
