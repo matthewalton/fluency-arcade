@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { hubPath } from "@/features/account/resetReturn";
 import { PACK_COOKIE } from "@/features/language/packCookie";
 
 /** How long the choice is kept: a year, renewed each time the player picks a language. */
@@ -29,8 +30,12 @@ export async function choosePack(id: unknown): Promise<void> {
   });
 }
 
-/** The language step's CONTINUE and a language page's PLAY: choose the pack and open the hub. */
-export async function enterHub(id: unknown): Promise<never> {
+/**
+ * The language step's CONTINUE and a language page's PLAY: choose the pack
+ * and open the hub, keeping a reset link's return from `search`, the
+ * browser's query (only those parameters pass, `hubPath`).
+ */
+export async function enterHub(id: unknown, search?: unknown): Promise<never> {
   await choosePack(id);
-  redirect("/");
+  redirect(hubPath(search));
 }

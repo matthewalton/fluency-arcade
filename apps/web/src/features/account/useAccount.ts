@@ -7,7 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useScreenAccount } from "@/components/ScreenAccount";
 import type { AccountUser } from "@/server/data/user";
-import { forgetAccount } from "@/server/session";
+import { renderAccountAgain } from "@/server/session";
 
 import { authClient } from "./authClient";
 import {
@@ -85,6 +85,8 @@ export type Account = {
   /** Set after returning to the account page from linking a provider, until the next link. */
   linkResult: LinkResult | null;
   signIn: (provider: ProviderId) => Promise<boolean>;
+  /** Signed in with email on this page: it renders again as the account's. */
+  showSignedIn: () => Promise<void>;
   /** Link another provider to the signed-in account (redirects away on success). */
   linkProvider: (provider: ProviderId) => Promise<boolean>;
   /** Sign out: false if it didn't work, and the player is still signed in. */
@@ -112,12 +114,12 @@ export function useAccount(): Account {
 
   useEffect(stripLinkParams, []);
 
-  // Signed out: no page this browser keeps may show the account any more.
-  const forget = async () => {
+  // Signed in or out: every page this browser keeps renders again for who is signed in now.
+  const renderAgain = async () => {
     try {
-      await forgetAccount();
+      await renderAccountAgain();
     } catch (error) {
-      // Offline: at least this page renders again as a guest's.
+      // Offline: at least this page renders again.
       console.error(error);
       router.refresh();
     }
@@ -175,7 +177,7 @@ export function useAccount(): Account {
     }
 
     setLinkResult(null);
-    await forget();
+    await renderAgain();
 
     return true;
   };
@@ -187,7 +189,7 @@ export function useAccount(): Account {
       return freshSessionFailureOf(error.code);
     }
 
-    await forget();
+    await renderAgain();
 
     return null;
   };
@@ -196,6 +198,7 @@ export function useAccount(): Account {
     user,
     linkResult,
     signIn,
+    showSignedIn: renderAgain,
     linkProvider,
     signOut,
     deleteAccount,

@@ -3,95 +3,76 @@
 import type { ProviderId } from "@fluency-arcade/core/features/account/providers";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
-import { useArrowFocus } from "@/lib/useArrowFocus";
-
-import { ProviderMark } from "../../components/icons/ProviderMark";
-import { useScreenAccount } from "../../components/ScreenAccount";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { EmailForm } from "./EmailForm";
+import { ProviderButtons } from "./ProviderButtons";
+import type { ResetReturn } from "./resetReturn";
+import { useEmailForm } from "./useEmailForm";
 
 import a from "./account.module.css";
 
 /**
- * Sign-in panel: one button per shown OAuth provider, the consent line, and a way
- * back to guest play. Focus starts on the first provider; ↑ ↓ move along them.
+ * Sign-in panel: one button per shown OAuth provider, a thin "or" line, the
+ * email and password form, the consent line, and a way back to guest play.
+ * CREATE ACCOUNT, FORGOT PASSWORD? and (from the reset link) CHOOSE A NEW
+ * PASSWORD are states of the same panel; the last two hide the providers.
+ * Focus starts on the first provider, or on the form's first field.
  */
 export function SignInDialog({
+  reset,
   onClose,
   onSignIn,
+  onEmailSignIn,
 }: {
+  /** The reset link's return, when the panel opened from it. */
+  reset: ResetReturn | null;
   onClose: () => void;
   onSignIn: (provider: ProviderId) => Promise<boolean>;
+  /** Signed in with email: the page renders again as the account's. */
+  onEmailSignIn: () => Promise<void>;
 }) {
   const t = useTranslations();
-  const { shownProviders: shown } = useScreenAccount();
-
-  const [busy, setBusy] = useState<ProviderId | null>(null);
-  const [failed, setFailed] = useState(false);
-  const providers = useRef<HTMLDivElement>(null);
+  const form = useEmailForm(reset, async () => {
+    await onEmailSignIn();
+    onClose();
+  });
   const first = useRef<HTMLButtonElement>(null);
+  const firstField = useRef<HTMLInputElement>(null);
 
-  useArrowFocus(providers);
-
-  const choose = async (provider: ProviderId) => {
-    setBusy(provider);
-    setFailed(false);
-    // On success the browser leaves for the provider, so only failure returns here.
-    let ok: boolean;
-
-    try {
-      ok = await onSignIn(provider);
-    } catch {
-      ok = false;
-    }
-
-    if (!ok) {
-      setBusy(null);
-      setFailed(true);
-    }
-  };
+  const { mode } = form.panel;
+  const withProviders = mode === "signIn" || mode === "signUp";
 
   return (
     <Dialog
-      title={t("account.panelTitle")}
+      title={
+        mode === "signIn"
+          ? t("account.panelTitle")
+          : t(`account.email.titles.${mode}`)
+      }
       closeLabel={t("title.close")}
       onClose={onClose}
       className={a.dialog}
-      initialFocus={first}
+      initialFocus={withProviders ? first : firstField}
     >
-      <p className={a.body}>{t("account.panelBody")}</p>
-      <div ref={providers} className={a.providers}>
-        {shown.map((p, i) => (
-          <Button
-            key={p}
-            ref={i === 0 ? first : undefined}
-            className={a.provider}
-            disabled={busy != null}
-            aria-busy={busy === p || undefined}
-            onClick={() => void choose(p)}
-          >
-            <ProviderMark provider={p} className={a.mark} />
-            <span>
-              {t("account.continueWith", {
-                provider: t(`account.providers.${p}`),
-              }).toUpperCase()}
-            </span>
-          </Button>
-        ))}
-      </div>
-      {failed && (
-        <p className={a.error} role="alert">
-          {t("account.signInFailed")}
+      {withProviders && (
+        <>
+          <p className={a.body}>{t("account.panelBody")}</p>
+          <ProviderButtons first={first} onSignIn={onSignIn} />
+          <p className={a.or}>{t("account.email.or")}</p>
+        </>
+      )}
+      <EmailForm form={form} firstField={firstField} />
+      {withProviders && (
+        <p className={a.consent}>
+          {t.rich("legal.consent", {
+            terms: (chunks) => <Link href="/terms">{chunks}</Link>,
+            privacy: (chunks) => <Link href="/privacy">{chunks}</Link>,
+          })}
         </p>
       )}
-      <p className={a.consent}>
-        {t.rich("legal.consent", {
-          terms: (chunks) => <Link href="/terms">{chunks}</Link>,
-          privacy: (chunks) => <Link href="/privacy">{chunks}</Link>,
-        })}
-      </p>
       <Button className={a.guest} onClick={onClose}>
         {t("account.keepGuest")}
       </Button>

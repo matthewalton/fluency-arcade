@@ -107,7 +107,8 @@ export function LanguageStep({
     }
 
     startEntering(async () => {
-      await enterHub(value);
+      // A reset link opened before a language was chosen opens the panel on the hub.
+      await enterHub(value, window.location.search);
     });
   };
 
