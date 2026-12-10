@@ -110,9 +110,9 @@ export const en = {
     texts: { words: "WORDS", sentences: "SENTENCES" },
     textLabel: "Text to type",
     inputLabel: "Type the text",
-    timeLeftAria: "Time left {n} seconds",
+    timeLeftAria: "Time left {n, plural, one {# second} other {# seconds}}",
     wpm: "WPM",
-    wpmAria: "{n} words per minute",
+    wpmAria: "{n, plural, one {# word} other {# words}} per minute",
     accuracy: "{n}%",
     accuracyAria: "Accuracy {n} percent",
     best: "BEST {n} WPM",
@@ -123,7 +123,7 @@ export const en = {
     previewAria: "Words typed against the clock",
     spaceKey: "SPACE",
     /** Versus: each seat's words right in the HUD, and how far through the text each has typed. */
-    wordsRightAria: "{name}: {n} words right",
+    wordsRightAria: "{name}: {n, plural, one {# word} other {# words}} right",
     lanesAria: "Words finished: you {you}, {rival} {theirs}",
     /** Versus game over. */
     draw: "DRAW",
@@ -726,7 +726,7 @@ export const en = {
     wrongPair: "WRONG",
     lockoutAria: "Back in a moment",
     /** The pair counts in the HUD. */
-    pairsAria: "{who}: {n} pairs",
+    pairsAria: "{who}: {n, plural, one {# pair} other {# pairs}}",
     /** After a claimed tile's text, for screen readers. */
     yourPair: ", your pair",
     rivalPair: ", {rival}'s pair",
