@@ -13,6 +13,7 @@ import * as schema from "../src/server/schema";
 import { PACK } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 import { PLAYER_NAME, signIn, test, testDb } from "./fixtures/signedIn";
+import { openSignIn, signInButton } from "./fixtures/signInPanel";
 import { t } from "./fixtures/text";
 
 /** The top bar's account chip, which opens the account menu. */
@@ -20,25 +21,6 @@ const accountChip = (page: Page) =>
   page.getByRole("button", {
     name: t("account.accountAria", { name: PLAYER_NAME }),
   });
-
-/** A guest's top bar corner: SIGN IN, or on a phone the one button whose menu holds SIGN IN. */
-const signInButton = (page: Page) =>
-  page
-    .getByRole("button", { name: en.account.signInAria, exact: true })
-    .or(page.getByRole("button", { name: en.account.guestMenuAria }));
-
-/**
- * Opens sign-in from the top bar; on a phone, through the corner's menu,
- * whose button opens nothing until the page has hydrated.
- */
-async function openSignIn(page: Page, isMobile: boolean) {
-  await expectHydrated(signInButton(page));
-  await signInButton(page).click();
-
-  if (isMobile) {
-    await page.getByRole("menuitem", { name: en.account.signIn }).click();
-  }
-}
 
 async function openAccountMenu(page: Page) {
   await expectHydrated(accountChip(page));
