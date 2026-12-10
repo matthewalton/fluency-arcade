@@ -13,7 +13,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { weekLeftText } from "@/lib/dates";
+import { weekLeftLabel, weekLeftText } from "@/lib/dates";
 import { useClock } from "@/lib/useClock";
 
 import { LangSpan } from "../../components/LangSpan";
@@ -70,7 +70,8 @@ export function LeaderboardScreen({
   const [mode, setMode] = useModeParam();
   const [period, setPeriod] = useState<Period>("week");
   const now = useClock(leaderboards.now);
-  const weekLeft = weekLeftText(msUntilNextWeek(new Date(now)), t);
+  const msLeft = msUntilNextWeek(new Date(now));
+  const weekLeft = weekLeftText(msLeft, t);
   const { pack, openSignIn } = useMenuScreen();
   const language = langText(pack.meta.target, pack.meta.target.nativeName);
 
@@ -117,6 +118,9 @@ export function LeaderboardScreen({
             board={leaderboards.boards[mode][p]}
             language={language}
             resetsIn={t("leaderboard.resetsIn", { time: weekLeft })}
+            resetsInLabel={t("leaderboard.resetsInAria", {
+              time: weekLeftLabel(msLeft, t),
+            })}
             onOpenSignIn={openSignIn}
           />
         ))}

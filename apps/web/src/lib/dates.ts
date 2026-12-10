@@ -31,3 +31,16 @@ export function weekLeftText(ms: number, t: Translator): string {
     ? t("leaderboard.hours", { h: left.hours })
     : t("leaderboard.minutes", { m: left.minutes });
 }
+
+/** The same time left spelled out for screen readers ("4 days 6 hours"). */
+export function weekLeftLabel(ms: number, t: Translator): string {
+  const left = weekLeft(ms);
+
+  if ("days" in left) {
+    return t("leaderboard.daysAria", { d: left.days, h: left.hours });
+  }
+
+  return "hours" in left
+    ? t("leaderboard.hoursAria", { h: left.hours })
+    : t("leaderboard.minutesAria", { m: left.minutes });
+}

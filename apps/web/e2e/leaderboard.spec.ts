@@ -25,6 +25,13 @@ test("Gauntlet's LEADERBOARD lists each mode's best runs", async ({ page }) => {
   await expect(page).toHaveURL("/leaderboard");
   await expect(row("week", "normal")).toBeVisible();
 
+  // Screen readers hear each row as one sentence: its rank, name and rounds.
+  const normal = LEADERS.find((l) => l.mode === "normal");
+
+  await expect(row("week", "normal")).toHaveAccessibleName(
+    new RegExp(`^Rank \\d+: ${normal?.username}, ${normal?.rounds} rounds$`),
+  );
+
   const ultra = page.getByRole("radio", { name: en.gauntlet.modes.ultra });
 
   await expectHydrated(ultra);

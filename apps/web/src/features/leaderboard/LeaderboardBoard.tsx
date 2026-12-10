@@ -12,6 +12,7 @@ import { Button } from "../../components/ui/Button";
 import { TabPanel } from "../../components/ui/Tabs";
 import { GauntletLink } from "./GauntletLink";
 
+import game from "../duel/game.module.css";
 import lb from "./leaderboard.module.css";
 
 /**
@@ -24,6 +25,7 @@ export function LeaderboardBoard({
   board,
   language,
   resetsIn,
+  resetsInLabel,
   onOpenSignIn,
 }: {
   period: Period;
@@ -32,6 +34,8 @@ export function LeaderboardBoard({
   language: LangText;
   /** THIS WEEK's countdown to the Monday reset ("RESETS IN 4D 6H"). */
   resetsIn: string;
+  /** The same countdown spelled out for screen readers ("Resets in 4 days 6 hours"). */
+  resetsInLabel: string;
   onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
@@ -44,9 +48,16 @@ export function LeaderboardBoard({
     >
       <div className={lb.head}>
         <h2 className={lb.title}>{t(`leaderboard.periods.${period}`)}</h2>
-        {period === "week" && <span className={lb.reset}>{resetsIn}</span>}
+        {period === "week" && (
+          <span className={lb.reset}>
+            <span aria-hidden="true">{resetsIn}</span>
+            <span className={game.srOnly}>{resetsInLabel}</span>
+          </span>
+        )}
         <LangSpan t={language} className={lb.language} />
-        <span className={lb.roundsLabel}>{t("leaderboard.rounds")}</span>
+        <span className={lb.roundsLabel} aria-hidden="true">
+          {t("leaderboard.rounds")}
+        </span>
       </div>
       {board.top.length > 0 ? (
         <ol className={lb.list}>
@@ -54,6 +65,11 @@ export function LeaderboardBoard({
             <li
               key={entry.username}
               className={`${lb.row} ${isYou(entry, board.you) ? lb.rowYou : ""}`}
+              aria-label={t("leaderboard.rowAria", {
+                rank: entry.rank,
+                name: entry.username,
+                rounds: entry.rounds,
+              })}
             >
               <span
                 className={`${lb.rank} ${entry.rank === 1 ? lb.rankFirst : entry.rank <= 3 ? lb.rankTop : ""}`}
@@ -89,22 +105,38 @@ function PinnedRow({
   onOpenSignIn: () => void;
 }) {
   const t = useTranslations();
+  // A ranked row reads as one sentence; the visible rank, name and rounds are hidden from screen readers.
+  const ranked = you.kind === "ranked";
 
   return (
     <div
-      className={`${lb.you} ${you.kind === "ranked" ? lb.youRanked : ""}`}
+      className={`${lb.you} ${ranked ? lb.youRanked : ""}`}
       role="group"
       aria-label={t("leaderboard.yourRow")}
     >
-      <span className={lb.rank}>
-        {you.kind === "ranked" ? you.rank : t("leaderboard.noRank")}
+      {ranked && (
+        <span className={game.srOnly}>
+          {t("leaderboard.rowAria", {
+            rank: you.rank,
+            name: you.username,
+            rounds: you.rounds,
+          })}
+        </span>
+      )}
+      <span className={lb.rank} aria-hidden={ranked || undefined}>
+        {ranked ? you.rank : t("leaderboard.noRank")}
       </span>
       <span
         className={`${lb.name} ${lb.youName} ${you.kind === "signIn" ? lb.youGuest : ""}`}
+        aria-hidden={ranked || undefined}
       >
         {you.kind === "signIn" ? t("leaderboard.you") : you.username}
       </span>
-      {you.kind === "ranked" && <span className={lb.score}>{you.rounds}</span>}
+      {ranked && (
+        <span className={lb.score} aria-hidden="true">
+          {you.rounds}
+        </span>
+      )}
       {you.kind === "start" && (
         <GauntletLink label={t("leaderboard.start")} className={lb.rowButton} />
       )}

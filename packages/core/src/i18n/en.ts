@@ -332,7 +332,16 @@ export const en = {
     days: "{d}D {h}H",
     hours: "{h}H",
     minutes: "{m}M",
+    /** The countdown as screen readers hear it, from `daysAria`, `hoursAria` or `minutesAria`. */
+    resetsInAria: "Resets in {time}",
+    daysAria:
+      "{d, plural, one {# day} other {# days}} {h, plural, one {# hour} other {# hours}}",
+    hoursAria: "{h, plural, one {# hour} other {# hours}}",
+    minutesAria: "{m, plural, one {# minute} other {# minutes}}",
     rounds: "ROUNDS",
+    /** A ranked row as screen readers hear it. */
+    rowAria:
+      "Rank {rank}: {name}, {rounds, plural, one {# round} other {# rounds}}",
     /** A board with no runs yet. */
     empty: "No runs yet. Be the first!",
     play: "PLAY GAUNTLET",
