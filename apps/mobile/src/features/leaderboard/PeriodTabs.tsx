@@ -11,6 +11,8 @@ import { useTranslations } from "use-intl";
 
 import { BORDER, colors, fonts } from "@/theme/theme";
 
+import { weekLeftLabel } from "./labels";
+
 /** THIS WEEK and ALL TIME as two tabs across the board's top; THIS WEEK carries its countdown to the Monday reset. */
 export function PeriodTabs({
   value,
@@ -23,7 +25,8 @@ export function PeriodTabs({
   now: number;
 }) {
   const t = useTranslations();
-  const left = weekLeft(msUntilNextWeek(new Date(now)));
+  const msLeft = msUntilNextWeek(new Date(now));
+  const left = weekLeft(msLeft);
   const weekLeftText =
     "days" in left
       ? t("leaderboard.days", { d: left.days, h: left.hours })
@@ -41,6 +44,12 @@ export function PeriodTabs({
         <Pressable
           key={p}
           accessibilityRole="tab"
+          // THIS WEEK's countdown is hidden below; its label says it in words.
+          accessibilityLabel={
+            p === "week"
+              ? `${t("leaderboard.periods.week")}, ${weekLeftLabel(msLeft, t)}`
+              : undefined
+          }
           accessibilityState={{ selected: p === value }}
           onPress={() => onChange(p)}
           style={[

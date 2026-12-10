@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { BORDER, colors, fonts, pixelShadow } from "@/theme/theme";
 
+import { rowLabel } from "./labels";
 import { rowStyles } from "./rowStyles";
 
 /**
@@ -24,7 +25,11 @@ export function PinnedRow({
   return (
     <View
       accessible={you?.kind === "ranked"}
-      accessibilityLabel={t("leaderboard.yourRow")}
+      accessibilityLabel={
+        you?.kind === "ranked"
+          ? `${t("leaderboard.yourRow")}. ${rowLabel(you, t)}`
+          : t("leaderboard.yourRow")
+      }
       style={[
         rowStyles.row,
         styles.you,

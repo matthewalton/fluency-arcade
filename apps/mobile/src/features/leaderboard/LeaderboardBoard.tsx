@@ -10,6 +10,7 @@ import { LangText } from "@/components/LangText";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { colors, fonts } from "@/theme/theme";
 
+import { rowLabel } from "./labels";
 import { PinnedRow } from "./PinnedRow";
 import { ROW_HEIGHT, rowStyles } from "./rowStyles";
 
@@ -39,13 +40,22 @@ export function LeaderboardBoard({
     <View style={styles.board}>
       <View style={styles.head}>
         <LangText t={language} style={styles.language} />
-        <Text style={styles.roundsLabel}>{t("leaderboard.rounds")}</Text>
+        {/* Every row says its rounds, so screen readers skip the column's label. */}
+        <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={styles.roundsLabel}
+        >
+          {t("leaderboard.rounds")}
+        </Text>
       </View>
       {board && board.top.length > 0 ? (
         <View accessibilityRole="list" style={styles.list}>
           {board.top.map((entry, i) => (
             <View
               key={entry.username}
+              accessible
+              accessibilityLabel={rowLabel(entry, t)}
               style={[
                 rowStyles.row,
                 i > 0 && styles.rowNext,
