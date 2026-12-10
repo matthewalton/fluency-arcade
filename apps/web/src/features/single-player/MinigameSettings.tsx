@@ -45,7 +45,13 @@ export function MinigameSettings({
   const { difficulty, direction, setDifficulty, setDirection } = settings;
   const howToId = useId();
   // Combos and stages are a duel's; a minigame with its own screen has neither.
-  const shared = isRoundMinigame(minigame) ? SHARED_RULES : [];
+  // A Matching pairs board is the stage, with no stage bar (as `Hud` puts
+  // it), so it keeps only the combo line.
+  const shared = !isRoundMinigame(minigame)
+    ? []
+    : minigame.id === "matching-pairs"
+      ? (["sharedRules.combo"] as const)
+      : SHARED_RULES;
   const rule = t(`minigameInfo.${minigame.id}.rule`);
   const rules = [
     ...shared.map((key) =>

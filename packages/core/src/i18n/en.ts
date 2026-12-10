@@ -508,7 +508,7 @@ export const en = {
         "Tap the tile it pairs with",
         "Clear the board before time runs out. A wrong pair or no time breaks a heart",
       ],
-      rule: "The time is for the whole board; clearing it is a stage. Switch the direction to practise both ways.",
+      rule: "The time is for the whole board, and each new board gives you a little less. Clearing a board is a stage.",
     },
     "typing-race": {
       description:
