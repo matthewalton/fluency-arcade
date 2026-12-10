@@ -1,0 +1,14 @@
+## 1. Word Strike, before START
+- image "Score 0"
+## 2. after a right answer (CORRECT)
+- image "Score 10"
+## 2b. after a wrong answer (THE ANSWER WAS)
+- image "Score 10"
+## 3. Gauntlet, round 1
+- image "Round 1"
+## 4. Wordbies after START
+- image "Score 0"
+## 5. Learn page (/learn/spanish)
+- image "1035 words"
+- image "410 words"
+- image "760 words"
