@@ -65,19 +65,27 @@ export function LeaderboardBoard({
             <li
               key={entry.username}
               className={`${lb.row} ${isYou(entry, board.you) ? lb.rowYou : ""}`}
-              aria-label={t("leaderboard.rowAria", {
-                rank: entry.rank,
-                name: entry.username,
-                rounds: entry.rounds,
-              })}
             >
+              {/* One sentence for screen readers, like the pinned row; the cells are hidden from them. */}
+              <span className={game.srOnly}>
+                {t("leaderboard.rowAria", {
+                  rank: entry.rank,
+                  name: entry.username,
+                  rounds: entry.rounds,
+                })}
+              </span>
               <span
                 className={`${lb.rank} ${entry.rank === 1 ? lb.rankFirst : entry.rank <= 3 ? lb.rankTop : ""}`}
+                aria-hidden="true"
               >
                 {entry.rank}
               </span>
-              <span className={lb.name}>{entry.username}</span>
-              <span className={lb.score}>{entry.rounds}</span>
+              <span className={lb.name} aria-hidden="true">
+                {entry.username}
+              </span>
+              <span className={lb.score} aria-hidden="true">
+                {entry.rounds}
+              </span>
             </li>
           ))}
         </ol>
