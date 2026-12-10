@@ -17,6 +17,8 @@ import tm from "../../components/title.module.css";
 
 /** A duel's rules, under every round minigame's own, by message key. */
 const SHARED_RULES = ["sharedRules.combo", "sharedRules.stages"] as const;
+/** Matching pairs' share of them: a board is the stage, with no stage bar. */
+const COMBO_ONLY = ["sharedRules.combo"] as const;
 
 /**
  * One minigame's settings and how-to panel: the difficulty switch, the
@@ -45,7 +47,13 @@ export function MinigameSettings({
   const { difficulty, direction, setDifficulty, setDirection } = settings;
   const howToId = useId();
   // Combos and stages are a duel's; a minigame with its own screen has neither.
-  const shared = isRoundMinigame(minigame) ? SHARED_RULES : [];
+  // Matching pairs keeps only the combo line (as `Hud` puts it, its board is
+  // the stage).
+  const shared = isRoundMinigame(minigame)
+    ? minigame.id === "matching-pairs"
+      ? COMBO_ONLY
+      : SHARED_RULES
+    : [];
   const rule = t(`minigameInfo.${minigame.id}.rule`);
   const rules = [
     ...shared.map((key) =>

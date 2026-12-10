@@ -297,3 +297,30 @@ test("Typing race counts every letter typed at speed", async ({ page }) => {
     page.getByRole("img", { name: t("race.accuracyAria", { n }) }),
   ).toBeVisible();
 });
+
+test("Matching pairs' HOW TO PLAY has no stage bar or direction", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "On a phone HOW TO PLAY is in the SETTINGS dialog.");
+  const howTo = page.getByRole("region", { name: en.title.howTo });
+  const pick = (name: string) =>
+    page.getByRole("button", { name: name.toUpperCase(), exact: true });
+  const stages = t("sharedRules.stages", {
+    hearts: RULES.startHearts,
+    step: RULES.fuseStepMs / 1000,
+  });
+
+  await page.goto("/play");
+  await expectHydrated(pick(en.modes["matching-pairs"]));
+  await pick(en.modes["matching-pairs"]).click();
+  await expect(howTo).toContainText(
+    t("sharedRules.combo", { cap: RULES.comboCap }),
+  );
+  await expect(howTo).toContainText(en.minigameInfo["matching-pairs"].rule);
+  await expect(howTo).not.toContainText(/stage bar|direction/i);
+
+  await pick(en.modes["word-strike"]).click();
+  await expect(howTo).toContainText(stages);
+  await expect(howTo).toContainText(en.minigameInfo["word-strike"].rule);
+});
