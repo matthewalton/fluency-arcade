@@ -885,14 +885,15 @@ export const en = {
       /** This week's value when it had no answers. */
       none: "–",
       change: "{n, number, ::sign-always} THIS WEEK",
-      /** {first} and {last} are the oldest and newest weeks' values, {weeks} how many weeks are drawn. */
+      /** {first} and {last} are the oldest and newest weeks' values, {weeks} the oldest week's age in weeks. */
       solidAria:
-        "Solid items by week, from {first} {weeks} weeks ago to {last} this week",
+        "Solid items by week, from {first} {weeks, plural, one {last week} other {# weeks ago}} to {last} this week",
       rightAria:
-        "Share of right answers by week, from {first} {weeks} weeks ago to {last} this week",
+        "Share of right answers by week, from {first} {weeks, plural, one {last week} other {# weeks ago}} to {last} this week",
       /** A week with no answers, read out in `rightAria`. */
       noAnswers: "no answers",
-      weeksAgo: "{n} WEEKS AGO",
+      /** The oldest bar's label: {n} is its age in weeks. */
+      weeksAgo: "{n, plural, one {LAST WEEK} other {# WEEKS AGO}}",
       thisWeek: "THIS WEEK",
       firstWeekBody:
         "Your solid items and accuracy show week by week here once you have played for a week.",

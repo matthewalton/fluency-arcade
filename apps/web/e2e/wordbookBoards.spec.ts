@@ -11,7 +11,8 @@ import { group, openWordbook } from "./fixtures/wordbook";
 /**
  * FOCUS TODAY and PROGRESS over the Wordbook's list (#599, #661): a new
  * account's first week, the trouble words, DUE TODAY following the search,
- * and PROGRESS's counts jumping to their groups over its weekly charts.
+ * PROGRESS's counts jumping to their groups over its weekly charts, and
+ * the charts' oldest bar named by its own week.
  */
 
 const focus = (page: Page) =>
@@ -83,10 +84,14 @@ test("PROGRESS's counts jump to their groups, over its weekly charts", async ({
   await expect(
     progress(page).getByRole("img", {
       name: new RegExp(
-        `^Solid items by week, from \\d+ 6 weeks ago to 1 this week$`,
+        `^Solid items by week, from \\d+ 5 weeks ago to 1 this week$`,
       ),
     }),
   ).toBeVisible();
+  // Six bars: the oldest ended five weeks ago.
+  await expect(progress(page)).toContainText(
+    t("wordbook.progress.weeksAgo", { n: 5 }),
+  );
   await expect(
     progress(page).getByRole("link", {
       name: t("wordbook.progress.countAria", { n: 3, label: "due" }),
@@ -101,6 +106,31 @@ test("PROGRESS's counts jump to their groups, over its weekly charts", async ({
   await toSolid.click();
   await expect(page).toHaveURL(/#group-solid$/);
   await expect(group(page, "solid")).toBeInViewport();
+});
+
+test("PROGRESS's two weekly bars read last week and this week", async ({
+  page,
+  signedIn,
+}) => {
+  const word = WORDS[22];
+
+  await seedHistory(signedIn.id, [
+    { daysAgo: 8, rounds: [right(word)] },
+    { daysAgo: 1, rounds: [right(word)] },
+  ]);
+  await openWordbook(page);
+
+  await expect(progress(page)).toContainText(
+    t("wordbook.progress.weeks", { n: 2 }),
+  );
+  await expect(
+    progress(page).getByRole("img", {
+      name: /^Solid items by week, from \d+ last week to \d+ this week$/,
+    }),
+  ).toBeVisible();
+  await expect(progress(page)).toContainText(
+    t("wordbook.progress.weeksAgo", { n: 1 }),
+  );
 });
 
 test("DUE TODAY counts the DUE items and PROGRESS the ones due tomorrow, both following the search", async ({
