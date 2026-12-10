@@ -262,7 +262,7 @@ test("Typing race's time bar stays lit until time's up", async ({ page }) => {
   await expectHydrated(input);
   // Paused, the clock moves only by whole seconds, so it can't skip the
   // one-second window it waits for, as a running clock plus a step can.
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1));
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await fastForwardTo(
     page,
     page.getByRole("timer", { name: t("race.timeLeftAria", { n: 2 }) }),
