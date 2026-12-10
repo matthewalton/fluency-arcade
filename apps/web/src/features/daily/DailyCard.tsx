@@ -4,16 +4,17 @@ import type { DailyStatus } from "@fluency-arcade/core/features/daily/daily";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import type { Translator } from "@/i18n/translator";
-import { timeLeftText } from "@/lib/dates";
+import { timeLeftLabel, timeLeftText } from "@/lib/dates";
 import { useUtcDay } from "@/lib/useUtcDay";
 
 import { FlameIcon } from "../../components/icons/FlameIcon";
 import { LockedHubCard } from "../hub/HubCard";
 
 import n from "../../components/nav.module.css";
+import game from "../duel/game.module.css";
 
 /** The card's chevron, there in every state so the card never changes shape. */
 function Chevron() {
@@ -33,7 +34,7 @@ function Chevron() {
 }
 
 /** The card's name and its one line. */
-const cardText = (line: string, t: Translator) => (
+const cardText = (line: ReactNode, t: Translator) => (
   <span className={n.cardText}>
     <span className={n.cardName}>{t("daily.tag")}</span>
     <span className={n.cardLine}>{line}</span>
@@ -111,7 +112,14 @@ export function DailyCard({
       <div className={`${n.card} ${n.cardDaily} ${n.cardIdle} ${n.cardDone}`}>
         <FlameIcon className={n.cardIcon} />
         {cardText(
-          t("daily.next", { streak, time: timeLeftText(msLeft, t) }),
+          <>
+            <span aria-hidden="true">
+              {t("daily.next", { streak, time: timeLeftText(msLeft, t) })}
+            </span>
+            <span className={game.srOnly}>
+              {t("daily.nextAria", { streak, time: timeLeftLabel(msLeft, t) })}
+            </span>
+          </>,
           t,
         )}
         <Chevron />
