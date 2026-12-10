@@ -5,7 +5,7 @@ export function AccountDataSection() {
       <h2>What we keep when you sign in</h2>
       <p>
         Signing in is optional. When you sign in with Google, GitHub, Discord or
-        Apple, we keep:
+        Apple, or with an email and password, we keep:
       </p>
       <ul>
         <li>
@@ -17,13 +17,15 @@ export function AccountDataSection() {
           <strong>Your sign-in accounts:</strong> for each provider you sign in
           or link with, its id for your account, the access, refresh and ID
           tokens it issues with their expiry times, and the permissions (scopes)
-          you granted.
+          you granted. If you sign in with an email and password, we keep your
+          password only as a salted hash, never the password itself.
         </li>
         <li>
           <strong>Your sessions:</strong> a session token kept in a cookie, its
           expiry, and the IP address and browser user agent you signed in from.
           During sign-in we also keep short-lived checks that expire within
-          minutes.
+          minutes, and a password reset link&apos;s code, which expires within
+          an hour.
         </li>
         <li>
           <strong>Your game data:</strong> your best score for each language and

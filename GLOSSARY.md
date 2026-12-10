@@ -365,7 +365,7 @@ A player who has not signed in. Guests can play everything, but nothing they do 
 _Avoid_: Anonymous user, logged-out user
 
 **Account**:
-A signed-in player's record, reached through one or more OAuth providers; more providers are linked, and unlinked, on the account page. Progress kept in an account follows the player across devices.
+A signed-in player's record, reached through one or more sign-in methods: OAuth providers, and an email and password (confirmed by email before the first sign-in; FORGOT PASSWORD? adds a password to an account that has none). Providers are linked, and methods unlinked, on the account page. Progress kept in an account follows the player across devices.
 _Avoid_: Profile, user (in interface text)
 
 **Username**:
@@ -376,7 +376,7 @@ _Avoid_: Display name, nickname, leaderboard name
 The menu under the account chip in the top bar: the account's name, then shortcuts to LEADERBOARD, WORDBOOK (with the missed count), DAILY (disabled and marked DONE once today's daily challenge is done), LANGUAGE (opening the language step) and ACCOUNT, then SIGN OUT. Guests see SIGN IN instead.
 
 **Account page**:
-The page at `/account` that holds an account's settings: its username with CHANGE, its sign-in methods (each LINKED with UNLINK, or LINK; the last one linked can't be unlinked) and DELETE ACCOUNT. Guests who open it land on the hub.
+The page at `/account` that holds an account's settings: its username with CHANGE, its sign-in methods (each LINKED with UNLINK, or LINK; EMAIL shows only once the account has a password; the last one linked can't be unlinked) and DELETE ACCOUNT. Guests who open it land on the hub.
 
 **Leaderboard**:
 The Gauntlet best runs in one language pack and mode (NORMAL or ULTRA), opened from LEADERBOARD on Gauntlet's card in the Single player area, at a Gauntlet game over, and in the account menu (the hub has no card for it while it covers only Gauntlet): two boards, THIS WEEK (runs since Monday 00:00 UTC) and ALL TIME, each the top 10 by rounds survived (one best run per account, ties sharing a rank and ordered by who reached it first) and the viewer's own row pinned under it. Guests see the boards but have no row.

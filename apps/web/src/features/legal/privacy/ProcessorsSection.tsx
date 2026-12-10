@@ -24,6 +24,11 @@ export function ProcessorsSection() {
           above.
         </li>
         <li>
+          <strong>Resend</strong> sends the emails of email and password sign-in
+          (confirming your email, resetting your password), so it sees your
+          email address and the email&apos;s text.
+        </li>
+        <li>
           <strong>Ably</strong> carries the live messages of a Versus room, so
           it sees your IP address while you are in one.
         </li>
