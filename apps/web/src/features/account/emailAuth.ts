@@ -23,11 +23,10 @@ function send(mode: EmailMode, form: FormData, token: string | null) {
 
   switch (mode) {
     case "signIn":
-      return authClient.signIn.email({
-        email,
-        password,
-        callbackURL: CONFIRMED_PATH,
-      });
+      // No callbackURL: with one, Better Auth answers with a redirect to it,
+      // leaving the page the player signed in on. A confirm link sent again
+      // goes to the site's root, the hub.
+      return authClient.signIn.email({ email, password });
     case "signUp":
       return authClient.signUp.email({
         email,

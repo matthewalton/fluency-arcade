@@ -20,11 +20,10 @@ const RESET_URL = `${API_URL}${RESET_PATH}`;
 function send(mode: AppEmailMode, email: string, password: string) {
   switch (mode) {
     case "signIn":
-      return authClient.signIn.email({
-        email,
-        password,
-        callbackURL: CONFIRMED_URL,
-      });
+      // No callbackURL: with one, Better Auth answers with a redirect, which
+      // the Expo plugin opens in a browser sheet. A confirm link sent again
+      // goes to the website's root, the hub.
+      return authClient.signIn.email({ email, password });
     case "signUp":
       return authClient.signUp.email({
         email,

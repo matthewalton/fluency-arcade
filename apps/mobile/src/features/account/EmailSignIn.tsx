@@ -42,6 +42,42 @@ function Field({
   );
 }
 
+/** CREATE ACCOUNT and FORGOT PASSWORD? under SIGN IN, or the way back to SIGN IN. */
+function ModeLinks({
+  mode,
+  onSwitch,
+}: {
+  mode: AppEmailMode;
+  onSwitch: (mode: AppEmailMode) => void;
+}) {
+  const t = useTranslations();
+
+  return (
+    <View style={styles.links}>
+      {mode === "signIn" ? (
+        <>
+          <TextLink
+            label={t("account.email.createAccount")}
+            onPress={() => onSwitch("signUp")}
+            labelStyle={styles.link}
+          />
+          <TextLink
+            label={t("account.email.forgot")}
+            onPress={() => onSwitch("forgot")}
+            labelStyle={styles.link}
+          />
+        </>
+      ) : (
+        <TextLink
+          label={t("account.email.signIn")}
+          onPress={() => onSwitch("signIn")}
+          labelStyle={styles.link}
+        />
+      )}
+    </View>
+  );
+}
+
 /**
  * The sign-in screen's EMAIL and PASSWORD form, under the providers, as on
  * the web's sign-in panel: SIGN IN, with CREATE ACCOUNT and FORGOT PASSWORD?
@@ -59,6 +95,10 @@ export function EmailSignIn() {
   const mode = appMode(panel);
 
   const submit = async () => {
+    if (busy) {
+      return;
+    }
+
     setBusy(true);
     setPanel(await emailRequest(mode, fields.email, fields.password));
     setBusy(false);
@@ -73,6 +113,8 @@ export function EmailSignIn() {
         autoComplete="email"
         keyboardType="email-address"
         textContentType="username"
+        returnKeyType={mode === "forgot" ? "send" : "next"}
+        onSubmitEditing={mode === "forgot" ? () => void submit() : undefined}
       />
       {mode !== "forgot" && (
         <Field
@@ -82,6 +124,8 @@ export function EmailSignIn() {
           secureTextEntry
           autoComplete={mode === "signIn" ? "current-password" : "new-password"}
           textContentType={mode === "signIn" ? "password" : "newPassword"}
+          returnKeyType="go"
+          onSubmitEditing={() => void submit()}
         />
       )}
       {panel.notice && (
@@ -99,28 +143,10 @@ export function EmailSignIn() {
         onPress={() => void submit()}
         labelStyle={styles.submitLabel}
       />
-      <View style={styles.links}>
-        {mode === "signIn" ? (
-          <>
-            <TextLink
-              label={t("account.email.createAccount")}
-              onPress={() => setPanel({ mode: "signUp", notice: null })}
-              labelStyle={styles.link}
-            />
-            <TextLink
-              label={t("account.email.forgot")}
-              onPress={() => setPanel({ mode: "forgot", notice: null })}
-              labelStyle={styles.link}
-            />
-          </>
-        ) : (
-          <TextLink
-            label={t("account.email.signIn")}
-            onPress={() => setPanel({ mode: "signIn", notice: null })}
-            labelStyle={styles.link}
-          />
-        )}
-      </View>
+      <ModeLinks
+        mode={mode}
+        onSwitch={(to) => setPanel({ mode: to, notice: null })}
+      />
     </View>
   );
 }
