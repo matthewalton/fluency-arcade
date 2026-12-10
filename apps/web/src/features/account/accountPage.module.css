@@ -115,6 +115,23 @@
   letter-spacing: 1px;
 }
 
+/* The envelope is pixel art drawn in the board's ink, unlike the brand marks. */
+.emailMark {
+  color: var(--ink);
+}
+
+/* The EMAIL method's address, under its name. */
+.address {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-words);
+  font-size: calc(12px * var(--s));
+  color: var(--muted);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
 .unlink {
   height: calc(30.4px * var(--s));
   padding: 0 10px;

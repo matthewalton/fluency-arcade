@@ -1,25 +1,28 @@
-import type { ProviderId } from "@fluency-arcade/core/features/account/providers";
+import type {
+  ProviderId,
+  SignInMethod,
+} from "@fluency-arcade/core/features/account/providers";
 import { useState } from "react";
 
 import type { FreshSessionFailure } from "./deleteAccount";
 import { unlinkProvider } from "./server/unlink";
 
-/** Why the last unlink didn't happen, and of which provider. */
+/** Why the last unlink didn't happen, and of which method. */
 export type UnlinkFailed = {
-  provider: ProviderId;
+  method: SignInMethod;
   failure: FreshSessionFailure;
 };
 
 /**
- * LINK and UNLINK on the account page's sign-in methods, one provider at a
- * time: `busy` is the provider being linked or unlinked, and `unlinkFailed`
+ * LINK and UNLINK on the account page's sign-in methods, one at a time:
+ * `busy` is the method being linked or unlinked, and `unlinkFailed`
  * why the last unlink didn't happen (a failed link comes back in the URL).
  */
 export function useMethodActions(
   onLink: (provider: ProviderId) => Promise<boolean>,
 ) {
-  // The provider being linked or unlinked; one at a time.
-  const [busy, setBusy] = useState<ProviderId | null>(null);
+  // The method being linked or unlinked; one at a time.
+  const [busy, setBusy] = useState<SignInMethod | null>(null);
   const [unlinkFailed, setUnlinkFailed] = useState<UnlinkFailed | null>(null);
 
   const link = async (provider: ProviderId) => {
@@ -39,21 +42,21 @@ export function useMethodActions(
     setBusy(null);
   };
 
-  const unlink = async (provider: ProviderId) => {
-    setBusy(provider);
+  const unlink = async (method: SignInMethod) => {
+    setBusy(method);
     setUnlinkFailed(null);
     let failure: FreshSessionFailure | null;
 
     try {
       // Unlinked, the page's account is read again without it.
-      failure = await unlinkProvider(provider);
+      failure = await unlinkProvider(method);
     } catch (error) {
       // Offline: the same line as a refused unlink.
       console.error(error);
       failure = "failed";
     }
 
-    setUnlinkFailed(failure && { provider, failure });
+    setUnlinkFailed(failure && { method, failure });
     setBusy(null);
   };
 

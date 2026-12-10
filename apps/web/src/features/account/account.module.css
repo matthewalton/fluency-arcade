@@ -353,6 +353,96 @@
   text-underline-offset: 4px;
 }
 
+/* The thin "or" line between the providers and the email form. */
+.or {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  font-size: calc(14px * var(--s));
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  height: 2px;
+  content: "";
+  background: var(--line);
+}
+
+.emailForm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12px * var(--s));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field [data-focus-field] {
+  display: block;
+}
+
+.fieldLabel {
+  font-size: calc(14px * var(--s));
+  color: var(--ink);
+  letter-spacing: 1px;
+}
+
+.fieldInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(48px * var(--s));
+  padding: 0 14px;
+  font-family: var(--font-words);
+  font-size: calc(18px * var(--s));
+  color: var(--ink);
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+}
+
+/* Good news after a request: check your email, link sent, password saved. */
+.notice {
+  margin: 0;
+  font-family: var(--font-words);
+  font-size: calc(15px * var(--s));
+  line-height: 1.45;
+  color: var(--player-ink);
+}
+
+.emailSubmit {
+  min-height: calc(52px * var(--s));
+  font-size: calc(18px * var(--s));
+
+  --btn-shadow: 4px 4px 0 var(--ink);
+}
+
+/* CREATE ACCOUNT, FORGOT PASSWORD? and back to SIGN IN: quiet links. */
+.emailLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: space-between;
+}
+
+.emailLink {
+  --focus-border: 0px;
+
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: calc(14px * var(--s));
+  color: var(--ink);
+  letter-spacing: 1px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ---------- Game over coach: OPEN WORDBOOK ---------- */
 
 /* A quiet link to the wordbook. */

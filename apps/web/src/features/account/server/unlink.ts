@@ -16,7 +16,8 @@ import {
   freshSessionFailureOf,
 } from "../deleteAccount";
 
-const providerSchema = z.enum(PROVIDERS);
+// A provider, or `credential`: email and password.
+const methodSchema = z.enum([...PROVIDERS, "credential"]);
 
 /**
  * Unlink one sign-in method from the signed-in account, through Better
@@ -27,7 +28,7 @@ const providerSchema = z.enum(PROVIDERS);
 export async function unlinkProvider(
   input: unknown,
 ): Promise<FreshSessionFailure | null> {
-  const parsed = providerSchema.safeParse(input);
+  const parsed = methodSchema.safeParse(input);
   const userId = await currentUserId();
 
   if (!parsed.success || !userId) {

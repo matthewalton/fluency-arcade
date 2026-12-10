@@ -44,7 +44,8 @@ export function AccountSettings() {
           </div>
         </section>
         <SignInMethods
-          linked={user.providers}
+          linked={user.methods}
+          email={user.email}
           linkResult={account.linkResult}
           onLink={account.linkProvider}
         />

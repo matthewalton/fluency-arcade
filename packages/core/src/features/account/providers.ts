@@ -20,11 +20,20 @@ export function shownProviders(setUp: readonly ProviderId[]): ProviderId[] {
 }
 
 /**
- * The offered providers among an account's linked provider ids, each once and
- * in the sign-in panel's order: the account page's sign-in methods.
+ * A way to sign in to an account: an OAuth provider, or `credential`, Better
+ * Auth's id for email and password.
  */
-export function linkedProviders(providerIds: readonly string[]): ProviderId[] {
-  return PROVIDERS.filter((id) => providerIds.includes(id));
+export type SignInMethod = ProviderId | "credential";
+
+const METHODS: readonly SignInMethod[] = [...PROVIDERS, "credential"];
+
+/**
+ * The offered methods among an account's linked provider ids, each once, in
+ * the sign-in panel's order with email and password last: the account
+ * page's sign-in methods.
+ */
+export function linkedMethods(providerIds: readonly string[]): SignInMethod[] {
+  return METHODS.filter((id) => providerIds.includes(id));
 }
 
 /**
@@ -33,8 +42,8 @@ export function linkedProviders(providerIds: readonly string[]): ProviderId[] {
  * that unlink too).
  */
 export function canUnlink(
-  linked: readonly ProviderId[],
-  provider: ProviderId,
+  linked: readonly SignInMethod[],
+  method: SignInMethod,
 ): boolean {
-  return linked.length > 1 && linked.includes(provider);
+  return linked.length > 1 && linked.includes(method);
 }

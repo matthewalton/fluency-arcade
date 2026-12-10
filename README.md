@@ -105,7 +105,7 @@ Write a module that implements `Minigame` (`src/game/types.ts`): its rounds file
 
 ## Accounts
 
-Postgres (Neon, through the Vercel Marketplace) with Drizzle, and Better Auth for OAuth sign-in with Google, GitHub, Discord and Apple. Decisions are in ADR 0006.
+Postgres (Neon, through the Vercel Marketplace) with Drizzle, and Better Auth for OAuth sign-in with Google, GitHub, Discord and Apple, and for email and password. Decisions are in ADR 0006.
 
 **Databases**: prod is the main branch of the Neon project; local development and every agent use its `dev` branch, one shared by all worktrees. `.env.local` holds dev values only, and prod values live only in Vercel's Production environment. On dev you, and agents, may run migrations and write test data, accounts included. `pnpm db:reset:dev` prints how to reset dev from prod (Neon's "Reset from parent"), which replaces its schema and data with prod's. `pnpm db:demo-account` makes Demo Player, a fake account with word history for demos, on dev only (`docs/agents/orca-bot.md`, Demo recording).
 
@@ -137,6 +137,11 @@ In Vercel, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and the GitHub id and secret 
    ```
 
 5. In Vercel's Production environment, set `APPLE_CLIENT_ID` to the Services ID and `APPLE_CLIENT_SECRET` to the printed JWT, then redeploy. Repeat step 4 and 5 before the 6 months run out, or Apple sign-in stops working; keep the `.p8` file somewhere safe for that.
+
+**Email and password**: the confirm and reset emails go out through [Resend](https://resend.com) from `hello@fluencyarcade.com`. Without `RESEND_API_KEY` (local, CI, demos and previews) the server logs each email's link instead (`Email not sent (no RESEND_API_KEY): …` in the server's output): open that link to confirm an email or reset a password. The production deployment never logs links: without the key, sign-up and FORGOT PASSWORD? say they didn't work. To send real email in production:
+
+1. Make a Resend account (the free tier sends 3,000 emails a month, 100 a day) and add the domain `fluencyarcade.com`. Add the DNS records it gives at 123reg; they don't touch the existing hello@ forwarding.
+2. Once Resend shows the domain verified, make an API key with sending access and set it as `RESEND_API_KEY` in Vercel's Production environment, then redeploy.
 
 **Schema changes** (ADR 0014): edit `src/server/schema.ts`, run `pnpm db:generate` and commit the new file in `drizzle/`, then `pnpm db:migrate` to apply it to dev. Never edit a migration that is already on `main`; add a new one.
 

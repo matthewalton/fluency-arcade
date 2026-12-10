@@ -6,7 +6,12 @@ import { createContext, type ReactNode, use, useState } from "react";
 import { type Account, useAccount } from "@/features/account/useAccount";
 import { usePackContent } from "@/features/language/usePackContent";
 
+import type { ResetReturn } from "../features/account/resetReturn";
 import { SignInDialog } from "../features/account/SignInDialog";
+import {
+  forgetResetReturn,
+  useResetReturn,
+} from "../features/account/useResetReturn";
 import { useChosenPack } from "../features/language/ChosenPack";
 import { packVars } from "./packVars";
 import { PortalRoot } from "./ui/PortalRoot";
@@ -24,7 +29,12 @@ export interface MenuScreenValue {
 }
 
 const MenuScreenContext = createContext<
-  (MenuScreenValue & { signInOpen: boolean; closeSignIn: () => void }) | null
+  | (MenuScreenValue & {
+      signInOpen: boolean;
+      closeSignIn: () => void;
+      reset: ResetReturn | null;
+    })
+  | null
 >(null);
 
 /**
@@ -32,13 +42,16 @@ const MenuScreenContext = createContext<
  * every client part of a menu screen (the hub, an area screen, the
  * Wordbook, the Single player area). The screen's layout stays on the
  * server and passes its parts as `children`; each client part reads this
- * with `useMenuScreen`. `MenuSignIn` shows the sign-in dialog.
+ * with `useMenuScreen`. `MenuSignIn` shows the sign-in dialog, which also
+ * opens by itself from FORGOT PASSWORD?'s link.
  */
 export function MenuScreenProvider({ children }: { children: ReactNode }) {
   const pack = useChosenPack();
   const content = usePackContent(pack.meta.id);
   const account = useAccount();
-  const [signInOpen, setSignInOpen] = useState(false);
+  const reset = useResetReturn();
+  // Null until SIGN IN is opened or closed: open only when the page came from the reset link.
+  const [signInOpen, setSignInOpen] = useState<boolean | null>(null);
 
   return (
     <MenuScreenContext
@@ -47,8 +60,12 @@ export function MenuScreenProvider({ children }: { children: ReactNode }) {
         content,
         account,
         openSignIn: () => setSignInOpen(true),
-        signInOpen,
-        closeSignIn: () => setSignInOpen(false),
+        signInOpen: signInOpen ?? reset != null,
+        closeSignIn: () => {
+          setSignInOpen(false);
+          forgetResetReturn();
+        },
+        reset,
       }}
     >
       {children}
@@ -76,7 +93,12 @@ export function MenuSignIn() {
   }
 
   return (
-    <SignInDialog onClose={value.closeSignIn} onSignIn={value.account.signIn} />
+    <SignInDialog
+      reset={value.reset}
+      onClose={value.closeSignIn}
+      onSignIn={value.account.signIn}
+      onEmailSignIn={value.account.showSignedIn}
+    />
   );
 }
 

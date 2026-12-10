@@ -48,7 +48,7 @@ export async function generateMetadata({
 export default function LearnPage({ params }: PageProps<"/learn/[language]">) {
   // The params are read in a Suspense hole, so the route keeps a static shell
   // to fall back on: without it, re-rendering the page after a sign-out
-  // (`forgetAccount` revalidates every page) fails.
+  // (`renderAccountAgain` revalidates every page) fails.
   return (
     <Suspense>
       <Learn params={params} />

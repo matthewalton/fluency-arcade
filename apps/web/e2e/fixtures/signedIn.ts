@@ -24,7 +24,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The secret the app signs cookies with: CI sets it, a local run reads it from the env files as `next start` does.
 loadEnvConfig(process.cwd());
 
-function secret() {
+/** The secret the app signs sessions and confirm links with. */
+export function secret() {
   const value = process.env.BETTER_AUTH_SECRET;
 
   if (!value) {

@@ -70,6 +70,11 @@
     "url": "https://react.dev/"
   },
   {
+    "name": "resend",
+    "licence": "MIT",
+    "url": "https://github.com/resend/resend-node#readme"
+  },
+  {
     "name": "server-only",
     "licence": "MIT",
     "url": "https://reactjs.org/"
