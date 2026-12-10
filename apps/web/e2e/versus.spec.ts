@@ -71,12 +71,13 @@ test("two players play a room joined by its code, then a rematch", async ({
     }),
   ).toBeVisible();
 
-  // The friend types the code in.
+  // The friend pastes the code in, with the space a chat app adds in front (#720).
   await openVersus(rival);
   const codeBox = rival.getByRole("textbox", { name: en.versus.codeLabel });
 
   await expectHydrated(codeBox);
-  await codeBox.fill(code);
+  await codeBox.fill(` ${code}`);
+  await expect(codeBox).toHaveValue(code);
   await press(rival, en.versus.joinButton);
   await expect(rival).toHaveURL(`/versus/${code}`);
   await expect(duelHeading(page, WORD_STRIKE)).toBeVisible();

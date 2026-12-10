@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  cleanCode,
   hasForfeitedMatch,
   isRoomSnapshot,
   isRoomView,
@@ -16,6 +17,18 @@ import {
   sincePlayed,
   snapshotSeq,
 } from "./versus.ts";
+
+describe("cleanCode", () => {
+  it("keeps all four letters of a pasted code with a space or dash in it (#720)", () => {
+    assert.equal(cleanCode(" BKTR"), "BKTR");
+    assert.equal(cleanCode("bk tr"), "BKTR");
+    assert.equal(cleanCode("BK-TR"), "BKTR");
+  });
+
+  it("cuts a longer text to the code's length", () => {
+    assert.equal(cleanCode("BKTRX"), "BKTR");
+  });
+});
 
 describe("roomChannel", () => {
   it("names the room's channel inside the Ably key's versus:*", () => {
