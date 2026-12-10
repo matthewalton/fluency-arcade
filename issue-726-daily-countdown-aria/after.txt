@@ -1,0 +1,1 @@
+- text: "DAILY Streak: 1 day. Next daily in 2 hours."
