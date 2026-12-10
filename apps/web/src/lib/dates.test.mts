@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { en, type InterfaceText } from "@fluency-arcade/core/i18n/en";
 import { createTranslator } from "next-intl";
 
-import { timeLeftText, weekLeftText } from "./dates.ts";
+import { timeLeftText, weekLeftLabel, weekLeftText } from "./dates.ts";
 
 const messages: InterfaceText = en;
 const t = createTranslator({ locale: "en", messages });
@@ -40,5 +40,22 @@ describe("weekLeftText", () => {
     assert.equal(weekLeftText(23 * HOUR + 59 * MIN, t), "23H");
     assert.equal(weekLeftText(12 * MIN, t), "12M");
     assert.equal(weekLeftText(-MIN, t), "0M");
+  });
+});
+
+describe("weekLeftLabel", () => {
+  it("spells out days and hours for screen readers", () => {
+    assert.equal(
+      weekLeftLabel(4 * 24 * HOUR + 6 * HOUR + 59 * MIN, t),
+      "4 days 6 hours",
+    );
+    assert.equal(weekLeftLabel(25 * HOUR, t), "1 day 1 hour");
+  });
+
+  it("spells out hours, then minutes, in the last day", () => {
+    assert.equal(weekLeftLabel(23 * HOUR + 59 * MIN, t), "23 hours");
+    assert.equal(weekLeftLabel(HOUR, t), "1 hour");
+    assert.equal(weekLeftLabel(12 * MIN, t), "12 minutes");
+    assert.equal(weekLeftLabel(MIN, t), "1 minute");
   });
 });
