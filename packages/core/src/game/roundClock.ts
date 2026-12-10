@@ -11,6 +11,15 @@ export function fuseLitAt(leftMs: number, totalMs: number): number {
 }
 
 /**
+ * Whether fuse segment `index` is lit with `lit` segments left. The fuse burns
+ * from both ends, so it shows `lit` rounded up to even: one segment left keeps
+ * the middle pair lit until the time is up.
+ */
+export function fuseSegmentOn(index: number, lit: number): boolean {
+  return Math.abs(index - (FUSE_SEGMENTS - 1) / 2) <= lit / 2;
+}
+
+/**
  * How long an outcome holds on screen before the next round or game over.
  * `onBoard`: a Matching pairs board, where a wrong pair has no answer to
  * reveal (its tiles just shake).

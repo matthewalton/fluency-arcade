@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { FUSE_SEGMENTS, RULES } from "../config/game.ts";
-import { fuseLitAt, holdMs } from "./roundClock.ts";
+import { fuseLitAt, fuseSegmentOn, holdMs } from "./roundClock.ts";
 import type { Outcome } from "./types.ts";
 
 const outcome = (over: Partial<Outcome> = {}): Outcome => ({
@@ -35,6 +35,32 @@ describe("fuseLitAt", () => {
   it("is none once the time is up or past", () => {
     assert.equal(fuseLitAt(0, 8000), 0);
     assert.equal(fuseLitAt(-30, 8000), 0);
+  });
+});
+
+describe("fuseSegmentOn", () => {
+  const onAt = (lit: number) =>
+    Array.from({ length: FUSE_SEGMENTS }, (_, i) => i).filter((i) =>
+      fuseSegmentOn(i, lit),
+    );
+
+  it("keeps the middle pair lit with one segment left", () => {
+    assert.deepEqual(onAt(1), [9, 10]);
+  });
+
+  it("lights nothing once the time is up", () => {
+    assert.deepEqual(onAt(0), []);
+  });
+
+  it("shows every lit count rounded up to even, centred and unbroken", () => {
+    for (let lit = 1; lit <= FUSE_SEGMENTS; lit++) {
+      const on = onAt(lit);
+      const count = Math.ceil(lit / 2) * 2;
+
+      assert.equal(on.length, count, `lit ${lit}`);
+      assert.equal(on[0], (FUSE_SEGMENTS - count) / 2, `lit ${lit}`);
+      assert.equal(on.at(-1), (FUSE_SEGMENTS + count) / 2 - 1, `lit ${lit}`);
+    }
   });
 });
 
