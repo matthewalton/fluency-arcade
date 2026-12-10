@@ -6,7 +6,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { hubPath, parseResetReturn, RESET_PATH } from "./resetReturn.ts";
+import { RESET_PATH } from "@fluency-arcade/core/features/account/emailPanel";
+
+import { hubPath, parseResetReturn } from "./resetReturn.ts";
 
 describe("parseResetReturn", () => {
   it("opens CHOOSE A NEW PASSWORD with the link's token", () => {

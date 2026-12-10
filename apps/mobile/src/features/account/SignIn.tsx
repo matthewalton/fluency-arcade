@@ -4,7 +4,7 @@ import {
 } from "@fluency-arcade/core/features/account/providers";
 import { openBrowserAsync } from "expo-web-browser";
 import { type ReactNode, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Screen } from "@/components/Screen";
@@ -12,6 +12,7 @@ import { PixelButton } from "@/components/ui/PixelButton";
 import { colors, fonts } from "@/theme/theme";
 
 import { API_URL, authClient } from "./authClient";
+import { EmailSignIn } from "./EmailSignIn";
 
 /** One of the consent line's links, which opens the web app's page in the browser sheet. */
 const legalLink = (path: "/terms" | "/privacy") =>
@@ -43,7 +44,8 @@ function Consent() {
 
 /**
  * Sign-in, the only screen a signed-out player reaches (the app has no
- * guests): one button per OAuth provider and the consent line. Apple shows
+ * guests): one button per OAuth provider, a thin "or" line, the email and
+ * password form (`EmailSignIn`) and the consent line. Apple shows
  * here even where the web hides it (`shownProviders`): the release app talks
  * to the live server, which has Apple set up, and a dev build against a local
  * server without Apple's keys shows a button that fails (accepted on #660). A provider's
@@ -77,7 +79,11 @@ export function SignIn() {
 
   return (
     <Screen>
-      <View style={styles.panel}>
+      <ScrollView
+        contentContainerStyle={styles.panel}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Text accessibilityRole="header" style={styles.title}>
           {t("account.panelTitle")}
         </Text>
@@ -100,15 +106,21 @@ export function SignIn() {
             {t("account.signInFailed")}
           </Text>
         )}
+        <View style={styles.or}>
+          <View style={styles.orLine} />
+          <Text style={styles.orText}>{t("account.email.or")}</Text>
+          <View style={styles.orLine} />
+        </View>
+        <EmailSignIn />
         <Consent />
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   // Room for the buttons' shadows.
-  panel: { gap: 18, paddingTop: 28, paddingRight: 8 },
+  panel: { gap: 18, paddingTop: 28, paddingRight: 8, paddingBottom: 24 },
   title: {
     fontFamily: fonts.pixelBold,
     fontSize: 34,
@@ -119,6 +131,9 @@ const styles = StyleSheet.create({
   providers: { gap: 14 },
   providerLabel: { fontSize: 18, letterSpacing: 1 },
   error: { fontFamily: fonts.words, fontSize: 16, color: colors.accent },
+  or: { flexDirection: "row", alignItems: "center", gap: 12 },
+  orLine: { flex: 1, height: 2, backgroundColor: colors.muted },
+  orText: { fontFamily: fonts.pixel, fontSize: 14, color: colors.line },
   consent: { fontFamily: fonts.words, fontSize: 14, color: colors.line },
   link: { color: colors.player, textDecorationLine: "underline" },
 });

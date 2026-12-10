@@ -1,12 +1,5 @@
 import type { EmailPanel } from "@fluency-arcade/core/features/account/emailPanel";
 
-/**
- * Where FORGOT PASSWORD?'s link sends the browser back to: the hub, which
- * opens the sign-in panel. Better Auth adds `token`, or `error` when the
- * link has run out.
- */
-export const RESET_PATH = "/?reset=1";
-
 /** The reset link's return: the token a new password is saved with (null once it ran out) and the panel's first state. */
 export type ResetReturn = { token: string | null; panel: EmailPanel };
 

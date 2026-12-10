@@ -1,0 +1,152 @@
+import {
+  type EmailPanel,
+  isProblem,
+} from "@fluency-arcade/core/features/account/emailPanel";
+import { type ComponentProps, useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { useTranslations } from "use-intl";
+
+import { PixelButton } from "@/components/ui/PixelButton";
+import { TextLink } from "@/components/ui/TextLink";
+import { colors, fonts } from "@/theme/theme";
+
+import { type AppEmailMode, emailRequest } from "./emailAuth";
+
+/** The form's main button in each state. */
+const SUBMIT = {
+  signIn: "signIn",
+  signUp: "createAccount",
+  forgot: "sendLink",
+} as const satisfies Record<AppEmailMode, string>;
+
+/** The app has no CHOOSE A NEW PASSWORD: the reset link opens the website. */
+const appMode = (panel: EmailPanel): AppEmailMode =>
+  panel.mode === "reset" ? "signIn" : panel.mode;
+
+/** One labelled field of the form. */
+function Field({
+  label,
+  ...props
+}: { label: string } & ComponentProps<typeof TextInput>) {
+  return (
+    <>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={styles.input}
+        {...props}
+      />
+    </>
+  );
+}
+
+/**
+ * The sign-in screen's EMAIL and PASSWORD form, under the providers, as on
+ * the web's sign-in panel: SIGN IN, with CREATE ACCOUNT and FORGOT PASSWORD?
+ * switching it to those states, and the line its last request left.
+ */
+export function EmailSignIn() {
+  const t = useTranslations();
+  const [panel, setPanel] = useState<EmailPanel>({
+    mode: "signIn",
+    notice: null,
+  });
+  const [fields, setFields] = useState({ email: "", password: "" });
+  const [busy, setBusy] = useState(false);
+
+  const mode = appMode(panel);
+
+  const submit = async () => {
+    setBusy(true);
+    setPanel(await emailRequest(mode, fields.email, fields.password));
+    setBusy(false);
+  };
+
+  return (
+    <View style={styles.form}>
+      <Field
+        label={t("account.email.email")}
+        value={fields.email}
+        onChangeText={(email) => setFields({ ...fields, email })}
+        autoComplete="email"
+        keyboardType="email-address"
+        textContentType="username"
+      />
+      {mode !== "forgot" && (
+        <Field
+          label={t("account.email.password")}
+          value={fields.password}
+          onChangeText={(password) => setFields({ ...fields, password })}
+          secureTextEntry
+          autoComplete={mode === "signIn" ? "current-password" : "new-password"}
+          textContentType={mode === "signIn" ? "password" : "newPassword"}
+        />
+      )}
+      {panel.notice && (
+        <Text
+          accessibilityRole={isProblem(panel.notice) ? "alert" : undefined}
+          accessibilityLiveRegion="polite"
+          style={isProblem(panel.notice) ? styles.error : styles.notice}
+        >
+          {t(`account.email.notices.${panel.notice}`)}
+        </Text>
+      )}
+      <PixelButton
+        label={t(`account.email.${SUBMIT[mode]}`)}
+        disabled={busy}
+        onPress={() => void submit()}
+        labelStyle={styles.submitLabel}
+      />
+      <View style={styles.links}>
+        {mode === "signIn" ? (
+          <>
+            <TextLink
+              label={t("account.email.createAccount")}
+              onPress={() => setPanel({ mode: "signUp", notice: null })}
+              labelStyle={styles.link}
+            />
+            <TextLink
+              label={t("account.email.forgot")}
+              onPress={() => setPanel({ mode: "forgot", notice: null })}
+              labelStyle={styles.link}
+            />
+          </>
+        ) : (
+          <TextLink
+            label={t("account.email.signIn")}
+            onPress={() => setPanel({ mode: "signIn", notice: null })}
+            labelStyle={styles.link}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: 8 },
+  label: {
+    fontFamily: fonts.pixel,
+    fontSize: 14,
+    letterSpacing: 1,
+    color: colors.board,
+  },
+  input: {
+    height: 48,
+    paddingHorizontal: 12,
+    marginBottom: 6,
+    fontFamily: fonts.words,
+    fontSize: 18,
+    color: colors.ink,
+    backgroundColor: colors.white,
+    borderWidth: 4,
+    borderColor: colors.ink,
+  },
+  notice: { fontFamily: fonts.words, fontSize: 16, color: colors.player },
+  error: { fontFamily: fonts.words, fontSize: 16, color: colors.accent },
+  submitLabel: { fontSize: 18, letterSpacing: 1 },
+  links: { flexDirection: "row", justifyContent: "space-between" },
+  link: { fontFamily: fonts.pixel, fontSize: 14, color: colors.board },
+});

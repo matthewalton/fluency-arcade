@@ -1,15 +1,13 @@
 import {
   afterEmailRequest,
+  CONFIRMED_PATH,
   EMAIL_ACCOUNT_NAME,
   type EmailMode,
   type EmailPanel,
+  RESET_PATH,
 } from "@fluency-arcade/core/features/account/emailPanel";
 
 import { authClient } from "./authClient";
-import { RESET_PATH } from "./resetReturn";
-
-/** The confirm link signs in and lands here: the hub. */
-const CONFIRMED_PATH = "/";
 
 /** A field of the email form, "" when missing. */
 function field(form: FormData, name: string): string {

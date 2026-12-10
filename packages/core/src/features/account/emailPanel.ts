@@ -28,6 +28,16 @@ export type EmailPanel = { mode: EmailMode; notice: EmailNotice | null };
  */
 export const EMAIL_ACCOUNT_NAME = "Player";
 
+/**
+ * Where FORGOT PASSWORD?'s link sends the browser back to, on the website
+ * (from the mobile app too): the hub, which opens the sign-in panel. Better
+ * Auth adds `token`, or `error` when the link has run out.
+ */
+export const RESET_PATH = "/?reset=1";
+
+/** The confirm link signs in on the website and lands here: the hub. */
+export const CONFIRMED_PATH = "/";
+
 /** Better Auth's error codes the panel words itself; any other is `failed`. */
 const NOTICE_OF_CODE: Partial<Record<string, EmailNotice>> = {
   INVALID_EMAIL_OR_PASSWORD: "wrong",
