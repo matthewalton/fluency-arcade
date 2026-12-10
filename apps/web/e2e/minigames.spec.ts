@@ -252,6 +252,27 @@ test("Typing race", async ({ page }) => {
   await expect(input).toBeEditable();
 });
 
+test("Typing race's time bar stays lit until time's up", async ({ page }) => {
+  const input = page.getByRole("textbox", { name: en.race.inputLabel });
+  const segments = page
+    .getByRole("meter", { name: en.timeLeftAria })
+    .locator(":scope > span");
+
+  await startDuel(page, en.modes["typing-race"]);
+  await expectHydrated(input);
+  await fastForwardTo(
+    page,
+    page.getByRole("timer", { name: t("race.timeLeftAria", { n: 2 }) }),
+  );
+  // One segment's worth of time left: the middle pair is still lit, the ends burnt out.
+  const burnt = await segments
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  await expect(segments.nth(9)).not.toHaveCSS("background-color", burnt);
+  await expect(segments.nth(10)).not.toHaveCSS("background-color", burnt);
+});
+
 test("Typing race counts every letter typed at speed", async ({ page }) => {
   const text = page
     .locator("label")

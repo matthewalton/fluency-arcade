@@ -1,4 +1,5 @@
 import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
+import { fuseSegmentOn } from "@fluency-arcade/core/game/roundClock";
 import { useTranslations } from "next-intl";
 
 import styles from "./game.module.css";
@@ -23,8 +24,6 @@ export function FuseBar({
 }) {
   const t = useTranslations();
 
-  const mid = (FUSE_SEGMENTS - 1) / 2;
-
   return (
     <div
       className={`${styles.fuse} ${edge ? styles.fuseEdge : ""} ${active ? "" : styles.fuseIdle} ${waiting ? styles.fuseWaiting : ""} ${className}`}
@@ -37,7 +36,7 @@ export function FuseBar({
       {Array.from({ length: FUSE_SEGMENTS }, (_, i) => (
         <span
           key={i}
-          className={Math.abs(i - mid) < lit / 2 ? styles.fuseOn : undefined}
+          className={fuseSegmentOn(i, lit) ? styles.fuseOn : undefined}
         />
       ))}
     </div>
