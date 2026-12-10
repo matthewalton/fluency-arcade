@@ -43,6 +43,16 @@ const accountChip = (page: Page) =>
     ),
   });
 
+/**
+ * Follows one of the panel's links to another state and waits for it. The
+ * link submits the form, and React clears the fields when that request ends,
+ * so filling them before the new title shows could be undone.
+ */
+async function switchTo(page: Page, link: string, title: string) {
+  await panel(page).getByRole("button", { name: link, exact: true }).click();
+  await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+}
+
 /** Fills the panel's email form (no password field when `password` is null) and presses its main button. */
 async function sendForm(
   page: Page,
@@ -79,16 +89,12 @@ test("a guest makes an account with email and password, confirms it and signs in
 
   await page.goto("/");
   await openSignIn(page, isMobile);
-  await panel(page)
-    .getByRole("button", { name: text.createAccount, exact: true })
-    .click();
+  await switchTo(page, text.createAccount, text.titles.signUp);
   await sendForm(page, text.createAccount, email, PASSWORD);
   await expect(panel(page).getByText(text.notices.checkEmail)).toBeVisible();
 
   // Not confirmed yet: signing in says so (and sends the link again).
-  await panel(page)
-    .getByRole("button", { name: text.signIn, exact: true })
-    .click();
+  await switchTo(page, text.signIn, en.account.panelTitle);
   await sendForm(page, text.signIn, email, PASSWORD);
   await expect(panel(page).getByText(text.notices.confirmFirst)).toBeVisible();
 
@@ -128,18 +134,12 @@ test("FORGOT PASSWORD? adds a password to an account made with a provider", asyn
   await openSignIn(page, isMobile);
 
   // Making a second account with its email answers like any other sign-up.
-  await panel(page)
-    .getByRole("button", { name: text.createAccount, exact: true })
-    .click();
+  await switchTo(page, text.createAccount, text.titles.signUp);
   await sendForm(page, text.createAccount, email, PASSWORD);
   await expect(panel(page).getByText(text.notices.checkEmail)).toBeVisible();
 
-  await panel(page)
-    .getByRole("button", { name: text.signIn, exact: true })
-    .click();
-  await panel(page)
-    .getByRole("button", { name: text.forgot, exact: true })
-    .click();
+  await switchTo(page, text.signIn, en.account.panelTitle);
+  await switchTo(page, text.forgot, text.titles.forgot);
   await sendForm(page, text.sendLink, email, null);
   await expect(panel(page).getByText(text.notices.linkSent)).toBeVisible();
 
