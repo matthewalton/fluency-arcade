@@ -1,4 +1,5 @@
 import { FUSE_SEGMENTS } from "@fluency-arcade/core/config/game";
+import { fuseSegmentOn } from "@fluency-arcade/core/game/roundClock";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTranslations } from "use-intl";
 
@@ -20,7 +21,6 @@ export function FuseBar({
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTranslations();
-  const mid = (FUSE_SEGMENTS - 1) / 2;
 
   return (
     <View
@@ -36,7 +36,7 @@ export function FuseBar({
           key={i}
           style={[
             styles.segment,
-            Math.abs(i - mid) < lit / 2 && styles.on,
+            fuseSegmentOn(i, lit) && styles.on,
             waiting && styles.waiting,
           ]}
         />
