@@ -35,7 +35,7 @@ export function SignInDialog({
   onEmailSignIn: () => Promise<void>;
 }) {
   const t = useTranslations();
-  const form = useEmailForm(reset, async () => {
+  const [form, submit] = useEmailForm(reset, async () => {
     await onEmailSignIn();
     onClose();
   });
@@ -64,7 +64,7 @@ export function SignInDialog({
           <p className={a.or}>{t("account.email.or")}</p>
         </>
       )}
-      <EmailForm form={form} firstField={firstField} />
+      <EmailForm state={form} submit={submit} firstField={firstField} />
       {withProviders && (
         <p className={a.consent}>
           {t.rich("legal.consent", {

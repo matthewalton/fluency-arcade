@@ -9,7 +9,7 @@ import type { ComponentProps, RefObject } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Button } from "../../components/ui/Button";
-import type { EmailForm as EmailFormValue } from "./useEmailForm";
+import type { EmailFormState } from "./useEmailForm";
 
 import a from "./account.module.css";
 
@@ -54,20 +54,37 @@ function Field({
   );
 }
 
+/** A link to another state of the panel: it submits the form with that state, unchecked. */
+function ModeLink({ to, label }: { to: EmailMode; label: string }) {
+  return (
+    <Button
+      type="submit"
+      name="switchTo"
+      value={to}
+      formNoValidate
+      className={a.emailLink}
+    >
+      {label}
+    </Button>
+  );
+}
+
 /**
  * The sign-in panel's EMAIL and PASSWORD form in its current state, the
  * line its last request left, and the links between the states.
  */
 export function EmailForm({
-  form,
+  state,
+  submit,
   firstField,
 }: {
-  form: EmailFormValue;
+  state: EmailFormState;
+  submit: (form: FormData) => void;
   /** The first field, which the panel focuses when it shows no providers. */
   firstField: RefObject<HTMLInputElement | null>;
 }) {
   const t = useTranslations();
-  const { panel, email, submit, switchTo } = form;
+  const { panel, email } = state;
   const { mode, notice } = panel;
 
   return (
@@ -107,17 +124,11 @@ export function EmailForm({
       <div className={a.emailLinks}>
         {mode === "signIn" ? (
           <>
-            <Button className={a.emailLink} onClick={() => switchTo("signUp")}>
-              {t("account.email.createAccount")}
-            </Button>
-            <Button className={a.emailLink} onClick={() => switchTo("forgot")}>
-              {t("account.email.forgot")}
-            </Button>
+            <ModeLink to="signUp" label={t("account.email.createAccount")} />
+            <ModeLink to="forgot" label={t("account.email.forgot")} />
           </>
         ) : (
-          <Button className={a.emailLink} onClick={() => switchTo("signIn")}>
-            {t("account.email.signIn")}
-          </Button>
+          <ModeLink to="signIn" label={t("account.email.signIn")} />
         )}
       </div>
     </form>

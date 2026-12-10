@@ -4,7 +4,14 @@
  */
 
 /** SIGN IN, CREATE ACCOUNT, FORGOT PASSWORD? and CHOOSE A NEW PASSWORD (web only, from the reset link). */
-export type EmailMode = "signIn" | "signUp" | "forgot" | "reset";
+const EMAIL_MODES = ["signIn", "signUp", "forgot", "reset"] as const;
+
+export type EmailMode = (typeof EMAIL_MODES)[number];
+
+/** Whether a value, such as a form field the browser sent, names one of the panel's states. */
+export function isEmailMode(value: unknown): value is EmailMode {
+  return (EMAIL_MODES as readonly unknown[]).includes(value);
+}
 
 /** The line under the email form; each is a key of `account.email.notices`. */
 export type EmailNotice =

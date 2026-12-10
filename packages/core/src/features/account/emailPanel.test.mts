@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { afterEmailRequest, isProblem } from "./emailPanel.ts";
+import { afterEmailRequest, isEmailMode, isProblem } from "./emailPanel.ts";
 
 describe("afterEmailRequest", () => {
   it("says to check your email after creating an account", () => {
@@ -101,5 +101,17 @@ describe("isProblem", () => {
     assert.equal(isProblem("failed"), true);
     assert.equal(isProblem("checkEmail"), false);
     assert.equal(isProblem("passwordSaved"), false);
+  });
+});
+
+describe("isEmailMode", () => {
+  it("reads the panel's states from a form field", () => {
+    assert.equal(isEmailMode("signUp"), true);
+    assert.equal(isEmailMode("reset"), true);
+  });
+
+  it("refuses anything else", () => {
+    assert.equal(isEmailMode("admin"), false);
+    assert.equal(isEmailMode(null), false);
   });
 });

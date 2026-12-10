@@ -10,7 +10,7 @@ import {
 import { authClient } from "./authClient";
 
 /** A field of the email form, "" when missing. */
-function field(form: FormData, name: string): string {
+export function field(form: FormData, name: string): string {
   const value = form.get(name);
 
   return typeof value === "string" ? value : "";
