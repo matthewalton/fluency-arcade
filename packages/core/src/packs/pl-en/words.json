@@ -4123,7 +4123,7 @@
     "kind": "word",
     "target": "tracić",
     "targetAlt": ["stracić"],
-    "base": ["to lose"],
+    "base": ["to lose (time, money, a job)"],
     "tier": 2
   },
   {
@@ -7298,6 +7298,216 @@
     "kind": "word",
     "target": "dziura",
     "base": ["hole"],
+    "tier": 3
+  },
+  {
+    "id": "łyżka.spoon",
+    "kind": "word",
+    "target": "łyżka",
+    "base": ["spoon"],
+    "tier": 1
+  },
+  {
+    "id": "talerz.plate",
+    "kind": "word",
+    "target": "talerz",
+    "base": ["plate"],
+    "tier": 1
+  },
+  {
+    "id": "masło.butter",
+    "kind": "word",
+    "target": "masło",
+    "base": ["butter"],
+    "tier": 1
+  },
+  {
+    "id": "sól.salt",
+    "kind": "word",
+    "target": "sól",
+    "base": ["salt"],
+    "tier": 1
+  },
+  {
+    "id": "myć.to-wash",
+    "kind": "word",
+    "target": "myć",
+    "base": ["to wash"],
+    "tier": 1
+  },
+  {
+    "id": "widelec.fork",
+    "kind": "word",
+    "target": "widelec",
+    "base": ["fork"],
+    "tier": 2
+  },
+  {
+    "id": "szklanka.glass-for-drinking",
+    "kind": "word",
+    "target": "szklanka",
+    "base": ["glass (for drinking)"],
+    "tier": 2
+  },
+  {
+    "id": "walizka.suitcase",
+    "kind": "word",
+    "target": "walizka",
+    "base": ["suitcase"],
+    "tier": 2
+  },
+  {
+    "id": "paszport.passport",
+    "kind": "word",
+    "target": "paszport",
+    "base": ["passport"],
+    "tier": 2
+  },
+  {
+    "id": "przystanek.stop-bus-or-tram",
+    "kind": "word",
+    "target": "przystanek",
+    "base": ["stop (bus or tram)", "bus stop"],
+    "tier": 2
+  },
+  {
+    "id": "rachunek.bill-to-pay",
+    "kind": "word",
+    "target": "rachunek",
+    "base": ["bill (to pay)"],
+    "tier": 2
+  },
+  {
+    "id": "apteka.pharmacy",
+    "kind": "word",
+    "target": "apteka",
+    "base": ["pharmacy", "chemist's"],
+    "tier": 2
+  },
+  {
+    "id": "sprzątać.to-tidy-up",
+    "kind": "word",
+    "target": "sprzątać",
+    "base": ["to tidy up", "to clean"],
+    "tier": 2
+  },
+  {
+    "id": "gubić.to-lose-an-item",
+    "kind": "word",
+    "target": "gubić",
+    "base": ["to lose (an item)"],
+    "tier": 2
+  },
+  {
+    "id": "spóźniać-się.to-be-late",
+    "kind": "word",
+    "target": "spóźniać się",
+    "base": ["to be late"],
+    "tier": 2
+  },
+  {
+    "id": "cebula.onion",
+    "kind": "word",
+    "target": "cebula",
+    "base": ["onion"],
+    "tier": 2
+  },
+  {
+    "id": "kubek.mug",
+    "kind": "word",
+    "target": "kubek",
+    "base": ["mug"],
+    "tier": 3
+  },
+  {
+    "id": "poduszka.pillow",
+    "kind": "word",
+    "target": "poduszka",
+    "base": ["pillow"],
+    "tier": 3
+  },
+  {
+    "id": "koc.blanket",
+    "kind": "word",
+    "target": "koc",
+    "base": ["blanket"],
+    "tier": 3
+  },
+  {
+    "id": "ręcznik.towel",
+    "kind": "word",
+    "target": "ręcznik",
+    "base": ["towel"],
+    "tier": 3
+  },
+  {
+    "id": "mydło.soap",
+    "kind": "word",
+    "target": "mydło",
+    "base": ["soap"],
+    "tier": 3
+  },
+  {
+    "id": "gorączka.fever",
+    "kind": "word",
+    "target": "gorączka",
+    "base": ["fever"],
+    "tier": 3
+  },
+  {
+    "id": "kaszel.cough",
+    "kind": "word",
+    "target": "kaszel",
+    "base": ["cough"],
+    "tier": 3
+  },
+  {
+    "id": "zmywać.to-wash-up",
+    "kind": "word",
+    "target": "zmywać",
+    "base": ["to wash up", "to wash the dishes"],
+    "tier": 3
+  },
+  {
+    "id": "kroić.to-cut-with-a-knife",
+    "kind": "word",
+    "target": "kroić",
+    "base": ["to cut (with a knife)", "to slice"],
+    "tier": 3
+  },
+  {
+    "id": "przegrywać.to-lose-a-game",
+    "kind": "word",
+    "target": "przegrywać",
+    "base": ["to lose (a game)"],
+    "tier": 3
+  },
+  {
+    "id": "winda.lift",
+    "kind": "word",
+    "target": "winda",
+    "base": ["lift", "elevator"],
+    "tier": 3
+  },
+  {
+    "id": "ładowarka.charger",
+    "kind": "word",
+    "target": "ładowarka",
+    "base": ["charger"],
+    "tier": 3
+  },
+  {
+    "id": "hasło.password",
+    "kind": "word",
+    "target": "hasło",
+    "base": ["password"],
+    "tier": 3
+  },
+  {
+    "id": "przymierzać.to-try-on",
+    "kind": "word",
+    "target": "przymierzać",
+    "base": ["to try on"],
     "tier": 3
   }
 ]

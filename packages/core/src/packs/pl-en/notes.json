@@ -1006,5 +1006,41 @@
     "itemId": "kanapka.sandwich",
     "note": "kanapka is a sandwich; kanapa is a sofa."
   },
-  { "itemId": "grób.grave", "note": "grób is a grave; gruby is fat." }
+  { "itemId": "grób.grave", "note": "grób is a grave; gruby is fat." },
+  {
+    "itemId": "myć.to-wash",
+    "note": "myć/umyć washes people and things; clothes are prać, dishes are usually zmywać."
+  },
+  {
+    "itemId": "sprzątać.to-tidy-up",
+    "note": "sprzątać/posprzątać tidies or cleans a place; czysty is the adjective 'clean'."
+  },
+  {
+    "itemId": "gubić.to-lose-an-item",
+    "note": "gubić/zgubić is to mislay something; tracić is to lose time, money or a job."
+  },
+  {
+    "itemId": "przegrywać.to-lose-a-game",
+    "note": "przegrywać/przegrać: lose a game; its opposite is wygrywać. Mislaying is gubić."
+  },
+  {
+    "itemId": "zmywać.to-wash-up",
+    "note": "zmywać/pozmywać naczynia is to do the washing-up."
+  },
+  {
+    "itemId": "kroić.to-cut-with-a-knife",
+    "note": "kroić/pokroić: to cut food with a knife."
+  },
+  {
+    "itemId": "szklanka.glass-for-drinking",
+    "note": "A szklanka is a drinking glass; a kubek is a mug, with a handle."
+  },
+  {
+    "itemId": "przystanek.stop-bus-or-tram",
+    "note": "przystanek is a bus or tram stop; przestawać is the verb to stop doing something."
+  },
+  {
+    "itemId": "spóźniać-się.to-be-late",
+    "note": "spóźniać się/spóźnić się is to be late; the adverb 'late' is późno."
+  }
 ]
