@@ -23,6 +23,9 @@ test("Gauntlet from START to game over, with LEADERBOARD, then START AGAIN", asy
 }) => {
   await startDuel(page, en.gauntlet.name);
   await expect(firstBand(page)).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: t("gauntlet.roundAria", { n: 1 }) }),
+  ).toBeVisible();
 
   // Every round's fuse runs out: no round survived.
   await playToGameOver(page, RULES.startHearts);

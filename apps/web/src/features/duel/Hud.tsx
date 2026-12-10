@@ -77,6 +77,7 @@ export function Hud({ state }: { state: DuelState }) {
             )}
             <span
               className={styles.score}
+              role="img"
               aria-label={`${t("score")} ${state.score}`}
             >
               {padScore(state.score)}

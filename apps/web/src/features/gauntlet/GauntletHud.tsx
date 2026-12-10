@@ -46,6 +46,7 @@ export function GauntletHud({ state }: { state: DuelState }) {
             </span>
             <span
               className={styles.score}
+              role="img"
               aria-label={t("gauntlet.roundAria", { n: round })}
             >
               {String(round).padStart(2, "0")}

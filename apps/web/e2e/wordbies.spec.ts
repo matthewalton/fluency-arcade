@@ -65,7 +65,7 @@ test("Doors to Wordbies: a knockout, then game over with what got through and wh
 
   await input.fill(targetFor(prompt));
   await input.press("Enter");
-  await expect(page.getByLabel(`${en.score} 1`)).toBeVisible();
+  await expect(page.getByRole("img", { name: `${en.score} 1` })).toBeVisible();
   await expect(input).toHaveValue("");
 
   // A wrong answer locks the input (LOCKED shows for the stun, in CSS); no heart breaks.
@@ -132,7 +132,7 @@ test("Wordbies: letters fill in from half the walk, a knockout then scores 0, an
   await input.fill(answer);
   await input.press("Enter");
   await expect(scene(page).getByText("+0")).toBeVisible();
-  await expect(page.getByLabel(`${en.score} 0`)).toBeVisible();
+  await expect(page.getByRole("img", { name: `${en.score} 0` })).toBeVisible();
   await expect(hearts(page, WORDBIES.hearts)).toBeVisible();
 
   // The next one reaches Stik: a heart breaks and its answer shows on its tag, then goes.
