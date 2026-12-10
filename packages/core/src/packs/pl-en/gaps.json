@@ -4116,5 +4116,158 @@
     "answer": "ucho",
     "options": ["ucho", "morze", "pudełko"],
     "orders": ["Na lewe ucho nic nie słyszę."]
+  },
+  {
+    "id": "gap.eat-soup-with-spoon",
+    "kind": "gap",
+    "tests": "łyżka.spoon",
+    "sentence": "Jem zupę ___.",
+    "translation": "I eat soup with a spoon.",
+    "answer": "łyżką",
+    "options": ["łyżką", "łyżka", "łyżkę"],
+    "orders": ["Zupę jem łyżką.", "Jem łyżką zupę."]
+  },
+  {
+    "id": "gap.don-t-have-fork",
+    "kind": "gap",
+    "tests": "grammar.genitive-negation",
+    "sentence": "Nie mam ___.",
+    "translation": "I don't have a fork.",
+    "answer": "widelca",
+    "options": ["widelca", "widelec", "widelcem"]
+  },
+  {
+    "id": "gap.cake-on-plate",
+    "kind": "gap",
+    "tests": "grammar.locative",
+    "sentence": "Ciasto leży na ___.",
+    "translation": "The cake is on the plate.",
+    "answer": "talerzu",
+    "options": ["talerzu", "talerz", "talerzem"],
+    "orders": ["Na talerzu leży ciasto."]
+  },
+  {
+    "id": "gap.glass-water-please",
+    "kind": "gap",
+    "tests": "grammar.accusative",
+    "sentence": "Poproszę ___ wody.",
+    "translation": "A glass of water, please.",
+    "answer": "szklankę",
+    "options": ["szklankę", "szklanka", "szklanki"]
+  },
+  {
+    "id": "gap.dry-myself-with-towel",
+    "kind": "gap",
+    "tests": "ręcznik.towel",
+    "sentence": "Wycieram się ___.",
+    "translation": "I dry myself with a towel.",
+    "answer": "ręcznikiem",
+    "options": ["ręcznikiem", "ręcznik", "ręcznika"],
+    "orders": ["Ręcznikiem się wycieram."]
+  },
+  {
+    "id": "gap.suitcase-very-heavy",
+    "kind": "gap",
+    "tests": "walizka.suitcase",
+    "sentence": "Moja ___ jest bardzo ciężka.",
+    "translation": "My suitcase is very heavy.",
+    "answer": "walizka",
+    "options": ["walizka", "walizkę", "walizką"]
+  },
+  {
+    "id": "gap.forgot-my-passport",
+    "kind": "gap",
+    "tests": "paszport.passport",
+    "sentence": "Zapomniałem ___.",
+    "translation": "I forgot my passport.",
+    "answer": "paszportu",
+    "options": ["paszportu", "paszportem", "paszporcie"]
+  },
+  {
+    "id": "gap.waiting-at-bus-stop",
+    "kind": "gap",
+    "tests": "grammar.locative",
+    "sentence": "Czekam na ___ autobusowym.",
+    "translation": "I'm waiting at the bus stop.",
+    "answer": "przystanku",
+    "options": ["przystanku", "przystanek", "przystankiem"],
+    "orders": ["Na przystanku autobusowym czekam."]
+  },
+  {
+    "id": "gap.could-we-have-bill",
+    "kind": "gap",
+    "tests": "grammar.accusative",
+    "sentence": "Czy możemy prosić o ___?",
+    "translation": "Could we have the bill, please?",
+    "answer": "rachunek",
+    "options": ["rachunek", "rachunku", "rachunkiem"]
+  },
+  {
+    "id": "gap.going-to-pharmacy-for-medicine",
+    "kind": "gap",
+    "tests": "apteka.pharmacy",
+    "sentence": "Idę do ___ po lekarstwo.",
+    "translation": "I'm going to the pharmacy for medicine.",
+    "answer": "apteki",
+    "options": ["apteki", "apteka", "aptece"],
+    "orders": ["Po lekarstwo idę do apteki.", "Do apteki idę po lekarstwo."]
+  },
+  {
+    "id": "gap.have-high-fever",
+    "kind": "gap",
+    "tests": "grammar.accusative",
+    "sentence": "Mam wysoką ___.",
+    "translation": "I have a high fever.",
+    "answer": "gorączkę",
+    "options": ["gorączkę", "gorączka", "gorączki"]
+  },
+  {
+    "id": "gap.tidy-room-on-saturday",
+    "kind": "gap",
+    "tests": "grammar.present-ac",
+    "sentence": "W sobotę zawsze ___ pokój.",
+    "translation": "On Saturdays I always tidy the room.",
+    "answer": "sprzątam",
+    "options": ["sprzątam", "sprzątasz", "sprzątać"],
+    "orders": ["Zawsze w sobotę sprzątam pokój."]
+  },
+  {
+    "id": "gap.keep-losing-keys",
+    "kind": "gap",
+    "tests": "grammar.present-ic-yc-ec",
+    "sentence": "Ciągle ___ klucze.",
+    "translation": "I keep losing my keys.",
+    "answer": "gubię",
+    "options": ["gubię", "gubisz", "gubi"],
+    "orders": ["Klucze ciągle gubię."]
+  },
+  {
+    "id": "gap.don-t-like-losing-chess",
+    "kind": "gap",
+    "tests": "przegrywać.to-lose-a-game",
+    "sentence": "Nie lubię ___ w szachy.",
+    "translation": "I don't like losing at chess.",
+    "answer": "przegrywać",
+    "options": ["przegrywać", "przegrywam", "przegrywa"]
+  },
+  {
+    "id": "gap.you-are-always-late",
+    "kind": "gap",
+    "tests": "grammar.present-ac",
+    "sentence": "Ty zawsze się ___.",
+    "translation": "You are always late.",
+    "answer": "spóźniasz",
+    "options": ["spóźniasz", "spóźniam", "spóźnia"],
+    "orders": ["Ty się zawsze spóźniasz."]
+  },
+  {
+    "id": "gap.take-lift-third-floor",
+    "kind": "gap",
+    "tests": "winda.lift",
+    "sentence": "Jedziemy ___ na trzecie piętro.",
+    "translation": "We're taking the lift to the third floor.",
+    "answer": "windą",
+    "options": ["windą", "winda", "windę"],
+    "orders": ["Na trzecie piętro jedziemy windą.", "Windą jedziemy na trzecie piętro."]
   }
 ]

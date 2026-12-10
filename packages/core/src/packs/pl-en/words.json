@@ -4123,7 +4123,7 @@
     "kind": "word",
     "target": "tracić",
     "targetAlt": ["stracić"],
-    "base": ["to lose"],
+    "base": ["to lose (time, money, a job)"],
     "tier": 2
   },
   {
@@ -7298,6 +7298,224 @@
     "kind": "word",
     "target": "dziura",
     "base": ["hole"],
+    "tier": 3
+  },
+  {
+    "id": "łyżka.spoon",
+    "kind": "word",
+    "target": "łyżka",
+    "base": ["spoon"],
+    "tier": 3
+  },
+  {
+    "id": "talerz.plate",
+    "kind": "word",
+    "target": "talerz",
+    "base": ["plate"],
+    "tier": 3
+  },
+  {
+    "id": "masło.butter",
+    "kind": "word",
+    "target": "masło",
+    "base": ["butter"],
+    "tier": 3
+  },
+  {
+    "id": "sól.salt",
+    "kind": "word",
+    "target": "sól",
+    "base": ["salt"],
+    "tier": 3
+  },
+  {
+    "id": "myć.to-wash",
+    "kind": "word",
+    "target": "myć",
+    "targetAlt": ["umyć"],
+    "base": ["to wash"],
+    "tier": 3
+  },
+  {
+    "id": "widelec.fork",
+    "kind": "word",
+    "target": "widelec",
+    "base": ["fork"],
+    "tier": 3
+  },
+  {
+    "id": "szklanka.glass-for-drinking",
+    "kind": "word",
+    "target": "szklanka",
+    "base": ["glass (for drinking)"],
+    "tier": 3
+  },
+  {
+    "id": "walizka.suitcase",
+    "kind": "word",
+    "target": "walizka",
+    "base": ["suitcase"],
+    "tier": 3
+  },
+  {
+    "id": "paszport.passport",
+    "kind": "word",
+    "target": "paszport",
+    "base": ["passport"],
+    "tier": 3
+  },
+  {
+    "id": "przystanek.stop-bus-or-tram",
+    "kind": "word",
+    "target": "przystanek",
+    "base": ["stop (bus or tram)", "bus stop"],
+    "tier": 3
+  },
+  {
+    "id": "rachunek.bill-to-pay",
+    "kind": "word",
+    "target": "rachunek",
+    "base": ["bill (to pay)"],
+    "tier": 2
+  },
+  {
+    "id": "apteka.pharmacy",
+    "kind": "word",
+    "target": "apteka",
+    "base": ["pharmacy", "chemist's"],
+    "tier": 3
+  },
+  {
+    "id": "sprzątać.to-tidy-up",
+    "kind": "word",
+    "target": "sprzątać",
+    "targetAlt": ["posprzątać"],
+    "base": ["to tidy up", "to clean"],
+    "tier": 3
+  },
+  {
+    "id": "gubić.to-lose-an-item",
+    "kind": "word",
+    "target": "gubić",
+    "targetAlt": ["zgubić"],
+    "base": ["to lose (an item)"],
+    "tier": 3
+  },
+  {
+    "id": "spóźniać-się.to-be-late",
+    "kind": "word",
+    "target": "spóźniać się",
+    "targetAlt": ["spóźnić się"],
+    "base": ["to be late"],
+    "tier": 3
+  },
+  {
+    "id": "cebula.onion",
+    "kind": "word",
+    "target": "cebula",
+    "base": ["onion"],
+    "tier": 3
+  },
+  {
+    "id": "kubek.mug",
+    "kind": "word",
+    "target": "kubek",
+    "base": ["mug"],
+    "tier": 3
+  },
+  {
+    "id": "poduszka.pillow",
+    "kind": "word",
+    "target": "poduszka",
+    "base": ["pillow"],
+    "tier": 3
+  },
+  {
+    "id": "koc.blanket",
+    "kind": "word",
+    "target": "koc",
+    "base": ["blanket"],
+    "tier": 3
+  },
+  {
+    "id": "ręcznik.towel",
+    "kind": "word",
+    "target": "ręcznik",
+    "base": ["towel"],
+    "tier": 3
+  },
+  {
+    "id": "mydło.soap",
+    "kind": "word",
+    "target": "mydło",
+    "base": ["soap"],
+    "tier": 3
+  },
+  {
+    "id": "gorączka.fever",
+    "kind": "word",
+    "target": "gorączka",
+    "base": ["fever"],
+    "tier": 3
+  },
+  {
+    "id": "kaszel.cough",
+    "kind": "word",
+    "target": "kaszel",
+    "base": ["cough"],
+    "tier": 3
+  },
+  {
+    "id": "zmywać.to-wash-up",
+    "kind": "word",
+    "target": "zmywać",
+    "targetAlt": ["pozmywać", "zmyć"],
+    "base": ["to wash up", "to wash the dishes"],
+    "tier": 3
+  },
+  {
+    "id": "kroić.to-cut-with-a-knife",
+    "kind": "word",
+    "target": "kroić",
+    "targetAlt": ["pokroić"],
+    "base": ["to cut (with a knife)", "to slice"],
+    "tier": 3
+  },
+  {
+    "id": "przegrywać.to-lose-a-game",
+    "kind": "word",
+    "target": "przegrywać",
+    "targetAlt": ["przegrać"],
+    "base": ["to lose (a game)"],
+    "tier": 3
+  },
+  {
+    "id": "winda.lift",
+    "kind": "word",
+    "target": "winda",
+    "base": ["lift", "elevator"],
+    "tier": 3
+  },
+  {
+    "id": "ładowarka.charger",
+    "kind": "word",
+    "target": "ładowarka",
+    "base": ["charger"],
+    "tier": 3
+  },
+  {
+    "id": "hasło.password",
+    "kind": "word",
+    "target": "hasło",
+    "base": ["password"],
+    "tier": 3
+  },
+  {
+    "id": "przymierzać.to-try-on",
+    "kind": "word",
+    "target": "przymierzać",
+    "targetAlt": ["przymierzyć"],
+    "base": ["to try on"],
     "tier": 3
   }
 ]
