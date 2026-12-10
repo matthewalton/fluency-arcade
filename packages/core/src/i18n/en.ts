@@ -97,6 +97,8 @@ export const en = {
   score: "Score",
   /** Word Strike's input placeholder: the language the answer is typed in. */
   hintTypeIn: "Type it in {language}",
+  /** Word Strike's how-to card: the key that sends the answer, beside it. */
+  enterKey: "ENTER",
   /** Listening's duel: the word is spoken, never written, until the round is over. */
   listening: {
     replay: "REPLAY",
