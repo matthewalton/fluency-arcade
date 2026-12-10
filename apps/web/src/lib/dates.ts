@@ -16,6 +16,15 @@ export function timeLeftText(ms: number, t: Translator): string {
     : t("daily.minutes", { m: left.minutes });
 }
 
+/** The same time left spelled out for screen readers ("5 hours", "12 minutes"). */
+export function timeLeftLabel(ms: number, t: Translator): string {
+  const left = timeLeft(ms);
+
+  return "hours" in left
+    ? t("leaderboard.hoursAria", { h: left.hours })
+    : t("leaderboard.minutesAria", { m: left.minutes });
+}
+
 /**
  * Time left in the leaderboard week, rounded down: days and hours ("4D 6H"),
  * hours ("6H") in the last day, minutes ("12M") in the last hour.
