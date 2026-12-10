@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { EMAIL_ACCOUNT_NAME } from "@fluency-arcade/core/features/account/emailPanel";
 import { en } from "@fluency-arcade/core/i18n/en";
@@ -6,11 +6,26 @@ import { expect, type Page } from "@playwright/test";
 
 import * as schema from "../src/server/schema";
 import { confirmLink, resetLink } from "./fixtures/email";
-import { test } from "./fixtures/guest";
+import { test as guest } from "./fixtures/guest";
 import { expectHydrated } from "./fixtures/hydration";
 import { testDb } from "./fixtures/signedIn";
 import { openSignIn } from "./fixtures/signInPanel";
 import { escapeRegExp, t } from "./fixtures/text";
+
+/**
+ * Each test signs in from its own address, as two players would: Better Auth
+ * allows 3 sign-ins per 10 seconds from one IP, and the tests run in
+ * parallel on one machine.
+ */
+const test = guest.extend({
+  // Named `provide`, not `use`: the React hooks lint would take it for React's `use`.
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, provide) => {
+    await provide({
+      ...extraHTTPHeaders,
+      "x-forwarded-for": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`,
+    });
+  },
+});
 
 const PASSWORD = "first-pass-1";
 const NEW_PASSWORD = "second-pass-2";
@@ -20,10 +35,7 @@ const text = en.account.email;
 /** The sign-in panel, in whichever state it shows. */
 const panel = (page: Page) => page.getByRole("dialog");
 
-/**
- * The top bar's account chip, signed in as anyone: it is named after the
- * username, made from the account's name and digits.
- */
+/** The top bar's account chip, whoever is signed in. */
 const accountChip = (page: Page) =>
   page.getByRole("button", {
     name: new RegExp(
@@ -83,11 +95,9 @@ test("a guest makes an account with email and password, confirms it and signs in
   // The confirm link signs in and lands on the hub.
   await page.goto(await confirmLink(email));
   await expect(page).toHaveURL("/");
-  // The username is made from the generic account name, never the email.
+  // The account has the generic name, never part of the email.
   await expect(accountChip(page)).toHaveAccessibleName(
-    new RegExp(
-      `^${escapeRegExp(t("account.accountAria", { name: EMAIL_ACCOUNT_NAME }))}\\d+$`,
-    ),
+    t("account.accountAria", { name: EMAIL_ACCOUNT_NAME }),
   );
 
   await signOut(page);
