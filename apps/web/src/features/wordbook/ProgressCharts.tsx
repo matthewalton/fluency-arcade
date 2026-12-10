@@ -30,7 +30,9 @@ function Bars({
         ))}
       </div>
       <div className={b.axis} aria-hidden="true">
-        <span>{t("wordbook.progress.weeksAgo", { n: heights.length })}</span>
+        <span>
+          {t("wordbook.progress.weeksAgo", { n: heights.length - 1 })}
+        </span>
         <span>{t("wordbook.progress.thisWeek")}</span>
       </div>
     </>
@@ -95,7 +97,7 @@ export function ProgressCharts({ weeks }: { weeks: ProgressWeek[] }) {
           label={t("wordbook.progress.solidAria", {
             first: solid[first],
             last: solid[last],
-            weeks: weeks.length,
+            weeks: weeks.length - 1,
           })}
         />
       </figure>
@@ -114,7 +116,7 @@ export function ProgressCharts({ weeks }: { weeks: ProgressWeek[] }) {
           label={t("wordbook.progress.rightAria", {
             first: pct(points[first], t("wordbook.progress.noAnswers")),
             last: pct(pointsNow, t("wordbook.progress.noAnswers")),
-            weeks: weeks.length,
+            weeks: weeks.length - 1,
           })}
         />
       </figure>

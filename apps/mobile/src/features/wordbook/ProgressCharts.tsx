@@ -57,7 +57,7 @@ function Chart({
         importantForAccessibility="no-hide-descendants"
       >
         <Text style={styles.axisText}>
-          {t("wordbook.progress.weeksAgo", { n: heights.length })}
+          {t("wordbook.progress.weeksAgo", { n: heights.length - 1 })}
         </Text>
         <Text style={styles.axisText}>{t("wordbook.progress.thisWeek")}</Text>
       </View>
@@ -93,7 +93,7 @@ export function ProgressCharts({ weeks }: { weeks: ProgressWeek[] }) {
         label={t("wordbook.progress.solidAria", {
           first: solid[0],
           last: solid[last],
-          weeks: weeks.length,
+          weeks: weeks.length - 1,
         })}
       />
       <Chart
@@ -108,7 +108,7 @@ export function ProgressCharts({ weeks }: { weeks: ProgressWeek[] }) {
         label={t("wordbook.progress.rightAria", {
           first: pct(points[0], t("wordbook.progress.noAnswers")),
           last: pct(pointsNow, t("wordbook.progress.noAnswers")),
-          weeks: weeks.length,
+          weeks: weeks.length - 1,
         })}
       />
     </View>
