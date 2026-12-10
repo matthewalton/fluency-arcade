@@ -93,7 +93,7 @@ function WordStrikeHowTo({ pack, opts }: ShowcaseProps) {
             <span className={tm.stepInput} lang={answer.lang} dir={answer.dir}>
               {answer.text}
             </span>
-            <span className={tm.stepKey}>ENTER</span>
+            <span className={tm.stepKey}>{t("enterKey")}</span>
           </>
         }
       />
