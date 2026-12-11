@@ -924,6 +924,10 @@ export const en = {
     filterAll: "ALL",
     /** A tab's or label group's count while filtered: how many match, of how many in all. */
     filteredCount: "{n}/{total}",
+    /** What screen readers hear for a label group's count. */
+    groupCountAria: "{n, plural, one {# item} other {# items}}",
+    /** What screen readers hear for a label group's count while filtered. */
+    groupFilteredAria: "{n} of {total, plural, one {# item} other {# items}}",
     noMatchesTitle: "NO MATCHES",
     noMatchesBody: "No word fits these filters.",
     clearFilters: "CLEAR FILTERS",
