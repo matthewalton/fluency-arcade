@@ -1155,11 +1155,11 @@ export const en = {
     eyebrow: "LEARN {language} · FROM {base}",
     /** {counts} is a list of the parts below that the pack has. */
     lead: "Duel a pixel rival with {counts}. Every right answer breaks one of its hearts.",
-    words: "{n} {language} words",
-    sentences: "{n} sentences",
-    grammar: "{n} grammar points",
+    words: "{n, number} {language} words",
+    sentences: "{n, number} sentences",
+    grammar: "{n, number} grammar points",
     play: "PLAY",
-    games: "{n} GAMES",
+    games: "{n, number} GAMES",
     /** One line per minigame card, under its name. */
     gameLines: {
       "word-strike": "Type the translation",
@@ -1171,9 +1171,11 @@ export const en = {
     /** The Matching Pairs sample's tiles, as a screen reader hears them. */
     pairsLabel: "Word and meaning tiles",
     wordsHeading: "WORDS BY DIFFICULTY",
+    /** A difficulty's count, as the card shows it. */
+    tierCount: "{n, number}",
     /** A difficulty's count, as a screen reader hears it. */
-    wordsCount: "{n} words",
-    grammarHeading: "{n} GRAMMAR POINTS, SUCH AS",
+    wordsCount: "{n, number} words",
+    grammarHeading: "{n, number} GRAMMAR POINTS, SUCH AS",
     otherLanguages: "Other languages",
   },
   /** The Privacy Policy and Terms of Service: their titles and the links to them. Their prose sits in their pages. */

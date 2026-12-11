@@ -1,9 +1,9 @@
 import { en } from "@fluency-arcade/core/i18n/en";
-import { listPacks } from "@fluency-arcade/core/packs/index";
+import { listPacks, loadPack } from "@fluency-arcade/core/packs/index";
 import { expect, test } from "@playwright/test";
 
 import { PACK_COOKIE } from "../src/features/language/packCookie";
-import { learnPath } from "../src/features/learn/learnPage";
+import { learnContent, learnPath } from "../src/features/learn/learnPage";
 
 /**
  * Each language's public page, on a first visit (no language picked yet):
@@ -16,7 +16,7 @@ for (const pack of listPacks()) {
       page.getByRole("heading", { level: 1, name: pack.target.nativeName }),
     ).toBeVisible();
     await expect(
-      page.getByRole("img", { name: /^\d+ words$/ }).first(),
+      page.getByRole("img", { name: /^[\d,]+ words$/ }).first(),
     ).toBeVisible();
     const choice = page.waitForResponse(
       async (r) =>
@@ -34,3 +34,20 @@ for (const pack of listPacks()) {
     ).toBeVisible();
   });
 }
+
+// Spanish has more than 999 words, so its count reads with a separator.
+test("the Spanish page groups its word count", async ({ page }) => {
+  const meta = listPacks().find((p) => p.target.name === "Spanish");
+
+  if (!meta) {
+    throw new Error("No Spanish pack");
+  }
+
+  const { counts } = learnContent(await loadPack(meta.id));
+  const words = new Intl.NumberFormat("en").format(counts.words);
+
+  await page.goto(learnPath(meta.target.name));
+  await expect(
+    page.getByText(`${words} ${meta.target.name} words`),
+  ).toBeVisible();
+});

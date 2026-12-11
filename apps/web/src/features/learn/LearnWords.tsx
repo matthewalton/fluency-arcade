@@ -49,7 +49,7 @@ export async function LearnWords({
                   role="img"
                   aria-label={t("learn.wordsCount", { n: count })}
                 >
-                  {count}
+                  {t("learn.tierCount", { n: count })}
                 </span>
               </div>
               <ul className={l.tierWords}>
