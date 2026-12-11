@@ -444,6 +444,8 @@ export const en = {
       "Your versus record didn't load. Come back to this screen to try again.",
     wins: "W {n}",
     losses: "L {n}",
+    /** Drawn Typing races, after the losses, shown only once there is one. */
+    draws: "D {n}",
     /** The account's Versus rating in the current pack (#398), before the wins and losses. */
     rating: "RATING {n}",
     versusRival: "vs {name}",
