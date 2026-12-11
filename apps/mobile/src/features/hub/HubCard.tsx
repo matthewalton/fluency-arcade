@@ -14,12 +14,14 @@ const CHEVRON_ROWS = ["100", "010", "001", "010", "100"] as const;
  * shadow in `shadow` (the edge's colour unless it says otherwise). `dim`
  * greys the name (today's daily is done). Without `onPress` the card opens
  * nothing; without a `line` it is a frame still loading, kept from screen
- * readers.
+ * readers. `lineLabel` is what screen readers hear in place of `line`, when
+ * the line is written short ("next in 5h").
  */
 export function HubCard({
   icon,
   name,
   line,
+  lineLabel,
   edge,
   shadow = edge,
   light = false,
@@ -29,6 +31,7 @@ export function HubCard({
   icon: ReactNode;
   name: string;
   line: string | null;
+  lineLabel?: string;
   edge: string;
   shadow?: string;
   light?: boolean;
@@ -41,7 +44,7 @@ export function HubCard({
     light && styles.light,
     { borderColor: edge, boxShadow: pixelShadow(8, shadow) },
   ];
-  const label = line == null ? undefined : `${name}. ${line}`;
+  const label = line == null ? undefined : `${name}. ${lineLabel ?? line}`;
   const parts = (
     <>
       {icon}
