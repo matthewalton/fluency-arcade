@@ -53,6 +53,34 @@ describe("filterEntries", () => {
     assert.deepEqual(ids({ ...NO_FILTERS, text: "cat" }), ["gato"]);
   });
 
+  it("keeps the voicing marks on kana, so が is not か", () => {
+    const kana = [
+      entry("tenki", daysAgo(1), "toBase"),
+      entry("denki", daysAgo(1), "toBase"),
+      entry("koko", daysAgo(1), "toBase"),
+      entry("gogo", daysAgo(1), "toBase"),
+    ];
+    const kanaFacts: Record<string, ItemFacts> = {
+      tenki: { tier: 1, words: ["天気", "てんき", "weather"] },
+      denki: { tier: 1, words: ["電気", "でんき", "electricity"] },
+      koko: { tier: 1, words: ["ここ", "here"] },
+      gogo: { tier: 1, words: ["午後", "ごご", "p.m."] },
+    };
+    const search = (text: string) =>
+      filterEntries(
+        kana,
+        { ...NO_FILTERS, text },
+        (id) => kanaFacts[id],
+        NOW,
+      ).map((e) => e.itemId);
+
+    assert.deepEqual(search("てんき"), ["tenki"]);
+    assert.deepEqual(search("でんき"), ["denki"]);
+    assert.deepEqual(search("ごご"), ["gogo"]);
+    assert.deepEqual(search("ここ"), ["koko"]);
+    assert.deepEqual(search("て"), ["tenki"]);
+  });
+
   it("filters by the game an item has history in", () => {
     assert.deepEqual(ids({ ...NO_FILTERS, game: "word-strike" }), [
       "cafe",
