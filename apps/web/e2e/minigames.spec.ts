@@ -15,6 +15,7 @@ import {
   band,
   fastForwardTo,
   hearts,
+  openCard,
   playToGameOver,
   stageBar,
   startAgain,
@@ -253,20 +254,40 @@ test("Typing race", async ({ page }) => {
 });
 
 test("Typing race's time bar stays lit until time's up", async ({ page }) => {
-  const input = page.getByRole("textbox", { name: en.race.inputLabel });
+  const start = page.getByRole("button", { name: en.start });
+  const beat = (text: string) =>
+    page.getByRole("status").getByText(text, { exact: true });
+  const text = page
+    .locator("label")
+    .filter({ hasText: en.race.textLabel })
+    .locator(`[lang='${LANGS.target}']`);
   const segments = page
     .getByRole("meter", { name: en.timeLeftAria })
     .locator(":scope > span");
 
-  await startDuel(page, en.modes["typing-race"]);
-  await expectHydrated(input);
-  // Paused, the clock moves only by whole seconds, so it can't skip the
-  // one-second window it waits for, as a running clock plus a step can.
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  await fastForwardTo(
-    page,
+  await openCard(page, en.modes["typing-race"], en.title.play);
+  await expectHydrated(start);
+  // Paused before START, the race starts at a moment the test knows. The ready
+  // screen runs no clock, so pausing a minute ahead jumps over nothing, and no
+  // runner is slow enough for that minute to be past by the time it pauses.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
+  await start.click();
+
+  // Each beat of the countdown is on screen before the clock moves to the next.
+  for (let n = RULES.countdownFrom - 1; n > 0; n--) {
+    await page.clock.fastForward(RULES.countdownBeatMs);
+    await expect(beat(String(n))).toBeVisible();
+  }
+
+  await page.clock.fastForward(RULES.countdownBeatMs);
+  await expect(beat(en.countdownGo)).toBeVisible();
+  await page.clock.fastForward(RULES.countdownGoMs);
+  await expect(text).toBeVisible();
+  // The race started at this paused moment: one jump leaves two seconds.
+  await page.clock.fastForward(RACE.runMs - 2000);
+  await expect(
     page.getByRole("timer", { name: t("race.timeLeftAria", { n: 2 }) }),
-  );
+  ).toBeVisible();
   // One segment's worth of time left: the middle pair is still lit, the ends burnt out.
   const burnt = await segments
     .first()
