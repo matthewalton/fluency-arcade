@@ -25,7 +25,7 @@ const ES: Record<string, string> = Object.fromEntries(
   cansado oscuro guapo sucio corto falso famoso vacío aburrido feo izquierdo lento cercano pesado barato sano amarillo
   abierto tímido seco caro curioso extranjero delicioso afortunado celoso agradecido generoso sabio hambriento segundo nervioso
   orgulloso contento profundo gordo cómodo ciego fresco desnudo romántico sincero atractivo positivo negativo soltero
-  moderno típico furioso valioso injusto incómodo`
+  moderno típico furioso valioso injusto incómodo mojado despistado distraído terco testarudo harto apretado ajustado`
     .split(/\s+/)
     .map((m) => [m, m.replace(/o$/, "a")]),
 );

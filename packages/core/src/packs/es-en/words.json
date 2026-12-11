@@ -1163,7 +1163,7 @@
     "id": "la-línea.line",
     "kind": "word",
     "target": "la línea",
-    "base": ["line"],
+    "base": ["line (drawn)"],
     "tier": 1
   },
   {
@@ -5139,7 +5139,7 @@
     "id": "el-tamaño.size",
     "kind": "word",
     "target": "el tamaño",
-    "base": ["size"],
+    "base": ["size (how big)"],
     "tier": 2
   },
   {
@@ -7459,6 +7459,346 @@
       "to stand (to tolerate)",
       "to bear (to tolerate)",
       "to tolerate"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "la-talla.clothes-size",
+    "kind": "word",
+    "target": "la talla",
+    "base": [
+      "size (of clothes)"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "la-cola.queue",
+    "kind": "word",
+    "target": "la cola",
+    "base": [
+      "queue",
+      "line (queue)"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "mojado.wet",
+    "kind": "word",
+    "target": "mojado",
+    "targetAlt": [
+      "mojada"
+    ],
+    "base": [
+      "wet"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "las-tijeras.scissors",
+    "kind": "word",
+    "target": "las tijeras",
+    "targetAlt": [
+      "la tijera"
+    ],
+    "base": [
+      "scissors"
+    ],
+    "tier": 1
+  },
+  {
+    "id": "el-cajón.drawer",
+    "kind": "word",
+    "target": "el cajón",
+    "base": [
+      "drawer"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "la-estantería.bookcase",
+    "kind": "word",
+    "target": "la estantería",
+    "base": [
+      "bookcase",
+      "bookshelf",
+      "shelves",
+      "shelving unit"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "la-sartén.frying-pan",
+    "kind": "word",
+    "target": "la sartén",
+    "base": [
+      "frying pan",
+      "pan (for frying)"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "la-olla.cooking-pot",
+    "kind": "word",
+    "target": "la olla",
+    "base": [
+      "pot (for cooking)",
+      "saucepan"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "la-escoba.broom",
+    "kind": "word",
+    "target": "la escoba",
+    "base": [
+      "broom"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "el-recibo.receipt",
+    "kind": "word",
+    "target": "el recibo",
+    "base": [
+      "receipt"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "la-tos.cough",
+    "kind": "word",
+    "target": "la tos",
+    "base": [
+      "cough"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "aparcar.to-park",
+    "kind": "word",
+    "target": "aparcar",
+    "targetAlt": [
+      "estacionar"
+    ],
+    "base": [
+      "to park"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "barrer.to-sweep",
+    "kind": "word",
+    "target": "barrer",
+    "base": [
+      "to sweep"
+    ],
+    "tier": 2
+  },
+  {
+    "id": "el-enchufe.socket",
+    "kind": "word",
+    "target": "el enchufe",
+    "base": [
+      "socket (electrical)",
+      "plug socket",
+      "plug (electrical)"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "la-bombilla.light-bulb",
+    "kind": "word",
+    "target": "la bombilla",
+    "base": [
+      "light bulb",
+      "bulb (light)"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "el-atasco.traffic-jam",
+    "kind": "word",
+    "target": "el atasco",
+    "targetAlt": [
+      "el embotellamiento"
+    ],
+    "base": [
+      "traffic jam"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "el-andén.platform",
+    "kind": "word",
+    "target": "el andén",
+    "base": [
+      "platform (at a station)"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "el-probador.fitting-room",
+    "kind": "word",
+    "target": "el probador",
+    "base": [
+      "fitting room",
+      "changing room (in a shop)"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "la-cremallera.zip",
+    "kind": "word",
+    "target": "la cremallera",
+    "base": [
+      "zip",
+      "zipper"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "la-manga.sleeve",
+    "kind": "word",
+    "target": "la manga",
+    "base": [
+      "sleeve"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "la-tirita.plaster",
+    "kind": "word",
+    "target": "la tirita",
+    "targetAlt": [
+      "la curita"
+    ],
+    "base": [
+      "plaster (for a cut)",
+      "sticking plaster",
+      "band-aid"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "el-plazo.deadline",
+    "kind": "word",
+    "target": "el plazo",
+    "base": [
+      "deadline",
+      "time limit"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "estornudar.to-sneeze",
+    "kind": "word",
+    "target": "estornudar",
+    "base": [
+      "to sneeze"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "resbalar.to-slip",
+    "kind": "word",
+    "target": "resbalar",
+    "targetAlt": [
+      "resbalarse"
+    ],
+    "base": [
+      "to slip"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "derramar.to-spill",
+    "kind": "word",
+    "target": "derramar",
+    "base": [
+      "to spill"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "madrugar.to-get-up-early",
+    "kind": "word",
+    "target": "madrugar",
+    "base": [
+      "to get up early"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "estrenar.to-wear-for-the-first-time",
+    "kind": "word",
+    "target": "estrenar",
+    "base": [
+      "to wear for the first time",
+      "to use for the first time"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "planchar.to-iron",
+    "kind": "word",
+    "target": "planchar",
+    "base": [
+      "to iron"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "despistado.absent-minded",
+    "kind": "word",
+    "target": "despistado",
+    "targetAlt": [
+      "distraído",
+      "despistada",
+      "distraída"
+    ],
+    "base": [
+      "absent-minded",
+      "scatterbrained"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "terco.stubborn",
+    "kind": "word",
+    "target": "terco",
+    "targetAlt": [
+      "testarudo",
+      "terca",
+      "testaruda"
+    ],
+    "base": [
+      "stubborn"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "harto.fed-up",
+    "kind": "word",
+    "target": "harto",
+    "targetAlt": [
+      "harta"
+    ],
+    "base": [
+      "fed up"
+    ],
+    "tier": 3
+  },
+  {
+    "id": "apretado.tight",
+    "kind": "word",
+    "target": "apretado",
+    "targetAlt": [
+      "ajustado",
+      "apretada",
+      "ajustada"
+    ],
+    "base": [
+      "tight (of clothes)"
     ],
     "tier": 3
   }

@@ -4022,5 +4022,228 @@
     "answer": "la",
     "options": ["la", "lo", "las"],
     "orders": ["Perdí la cartera, pero la encontró mi hermano."]
+  },
+  {
+    "id": "gap.going-iron-shirt",
+    "kind": "gap",
+    "tests": "grammar.going-to",
+    "sentence": "Voy a ___ la camisa.",
+    "translation": "I'm going to iron the shirt.",
+    "answer": "planchar",
+    "options": [
+      "planchar",
+      "plancho",
+      "planchando"
+    ]
+  },
+  {
+    "id": "gap.tomorrow-going-get-up-early",
+    "kind": "gap",
+    "tests": "grammar.going-to",
+    "sentence": "Mañana ___ a madrugar.",
+    "translation": "Tomorrow we're going to get up early.",
+    "answer": "vamos",
+    "options": [
+      "vamos",
+      "van",
+      "voy"
+    ],
+    "orders": [
+      "Vamos a madrugar mañana."
+    ]
+  },
+  {
+    "id": "gap.today-wear-new-shoes",
+    "kind": "gap",
+    "tests": "grammar.going-to",
+    "sentence": "Hoy voy a ___ mis zapatos nuevos.",
+    "translation": "Today I'm going to wear my new shoes for the first time.",
+    "answer": "estrenar",
+    "options": [
+      "estrenar",
+      "estreno",
+      "estrenando"
+    ],
+    "orders": [
+      "Voy a estrenar mis zapatos nuevos hoy."
+    ]
+  },
+  {
+    "id": "gap.have-sweep-kitchen",
+    "kind": "gap",
+    "tests": "grammar.have-to",
+    "sentence": "Tengo que ___ la cocina.",
+    "translation": "I have to sweep the kitchen.",
+    "answer": "barrer",
+    "options": [
+      "barrer",
+      "barro",
+      "barriendo"
+    ]
+  },
+  {
+    "id": "gap.have-park-another-street",
+    "kind": "gap",
+    "tests": "grammar.have-to",
+    "sentence": "___ que aparcar en otra calle.",
+    "translation": "We have to park on another street.",
+    "answer": "Tenemos",
+    "options": [
+      "Tenemos",
+      "Tienen",
+      "Tienes"
+    ]
+  },
+  {
+    "id": "gap.brother-return-tight-trousers",
+    "kind": "gap",
+    "tests": "grammar.have-to",
+    "sentence": "Mi hermano ___ que devolver el pantalón porque está muy apretado.",
+    "translation": "My brother has to return the trousers because they are very tight.",
+    "answer": "tiene",
+    "options": [
+      "tiene",
+      "tienes",
+      "tengo"
+    ]
+  },
+  {
+    "id": "gap.traffic-jam-motorway",
+    "kind": "gap",
+    "tests": "grammar.indefinite-article",
+    "sentence": "Hay ___ atasco en la autopista.",
+    "translation": "There is a traffic jam on the motorway.",
+    "answer": "un",
+    "options": [
+      "un",
+      "una",
+      "unos"
+    ],
+    "orders": [
+      "En la autopista hay un atasco."
+    ]
+  },
+  {
+    "id": "gap.need-plaster-for-finger",
+    "kind": "gap",
+    "tests": "grammar.indefinite-article",
+    "sentence": "Necesito ___ tirita para el dedo.",
+    "translation": "I need a plaster for my finger.",
+    "answer": "una",
+    "options": [
+      "una",
+      "un",
+      "unos"
+    ]
+  },
+  {
+    "id": "gap.new-frying-pan",
+    "kind": "gap",
+    "tests": "grammar.indefinite-article",
+    "sentence": "Tenemos ___ sartén nueva.",
+    "translation": "We have a new frying pan.",
+    "answer": "una",
+    "options": [
+      "una",
+      "un",
+      "unas"
+    ]
+  },
+  {
+    "id": "gap.grandfather-sneezes-every-morning",
+    "kind": "gap",
+    "tests": "grammar.present-ar",
+    "sentence": "Mi abuelo ___ todas las mañanas.",
+    "translation": "My grandfather sneezes every morning.",
+    "answer": "estornuda",
+    "options": [
+      "estornuda",
+      "estornudas",
+      "estornudan"
+    ],
+    "orders": [
+      "Todas las mañanas mi abuelo estornuda.",
+      "Todas las mañanas estornuda mi abuelo."
+    ]
+  },
+  {
+    "id": "gap.weekends-never-get-up-early",
+    "kind": "gap",
+    "tests": "grammar.present-ar",
+    "sentence": "Los fines de semana nunca ___.",
+    "translation": "At weekends we never get up early.",
+    "answer": "madrugamos",
+    "options": [
+      "madrugamos",
+      "madrugan",
+      "madruga"
+    ],
+    "orders": [
+      "Nunca madrugamos los fines de semana."
+    ]
+  },
+  {
+    "id": "gap.mother-irons-sundays",
+    "kind": "gap",
+    "tests": "grammar.present-ar",
+    "sentence": "Mi madre ___ la ropa los domingos.",
+    "translation": "My mother irons the clothes on Sundays.",
+    "answer": "plancha",
+    "options": [
+      "plancha",
+      "planchas",
+      "planchan"
+    ],
+    "orders": [
+      "Los domingos mi madre plancha la ropa."
+    ]
+  },
+  {
+    "id": "gap.father-coughs-at-night",
+    "kind": "gap",
+    "tests": "grammar.present-er-ir",
+    "sentence": "Mi padre ___ mucho por la noche.",
+    "translation": "My father coughs a lot at night.",
+    "answer": "tose",
+    "options": [
+      "tose",
+      "toses",
+      "tosen"
+    ],
+    "orders": [
+      "Por la noche mi padre tose mucho."
+    ]
+  },
+  {
+    "id": "gap.put-receipts-in-drawer",
+    "kind": "gap",
+    "tests": "grammar.present-er-ir",
+    "sentence": "Siempre ___ los recibos en el cajón.",
+    "translation": "I always put the receipts in the drawer.",
+    "answer": "meto",
+    "options": [
+      "meto",
+      "metes",
+      "mete"
+    ],
+    "orders": [
+      "Meto siempre los recibos en el cajón."
+    ]
+  },
+  {
+    "id": "gap.son-does-up-zip",
+    "kind": "gap",
+    "tests": "grammar.present-er-ir",
+    "sentence": "Mi hijo ya ___ la cremallera solo.",
+    "translation": "My son already does up the zip by himself.",
+    "answer": "sube",
+    "options": [
+      "sube",
+      "subes",
+      "suben"
+    ],
+    "orders": [
+      "Mi hijo ya sube solo la cremallera."
+    ]
   }
 ]

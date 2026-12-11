@@ -1013,5 +1013,49 @@
   {
     "itemId": "el-recuerdo.souvenir",
     "note": "A souvenir or one memory; la memoria is the ability to remember."
+  },
+  {
+    "itemId": "la-talla.clothes-size",
+    "note": "The size of clothes; how big something is in general is el tamaño."
+  },
+  {
+    "itemId": "la-cola.queue",
+    "note": "A queue of people (hacer cola); it also means a tail."
+  },
+  {
+    "itemId": "la-sartén.frying-pan",
+    "note": "Feminine: la sartén."
+  },
+  {
+    "itemId": "el-recibo.receipt",
+    "note": "Proof that you paid; the bill you ask for in a restaurant is la cuenta."
+  },
+  {
+    "itemId": "la-manga.sleeve",
+    "note": "A sleeve; the mango you eat is el mango."
+  },
+  {
+    "itemId": "la-tirita.plaster",
+    "note": "Tirita in Spain, curita in much of Latin America."
+  },
+  {
+    "itemId": "estrenar.to-wear-for-the-first-time",
+    "note": "To use or wear something for the very first time; also to premiere a film."
+  },
+  {
+    "itemId": "madrugar.to-get-up-early",
+    "note": "One verb for getting up very early; just getting up is levantarse."
+  },
+  {
+    "itemId": "despistado.absent-minded",
+    "note": "Forgetful or not paying attention, not lost for good: that is perdido."
+  },
+  {
+    "itemId": "apretado.tight",
+    "note": "Tight clothes or a tight fit; it doesn't mean stingy here (that is tacaño)."
+  },
+  {
+    "itemId": "harto.fed-up",
+    "note": "Estar harto de algo: to be fed up with something."
   }
 ]
