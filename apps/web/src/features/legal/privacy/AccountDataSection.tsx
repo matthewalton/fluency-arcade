@@ -51,10 +51,12 @@ export function AccountDataSection() {
           <strong>Arena:</strong> for each language, your Arena rating and how
           many matches you have played; each Arena match (both players&apos;
           accounts and languages, ratings before and after, hearts left, winner,
-          how it ended, when it started and ended, and how long you waited for
-          an opponent); and each challenge in it (the word or sentence asked,
-          the minigame, the answer you gave, whether you were right, wrong or
-          too slow, and when). Your opponent sees your name and language.
+          how it ended, when it started and ended, how long you waited for an
+          opponent, the attacks each of you sent, cancelled and landed, and
+          whether you asked for a rematch); and each challenge in it (the word
+          or sentence asked, the minigame, the answer you gave, whether you were
+          right, wrong or too slow, the attacks that landed on it, and when).
+          Your opponent sees your name, language and Arena rating.
         </li>
       </ul>
     </>
