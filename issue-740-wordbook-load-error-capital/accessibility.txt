@@ -1,5 +1,0 @@
-main
-  alert
-    paragraph
-      StaticText "Your Wordbook didn't load."
-    button "TRY AGAIN"
