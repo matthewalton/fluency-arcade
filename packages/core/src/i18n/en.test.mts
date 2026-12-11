@@ -35,4 +35,12 @@ describe("en", () => {
 
     assert.deepEqual(saysFuse, []);
   });
+
+  it('writes "Wordbook" with a capital W: it is a name (GLOSSARY: Wordbook)', () => {
+    const lowercaseWordbook = strings(en, "").filter(([, text]) =>
+      /\bwordbook\b/.test(text),
+    );
+
+    assert.deepEqual(lowercaseWordbook, []);
+  });
 });
