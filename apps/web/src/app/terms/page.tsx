@@ -19,7 +19,7 @@ export default function TermsPage() {
   const mail = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>;
 
   return (
-    <LegalScreen screen="terms" updated="6 December 2026">
+    <LegalScreen screen="terms" updated="11 December 2026">
       <PlayingTerms mail={mail} />
       <ServiceTerms mail={mail} />
     </LegalScreen>
@@ -41,15 +41,17 @@ async function PlayingTerms({ mail }: { mail: ReactNode }) {
       <h2>Using {GAME_NAME}</h2>
       <p>
         {GAME_NAME} is a free game for practising vocabulary. You can play it as
-        a guest, without an account; Versus and the daily challenge need one.
-        Use it for your own, personal learning and play.
+        a guest, without an account; Versus, Arena and the daily challenge need
+        one. Use it for your own, personal learning and play.
       </p>
 
       <h2>Accounts</h2>
       <p>
         An account is optional and keeps your scores and word history. You sign
-        in with Google, GitHub, Discord or Apple; we never see your password
-        there. Keep access to that sign-in account safe, since anyone who has it
+        in with Google, GitHub, Discord or Apple, or with an email and password.
+        With a provider, we never see your password there; with an email and
+        password, we keep the password only as a salted hash. Keep access to
+        your sign-in accounts and your password safe, since anyone who has them
         can use your {GAME_NAME} account. What we keep and why is in the{" "}
         <Link href="/privacy">{t("legal.privacyTitle")}</Link>.
       </p>
