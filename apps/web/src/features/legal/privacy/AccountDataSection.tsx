@@ -44,7 +44,19 @@ export function AccountDataSection() {
           name (shown to your opponent), the answers you give in each round, and
           a record of each finished match (minigame, both players&apos; names,
           winner, hearts left and when it ended), which makes your Versus
-          record.
+          record; and for each language, your Versus rating and how many rated
+          matches you have played.
+        </li>
+        <li>
+          <strong>Arena:</strong> for each language, your Arena rating and how
+          many matches you have played; each Arena match (both players&apos;
+          accounts and languages, ratings before and after, hearts left, winner,
+          how it ended, when it started and ended, how long you waited for an
+          opponent, the attacks each of you sent, cancelled and landed, and
+          whether you asked for a rematch); and each challenge in it (the word
+          or sentence asked, the minigame, the answer you gave, whether you were
+          right, wrong or too slow, the attacks that landed on it, and when).
+          Your opponent sees your name, language and Arena rating.
         </li>
       </ul>
     </>
