@@ -92,9 +92,16 @@ export const longestRun = (
       .map((k) => k.run),
   );
 
-/** Lower case with accents taken off, so "cafe" finds "café". */
+/**
+ * Lower case with accents taken off Latin letters only, so "cafe" finds
+ * "café" but kana keep their voicing marks (が is not か).
+ */
 const fold = (s: string): string =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+  s
+    .normalize("NFD")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
+    .toLocaleLowerCase();
 
 /**
  * The entries that match the search and the filters, in their order. An
