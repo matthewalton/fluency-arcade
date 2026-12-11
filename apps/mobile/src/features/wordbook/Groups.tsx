@@ -88,16 +88,21 @@ function Group({
   const t = useTranslations();
   const [unfolded, setUnfolded] = useState(true);
   const name = t(`wordbook.labels.${label}`);
+  const { matched, total } = group;
   const count =
-    group.matched === null
-      ? String(group.total)
-      : t("wordbook.filteredCount", { n: group.matched, total: group.total });
+    matched === null
+      ? String(total)
+      : t("wordbook.filteredCount", { n: matched, total });
+  const countAria =
+    matched === null
+      ? t("wordbook.groupCountAria", { n: total })
+      : t("wordbook.groupFilteredAria", { n: matched, total });
 
   return (
     <View ref={viewRef} style={styles.group}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${name}, ${count}`}
+        accessibilityLabel={`${name}, ${countAria}`}
         accessibilityState={{ expanded: unfolded }}
         onPress={() => setUnfolded(!unfolded)}
         style={[styles.head, { backgroundColor: LABEL_COLOR[label] }]}

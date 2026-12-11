@@ -13,7 +13,7 @@ import { useId, useRef, useState } from "react";
 import { useArrowFocus } from "@/lib/useArrowFocus";
 
 import { Button } from "../../components/ui/Button";
-import { GroupHead, LABEL_CLASS } from "./GroupHead";
+import { GroupCount, GroupHead, LABEL_CLASS } from "./GroupHead";
 import { Row } from "./Row";
 import { useBook } from "./useBook";
 import type { WordbookNav } from "./useWordbookNav";
@@ -85,10 +85,6 @@ function Group({
   const t = useTranslations();
   const { pack } = useBook();
   const [unfolded, setUnfolded] = useState(true);
-  const count =
-    group.matched === null
-      ? group.total
-      : t("wordbook.filteredCount", { n: group.matched, total: group.total });
 
   return (
     <div
@@ -111,7 +107,7 @@ function Group({
             name={t(`wordbook.labels.${label}`)}
             nameId={`${id}-name`}
             line={t(`wordbook.labelLines.${label}`)}
-            count={count}
+            count={<GroupCount matched={group.matched} total={group.total} />}
           />
         </Button>
       </h3>

@@ -52,22 +52,38 @@ test.beforeEach(async ({ signedIn }) => {
   ]);
 });
 
-/** A group's header names its label and its count. */
-const expectCount = (
+/**
+ * A group's header names its label and its count: `n` of `total` while
+ * filtered. Screen readers hear the count in words.
+ */
+const expectCount = async (
   page: Page,
   label: "due" | "learning" | "new" | "solid",
-  count: string,
-) =>
-  expect(group(page, label).getByRole("heading")).toContainText(
-    `${en.wordbook.labels[label]}${count}`,
+  n: number,
+  total?: number,
+) => {
+  const name = en.wordbook.labels[label];
+  const [shown, heard] =
+    total === undefined
+      ? [String(n), t("wordbook.groupCountAria", { n })]
+      : [
+          t("wordbook.filteredCount", { n, total }),
+          t("wordbook.groupFilteredAria", { n, total }),
+        ];
+  const heading = group(page, label).getByRole("heading");
+
+  await expect(heading).toContainText(`${name}${shown}`);
+  await expect(heading.getByRole("button")).toHaveAccessibleName(
+    new RegExp(`^${name} ${heard}\\b`),
   );
+};
 
 test("every item in its label's group, and SHOW MORE", async ({ page }) => {
   await openWordbook(page);
-  await expectCount(page, "due", String(DUE_COUNT));
-  await expectCount(page, "learning", "1");
-  await expectCount(page, "new", "1");
-  await expectCount(page, "solid", "1");
+  await expectCount(page, "due", DUE_COUNT);
+  await expectCount(page, "learning", 1);
+  await expectCount(page, "new", 1);
+  await expectCount(page, "solid", 1);
   await expect(groupRows(page, "due")).toHaveCount(WORDBOOK.groupFirst);
   await expect(groupRows(page, "learning")).toContainText([LEARNING.target]);
   await expect(groupRows(page, "new")).toContainText([NEW.target]);
@@ -89,11 +105,7 @@ test("search and filters count the matches in each group", async ({ page }) => {
   await page
     .getByRole("searchbox", { name: en.wordbook.search })
     .fill(LEARNING.base[0]);
-  await expectCount(
-    page,
-    "learning",
-    t("wordbook.filteredCount", { n: 1, total: 1 }),
-  );
+  await expectCount(page, "learning", 1, 1);
   await expect(group(page, "due")).toBeHidden();
   await expect(group(page, "solid")).toBeHidden();
 
@@ -109,18 +121,14 @@ test("search and filters count the matches in each group", async ({ page }) => {
     .getByRole("radio", { name: en.modes["gap-guard"].toUpperCase() })
     .check();
   await dialog.getByRole("button", { name: en.title.close }).click();
-  await expectCount(
-    page,
-    "due",
-    t("wordbook.filteredCount", { n: 1, total: DUE_COUNT }),
-  );
+  await expectCount(page, "due", 1, DUE_COUNT);
   await expect(group(page, "learning")).toBeHidden();
 
   await page.getByRole("searchbox", { name: en.wordbook.search }).fill("zzzz");
   await expect(page.getByText(en.wordbook.noMatchesTitle)).toBeVisible();
   await page.getByRole("link", { name: en.wordbook.clearFilters }).click();
   await expect(page).toHaveURL("/wordbook");
-  await expectCount(page, "due", String(DUE_COUNT));
+  await expectCount(page, "due", DUE_COUNT);
 });
 
 test("a word opened to its card: DUE, its facts and its game", async ({
