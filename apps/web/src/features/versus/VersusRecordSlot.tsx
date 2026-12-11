@@ -16,7 +16,10 @@ const RECENT_SHOWN = 3;
 /** The account's versus record as the page read it; "failed" when it couldn't be read, null for none. */
 export type SlotRecord = VersusRecord | null | "failed";
 
-/** The rating in the current pack, then won and lost once there is a match. */
+/**
+ * The rating in the current pack, then won and lost once there is a match,
+ * and drawn once there is a draw (as the full record shows it).
+ */
 function Tally({ record }: { record: VersusRecord }) {
   const t = useTranslations();
 
@@ -33,6 +36,14 @@ function Tally({ record }: { record: VersusRecord }) {
           <span className={ar.lost}>
             {t("versusArea.losses", { n: record.lost })}
           </span>
+          {record.drawn > 0 && (
+            <>
+              {" · "}
+              <span className={ar.drawn}>
+                {t("versusArea.draws", { n: record.drawn })}
+              </span>
+            </>
+          )}
         </>
       )}
     </span>
@@ -40,9 +51,9 @@ function Tally({ record }: { record: VersusRecord }) {
 }
 
 /**
- * The account's versus record in short: the rating, won and lost, and the latest
- * matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens the whole
- * record in a dialog.
+ * The account's versus record in short: the rating, won, lost and drawn, and
+ * the latest matches (RECENT_SHOWN, one fewer on a phone). FULL RECORD opens
+ * the whole record in a dialog.
  */
 export function RecordSlot({ record: read }: { record: SlotRecord }) {
   const t = useTranslations();

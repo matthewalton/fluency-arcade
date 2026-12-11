@@ -14,7 +14,10 @@ import { versusRecordQuery } from "./versusRecordQuery";
 /** Latest matches the slot lists: the web's phone width shows two. */
 const RECENT_SHOWN = 2;
 
-/** The rating in the current pack, then won and lost once there is a match. */
+/**
+ * The rating in the current pack, then won and lost once there is a match,
+ * and drawn once there is a draw (as the full record shows it).
+ */
 function Tally({ record }: { record: VersusRecord }) {
   const t = useTranslations();
 
@@ -31,6 +34,14 @@ function Tally({ record }: { record: VersusRecord }) {
           <Text style={styles.lost}>
             {t("versusArea.losses", { n: record.lost })}
           </Text>
+          {record.drawn > 0 && (
+            <>
+              {" · "}
+              <Text style={styles.drawn}>
+                {t("versusArea.draws", { n: record.drawn })}
+              </Text>
+            </>
+          )}
         </>
       )}
     </Text>
@@ -39,7 +50,7 @@ function Tally({ record }: { record: VersusRecord }) {
 
 /**
  * The account's versus record in short, as the web's VERSUS RECORD slot at
- * phone width: the rating, won and lost, and the latest matches. FULL
+ * phone width: the rating, won, lost and drawn, and the latest matches. FULL
  * RECORD opens the whole record. While it loads, the tally's line is held
  * empty, so nothing jumps.
  */

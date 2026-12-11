@@ -243,6 +243,8 @@ test("a Versus win goes on the record", async ({ page, secondPlayer }) => {
   await expect(page).toHaveURL("/versus");
   await expect(record).toContainText(t("versusArea.wins", { n: 1 }));
   await expect(record).toContainText(t("versusArea.losses", { n: 0 }));
+  // No draw, so the tally stops after the losses.
+  await expect(record).not.toContainText(t("versusArea.draws", { n: 0 }));
   // A room made by CREATE ROOM is never rated.
   await expect(record).toContainText(t("versusArea.rating", { n: 1200 }));
 });
