@@ -67,8 +67,7 @@ export function GroupCount({
  * What a label's group header shows, inside the Book's folding button or the
  * skeleton's block, both in the group's `<h3>`: the meter, the name (`nameId`
  * names the group), the count, the label's line (wide screens only) and the
- * caret. With `countAria`, screen readers hear the count in words instead of
- * the bare number or "3/12".
+ * caret.
  */
 export function GroupHead({
   label,
@@ -76,14 +75,12 @@ export function GroupHead({
   nameId,
   line,
   count,
-  countAria,
 }: {
   label: Label;
   name: string;
   nameId?: string;
   line: string;
   count: ReactNode;
-  countAria?: string;
 }) {
   return (
     <>
@@ -91,10 +88,7 @@ export function GroupHead({
       <span id={nameId} className={w.groupName}>
         {name}
       </span>
-      <span className={w.groupCount} aria-hidden={countAria ? true : undefined}>
-        {count}
-      </span>
-      {countAria && <span className={game.srOnly}>{countAria}</span>}
+      <span className={w.groupCount}>{count}</span>
       <span className={w.groupLine}>{line}</span>
       {chevron}
     </>
