@@ -56,10 +56,8 @@ function PracticeChooserDialog({
       <p className={w.chooserBody}>{t("practice.chooserBody")}</p>
       <ul className={w.ways} aria-label={t("practice.waysLabel")}>
         {ways.map((way) => {
-          const aria = t("practice.wayAria", {
-            way: wayName(way, t),
-            n: way.count,
-          });
+          const name = wayName(way, t);
+          const locked = way.count < PRACTICE_MIN_MISSED;
           const inner = (
             <>
               <span className={w.wayName}>
@@ -72,7 +70,7 @@ function PracticeChooserDialog({
                   minigameName(way.minigame, t).toUpperCase()
                 )}
               </span>
-              {way.count < PRACTICE_MIN_MISSED && (
+              {locked && (
                 <span className={w.wayHint}>
                   {t("practice.tooFew", { n: PRACTICE_MIN_MISSED })}
                 </span>
@@ -83,19 +81,26 @@ function PracticeChooserDialog({
 
           return (
             <li key={way.kind}>
-              {way.count >= PRACTICE_MIN_MISSED ? (
+              {!locked ? (
                 <Link
                   href="/play"
                   onNavigate={() => startPractice(way.kind)}
                   className={w.way}
-                  aria-label={aria}
+                  aria-label={t("practice.wayAria", {
+                    way: name,
+                    n: way.count,
+                  })}
                 >
                   {inner}
                 </Link>
               ) : (
                 <Button
                   className={`${w.way} ${w.wayOff}`}
-                  aria-label={aria}
+                  aria-label={t("practice.wayOffAria", {
+                    way: name,
+                    n: way.count,
+                    need: PRACTICE_MIN_MISSED,
+                  })}
                   disabled
                 >
                   {inner}

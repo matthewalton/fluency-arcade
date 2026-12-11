@@ -77,8 +77,11 @@ export const en = {
     chooserBody:
       "A duel of only the words you last missed, from every difficulty. It keeps no best score.",
     waysLabel: "Which words to practise",
-    tooFew: "Miss {n} to practise",
+    /** A locked way's hint: under {n} missed, practice can't start. */
+    tooFew: "Practice needs {n}",
     wayAria: "{way}: {n} missed",
+    /** A locked way, read out with why: {n} missed, under the {need} practice needs. */
+    wayOffAria: "{way}: {n} missed, practice needs {need}",
     directionWay: "{from} to {to}",
     tag: "PRACTICE",
   },
