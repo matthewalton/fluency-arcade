@@ -1009,7 +1009,7 @@ export const en = {
     /** A game with its direction, "Word Strike to Korean". */
     gameWay: "{game} {direction}",
     loading: "LOADING…",
-    loadFailed: "The wordbook didn't load.",
+    loadFailed: "Your Wordbook didn't load.",
     retry: "TRY AGAIN",
     guestTitle: "KEEP A WORDBOOK",
     guestBody:
