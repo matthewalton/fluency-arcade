@@ -12,6 +12,7 @@ import { HubCard } from "@/features/hub/HubCard";
 import { useClock } from "@/lib/useClock";
 import { colors } from "@/theme/theme";
 
+import { timeLeftLabel } from "./dailyLabels";
 import { dailyQuery } from "./dailyStatus";
 import { PixelFlame } from "./PixelFlame";
 
@@ -56,7 +57,8 @@ export function DailyCard({ packId }: { packId: string }) {
       : t("daily.streak", { n: status.streak });
 
   if (status.doneToday) {
-    const left = timeLeft(msUntilNextDay(now));
+    const ms = msUntilNextDay(now);
+    const left = timeLeft(ms);
     const time =
       "hours" in left
         ? t("daily.hours", { h: left.hours })
@@ -67,6 +69,10 @@ export function DailyCard({ packId }: { packId: string }) {
         icon={<PixelFlame card={{ color: colors.muted }} />}
         name={t("daily.tag")}
         line={t("daily.next", { streak, time })}
+        lineLabel={t("daily.nextAria", {
+          streak,
+          time: timeLeftLabel(ms, t),
+        })}
         edge={colors.muted}
         dim
       />
