@@ -5875,7 +5875,7 @@
     "kind": "word",
     "target": "太い",
     "reading": "ふとい",
-    "base": ["thick", "fat (thick)"],
+    "base": ["thick (round object)", "fat (thick)"],
     "tier": 2
   },
   {
@@ -8291,6 +8291,276 @@
     "reading": "むしあつい",
     "targetAlt": ["むし暑い"],
     "base": ["humid (hot weather)", "muggy"],
+    "tier": 3
+  },
+  {
+    "id": "毎週.every-week",
+    "kind": "word",
+    "target": "毎週",
+    "reading": "まいしゅう",
+    "base": ["every week"],
+    "tier": 1
+  },
+  {
+    "id": "毎月.every-month",
+    "kind": "word",
+    "target": "毎月",
+    "reading": "まいつき",
+    "base": ["every month"],
+    "tier": 1
+  },
+  {
+    "id": "毎年.every-year",
+    "kind": "word",
+    "target": "毎年",
+    "reading": "まいとし",
+    "base": ["every year"],
+    "tier": 1
+  },
+  {
+    "id": "一昨日.day-before-yesterday",
+    "kind": "word",
+    "target": "一昨日",
+    "reading": "おととい",
+    "base": ["the day before yesterday"],
+    "tier": 1
+  },
+  {
+    "id": "明後日.day-after-tomorrow",
+    "kind": "word",
+    "target": "明後日",
+    "reading": "あさって",
+    "base": ["the day after tomorrow"],
+    "tier": 1
+  },
+  {
+    "id": "スーパー.supermarket",
+    "kind": "word",
+    "target": "スーパー",
+    "base": ["supermarket"],
+    "tier": 1
+  },
+  {
+    "id": "コンビニ.convenience-store",
+    "kind": "word",
+    "target": "コンビニ",
+    "base": ["convenience store"],
+    "tier": 1
+  },
+  {
+    "id": "お弁当.bento",
+    "kind": "word",
+    "target": "お弁当",
+    "reading": "おべんとう",
+    "base": ["boxed lunch", "bento"],
+    "tier": 2
+  },
+  {
+    "id": "牛肉.beef",
+    "kind": "word",
+    "target": "牛肉",
+    "reading": "ぎゅうにく",
+    "base": ["beef"],
+    "tier": 2
+  },
+  {
+    "id": "豚肉.pork",
+    "kind": "word",
+    "target": "豚肉",
+    "reading": "ぶたにく",
+    "base": ["pork"],
+    "tier": 2
+  },
+  {
+    "id": "石鹸.soap",
+    "kind": "word",
+    "target": "石鹸",
+    "reading": "せっけん",
+    "base": ["soap"],
+    "tier": 2
+  },
+  {
+    "id": "厚い.thick-flat",
+    "kind": "word",
+    "target": "厚い",
+    "reading": "あつい",
+    "base": ["thick (flat object)"],
+    "tier": 3
+  },
+  {
+    "id": "被る.to-wear-a-hat",
+    "kind": "word",
+    "target": "被る",
+    "reading": "かぶる",
+    "base": ["to wear (a hat)", "to put on (a hat)"],
+    "tier": 3
+  },
+  {
+    "id": "邪魔.in-the-way",
+    "kind": "word",
+    "target": "邪魔",
+    "reading": "じゃま",
+    "base": ["in the way", "hindrance"],
+    "tier": 3
+  },
+  {
+    "id": "迷惑.nuisance",
+    "kind": "word",
+    "target": "迷惑",
+    "reading": "めいわく",
+    "base": ["trouble (caused to others)", "nuisance (to others)"],
+    "tier": 3
+  },
+  {
+    "id": "延期.postponement",
+    "kind": "word",
+    "target": "延期",
+    "reading": "えんき",
+    "base": ["postponement"],
+    "tier": 3
+  },
+  {
+    "id": "中止.cancellation",
+    "kind": "word",
+    "target": "中止",
+    "reading": "ちゅうし",
+    "base": ["cancellation (of an event)"],
+    "tier": 3
+  },
+  {
+    "id": "割引.discount",
+    "kind": "word",
+    "target": "割引",
+    "reading": "わりびき",
+    "base": ["discount"],
+    "tier": 3
+  },
+  {
+    "id": "領収書.receipt",
+    "kind": "word",
+    "target": "領収書",
+    "reading": "りょうしゅうしょ",
+    "base": ["receipt (for payment)"],
+    "tier": 3
+  },
+  {
+    "id": "予算.budget",
+    "kind": "word",
+    "target": "予算",
+    "reading": "よさん",
+    "base": ["budget"],
+    "tier": 3
+  },
+  {
+    "id": "都合.convenience",
+    "kind": "word",
+    "target": "都合",
+    "reading": "つごう",
+    "base": ["convenience (circumstances)", "availability (schedule)"],
+    "tier": 3
+  },
+  {
+    "id": "普通.ordinary",
+    "kind": "word",
+    "target": "普通",
+    "reading": "ふつう",
+    "base": ["ordinary", "normal", "usually"],
+    "tier": 3
+  },
+  {
+    "id": "平均.average",
+    "kind": "word",
+    "target": "平均",
+    "reading": "へいきん",
+    "base": ["average"],
+    "tier": 3
+  },
+  {
+    "id": "昼寝.nap",
+    "kind": "word",
+    "target": "昼寝",
+    "reading": "ひるね",
+    "base": ["nap"],
+    "tier": 3
+  },
+  {
+    "id": "遅刻.tardiness",
+    "kind": "word",
+    "target": "遅刻",
+    "reading": "ちこく",
+    "base": ["being late (for an appointment)", "tardiness"],
+    "tier": 3
+  },
+  {
+    "id": "欠席.absence",
+    "kind": "word",
+    "target": "欠席",
+    "reading": "けっせき",
+    "base": ["absence (from class or a meeting)"],
+    "tier": 3
+  },
+  {
+    "id": "慌てる.to-panic",
+    "kind": "word",
+    "target": "慌てる",
+    "reading": "あわてる",
+    "base": ["to panic", "to be flustered"],
+    "tier": 3
+  },
+  {
+    "id": "緊張する.to-be-nervous",
+    "kind": "word",
+    "target": "緊張する",
+    "reading": "きんちょうする",
+    "base": ["to be nervous", "to be tense"],
+    "tier": 3
+  },
+  {
+    "id": "安心する.to-feel-relieved",
+    "kind": "word",
+    "target": "安心する",
+    "reading": "あんしんする",
+    "base": ["to feel relieved", "to be at ease"],
+    "tier": 3
+  },
+  {
+    "id": "譲る.to-give-up-a-seat",
+    "kind": "word",
+    "target": "譲る",
+    "reading": "ゆずる",
+    "base": ["to yield (to someone)", "to give up (a seat)"],
+    "tier": 3
+  },
+  {
+    "id": "誘う.to-ask-out",
+    "kind": "word",
+    "target": "誘う",
+    "reading": "さそう",
+    "base": ["to invite (someone out)", "to ask (someone) to join"],
+    "tier": 3
+  },
+  {
+    "id": "畳む.to-fold-clothes",
+    "kind": "word",
+    "target": "畳む",
+    "reading": "たたむ",
+    "base": ["to fold up (clothes)", "to fold (laundry)"],
+    "tier": 3
+  },
+  {
+    "id": "干す.to-hang-out-to-dry",
+    "kind": "word",
+    "target": "干す",
+    "reading": "ほす",
+    "base": ["to hang out to dry", "to air-dry"],
+    "tier": 3
+  },
+  {
+    "id": "乗り換える.to-change-trains",
+    "kind": "word",
+    "target": "乗り換える",
+    "reading": "のりかえる",
+    "base": ["to change (trains)", "to transfer (trains)"],
     "tier": 3
   }
 ]
