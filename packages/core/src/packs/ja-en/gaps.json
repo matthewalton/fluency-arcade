@@ -4305,19 +4305,160 @@
     "orders": ["ゴミをここに捨てないでください。"],
     "tiles": ["ここ", "に", "ゴミ", "を", "捨てない", "で", "ください。"]
   },
-{"id":"gap.my-mother-also-likes-tea","kind":"gap","tests":"grammar.mo","sentence":"母___お茶が好きです。","translation":"My mother likes tea too.","answer":"も","options":["も","を","に"],"tiles":["母","も","お茶","が","好き","です。"]},
-{"id":"gap.i-bought-soap-too","kind":"gap","tests":"grammar.mo","sentence":"石鹸___買いました。","translation":"I bought soap too.","answer":"も","options":["も","が","に"],"tiles":["石鹸","も","買いました。"]},
-{"id":"gap.the-supermarket-is-closed-tomorrow-too","kind":"gap","tests":"grammar.mo","sentence":"スーパーは明日___休みです。","translation":"The supermarket is closed tomorrow too.","answer":"も","options":["も","を","に"],"tiles":["スーパー","は","明日","も","休み","です。"]},
-{"id":"gap.i-have-a-meeting-the-day-after-tomorrow-too","kind":"gap","tests":"grammar.mo","sentence":"明後日___会議があります。","translation":"I have a meeting the day after tomorrow too.","answer":"も","options":["も","を","に"],"tiles":["明後日","も","会議","が","あります。"]},
-{"id":"gap.i-take-a-nap-at-noon","kind":"gap","tests":"grammar.ni","sentence":"昼___昼寝をします。","translation":"I take a nap at noon.","answer":"に","options":["に","で","を"],"tiles":["昼","に","昼寝","を","します。"]},
-{"id":"gap.i-meet-my-friend-on-sunday","kind":"gap","tests":"grammar.ni","sentence":"日曜日に友達___会います。","translation":"I meet my friend on Sunday.","answer":"に","options":["に","で","を"],"orders":["友達に日曜日に会います。"],"tiles":["日曜日","に","友達","に","会います。"]},
-{"id":"gap.i-buy-lunch-at-the-convenience-store","kind":"gap","tests":"grammar.de","sentence":"コンビニ___お弁当を買います。","translation":"I buy a boxed lunch at the convenience store.","answer":"で","options":["で","に","を"],"orders":["お弁当をコンビニで買います。"],"tiles":["コンビニ","で","お弁当","を","買います。"]},
-{"id":"gap.i-study-at-home-every-week","kind":"gap","tests":"grammar.de","sentence":"毎週家___勉強します。","translation":"I study at home every week.","answer":"で","options":["で","に","を"],"orders":["家で毎週勉強します。"],"tiles":["毎週","家","で","勉強します。"]},
-{"id":"gap.i-go-to-the-supermarket-the-day-after-tomorrow","kind":"gap","tests":"grammar.he-to","sentence":"明後日スーパー___行きます。","translation":"I'm going to the supermarket the day after tomorrow.","answer":"へ","options":["へ","と","を"],"orders":["スーパーへ明後日行きます。"],"tiles":["明後日","スーパー","へ","行きます。"]},
-{"id":"gap.im-folding-the-laundry-now","kind":"gap","tests":"grammar.te-form","sentence":"今洗濯物を___います。","translation":"I'm folding the laundry now.","answer":"畳んで","options":["畳んで","畳んだ","畳む"],"orders":["洗濯物を今畳んでいます。"],"tiles":["今","洗濯物","を","畳んで","います。"]},
-{"id":"gap.i-dont-eat-pork","kind":"gap","tests":"grammar.nai","sentence":"豚肉を___。","translation":"I don't eat pork.","answer":"食べない","options":["食べない","食べる","食べた"],"tiles":["豚肉","を","食べない。"]},
-{"id":"gap.i-want-to-eat-beef","kind":"gap","tests":"grammar.tai","sentence":"牛肉が___です。","translation":"I want to eat beef.","answer":"食べたい","options":["食べたい","食べます","食べません"],"tiles":["牛肉","が","食べたい","です。"]},
-{"id":"gap.its-a-discount-so-ill-buy-it","kind":"gap","tests":"grammar.kara-kedo","sentence":"割引です___買います。","translation":"It's discounted, so I'll buy it.","answer":"から","options":["から","けど","を"],"tiles":["割引","です","から","買います。"]},
-{"id":"gap.i-bought-two-pieces-of-soap","kind":"gap","tests":"grammar.counters","sentence":"石鹸を___買いました。","translation":"I bought two bars of soap.","answer":"二つ","options":["二つ","二人","二本"],"tiles":["石鹸","を","二つ","買いました。"]},
-{"id":"gap.i-changed-trains-yesterday","kind":"gap","tests":"grammar.mashita","sentence":"昨日電車を___。","translation":"I changed trains yesterday.","answer":"乗り換えました","options":["乗り換えました","乗り換えませんでした","乗り換えます"],"orders":["電車を昨日乗り換えました。"],"tiles":["昨日","電車","を","乗り換えました。"]}
+  {
+    "id": "gap.my-mother-also-likes-tea",
+    "kind": "gap",
+    "tests": "grammar.mo",
+    "sentence": "母___お茶が好きです。",
+    "translation": "My mother likes tea too.",
+    "answer": "も",
+    "options": ["も", "を", "に"],
+    "tiles": ["母", "も", "お茶", "が", "好き", "です。"]
+  },
+  {
+    "id": "gap.i-bought-soap-too",
+    "kind": "gap",
+    "tests": "grammar.mo",
+    "sentence": "石鹸___買いました。",
+    "translation": "I bought soap too.",
+    "answer": "も",
+    "options": ["も", "が", "に"],
+    "tiles": ["石鹸", "も", "買いました。"]
+  },
+  {
+    "id": "gap.the-supermarket-is-closed-tomorrow-too",
+    "kind": "gap",
+    "tests": "grammar.mo",
+    "sentence": "スーパーは明日___休みです。",
+    "translation": "The supermarket is closed tomorrow too.",
+    "answer": "も",
+    "options": ["も", "を", "に"],
+    "tiles": ["スーパー", "は", "明日", "も", "休み", "です。"]
+  },
+  {
+    "id": "gap.i-have-a-meeting-the-day-after-tomorrow-too",
+    "kind": "gap",
+    "tests": "grammar.mo",
+    "sentence": "明後日___会議があります。",
+    "translation": "I have a meeting the day after tomorrow too.",
+    "answer": "も",
+    "options": ["も", "を", "に"],
+    "tiles": ["明後日", "も", "会議", "が", "あります。"]
+  },
+  {
+    "id": "gap.i-take-a-nap-at-noon",
+    "kind": "gap",
+    "tests": "grammar.ni",
+    "sentence": "昼___昼寝をします。",
+    "translation": "I take a nap at noon.",
+    "answer": "に",
+    "options": ["に", "で", "を"],
+    "tiles": ["昼", "に", "昼寝", "を", "します。"]
+  },
+  {
+    "id": "gap.i-meet-my-friend-on-sunday",
+    "kind": "gap",
+    "tests": "grammar.ni",
+    "sentence": "日曜日に友達___会います。",
+    "translation": "I meet my friend on Sunday.",
+    "answer": "に",
+    "options": ["に", "で", "を"],
+    "orders": ["友達に日曜日に会います。"],
+    "tiles": ["日曜日", "に", "友達", "に", "会います。"]
+  },
+  {
+    "id": "gap.i-buy-lunch-at-the-convenience-store",
+    "kind": "gap",
+    "tests": "grammar.de",
+    "sentence": "コンビニ___お弁当を買います。",
+    "translation": "I buy a boxed lunch at the convenience store.",
+    "answer": "で",
+    "options": ["で", "に", "を"],
+    "orders": ["お弁当をコンビニで買います。"],
+    "tiles": ["コンビニ", "で", "お弁当", "を", "買います。"]
+  },
+  {
+    "id": "gap.i-study-at-home-every-week",
+    "kind": "gap",
+    "tests": "grammar.de",
+    "sentence": "毎週家___勉強します。",
+    "translation": "I study at home every week.",
+    "answer": "で",
+    "options": ["で", "に", "を"],
+    "orders": ["家で毎週勉強します。"],
+    "tiles": ["毎週", "家", "で", "勉強します。"]
+  },
+  {
+    "id": "gap.i-go-to-the-supermarket-the-day-after-tomorrow",
+    "kind": "gap",
+    "tests": "grammar.he-to",
+    "sentence": "明後日スーパー___行きます。",
+    "translation": "I'm going to the supermarket the day after tomorrow.",
+    "answer": "へ",
+    "options": ["へ", "と", "を"],
+    "orders": ["スーパーへ明後日行きます。"],
+    "tiles": ["明後日", "スーパー", "へ", "行きます。"]
+  },
+  {
+    "id": "gap.im-folding-the-laundry-now",
+    "kind": "gap",
+    "tests": "grammar.te-form",
+    "sentence": "今洗濯物を___います。",
+    "translation": "I'm folding the laundry now.",
+    "answer": "畳んで",
+    "options": ["畳んで", "畳んだ", "畳む"],
+    "orders": ["洗濯物を今畳んでいます。"],
+    "tiles": ["今", "洗濯物", "を", "畳んで", "います。"]
+  },
+  {
+    "id": "gap.i-dont-eat-pork",
+    "kind": "gap",
+    "tests": "grammar.nai",
+    "sentence": "豚肉を___。",
+    "translation": "I don't eat pork.",
+    "answer": "食べない",
+    "options": ["食べない", "食べる", "食べた"],
+    "tiles": ["豚肉", "を", "食べない。"]
+  },
+  {
+    "id": "gap.i-want-to-eat-beef",
+    "kind": "gap",
+    "tests": "grammar.tai",
+    "sentence": "牛肉が___です。",
+    "translation": "I want to eat beef.",
+    "answer": "食べたい",
+    "options": ["食べたい", "食べます", "食べません"],
+    "tiles": ["牛肉", "が", "食べたい", "です。"]
+  },
+  {
+    "id": "gap.its-a-discount-so-ill-buy-it",
+    "kind": "gap",
+    "tests": "grammar.kara-kedo",
+    "sentence": "割引です___買います。",
+    "translation": "It's discounted, so I'll buy it.",
+    "answer": "から",
+    "options": ["から", "けど", "を"],
+    "tiles": ["割引", "です", "から", "買います。"]
+  },
+  {
+    "id": "gap.i-bought-two-pieces-of-soap",
+    "kind": "gap",
+    "tests": "grammar.counters",
+    "sentence": "石鹸を___買いました。",
+    "translation": "I bought two bars of soap.",
+    "answer": "二つ",
+    "options": ["二つ", "二人", "二本"],
+    "tiles": ["石鹸", "を", "二つ", "買いました。"]
+  },
+  {
+    "id": "gap.i-changed-trains-yesterday",
+    "kind": "gap",
+    "tests": "grammar.mashita",
+    "sentence": "昨日電車を___。",
+    "translation": "I changed trains yesterday.",
+    "answer": "乗り換えました",
+    "options": ["乗り換えました", "乗り換えませんでした", "乗り換えます"],
+    "orders": ["電車を昨日乗り換えました。"],
+    "tiles": ["昨日", "電車", "を", "乗り換えました。"]
+  }
 ]
