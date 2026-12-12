@@ -1138,5 +1138,14 @@
   {
     "itemId": "葉.leaf",
     "note": "は, like 歯 (tooth). It is also the ば in 言葉 (ことば), word."
-  }
+  },
+{"itemId":"厚い.thick-flat","note":"Flat things: books, coats. Not 暑い (weather) or 熱い (touch), both あつい."},
+{"itemId":"被る.to-wear-a-hat","note":"Hats and things over the head. Shoes and trousers take 履く, clothes on the body 着る."},
+{"itemId":"迷惑.nuisance","note":"The trouble you cause others: ご迷惑をおかけします. Not 邪魔, which is being in the way."},
+{"itemId":"邪魔.in-the-way","note":"In the way: お邪魔します on entering a home. Not 迷惑, trouble caused."},
+{"itemId":"畳む.to-fold-clothes","note":"For clothes and laundry. Not 折る, which is breaking a bone or stick."},
+{"itemId":"遅刻.tardiness","note":"The noun for being late. The verb 遅れる means to be late, and 遅刻する is the formal verb."},
+{"itemId":"石鹸.soap","note":"Counted as a bar with 個 (こ). Read せっけん with a small っ."},
+{"itemId":"一昨日.day-before-yesterday","note":"Read おととい, not いっさくじつ. Then 昨日, 今日, 明日 and 明後日 follow."},
+{"itemId":"明後日.day-after-tomorrow","note":"Read あさって. It is two days from today, as 一昨日 is two days back."}
 ]
